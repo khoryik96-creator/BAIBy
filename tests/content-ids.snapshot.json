@@ -191,6 +191,12 @@
     "Social": 2,
     "Physical": 3
   },
+  "DropKind": {
+    "None": 0,
+    "Stars": 1,
+    "RareStars": 2,
+    "Palette": 3
+  },
   "EarnedGoal": {
     "FirstFullCareDay": 0,
     "Bond40": 1,
@@ -428,7 +434,12 @@
     "Yellow": 16,
     "Purple": 17,
     "Chocolate": 18,
-    "Tricolor": 19
+    "Tricolor": 19,
+    "Bubblegum": 20,
+    "Mint": 21,
+    "Lavender": 22,
+    "Sky": 23,
+    "Sunset": 24
   },
   "PetCue": {
     "Content": 0,

@@ -245,6 +245,19 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each companion's presents (Drops), by slot, and the palette coats the household has. Saved while there are any.
+        public IReadOnlyDictionary<int, DropRecord> Drops { get; private set; } = new Dictionary<int, DropRecord>();
+        public IReadOnlyList<PetCoat> Palettes { get; private set; } = Array.Empty<PetCoat>();
+
+        public HouseholdManifest WithDrops(IReadOnlyDictionary<int, DropRecord> drops, IEnumerable<PetCoat> palettes)
+        {
+            var copy = Copy();
+            copy.Drops = new Dictionary<int, DropRecord>(drops ?? throw new ArgumentNullException(nameof(drops)));
+            copy.Palettes = (palettes ?? throw new ArgumentNullException(nameof(palettes)))
+                .Where(BAIby.Simulation.Pets.Drops.IsPaletteCoat).Distinct().ToList().AsReadOnly();
+            return copy;
+        }
+
         // Gifts pets brought (PetWants), oldest first, at most PetWants.MaxGifts; and, by slot, the last stretch whose
         // want was met (so one want gives one gift). Saved while there are any.
         public IReadOnlyList<GiftRecord> Gifts { get; private set; } = Array.Empty<GiftRecord>();
@@ -332,6 +345,8 @@ namespace BAIby.Application
                 Trims = Trims,
                 Gifts = Gifts,
                 WantsMet = WantsMet,
+                Drops = Drops,
+                Palettes = Palettes,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

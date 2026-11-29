@@ -968,6 +968,7 @@ RescueChecks.Run();
 RecallChecks.Run();
 CoatChecks.Run();
 WantChecks.Run();
+DropChecks.Run();
 Console.WriteLine("Simulation and wipe geometry checks passed.");
 
 // Ordinary care until the baby is content: meals first, then soothing, rest and a bath.

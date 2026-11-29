@@ -184,6 +184,13 @@ namespace BAIby.Simulation
             return Gain(current, MilestoneBonus, current.CareStarsToday, current.Goals, current.BonusTaken, Array.Empty<GoalKind>(), false);
         }
 
+        // Stars found in a present (Drops): outside the daily care cap.
+        public static (CarerProgress Progress, ProgressNews News) Award(CarerProgress progress, long day, int stars)
+        {
+            var current = On(progress, day);
+            return Gain(current, Math.Max(0, stars), current.CareStarsToday, current.Goals, current.BonusTaken, Array.Empty<GoalKind>(), false);
+        }
+
         private static (CarerProgress, ProgressNews) Gain(CarerProgress current, int gained, int careToday, IEnumerable<DailyGoal> goals,
             bool bonusTaken, IReadOnlyList<GoalKind> completed, bool all)
         {

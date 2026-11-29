@@ -404,3 +404,11 @@ The included character is a prototype asset for checking animation and game feed
 | Open a pet's room between 07:00 and 21:00 | In most four-hour stretches the care sheet says "· Wants a walk" (or a game with the wand, a cuddle, floor time...), that tile glows pink, and the room opens with "Toffee would love a walk!" once a stretch. None at night. |
 | Do the wanted care | "That's just what Toffee wanted!" with a shower of hearts; about half the time "Toffee brought you a present: the perfect stick. It's on the gift shelf." The glow goes until the next stretch. |
 | Open **Growth** | "Gift shelf (3): an acorn, the perfect stick, a crunchy leaf." (newest first). The shelf is saved with the household. |
+
+## Presents
+
+| Step | Expected |
+| --- | --- |
+| Open the nursery or a pet's room two to four hours after adopting (or after the last present) | A pink present with a ribbon bobs on the left of the room. Tap it: "Toffee left you a present: 3 stars!" (1 to 5) with floating stars; the star count goes up (outside the daily care cap). The next one comes two to four hours later. |
+| Keep every bar at 75% or more on seven days in a row (any visit that day counts) | About half the time the present turns golden: "A rare golden present from Toffee: 30 stars!". For a pet, about 1 in 20 rare presents is a colour palette instead (Bubblegum pink, Mint, Lavender, Sky blue or Sunset), never one you already have. |
+| Pet's room → **Decor** → **Coat** | Steps through the breed's own coats and then any palette coats won; the pet is recoloured at once and it is saved. With no palettes yet, the line explains that rare presents can hold one. |

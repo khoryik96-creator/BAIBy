@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using BAIby.Simulation;
@@ -131,6 +132,16 @@ namespace BAIby.Application
                 foreach (var pair in manifest.Signatures)
                     signed.Add(new XElement("signature", new XAttribute("slot", pair.Key), new XAttribute("strokes", pair.Value)));
                 root.Add(signed);
+            }
+
+            if (manifest.Drops.Count > 0 || manifest.Palettes.Count > 0)
+            {
+                var drops = new XElement("drops", new XAttribute("palettes", string.Join(" ", manifest.Palettes.Select(c => (int)c))));
+                foreach (var pair in manifest.Drops)
+                    drops.Add(new XElement("drop", new XAttribute("slot", pair.Key), new XAttribute("last", pair.Value.LastDropTicks),
+                        new XAttribute("count", pair.Value.Count), new XAttribute("streak", pair.Value.Streak),
+                        new XAttribute("good", pair.Value.LastGoodDay), new XAttribute("rare", pair.Value.RareWaiting)));
+                root.Add(drops);
             }
 
             if (manifest.Gifts.Count > 0 || manifest.WantsMet.Count > 0)
@@ -284,6 +295,38 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var dropped = root.Element("drops");
+                if (dropped != null)
+                {
+                    // A drop that does not read starts again; a palette a newer build added is dropped.
+                    var drops = new Dictionary<int, DropRecord>();
+                    foreach (var element in dropped.Elements("drop"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        long last, good;
+                        int count, streak;
+                        bool rare;
+                        var n = System.Globalization.NumberStyles.Integer;
+                        var c = System.Globalization.CultureInfo.InvariantCulture;
+                        if (slot.HasValue && long.TryParse((string)element.Attribute("last"), n, c, out last) && last > 0 &&
+                            int.TryParse((string)element.Attribute("count"), n, c, out count) &&
+                            int.TryParse((string)element.Attribute("streak"), n, c, out streak) &&
+                            long.TryParse((string)element.Attribute("good"), n, c, out good) &&
+                            bool.TryParse((string)element.Attribute("rare"), out rare))
+                            drops[slot.Value] = new DropRecord(last, count, streak, good, rare);
+                    }
+
+                    var palettes = new List<PetCoat>();
+                    foreach (var token in ((string)dropped.Attribute("palettes") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        if (int.TryParse(token, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) &&
+                            Enum.IsDefined(typeof(PetCoat), id) && BAIby.Simulation.Pets.Drops.IsPaletteCoat((PetCoat)id))
+                            palettes.Add((PetCoat)id);
+                    }
+
+                    manifest = manifest.WithDrops(drops, palettes);
+                }
+
                 var given = root.Element("gifts");
                 if (given != null)
                 {

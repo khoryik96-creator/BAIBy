@@ -62,6 +62,7 @@ namespace BAIby.Presentation
             FrameStage();
             miniGame?.Tick(Time.unscaledDeltaTime);
             UpdateHearts();
+            UpdatePresent();
             ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
                 GoBack();
@@ -555,7 +556,7 @@ namespace BAIby.Presentation
                 () => ShowPanel(NurseryPanel.Care), OpenDiaperExercise, () => BabyGameTapped(CareAction.Bath));
             diaper = new DiaperPanel(Tray("Diaper Panel", false, 378),
                 () => ShowPanel(NurseryPanel.Hygiene), CompleteDiaper);
-            decor = new DecorPanel(Tray("Decor Panel", false, 360), CloseDecor, ChooseRoomTheme, CyclePetWear);
+            decor = new DecorPanel(Tray("Decor Panel", false, 360), CloseDecor, ChooseRoomTheme, CyclePetWear, CyclePetCoat);
             style = new StylePanel(Tray("Style Panel", false, 378), () => ShowPanel(NurseryPanel.Care), ChooseAppearance);
             BuildHealth(panel);
             BuildTalk();

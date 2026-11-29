@@ -157,6 +157,48 @@ namespace BAIby.Presentation
             decor.Feedback.text = string.Empty;
         }
 
+        // Steps the pet's coat through its breed's colours, then the palette coats the household won (saved at once).
+        private void CyclePetCoat()
+        {
+            var pet = FindCompanion(petSlot)?.PetState;
+            if (pet == null)
+                return;
+            var coats = new List<PetCoat>();
+            if (household.PetCatalog.TryGet(pet.Appearance.Breed, out var breed))
+                coats.AddRange(breed.Coats);
+            foreach (var palette in household.Palettes)
+            {
+                if (!coats.Contains(palette))
+                    coats.Add(palette);
+            }
+
+            if (coats.Count < 2)
+            {
+                decor.Feedback.text = household.Palettes.Count == 0
+                    ? "Rare golden presents can hold a colour palette for a brand new coat."
+                    : string.Empty;
+                return;
+            }
+
+            var next = pet.Appearance.WithCoat(coats[(coats.IndexOf(pet.Appearance.Coat) + 1) % coats.Count]);
+            try
+            {
+                household.SetPetAppearance(petSlot, next);
+            }
+            catch (Exception error)
+            {
+                ReportFailure(error, "That couldn't be saved. Please try again.");
+                return;
+            }
+
+            petWearDraft = next;
+            decorPreview = false;
+            petStage.Show(ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
+            decor.ShowWear(next, Owned);
+            decor.Feedback.text = Drops.IsPaletteCoat(next.Coat) ? "A palette coat from a rare present!" :
+                household.Palettes.Count == 0 ? "Rare golden presents can hold a colour palette for a brand new coat." : string.Empty;
+        }
+
         private static PetAppearance NextWear(PetAppearance look, PetCatalog catalog)
         {
             var species = catalog.Get(look.Species);
@@ -236,12 +278,13 @@ namespace BAIby.Presentation
             private readonly GameObject wearRow;
             private readonly Text wearLabel;
             private readonly Text colourLabel;
+            private readonly Text coatLabel;
             private readonly Button wear;
 
             public GameObject Root { get; }
             public Text Feedback { get; }
 
-            public DecorPanel(RectTransform content, Action close, Action<NurseryTheme> choose, Action<bool> cycleWear)
+            public DecorPanel(RectTransform content, Action close, Action<NurseryTheme> choose, Action<bool> cycleWear, Action cycleCoat)
             {
                 tray = (RectTransform)content.parent;
                 Root = tray.gameObject;
@@ -265,12 +308,16 @@ namespace BAIby.Presentation
                 var rowBox = Box("Decor Wear Row", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(rowBox, 0, 1, wearTop, wearTop + 82);
                 wearRow = rowBox.gameObject;
-                wear = ActionButton("Pet wear", rowBox, 0, 0.5f, 0, 82, () => cycleWear(false), Mist, Ink);
+                wear = ActionButton("Pet wear", rowBox, 0, 0.34f, 0, 82, () => cycleWear(false), Mist, Ink);
                 wearLabel = wear.GetComponentInChildren<Text>();
-                FitText(wearLabel, 15, 23);
-                var colour = ActionButton("Pet wear colour", rowBox, 0.5f, 1, 0, 82, () => cycleWear(true), Mist, Ink);
+                FitText(wearLabel, 13, 21);
+                var colour = ActionButton("Pet wear colour", rowBox, 0.34f, 0.67f, 0, 82, () => cycleWear(true), Mist, Ink);
                 colourLabel = colour.GetComponentInChildren<Text>();
-                FitText(colourLabel, 15, 23);
+                FitText(colourLabel, 13, 21);
+                // The coat: the breed's own colours and any palette coats from rare presents.
+                var coat = ActionButton("Pet coat", rowBox, 0.67f, 1, 0, 82, cycleCoat, Mist, Ink);
+                coatLabel = coat.GetComponentInChildren<Text>();
+                FitText(coatLabel, 13, 21);
 
                 Feedback = Label("Decor Feedback", content, "", 23, Muted, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero);
@@ -319,6 +366,7 @@ namespace BAIby.Presentation
                 wearLabel.text = "Wears: " + WearName(look.Accessory) + (wearLocked ? " · Special" : string.Empty);
                 var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(owned, look.AccessoryAccent);
                 colourLabel.text = "Colour: " + OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty);
+                coatLabel.text = "Coat: " + (Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : look.Coat.ToString());
             }
 
             // A room theme card: a rounded colour preview, its name, and "Selected" with a sage outline when chosen, or a

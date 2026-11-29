@@ -104,6 +104,8 @@ namespace BAIby.Application
         private readonly Dictionary<int, string> signatures = new Dictionary<int, string>();
         private readonly Dictionary<int, long> trims = new Dictionary<int, long>();
         private readonly List<GiftRecord> gifts = new List<GiftRecord>();
+        private readonly Dictionary<int, DropRecord> drops = new Dictionary<int, DropRecord>();
+        private readonly List<PetCoat> palettes = new List<PetCoat>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
@@ -238,9 +240,104 @@ namespace BAIby.Application
         // A pet's own time: the household's clock, or ahead of it when a playtest moved the pet on a day.
         public DateTimeOffset PetNow(int slot)
         {
-            var state = Find(slot)?.PetState;
+            var companion = Find(slot);
             var real = now();
-            return state != null && state.TimeCheckpoint > real ? state.TimeCheckpoint : real;
+            var checkpoint = companion?.PetState?.TimeCheckpoint ?? companion?.State?.TimeCheckpoint;
+            return checkpoint.HasValue && checkpoint.Value > real ? checkpoint.Value : real;
+        }
+
+        // Presents (Drops): palette coats the household has, whether a companion's present is on the floor, and
+        // whether it is the rare one.
+        public IReadOnlyList<PetCoat> Palettes => palettes.AsReadOnly();
+
+        private DropRecord DropsFor(HouseholdCompanion companion) =>
+            drops.TryGetValue(companion.Slot, out var record) ? record : DropRecord.Start(companion.AdoptedAt);
+
+        public bool DropReady(int slot, out bool rare)
+        {
+            rare = false;
+            var companion = Find(slot);
+            if (companion == null || (companion.PetState == null && companion.State == null))
+                return false;
+            var record = DropsFor(companion);
+            rare = record.RareWaiting;
+            return Drops.DropReady(record, companion.AdoptedAt.UtcTicks, PetNow(slot));
+        }
+
+        // Notes today for the seven-day run when every bar is at 75% or more (saved only when it changes the run).
+        public void NoteDropDay(int slot)
+        {
+            var companion = Find(slot);
+            IEnumerable<double> bars = companion?.PetState != null
+                ? companion.PetState.Meters.Values
+                : companion?.State != null
+                    ? new[] { companion.State.Satiety, companion.State.Comfort, companion.State.Energy, companion.State.Cleanliness, companion.State.Health }
+                    : null;
+            if (bars == null)
+                return;
+            var record = DropsFor(companion);
+            var next = Drops.NoteDay(record, companion.AdoptedAt.UtcTicks, PetCareDays.DayNumber(PetNow(slot)), Drops.AllHigh(bars));
+            if (ReferenceEquals(next, record))
+                return;
+            var had = drops.TryGetValue(slot, out var before);
+            drops[slot] = next;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    drops[slot] = before;
+                else
+                    drops.Remove(slot);
+                throw;
+            }
+        }
+
+        // Picks up the companion's present: stars go to the carer (outside the daily cap), a palette to the household.
+        public (DropKind Kind, int Stars, PetCoat Palette) CollectDrop(int slot)
+        {
+            var companion = Find(slot);
+            if (companion == null || (companion.PetState == null && companion.State == null))
+                return (DropKind.None, 0, default);
+            var record = DropsFor(companion);
+            var found = Drops.Collect(record, companion.AdoptedAt.UtcTicks, PetNow(slot), companion.PetState != null, palettes);
+            if (found.Kind == DropKind.None)
+                return (DropKind.None, 0, default);
+            var had = drops.TryGetValue(slot, out var before);
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            drops[slot] = found.Record;
+            if (found.Kind == DropKind.Palette)
+                palettes.Add(found.Palette);
+            if (found.Stars > 0)
+            {
+                var (next, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), found.Stars);
+                var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+                pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                    pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
+                progress = next;
+            }
+
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    drops[slot] = before;
+                else
+                    drops.Remove(slot);
+                if (found.Kind == DropKind.Palette)
+                    palettes.Remove(found.Palette);
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return (found.Kind, found.Stars, found.Palette);
         }
 
         // What a pet wants right now (PetWants), unless that want was already met. Its own local time decides.
@@ -1299,6 +1396,11 @@ namespace BAIby.Application
                 trims[pair.Key] = pair.Value;
             gifts.Clear();
             gifts.AddRange(manifest.Gifts);
+            drops.Clear();
+            foreach (var pair in manifest.Drops)
+                drops[pair.Key] = pair.Value;
+            palettes.Clear();
+            palettes.AddRange(manifest.Palettes);
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
                 wantsMet[pair.Key] = pair.Value;
@@ -1460,6 +1562,15 @@ namespace BAIby.Application
 
             if (keptGifts.Count > 0 || keptMet.Count > 0)
                 manifest = manifest.WithGifts(keptGifts, keptMet);
+            var keptDrops = new Dictionary<int, DropRecord>();
+            foreach (var pair in drops)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptDrops[pair.Key] = pair.Value;
+            }
+
+            if (keptDrops.Count > 0 || palettes.Count > 0)
+                manifest = manifest.WithDrops(keptDrops, palettes);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

@@ -95,6 +95,8 @@ namespace BAIby.Simulation.Pets
         Cream = 0, Ginger = 1, Gray = 2, Black = 3, White = 4, Brown = 5, Golden = 6, Silver = 7,
         Blue = 8, Seal = 9, Lilac = 10, Red = 11, Sable = 12, Tan = 13, Fawn = 14, Orange = 15,
         Yellow = 16, Purple = 17, Chocolate = 18, Tricolor = 19,
+        // Palette coats (rare presents, Drops): any breed can wear one once the household has its palette.
+        Bubblegum = 20, Mint = 21, Lavender = 22, Sky = 23, Sunset = 24,
     }
 
     // Placeholders until the pet accessory art lands. The accent uses the baby outfit palette.
