@@ -122,7 +122,7 @@ namespace BAIby.Presentation
             var nurseryShown = view == HouseholdView.Nursery && session?.State != null;
             header.SetActive(view == HouseholdView.Nursery || view == HouseholdView.Adoption || view == HouseholdView.Choose ||
                 view == HouseholdView.PetAdoption || view == HouseholdView.PetRoom || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady || view == HouseholdView.Certificate);
+                view == HouseholdView.HomeReady);
             welcome.SetActive(view == HouseholdView.Adoption);
             backToHome.gameObject.SetActive(view == HouseholdView.Adoption && household != null &&
                 household.Companions.Count > 0);
