@@ -245,7 +245,7 @@ namespace BAIby.Presentation
                     var medicine = session.Medicine;
                     petHealthButton.name = "Pet medicine";
                     petHealthTitle.text = "Medicine";
-                    petHealthCaption.text = medicine == MedicineState.Ready ? "With this meal"
+                    petHealthCaption.text = medicine == MedicineState.Ready ? "Ready now"
                         : medicine == MedicineState.GivenThisMeal ? "Given · next meal" : "At " + NextPetMeal(session);
                     // Always tappable: outside a meal the tap says when the next dose can go in (a greyed tile read as broken).
                     petHealthButton.interactable = !resting;

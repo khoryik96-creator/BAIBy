@@ -514,8 +514,8 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Condition Chip Label").text, Is.EqualTo("Recovering · medicine 0 of 2"));
             Tap(view.gameObject, "Close doctor");
             var medicine = Child<Button>(view.gameObject, "Medicine");
-            Assert.That(medicine.interactable, Is.False, "medicine waits for a meal");
-            Assert.That(Child<Text>(view.gameObject, "Health Action Caption").text, Is.EqualTo("At breakfast 07:00"));
+            Assert.That(medicine.interactable, Is.True, "medicine can be given at any time, one dose per meal");
+            Assert.That(Child<Text>(view.gameObject, "Health Action Caption").text, Is.EqualTo("Ready now"));
 
             clock = new DateTimeOffset(2026, 3, 2, 7, 30, 0, TimeSpan.Zero);
             Tap(view.gameObject, "Feed");

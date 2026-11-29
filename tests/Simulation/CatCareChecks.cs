@@ -231,8 +231,11 @@ static class CatCareChecks
         Equal(PetCue.VetVisited, visit.Cue, "the vet's visit");
         Equal(CareCondition.Recovering, visit.State.Care.Condition, "a sick cat starts recovering");
         Near(sick.Health + 15, visit.State.Health, "the vet restores Health +15 at once");
-        Equal(MedicineState.WaitForMeal, PetSimulation.Medicine(visit.State), "medicine goes with a meal");
-        Equal(PetCue.MedicineNotNow, sim.GiveMedicine(visit.State).Cue, "not between meals");
+        Equal(MedicineState.Ready, PetSimulation.Medicine(visit.State), "medicine can be given between meals");
+        var between = sim.GiveMedicine(visit.State);
+        Equal(PetCue.MedicineTaken, between.Cue, "between meals a dose counts for the next meal");
+        Equal(MedicineState.GivenThisMeal, PetSimulation.Medicine(sim.Step(between.State, At(3, 18, 10)).State),
+            "dinner already had its dose");
 
         var dinner = sim.Step(visit.State, At(3, 18, 10)).State;
         Equal(MedicineState.Ready, PetSimulation.Medicine(dinner), "dinner time is a medicine window");

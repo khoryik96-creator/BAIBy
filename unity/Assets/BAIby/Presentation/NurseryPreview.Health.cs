@@ -174,7 +174,7 @@ namespace BAIby.Presentation
         {
             switch (medicine)
             {
-                case MedicineState.Ready: return "With this meal";
+                case MedicineState.Ready: return "Ready now";
                 case MedicineState.GivenThisMeal: return "Given · next meal";
                 default: return "At " + NextMeal(state);
             }
