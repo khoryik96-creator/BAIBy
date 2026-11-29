@@ -24,7 +24,7 @@ The dog (P3): every shipped breed's overlay carries its ears (a feature overlay 
 the main coat R that may reach past the silhouette) and any G markings; the
 Beagle's saddle and the Dalmatian's spots are dark overlays; the Corgi stands on
 its own short-legged base poses (``breedBases``: ``Base/Corgi{Pose}``), with its
-neck wear; the Dachshund has no art (arriving soon).  Its budget is 3 MB: eight
+neck wear; the Dachshund has no art (arriving soon).  Its budget is 3.6 MB: eight
 base poses and eleven breeds' ears.
 
 The fish (P4): every breed's overlay carries its fins (a feature overlay in G that
@@ -122,7 +122,7 @@ class DogRules:
     base_allowed = (0, 1, 2)     # every dog has a light muzzle, bib and paw tips (G)
     dark = ["Beagle", "Dalmatian"]
     variants = ["Corgi"]
-    budget = 3_200_000
+    budget = 3_600_000           # with the Shiba curl, Pomeranian fluff ball and Golden feathered ears
 
     @classmethod
     def poses(cls):
