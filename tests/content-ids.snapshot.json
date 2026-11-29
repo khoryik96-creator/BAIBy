@@ -1,4 +1,11 @@
 {
+  "Approach": {
+    "SitQuietly": 0,
+    "OfferHand": 1,
+    "Treat": 2,
+    "Stroke": 3,
+    "Toy": 4
+  },
   "BabyStage": {
     "Newborn": 0,
     "Sitter": 1,
@@ -323,6 +330,12 @@
     "Seafoam": 18,
     "Plum": 19,
     "Sunny": 20
+  },
+  "Personality": {
+    "Shy": 0,
+    "Playful": 1,
+    "Calm": 2,
+    "Curious": 3
   },
   "PetAccessory": {
     "None": 0,
