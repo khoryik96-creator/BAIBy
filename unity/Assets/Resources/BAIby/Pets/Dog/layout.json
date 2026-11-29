@@ -33,22 +33,22 @@
  "poses": [
   {
    "name": "YoungAwake",
-   "width": 460,
-   "height": 565
+   "width": 495,
+   "height": 595
   },
   {
    "name": "YoungRest",
-   "width": 639,
+   "width": 642,
    "height": 412
   },
   {
    "name": "GrownAwake",
-   "width": 453,
-   "height": 582
+   "width": 478,
+   "height": 611
   },
   {
    "name": "GrownRest",
-   "width": 662,
+   "width": 665,
    "height": 383
   },
   {
@@ -76,7 +76,7 @@
   {
    "path": "Markings/MixedBreed/YoungAwake",
    "pose": "YoungAwake",
-   "x": 40,
+   "x": 67,
    "y": 51,
    "width": 361,
    "height": 104,
@@ -85,25 +85,25 @@
   {
    "path": "Markings/Golden/YoungAwake",
    "pose": "YoungAwake",
-   "x": 17,
+   "x": 41,
    "y": 58,
-   "width": 407,
+   "width": 413,
    "height": 372,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Beagle/YoungAwake",
    "pose": "YoungAwake",
-   "x": 17,
+   "x": 41,
    "y": 58,
-   "width": 407,
+   "width": 413,
    "height": 230,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Beagle/YoungAwakeDark",
    "pose": "YoungAwake",
-   "x": 54,
+   "x": 81,
    "y": 377,
    "width": 330,
    "height": 145,
@@ -112,25 +112,25 @@
   {
    "path": "Markings/Shiba/YoungAwake",
    "pose": "YoungAwake",
-   "x": 51,
+   "x": 78,
    "y": 4,
-   "width": 339,
+   "width": 363,
    "height": 507,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Poodle/YoungAwake",
    "pose": "YoungAwake",
-   "x": 4,
+   "x": 27,
    "y": 12,
-   "width": 434,
+   "width": 442,
    "height": 519,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Husky/YoungAwake",
    "pose": "YoungAwake",
-   "x": 51,
+   "x": 78,
    "y": 4,
    "width": 339,
    "height": 507,
@@ -139,7 +139,7 @@
   {
    "path": "Markings/Samoyed/YoungAwake",
    "pose": "YoungAwake",
-   "x": 29,
+   "x": 56,
    "y": 4,
    "width": 382,
    "height": 458,
@@ -148,16 +148,16 @@
   {
    "path": "Markings/Pomeranian/YoungAwake",
    "pose": "YoungAwake",
-   "x": 10,
+   "x": 4,
    "y": 27,
-   "width": 421,
-   "height": 447,
+   "width": 487,
+   "height": 564,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Dalmatian/YoungAwake",
    "pose": "YoungAwake",
-   "x": 24,
+   "x": 51,
    "y": 61,
    "width": 392,
    "height": 176,
@@ -166,7 +166,7 @@
   {
    "path": "Markings/Dalmatian/YoungAwakeDark",
    "pose": "YoungAwake",
-   "x": 76,
+   "x": 103,
    "y": 79,
    "width": 291,
    "height": 435,
@@ -175,7 +175,7 @@
   {
    "path": "Markings/BorderCollie/YoungAwake",
    "pose": "YoungAwake",
-   "x": 40,
+   "x": 67,
    "y": 51,
    "width": 404,
    "height": 495,
@@ -184,7 +184,7 @@
   {
    "path": "Accessories/Collar/YoungAwake",
    "pose": "YoungAwake",
-   "x": 129,
+   "x": 156,
    "y": 323,
    "width": 182,
    "height": 57,
@@ -193,7 +193,7 @@
   {
    "path": "Accessories/Bandana/YoungAwake",
    "pose": "YoungAwake",
-   "x": 141,
+   "x": 168,
    "y": 328,
    "width": 158,
    "height": 87,
@@ -202,7 +202,7 @@
   {
    "path": "Accessories/Bow/YoungAwake",
    "pose": "YoungAwake",
-   "x": 144,
+   "x": 171,
    "y": 329,
    "width": 153,
    "height": 84,
@@ -211,7 +211,7 @@
   {
    "path": "Markings/MixedBreed/YoungRest",
    "pose": "YoungRest",
-   "x": 35,
+   "x": 38,
    "y": 50,
    "width": 348,
    "height": 112,
@@ -222,7 +222,7 @@
    "pose": "YoungRest",
    "x": 18,
    "y": 55,
-   "width": 388,
+   "width": 395,
    "height": 317,
    "gTarget": "secondary"
   },
@@ -231,14 +231,14 @@
    "pose": "YoungRest",
    "x": 18,
    "y": 55,
-   "width": 388,
+   "width": 395,
    "height": 233,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Beagle/YoungRestDark",
    "pose": "YoungRest",
-   "x": 351,
+   "x": 354,
    "y": 128,
    "width": 152,
    "height": 125,
@@ -247,7 +247,7 @@
   {
    "path": "Markings/Shiba/YoungRest",
    "pose": "YoungRest",
-   "x": 46,
+   "x": 49,
    "y": 4,
    "width": 326,
    "height": 304,
@@ -258,14 +258,14 @@
    "pose": "YoungRest",
    "x": 4,
    "y": 17,
-   "width": 534,
+   "width": 537,
    "height": 350,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Husky/YoungRest",
    "pose": "YoungRest",
-   "x": 46,
+   "x": 49,
    "y": 4,
    "width": 326,
    "height": 316,
@@ -274,7 +274,7 @@
   {
    "path": "Markings/Samoyed/YoungRest",
    "pose": "YoungRest",
-   "x": 46,
+   "x": 49,
    "y": 4,
    "width": 370,
    "height": 395,
@@ -283,7 +283,7 @@
   {
    "path": "Markings/Pomeranian/YoungRest",
    "pose": "YoungRest",
-   "x": 28,
+   "x": 31,
    "y": 26,
    "width": 406,
    "height": 382,
@@ -292,7 +292,7 @@
   {
    "path": "Markings/Dalmatian/YoungRest",
    "pose": "YoungRest",
-   "x": 24,
+   "x": 27,
    "y": 58,
    "width": 374,
    "height": 183,
@@ -301,7 +301,7 @@
   {
    "path": "Markings/Dalmatian/YoungRestDark",
    "pose": "YoungRest",
-   "x": 152,
+   "x": 155,
    "y": 80,
    "width": 376,
    "height": 253,
@@ -310,7 +310,7 @@
   {
    "path": "Markings/BorderCollie/YoungRest",
    "pose": "YoungRest",
-   "x": 35,
+   "x": 38,
    "y": 50,
    "width": 589,
    "height": 321,
@@ -319,7 +319,7 @@
   {
    "path": "Accessories/Collar/YoungRest",
    "pose": "YoungRest",
-   "x": 293,
+   "x": 296,
    "y": 134,
    "width": 104,
    "height": 194,
@@ -328,7 +328,7 @@
   {
    "path": "Accessories/Bandana/YoungRest",
    "pose": "YoungRest",
-   "x": 297,
+   "x": 300,
    "y": 138,
    "width": 133,
    "height": 185,
@@ -337,7 +337,7 @@
   {
    "path": "Accessories/Bow/YoungRest",
    "pose": "YoungRest",
-   "x": 298,
+   "x": 301,
    "y": 139,
    "width": 131,
    "height": 184,
@@ -346,7 +346,7 @@
   {
    "path": "Markings/MixedBreed/GrownAwake",
    "pose": "GrownAwake",
-   "x": 39,
+   "x": 64,
    "y": 47,
    "width": 329,
    "height": 94,
@@ -355,25 +355,25 @@
   {
    "path": "Markings/Golden/GrownAwake",
    "pose": "GrownAwake",
-   "x": 18,
+   "x": 40,
    "y": 53,
-   "width": 371,
+   "width": 377,
    "height": 347,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Beagle/GrownAwake",
    "pose": "GrownAwake",
-   "x": 18,
+   "x": 40,
    "y": 53,
-   "width": 371,
+   "width": 377,
    "height": 209,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Beagle/GrownAwakeDark",
    "pose": "GrownAwake",
-   "x": 26,
+   "x": 51,
    "y": 372,
    "width": 353,
    "height": 142,
@@ -382,25 +382,25 @@
   {
    "path": "Markings/Shiba/GrownAwake",
    "pose": "GrownAwake",
-   "x": 49,
+   "x": 74,
    "y": 4,
-   "width": 308,
+   "width": 362,
    "height": 526,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Poodle/GrownAwake",
    "pose": "GrownAwake",
-   "x": 4,
+   "x": 26,
    "y": 11,
-   "width": 399,
+   "width": 405,
    "height": 535,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Husky/GrownAwake",
    "pose": "GrownAwake",
-   "x": 49,
+   "x": 74,
    "y": 4,
    "width": 308,
    "height": 526,
@@ -409,7 +409,7 @@
   {
    "path": "Markings/Samoyed/GrownAwake",
    "pose": "GrownAwake",
-   "x": 26,
+   "x": 51,
    "y": 4,
    "width": 354,
    "height": 428,
@@ -418,16 +418,16 @@
   {
    "path": "Markings/Pomeranian/GrownAwake",
    "pose": "GrownAwake",
-   "x": 8,
+   "x": 4,
    "y": 25,
-   "width": 390,
-   "height": 418,
+   "width": 449,
+   "height": 582,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Dalmatian/GrownAwake",
    "pose": "GrownAwake",
-   "x": 24,
+   "x": 49,
    "y": 56,
    "width": 358,
    "height": 160,
@@ -436,7 +436,7 @@
   {
    "path": "Markings/Dalmatian/GrownAwakeDark",
    "pose": "GrownAwake",
-   "x": 52,
+   "x": 77,
    "y": 72,
    "width": 304,
    "height": 458,
@@ -445,7 +445,7 @@
   {
    "path": "Markings/BorderCollie/GrownAwake",
    "pose": "GrownAwake",
-   "x": 37,
+   "x": 62,
    "y": 47,
    "width": 402,
    "height": 517,
@@ -454,7 +454,7 @@
   {
    "path": "Accessories/Collar/GrownAwake",
    "pose": "GrownAwake",
-   "x": 107,
+   "x": 132,
    "y": 288,
    "width": 193,
    "height": 61,
@@ -463,7 +463,7 @@
   {
    "path": "Accessories/Bandana/GrownAwake",
    "pose": "GrownAwake",
-   "x": 112,
+   "x": 137,
    "y": 291,
    "width": 182,
    "height": 94,
@@ -472,7 +472,7 @@
   {
    "path": "Accessories/Bow/GrownAwake",
    "pose": "GrownAwake",
-   "x": 115,
+   "x": 140,
    "y": 292,
    "width": 176,
    "height": 91,
@@ -481,7 +481,7 @@
   {
    "path": "Markings/MixedBreed/GrownRest",
    "pose": "GrownRest",
-   "x": 34,
+   "x": 37,
    "y": 45,
    "width": 318,
    "height": 101,
@@ -492,7 +492,7 @@
    "pose": "GrownRest",
    "x": 18,
    "y": 50,
-   "width": 358,
+   "width": 365,
    "height": 291,
    "gTarget": "secondary"
   },
@@ -501,14 +501,14 @@
    "pose": "GrownRest",
    "x": 18,
    "y": 50,
-   "width": 358,
+   "width": 364,
    "height": 210,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Beagle/GrownRestDark",
    "pose": "GrownRest",
-   "x": 277,
+   "x": 280,
    "y": 78,
    "width": 239,
    "height": 136,
@@ -517,7 +517,7 @@
   {
    "path": "Markings/Shiba/GrownRest",
    "pose": "GrownRest",
-   "x": 44,
+   "x": 47,
    "y": 4,
    "width": 300,
    "height": 275,
@@ -528,14 +528,14 @@
    "pose": "GrownRest",
    "x": 4,
    "y": 14,
-   "width": 544,
+   "width": 547,
    "height": 321,
    "gTarget": "secondary"
   },
   {
    "path": "Markings/Husky/GrownRest",
    "pose": "GrownRest",
-   "x": 44,
+   "x": 47,
    "y": 4,
    "width": 302,
    "height": 286,
@@ -544,7 +544,7 @@
   {
    "path": "Markings/Samoyed/GrownRest",
    "pose": "GrownRest",
-   "x": 44,
+   "x": 47,
    "y": 4,
    "width": 345,
    "height": 366,
@@ -553,7 +553,7 @@
   {
    "path": "Markings/Pomeranian/GrownRest",
    "pose": "GrownRest",
-   "x": 26,
+   "x": 29,
    "y": 23,
    "width": 380,
    "height": 356,
@@ -562,7 +562,7 @@
   {
    "path": "Markings/Dalmatian/GrownRest",
    "pose": "GrownRest",
-   "x": 23,
+   "x": 26,
    "y": 52,
    "width": 345,
    "height": 165,
@@ -571,7 +571,7 @@
   {
    "path": "Markings/Dalmatian/GrownRestDark",
    "pose": "GrownRest",
-   "x": 144,
+   "x": 147,
    "y": 72,
    "width": 396,
    "height": 236,
@@ -580,7 +580,7 @@
   {
    "path": "Markings/BorderCollie/GrownRest",
    "pose": "GrownRest",
-   "x": 34,
+   "x": 37,
    "y": 45,
    "width": 612,
    "height": 296,
@@ -589,7 +589,7 @@
   {
    "path": "Accessories/Collar/GrownRest",
    "pose": "GrownRest",
-   "x": 273,
+   "x": 276,
    "y": 122,
    "width": 95,
    "height": 173,
@@ -598,7 +598,7 @@
   {
    "path": "Accessories/Bandana/GrownRest",
    "pose": "GrownRest",
-   "x": 277,
+   "x": 280,
    "y": 125,
    "width": 125,
    "height": 166,
@@ -607,7 +607,7 @@
   {
    "path": "Accessories/Bow/GrownRest",
    "pose": "GrownRest",
-   "x": 277,
+   "x": 280,
    "y": 126,
    "width": 124,
    "height": 165,

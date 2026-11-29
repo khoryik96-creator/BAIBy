@@ -230,9 +230,11 @@ def ears_front(c, fr, g, under):
                    (sd * rx * 1.14, -ry * 0.10), (sd * rx * 1.02, ry * 0.18), (sd * rx * 0.86, -ry * 0.02),
                    (sd * rx * 0.70, -ry * 0.50)]
         elif kind in ("long", "curly"):
+            # a Golden's ears hang lower and fuller, with feathered tips
+            k = 1.35 if c.breed == "Golden" else 1.0
             pts = [(sd * rx * 0.38, -ry * 0.90), (sd * rx * 0.74, -ry * 1.04), (sd * rx * 1.04, -ry * 0.70),
-                   (sd * rx * 1.18, -ry * 0.02), (sd * rx * 1.12, ry * 0.46), (sd * rx * 0.94, ry * 0.52),
-                   (sd * rx * 0.84, ry * 0.10), (sd * rx * 0.70, -ry * 0.48)]
+                   (sd * rx * 1.20, -ry * 0.02), (sd * rx * 1.14, ry * 0.46 * k), (sd * rx * 0.94, ry * 0.52 * k),
+                   (sd * rx * 0.84, ry * 0.10 * k), (sd * rx * 0.70, -ry * 0.48)]
         else:
             return
         path = fr.wrap(catmull(pts, tension=0.5))
@@ -251,6 +253,8 @@ def ears_front(c, fr, g, under):
             if kind != "button":
                 cv.paint(cv.fill_mask(tapered(fold, L.dw * 0.6, taper=(0.2, 0.1))) * fill * 0.7, OUTLINE, tag="marking")
         cv.paint(line, OUTLINE, tag="marking")
+        if c.breed == "Golden":
+            _feather_edge(c, fr, sd, rx, ry * 1.35, under)
 
 
 def _feather_edge(c, fr, sd, rx, ry, under):
@@ -503,6 +507,16 @@ def sitting(c, grown: bool):
     torso_fill, _ = part(c, fill=tfill_raw, line=tline, light=(7, 9), shade=shade, marks=tmarks, details=bib)
     body = np.maximum(np.maximum(torso_fill, haunches), tail_fill)
 
+    # ---- a Shiba's tight curl of a tail over its back (a feature overlay): a thick ring with a cream underside
+    if br == "Shiba":
+        ccx, ccy, rr = cx + wide_w * 1.02, chin + (floor - chin) * 0.30, 66 if grown else 60
+        ring = cv.fill_mask(ellipse(ccx, ccy, rr, rr * 0.92)) * (1 - cv.fill_mask(ellipse(ccx - 6, ccy + 4, rr * 0.28, rr * 0.24)))
+        F = cel(cv, ring, (4, 6), reach=2.0) * cat.grain(cv)
+        cv.paint(ring, coat_color(F), WR, tag="marking")
+        cream = ring * cv.fill_mask(ellipse(ccx - rr * 0.35, ccy + rr * 0.45, rr * 0.75, rr * 0.5))
+        cv.paint(cream, light_color(F), WG, tag="marking")
+        cv.paint(outline_over(cv, ring, body, thin=L.dw * 0.9), OUTLINE, tag="marking")
+
     # ---- forelegs, over the chest; paw tips are light (G)
     py = floor - paw[1] + 1
     legs = np.zeros_like(cv.X)
@@ -538,8 +552,11 @@ def sitting(c, grown: bool):
     # ---- ruff and chest feathering (feature overlays), then the neck wear, the head and the ears
     under = body
     if br in ("Samoyed", "Pomeranian"):
-        big = 1.12 if br == "Pomeranian" else 1.0
-        under = np.maximum(under, _fluff(c, ellipse(cx, chin + 4, g["rx"] * 0.98 * big, 96 * big), body, 24))
+        big = 1.32 if br == "Pomeranian" else 1.0
+        if br == "Pomeranian":
+            # a round fluff ball: fur all round the body too, not only the ruff
+            under = np.maximum(under, _fluff(c, ellipse(cx, ymid + 20, wide_w * 1.12, (floor - chin) * 0.52), body, 22))
+        under = np.maximum(under, _fluff(c, ellipse(cx, chin + 4, g["rx"] * 0.98 * big, 96 * big), under, 24))
     elif br == "Golden":
         under = np.maximum(under, _fluff(c, ellipse(cx, chin + 18, top_w * 1.05, 58), body, 16))
 
