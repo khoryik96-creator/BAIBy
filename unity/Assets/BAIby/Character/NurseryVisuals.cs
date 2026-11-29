@@ -723,7 +723,7 @@ namespace BAIby.Character
             var headwearPath = AppearanceLayout.HeadwearPath(appearance.Headwear, pose);
             if (headwearPath != null)
                 CompositeAppearanceOverlay(layout, headwearPath, pose, width, height);
-            AppearanceRecolor.Recolor(appearancePixels, appearanceRegions, width * height, layout.Reference, targets);
+            AppearanceRecolor.Recolor(appearancePixels, appearanceRegions, width * height, layout.Reference, targets, lineFloor: true);
             // The imported sprites get this edge fill from "Alpha Is Transparency"; match them.
             AppearanceRecolor.BleedTransparentEdges(appearancePixels, width, height);
 

@@ -26,6 +26,7 @@ namespace BAIby.Character
     public static class AppearanceRecolor
     {
         public const int Channels = 4;
+        private const int MainRegion = 2;
 
         private static readonly double[] Weights = BuildWeights();
 
@@ -95,7 +96,8 @@ namespace BAIby.Character
         // that order; the weighted recolors are added in the same order and then added to s_c * (1 - sum(w)).
         // Pixels whose weights are all zero are left untouched. A malformed map whose weights sum past 255
         // is normalized (w_r = map_r / sum, nothing of the source kept) instead of extrapolating.
-        public static void Recolor(byte[] pixels, byte[] regions, int pixelCount, AppearanceColors reference, AppearanceColors target)
+        public static void Recolor(byte[] pixels, byte[] regions, int pixelCount, AppearanceColors reference, AppearanceColors target,
+            bool lineFloor = false)
         {
             if (pixels == null)
                 throw new ArgumentNullException(nameof(pixels));
@@ -108,7 +110,7 @@ namespace BAIby.Character
             if (pixelCount < 0 || (long)pixelCount * Channels > pixels.Length || (long)pixelCount * Channels > regions.Length)
                 throw new ArgumentOutOfRangeException(nameof(pixelCount));
 
-            var table = BuildTable(reference, target);
+            var table = BuildTable(reference, target, lineFloor);
             for (int pixel = 0; pixel < pixelCount; pixel++)
             {
                 int offset = pixel * Channels;
@@ -258,7 +260,32 @@ namespace BAIby.Character
             }
         }
 
-        private static double[] BuildTable(AppearanceColors reference, AppearanceColors target)
+        // The baby's outline drawn in the art (the line colour of tools/appearance/regions.py), per channel.
+        private static readonly int[] LineColor = { 78, 42, 24 };
+
+        // A channel scaled below this is a dark outfit (Midnight, the Founder outfit); lighter outfits are unchanged.
+        public const double DarkOutfitScale = 0.6;
+
+        // The line art on a dark outfit keeps its drawn colour, never lighter than this share of the outfit colour.
+        public const double LineShade = 0.7;
+
+        // The outfit-main recolor with a floor for line art. A dark outfit would otherwise multiply its outline and
+        // folds to near-black; instead out = max(s * t / ref, min(s, line, LineShade * t)): the outline stays the
+        // baby's warm brown, always darker than the fabric, the map never decreases, and fabric shading from
+        // LineShade of the reference up is exactly as before.
+        public static byte RecolorMainChannel(int source, double target, double reference, int channel)
+        {
+            if (source < 0 || source > 255)
+                throw new ArgumentOutOfRangeException(nameof(source));
+            if (channel < 0 || channel > 2)
+                throw new ArgumentOutOfRangeException(nameof(channel));
+            if (!(reference > 0) || target / reference >= DarkOutfitScale)
+                return RecolorChannel(source, target, reference);
+            var floor = Math.Min(Math.Min(source, LineColor[channel]), LineShade * target);
+            return RoundToByte(Math.Max(source * target / reference, floor));
+        }
+
+        private static double[] BuildTable(AppearanceColors reference, AppearanceColors target, bool lineFloor)
         {
             // [region][channel][source] flattened: region * 768 + channel * 256 + source.
             var table = new double[AppearanceColors.RegionCount * 3 * 256];
@@ -268,7 +295,9 @@ namespace BAIby.Character
                 var to = target.Region(region);
                 for (int channel = 0; channel < 3; channel++)
                     for (int source = 0; source < 256; source++)
-                        table[region * 768 + channel * 256 + source] = RecolorChannel(source, to[channel], from[channel]);
+                        table[region * 768 + channel * 256 + source] = lineFloor && region == MainRegion
+                            ? RecolorMainChannel(source, to[channel], from[channel], channel)
+                            : RecolorChannel(source, to[channel], from[channel]);
             }
             return table;
         }

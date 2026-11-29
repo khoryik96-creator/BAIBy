@@ -111,15 +111,29 @@ def composite(dst_img, dst_map, src_img, src_map, x, y):
     return img, mp
 
 
-def recolor(img, rmap, tgts, refs):
-    """out_c = round(s_c (1 - Σw) + Σ_r w_r clamp(round(s_c t_rc / ref_rc), 0, 255))."""
+# The baby's line colour and the line floor, exactly as AppearanceRecolor.RecolorMainChannel.
+LINE_COLOR = (78, 42, 24)
+DARK_OUTFIT_SCALE = 0.6
+LINE_SHADE = 0.7
+
+
+def recolor(img, rmap, tgts, refs, line_floor=False):
+    """out_c = round(s_c (1 - Σw) + Σ_r w_r clamp(round(s_c t_rc / ref_rc), 0, 255)).
+
+    With ``line_floor`` (the baby), a dark outfit-main channel (scaled below DARK_OUTFIT_SCALE)
+    keeps line art at max(s_c t / ref, min(s_c, line_c, LINE_SHADE t_c)) instead of near-black.
+    """
     tables = np.zeros((4, 3, 256))
     src = np.arange(256, dtype=np.float64)
     for r in range(4):
         for c in range(3):
             ref = float(refs[r][c])
             if ref > 0:
-                tables[r, c] = _round_byte(src * float(tgts[r][c]) / ref)
+                scaled = src * float(tgts[r][c]) / ref
+                if line_floor and r == 2 and float(tgts[r][c]) / ref < DARK_OUTFIT_SCALE:
+                    floor = np.minimum(np.minimum(src, LINE_COLOR[c]), LINE_SHADE * float(tgts[r][c]))
+                    scaled = np.maximum(scaled, floor)
+                tables[r, c] = _round_byte(scaled)
             else:
                 tables[r, c] = src
     m = rmap.astype(np.int64)
