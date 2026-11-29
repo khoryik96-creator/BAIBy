@@ -125,7 +125,7 @@ namespace BAIby.Application
 
             foreach (Outfit outfit in Enum.GetValues(typeof(Outfit)))
             {
-                if (EarnedLooks.RhythmFor(outfit) > 0 && OutfitId(outfit) == contentId)
+                if ((EarnedLooks.RhythmFor(outfit) > 0 || EarnedLooks.LevelFor(outfit) > 0) && OutfitId(outfit) == contentId)
                     return CosmeticAccess.Earned;
             }
 

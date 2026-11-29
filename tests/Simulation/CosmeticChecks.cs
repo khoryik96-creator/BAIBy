@@ -65,9 +65,11 @@ static class CosmeticChecks
         InPack(CosmeticCatalog.RoomId(NurseryTheme.GoldenHour), CosmeticCatalog.Founder);
         InPack(CosmeticCatalog.FounderBadge, CosmeticCatalog.Founder);
 
-        // Every outfit, hat and room added after the free set is in a pack; the free set stays free.
+        // Every outfit, hat and room added after the free set is in a pack, except the carer-level rewards, which are
+        // earned and never sold; the free set stays free.
         foreach (Outfit outfit in Enum.GetValues(typeof(Outfit)))
-            Equal(outfit > Outfit.Midnight ? CosmeticAccess.Product : outfit == Outfit.Midnight ? CosmeticAccess.Earned : CosmeticAccess.Free,
+            Equal(EarnedLooks.LevelFor(outfit) > 0 || outfit == Outfit.Midnight ? CosmeticAccess.Earned
+                    : outfit > Outfit.Midnight ? CosmeticAccess.Product : CosmeticAccess.Free,
                 CosmeticCatalog.AccessOf(CosmeticCatalog.OutfitId(outfit)), $"{outfit} access");
         foreach (Headwear headwear in Enum.GetValues(typeof(Headwear)))
             Equal(headwear > Headwear.DaisyClip ? CosmeticAccess.Product

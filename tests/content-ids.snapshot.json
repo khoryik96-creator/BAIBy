@@ -318,7 +318,11 @@
     "Marigold": 13,
     "GardenMint": 14,
     "Bluebell": 15,
-    "FernGold": 16
+    "FernGold": 16,
+    "Peach": 17,
+    "Seafoam": 18,
+    "Plum": 19,
+    "Sunny": 20
   },
   "PetAccessory": {
     "None": 0,

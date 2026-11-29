@@ -143,6 +143,10 @@ namespace BAIby.Character
                 case Outfit.GardenMint: return new AppearanceColor(228, 246, 236);
                 case Outfit.Bluebell: return new AppearanceColor(234, 240, 252);
                 case Outfit.FernGold: return new AppearanceColor(84, 118, 96);
+                case Outfit.Peach: return new AppearanceColor(252, 228, 210);
+                case Outfit.Seafoam: return new AppearanceColor(222, 242, 236);
+                case Outfit.Plum: return new AppearanceColor(242, 226, 240);
+                case Outfit.Sunny: return new AppearanceColor(254, 242, 196);
                 default: throw new ArgumentOutOfRangeException(nameof(outfit));
             }
         }
@@ -168,6 +172,10 @@ namespace BAIby.Character
                 case Outfit.GardenMint: return new AppearanceColor(78, 170, 140);
                 case Outfit.Bluebell: return new AppearanceColor(96, 126, 200);
                 case Outfit.FernGold: return new AppearanceColor(230, 196, 112);
+                case Outfit.Peach: return new AppearanceColor(236, 140, 108);
+                case Outfit.Seafoam: return new AppearanceColor(70, 160, 150);
+                case Outfit.Plum: return new AppearanceColor(140, 84, 132);
+                case Outfit.Sunny: return new AppearanceColor(240, 172, 40);
                 default: throw new ArgumentOutOfRangeException(nameof(outfit));
             }
         }

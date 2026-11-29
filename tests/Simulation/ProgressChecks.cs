@@ -19,6 +19,7 @@ static class ProgressChecks
         GoalBonuses();
         NewDay();
         Saved();
+        LevelLooks();
         Console.WriteLine("Progress checks passed.");
     }
 
@@ -123,6 +124,20 @@ static class ProgressChecks
             "stars and goals round-trip: " + payload);
         var unknown = System.Text.RegularExpressions.Regex.Replace(payload, "goals=\"[^\"]*\"", "goals=\"99:1:0 0:2:1\"");
         Ensure(HouseholdManifestCodec.Decode(unknown).Progress.Goals.Count == 1, "a goal a newer build added is dropped");
+    }
+
+    // The carer level earns four outfits; they are earned, never sold, and one already worn stays wearable.
+    private static void LevelLooks()
+    {
+        var plain = BabyAppearance.Default;
+        Ensure(!EarnedLooks.CanWear(plain, plain.WithOutfit(Outfit.Peach), 0, 2), "Peach waits for level 3");
+        Ensure(EarnedLooks.CanWear(plain, plain.WithOutfit(Outfit.Peach), 0, 3), "level 3 earns Peach");
+        Ensure(!EarnedLooks.CanWear(plain, plain.WithOutfit(Outfit.Sunny), 99, 9) &&
+               EarnedLooks.CanWear(plain, plain.WithOutfit(Outfit.Sunny), 0, 10), "Sunny waits for level 10, whatever the rhythm");
+        var worn = plain.WithOutfit(Outfit.Plum);
+        Ensure(EarnedLooks.CanWear(worn, worn.WithHeadwear(Headwear.Bow), 0, 1), "a level look already worn stays wearable");
+        Ensure(new[] { Outfit.Peach, Outfit.Seafoam, Outfit.Plum, Outfit.Sunny }.Select(EarnedLooks.LevelFor).SequenceEqual(new[] { 3, 5, 7, 10 }),
+            "levels 3, 5, 7 and 10");
     }
 
     private static Deed For(GoalKind kind)

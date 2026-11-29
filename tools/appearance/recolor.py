@@ -39,6 +39,11 @@ OUTFIT = {
     "GardenMint": ((228, 246, 236), (78, 170, 140)),
     "Bluebell": ((234, 240, 252), (96, 126, 200)),
     "FernGold": ((84, 118, 96), (230, 196, 112)),
+    # Carer-level rewards (EarnedLooks.LevelFor): earned with care, never sold.
+    "Peach": ((252, 228, 210), (236, 140, 108)),
+    "Seafoam": ((222, 242, 236), (70, 160, 150)),
+    "Plum": ((242, 226, 240), (140, 84, 132)),
+    "Sunny": ((254, 242, 196), (240, 172, 40)),
 }
 
 

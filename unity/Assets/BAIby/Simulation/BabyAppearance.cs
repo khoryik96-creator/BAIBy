@@ -12,7 +12,9 @@ namespace BAIby.Simulation
         // Look packs (Application/Entitlements/CosmeticCatalog): Cozy knits, Garden party, then the Founder pack.
         OatmealKnit = 8, BerryKnit = 9, MossKnit = 10, FogKnit = 11,
         Rosebud = 12, Marigold = 13, GardenMint = 14, Bluebell = 15,
-        FernGold = 16
+        FernGold = 16,
+        // Carer-level rewards (EarnedLooks.LevelFor, ProgressRules): earned with care, never sold.
+        Peach = 17, Seafoam = 18, Plum = 19, Sunny = 20
     }
     public enum Headwear { None = 0, Bow = 1, BearBeanie = 2, BucketHat = 3, DaisyClip = 4, PomBeanie = 5, SunHat = 6 }
 

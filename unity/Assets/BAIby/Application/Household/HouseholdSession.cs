@@ -996,6 +996,7 @@ namespace BAIby.Application
         {
             session.Helpers = () => Helpers;
             session.TalkTyping = () => talkTyping;
+            session.CarerLevel = () => Progress.Level;
             return session;
         }
 
