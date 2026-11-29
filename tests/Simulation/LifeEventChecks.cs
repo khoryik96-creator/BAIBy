@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BAIby.Application;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 
 // Life events: every moment has two or three choices that each grow a trait; every species has a few; about two days
@@ -18,7 +19,31 @@ static class LifeEventChecks
             Ensure(string.Format(e.Text, "Pip").Length > 0, "the text formats: " + e.Id);
         }
 
-        Ensure(LifeEvents.All.Select(e => e.Id).Distinct().Count() == LifeEvents.All.Count, "ids are unique");
+        foreach (var e in LifeEvents.BabyEvents)
+        {
+            Ensure(e.Choices.Count >= 2 && e.Choices.Count <= 3 && e.Text.Contains("{0}") && e.Choices.All(c => c.Outcome.Contains("{0}")),
+                "a baby moment has named choices: " + e.Id);
+            Ensure(e.Choices.Select(c => c.Trait).Distinct().Count() == e.Choices.Count, "different traits: " + e.Id);
+            Ensure(LifeEvents.Find(e.Id) == e, "a baby moment is found by id: " + e.Id);
+        }
+
+        var all = LifeEvents.All.Concat(LifeEvents.BabyEvents).Select(e => e.Id).ToList();
+        Ensure(all.Distinct().Count() == all.Count, "ids are unique");
+        var babyDays = 0;
+        for (long day = 1000; day < 1300; day++)
+        {
+            var e = LifeEvents.ForBaby(3, day, null, skill => true);
+            if (e != null)
+            {
+                babyDays++;
+                Ensure(LifeEvents.BabyEvents.Contains(e), "a baby gets baby moments");
+            }
+
+            var newborn = LifeEvents.ForBaby(3, day, null, skill => false);
+            Ensure(newborn == null || newborn.Needs == MotorSkill.None, "a newborn only gets moments for any age");
+        }
+
+        Ensure(babyDays > 160 && babyDays < 240, "a baby has a moment about two days in three: " + babyDays);
         foreach (Species species in Enum.GetValues(typeof(Species)))
             Ensure(LifeEvents.All.Count(e => e.HappensTo(species)) >= 2, "every species has moments: " + species);
 

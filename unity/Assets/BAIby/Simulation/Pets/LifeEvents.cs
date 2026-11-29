@@ -24,12 +24,21 @@ namespace BAIby.Simulation.Pets
     public sealed class LifeEvent
     {
         public LifeEvent(string id, Species[] species, string text, params LifeChoice[] choices)
+            : this(id, species, MotorSkill.None, text, choices)
+        {
+        }
+
+        public LifeEvent(string id, Species[] species, MotorSkill needs, string text, params LifeChoice[] choices)
         {
             Id = id;
             Species = species;
+            Needs = needs;
             Text = text;
             Choices = choices;
         }
+
+        // A baby's moment that needs a skill first (sitting up for the spoon, walking for a wobble); None for any age.
+        public MotorSkill Needs { get; }
 
         public string Id { get; }
         // The species it can happen to (empty: every pet).
@@ -97,15 +106,59 @@ namespace BAIby.Simulation.Pets
                 new LifeChoice("Make a little swim-through", Trait.Playful, "{0} zips through the leaves again and again.")),
         };
 
+        // A baby's little moments: the same choices and traits, in a baby's world.
+        public static readonly IReadOnlyList<LifeEvent> BabyEvents = new[]
+        {
+            new LifeEvent("baby.spoon", Array.Empty<Species>(), MotorSkill.Sitting, "{0} drops the spoon on purpose, then giggles at you.",
+                new LifeChoice("Pick it up and laugh along", Trait.Playful, "You both laugh. {0} drops it again, of course."),
+                new LifeChoice("Show how to hold it", Trait.Curious, "{0} watches your hand and tries again, very seriously."),
+                new LifeChoice("Say a gentle \"all done\"", Trait.Gentle, "{0} hands you the spoon. All done, and a cuddle.")),
+            new LifeEvent("baby.dogbark", Array.Empty<Species>(), "A dog barks outside. {0}'s lip wobbles.",
+                new LifeChoice("Cuddle and hum a song", Trait.Gentle, "Your humming wins. {0} snuggles in, calm again."),
+                new LifeChoice("Look out of the window together", Trait.Brave, "{0} sees the fluffy dog and points. Not scary after all!"),
+                new LifeChoice("Wave hello to the dog", Trait.Friendly, "{0} waves a tiny hand. The dog wags back!")),
+            new LifeEvent("baby.visitor", Array.Empty<Species>(), MotorSkill.Sitting, "The neighbour's baby comes over. {0} stares at them, wide-eyed.",
+                new LifeChoice("Share the blocks", Trait.Friendly, "{0} hands over a block. A first friend!"),
+                new LifeChoice("Let them watch first", Trait.Gentle, "{0} watches from your lap, then reaches out a hand."),
+                new LifeChoice("Play peekaboo with both", Trait.Playful, "{0} and the little visitor giggle at peekaboo. The best sound.")),
+            new LifeEvent("baby.book", Array.Empty<Species>(), MotorSkill.Sitting, "{0} brings you the same book for the fifth time today.",
+                new LifeChoice("Read it again, with voices", Trait.Playful, "Silly voices! {0} laughs at the same page every time."),
+                new LifeChoice("Try a new book", Trait.Curious, "A new book! {0} pats every picture."),
+                new LifeChoice("Let them turn the pages", Trait.Brave, "{0} turns the pages all by themselves. So proud!")),
+            new LifeEvent("baby.bubbles", Array.Empty<Species>(), "Bubbles everywhere at bath time! {0} reaches for one.",
+                new LifeChoice("Pop them together", Trait.Playful, "Pop, pop, pop! {0} squeals with joy."),
+                new LifeChoice("Blow one big bubble", Trait.Curious, "{0} stares at the giant wobbly bubble. Wow."),
+                new LifeChoice("Let them splash", Trait.Brave, "SPLASH! {0} is soaked and delighted.")),
+            new LifeEvent("baby.mirror", Array.Empty<Species>(), "{0} spots another baby in the mirror!",
+                new LifeChoice("Say hello to the mirror baby", Trait.Friendly, "{0} waves at the mirror baby. It waves back!"),
+                new LifeChoice("Make funny faces together", Trait.Playful, "{0} copies your funny face. Giggles!"),
+                new LifeChoice("Point: that's you!", Trait.Curious, "{0} pats the mirror, then their own nose. Clever!")),
+            new LifeEvent("toddler.playdate", Array.Empty<Species>(), MotorSkill.Walking, "A little one from the park comes over to play with {0}.",
+                new LifeChoice("Build a tower together", Trait.Friendly, "{0} and their new friend build a tower, then knock it down. Giggles!"),
+                new LifeChoice("Take turns on the slide", Trait.Gentle, "{0} waits for their turn and cheers their friend on."),
+                new LifeChoice("Have a dance party", Trait.Playful, "{0} and their friend dance until they flop on the rug.")),
+            new LifeEvent("baby.wobble", Array.Empty<Species>(), MotorSkill.Walking, "{0} wobbles and sits down with a bump. Big eyes.",
+                new LifeChoice("Cuddle and kiss it better", Trait.Gentle, "A kiss, a cuddle, and {0} is smiling again."),
+                new LifeChoice("Cheer: up you get!", Trait.Brave, "{0} pushes up again, all by themselves. Hooray!"),
+                new LifeChoice("Laugh together: oops!", Trait.Playful, "\"Oops!\" you both say. {0} thinks it's hilarious.")),
+        };
+
         // Today's event for a pet, or null: about two days in three, never the same as the last one.
-        public static LifeEvent For(Species species, long seed, long day, string lastId)
+        public static LifeEvent For(Species species, long seed, long day, string lastId) =>
+            Pick(All, e => e.HappensTo(species), seed, day, lastId);
+
+        // Today's event for a baby, the same way, among the moments its skills allow (can: whether it has a skill).
+        public static LifeEvent ForBaby(long seed, long day, string lastId, Func<MotorSkill, bool> can) =>
+            Pick(BabyEvents, e => e.Needs == MotorSkill.None || (can != null && can(e.Needs)), seed, day, lastId);
+
+        private static LifeEvent Pick(IReadOnlyList<LifeEvent> from, Func<LifeEvent, bool> fits, long seed, long day, string lastId)
         {
             if (Roll(seed, day, 1) >= 0.67)
                 return null;
             var fitting = new List<LifeEvent>();
-            foreach (var e in All)
+            foreach (var e in from)
             {
-                if (e.HappensTo(species) && e.Id != lastId)
+                if (fits(e) && e.Id != lastId)
                     fitting.Add(e);
             }
 
@@ -115,6 +168,11 @@ namespace BAIby.Simulation.Pets
         public static LifeEvent Find(string id)
         {
             foreach (var e in All)
+            {
+                if (e.Id == id)
+                    return e;
+            }
+            foreach (var e in BabyEvents)
             {
                 if (e.Id == id)
                     return e;

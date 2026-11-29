@@ -443,3 +443,14 @@ The included character is a prototype asset for checking animation and game feed
 | Open a pet's room from its second day on | About two days in three, "A little moment" opens once a day when the room has nothing more pressing to say: e.g. "A rumble of thunder! Toffee dives under the sofa, eyes wide." with two or three choices. **Later** closes it for this visit. |
 | Pick a choice | The outcome ("You sit close and talk softly. Toffee creeps out and leans on you.") ends "Toffee is growing up gentle." with hearts. No choice is wrong. |
 | Open **Growth** after a few moments | The line under the cards starts with the leading traits ("Gentle and playful so far.") before the gift shelf. |
+| Open the nursery from the baby's second day on | Babies have their own moments about two days in three (a dropped spoon, a barking dog outside, a visiting baby, the same book again, bath bubbles, the mirror, a wobbly sit-down) with the same choices and traits. The outcome shows in the nursery's status line, and the baby's Growth line shows the leading traits. |
+
+## Toddler chapter
+
+| Step | Expected |
+| --- | --- |
+| Raise a baby to walking and first words, then to day 21 (or Bond 60) | The age line and Home card say "Toddler", and the room opens with "Pip is a toddler now! First little sentence: \"More banana, please!\" A new chapter begins." with stars (+25). The walker art stands in until the toddler illustrations arrive. |
+| Feed milk, banana and oats | Each food counts once; with all three: "Pip has tried every food!" (+25 stars). |
+| Change the nappy (Wash → nappy) five times | "Potty time! Pip is learning: 3 of 5.", then "Potty trained!" (+25 stars). |
+| Answer the neighbour's baby or the park playdate moment | "Pip made a first friend!" (+25 stars). |
+| Open **Growth** | "Toddler chapter 2 of 4: foods 2 of 3, potty 3 of 5." until "Toddler chapter complete!". |

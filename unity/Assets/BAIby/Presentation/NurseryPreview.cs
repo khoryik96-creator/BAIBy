@@ -258,6 +258,13 @@ namespace BAIby.Presentation
                 ShowPanel(NurseryPanel.Care);
             Paint(result.Reaction, (result.UnlockedSitting, result.UnlockedCrawling, result.UnlockedWalking),
                 action == CareAction.Play ? toy : (Toy?)null, food);
+            if (Enjoyed(result.Reaction) || action == CareAction.ChangeDiaper)
+            {
+                var chapter = NoteToddler(action, food);
+                if (chapter != null)
+                    status.text = chapter;
+            }
+
             return true;
         }
 
@@ -283,6 +290,9 @@ namespace BAIby.Presentation
             try
             {
                 Paint(Reaction.None, session.AdvancePreview(TimeSpan.FromDays(1)));
+                var chapter = NoteToddler();
+                if (chapter != null)
+                    status.text = chapter;
             }
             catch (Exception error)
             {
@@ -385,7 +395,9 @@ namespace BAIby.Presentation
                 $"{state.Name} is settled. Meals, play, bed and a wash each day keep the routine.");
             UpdateRoutineHelpers(state.Name, false, session.FeederStock, session.FeederCapacity);
             var growth = session.Growth;
-            development.UpdateDetails(state, age.text, status.text, growth, session.Bonding);
+            var babySlot = household?.Active?.Slot ?? -1;
+            var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) + ToddlerLine(state) : string.Empty;
+            development.UpdateDetails(state, age.text, traits.Length > 0 ? traits.Trim() : status.text, growth, session.Bonding);
             report.UpdateDetails(BabyReport.From(state), growth,
                 TemperamentLine(session.Security, session.Curiosity, state.Bond));
             UpdatePhotoTile();
@@ -405,6 +417,8 @@ namespace BAIby.Presentation
 
         private static string StageName(BabyState state)
         {
+            if (ToddlerChapter.IsToddler(state))
+                return "Toddler";
             if (state.CanWalk)
                 return "Early walker";
             if (state.CanCrawl)
@@ -573,7 +587,7 @@ namespace BAIby.Presentation
             LayoutCareSheet();
         }
 
-        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk, Game }
+        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk, Game, Moment }
 
         private void ShowPanel(NurseryPanel next)
         {

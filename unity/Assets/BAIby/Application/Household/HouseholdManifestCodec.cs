@@ -134,6 +134,17 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Toddlers.Count > 0)
+            {
+                var toddlers = new XElement("toddlers");
+                foreach (var pair in manifest.Toddlers)
+                    toddlers.Add(new XElement("toddler", new XAttribute("slot", pair.Key),
+                        new XAttribute("foods", string.Join(" ", pair.Value.Foods.Select(f => (int)f))),
+                        new XAttribute("potty", pair.Value.Potty), new XAttribute("friend", pair.Value.Friend),
+                        new XAttribute("done", string.Join(" ", pair.Value.Celebrated.Select(g => (int)g)))));
+                root.Add(toddlers);
+            }
+
             if (manifest.Traits.Count > 0)
             {
                 var traits = new XElement("traits");
@@ -313,6 +324,28 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var toddlersElement = root.Element("toddlers");
+                if (toddlersElement != null)
+                {
+                    // A record that does not read starts again; foods and goals a newer build added are dropped.
+                    var toddlers = new Dictionary<int, ToddlerRecord>();
+                    foreach (var element in toddlersElement.Elements("toddler"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        int potty;
+                        bool friend;
+                        if (!slot.HasValue || !int.TryParse((string)element.Attribute("potty"), System.Globalization.NumberStyles.None,
+                                System.Globalization.CultureInfo.InvariantCulture, out potty) ||
+                            !bool.TryParse((string)element.Attribute("friend"), out friend))
+                            continue;
+                        var foods = Numbers((string)element.Attribute("foods")).Where(n => Enum.IsDefined(typeof(Food), n)).Select(n => (Food)n);
+                        var done = Numbers((string)element.Attribute("done")).Where(n => Enum.IsDefined(typeof(ToddlerGoal), n)).Select(n => (ToddlerGoal)n);
+                        toddlers[slot.Value] = new ToddlerRecord(foods, potty, friend, done);
+                    }
+
+                    manifest = manifest.WithToddlers(toddlers);
+                }
+
                 var traitsElement = root.Element("traits");
                 if (traitsElement != null)
                 {
@@ -629,5 +662,14 @@ namespace BAIby.Application
 
         private static XElement Field(XElement root, string name) =>
             root.Element(name) ?? throw new InvalidDataException($"The household manifest is missing {name}.");
+
+        private static IEnumerable<int> Numbers(string list)
+        {
+            foreach (var token in (list ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (int.TryParse(token, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n))
+                    yield return n;
+            }
+        }
     }
 }

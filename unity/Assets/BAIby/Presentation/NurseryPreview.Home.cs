@@ -236,9 +236,15 @@ namespace BAIby.Presentation
             var failure = TakeCelebrations(companion.Slot, ref unlocked);
             Paint(Reaction.None, unlocked);
             // A memory, once a day, when nothing was announced.
-            if (!unlocked.UnlockedSitting && !unlocked.UnlockedCrawling && !unlocked.UnlockedWalking &&
-                TryRecall(companion, out var memory))
+            var quiet = !unlocked.UnlockedSitting && !unlocked.UnlockedCrawling && !unlocked.UnlockedWalking;
+            var chapter = quiet ? NoteToddler() : null;
+            if (chapter != null)
+                status.text = chapter;
+            else if (quiet && TryRecall(companion, out var memory))
                 status.text = memory;
+            // Or a little moment with choices, about two days in three.
+            else if (quiet && failure == null)
+                TryOpenLifeEvent(companion);
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", unlocked);
             return unlocked;
@@ -825,7 +831,7 @@ namespace BAIby.Presentation
                 var stage = HouseholdRules.StageOf(state);
                 card.Picture.sprite = Portrait(stage);
                 card.Picture.enabled = card.Picture.sprite != null;
-                card.Stage.text = StageDay(StageTitle(stage), state.Age);
+                card.Stage.text = StageDay(ToddlerChapter.IsToddler(state) ? "Toddler" : StageTitle(stage), state.Age);
                 if (card.Resting)
                 {
                     ShowMood(card, "Resting quietly", Mist, Muted, Divider);

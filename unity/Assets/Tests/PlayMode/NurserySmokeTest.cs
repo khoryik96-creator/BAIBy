@@ -1781,6 +1781,11 @@ namespace BAIby.Tests
 
         private static void Tap(GameObject view, string name)
         {
+            // A little moment (life event) may open on a room's later days: these tests answer it later.
+            var later = view.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Moment later" && b.gameObject.activeInHierarchy);
+            if (later != null && name != "Moment later" && !name.StartsWith("Moment choice", System.StringComparison.Ordinal))
+                ExecuteEvents.Execute(later.gameObject, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left },
+                    ExecuteEvents.pointerClickHandler);
             var button = Child<Button>(view, name);
             Assert.That(button.gameObject.activeInHierarchy && button.interactable, Is.True, name);
             var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
