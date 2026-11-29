@@ -20,6 +20,7 @@ static class ProgressChecks
         NewDay();
         Saved();
         LevelLooks();
+        Shop();
         Console.WriteLine("Progress checks passed.");
     }
 
@@ -139,6 +140,37 @@ static class ProgressChecks
         Ensure(EarnedLooks.CanWear(worn, worn.WithHeadwear(Headwear.Bow), 0, 1), "a level look already worn stays wearable");
         Ensure(new[] { Outfit.Peach, Outfit.Seafoam, Outfit.Plum, Outfit.Sunny }.Select(EarnedLooks.LevelFor).SequenceEqual(new[] { 3, 5, 7, 10 }),
             "levels 3, 5, 7 and 10");
+    }
+
+    // The Star Shop: stars buy free-game looks once the level opens them; the level never drops; a shop outfit needs
+    // buying (or is already worn); purchases are saved with the household.
+    private static void Shop()
+    {
+        var owned = new List<string>();
+        var poor = new CarerProgress(10, 10, Day, 0, Array.Empty<DailyGoal>(), false);
+        Ensure(StarShop.Buy(poor, owned, "shop.wear-color.peach").Result == ShopResult.NeedsStars, "not enough stars yet");
+        var rich = new CarerProgress(500, 1000, Day, 0, Array.Empty<DailyGoal>(), false);
+        Ensure(StarShop.Buy(rich, owned, "shop.outfit.denim").Result == ShopResult.Bought, "level 6 with 500 stars buys Denim");
+        var low = new CarerProgress(500, 60, Day, 0, Array.Empty<DailyGoal>(), false);
+        Ensure(StarShop.Buy(low, owned, "shop.outfit.denim").Result == ShopResult.NeedsLevel, "Denim waits for level 6");
+        var (after, result) = StarShop.Buy(rich, owned, "shop.outfit.cocoa");
+        Ensure(result == ShopResult.Bought && after.Stars == 440 && after.LifetimeStars == 1000 && after.Level == rich.Level,
+            "buying spends stars, never the level");
+        owned.Add("shop.outfit.cocoa");
+        Ensure(StarShop.Buy(after, owned, "shop.outfit.cocoa").Result == ShopResult.AlreadyOwned, "bought once");
+        Ensure(StarShop.Buy(rich, owned, "shop.nothing").Result == ShopResult.Unknown, "unknown items are refused");
+        Ensure(StarShop.Items.Select(i => i.Id).Distinct().Count() == StarShop.Items.Count, "item IDs are unique");
+
+        var plain = BabyAppearance.Default;
+        Ensure(!EarnedLooks.CanWear(plain, plain.WithOutfit(Outfit.Cocoa), 0, 10, _ => false), "a shop outfit needs buying");
+        Ensure(EarnedLooks.CanWear(plain, plain.WithOutfit(Outfit.Cocoa), 0, 10, o => o == Outfit.Cocoa), "bought, it can be worn");
+
+        const string empty = "<household version=\"1\" active=\"1\"><companions>" +
+            "<companion slot=\"1\" adopted=\"639028224000000000\" /></companions><celebrations /><keepsakes /></household>";
+        var manifest = HouseholdManifestCodec.Decode(empty).WithShopOwned(owned);
+        var back = HouseholdManifestCodec.Decode(HouseholdManifestCodec.Encode(manifest));
+        Ensure(back.ShopOwned.SequenceEqual(owned), "purchases round-trip");
+        Ensure(!HouseholdManifestCodec.Encode(HouseholdManifestCodec.Decode(empty)).Contains("<shop"), "nothing saved before a purchase");
     }
 
     private static Deed For(GoalKind kind)

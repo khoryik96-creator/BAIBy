@@ -212,6 +212,16 @@ namespace BAIby.Application
             return picked.AsReadOnly();
         }
 
+        // Star Shop items the household bought (StarShop IDs). Saved while any are owned.
+        public IReadOnlyList<string> ShopOwned { get; private set; } = Array.Empty<string>();
+
+        public HouseholdManifest WithShopOwned(IEnumerable<string> ids)
+        {
+            var copy = Copy();
+            copy.ShopOwned = (ids ?? throw new ArgumentNullException(nameof(ids))).Distinct().ToList().AsReadOnly();
+            return copy;
+        }
+
         // Stars, today's goals and the carer level (ProgressRules). Saved once anything is earned.
         public CarerProgress Progress { get; private set; } = CarerProgress.Empty;
 
@@ -244,6 +254,7 @@ namespace BAIby.Application
                 PetRoomTheme = PetRoomTheme,
                 ReminderMoments = ReminderMoments,
                 Progress = Progress,
+                ShopOwned = ShopOwned,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

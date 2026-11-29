@@ -37,14 +37,20 @@ namespace BAIby.Simulation
             CanWear(current, next, longestRhythm, ProgressRules.MaxLevel);
 
         // With the household's carer level: a level outfit also needs its level (or is already worn).
-        public static bool CanWear(BabyAppearance current, BabyAppearance next, int longestRhythm, int carerLevel)
+        public static bool CanWear(BabyAppearance current, BabyAppearance next, int longestRhythm, int carerLevel) =>
+            CanWear(current, next, longestRhythm, carerLevel, null);
+
+        // And a Star Shop outfit needs to be bought (bought null: every shop look counts as bought).
+        public static bool CanWear(BabyAppearance current, BabyAppearance next, int longestRhythm, int carerLevel,
+            Func<Outfit, bool> bought)
         {
             if (next == null)
                 throw new ArgumentNullException(nameof(next));
 
             current = current ?? BabyAppearance.Default;
             return (next.Headwear == current.Headwear || RhythmFor(next.Headwear) <= longestRhythm) &&
-                (next.Outfit == current.Outfit || (RhythmFor(next.Outfit) <= longestRhythm && LevelFor(next.Outfit) <= carerLevel));
+                (next.Outfit == current.Outfit || (RhythmFor(next.Outfit) <= longestRhythm && LevelFor(next.Outfit) <= carerLevel &&
+                    (StarShop.ForOutfit(next.Outfit) == null || bought == null || bought(next.Outfit))));
         }
     }
 }

@@ -330,7 +330,10 @@
     "Peach": 17,
     "Seafoam": 18,
     "Plum": 19,
-    "Sunny": 20
+    "Sunny": 20,
+    "Cocoa": 21,
+    "Cherry": 22,
+    "Denim": 23
   },
   "Personality": {
     "Shy": 0,
@@ -499,6 +502,10 @@
     "Normal": 0,
     "Away": 1,
     "Helper": 2
+  },
+  "ShopKind": {
+    "Outfit": 0,
+    "PetColour": 1
   },
   "SkinTone": {
     "Warm": 0,

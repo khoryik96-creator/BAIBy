@@ -125,6 +125,9 @@ namespace BAIby.Application
                     new XAttribute("goals", string.Join(" ", goals))));
             }
 
+            if (manifest.ShopOwned.Count > 0)
+                root.Add(new XElement("shop", new XAttribute("owned", string.Join(" ", manifest.ShopOwned))));
+
             if (manifest.ReminderMoments.Count > 0)
             {
                 var at = new List<string>();
@@ -239,6 +242,13 @@ namespace BAIby.Application
                 var progress = root.Element("progress");
                 if (progress != null)
                     manifest = manifest.WithProgress(DecodeProgress(progress));
+                var shop = root.Element("shop");
+                if (shop != null)
+                {
+                    // An item a newer build added is kept, so the purchase survives this build rewriting the manifest.
+                    manifest = manifest.WithShopOwned(((string)Attribute(shop, "owned"))
+                        .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+                }
                 var reminders = root.Element("reminders");
                 if (reminders != null)
                 {

@@ -279,14 +279,15 @@ namespace BAIby.Simulation
         }
 
         // Whether the look can be worn: earned looks need the care rhythm that earns them (or are already worn).
-        public bool CanWear(BabyState state, BabyAppearance look, bool unlockEarned = false, int carerLevel = ProgressRules.MaxLevel)
+        public bool CanWear(BabyState state, BabyAppearance look, bool unlockEarned = false, int carerLevel = ProgressRules.MaxLevel,
+            Func<Outfit, bool> bought = null)
         {
             if (state == null)
                 throw new ArgumentNullException(nameof(state));
             if (look == null)
                 throw new ArgumentNullException(nameof(look));
 
-            return unlockEarned || EarnedLooks.CanWear(state.Appearance, look, Bonding(state).LongestRhythm, carerLevel);
+            return unlockEarned || EarnedLooks.CanWear(state.Appearance, look, Bonding(state).LongestRhythm, carerLevel, bought);
         }
 
         // A baby saved before Bond's record or the journal existed gets them on first use.

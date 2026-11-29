@@ -100,6 +100,7 @@ namespace BAIby.Application
         private bool talkTyping;
         private readonly List<CareMoment> reminderMoments = new List<CareMoment>();
         private CarerProgress progress = CarerProgress.Empty;
+        private readonly List<string> shopOwned = new List<string>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
         private int activeSlot;
@@ -206,6 +207,33 @@ namespace BAIby.Application
 
         // Stars, today's goals and the carer level (ProgressRules), as of today.
         public CarerProgress Progress => ProgressRules.On(progress, PetCareDays.DayNumber(now()));
+
+        // The Star Shop: what the household bought, and buying with stars (saved with the manifest).
+        public IReadOnlyList<string> ShopOwned => shopOwned.AsReadOnly();
+
+        public bool OwnsShopItem(string id) => shopOwned.Contains(id);
+
+        public ShopResult BuyFromShop(string id)
+        {
+            var (next, result) = StarShop.Buy(Progress, shopOwned, id);
+            if (result != ShopResult.Bought)
+                return result;
+            var before = progress;
+            progress = next;
+            shopOwned.Add(id);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                progress = before;
+                shopOwned.Remove(id);
+                throw;
+            }
+
+            return result;
+        }
 
         // What progression brought since the screen last asked (stars, goals, a new level), once.
         public ProgressNews TakeProgressNews()
@@ -1007,6 +1035,7 @@ namespace BAIby.Application
             session.Helpers = () => Helpers;
             session.TalkTyping = () => talkTyping;
             session.CarerLevel = () => Progress.Level;
+            session.ShopOwns = outfit => StarShop.ForOutfit(outfit) is ShopItem item && shopOwned.Contains(item.Id);
             return session;
         }
 
@@ -1133,6 +1162,8 @@ namespace BAIby.Application
             reminderMoments.Clear();
             reminderMoments.AddRange(manifest.ReminderMoments);
             progress = manifest.Progress;
+            shopOwned.Clear();
+            shopOwned.AddRange(manifest.ShopOwned);
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
             var active = Find(manifest.ActiveSlot);
@@ -1259,6 +1290,8 @@ namespace BAIby.Application
                 manifest = manifest.WithReminderMoments(reminderMoments);
             if (progress.LifetimeStars > 0)
                 manifest = manifest.WithProgress(progress);
+            if (shopOwned.Count > 0)
+                manifest = manifest.WithShopOwned(shopOwned);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

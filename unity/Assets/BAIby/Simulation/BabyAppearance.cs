@@ -14,7 +14,9 @@ namespace BAIby.Simulation
         Rosebud = 12, Marigold = 13, GardenMint = 14, Bluebell = 15,
         FernGold = 16,
         // Carer-level rewards (EarnedLooks.LevelFor, ProgressRules): earned with care, never sold.
-        Peach = 17, Seafoam = 18, Plum = 19, Sunny = 20
+        Peach = 17, Seafoam = 18, Plum = 19, Sunny = 20,
+        // Star Shop looks (StarShop): bought with stars earned through care, never sold for money.
+        Cocoa = 21, Cherry = 22, Denim = 23
     }
     public enum Headwear { None = 0, Bow = 1, BearBeanie = 2, BucketHat = 3, DaisyClip = 4, PomBeanie = 5, SunHat = 6 }
 
