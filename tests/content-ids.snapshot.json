@@ -157,6 +157,15 @@
     "HopCircuit": 18,
     "FlopOfTrust": 19
   },
+  "Deed": {
+    "Meal": 0,
+    "OnTime": 1,
+    "Together": 2,
+    "Play": 3,
+    "Tidy": 4,
+    "Bedtime": 5,
+    "Photo": 6
+  },
   "DevelopmentTrack": {
     "Motor": 0,
     "Learning": 1,
@@ -201,6 +210,15 @@
     "Milk": 0,
     "Banana": 1,
     "Oats": 2
+  },
+  "GoalKind": {
+    "OnTime": 0,
+    "Meals": 1,
+    "Play": 2,
+    "Together": 3,
+    "Tidy": 4,
+    "Bedtime": 5,
+    "Photo": 6
   },
   "HairColor": {
     "Chestnut": 0,

@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BAIby.Simulation;
+
+// Progression (docs/care-and-growth.md, Progression): stars from care under a daily cap, three daily goals with
+// bonuses, milestone bonuses, carer levels at 25 * n * (n - 1) lifetime stars, and a new day's fresh goals.
+static class ProgressChecks
+{
+    private const long Day = 20_000;
+
+    public static void Run()
+    {
+        Levels();
+        Deeds();
+        Goals();
+        StarsAndCap();
+        GoalBonuses();
+        NewDay();
+        Console.WriteLine("Progress checks passed.");
+    }
+
+    private static void Levels()
+    {
+        Ensure(ProgressRules.LevelFor(0) == 1 && ProgressRules.LevelFor(49) == 1, "a new carer is level 1");
+        Ensure(ProgressRules.LevelFor(50) == 2 && ProgressRules.LevelFor(150) == 3 && ProgressRules.LevelFor(2250) == 10,
+            "levels need 25 * n * (n - 1) lifetime stars");
+        Ensure(ProgressRules.LevelFor(long.MaxValue) == ProgressRules.MaxLevel, "levels stop at the cap");
+    }
+
+    private static void Deeds()
+    {
+        Ensure(ProgressRules.DeedsFor(CareTags.Meal, CareReason.MealOnTime).SequenceEqual(new[] { Deed.Meal, Deed.OnTime }),
+            "an on-time meal is a meal and on time");
+        Ensure(ProgressRules.DeedsFor(CareTags.Meal, CareReason.MealLate).SequenceEqual(new[] { Deed.Meal }), "a late meal is a meal");
+        Ensure(ProgressRules.DeedsFor(CareTags.Together | CareTags.Play, CareReason.PlayOnTime).SequenceEqual(new[] { Deed.Play, Deed.OnTime }),
+            "wand play on time is play");
+        Ensure(ProgressRules.DeedsFor(CareTags.Together | CareTags.Comfort, CareReason.TogetherCounted).SequenceEqual(new[] { Deed.Together }),
+            "a cuddle is together time");
+        Ensure(ProgressRules.DeedsFor(CareTags.Walk | CareTags.Together, CareReason.WalkOnTime).SequenceEqual(new[] { Deed.Play, Deed.OnTime }),
+            "a walk on time is play and on time");
+        Ensure(ProgressRules.DeedsFor(CareTags.None, CareReason.NoRoutineTag).Count == 0, "untagged care earns nothing");
+    }
+
+    private static void Goals()
+    {
+        var seen = new HashSet<string>();
+        for (long day = Day; day < Day + 60; day++)
+        {
+            var goals = ProgressRules.GoalsFor(day);
+            Ensure(goals.Count == 3 && goals.Select(g => g.Kind).Distinct().Count() == 3, "three different goals a day");
+            Ensure(ProgressRules.GoalsFor(day).Select(g => g.Kind).SequenceEqual(goals.Select(g => g.Kind)), "the day picks them");
+            seen.Add(string.Join(",", goals.Select(g => g.Kind)));
+        }
+        Ensure(seen.Count >= 8, "the goals vary from day to day (" + seen.Count + " sets in 60 days)");
+    }
+
+    private static void StarsAndCap()
+    {
+        var progress = ProgressRules.On(CarerProgress.Empty, Day);
+        var (after, news) = ProgressRules.Record(progress, Day, new[] { Deed.Meal, Deed.OnTime });
+        Ensure(news.StarsGained >= 5 && after.Stars == news.StarsGained && after.LifetimeStars == after.Stars,
+            "an on-time meal earns 2 + 3 stars (and any goal it completes)");
+        for (var i = 0; i < 200; i++)
+            (after, _) = ProgressRules.Record(after, Day, new[] { Deed.Together });
+        Ensure(after.CareStarsToday == ProgressRules.DailyCareCap, "care stars stop at the daily cap");
+        var capped = after.Stars;
+        (after, news) = ProgressRules.Record(after, Day, new[] { Deed.Together });
+        Ensure(after.Stars == capped && news.StarsGained == 0, "past the cap, care earns nothing more today");
+        (after, news) = ProgressRules.Milestone(after, Day);
+        Ensure(news.StarsGained == ProgressRules.MilestoneBonus, "a milestone pays outside the cap");
+    }
+
+    private static void GoalBonuses()
+    {
+        var progress = ProgressRules.On(CarerProgress.Empty, Day);
+        var deeds = new List<Deed>();
+        foreach (var goal in progress.Goals)
+            for (var i = 0; i < goal.Target; i++)
+                deeds.Add(For(goal.Kind));
+        ProgressNews news = ProgressNews.None;
+        var completed = new List<GoalKind>();
+        var allDone = false;
+        foreach (var deed in deeds)
+        {
+            (progress, news) = ProgressRules.Record(progress, Day, new[] { deed });
+            completed.AddRange(news.GoalsCompleted);
+            allDone |= news.AllGoalsDone;
+        }
+        Ensure(progress.Goals.All(g => g.Done) && completed.Count == 3, "each goal completes once");
+        Ensure(allDone && progress.BonusTaken, "all three pay the day's bonus once");
+        var stars = progress.Stars;
+        (progress, news) = ProgressRules.Record(progress, Day, new[] { For(progress.Goals[0].Kind) });
+        Ensure(!news.AllGoalsDone && news.GoalsCompleted.Count == 0, "no second bonus");
+        Ensure(ProgressRules.LevelFor(stars) >= 2, "a full first day reaches level 2 (" + stars + " stars)");
+    }
+
+    private static void NewDay()
+    {
+        var (progress, _) = ProgressRules.Record(ProgressRules.On(CarerProgress.Empty, Day), Day, new[] { Deed.Photo, Deed.Meal });
+        var tomorrow = ProgressRules.On(progress, Day + 1);
+        Ensure(tomorrow.Stars == progress.Stars && tomorrow.CareStarsToday == 0 && !tomorrow.BonusTaken,
+            "a new day keeps the stars, resets the cap and the bonus");
+        Ensure(tomorrow.Goals.All(g => g.Count == 0), "a new day brings fresh goals");
+        Ensure(ProgressRules.On(tomorrow, Day + 1) == tomorrow, "the same day is unchanged");
+    }
+
+    private static Deed For(GoalKind kind)
+    {
+        switch (kind)
+        {
+            case GoalKind.OnTime: return Deed.OnTime;
+            case GoalKind.Meals: return Deed.Meal;
+            case GoalKind.Play: return Deed.Play;
+            case GoalKind.Together: return Deed.Together;
+            case GoalKind.Tidy: return Deed.Tidy;
+            case GoalKind.Bedtime: return Deed.Bedtime;
+            default: return Deed.Photo;
+        }
+    }
+
+    private static void Ensure(bool condition, string description)
+    {
+        if (!condition)
+            throw new InvalidOperationException("Progress check failed: " + description);
+    }
+}
