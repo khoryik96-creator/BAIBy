@@ -101,6 +101,7 @@ namespace BAIby.Application
         private readonly List<CareMoment> reminderMoments = new List<CareMoment>();
         private CarerProgress progress = CarerProgress.Empty;
         private readonly List<string> shopOwned = new List<string>();
+        private readonly Dictionary<int, string> signatures = new Dictionary<int, string>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
         private int activeSlot;
@@ -207,6 +208,29 @@ namespace BAIby.Application
 
         // Stars, today's goals and the carer level (ProgressRules), as of today.
         public CarerProgress Progress => ProgressRules.On(progress, PetCareDays.DayNumber(now()));
+
+        // The carer's signature on a pet's adoption certificate (null when unsigned).
+        public string SignatureFor(int slot) => signatures.TryGetValue(slot, out var value) ? value : null;
+
+        public void SetSignature(int slot, string strokes)
+        {
+            if (!HouseholdManifest.IsSignature(strokes))
+                throw new ArgumentException("A signature is strokes of points.", nameof(strokes));
+            var before = SignatureFor(slot);
+            signatures[slot] = strokes;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (before == null)
+                    signatures.Remove(slot);
+                else
+                    signatures[slot] = before;
+                throw;
+            }
+        }
 
         // The Star Shop: what the household bought, and buying with stars (saved with the manifest).
         public IReadOnlyList<string> ShopOwned => shopOwned.AsReadOnly();
@@ -1167,6 +1191,9 @@ namespace BAIby.Application
             progress = manifest.Progress;
             shopOwned.Clear();
             shopOwned.AddRange(manifest.ShopOwned);
+            signatures.Clear();
+            foreach (var pair in manifest.Signatures)
+                signatures[pair.Key] = pair.Value;
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
             var active = Find(manifest.ActiveSlot);
@@ -1295,6 +1322,16 @@ namespace BAIby.Application
                 manifest = manifest.WithProgress(progress);
             if (shopOwned.Count > 0)
                 manifest = manifest.WithShopOwned(shopOwned);
+            // Only the signatures of companions still in the household.
+            var kept = new Dictionary<int, string>();
+            foreach (var pair in signatures)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    kept[pair.Key] = pair.Value;
+            }
+
+            if (kept.Count > 0)
+                manifest = manifest.WithSignatures(kept);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

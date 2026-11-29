@@ -24,7 +24,7 @@ namespace BAIby.Presentation
         private void BuildStoryPanels()
         {
             homeReady = new HomeReadyPanel(Tray("Home Ready Panel", false, HomeReadyPanel.Height), HomeReadyBack, BringPetHome);
-            certificate = new CertificatePanel(Tray("Certificate Panel", false, CertificatePanel.Height), CloseCertificate);
+            certificate = new CertificatePanel(Tray("Certificate Panel", false, CertificatePanel.Height), CloseCertificate, SignCertificate);
         }
 
         private void ShowHomeReady()
@@ -41,12 +41,48 @@ namespace BAIby.Presentation
             ShowPetAdoptionPage(2);
         }
 
-        // Every item set out: the pet comes home, then its certificate.
+        // Every item set out: the adoption certificate to sign, with the official name, before the pet comes home.
         private void BringPetHome()
         {
+            view = HouseholdView.Certificate;
+            ApplyHouseholdView();
+            certificate.ShowSigning(petAdoption.NameField.text.Trim(), BreedName(draftBreed), SpeciesName(draftSpecies),
+                household.Now, household.Progress.Level);
+            certificate.FocusName();
+        }
+
+        // Signed: the pet is adopted with its official name, the signature is saved, and the stamp lands.
+        private void SignCertificate()
+        {
+            var name = certificate.OfficialName;
+            if (string.IsNullOrWhiteSpace(name) || !PetState.IsSavableName(name))
+            {
+                certificate.Hint("Give your pet an official name (letters, numbers and spaces).");
+                return;
+            }
+
+            if (certificate.SignaturePoints < 4)
+            {
+                certificate.Hint("Sign on the line to make it official.");
+                return;
+            }
+
+            var strokes = certificate.Signature;
+            petAdoption.NameField.text = name;
             view = HouseholdView.PetAdoption;
-            if (AdoptPetNow() is HouseholdCompanion companion)
-                ShowCertificate(companion, true);
+            if (!(AdoptPetNow() is HouseholdCompanion companion))
+                return;
+            try
+            {
+                household.SetSignature(companion.Slot, strokes);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+            }
+
+            ShowCertificate(companion, true);
+            FloatHearts(6, "Star");
         }
 
         private void ShowCertificate(HouseholdCompanion companion, bool arrival)
@@ -60,7 +96,7 @@ namespace BAIby.Presentation
             ApplyHouseholdView();
             var days = Math.Max(1, (int)Math.Floor((household.Now - companion.AdoptedAt).TotalDays) + 1);
             certificate.Show(state.Name, BreedName(state.Appearance.Breed), SpeciesName(state.Species), companion.AdoptedAt,
-                days, household.Progress.Level, arrival);
+                days, household.Progress.Level, arrival, household.SignatureFor(companion.Slot));
             certificate.Close.Select();
         }
 
@@ -220,41 +256,138 @@ namespace BAIby.Presentation
 
         private sealed class CertificatePanel
         {
-            public const float Height = 470;
+            public const float Height = 600;
 
             private readonly Text title;
             private readonly Text body;
+            private readonly Text nameLabel;
+            private readonly InputField nameField;
+            private readonly SignaturePad pad;
+            private readonly Text padCaption;
+            private readonly Text stamp;
+            private readonly Button clear;
+            private readonly Button sign;
+            private readonly Text hint;
 
             public GameObject Root { get; }
             public Button Close { get; }
+            public string OfficialName => nameField.text.Trim();
+            public int SignaturePoints => pad.PointCount;
+            public string Signature => pad.Encode();
 
-            public CertificatePanel(RectTransform content, Action close)
+            public CertificatePanel(RectTransform content, Action close, Action signIt)
             {
                 Root = content.parent.gameObject;
                 var card = Box("Certificate Card", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(card, 0, 1, 8, 372, 3, 3);
+                PlaceFromTop(card, 0, 1, 8, 500, 3, 3);
                 SoftShapes.Radius(Surface(card, Butter), Px(20));
                 var edge = Box("Certificate Edge", card, Vector2.zero, Vector2.one, new Vector2(Px(6), Px(6)), new Vector2(-Px(6), -Px(6)));
                 SoftShapes.Dashed(Surface(edge, ButterInk), Px(16));
                 title = Label("Certificate Title", card, "", 34, ButterInk, TextAnchor.UpperCenter,
                     new Vector2(Px(16), 0), Vector2.one, new Vector2(-Px(16), -Px(16)), FontStyle.Bold);
                 FitText(title, 22, 34);
-                body = Label("Certificate Body", card, "", 23, Ink, TextAnchor.MiddleCenter,
-                    new Vector2(Px(18), Px(12)), Vector2.one, new Vector2(-Px(18), -Px(52)));
-                FitText(body, 15, 23);
+                body = Label("Certificate Body", card, "", 22, Ink, TextAnchor.UpperCenter, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(body, 14, 22);
+                PlaceFromTop(body.rectTransform, 0, 1, 70, 250, 24, 24);
+
+                // The official name, typed on the certificate itself.
+                nameLabel = Label("Certificate Name Label", card, "Official name", 18, ButterInk, TextAnchor.MiddleLeft,
+                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                PlaceFromTop(nameLabel.rectTransform, 0, 1, 252, 280, 28, 28);
+                var field = Box("Certificate Name", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(field, 0, 1, 282, 344, 24, 24);
+                nameField = field.gameObject.AddComponent<InputField>();
+                nameField.targetGraphic = TextField(field);
+                nameField.characterLimit = 28;
+                nameField.lineType = InputField.LineType.SingleLine;
+                nameField.textComponent = Label("Certificate Name Text", field, "", 28, Ink, TextAnchor.MiddleCenter,
+                    new Vector2(16, 0), Vector2.one, new Vector2(-16, 0), FontStyle.Bold);
+
+                // The signing line: a finger (or the mouse) signs on it.
+                var padBox = Box("Certificate Signature", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(padBox, 0, 1, 352, 452, 28, 28);
+                var padSurface = Surface(padBox, new Color(1, 1, 1, 0.55f));
+                padSurface.raycastTarget = true;
+                SoftShapes.Radius(padSurface, Px(12));
+                var line = Box("Certificate Signature Line", padBox, new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.18f),
+                    new Vector2(0, -1), new Vector2(0, 1));
+                Surface(line, ButterInk);
+                pad = padBox.gameObject.AddComponent<SignaturePad>();
+                padCaption = Label("Certificate Sign Here", card, "Sign here", 17, ButterInk, TextAnchor.MiddleLeft,
+                    Vector2.zero, Vector2.one, Vector2.zero);
+                PlaceFromTop(padCaption.rectTransform, 0, 1, 454, 480, 30, 30);
+
+                // The stamp that lands once it is signed.
+                stamp = Label("Certificate Stamp", card, "OFFICIAL", 26, new Color(0.78f, 0.27f, 0.3f, 0.9f), TextAnchor.MiddleCenter,
+                    new Vector2(0.62f, 0), new Vector2(0.62f, 0), Vector2.zero, FontStyle.Bold);
+                var stampRect = stamp.rectTransform;
+                stampRect.anchorMin = stampRect.anchorMax = new Vector2(0.76f, 0.2f);
+                stampRect.sizeDelta = new Vector2(Px(110), Px(36));
+                stampRect.localRotation = Quaternion.Euler(0, 0, 14);
+
+                hint = Label("Certificate Hint", content, "", 19, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(hint, 14, 19);
+                PlaceFromTop(hint.rectTransform, 0, 1, 504, 528, 6, 6);
+
+                clear = ActionButton("Clear signature", content, 0, 0.3f, 0, 0, () => pad.Clear(), Mist, Ink);
+                clear.GetComponentInChildren<Text>().text = "Clear";
+                PlaceFromTop((RectTransform)clear.transform, 0, 0.3f, 528, 594, 3, 3);
+                SoftShapes.Round(clear.image, 1f);
+                sign = ActionButton("Sign certificate", content, 0.3f, 1, 0, 0, signIt, Fern, Color.white);
+                sign.GetComponentInChildren<Text>().text = "Sign & welcome home";
+                FitText(sign.GetComponentInChildren<Text>(), 15, 22);
+                PlaceFromTop((RectTransform)sign.transform, 0.3f, 1, 528, 594, 3, 3);
+                SoftShapes.Round(sign.image, 1f);
+                SoftShapes.Lift(sign.gameObject);
                 Close = ActionButton("Close certificate", content, 0, 1, 0, 0, close, Fern, Color.white);
                 Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0, 1, 384, 456, 3, 3);
+                PlaceFromTop((RectTransform)Close.transform, 0, 1, 528, 594, 3, 3);
                 SoftShapes.Round(Close.image, 1f);
                 Root.SetActive(false);
             }
 
-            public void Show(string name, string breed, string species, DateTimeOffset adopted, int days, int level, bool arrival)
+            // Before the pet comes home: type the official name and sign.
+            public void ShowSigning(string name, string breed, string species, DateTimeOffset today, int level)
+            {
+                title.text = "Adoption certificate";
+                body.text = $"This certifies that a {breed} {species.ToLowerInvariant()}\nis officially joining the family,\n" +
+                    $"named below.\n\nGotcha day: {today.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}\nCarer level {level}";
+                nameField.text = name;
+                nameField.interactable = true;
+                nameLabel.gameObject.SetActive(true);
+                nameField.gameObject.SetActive(true);
+                pad.ReadOnly = false;
+                pad.Clear();
+                padCaption.text = "Sign here with your finger";
+                stamp.gameObject.SetActive(false);
+                hint.text = string.Empty;
+                clear.gameObject.SetActive(true);
+                sign.gameObject.SetActive(true);
+                Close.gameObject.SetActive(false);
+            }
+
+            public void FocusName() => nameField.Select();
+
+            public void Hint(string text) => hint.text = text;
+
+            // Signed (just now, or on a gotcha day): the name, the saved signature and the stamp.
+            public void Show(string name, string breed, string species, DateTimeOffset adopted, int days, int level, bool arrival,
+                string signature)
             {
                 title.text = arrival ? "Adoption certificate" : $"Happy gotcha day, {name}!";
                 var date = adopted.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
-                body.text = $"This certifies that\n{name}\nthe {breed} {species.ToLowerInvariant()}\nis part of the family.\n\n" +
+                body.text = $"This certifies that\n{name}\nthe {breed} {species.ToLowerInvariant()}\nis officially part of the family.\n\n" +
                     $"Gotcha day: {date}\n" + (arrival ? "Day 1 together" : $"{days} days together") + $" · Carer level {level}";
+                nameLabel.gameObject.SetActive(false);
+                nameField.gameObject.SetActive(false);
+                pad.ReadOnly = true;
+                pad.Show(signature);
+                padCaption.text = signature != null ? "Signed by the carer" : string.Empty;
+                stamp.gameObject.SetActive(true);
+                hint.text = string.Empty;
+                clear.gameObject.SetActive(false);
+                sign.gameObject.SetActive(false);
+                Close.gameObject.SetActive(true);
             }
         }
     }

@@ -212,6 +212,39 @@ namespace BAIby.Application
             return picked.AsReadOnly();
         }
 
+        // The carer's signature on each pet's adoption certificate, by slot: strokes of points on a 100 x 40 pad,
+        // "x,y;x,y|x,y;..." (at most MaxSignature characters). Saved while any are signed.
+        public const int MaxSignature = 2400;
+        public IReadOnlyDictionary<int, string> Signatures { get; private set; } = new Dictionary<int, string>();
+
+        public HouseholdManifest WithSignatures(IReadOnlyDictionary<int, string> signatures)
+        {
+            var copy = Copy();
+            var kept = new Dictionary<int, string>();
+            foreach (var pair in signatures ?? throw new ArgumentNullException(nameof(signatures)))
+            {
+                if (IsSignature(pair.Value))
+                    kept[pair.Key] = pair.Value;
+            }
+
+            copy.Signatures = kept;
+            return copy;
+        }
+
+        // Digits, commas, semicolons and bars only, within the length limit.
+        public static bool IsSignature(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length > MaxSignature)
+                return false;
+            foreach (var c in value)
+            {
+                if (!(c >= '0' && c <= '9') && c != ',' && c != ';' && c != '|')
+                    return false;
+            }
+
+            return true;
+        }
+
         // Star Shop items the household bought (StarShop IDs). Saved while any are owned.
         public IReadOnlyList<string> ShopOwned { get; private set; } = Array.Empty<string>();
 
@@ -255,6 +288,7 @@ namespace BAIby.Application
                 ReminderMoments = ReminderMoments,
                 Progress = Progress,
                 ShopOwned = ShopOwned,
+                Signatures = Signatures,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

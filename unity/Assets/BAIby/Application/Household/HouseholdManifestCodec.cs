@@ -125,6 +125,14 @@ namespace BAIby.Application
                     new XAttribute("goals", string.Join(" ", goals))));
             }
 
+            if (manifest.Signatures.Count > 0)
+            {
+                var signed = new XElement("signatures");
+                foreach (var pair in manifest.Signatures)
+                    signed.Add(new XElement("signature", new XAttribute("slot", pair.Key), new XAttribute("strokes", pair.Value)));
+                root.Add(signed);
+            }
+
             if (manifest.ShopOwned.Count > 0)
                 root.Add(new XElement("shop", new XAttribute("owned", string.Join(" ", manifest.ShopOwned))));
 
@@ -242,6 +250,21 @@ namespace BAIby.Application
                 var progress = root.Element("progress");
                 if (progress != null)
                     manifest = manifest.WithProgress(DecodeProgress(progress));
+                var signed = root.Element("signatures");
+                if (signed != null)
+                {
+                    // A signature that does not read is dropped; the certificate then shows no signature.
+                    var signatures = new Dictionary<int, string>();
+                    foreach (var element in signed.Elements("signature"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var strokes = (string)element.Attribute("strokes");
+                        if (slot.HasValue && HouseholdManifest.IsSignature(strokes))
+                            signatures[slot.Value] = strokes;
+                    }
+
+                    manifest = manifest.WithSignatures(signatures);
+                }
                 var shop = root.Element("shop");
                 if (shop != null)
                 {

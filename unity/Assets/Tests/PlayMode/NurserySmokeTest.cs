@@ -5,6 +5,7 @@ using System.Linq;
 using BAIby.Application;
 using BAIby.Bootstrap;
 using BAIby.Character;
+using BAIby.Presentation;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -1756,6 +1757,28 @@ namespace BAIby.Tests
             Assert.That(ExecuteEvents.Execute(mat.gameObject, pointer, ExecuteEvents.pointerUpHandler), Is.True);
         }
 
+        // A finger stroke across the certificate's signing line.
+        private static void SignCertificate(GameObject view)
+        {
+            var pad = view.GetComponentsInChildren<SignaturePad>(true).Single(p => p.name == "Certificate Signature");
+            var rect = (RectTransform)pad.transform;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            for (var i = 0; i <= 12; i++)
+            {
+                var t = i / 12f;
+                var world = Vector3.Lerp(corners[0], corners[2], t) + new Vector3(0, Mathf.Sin(t * 9f) * 8f, 0);
+                data.position = RectTransformUtility.WorldToScreenPoint(null, world);
+                if (i == 0)
+                    pad.OnPointerDown(data);
+                else
+                    pad.OnDrag(data);
+            }
+
+            Assert.That(pad.PointCount, Is.GreaterThanOrEqualTo(4), "the certificate is signed");
+        }
+
         private static void Tap(GameObject view, string name)
         {
             var button = Child<Button>(view, name);
@@ -1770,6 +1793,8 @@ namespace BAIby.Tests
                 for (var i = 0; i < 3; i++)
                     Tap(view, "Home ready item " + i);
                 Tap(view, "Bring pet home");
+                SignCertificate(view);
+                Tap(view, "Sign certificate");
                 Tap(view, "Close certificate");
             }
 

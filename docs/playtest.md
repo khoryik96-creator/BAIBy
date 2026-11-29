@@ -384,7 +384,7 @@ The included character is a prototype asset for checking animation and game feed
 | Step | Expected |
 | --- | --- |
 | Name a pet and tap **Welcome home** | "Get the home ready": three things in the species' words (a cat: a cosy bed, the food bowl, a feather toy; a fish: fresh water, plants, a few flakes; a rabbit: the hutch, the hay rack, the litter tray). Each tap ticks one off; **Bring Pip home** wakes up when all three are done. |
-| Tap **Bring Pip home** | The adoption certificate: "This certifies that Pip the Domestic shorthair cat is part of the family", the gotcha day, Day 1 together and the carer level. **Done** opens the room. |
+| Tap **Bring Pip home** | The adoption certificate to sign: the official name (change it here if you like) and "Sign here with your finger". **Sign & welcome home** asks for a name and a signature first; then Pip is adopted with that name, an OFFICIAL stamp lands with a burst of stars, and the certificate shows the name, the gotcha day and the signature. **Done** opens the room. |
 | Open the pet's room on days 2 to 7 (Next day) | The first visit each day opens with a first-week line ("Day 3: Pip is learning your voice..."), ending "Day 7: Settled in!". |
 | Open the room on the pet's gotcha day a year later | "Happy gotcha day, Pip!" with the certificate and the days together. |
 
