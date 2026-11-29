@@ -187,10 +187,11 @@ static class PetHouseholdChecks
         Equal(0, store.RecordWrites, "refused adoptions write nothing");
 
         var owner = new HouseholdSession(game, pets, new MemoryHouseholdStore(), () => now,
-            new FakeEntitlements("breed.cat.bengal", "breed.cat.ragdoll"));
+            new FakeEntitlements("breed.cat.bengal", "breed.cat.ragdoll", "breed.cat.sphynx"));
         Equal(true, owner.CanAdoptBreed(PetBreed.Bengal), "an owned premium recolor breed is adoptable");
-        Equal(true, owner.IsBreedUnlocked(PetBreed.Ragdoll), "an owned overlay breed is unlocked");
-        Equal(false, owner.CanAdoptBreed(PetBreed.Ragdoll), "an owned breed waits for its art");
+        Equal(true, owner.CanAdoptBreed(PetBreed.Ragdoll), "an owned overlay breed with its art is adoptable");
+        Equal(true, owner.IsBreedUnlocked(PetBreed.Sphynx), "an owned new-silhouette breed is unlocked");
+        Equal(false, owner.CanAdoptBreed(PetBreed.Sphynx), "an owned breed waits for its art");
         Equal(PetBreed.Bengal, owner.AdoptPet("Bee", new PetAppearance(PetBreed.Bengal, PetCoat.Golden)).PetState.Breed,
             "an owned premium breed is adopted");
 
