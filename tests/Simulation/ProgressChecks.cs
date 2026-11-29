@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BAIby.Application;
 using BAIby.Simulation;
 
 // Progression (docs/care-and-growth.md, Progression): stars from care under a daily cap, three daily goals with
@@ -17,6 +18,7 @@ static class ProgressChecks
         StarsAndCap();
         GoalBonuses();
         NewDay();
+        Saved();
         Console.WriteLine("Progress checks passed.");
     }
 
@@ -103,6 +105,24 @@ static class ProgressChecks
             "a new day keeps the stars, resets the cap and the bonus");
         Ensure(tomorrow.Goals.All(g => g.Count == 0), "a new day brings fresh goals");
         Ensure(ProgressRules.On(tomorrow, Day + 1) == tomorrow, "the same day is unchanged");
+    }
+
+    private static void Saved()
+    {
+        const string empty = "<household version=\"1\" active=\"1\"><companions>" +
+            "<companion slot=\"1\" adopted=\"639028224000000000\" /></companions><celebrations /><keepsakes /></household>";
+        var manifest = HouseholdManifestCodec.Decode(empty);
+        Ensure(manifest.Progress.LifetimeStars == 0 && !HouseholdManifestCodec.Encode(manifest).Contains("progress"),
+            "nothing is saved before the first star");
+        var (progress, _) = ProgressRules.Record(ProgressRules.On(CarerProgress.Empty, Day), Day, new[] { Deed.Meal, Deed.OnTime, Deed.Photo });
+        var payload = HouseholdManifestCodec.Encode(manifest.WithProgress(progress));
+        var back = HouseholdManifestCodec.Decode(payload).Progress;
+        Ensure(back.Stars == progress.Stars && back.LifetimeStars == progress.LifetimeStars && back.Day == progress.Day &&
+               back.CareStarsToday == progress.CareStarsToday && back.BonusTaken == progress.BonusTaken &&
+               back.Goals.Select(g => (g.Kind, g.Target, g.Count)).SequenceEqual(progress.Goals.Select(g => (g.Kind, g.Target, g.Count))),
+            "stars and goals round-trip: " + payload);
+        var unknown = System.Text.RegularExpressions.Regex.Replace(payload, "goals=\"[^\"]*\"", "goals=\"99:1:0 0:2:1\"");
+        Ensure(HouseholdManifestCodec.Decode(unknown).Progress.Goals.Count == 1, "a goal a newer build added is dropped");
     }
 
     private static Deed For(GoalKind kind)

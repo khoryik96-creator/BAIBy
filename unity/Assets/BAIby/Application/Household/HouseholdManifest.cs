@@ -212,6 +212,16 @@ namespace BAIby.Application
             return picked.AsReadOnly();
         }
 
+        // Stars, today's goals and the carer level (ProgressRules). Saved once anything is earned.
+        public CarerProgress Progress { get; private set; } = CarerProgress.Empty;
+
+        public HouseholdManifest WithProgress(CarerProgress progress)
+        {
+            var copy = Copy();
+            copy.Progress = progress ?? throw new ArgumentNullException(nameof(progress));
+            return copy;
+        }
+
         // The room theme every pet room shows (Decor in a pet's room). Sage by default; a premium theme is a content ID
         // like the nursery's, shown only while its pack is owned (CosmeticCatalog).
         public NurseryTheme PetRoomTheme { get; private set; }
@@ -233,6 +243,7 @@ namespace BAIby.Application
                 TalkTyping = TalkTyping,
                 PetRoomTheme = PetRoomTheme,
                 ReminderMoments = ReminderMoments,
+                Progress = Progress,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

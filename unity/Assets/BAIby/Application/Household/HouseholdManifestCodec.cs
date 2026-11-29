@@ -109,6 +109,22 @@ namespace BAIby.Application
             if (manifest.PetRoomTheme != NurseryTheme.Sage)
                 root.Add(new XElement("rooms", new XAttribute("pet-theme", (int)manifest.PetRoomTheme)));
 
+            var progress = manifest.Progress;
+            if (progress.LifetimeStars > 0)
+            {
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                var goals = new List<string>();
+                foreach (var goal in progress.Goals)
+                    goals.Add(((int)goal.Kind).ToString(inv) + ":" + goal.Target.ToString(inv) + ":" + goal.Count.ToString(inv));
+                root.Add(new XElement("progress",
+                    new XAttribute("stars", progress.Stars),
+                    new XAttribute("lifetime", progress.LifetimeStars),
+                    new XAttribute("day", progress.Day),
+                    new XAttribute("today", progress.CareStarsToday),
+                    new XAttribute("bonus", progress.BonusTaken),
+                    new XAttribute("goals", string.Join(" ", goals))));
+            }
+
             if (manifest.ReminderMoments.Count > 0)
             {
                 var at = new List<string>();
@@ -118,6 +134,27 @@ namespace BAIby.Application
             }
 
             return root.ToString(SaveOptions.DisableFormatting);
+        }
+
+        // Stars and the carer level are kept; a goal this build cannot read is dropped (today's goals then refresh
+        // tomorrow as usual).
+        private static CarerProgress DecodeProgress(XElement element)
+        {
+            var goals = new List<DailyGoal>();
+            foreach (var part in ((string)Attribute(element, "goals")).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var bits = part.Split(':');
+                if (bits.Length == 3 && int.TryParse(bits[0], out var kind) && Enum.IsDefined(typeof(GoalKind), kind) &&
+                    int.TryParse(bits[1], out var target) && target > 0 && int.TryParse(bits[2], out var count))
+                    goals.Add(new DailyGoal((GoalKind)kind, target, count));
+            }
+
+            var stars = (int)Attribute(element, "stars");
+            var lifetime = (long)Attribute(element, "lifetime");
+            var today = (int)Attribute(element, "today");
+            if (stars < 0 || lifetime < 0 || today < 0)
+                throw new InvalidDataException("The household's stars can't be negative.");
+            return new CarerProgress(stars, lifetime, (long)Attribute(element, "day"), today, goals, (bool)Attribute(element, "bonus"));
         }
 
         public static HouseholdManifest Decode(string payload)
@@ -199,6 +236,9 @@ namespace BAIby.Application
                 var talk = root.Element("talk");
                 if (talk != null && (bool)Attribute(talk, "typing"))
                     manifest = manifest.WithTalkTyping(true);
+                var progress = root.Element("progress");
+                if (progress != null)
+                    manifest = manifest.WithProgress(DecodeProgress(progress));
                 var reminders = root.Element("reminders");
                 if (reminders != null)
                 {
