@@ -951,6 +951,14 @@ namespace BAIby.Character
             head.transform.localScale = new Vector3(.22f, .21f, 1);
         }
 
+        // Idle life: a settled, awake baby does one small thing every few seconds (a head tilt, a happy rock, a little
+        // bounce or a stretch), so the nursery never feels frozen between cares.
+        private int idleMove;
+        private float idleStarted = -100;
+        private float idleNext = 2.5f;
+        private float idleSide = 1;
+        private readonly System.Random idleRandom = new System.Random();
+
         private void Update()
         {
             if (!Mathf.Approximately(aspect, nurseryCamera.aspect))
@@ -998,6 +1006,28 @@ namespace BAIby.Character
             float walk = walking ? Window(elapsed, .32f, 1.68f, 2.34f, WalkDuration) : 0;
             float step = Mathf.Sin(walk * Mathf.PI * 6);
 
+            // Idle life, only while settled, awake and between cares.
+            bool idleBusy = !adopted || resting > .05f || distress > .05f || elapsed < 4.5f || unwellLook > .05f;
+            if (!idleBusy && idleMove == 0 && now >= idleNext)
+            {
+                idleMove = 1 + idleRandom.Next(4);
+                idleStarted = now;
+                idleSide = idleRandom.Next(2) == 0 ? -1 : 1;
+            }
+
+            float idleT = idleMove == 0 ? 0 : Mathf.Clamp01((now - idleStarted) / (idleMove == 2 ? 1.8f : 1.3f));
+            float idleBell = Mathf.Sin(idleT * Mathf.PI);
+            if (idleMove != 0 && (idleT >= 1 || idleBusy))
+            {
+                idleMove = 0;
+                idleNext = now + 3f + (float)idleRandom.NextDouble() * 4f;
+            }
+
+            float idleTilt = idleMove == 1 ? 5f * idleSide * idleBell : 0;
+            float idleRock = idleMove == 2 ? Mathf.Sin(idleT * Mathf.PI * 4) * 3.2f * idleBell : 0;
+            float idleBounce = idleMove == 3 ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * idleBell : 0;
+            float idleStretch = idleMove == 4 ? idleBell : 0;
+
             stageBlend = Mathf.MoveTowards(stageBlend, targetStage, Time.unscaledDeltaTime * 2.45f);
             SetStageOpacity(Mathf.SmoothStep(0, 1, resting));
 
@@ -1010,14 +1040,14 @@ namespace BAIby.Character
             float lift = Mathf.Abs(stride) * .055f + Mathf.Abs(step) * .075f;
             baby.localPosition = new Vector3(.08f * play + .10f * reach + travel - .05f * pushAway,
                 stageGround - .024f * Mathf.Min(1, resting + soundComfort) - .018f * bath + .022f * feed + lift - .03f * upset
-                - .02f * unwellLook + .032f * hop - .012f * calm, 0);
+                - .02f * unwellLook + .032f * hop - .012f * calm + .022f * idleBounce, 0);
             baby.localRotation = Quaternion.Euler(0, 0,
                 Mathf.Sin(now * 1.25f) * soothe * 4 - 4 * resting - 4 * reach - stride * 1.65f
                 - 2.6f * reading + 2.8f * soundComfort - 3.8f * soundExplore + 1.7f * bath - 2.8f * step
                 - 2.8f * blocks + fidget + refuseShake + 3.5f * upset * (1 - resting) + 2.4f * unwellLook * (1 - resting)
-                + Mathf.Sin(elapsed * 4.2f) * 2.2f * bounce + 1.6f * calm);
-            baby.localScale = new Vector3(1 + breath * .5f,
-                1 + breath + .022f * feed + .016f * (reading + soundExplore) + .010f * fresh + .014f * blocks + .014f * hop
+                + Mathf.Sin(elapsed * 4.2f) * 2.2f * bounce + 1.6f * calm + idleTilt + idleRock);
+            baby.localScale = new Vector3(1 + breath * .5f - .018f * idleStretch,
+                1 + breath + .03f * idleStretch + .022f * feed + .016f * (reading + soundExplore) + .010f * fresh + .014f * blocks + .014f * hop
                 - .025f * upset - .018f * unwellLook, 1);
             shade.transform.localPosition = new Vector3(travel, stageGround - .06f, 0);
             shade.transform.localScale = new Vector3(visibleWidth * Mathf.Lerp(.75f, .45f, walkerWeight * (1 - rest)), .46f, 1);

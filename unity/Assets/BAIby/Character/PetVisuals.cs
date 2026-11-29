@@ -68,6 +68,14 @@ namespace BAIby.Character
         private PetVerb cue;
         private float cueStarted = -100;
         private float arrived = -100;
+        // Idle life: every few seconds an awake, settled pet does one small thing on its own (a head tilt, a happy hop,
+        // a stretch, a look the other way or a little wander), so the room never feels frozen.
+        private enum IdleMove { None, Tilt, Hop, Stretch, Look, Wander }
+        private IdleMove idleMove;
+        private float idleStarted = -100;
+        private float idleNext = 3;
+        private float idleSide = 1;
+        private readonly System.Random idleRandom = new System.Random();
         private float reunionStarted = -100;
         private int reunionBounces;
         private float reunionHeight;
@@ -618,11 +626,41 @@ namespace BAIby.Character
                 ? Mathf.Sin(sinceCue * 5f) * active
                 : 0;
             float pop = Mathf.Clamp01(1 - (now - arrived) / .45f);
+
+            // Idle life, only while awake and nothing else is playing.
+            bool busy = sinceCue < CueDuration || resting > .05f || now - reunionStarted < 2f || now - binkyStarted < 4f;
+            if (!busy && idleMove == IdleMove.None && now >= idleNext)
+            {
+                idleMove = (IdleMove)(1 + idleRandom.Next(5));
+                idleStarted = now;
+                idleSide = idleRandom.Next(2) == 0 ? -1 : 1;
+            }
+
+            float idleLength = idleMove == IdleMove.Look ? 2.6f : idleMove == IdleMove.Wander ? 3.2f : 1.3f;
+            float idleT = idleMove == IdleMove.None ? 0 : Mathf.Clamp01((now - idleStarted) / idleLength);
+            float idleBell = Mathf.Sin(idleT * Mathf.PI);
+            if (idleMove != IdleMove.None && (idleT >= 1 || busy))
+            {
+                idleMove = IdleMove.None;
+                idleNext = now + 3.5f + (float)idleRandom.NextDouble() * 4f;
+            }
+
+            float idleTilt = idleMove == IdleMove.Tilt ? 7f * idleSide * idleBell : 0;
+            float idleHop = idleMove == IdleMove.Hop ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * .35f * idleBell : 0;
+            float idleStretch = idleMove == IdleMove.Stretch ? idleBell : 0;
+            float idleShift = idleMove == IdleMove.Wander ? idleSide * idleBell * .06f : 0;
+            // Looking the other way flips the pose for a moment, with a quick turn at each end.
+            float idleFlip = idleMove == IdleMove.Look ? (idleT > .12f && idleT < .88f ? -1 : 1) : 1;
+            // After any care: a happy little bounce at the end of the cue.
+            float happy = sinceCue > CueDuration * .6f && sinceCue < CueDuration && !shy
+                ? Mathf.Sin((sinceCue - CueDuration * .6f) / (CueDuration * .4f) * Mathf.PI) * .25f
+                : 0;
+            hop = Mathf.Max(hop, swims ? 0 : Mathf.Max(idleHop, happy));
             float breath = Mathf.Sin(now * 2.1f) * Mathf.Lerp(.010f, .005f, resting);
 
             float scale = pixelScale * (float)RuntimeScale();
             float squash = 1 - .05f * eat + .03f * Mathf.Sin(pop * Mathf.PI);
-            float x = visibleWidth * -.02f;
+            float x = visibleWidth * (-.02f + (swims ? 0 : idleShift));
             float lift = 0;
             float wiggle = 0;
             float closer = 0;
@@ -672,8 +710,12 @@ namespace BAIby.Character
             hazeShown = Mathf.MoveTowards(hazeShown, hazeTarget, Time.unscaledDeltaTime * .5f);
 
             rig.localPosition = new Vector3(x, floorY + lift + .32f * hop - .02f * eat, 0);
-            rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle);
-            rig.localScale = new Vector3(scale * (1 + closer + breath * .5f + .02f * eat), scale * (1 + closer) * (squash + breath), 1);
+            // Eating nods the head; a stretch rises tall and thin, then settles.
+            float nod = eat > 0 ? Mathf.Sin(sinceCue * 9f) * 3f * eat : 0;
+            rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt) + nod);
+            rig.localScale = new Vector3(
+                idleFlip * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
+                scale * (1 + closer) * (squash + breath + .07f * idleStretch), 1);
 
             if (habitatBack.enabled)
             {

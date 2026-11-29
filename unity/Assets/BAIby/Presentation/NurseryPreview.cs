@@ -61,6 +61,7 @@ namespace BAIby.Presentation
             FitTalkSheet();
             FrameStage();
             miniGame?.Tick(Time.unscaledDeltaTime);
+            UpdateHearts();
             ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
                 GoBack();
@@ -239,6 +240,8 @@ namespace BAIby.Presentation
             }
 
             RememberMoment(result.Reaction);
+            if (Enjoyed(result.Reaction))
+                FloatHearts();
             household?.NoteBabyCare(action, Milestones(result.UnlockedSitting, result.UnlockedCrawling, result.UnlockedWalking));
             ShowProgressNews();
             if (activePanel == NurseryPanel.Blocks)
@@ -250,6 +253,11 @@ namespace BAIby.Presentation
                 action == CareAction.Play ? toy : (Toy?)null, food);
             return true;
         }
+
+        // Care the baby enjoyed (not a refusal, a too-full tummy or a medicine that waits).
+        private static bool Enjoyed(Reaction reaction) =>
+            reaction != Reaction.None && reaction != Reaction.PushesToyAway && reaction != Reaction.TooFull &&
+            reaction != Reaction.TooPoorly && reaction != Reaction.Bored && reaction != Reaction.MedicineNotNow;
 
         private static int Milestones(bool sitting, bool crawling, bool walking) =>
             (sitting ? 1 : 0) + (crawling ? 1 : 0) + (walking ? 1 : 0);

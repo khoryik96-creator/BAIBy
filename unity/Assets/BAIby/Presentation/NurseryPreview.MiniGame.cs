@@ -78,6 +78,7 @@ namespace BAIby.Presentation
 
         private void NotePerfect()
         {
+            FloatHearts(5, "Star");
             household?.NotePerfect();
             perfectNews = true;
         }
