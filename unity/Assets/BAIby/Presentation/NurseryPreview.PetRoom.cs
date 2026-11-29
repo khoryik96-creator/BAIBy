@@ -332,7 +332,8 @@ namespace BAIby.Presentation
             age.text = DayLine(state.Age, PetStageTitle(state.Species, state.Stage));
             favorite.text = string.Empty;
             petTitle.text = "Care for " + state.Name;
-            petBond.text = "Bond: " + BondTierName(state.BondTier) + MoodWord(state);
+            petBond.text = "Bond: " + BondTierName(state.BondTier) + MoodWord(state) +
+                MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now);
 
             var species = household.PetCatalog.Get(state.Species);
             var shownMeters = new List<NeedMeter>();

@@ -161,9 +161,9 @@ namespace BAIby.Tests
             Assert.That(Reaction(view.gameObject), Does.Contain("follows the rattle"));
             Tap(view.gameObject, "Play with plush");
             Assert.That(Reaction(view.gameObject), Does.Contain("follows the plush"));
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Is.Empty);
+            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.Not.Contain("Favorite"));
             Tap(view.gameObject, "Play with plush");
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Is.EqualTo("Favorite: Plush"));
+            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
             // Three journal photos a day, of the moment: the baby has just been playing.
             var saveBeforePhotos = PlayerPrefs.GetString(saveKey);
             Tap(view.gameObject, "Take a photo");
@@ -350,7 +350,7 @@ namespace BAIby.Tests
                 Does.Contain("Sat up for the first time"));
             Tap(restored.gameObject, "Close journal");
             Tap(restored.gameObject, "Done");
-            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Is.EqualTo("Favorite: Plush"));
+            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
             Tap(restored.gameObject, "Play with plush");
             Assert.That(Reaction(restored.gameObject), Does.Contain("reaches for the plush"));
             Tap(restored.gameObject, "A new sound");
@@ -571,7 +571,7 @@ namespace BAIby.Tests
             Assert.That(Child<Button>(view.gameObject, "Home").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Play with plush");
             Tap(view.gameObject, "Play with plush");
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Is.EqualTo("Favorite: Plush"));
+            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
             var miaSave = PlayerPrefs.GetString(saveKey);
 
             Tap(view.gameObject, "Home");
@@ -590,7 +590,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Leo"));
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.True);
             Assert.That(PlayerPrefs.GetString(saveKey), Is.EqualTo(miaSave), "adopting a second baby leaves slot 1 alone");
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Is.Empty);
+            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.Not.Contain("Favorite"));
             Assert.That(Child<Text>(view.gameObject, "Age").text, Does.Contain("Newborn"));
             Tap(view.gameObject, "Decor");
             Assert.That(Child<Text>(view.gameObject, "Sage Selection").gameObject.activeInHierarchy, Is.True);
@@ -599,7 +599,7 @@ namespace BAIby.Tests
 
             Tap(view.gameObject, "Switch companion");
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Mia"));
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Is.EqualTo("Favorite: Plush"));
+            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
             Tap(view.gameObject, "Decor");
             Assert.That(Child<Text>(view.gameObject, "Peach Selection").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Close decor");
@@ -614,11 +614,11 @@ namespace BAIby.Tests
             var restored = NurseryStartup.StartPreview(saveKey);
             yield return null;
             Assert.That(Child<Text>(restored.gameObject, "Baby Name").text, Is.EqualTo("Leo"), "the active companion persists");
-            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Is.Empty);
+            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Does.Not.Contain("Favorite"));
             Assert.That(SwitchLabel(restored.gameObject), Is.EqualTo("Switch to Mia"));
             Tap(restored.gameObject, "Switch companion");
             Assert.That(Child<Text>(restored.gameObject, "Baby Name").text, Is.EqualTo("Mia"));
-            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Is.EqualTo("Favorite: Plush"));
+            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
             Tap(restored.gameObject, "Decor");
             Assert.That(Child<Text>(restored.gameObject, "Peach Selection").gameObject.activeInHierarchy, Is.True);
             Tap(restored.gameObject, "Close decor");

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BAIby.Application;
 using BAIby.Simulation;
 using UnityEngine;
@@ -47,6 +48,34 @@ namespace BAIby.Presentation
             else
                 text = $"{perfect}+{news.StarsGained} {(news.StarsGained == 1 ? "star" : "stars")}";
             ShowTopHint(text, "Star");
+        }
+
+        // The hunger timer under the care title: " · Next meal in 2h 15m", " · Meal time now!", " · Meal is late!", or
+        // nothing once today's meals are done (a hamster or fish has one).
+        private static string MealTimer(IReadOnlyList<RoutineSlot> slots, DateTimeOffset now)
+        {
+            if (slots == null)
+                return string.Empty;
+            RoutineSlot next = null;
+            foreach (var slot in slots)
+            {
+                var meal = slot.Kind == RoutineSlotKind.MorningMeal || slot.Kind == RoutineSlotKind.AfternoonMeal ||
+                    slot.Kind == RoutineSlotKind.EveningMeal;
+                if (!meal)
+                    continue;
+                if (slot.State == RoutineSlotState.Overdue)
+                    return " · Meal is late!";
+                if (slot.State == RoutineSlotState.Due)
+                    return " · Meal time now!";
+                if (slot.State == RoutineSlotState.Later && slot.Open > now && (next == null || slot.Open < next.Open))
+                    next = slot;
+            }
+
+            if (next == null)
+                return string.Empty;
+            var wait = next.Open - now;
+            return wait.TotalMinutes < 60 ? $" · Next meal in {Math.Max(1, (int)wait.TotalMinutes)}m"
+                : $" · Next meal in {(int)wait.TotalHours}h {wait.Minutes:00}m";
         }
 
         private static string GoalText(GoalKind kind, int target)
