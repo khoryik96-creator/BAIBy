@@ -31,6 +31,7 @@ static class RescueChecks
                 Ensure(some.All(c => catalog.Get(c.Breed).Coats.Contains(c.Coat) || catalog.Get(c.Breed).Coats.Count == 0),
                     $"{species}: a coat the breed has");
                 Ensure(some.All(c => c.Story.Contains(c.Name)), $"{species}: each story is about its pet");
+                Ensure(some.Select(c => c.Story.Replace(c.Name, "#")).Distinct().Count() == Rescue.Candidates, $"{species}: no two share a story");
                 var again = Rescue.CandidatesFor(species, free, seed);
                 Ensure(again.Select(c => (c.Breed, c.Coat, c.Name, c.Personality)).SequenceEqual(some.Select(c => (c.Breed, c.Coat, c.Name, c.Personality))),
                     $"{species}: the same seed, the same visit");

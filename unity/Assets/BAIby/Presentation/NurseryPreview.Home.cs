@@ -496,7 +496,7 @@ namespace BAIby.Presentation
 
                 // The carer level and stars; tapping opens today's goals (no gate: it is the player's own progress).
                 progressChip = Pill("Home progress", content, "", Butter, ButterInk, ButterInk, "Star");
-                var chipRoot = (RectTransform)progressChip.Pill.transform.parent;
+                var chipRoot = (RectTransform)progressChip.Pill.transform;
                 chipRoot.anchorMin = chipRoot.anchorMax = new Vector2(1, 1);
                 chipRoot.pivot = new Vector2(1, 1);
                 var chipButton = chipRoot.gameObject.AddComponent<Button>();
@@ -568,7 +568,7 @@ namespace BAIby.Presentation
             // any feedback survive it. The states are previews; nothing is written.
             public void ShowProgress(CarerProgress progress)
             {
-                var root = (RectTransform)progressChip.Pill.transform.parent;
+                var root = (RectTransform)progressChip.Pill.transform;
                 progressChip.Label.text = $"Level {progress.Level} · {progress.Stars}";
                 root.sizeDelta = new Vector2(PillWidth(progressChip.Label, Px(10) + 36), 82);
                 root.anchoredPosition = new Vector2(-82 - Px(10), -TopPad);

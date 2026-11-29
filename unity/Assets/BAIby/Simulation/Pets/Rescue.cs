@@ -129,6 +129,7 @@ namespace BAIby.Simulation.Pets
 
             var names = NamesFor(species);
             var usedNames = new HashSet<string>();
+            var usedStories = new HashSet<int>();
             var picked = new List<RescueCandidate>();
             // Distinct breeds first; a species with fewer adoptable breeds repeats them with other coats and personalities.
             var order = breeds.OrderBy(b => Mix(seed, (int)b.Breed)).ToList();
@@ -145,7 +146,17 @@ namespace BAIby.Simulation.Pets
                     n++;
                 } while (!usedNames.Add(name));
                 var personality = PersonalityOf(breed, (long)Mix(seed, 300 + i));
-                picked.Add(new RescueCandidate(breed.Breed, coat, name, personality, StoryFor(species, personality, name, Mix(seed, 400 + i))));
+                // Two pets never share a backstory: the other line of the same personality, then the next personality.
+                var line = (int)(Mix(seed, 400 + i) % 2);
+                for (var k = 0; !usedStories.Add((int)personality * 2 + line); k++)
+                {
+                    line = 1 - line;
+                    if (k % 2 == 1)
+                        personality = (Personality)(((int)personality + 1) % 4);
+                }
+
+                var story = StoryFor(species, personality, name, (ulong)line);
+                picked.Add(new RescueCandidate(breed.Breed, coat, name, personality, story));
             }
 
             return picked.AsReadOnly();

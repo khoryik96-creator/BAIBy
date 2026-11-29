@@ -102,16 +102,17 @@ namespace BAIby.Presentation
             if (reminderHint.Pill == null)
             {
                 reminderHint = Pill("Reminder Hint", safeArea, "", Paper, Ink, Fern, "Routine");
-                var rect = (RectTransform)reminderHint.Pill.transform.parent;
+                var rect = (RectTransform)reminderHint.Pill.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1);
                 rect.pivot = new Vector2(0.5f, 1);
                 var button = rect.gameObject.AddComponent<Button>();
                 button.targetGraphic = reminderHint.Pill;
+                reminderHint.Pill.raycastTarget = true;
                 button.onClick.AddListener(HideReminderHint);
                 SoftShapes.Lift(rect.gameObject);
             }
 
-            var root = (RectTransform)reminderHint.Pill.transform.parent;
+            var root = (RectTransform)reminderHint.Pill.transform;
             reminderHint.Label.text = text;
             reminderHint.Mark.sprite = Icon(icon);
             reminderHint.Mark.enabled = reminderHint.Mark.sprite != null;
@@ -126,7 +127,7 @@ namespace BAIby.Presentation
         private void HideReminderHint()
         {
             if (reminderHint.Pill != null)
-                reminderHint.Pill.transform.parent.gameObject.SetActive(false);
+                reminderHint.Pill.gameObject.SetActive(false);
             reminderHintSince = -1;
         }
 
