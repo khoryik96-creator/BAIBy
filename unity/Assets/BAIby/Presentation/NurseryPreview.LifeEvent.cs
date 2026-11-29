@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BAIby.Application;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
 using UnityEngine.UI;
@@ -76,6 +77,7 @@ namespace BAIby.Presentation
             if (companion.PetState == null)
             {
                 ShowPanel(NurseryPanel.Care);
+                Paint(Reaction.None); // Growth picks up the new trait
                 if (line != null)
                     status.text = line;
                 return;

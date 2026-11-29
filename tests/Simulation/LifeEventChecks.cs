@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BAIby.Application;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 
 // Life events: every moment has two or three choices that each grow a trait; every species has a few; about two days
@@ -31,12 +32,15 @@ static class LifeEventChecks
         var babyDays = 0;
         for (long day = 1000; day < 1300; day++)
         {
-            var e = LifeEvents.ForBaby(3, day, null);
+            var e = LifeEvents.ForBaby(3, day, null, skill => true);
             if (e != null)
             {
                 babyDays++;
                 Ensure(LifeEvents.BabyEvents.Contains(e), "a baby gets baby moments");
             }
+
+            var newborn = LifeEvents.ForBaby(3, day, null, skill => false);
+            Ensure(newborn == null || newborn.Needs == MotorSkill.None, "a newborn only gets moments for any age");
         }
 
         Ensure(babyDays > 160 && babyDays < 240, "a baby has a moment about two days in three: " + babyDays);

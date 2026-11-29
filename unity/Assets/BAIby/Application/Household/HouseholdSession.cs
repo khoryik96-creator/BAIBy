@@ -265,7 +265,10 @@ namespace BAIby.Application
                 return null; // one a day, and none on the day it arrives
             return companion.PetState != null
                 ? LifeEvents.For(companion.PetState.Species, companion.AdoptedAt.UtcTicks, day, record.LastId)
-                : LifeEvents.ForBaby(companion.AdoptedAt.UtcTicks, day, record.LastId);
+                : LifeEvents.ForBaby(companion.AdoptedAt.UtcTicks, day, record.LastId, skill =>
+                    skill == MotorSkill.Sitting ? companion.State.CanSitAndReach
+                    : skill == MotorSkill.Crawling ? companion.State.CanCrawl
+                    : skill == MotorSkill.Walking && companion.State.CanWalk);
         }
 
         // Answers today's event with a choice: the trait grows (saved) and the outcome line comes back.
