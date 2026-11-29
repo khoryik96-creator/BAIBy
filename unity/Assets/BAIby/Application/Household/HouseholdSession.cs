@@ -103,6 +103,8 @@ namespace BAIby.Application
         private readonly List<string> shopOwned = new List<string>();
         private readonly Dictionary<int, string> signatures = new Dictionary<int, string>();
         private readonly Dictionary<int, long> trims = new Dictionary<int, long>();
+        private readonly List<GiftRecord> gifts = new List<GiftRecord>();
+        private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
         private int activeSlot;
@@ -240,6 +242,61 @@ namespace BAIby.Application
             var real = now();
             return state != null && state.TimeCheckpoint > real ? state.TimeCheckpoint : real;
         }
+
+        // What a pet wants right now (PetWants), unless that want was already met. Its own local time decides.
+        public bool TryPetWant(int slot, out PetVerb verb)
+        {
+            verb = PetVerb.Feed;
+            var companion = Find(slot);
+            var state = companion?.PetState;
+            if (state?.Care == null || IsResting(slot))
+                return false;
+            var local = PetNow(slot).ToOffset(state.Care.Offset);
+            if (!PetWants.TryWant(state.Species, companion.AdoptedAt.UtcTicks, local, out verb))
+                return false;
+            return !(wantsMet.TryGetValue(slot, out var met) && met == PetWants.StretchOf(local));
+        }
+
+        // The care just given met the pet's want: it is noticed once, and may bring a gift for the shelf (saved).
+        public bool MeetPetWant(int slot, PetVerb verb, out PetGift gift)
+        {
+            gift = PetGift.None;
+            if (!TryPetWant(slot, out var wanted) || wanted != verb)
+                return false;
+            var companion = Find(slot);
+            var state = companion.PetState;
+            var at = PetNow(slot);
+            var stretch = PetWants.StretchOf(at.ToOffset(state.Care.Offset));
+            var hadMet = wantsMet.TryGetValue(slot, out var before);
+            wantsMet[slot] = stretch;
+            gift = PetWants.GiftFor(state.Species, companion.AdoptedAt.UtcTicks, stretch);
+            if (gift != PetGift.None)
+            {
+                gifts.Add(new GiftRecord(slot, gift, at.UtcTicks));
+                if (gifts.Count > PetWants.MaxGifts)
+                    gifts.RemoveAt(0);
+            }
+
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (hadMet)
+                    wantsMet[slot] = before;
+                else
+                    wantsMet.Remove(slot);
+                if (gift != PetGift.None)
+                    gifts.RemoveAt(gifts.Count - 1);
+                throw;
+            }
+
+            return true;
+        }
+
+        // A pet's gift shelf, oldest first.
+        public IReadOnlyList<PetGift> GiftsFrom(int slot) => gifts.Where(g => g.Slot == slot).Select(g => g.Gift).ToList();
 
         // When a pet's coat was last trimmed (CoatCare): saved after the first trim, otherwise its adoption.
         public DateTimeOffset TrimmedAt(int slot)
@@ -1240,6 +1297,11 @@ namespace BAIby.Application
             trims.Clear();
             foreach (var pair in manifest.Trims)
                 trims[pair.Key] = pair.Value;
+            gifts.Clear();
+            gifts.AddRange(manifest.Gifts);
+            wantsMet.Clear();
+            foreach (var pair in manifest.WantsMet)
+                wantsMet[pair.Key] = pair.Value;
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
             var active = Find(manifest.ActiveSlot);
@@ -1387,6 +1449,17 @@ namespace BAIby.Application
 
             if (keptTrims.Count > 0)
                 manifest = manifest.WithTrims(keptTrims);
+            gifts.RemoveAll(g => !companions.Exists(c => c.Slot == g.Slot));
+            var keptGifts = gifts;
+            var keptMet = new Dictionary<int, long>();
+            foreach (var pair in wantsMet)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptMet[pair.Key] = pair.Value;
+            }
+
+            if (keptGifts.Count > 0 || keptMet.Count > 0)
+                manifest = manifest.WithGifts(keptGifts, keptMet);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

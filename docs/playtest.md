@@ -396,3 +396,11 @@ The included character is a prototype asset for checking animation and game feed
 | Adopt a long-haired dog or cat (Golden, Poodle, Samoyed, Pomeranian, Border collie, Ragdoll, Maine Coon) and tap Next day 9 times | The coat is getting fluffy: little tufts round the head, back and tail (none under the paws), and a **Trim** tile in the care tray. Medium coats (Corgi, Shiba, Husky, Tabby, Calico, mixed breed) take about 13 days, short coats about 18; a Sphynx, rabbits, hamsters and fish never need a trim. |
 | Keep going to day 14 | Grown out: longer tufts, the tile reads **Trim!**, and once a day the room opens with "Pip's fur has grown into their eyes. Time for a trim!". |
 | Tap **Trim** | "Snip, snip!", a brush wiggle and stars; the tufts are gone and the tile hides until the coat grows back. The trim day is saved with the household. |
+
+## Wants and gifts
+
+| Step | Expected |
+| --- | --- |
+| Open a pet's room between 07:00 and 21:00 | In most four-hour stretches the care sheet says "· Wants a walk" (or a game with the wand, a cuddle, floor time...), that tile glows pink, and the room opens with "Toffee would love a walk!" once a stretch. None at night. |
+| Do the wanted care | "That's just what Toffee wanted!" with a shower of hearts; about half the time "Toffee brought you a present: the perfect stick. It's on the gift shelf." The glow goes until the next stretch. |
+| Open **Growth** | "Gift shelf (3): an acorn, the perfect stick, a crunchy leaf." (newest first). The shelf is saved with the household. |

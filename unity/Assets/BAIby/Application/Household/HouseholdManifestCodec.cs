@@ -133,6 +133,17 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Gifts.Count > 0 || manifest.WantsMet.Count > 0)
+            {
+                var gifts = new XElement("gifts");
+                foreach (var pair in manifest.WantsMet)
+                    gifts.Add(new XElement("met", new XAttribute("slot", pair.Key), new XAttribute("stretch", pair.Value)));
+                foreach (var gift in manifest.Gifts)
+                    gifts.Add(new XElement("gift", new XAttribute("slot", gift.Slot), new XAttribute("kind", (int)gift.Gift),
+                        new XAttribute("at", gift.At)));
+                root.Add(gifts);
+            }
+
             if (manifest.Trims.Count > 0)
             {
                 var trims = new XElement("trims");
@@ -273,6 +284,35 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var given = root.Element("gifts");
+                if (given != null)
+                {
+                    // A gift or met want that does not read (or a gift a newer build added) is dropped.
+                    var met = new Dictionary<int, long>();
+                    foreach (var element in given.Elements("met"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        long stretch;
+                        if (slot.HasValue && long.TryParse((string)element.Attribute("stretch"), System.Globalization.NumberStyles.None,
+                                System.Globalization.CultureInfo.InvariantCulture, out stretch))
+                            met[slot.Value] = stretch;
+                    }
+
+                    var gifts = new List<GiftRecord>();
+                    foreach (var element in given.Elements("gift"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var kind = (int?)element.Attribute("kind");
+                        long at;
+                        if (slot.HasValue && kind.HasValue && Enum.IsDefined(typeof(PetGift), kind.Value) &&
+                            long.TryParse((string)element.Attribute("at"), System.Globalization.NumberStyles.None,
+                                System.Globalization.CultureInfo.InvariantCulture, out at))
+                            gifts.Add(new GiftRecord(slot.Value, (PetGift)kind.Value, at));
+                    }
+
+                    manifest = manifest.WithGifts(gifts, met);
+                }
+
                 var trimmed = root.Element("trims");
                 if (trimmed != null)
                 {

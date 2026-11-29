@@ -101,12 +101,12 @@ namespace BAIby.Presentation
             // A pet's Growth: the projection, rhythm, Bond and Trust (temperament's Security for pets), and the journal.
             // `meals` is how many on-time meals the setback's good day asks for.
             public void UpdatePet(PetState pet, string ageText, string feedback, GrowthReport growth, BondRecord bonding,
-                SecurityPhase trust, int meals)
+                SecurityPhase trust, int meals, string shelf = null)
             {
                 SetMode(true);
                 age.text = ageText;
                 projection.text = ProjectionLine(pet.Name, growth, true);
-                projectionHint.text = ProjectionHint(pet.Name, growth, true, meals) + TricksLine(pet);
+                projectionHint.text = ProjectionHint(pet.Name, growth, true, meals) + TricksLine(pet) + shelf;
                 ShowPace(growth);
                 var days = bonding?.Rhythm ?? 0;
                 rhythm.text = days == 1 ? "1 day" : $"{days} days";

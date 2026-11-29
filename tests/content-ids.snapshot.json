@@ -446,6 +446,23 @@
     "Napping": 12,
     "NewTrick": 13
   },
+  "PetGift": {
+    "None": 0,
+    "Feather": 1,
+    "Ribbon": 2,
+    "Leaf": 3,
+    "Stick": 4,
+    "TennisBall": 5,
+    "Pebble": 6,
+    "Dandelion": 7,
+    "SunflowerSeed": 8,
+    "Acorn": 9,
+    "Shell": 10,
+    "Button": 11,
+    "Daisy": 12,
+    "Sock": 13,
+    "CloverLeaf": 14
+  },
   "PetMeter": {
     "Fullness": 0,
     "Energy": 1,

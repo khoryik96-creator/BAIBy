@@ -260,6 +260,13 @@ namespace BAIby.Presentation
                 }
             }
 
+            if (!RefusedCue(outcome.Cue))
+            {
+                var wanted = MeetWant(state.Name, verb);
+                if (wanted != null)
+                    text = wanted + " " + text;
+            }
+
             if (outcome.CompletedCareDay)
                 text += $" That's a full day of care for {state.Name}.";
             foreach (var breed in AnnouncedBreeds(outcome))
@@ -347,7 +354,7 @@ namespace BAIby.Presentation
             favorite.text = string.Empty;
             petTitle.text = "Care for " + state.Name;
             petBond.text = "Bond: " + BondTierName(state.BondTier) + MoodWord(state) +
-                MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now);
+                MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now) + WantLine(petSlot);
 
             var species = household.PetCatalog.Get(state.Species);
             var shownMeters = new List<NeedMeter>();
