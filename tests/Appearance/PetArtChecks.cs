@@ -419,8 +419,12 @@ namespace BAIby.Tests.Appearance
             check(layout.TryGetEyes("Blue", out var blue) &&
                 PetPalette.Targets(layout, PetBreed.Siamese, PetCoat.Seal, Outfit.Sage).Region(2).Equals(blue), "a Siamese has blue eyes");
 
+            // The Sphynx (a new silhouette, not drawn yet) has no palette entry and falls back to the generic coat;
+            // the premium breeds that ship have their own colours and markings.
+            var sphynx = PetPalette.CoatColors(layout, PetBreed.Sphynx, PetCoat.Gray);
+            check(sphynx.Main.Equals(PetPalette.FallbackCoat(PetCoat.Gray)), "a breed missing from the palette uses the generic coat");
             var bengal = PetPalette.CoatColors(layout, PetBreed.Bengal, PetCoat.Golden);
-            check(bengal.Main.Equals(PetPalette.FallbackCoat(PetCoat.Golden)), "a breed missing from the palette uses the generic coat");
+            check(!bengal.Main.Equals(PetPalette.FallbackCoat(PetCoat.Golden)), "the Bengal has its own spotted coat colours");
             check(bengal.Secondary.R < bengal.Main.R && bengal.Secondary.G < bengal.Main.G, "the generic secondary is deeper");
             var calico = PetPalette.DarkTargets(layout, PetBreed.Calico, PetCoat.Tricolor, Outfit.Sage);
             check(calico.Region(1).Equals(PetPalette.CoatColors(layout, PetBreed.Calico, PetCoat.Tricolor).Dark),
@@ -456,7 +460,7 @@ namespace BAIby.Tests.Appearance
                             if (pixels[i] > 0)
                                 visible++;
                         check(visible > width * height / 4, breed + " " + pose + " composes a visible cat");
-                        var expected = 4 + (breed == PetBreed.DomesticShorthair || breed == PetBreed.Bengal ? 0 : 2) +
+                        var expected = 4 + (breed == PetBreed.DomesticShorthair ? 0 : 2) +
                             (breed == PetBreed.Calico ? 2 : 0);
                         check(loads.Count == expected, breed + " " + pose + " loads base, markings and collar (" + string.Join(", ", loads) + ")");
                     }

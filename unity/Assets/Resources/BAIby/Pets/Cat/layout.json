@@ -96,6 +96,33 @@
    "gTarget": "dark"
   },
   {
+   "path": "Markings/MaineCoon/YoungAwake",
+   "pose": "YoungAwake",
+   "x": 43,
+   "y": 0,
+   "width": 392,
+   "height": 522,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Ragdoll/YoungAwake",
+   "pose": "YoungAwake",
+   "x": 57,
+   "y": 13,
+   "width": 378,
+   "height": 509,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Bengal/YoungAwake",
+   "pose": "YoungAwake",
+   "x": 70,
+   "y": 95,
+   "width": 365,
+   "height": 427,
+   "gTarget": "secondary"
+  },
+  {
    "path": "Accessories/Collar/YoungAwake",
    "pose": "YoungAwake",
    "x": 128,
@@ -166,6 +193,33 @@
    "width": 270,
    "height": 355,
    "gTarget": "dark"
+  },
+  {
+   "path": "Markings/MaineCoon/YoungRest",
+   "pose": "YoungRest",
+   "x": 22,
+   "y": 0,
+   "width": 416,
+   "height": 369,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Ragdoll/YoungRest",
+   "pose": "YoungRest",
+   "x": 36,
+   "y": 14,
+   "width": 474,
+   "height": 355,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Bengal/YoungRest",
+   "pose": "YoungRest",
+   "x": 81,
+   "y": 99,
+   "width": 397,
+   "height": 270,
+   "gTarget": "secondary"
   },
   {
    "path": "Accessories/Collar/YoungRest",
@@ -240,6 +294,33 @@
    "gTarget": "dark"
   },
   {
+   "path": "Markings/MaineCoon/GrownAwake",
+   "pose": "GrownAwake",
+   "x": 21,
+   "y": 0,
+   "width": 440,
+   "height": 578,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Ragdoll/GrownAwake",
+   "pose": "GrownAwake",
+   "x": 31,
+   "y": 10,
+   "width": 430,
+   "height": 581,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Bengal/GrownAwake",
+   "pose": "GrownAwake",
+   "x": 23,
+   "y": 118,
+   "width": 438,
+   "height": 460,
+   "gTarget": "secondary"
+  },
+  {
    "path": "Accessories/Collar/GrownAwake",
    "pose": "GrownAwake",
    "x": 83,
@@ -310,6 +391,33 @@
    "width": 352,
    "height": 366,
    "gTarget": "dark"
+  },
+  {
+   "path": "Markings/MaineCoon/GrownRest",
+   "pose": "GrownRest",
+   "x": 18,
+   "y": 0,
+   "width": 474,
+   "height": 376,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Ragdoll/GrownRest",
+   "pose": "GrownRest",
+   "x": 28,
+   "y": 10,
+   "width": 535,
+   "height": 366,
+   "gTarget": "secondary"
+  },
+  {
+   "path": "Markings/Bengal/GrownRest",
+   "pose": "GrownRest",
+   "x": 78,
+   "y": 113,
+   "width": 445,
+   "height": 263,
+   "gTarget": "secondary"
   },
   {
    "path": "Accessories/Collar/GrownRest",
@@ -726,6 +834,345 @@
      176
     ],
     "eyes": "Copper",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "Ragdoll",
+    "coat": "Seal",
+    "main": [
+     248,
+     238,
+     222
+    ],
+    "secondary": [
+     108,
+     78,
+     62
+    ],
+    "dark": [
+     108,
+     78,
+     62
+    ],
+    "eyes": "Blue",
+    "allowedEyes": [
+     "Blue"
+    ]
+   },
+   {
+    "breed": "Ragdoll",
+    "coat": "Blue",
+    "main": [
+     244,
+     242,
+     240
+    ],
+    "secondary": [
+     130,
+     140,
+     160
+    ],
+    "dark": [
+     130,
+     140,
+     160
+    ],
+    "eyes": "Blue",
+    "allowedEyes": [
+     "Blue"
+    ]
+   },
+   {
+    "breed": "Ragdoll",
+    "coat": "Lilac",
+    "main": [
+     248,
+     242,
+     240
+    ],
+    "secondary": [
+     156,
+     134,
+     146
+    ],
+    "dark": [
+     156,
+     134,
+     146
+    ],
+    "eyes": "Blue",
+    "allowedEyes": [
+     "Blue"
+    ]
+   },
+   {
+    "breed": "MaineCoon",
+    "coat": "Brown",
+    "main": [
+     198,
+     150,
+     104
+    ],
+    "secondary": [
+     96,
+     64,
+     44
+    ],
+    "dark": [
+     96,
+     64,
+     44
+    ],
+    "eyes": "Green",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "MaineCoon",
+    "coat": "Silver",
+    "main": [
+     216,
+     218,
+     224
+    ],
+    "secondary": [
+     96,
+     98,
+     110
+    ],
+    "dark": [
+     96,
+     98,
+     110
+    ],
+    "eyes": "Green",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "MaineCoon",
+    "coat": "Red",
+    "main": [
+     236,
+     162,
+     104
+    ],
+    "secondary": [
+     190,
+     100,
+     56
+    ],
+    "dark": [
+     190,
+     100,
+     56
+    ],
+    "eyes": "Green",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "Bengal",
+    "coat": "Golden",
+    "main": [
+     238,
+     188,
+     110
+    ],
+    "secondary": [
+     98,
+     62,
+     38
+    ],
+    "dark": [
+     98,
+     62,
+     38
+    ],
+    "eyes": "Green",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "Bengal",
+    "coat": "Silver",
+    "main": [
+     224,
+     226,
+     232
+    ],
+    "secondary": [
+     64,
+     64,
+     76
+    ],
+    "dark": [
+     64,
+     64,
+     76
+    ],
+    "eyes": "Green",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "Bengal",
+    "coat": "Brown",
+    "main": [
+     204,
+     150,
+     98
+    ],
+    "secondary": [
+     82,
+     52,
+     34
+    ],
+    "dark": [
+     82,
+     52,
+     34
+    ],
+    "eyes": "Green",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "BritishShorthair",
+    "coat": "Blue",
+    "main": [
+     150,
+     158,
+     176
+    ],
+    "secondary": [
+     122,
+     128,
+     146
+    ],
+    "dark": [
+     122,
+     128,
+     146
+    ],
+    "eyes": "Copper",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "BritishShorthair",
+    "coat": "Cream",
+    "main": [
+     244,
+     222,
+     190
+    ],
+    "secondary": [
+     220,
+     186,
+     146
+    ],
+    "dark": [
+     220,
+     186,
+     146
+    ],
+    "eyes": "Copper",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "BritishShorthair",
+    "coat": "Silver",
+    "main": [
+     214,
+     216,
+     222
+    ],
+    "secondary": [
+     170,
+     172,
+     182
+    ],
+    "dark": [
+     170,
+     172,
+     182
+    ],
+    "eyes": "Copper",
+    "allowedEyes": [
+     "Amber",
+     "Green",
+     "Blue",
+     "Copper",
+     "Hazel"
+    ]
+   },
+   {
+    "breed": "RussianBlue",
+    "coat": "Blue",
+    "main": [
+     138,
+     150,
+     172
+    ],
+    "secondary": [
+     112,
+     122,
+     144
+    ],
+    "dark": [
+     112,
+     122,
+     144
+    ],
+    "eyes": "Green",
     "allowedEyes": [
      "Amber",
      "Green",

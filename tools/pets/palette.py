@@ -41,6 +41,30 @@ COATS = {
         "Tricolor": (WHITE, (232, 146, 78), (72, 68, 80)),      # ginger + charcoal patches
         "Cream": (WHITE, (240, 198, 146), (168, 166, 176)),    # dilute: cream + light warm blue-grey
     },
+    # Premium breeds: their own markings (cat.py STYLE / rosettes) and colours.
+    "Ragdoll": {
+        "Seal": ((248, 238, 222), (108, 78, 62)),
+        "Blue": ((244, 242, 240), (130, 140, 160)),
+        "Lilac": ((248, 242, 240), (156, 134, 146)),
+    },
+    "MaineCoon": {
+        "Brown": ((198, 150, 104), (96, 64, 44)),
+        "Silver": ((216, 218, 224), (96, 98, 110)),
+        "Red": ((236, 162, 104), (190, 100, 56)),
+    },
+    "Bengal": {
+        "Golden": ((238, 188, 110), (98, 62, 38)),
+        "Silver": ((224, 226, 232), (64, 64, 76)),
+        "Brown": ((204, 150, 98), (82, 52, 34)),
+    },
+    "BritishShorthair": {
+        "Blue": ((150, 158, 176), (122, 128, 146)),
+        "Cream": ((244, 222, 190), (220, 186, 146)),
+        "Silver": ((214, 216, 222), (170, 172, 182)),
+    },
+    "RussianBlue": {
+        "Blue": ((138, 150, 172), (112, 122, 144)),
+    },
 }
 
 EYES = {
@@ -57,12 +81,18 @@ DEFAULT_EYES = {
     "Tuxedo": "Amber",
     "Siamese": "Blue",
     "Calico": "Copper",
+    "Ragdoll": "Blue",
+    "MaineCoon": "Green",
+    "Bengal": "Green",
+    "BritishShorthair": "Copper",
+    "RussianBlue": "Green",
 }
 
 
 # Eye colours a breed may use (default: all of EYES).  Siamese are always blue-eyed.
 BREED_EYES = {
     "Siamese": ["Blue"],
+    "Ragdoll": ["Blue"],
 }
 
 # Pet collar accents per outfit-accent name, where the baby outfit's accent would

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from cat import (CONTACT, GROWN_HEAD, OUTLINE, YOUNG_HEAD, Ctx, Frame, L, arclength_coords, blob, chain_points,
+from cat import (CONTACT, GROWN_HEAD, OUTLINE, YOUNG_HEAD, Ctx, Frame, L, arclength_coords, blob, chain_points, rosettes, style,
                  collar_band, head, head_outline, leg_bars, leg_sock, outline, outline_over, part, rest_head, set_tier,
                  smoothstep, stroke_marks, tail_marks, taper_tube, toes, tube)
 from raster import Canvas, catmull, ellipse, poly, polyline, tapered
@@ -126,7 +126,7 @@ def sitting(c: Ctx, grown: bool):
         hs, hdx = hscale[sd]
         hp = catmull(_haunch(haunch, cx, floor, sd, hs, hdx), tension=0.5)
         hm = []
-        if br == "Tabby":
+        if style(br) == "Tabby":
             # concentric arcs that follow the haunch curve
             hcx, hcy = cx + sd * ((haunch[3][0] - 52) * hs + hdx), floor - 30 * hs
             arcs = []
@@ -135,6 +135,8 @@ def sitting(c: Ctx, grown: bool):
                 ptsa = np.stack([hcx + sd * np.cos(a) * rx_ * hs, hcy + np.sin(a) * ry_ * hs], 1)
                 arcs.append((ptsa, (11.0, 8.5)[k]))
             hm.append((stroke_marks(cv, arcs, taper=(0.15, 0.45)), "g"))
+        elif br == "Bengal":
+            hm.append((rosettes(cv, cx + sd * (120 * hs + hdx), floor - 70, 40, 46, seed=40 + sd, n=4), "g"))
         elif br == "Calico":
             if sd > 0:
                 hm.append((cv.fill_mask(blob(cx + sd * (128 * hs + hdx), floor - 70, 46, seed=23)), "g"))
@@ -154,7 +156,7 @@ def sitting(c: Ctx, grown: bool):
     tfill_raw = cv.fill_mask(torso_path)
     tline = outline(cv, tfill_raw) * (1 - np.clip(cv.blur(haunches, 3.0) * 1.6, 0, 1))
     tm, shared = [], []        # shared: marks that continue across the forelegs drawn over the torso
-    if br == "Tabby":
+    if style(br) == "Tabby":
         strokes = []
         for sd in (-1, 1):
             for k, f in enumerate((0.30, 0.58)):
@@ -165,12 +167,15 @@ def sitting(c: Ctx, grown: bool):
         tm.append((stroke_marks(cv, strokes), "g"))
     elif br == "Tuxedo":
         tm.append((bib, "g"))
+    elif br == "Bengal":
+        shared.append((rosettes(cv, cx, ymid + 10, tm_ * 0.95, (floor - chin) * 0.32, seed=41, n=8), "g"))
     elif br == "Calico":
         shared.append((cv.fill_mask(blob(cx - tw_ * 0.85, ymid + 20, 40, seed=21)), "dark"))
         shared.append((cv.fill_mask(blob(cx + tm_ * 0.9, ymid - 26, 40, seed=22)), "g"))
     torso_fill, _ = part(c, fill=tfill_raw, line=tline, light=(7, 9),
                          shade=shade_contact, marks=tm + shared,
-                         details=lambda fill, F: chest_tufts(cv, fill, nx, chin + 34, 1.0))
+                         details=lambda fill, F: chest_tufts(cv, fill, nx, chin + 34,
+                                                             1.7 if br in ("MaineCoon", "Ragdoll") else 1.0))
 
     # ---- hind feet pointing forward beside the front paws
     for sd in (-1, 1):
@@ -202,7 +207,7 @@ def sitting(c: Ctx, grown: bool):
     def leg_marks(sd, fill_sd):
         x_paw = xs[sd]
         lm = []
-        if br == "Tabby":
+        if style(br) == "Tabby":
             # two wrapped bars of uneven width and spacing; none right above the paw
             fs = ((0.40, 0.62) if sd > 0 else (0.46, 0.68)) if grown else ((0.40, 0.64) if sd > 0 else (0.44, 0.66))
             ys = [floor - (floor - chin) * f for f in fs]
@@ -316,7 +321,7 @@ def resting(c: Ctx, grown: bool):
     scruff = cv.fill_mask(ellipse(nape[0] + 34, nape[1] + 26, 74, 40, 0.12))
     bfill_raw = np.maximum(loaf, scruff)
     bm = []
-    if br == "Tabby":
+    if style(br) == "Tabby":
         strokes = []
         for k, xx in enumerate(np.linspace(bx - brx * 0.22, bx + brx * 0.56, 5)):
             top = by - bry * 0.98 - rise * np.exp(-((xx - (bx + brx * 0.45)) / (brx * 0.4)) ** 2)
@@ -325,6 +330,8 @@ def resting(c: Ctx, grown: bool):
         bm.append((stroke_marks(cv, strokes, taper=(0.35, 0.12)), "g"))
     elif br == "Tuxedo":
         bm.append((cv.fill_mask(ellipse(hc[0] + 60, floor - 24, 130, 62)), "g"))
+    elif br == "Bengal":
+        bm.append((rosettes(cv, bx + brx * 0.25, by - bry * 0.45, brx * 0.62, bry * 0.42, seed=42, n=10, r=14), "g"))
     elif br == "Calico":
         bm.append((cv.fill_mask(blob(bx + brx * 0.02, by - bry * 0.78, brx * 0.40, seed=31, squash=0.7)), "g"))
         bm.append((cv.fill_mask(blob(bx + brx * 0.70, by - bry * 0.40, brx * 0.28, seed=32, squash=0.9)), "dark"))
@@ -338,7 +345,7 @@ def resting(c: Ctx, grown: bool):
     tfill = cv.fill_mask(tpath) * bfill
     tline = outline(cv, cv.fill_mask(tpath), ow=L.dw * 1.15, lo=0.8, hi=1.25) * bfill
     hm = []
-    if br == "Tabby":
+    if style(br) == "Tabby":
         arcs = []
         for k, rr in enumerate((0.48, 0.80)):
             a = np.linspace(-2.7, -0.7, 34)
@@ -402,7 +409,7 @@ def resting(c: Ctx, grown: bool):
         elif br == "Siamese":
             pm.append((axis_sock(cv, (px_ - prx, py_), back, 0.55 + 0.05 * k, arm_w / 2, curve=0.06, soft=0.0,
                                  lo=1.0, full=1.0), "g"))
-        elif br == "Tabby" and grown:
+        elif style(br) == "Tabby" and grown:
             bars = stroke_marks(cv, [([(px_ + 22, py_ - 20), (px_ + 30, py_ - 4), (px_ + 26, py_ + 12)], 10),
                                      ([(px_ + 46, py_ - 26), (px_ + 52, py_ - 12), (px_ + 49, py_ + 2)], 7.5)])
             pm.append((bars, "g"))

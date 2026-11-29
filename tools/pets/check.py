@@ -59,7 +59,7 @@ ROOT = HERE.parent.parent
 PETS = ROOT / "unity" / "Assets" / "Resources" / "BAIby" / "Pets"
 CAT = PETS / "Cat"
 POSES = ["YoungAwake", "YoungRest", "GrownAwake", "GrownRest"]
-BREEDS = ["Tabby", "Tuxedo", "Siamese", "Calico"]
+BREEDS = ["Tabby", "Tuxedo", "Siamese", "Calico", "MaineCoon", "Ragdoll", "Bengal"]
 WEAR = ["Collar", "Bandana", "Bow"]
 SIZE_RANGE = (380, 700)          # baby poses are 409..619 px on each side
 
@@ -83,7 +83,8 @@ class CatRules:
 
     @staticmethod
     def may_leave_silhouette(path):
-        return False
+        # the Maine Coon's lynx ear tufts rise above the ears
+        return path.startswith("Markings/MaineCoon/")
 
 
 class HamsterRules:

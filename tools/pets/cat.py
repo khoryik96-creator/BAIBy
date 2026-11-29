@@ -73,7 +73,28 @@ CONTACT = 0.80
 WARM = np.array([0.75, 1.0, 1.08])
 GRAIN = 0.010                 # faint painted grain on coat fills (shade-only, recolour-safe)
 
-BREEDS = ["Tabby", "Tuxedo", "Siamese", "Calico"]
+BREEDS = ["Tabby", "Tuxedo", "Siamese", "Calico", "MaineCoon", "Ragdoll", "Bengal"]
+# Premium breeds that borrow an earned breed's marking style: a Maine Coon is a big tabby (plus lynx ear tufts and a
+# ruff), a Ragdoll a colourpoint like the Siamese but with white mittens (its legs stay light).
+STYLE = {"MaineCoon": "Tabby", "Ragdoll": "Siamese"}
+
+
+def style(breed):
+    return STYLE.get(breed, breed)
+
+
+def rosettes(cv, cx, cy, rx, ry, seed, n=7, r=13.0):
+    """Bengal rosettes: little open rings with a darker rim scattered over an ellipse (kind "g")."""
+    rng = np.random.default_rng(seed)
+    m = np.zeros_like(cv.X)
+    for _ in range(n):
+        a, d = rng.uniform(0, 2 * math.pi), math.sqrt(rng.uniform(0.05, 1.0))
+        x, y = cx + math.cos(a) * rx * d, cy + math.sin(a) * ry * d
+        rr = r * rng.uniform(0.75, 1.25)
+        outer = cv.fill_mask(blob(x, y, rr, seed=int(rng.integers(1000)), amp=0.22))
+        inner = cv.fill_mask(ellipse(x + rr * 0.1, y, rr * 0.45, rr * 0.38))
+        m = np.maximum(m, outer * (1 - inner * 0.75))
+    return m
 # Suggested runtime draw scale relative to the baby art (layout.json "runtimeScale"):
 # the Young cat should read as a kitten beside the seated baby, the Grown cat a bit bigger.
 RUNTIME_SCALE = {"Young": 0.55, "Grown": 0.70}
@@ -482,12 +503,21 @@ def head(c: Ctx, fr: Frame, g: HeadGeo, eyes="open", mouth="w", under=None, lash
         epath = fr.wrap(ear_path(g, side))
         efill = cv.fill_mask(epath)
         marks = []
-        if breed == "Siamese":
+        if style(breed) == "Siamese":
             marks.append((np.full_like(efill, 0.97), "g"))
         elif breed == "Calico":
             marks.append((np.ones_like(efill), "g" if side < 0 else "dark"))
 
         def ear_details(fill, F, side=side):
+            if breed == "MaineCoon":
+                # lynx tufts: long dark wisps rising from the ear tips
+                b0, tip, a, cpt, along, perp = ear_points(g, side)
+                for kk, off in enumerate((-6, 0, 6)):
+                    start = tip - along * 10 + perp * off
+                    end = tip + along * (34 - 8 * abs(kk - 1)) + perp * (off * 1.6)
+                    pts = chain_points([(start, (start + end) / 2 + perp * 4, (start + end) / 2, end)], n=20)
+                    pts = np.array([fr.pt(*q) for q in pts])
+                    cv.paint(cv.fill_mask(tapered(pts, 6 * fr.s, taper=(0.1, 0.9))), OUTLINE, tag="marking")
             inner = cv.fill_mask(fr.wrap(ear_path(g, side, scale=0.62, anchor_t=0.10)))
             inner = inner * (1 - hcover)
             cv.paint(inner, PINK_EAR)
@@ -509,7 +539,7 @@ def head(c: Ctx, fr: Frame, g: HeadGeo, eyes="open", mouth="w", under=None, lash
     # ---- head marks
     marks = []
     siam = None
-    if breed == "Tabby":
+    if style(breed) == "Tabby":
         # forehead M: ONE connected brush stroke with two clear peaks above the brows
         # (outer feet above the inner brows, a valley in the middle), corners rounded
         ry = g.ry
@@ -544,9 +574,11 @@ def head(c: Ctx, fr: Frame, g: HeadGeo, eyes="open", mouth="w", under=None, lash
             (eyew * 0.80, g.ey + g.er * 0.55), (46, g.ny - 12), (64, g.ny + 6), (58, g.ny + 34),
             (30, g.ry_bot * 0.97), (-30, g.ry_bot * 0.97), (-58, g.ny + 34)], tension=0.5)))
         marks.append((muzzle, "g"))
-    elif breed == "Siamese":
+    elif style(breed) == "Siamese":
         siam = siamese_mask(cv, fr, g)
         marks.append((siam, "g"))
+    elif breed == "Bengal":
+        marks.append((rosettes(cv, *fr.pt(0, -g.ry * 0.55), g.rx * 0.55, g.ry * 0.28, seed=61, n=5, r=10), "g"))
     elif breed == "Calico":
         marks.append((cv.fill_mask(fr.wrap(blob(-g.rx * 0.62, -g.ry * 0.62, g.rx * 0.52, seed=11, squash=0.85))), "g"))
         marks.append((cv.fill_mask(fr.wrap(blob(g.rx * 0.70, -g.ry * 0.78, g.rx * 0.34, seed=12, squash=0.8))), "dark"))
@@ -679,7 +711,7 @@ def tail_marks(c: Ctx, pts, width):
         return []
     region = cv.stroke_mask(polyline(pts), width + 2)
     S, Lat, total = arclength_coords(cv, pts, region)
-    if breed == "Tabby":
+    if style(breed) == "Tabby" or breed == "Bengal":
         m = np.zeros_like(S)
         chev = S - 0.35 * np.abs(Lat)            # chevrons pointing to the tip
         for i, tk in enumerate((0.38, 0.56, 0.73)):
@@ -687,7 +719,7 @@ def tail_marks(c: Ctx, pts, width):
             m = np.maximum(m, band(chev, tk * total - hw, tk * total + hw, soft=0.9))
         m = np.maximum(m, smoothstep(0.89 * total - 1, 0.89 * total + 1, chev))
         return [(m * region, "g")]
-    if breed == "Siamese":
+    if style(breed) == "Siamese":
         # the whole visible tail is pointed: a lighter cel step near the base, then
         # full colour, with a chevron (not perpendicular) edge between them
         s0 = 0.26 * total
