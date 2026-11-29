@@ -353,3 +353,21 @@ The included character is a prototype asset for checking animation and game feed
 | Home → gear → parental gate → **Reminders** | "Reminders" with Breakfast, After school, Dinner and Bedtime, all Off. |
 | Turn on **Breakfast** and **Dinner**, then try **Bedtime** | Breakfast and Dinner read "On"; Bedtime says "Two reminders a day at most. Turn one off first." |
 | Leave BAIby open past 07:30 with breakfast not given | A small hint at the top: "Breakfast time for Mia" (with every companion that has breakfast). Tap it to hide it; it shows once. |
+
+## Stars, goals and levels
+
+| Step | Expected |
+| --- | --- |
+| Care for anyone (feed, play, wash, bed, a photo) | A small toast at the top: "+2 stars" (an on-time routine "+5 stars"). Care stars stop at 120 a day; nothing is ever taken away. |
+| Home → the butter **Level · stars** chip | "Today's goals": the level, stars to the next level, three goals with counts (for example "Give 3 meals · 1 of 3"). |
+| Finish a goal, then all three | "Goal done: ...! +17 stars", then "All of today's goals done!" (15 a goal, 20 more for all three). A milestone adds 25. |
+| Reach level 3, 5, 7, 10 | Style → Outfit shows Peach, Seafoam, Plum and Sunny with a "Level N" badge until earned; tapping a locked one says which level earns it. |
+
+## Little Paws Rescue
+
+| Step | Expected |
+| --- | --- |
+| + Adopt → A pet → a species | "Little Paws Rescue": Robin introduces three pets, each with a name, breed, personality (Shy, Playful, Calm or Curious) and a short story. "Or choose a breed yourself" opens the breed picker (every breed, earned and premium, as before). |
+| Tap a pet | "Meet Pip": five ways to say hello. The right one for its personality brings it closer ("trust 1 of 3"); a slip makes it back off and Robin gives a tip. |
+| Three steps | "Pip chooses you!" (a perfect meeting adds 25 stars), then **Take Pip home** opens the name page with its rescue name, which can be changed. |
+

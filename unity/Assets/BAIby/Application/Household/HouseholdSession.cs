@@ -225,6 +225,13 @@ namespace BAIby.Application
             NoteProgress(ProgressRules.DeedsFor(tags, state.Care.LastReason), milestones, true);
         }
 
+        // Little Paws Rescue: a perfect first meeting pays a milestone's bonus.
+        public void NoteRescueMeet(bool perfect)
+        {
+            if (perfect)
+                NoteProgress(Array.Empty<Deed>(), 1, true);
+        }
+
         public void NoteBabyPhoto(int milestones) => NoteProgress(new[] { Deed.Photo }, milestones, true);
 
         // Progress is saved with the manifest; a failed write keeps it for the next one rather than failing the care.

@@ -783,6 +783,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Species Dog Note").text, Is.EqualTo("Here now"));
             Assert.That(Child<Text>(view.gameObject, "Species Fish Note").text, Is.EqualTo("Here now"));
             Tap(view.gameObject, "Species Cat");
+            Tap(view.gameObject, "Rescue choose breed");
 
             // Locked breeds can be previewed but not chosen; the free starter can.
             Tap(view.gameObject, "Breed Tabby");
@@ -870,6 +871,7 @@ namespace BAIby.Tests
             yield return null;
             Tap(view.gameObject, "Adopt a pet");
             Tap(view.gameObject, "Species Cat");
+            Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Domestic shorthair");
             Tap(view.gameObject, "Breed next");
             Child<InputField>(view.gameObject, "Pet Name").text = "Pip";
@@ -967,6 +969,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt a pet");
             Assert.That(Child<Text>(view.gameObject, "Species Hamster Note").text, Is.EqualTo("Here now"));
             Tap(view.gameObject, "Species Hamster");
+            Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Winter white");
             Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "an earned hamster waits for its goal");
             Assert.That(Child<Text>(view.gameObject, "Pet breed detail").text, Does.Contain("full care day for a hamster"));
@@ -1051,6 +1054,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt a pet");
             Assert.That(Child<Button>(view.gameObject, "Species Dog").interactable, Is.True, "the dog has arrived");
             Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Golden");
             Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "an earned dog waits for its goal");
             Assert.That(Child<Text>(view.gameObject, "Pet breed detail").text, Does.Contain("a walk or fetch"));
@@ -1145,6 +1149,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt a pet");
             Assert.That(Child<Button>(view.gameObject, "Species Fish").interactable, Is.True, "the fish has arrived");
             Tap(view.gameObject, "Species Fish");
+            Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Guppy");
             Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "an earned fish waits for its goal");
             Assert.That(Child<Text>(view.gameObject, "Pet breed detail").text, Does.Contain("glass time"));
@@ -1251,6 +1256,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt a pet");
             Assert.That(Child<Button>(view.gameObject, "Species Rabbit").interactable, Is.True, "the rabbit has arrived");
             Tap(view.gameObject, "Species Rabbit");
+            Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Netherland dwarf");
             Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "an earned rabbit waits for its goal");
             Assert.That(Child<Text>(view.gameObject, "Pet breed detail").text, Does.Contain("floor time"));
@@ -1430,6 +1436,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "+ Adopt");
             Tap(view.gameObject, "Adopt a pet");
             Tap(view.gameObject, "Species Cat");
+            Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Domestic shorthair");
             Tap(view.gameObject, "Breed next");
             Child<InputField>(view.gameObject, "Pet Name").text = "Pip";
@@ -1519,6 +1526,39 @@ namespace BAIby.Tests
         // Talk time: Next day previews until First words (by day 23 whatever happens), the Talk tile and its feeling chips,
         // typing off by default and turned on in Grown-ups behind the gate, the calm safety message in the sheet with an
         // empty bubble, the journal's lines, and nothing typed in any saved key.
+        [UnityTest]
+        public IEnumerator RescuePetChoosesYouAndComesHomeWithItsName()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 8, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Dog");
+            Assert.That(Child<Text>(view.gameObject, "Rescue Heading").text, Is.EqualTo("Little Paws Rescue"));
+            Assert.That(Child<Button>(view.gameObject, "Rescue pet 2").gameObject.activeInHierarchy, Is.True, "three pets to meet");
+            var listed = Child<Button>(view.gameObject, "Rescue pet 0").GetComponentInChildren<Text>().text;
+            var name = listed.Substring(0, listed.IndexOf(' '));
+            Tap(view.gameObject, "Rescue pet 0");
+            Assert.That(Child<Text>(view.gameObject, "Rescue Heading").text, Is.EqualTo("Meet " + name));
+
+            // Nobody can fail: try every hello until the pet chooses you (a slip only backs it off with a tip).
+            var approaches = new[] { "SitQuietly", "OfferHand", "Treat", "Stroke", "Toy" };
+            for (var tries = 0; tries < 20 && !Child<Button>(view.gameObject, "Rescue take home").gameObject.activeInHierarchy; tries++)
+                Tap(view.gameObject, "Approach " + approaches[tries % approaches.Length]);
+            Assert.That(Child<Text>(view.gameObject, "Rescue Line").text, Does.Contain(name + " chooses you!"));
+            Tap(view.gameObject, "Rescue take home");
+            Assert.That(Child<InputField>(view.gameObject, "Pet Name").text, Is.EqualTo(name), "it comes home with its rescue name");
+            Tap(view.gameObject, "Adopt pet");
+            Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo(name));
+        }
+
         [UnityTest]
         public IEnumerator TalkTimeOpensWithFirstWordsAndKeepsNothingTyped()
         {
