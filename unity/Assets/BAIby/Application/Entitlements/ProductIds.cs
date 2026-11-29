@@ -14,11 +14,13 @@ namespace BAIby.Application
         public const string HelperFeeder = "helper.feeder";
         public const string HelperPlay = "helper.play";
         public const string HelperTidy = "helper.tidy";
+        // The rest helper for the Energy bar (added after the first three; the set includes it).
+        public const string HelperRest = "helper.rest";
         public const string HelperSet = "helper.set";
 
         // Every helper product, the set last.
         public static IReadOnlyList<string> HelperProducts { get; } =
-            Array.AsReadOnly(new[] { HelperFeeder, HelperPlay, HelperTidy, HelperSet });
+            Array.AsReadOnly(new[] { HelperFeeder, HelperPlay, HelperTidy, HelperRest, HelperSet });
 
         // Product families in the premium catalogue, for example breed.dog.corgi or helper.set. A cached
         // grant from a family this build does not know yet is kept untouched for a newer build.

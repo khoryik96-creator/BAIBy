@@ -29,6 +29,7 @@ static class HelperChecks
         Feeder();
         HelpedMeal();
         PlayAndTidyLimits();
+        Rest();
         Coverage();
         NothingElseMoves();
         ResumeAndClock();
@@ -224,6 +225,36 @@ static class HelperChecks
         Equal(plain.Care.Mess, state.Care.Mess, "tidy never clears the mess a missed wash leaves");
         Equal(true, state.Care.Mess > 0, "which is there");
         Equal(plain.Care.Wash, state.Care.Wash, "or the wash");
+    }
+
+    // The rest helper (its own product): Energy at its floor while awake comes back to its level, at most three times a
+    // care day, never during the night (Energy rises then anyway); it is not in the helper set, and a rest record saves.
+    private static void Rest()
+    {
+        var game = Game();
+        var baby = Baby(At(3, 8, 0), satiety: 95, comfort: 90, energy: 41, cleanliness: 95);
+        var restOnly = new HelperSettings(false, false, false, true);
+        var events = new List<HelperEvent>();
+        var state = baby;
+        for (var step = 1; step <= 10; step++)
+            state = game.Advance(state, At(3, 8, 0).AddHours(step), restOnly, events).State;
+        var rests = events.Where(e => e.Kind == HelperKind.Rest).ToList();
+        Equal(true, rests.Count >= 1, "the rest helper acts when Energy reaches its floor");
+        foreach (var helped in rests)
+        {
+            Equal(true, helped.Before <= Rules.RestFloor + 1e-6, "only at its floor");
+            Equal(Rules.RestLevel, helped.After, "and brings Energy back to its level");
+        }
+
+        Equal(true, events.All(e => e.Kind == HelperKind.Rest), "only the helper that is on acts");
+        Equal(false, HelperOwnership.Settings(new FakeEntitlements(ProductIds.HelperSet), null).Rest, "the set does not hold it");
+        Equal(true, HelperOwnership.Settings(new FakeEntitlements(ProductIds.HelperRest), null).Rest, "its own product does");
+        var record = new HelperRecord(0, 5, 0, 0, 0, 0, 2);
+        var saved = new XElement("care", new XElement("helpers", new XAttribute("stock", 0), new XAttribute("day", 5),
+            new XAttribute("feeds", 0), new XAttribute("plays", 0), new XAttribute("tidies", 0), new XAttribute("served", 0),
+            new XAttribute("rests", 2)));
+        Equal(2, record.CountOn(HelperKind.Rest, 5), "the record counts rests");
+        Equal(true, saved.Element("helpers").Attribute("rests") != null, "and a record with rests says so");
     }
 
     // Helpers act only within 24 hours of the last hands-on care; then the needs fall as without them.

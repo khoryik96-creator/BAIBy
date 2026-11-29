@@ -126,7 +126,7 @@ namespace BAIby.Simulation
             {
                 values = helpers.Act(values, 0, TimeSpan.Zero, at);
                 var next = helpers.Next(values, 0, TimeSpan.Zero, rates.Fullness, rates.Comfort * comfortFactor,
-                    rates.Cleanliness);
+                    rates.Cleanliness, rates.Energy);
                 var length = Math.Min(total - at, next);
                 values = Segment(values, Hours(length), false, 0, recoveryBoost, rates, comfortFactor);
                 at += length;
@@ -326,7 +326,7 @@ namespace BAIby.Simulation
                 if (helpers != null)
                     boundary = Math.Min(boundary, helpers.Next(values, at, offset, isNight ? rates.NightFullness : rates.Fullness,
                         (isNight ? rates.NightComfort : rates.Comfort) * (beforeSwitch ? effects.Comfort : effects.ComfortAfter),
-                        isNight ? rates.NightCleanliness : rates.Cleanliness));
+                        isNight ? rates.NightCleanliness : rates.Cleanliness, isNight ? -1 : rates.Energy));
                 var length = Math.Min(Math.Min(to - at, boundary), budget);
                 // The morning part of a night belongs to the previous evening's care day.
                 var nightDay = FloorDiv(at + offset.Ticks, TimeSpan.TicksPerDay) - (wraps && timeOfDay < night.End.Ticks ? 1 : 0);

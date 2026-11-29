@@ -85,7 +85,8 @@ namespace BAIby.Application
                     new XAttribute("feeds", helpers.Feeds),
                     new XAttribute("plays", helpers.Plays),
                     new XAttribute("tidies", helpers.Tidies),
-                    new XAttribute("served", helpers.LastServe)));
+                    new XAttribute("served", helpers.LastServe),
+                    helpers.Rests > 0 ? new XAttribute("rests", helpers.Rests) : null));
             return element;
         }
 
@@ -178,7 +179,7 @@ namespace BAIby.Application
                 if (helpers != null)
                     draft.Helpers = new HelperRecord((int)Attribute(helpers, "stock"), (long)Attribute(helpers, "day"),
                         (int)Attribute(helpers, "feeds"), (int)Attribute(helpers, "plays"), (int)Attribute(helpers, "tidies"),
-                        (long)Attribute(helpers, "served"));
+                        (long)Attribute(helpers, "served"), (int?)helpers.Attribute("rests") ?? 0);
                 return draft.Build();
             }
             catch (Exception exception) when (exception is FormatException || exception is ArgumentException ||

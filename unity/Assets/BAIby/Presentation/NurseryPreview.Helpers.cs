@@ -75,6 +75,7 @@ namespace BAIby.Presentation
             try
             {
                 playtest.Set(ProductIds.HelperSet, adding);
+                playtest.Set(ProductIds.HelperRest, adding);
             }
             catch (Exception error)
             {
@@ -256,6 +257,8 @@ namespace BAIby.Presentation
                 case HelperKind.Play:
                     return pet ? HamsterShown ? "The spare wheel" : FishShown ? "The bubbler" : RabbitShown ? "The willow tunnel"
                         : "The ball launcher" : "Play";
+                case HelperKind.Rest:
+                    return pet ? RabbitShown ? "The hay top-up" : FishShown ? "The night light" : "The cosy bed" : "Rest";
                 default:
                     return pet ? HamsterShown ? "The litter corner" : DogShown ? "The doggy door" : FishShown ? "The filter"
                         : RabbitShown ? "The tray liner" : "The litter box" : "Tidy";
@@ -368,10 +371,10 @@ namespace BAIby.Presentation
         // playtest toggle for the whole set; a build without a store says helpers are coming. No prices, no prompts.
         private sealed class HelpersPanel
         {
-            private static readonly HelperKind[] Kinds = { HelperKind.Feeder, HelperKind.Play, HelperKind.Tidy };
+            private static readonly HelperKind[] Kinds = { HelperKind.Feeder, HelperKind.Play, HelperKind.Tidy, HelperKind.Rest };
             private readonly Text detail;
-            private readonly Button[] toggles = new Button[3];
-            private readonly Text[] toggleLabels = new Text[3];
+            private readonly Button[] toggles = new Button[4];
+            private readonly Text[] toggleLabels = new Text[4];
             private readonly Button test;
             private readonly Text testLabel;
 
@@ -400,8 +403,10 @@ namespace BAIby.Presentation
                 for (var i = 0; i < Kinds.Length; i++)
                 {
                     var kind = Kinds[i];
-                    var button = ActionButton("Helper " + kind, content, i / 3f, (i + 1) / 3f, 0, 0, () => toggle(kind), Mist, Ink);
-                    PlaceFromTop((RectTransform)button.transform, i / 3f, (i + 1) / 3f, 238, 320, 3, 3);
+                    // Two rows of two: one helper for each bar that runs down (hunger, play, clean, rest).
+                    float left = i % 2 * 0.5f, right = left + 0.5f, top = 238 + i / 2 * 86;
+                    var button = ActionButton("Helper " + kind, content, left, right, 0, 0, () => toggle(kind), Mist, Ink);
+                    PlaceFromTop((RectTransform)button.transform, left, right, top, top + 80, 3, 3);
                     var label = button.GetComponentInChildren<Text>();
                     label.resizeTextForBestFit = true;
                     label.resizeTextMinSize = 15;
@@ -414,7 +419,7 @@ namespace BAIby.Presentation
 
                 test = ActionButton("Playtest helpers toggle", content, 0, 1, 0, 0, toggleTest, Fern, Color.white);
                 testLabel = test.GetComponentInChildren<Text>();
-                PlaceFromTop((RectTransform)test.transform, 0, 1, 332, 414, 3, 3);
+                PlaceFromTop((RectTransform)test.transform, 0, 1, 416, 496, 3, 3);
                 SoftShapes.Round(test.image, 1f);
                 SoftShapes.Lift(test.gameObject);
 
@@ -423,7 +428,7 @@ namespace BAIby.Presentation
                 Feedback.resizeTextForBestFit = true;
                 Feedback.resizeTextMinSize = 15;
                 Feedback.resizeTextMaxSize = 21;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, 424, 492);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, 504, 572);
                 Root.SetActive(false);
             }
 
@@ -435,7 +440,8 @@ namespace BAIby.Presentation
                     "self-cleaning litter box, a hamster a seed dispenser, a spare wheel and a self-cleaning litter corner, " +
                     "a dog an auto-feeder, a ball launcher and a doggy door (walks always need you), a fish an auto " +
                     "feeder, a bubbler and a filter (a water change always needs you), and a rabbit a pellet feeder, a " +
-                    "willow tunnel and a tray liner (floor time and hay always need you). " +
+                    "willow tunnel and a tray liner (floor time always needs you). A rest helper (a cosy bed, a night " +
+                    "light or a hay top-up) keeps Energy from running out. " +
                     "They act only when a need runs low, and never count as care.";
                 if (!owned)
                     text += playtest == null
@@ -464,6 +470,7 @@ namespace BAIby.Presentation
                 {
                     case HelperKind.Feeder: return "Feeding";
                     case HelperKind.Play: return "Play";
+                    case HelperKind.Rest: return "Rest";
                     default: return "Tidy";
                 }
             }

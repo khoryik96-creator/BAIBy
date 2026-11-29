@@ -67,7 +67,9 @@ namespace BAIby.Presentation
                     return " · Meal is late!";
                 if (slot.State == RoutineSlotState.Due)
                     return " · Meal time now!";
-                if (slot.State == RoutineSlotState.Later && slot.Open > now && (next == null || slot.Open < next.Open))
+                // An excused meal (the first day's grace) still comes round, so it still counts down.
+                if ((slot.State == RoutineSlotState.Later || slot.State == RoutineSlotState.Excused) && slot.Open > now &&
+                    (next == null || slot.Open < next.Open))
                     next = slot;
             }
 
