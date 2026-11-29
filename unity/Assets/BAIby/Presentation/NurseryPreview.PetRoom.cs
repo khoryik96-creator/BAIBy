@@ -266,6 +266,13 @@ namespace BAIby.Presentation
                 if (wanted != null)
                     text = wanted + " " + text;
             }
+            // Settling down for a rest or a nap: a little dream from its memories.
+            if (!RefusedCue(outcome.Cue) && (verb == PetVerb.Rest || verb == PetVerb.Nap))
+            {
+                var dream = DreamLine(FindCompanion(petSlot));
+                if (dream != null)
+                    text += " " + dream;
+            }
 
             if (outcome.CompletedCareDay)
                 text += $" That's a full day of care for {state.Name}.";

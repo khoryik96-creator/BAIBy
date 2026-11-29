@@ -36,6 +36,7 @@ namespace BAIby.Presentation
             var rect = Box("Present", safeArea, new Vector2(0.15f, 0.6f), new Vector2(0.15f, 0.6f),
                 new Vector2(-Px(30), -Px(28)), new Vector2(Px(30), Px(28)));
             presentBox = Surface(rect, PresentBox);
+            presentBox.raycastTarget = true; // Surface images ignore taps; the present must catch them
             SoftShapes.Radius(presentBox, Px(10));
             present = rect.gameObject.AddComponent<Button>();
             present.targetGraphic = presentBox;
