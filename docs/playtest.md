@@ -412,3 +412,12 @@ The included character is a prototype asset for checking animation and game feed
 | Open the nursery or a pet's room two to four hours after adopting (or after the last present) | A pink present with a ribbon bobs on the left of the room. Tap it: "Toffee left you a present: 3 stars!" (1 to 5) with floating stars; the star count goes up (outside the daily care cap). The next one comes two to four hours later. |
 | Keep every bar at 75% or more on seven days in a row (any visit that day counts) | About half the time the present turns golden: "A rare golden present from Toffee: 30 stars!". For a pet, about 1 in 20 rare presents is a colour palette instead (Bubblegum pink, Mint, Lavender, Sky blue or Sunset), never one you already have. |
 | Pet's room → **Decor** → **Coat** | Steps through the breed's own coats and then any palette coats won; the pet is recoloured at once and it is saved. With no palettes yet, the line explains that rare presents can hold one. |
+
+## Moods and dreams
+
+| Step | Expected |
+| --- | --- |
+| Get a gift from a met want | The care line reads "· Delighted" for two hours (unless a bar mood such as Restless or Grumpy comes first). |
+| A new milestone (first fetch, first pounce...) | "· Proud" for a day. |
+| Meet a want | "· Playful" for the rest of that stretch. |
+| Open the room while the pet naps or rests | "Shh, Toffee is dreaming of the perfect stick and your big game together. Little paws twitch." Made from the newest gift, a recent playing, cuddle or story photo, or the latest milestone; nothing is said before there is anything to dream of. |

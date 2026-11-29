@@ -353,7 +353,8 @@ namespace BAIby.Presentation
             age.text = DayLine(state.Age, PetStageTitle(state.Species, state.Stage));
             favorite.text = string.Empty;
             petTitle.text = "Care for " + state.Name;
-            petBond.text = "Bond: " + BondTierName(state.BondTier) + MoodWord(state) +
+            var mood = MoodWord(state);
+            petBond.text = "Bond: " + BondTierName(state.BondTier) + (mood.Length > 0 ? mood : EventMood(companion)) +
                 MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now) + WantLine(petSlot);
 
             var species = household.PetCatalog.Get(state.Species);
@@ -389,7 +390,7 @@ namespace BAIby.Presentation
             if (message != null)
                 petStatus.text = message;
             else if (!keepStatus || string.IsNullOrEmpty(petStatus.text))
-                petStatus.text = DescribePetCondition(state) ?? DescribePetNeeds(state);
+                petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? DescribePetNeeds(state);
             UpdateFeederChip(state);
             PaintPetCare(companion);
             LayoutTopStack();

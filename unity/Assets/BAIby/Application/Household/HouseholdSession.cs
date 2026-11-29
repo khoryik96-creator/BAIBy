@@ -398,6 +398,21 @@ namespace BAIby.Application
         // A pet's gift shelf, oldest first.
         public IReadOnlyList<PetGift> GiftsFrom(int slot) => gifts.Where(g => g.Slot == slot).Select(g => g.Gift).ToList();
 
+        // When the pet last brought a gift (null before the first), and whether its current stretch's want was met.
+        public DateTimeOffset? LastGiftAt(int slot)
+        {
+            var last = gifts.LastOrDefault(g => g.Slot == slot);
+            return last.Gift == PetGift.None ? (DateTimeOffset?)null : new DateTimeOffset(last.At, TimeSpan.Zero);
+        }
+
+        public bool WantMetThisStretch(int slot)
+        {
+            var state = Find(slot)?.PetState;
+            if (state?.Care == null || !wantsMet.TryGetValue(slot, out var met))
+                return false;
+            return met == PetWants.StretchOf(PetNow(slot).ToOffset(state.Care.Offset));
+        }
+
         // When a pet's coat was last trimmed (CoatCare): saved after the first trim, otherwise its adoption.
         public DateTimeOffset TrimmedAt(int slot)
         {
