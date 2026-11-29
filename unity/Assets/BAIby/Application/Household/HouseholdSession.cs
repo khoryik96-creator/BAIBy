@@ -237,13 +237,16 @@ namespace BAIby.Application
             }
         }
 
-        // A pet's own time: the household's clock, or ahead of it when a playtest moved the pet on a day.
+        // A companion's own time: the household's clock, or adoption plus its age when a playtest's Next day moved it on.
         public DateTimeOffset PetNow(int slot)
         {
             var companion = Find(slot);
             var real = now();
-            var checkpoint = companion?.PetState?.TimeCheckpoint ?? companion?.State?.TimeCheckpoint;
-            return checkpoint.HasValue && checkpoint.Value > real ? checkpoint.Value : real;
+            var age = companion?.PetState?.Age ?? companion?.State?.Age;
+            if (companion == null || !age.HasValue || companion.AdoptedAt > DateTimeOffset.MaxValue - age.Value)
+                return real;
+            var aged = companion.AdoptedAt + age.Value;
+            return aged > real ? aged : real;
         }
 
         // Presents (Drops): palette coats the household has, whether a companion's present is on the floor, and

@@ -106,13 +106,14 @@ namespace BAIby.Presentation
                 SetMode(true);
                 age.text = ageText;
                 projection.text = ProjectionLine(pet.Name, growth, true);
-                projectionHint.text = ProjectionHint(pet.Name, growth, true, meals) + TricksLine(pet) + shelf;
+                projectionHint.text = ProjectionHint(pet.Name, growth, true, meals) + TricksLine(pet);
                 ShowPace(growth);
                 var days = bonding?.Rhythm ?? 0;
                 rhythm.text = days == 1 ? "1 day" : $"{days} days";
                 bond.text = $"{Mathf.RoundToInt((float)pet.Bond)} / 100";
                 blockTowers.text = TrustWord(trust, pet.Bond);
-                Feedback.text = feedback;
+                // The gift shelf takes the line under the cards (the room's last words are on the room's own bubble).
+                Feedback.text = string.IsNullOrEmpty(shelf) ? feedback : shelf.Trim();
             }
 
             // A dog's tricks (familiarity with fetch): the ones learned, and the games to the next.
