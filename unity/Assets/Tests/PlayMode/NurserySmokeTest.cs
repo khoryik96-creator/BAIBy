@@ -1138,7 +1138,8 @@ namespace BAIby.Tests
             Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
 
             saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
-            var clock = new DateTimeOffset(2026, 3, 2, 7, 30, 0, TimeSpan.Zero);
+            // Adopted before dawn, so the first day's grace (24 hours) has ended when the next morning's windows open.
+            var clock = new DateTimeOffset(2026, 3, 2, 6, 0, 0, TimeSpan.Zero);
             var view = NurseryStartup.StartPreview(saveKey, () => clock);
             yield return null;
             Tap(view.gameObject, "Adopt a pet");
