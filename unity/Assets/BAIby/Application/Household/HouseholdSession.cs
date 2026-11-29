@@ -107,6 +107,7 @@ namespace BAIby.Application
         private readonly Dictionary<int, DropRecord> drops = new Dictionary<int, DropRecord>();
         private readonly List<PetCoat> palettes = new List<PetCoat>();
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
+        private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
@@ -248,6 +249,47 @@ namespace BAIby.Application
                 return real;
             var aged = companion.AdoptedAt + age.Value;
             return aged > real ? aged : real;
+        }
+
+        // Life events (LifeEvents): a pet's traits, and today's event while it is still unanswered.
+        public TraitRecord TraitsOf(int slot) => traits.TryGetValue(slot, out var record) ? record : TraitRecord.Empty;
+
+        public LifeEvent TodaysLifeEvent(int slot)
+        {
+            var companion = Find(slot);
+            var state = companion?.PetState;
+            if (state == null || IsResting(slot))
+                return null;
+            var day = PetCareDays.DayNumber(PetNow(slot));
+            var record = TraitsOf(slot);
+            if (record.LastDay == day || day - PetCareDays.DayNumber(companion.AdoptedAt) < 1)
+                return null; // one a day, and none on the day it arrives
+            return LifeEvents.For(state.Species, companion.AdoptedAt.UtcTicks, day, record.LastId);
+        }
+
+        // Answers today's event with a choice: the trait grows (saved) and the outcome line comes back.
+        public string AnswerLifeEvent(int slot, string id, int choice)
+        {
+            var happening = TodaysLifeEvent(slot);
+            if (happening == null || happening.Id != id || choice < 0 || choice >= happening.Choices.Count)
+                return null;
+            var picked = happening.Choices[choice];
+            var had = traits.TryGetValue(slot, out var before);
+            traits[slot] = TraitsOf(slot).Answer(PetCareDays.DayNumber(PetNow(slot)), id, picked.Trait);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    traits[slot] = before;
+                else
+                    traits.Remove(slot);
+                throw;
+            }
+
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, picked.Outcome, Find(slot).Name);
         }
 
         // A pet's personality: the one met at the rescue, or its breed's leaning (null for a baby).
@@ -1453,6 +1495,9 @@ namespace BAIby.Application
             personalities.Clear();
             foreach (var pair in manifest.Personalities)
                 personalities[pair.Key] = pair.Value;
+            traits.Clear();
+            foreach (var pair in manifest.Traits)
+                traits[pair.Key] = pair.Value;
             palettes.Clear();
             palettes.AddRange(manifest.Palettes);
             wantsMet.Clear();
@@ -1634,6 +1679,15 @@ namespace BAIby.Application
 
             if (keptMinds.Count > 0)
                 manifest = manifest.WithPersonalities(keptMinds);
+            var keptTraits = new Dictionary<int, TraitRecord>();
+            foreach (var pair in traits)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptTraits[pair.Key] = pair.Value;
+            }
+
+            if (keptTraits.Count > 0)
+                manifest = manifest.WithTraits(keptTraits);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

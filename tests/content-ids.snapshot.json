@@ -585,5 +585,12 @@
     "Pet": 6,
     "Birthday": 7,
     "Game": 8
+  },
+  "Trait": {
+    "Brave": 0,
+    "Gentle": 1,
+    "Friendly": 2,
+    "Curious": 3,
+    "Playful": 4
   }
 }

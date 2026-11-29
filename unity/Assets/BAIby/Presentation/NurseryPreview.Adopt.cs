@@ -281,6 +281,7 @@ namespace BAIby.Presentation
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);
             glass?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Glass);
             ApplyMiniGame();
+            ApplyLifeEvent();
             ApplyPetPanels();
             foreach (var meter in petMeters)
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);

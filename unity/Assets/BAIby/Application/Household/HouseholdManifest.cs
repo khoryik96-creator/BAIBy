@@ -245,6 +245,16 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each companion's traits and last life event (LifeEvents), by slot. Saved while any are kept.
+        public IReadOnlyDictionary<int, TraitRecord> Traits { get; private set; } = new Dictionary<int, TraitRecord>();
+
+        public HouseholdManifest WithTraits(IReadOnlyDictionary<int, TraitRecord> traits)
+        {
+            var copy = Copy();
+            copy.Traits = new Dictionary<int, TraitRecord>(traits ?? throw new ArgumentNullException(nameof(traits)));
+            return copy;
+        }
+
         // Each pet's personality (Rescue's Shy, Playful, Calm or Curious), by slot. Saved while any are kept; a pet
         // without one takes its breed's leaning.
         public IReadOnlyDictionary<int, Personality> Personalities { get; private set; } = new Dictionary<int, Personality>();
@@ -366,6 +376,7 @@ namespace BAIby.Application
                 Drops = Drops,
                 Palettes = Palettes,
                 Personalities = Personalities,
+                Traits = Traits,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

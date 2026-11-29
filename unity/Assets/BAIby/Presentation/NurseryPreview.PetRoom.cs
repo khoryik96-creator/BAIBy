@@ -144,6 +144,9 @@ namespace BAIby.Presentation
             else if (message == null && celebration == null && TryRecall(companion, out var memory))
                 message = memory;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
+            // A little moment opens once a day when the room has nothing more pressing to say.
+            if (message == null && celebration == null)
+                TryOpenLifeEvent(companion);
             var first = petVerbButtons.Count > 0 ? petVerbButtons[0] : null;
             if (first != null)
                 first.Select();

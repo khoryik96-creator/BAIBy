@@ -134,6 +134,16 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Traits.Count > 0)
+            {
+                var traits = new XElement("traits");
+                foreach (var pair in manifest.Traits)
+                    traits.Add(new XElement("trait", new XAttribute("slot", pair.Key), new XAttribute("day", pair.Value.LastDay),
+                        new XAttribute("last", pair.Value.LastId),
+                        new XAttribute("points", string.Join(" ", pair.Value.Points.Select(p => (int)p.Key + ":" + p.Value)))));
+                root.Add(traits);
+            }
+
             if (manifest.Personalities.Count > 0)
             {
                 var minds = new XElement("personalities");
@@ -303,6 +313,34 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var traitsElement = root.Element("traits");
+                if (traitsElement != null)
+                {
+                    // A record that does not read starts again; a trait a newer build added is dropped.
+                    var traits = new Dictionary<int, TraitRecord>();
+                    foreach (var element in traitsElement.Elements("trait"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        long day;
+                        if (!slot.HasValue || !long.TryParse((string)element.Attribute("day"), System.Globalization.NumberStyles.Integer,
+                                System.Globalization.CultureInfo.InvariantCulture, out day))
+                            continue;
+                        var points = new Dictionary<Trait, int>();
+                        foreach (var token in ((string)element.Attribute("points") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            var parts = token.Split(':');
+                            if (parts.Length == 2 && int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var kind) &&
+                                int.TryParse(parts[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) &&
+                                Enum.IsDefined(typeof(Trait), kind))
+                                points[(Trait)kind] = n;
+                        }
+
+                        traits[slot.Value] = new TraitRecord(day, (string)element.Attribute("last"), points);
+                    }
+
+                    manifest = manifest.WithTraits(traits);
+                }
+
                 var minds = root.Element("personalities");
                 if (minds != null)
                 {
