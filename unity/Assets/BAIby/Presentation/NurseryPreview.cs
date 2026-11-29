@@ -81,6 +81,7 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Helpers:
                 case HouseholdView.Looks:
+                case HouseholdView.Reminders:
                     ShowSettings();
                     break;
                 case HouseholdView.Gate:
@@ -136,6 +137,8 @@ namespace BAIby.Presentation
             refreshIn = 60;
             if (household == null)
                 return;
+
+            UpdateReminderHint();
 
             if (view == HouseholdView.Home && !resumed)
             {

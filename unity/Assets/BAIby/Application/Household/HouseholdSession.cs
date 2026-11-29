@@ -199,6 +199,9 @@ namespace BAIby.Application
         // The moments picked for opt-in reminders (none by default; Grown-ups, behind the parental gate).
         public IReadOnlyList<CareMoment> ReminderMoments => reminderMoments.AsReadOnly();
 
+        // The household's clock (injected for tests and the playtest's time travel).
+        public DateTimeOffset Now => now();
+
         public void SetReminderMoments(IEnumerable<CareMoment> moments)
         {
             var picked = HouseholdManifest.PickReminders(moments);

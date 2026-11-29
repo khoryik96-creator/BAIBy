@@ -345,3 +345,11 @@ For example `/nursery/?ent=look.cozy-knits,room.starlight`.
 | Reopen a save from before this build | Byte for byte the same: looks and rooms are content IDs in the existing appearance and decor fields; a pet room theme is a `<rooms pet-theme="N"/>` manifest element written only when it is not Sage. |
 
 The included character is a prototype asset for checking animation and game feedback. Record short clips from the same camera for art reviews. Confirm mobile frame pacing and lifecycle separately on Android and iOS hardware.
+
+## Reminders
+
+| Step | Expected |
+| --- | --- |
+| Home → gear → parental gate → **Reminders** | "Reminders" with Breakfast, After school, Dinner and Bedtime, all Off. |
+| Turn on **Breakfast** and **Dinner**, then try **Bedtime** | Breakfast and Dinner read "On"; Bedtime says "Two reminders a day at most. Turn one off first." |
+| Leave BAIby open past 07:30 with breakfast not given | A small hint at the top: "Breakfast time for Mia" (with every companion that has breakfast). Tap it to hide it; it shows once. |
