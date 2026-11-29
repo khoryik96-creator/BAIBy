@@ -241,6 +241,19 @@ namespace BAIby.Presentation
             try
             {
                 var companion = household.AdoptPet(name, DraftLook());
+                if (rescuedPersonality.HasValue && rescuedPersonality.Value.Breed == draftBreed)
+                {
+                    try
+                    {
+                        household.SetPersonality(companion.Slot, rescuedPersonality.Value.Personality);
+                    }
+                    catch (Exception error)
+                    {
+                        Debug.LogWarning("The rescue personality couldn't be saved: " + error.Message);
+                    }
+                }
+
+                rescuedPersonality = null;
                 petStage.PlayArrival();
                 ShowPetRoom(companion, $"Welcome home, {companion.Name}! Have a look around your new room.");
                 return companion;
@@ -268,6 +281,7 @@ namespace BAIby.Presentation
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);
             glass?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Glass);
             ApplyMiniGame();
+            ApplyLifeEvent();
             ApplyPetPanels();
             foreach (var meter in petMeters)
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);

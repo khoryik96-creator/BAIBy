@@ -35,11 +35,24 @@ namespace BAIby.Simulation.Pets
         // The stretch a local time falls in (a number that only grows).
         public static long StretchOf(DateTimeOffset local) => local.DateTime.Ticks / TimeSpan.TicksPerHour / StretchHours;
 
-        // What the pet wants now, if anything: false at night and in about a quarter of stretches.
-        public static bool TryWant(Species species, long seed, DateTimeOffset local, out PetVerb verb)
+        // What the pet wants now, if anything: false at night and in about a quarter of stretches. Its personality
+        // leans the choice: its favourite kind of thing comes up twice as often.
+        public static bool TryWant(Species species, long seed, DateTimeOffset local, out PetVerb verb, Personality? personality = null)
         {
             verb = PetVerb.Feed;
             var favourites = Favourites(species);
+            if (personality.HasValue && favourites.Length > 1)
+            {
+                var leaning = Leaning(species, personality.Value);
+                if (Array.IndexOf(favourites, leaning) >= 0)
+                {
+                    var weighted = new PetVerb[favourites.Length + 1];
+                    favourites.CopyTo(weighted, 0);
+                    weighted[favourites.Length] = leaning;
+                    favourites = weighted;
+                }
+            }
+
             if (favourites.Length == 0 || local.Hour < 7 || local.Hour >= 21)
                 return false;
             var stretch = StretchOf(local);
@@ -47,6 +60,27 @@ namespace BAIby.Simulation.Pets
                 return false;
             verb = favourites[(int)(Roll(seed, stretch, 2) * favourites.Length) % favourites.Length];
             return true;
+        }
+
+        // The favourite a personality leans to: games for a playful pet, cuddles and grooming for a calm or shy one,
+        // going places and the wand for a curious one.
+        public static PetVerb Leaning(Species species, Personality personality)
+        {
+            switch (species)
+            {
+                case Species.Cat:
+                    return personality == Personality.Playful || personality == Personality.Curious ? PetVerb.Wand
+                        : personality == Personality.Calm ? PetVerb.Brush : PetVerb.Pet;
+                case Species.Dog:
+                    return personality == Personality.Playful ? PetVerb.Fetch
+                        : personality == Personality.Curious ? PetVerb.Walk : PetVerb.Brush;
+                case Species.Rabbit:
+                    return personality == Personality.Playful || personality == Personality.Curious ? PetVerb.FloorTime : PetVerb.Groom;
+                case Species.Hamster:
+                    return personality == Personality.Playful || personality == Personality.Curious ? PetVerb.Wheel : PetVerb.GentleHold;
+                default:
+                    return PetVerb.FollowFinger;
+            }
         }
 
         // The gift a met want brings (None about half the time).

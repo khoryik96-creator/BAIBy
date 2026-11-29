@@ -677,6 +677,7 @@ namespace BAIby.Presentation
             doctor.Root.SetActive(adopted && activePanel == NurseryPanel.Doctor);
             talk.Root.SetActive(adopted && activePanel == NurseryPanel.Talk);
             ApplyMiniGame();
+            ApplyLifeEvent();
             // The journal opens from Growth here, or from Home for any companion.
             journal.Root.SetActive(view == HouseholdView.Journal || (adopted && activePanel == NurseryPanel.Journal));
             routineStripWanted = adopted && (activePanel == NurseryPanel.Care || activePanel == NurseryPanel.Routine);

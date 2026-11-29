@@ -245,6 +245,34 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each companion's traits and last life event (LifeEvents), by slot. Saved while any are kept.
+        public IReadOnlyDictionary<int, TraitRecord> Traits { get; private set; } = new Dictionary<int, TraitRecord>();
+
+        public HouseholdManifest WithTraits(IReadOnlyDictionary<int, TraitRecord> traits)
+        {
+            var copy = Copy();
+            copy.Traits = new Dictionary<int, TraitRecord>(traits ?? throw new ArgumentNullException(nameof(traits)));
+            return copy;
+        }
+
+        // Each pet's personality (Rescue's Shy, Playful, Calm or Curious), by slot. Saved while any are kept; a pet
+        // without one takes its breed's leaning.
+        public IReadOnlyDictionary<int, Personality> Personalities { get; private set; } = new Dictionary<int, Personality>();
+
+        public HouseholdManifest WithPersonalities(IReadOnlyDictionary<int, Personality> personalities)
+        {
+            var copy = Copy();
+            var kept = new Dictionary<int, Personality>();
+            foreach (var pair in personalities ?? throw new ArgumentNullException(nameof(personalities)))
+            {
+                if (Enum.IsDefined(typeof(Personality), pair.Value))
+                    kept[pair.Key] = pair.Value;
+            }
+
+            copy.Personalities = kept;
+            return copy;
+        }
+
         // Each companion's presents (Drops), by slot, and the palette coats the household has. Saved while there are any.
         public IReadOnlyDictionary<int, DropRecord> Drops { get; private set; } = new Dictionary<int, DropRecord>();
         public IReadOnlyList<PetCoat> Palettes { get; private set; } = Array.Empty<PetCoat>();
@@ -347,6 +375,8 @@ namespace BAIby.Application
                 WantsMet = WantsMet,
                 Drops = Drops,
                 Palettes = Palettes,
+                Personalities = Personalities,
+                Traits = Traits,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

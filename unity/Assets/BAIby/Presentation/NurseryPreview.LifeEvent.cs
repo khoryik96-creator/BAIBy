@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using BAIby.Application;
+using BAIby.Simulation.Pets;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BAIby.Presentation
+{
+    // Life events (docs/life-journey.md): about once a day, opening the pet's room shows a little moment with two or
+    // three choices. No choice is wrong; each grows a trait, and Growth says who the pet is becoming.
+    public sealed partial class NurseryPreview
+    {
+        private LifeEventPanel lifeEvent;
+        private LifeEvent shownEvent;
+
+        private void BuildLifeEventPanel() =>
+            lifeEvent = new LifeEventPanel(Tray("Life Event Panel", false, LifeEventPanel.Height), ChooseLifeEvent,
+                () => ShowPetPanel(PetPanel.Care));
+
+        private void ApplyLifeEvent() =>
+            lifeEvent?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Moment && shownEvent != null);
+
+        // Opens today's moment, once per visit day, when nothing else needs saying first.
+        private bool TryOpenLifeEvent(HouseholdCompanion companion)
+        {
+            if (lifeEvent == null || companion?.PetState == null || !companion.PetSession.HasCare)
+                return false;
+            var happening = household.TodaysLifeEvent(companion.Slot);
+            if (happening == null ||
+                !storiesShown.Add("moment:" + companion.AdoptedAt.UtcTicks + ":" + household.PetNow(companion.Slot).ToString("yyyy-MM-dd")))
+                return false;
+            shownEvent = happening;
+            lifeEvent.Show(happening, companion.Name);
+            ShowPetPanel(PetPanel.Moment);
+            return true;
+        }
+
+        private void ChooseLifeEvent(int choice)
+        {
+            var companion = FindCompanion(petSlot);
+            if (companion == null || shownEvent == null)
+                return;
+            string outcome;
+            try
+            {
+                outcome = household.AnswerLifeEvent(petSlot, shownEvent.Id, choice);
+            }
+            catch (Exception error)
+            {
+                ReportFailure(error, "That couldn't be saved. Please try again.");
+                return;
+            }
+
+            var trait = shownEvent.Choices[choice].Trait;
+            shownEvent = null;
+            petPanel = PetPanel.Care;
+            FloatHearts(5);
+            PaintPetRoom(outcome == null ? null : outcome + $" {companion.Name} is growing up {TraitWord(trait)}.");
+        }
+
+        // "Brave and gentle so far." for Growth (empty before the first choice).
+        private string TraitLine(int slot)
+        {
+            var leading = LifeEvents.Leading(household.TraitsOf(slot).Points);
+            if (leading.Count == 0)
+                return string.Empty;
+            var words = new List<string>();
+            foreach (var trait in leading)
+                words.Add(TraitWord(trait));
+            var line = string.Join(" and ", words) + " so far.";
+            return char.ToUpperInvariant(line[0]) + line.Substring(1) + " ";
+        }
+
+        private static string TraitWord(Trait trait)
+        {
+            switch (trait)
+            {
+                case Trait.Brave: return "brave";
+                case Trait.Gentle: return "gentle";
+                case Trait.Friendly: return "friendly";
+                case Trait.Curious: return "curious";
+                case Trait.Playful: return "playful";
+                default: return "kind";
+            }
+        }
+
+        private sealed class LifeEventPanel
+        {
+            public const float Height = 400;
+            private readonly Text text;
+            private readonly Button[] choices = new Button[3];
+            private readonly Text[] labels = new Text[3];
+
+            public GameObject Root { get; }
+
+            public LifeEventPanel(RectTransform content, Action<int> choose, Action later)
+            {
+                Root = content.parent.gameObject;
+                var heading = SheetHeading("Moment Heading", content, "A little moment", Height);
+                PlaceFromTop(heading.rectTransform, 0, 0.72f, 12, 70);
+                var close = SheetClose("Moment later", "Later", content, Height, later);
+                PlaceFromTop((RectTransform)close.transform, 0.74f, 1, 12, 70, 3, 3);
+                text = Label("Moment Text", content, "", 24, Ink, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(text, 17, 24);
+                PlaceFromTop(text.rectTransform, 0, 1, 80, 150);
+                for (var i = 0; i < choices.Length; i++)
+                {
+                    var index = i;
+                    choices[i] = ActionButton("Moment choice " + (i + 1), content, 0, 1, 0, 0, () => choose(index),
+                        i == 0 ? Peach : i == 1 ? Mint : Sky, Ink);
+                    labels[i] = choices[i].GetComponentInChildren<Text>();
+                    FitText(labels[i], 16, 23);
+                    var top = 160 + i * 74;
+                    PlaceFromTop((RectTransform)choices[i].transform, 0, 1, top, top + 66);
+                }
+
+                Root.SetActive(false);
+            }
+
+            public void Show(LifeEvent happening, string name)
+            {
+                text.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, happening.Text, name);
+                for (var i = 0; i < choices.Length; i++)
+                {
+                    var shown = i < happening.Choices.Count;
+                    choices[i].gameObject.SetActive(shown);
+                    if (shown)
+                        labels[i].text = happening.Choices[i].Label;
+                }
+            }
+        }
+    }
+}

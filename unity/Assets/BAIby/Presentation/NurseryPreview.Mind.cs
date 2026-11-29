@@ -31,10 +31,11 @@ namespace BAIby.Presentation
         }
 
         // While the pet naps: what it is dreaming of (null when it is awake or has nothing to dream of yet).
-        private string DreamLine(HouseholdCompanion companion)
+        // settling: it was just tucked in for a rest or a nap (a dog's short snooze counts too).
+        private string DreamLine(HouseholdCompanion companion, bool settling = false)
         {
             var state = companion?.PetState;
-            if (state == null || !(PetSimulation.IsNapping(state) || household.IsResting(companion.Slot)))
+            if (state == null || !(settling || PetSimulation.IsNapping(state) || household.IsResting(companion.Slot)))
                 return null;
             var gifts = household.GiftsFrom(companion.Slot);
             var journal = companion.PetSession?.Journal;

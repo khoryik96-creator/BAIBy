@@ -139,9 +139,14 @@ namespace BAIby.Presentation
             // The first week's story line, once a day, when nothing else has to be said.
             if (message == null && celebration == null && TryStory(companion, out var story))
                 message = story;
+            else if (message == null && celebration == null && TryRitual(companion, out var ritual))
+                message = ritual;
             else if (message == null && celebration == null && TryRecall(companion, out var memory))
                 message = memory;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
+            // A little moment opens once a day when the room has nothing more pressing to say.
+            if (message == null && celebration == null)
+                TryOpenLifeEvent(companion);
             var first = petVerbButtons.Count > 0 ? petVerbButtons[0] : null;
             if (first != null)
                 first.Select();
@@ -269,7 +274,7 @@ namespace BAIby.Presentation
             // Settling down for a rest or a nap: a little dream from its memories.
             if (!RefusedCue(outcome.Cue) && (verb == PetVerb.Rest || verb == PetVerb.Nap))
             {
-                var dream = DreamLine(FindCompanion(petSlot));
+                var dream = DreamLine(FindCompanion(petSlot), true);
                 if (dream != null)
                     text += " " + dream;
             }
