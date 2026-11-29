@@ -274,7 +274,7 @@ namespace BAIby.Presentation
 
             var active = household?.Active;
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady;
+                view == HouseholdView.HomeReady || (view == HouseholdView.Certificate && active?.PetState == null);
             var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)

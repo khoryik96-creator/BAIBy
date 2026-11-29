@@ -288,6 +288,7 @@ namespace BAIby.Presentation
                 FitText(title, 22, 34);
                 body = Label("Certificate Body", card, "", 22, Ink, TextAnchor.UpperCenter, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(body, 14, 22);
+                body.supportRichText = true; // the official name stands out; names are letters, numbers and spaces only
                 PlaceFromTop(body.rectTransform, 0, 1, 70, 250, 24, 24);
 
                 // The official name, typed on the certificate itself.
@@ -376,7 +377,7 @@ namespace BAIby.Presentation
             {
                 title.text = arrival ? "Adoption certificate" : $"Happy gotcha day, {name}!";
                 var date = adopted.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
-                body.text = $"This certifies that\n{name}\nthe {breed} {species.ToLowerInvariant()}\nis officially part of the family.\n\n" +
+                body.text = $"This certifies that\n<size=30><b>{name}</b></size>\nthe {breed} {species.ToLowerInvariant()}\nis officially part of the family.\n\n" +
                     $"Gotcha day: {date}\n" + (arrival ? "Day 1 together" : $"{days} days together") + $" · Carer level {level}";
                 nameLabel.gameObject.SetActive(false);
                 nameField.gameObject.SetActive(false);
