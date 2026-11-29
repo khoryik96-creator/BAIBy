@@ -421,3 +421,10 @@ The included character is a prototype asset for checking animation and game feed
 | A new milestone (first fetch, first pounce...) | "· Proud" for a day. |
 | Meet a want | "· Playful" for the rest of that stretch. |
 | Open the room while the pet naps or rests | "Shh, Toffee is dreaming of the perfect stick and your big game together. Little paws twitch." Made from the newest gift, a recent playing, cuddle or story photo, or the latest milestone; nothing is said before there is anything to dream of. |
+
+## Rituals
+
+| Step | Expected |
+| --- | --- |
+| Open a pet's room between 06:00 and 11:00 (its own time) | Once a day the room opens with its morning hello, in the species' way ("Good morning! Toffee does the morning wiggle..."; a hamster is curling up after its night). |
+| Open it between 19:00 and 23:00 | Once a day, the goodnight ritual ("Evening! Toffee brings you a toy, then circles three times on the bed."). A memory, the first-week story or a celebration comes first when there is one. |

@@ -139,6 +139,8 @@ namespace BAIby.Presentation
             // The first week's story line, once a day, when nothing else has to be said.
             if (message == null && celebration == null && TryStory(companion, out var story))
                 message = story;
+            else if (message == null && celebration == null && TryRitual(companion, out var ritual))
+                message = ritual;
             else if (message == null && celebration == null && TryRecall(companion, out var memory))
                 message = memory;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));

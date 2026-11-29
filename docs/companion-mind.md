@@ -95,5 +95,5 @@ On top of the mind, a parent can switch on **AI chat** for children over the acc
 1. Memory and recall lines (the biggest "it knows me" win). **Built.**
 2. Wants and gifts with a keepsake shelf. **Built** (the shelf lists the gifts on Growth).
 3. Event moods and personality-driven lines. **Event moods built** (Delighted, Proud, Playful).
-4. Rituals and dreams. **Dreams built.**
+4. Rituals and dreams. **Built** (morning hello and goodnight, dreams while napping).
 5. The AI voice behind the parental gate (needs a backend, privacy policy and store-age decisions).
