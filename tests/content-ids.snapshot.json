@@ -495,6 +495,14 @@
     "Poorly": 7,
     "Blocks": 8
   },
+  "RecallKind": {
+    "None": 0,
+    "MilestoneAnniversary": 1,
+    "GotThrough": 2,
+    "SharedFeeling": 3,
+    "FondMoment": 4,
+    "DaysTogether": 5
+  },
   "RoutinePreset": {
     "SchoolDay": 0,
     "Home": 1
