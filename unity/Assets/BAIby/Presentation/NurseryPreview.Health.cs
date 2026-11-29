@@ -138,7 +138,8 @@ namespace BAIby.Presentation
                 healthButton.name = "Medicine";
                 healthButtonTitle.text = "Medicine";
                 healthButtonCaption.text = MedicineCaption(medicine, state);
-                healthButton.interactable = medicine == MedicineState.Ready;
+                // Always tappable: outside a meal the tap says when the next dose can go in.
+                healthButton.interactable = true;
                 healthButton.image.color = FernSoft;
                 healthIcon.sprite = Icon("Medicine");
             }

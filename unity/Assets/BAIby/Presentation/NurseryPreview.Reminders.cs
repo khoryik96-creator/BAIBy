@@ -17,6 +17,7 @@ namespace BAIby.Presentation
         private (Image Pill, Text Label, Image Mark) reminderHint;
         private readonly HashSet<long> remindersShown = new HashSet<long>();
         private float reminderHintSince = -1;
+        private float reminderHintFor = 50;
 
         private void ShowRemindersPanel()
         {
@@ -67,8 +68,7 @@ namespace BAIby.Presentation
         // shows once as a hint; the hint goes at the next refresh or when tapped.
         private void UpdateReminderHint()
         {
-            if (reminderHint.Pill != null && reminderHintSince >= 0 && Time.unscaledTime - reminderHintSince > 50)
-                HideReminderHint();
+            ExpireTopHint();
             if (household == null || household.ReminderMoments.Count == 0)
                 return;
 
@@ -90,15 +90,16 @@ namespace BAIby.Presentation
                     break;
                 if (!remindersShown.Add(reminder.At.UtcTicks * 8 + (int)reminder.Moment))
                     continue;
-                ShowTopHint(reminder.Text, "Routine");
+                ShowTopHint(reminder.Text, "Routine", 50);
                 break;
             }
         }
 
         // A small pill at the top of the screen (a reminder, or what care just earned); it goes when tapped or a minute
         // later.
-        private void ShowTopHint(string text, string icon)
+        private void ShowTopHint(string text, string icon, float seconds = 4)
         {
+            reminderHintFor = seconds;
             if (reminderHint.Pill == null)
             {
                 reminderHint = Pill("Reminder Hint", safeArea, "", Paper, Ink, Fern, "Routine");
@@ -122,6 +123,13 @@ namespace BAIby.Presentation
             root.SetAsLastSibling();
             root.gameObject.SetActive(true);
             reminderHintSince = Time.unscaledTime;
+        }
+
+        // A care toast goes after a few seconds; a reminder stays about a minute (checked every frame).
+        private void ExpireTopHint()
+        {
+            if (reminderHint.Pill != null && reminderHintSince >= 0 && Time.unscaledTime - reminderHintSince > reminderHintFor)
+                HideReminderHint();
         }
 
         private void HideReminderHint()

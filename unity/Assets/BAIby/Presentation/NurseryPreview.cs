@@ -61,6 +61,7 @@ namespace BAIby.Presentation
             FitTalkSheet();
             FrameStage();
             miniGame?.Tick(Time.unscaledDeltaTime);
+            ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
                 GoBack();
 

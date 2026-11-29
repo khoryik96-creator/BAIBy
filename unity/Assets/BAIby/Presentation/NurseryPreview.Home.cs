@@ -570,8 +570,9 @@ namespace BAIby.Presentation
             {
                 var root = (RectTransform)progressChip.Pill.transform;
                 progressChip.Label.text = $"Level {progress.Level} · {progress.Stars}";
-                root.sizeDelta = new Vector2(PillWidth(progressChip.Label, Px(10) + 36), 82);
-                root.anchoredPosition = new Vector2(-82 - Px(10), -TopPad);
+                // Under the gear, clear of "Your home": the heading row has no room for it at 390 px.
+                root.sizeDelta = new Vector2(PillWidth(progressChip.Label, Px(10) + 36), 64);
+                root.anchoredPosition = new Vector2(0, -TopPad - 82 - Px(8));
             }
 
             public void Refresh(HouseholdSession household)

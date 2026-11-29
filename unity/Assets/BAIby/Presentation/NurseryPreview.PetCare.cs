@@ -247,7 +247,8 @@ namespace BAIby.Presentation
                     petHealthTitle.text = "Medicine";
                     petHealthCaption.text = medicine == MedicineState.Ready ? "With this meal"
                         : medicine == MedicineState.GivenThisMeal ? "Given · next meal" : "At " + NextPetMeal(session);
-                    petHealthButton.interactable = medicine == MedicineState.Ready && !resting;
+                    // Always tappable: outside a meal the tap says when the next dose can go in (a greyed tile read as broken).
+                    petHealthButton.interactable = !resting;
                     petHealthButton.image.color = FernSoft;
                     petHealthIcon.sprite = Icon("Medicine");
                 }
@@ -335,6 +336,10 @@ namespace BAIby.Presentation
             var text = CareCueText(state, state.Species == Species.Hamster ? PetVerb.Bowl
                 : state.Species == Species.Fish ? PetVerb.SprinkleFood
                 : state.Species == Species.Rabbit ? PetVerb.Greens : PetVerb.Feed, outcome.Cue);
+            // Outside a meal, say when the next dose can go in.
+            var session = FindCompanion(petSlot)?.PetSession;
+            if (outcome.Cue == PetCue.MedicineNotNow && session != null && PetSimulation.Medicine(state) == MedicineState.WaitForMeal)
+                text += $" Come back at {NextPetMeal(session)} for the next dose.";
             var grown = TakePetCelebrations(out _);
             PaintPetRoom(grown != null ? grown + " " + text : text);
         }

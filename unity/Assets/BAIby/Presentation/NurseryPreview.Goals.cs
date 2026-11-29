@@ -45,7 +45,7 @@ namespace BAIby.Presentation
             else if (news.GoalsCompleted.Count > 0)
                 text = $"Goal done: {GoalText(news.GoalsCompleted[news.GoalsCompleted.Count - 1], 0)}! +{news.StarsGained} stars";
             else
-                text = $"{perfect}+{news.StarsGained} stars";
+                text = $"{perfect}+{news.StarsGained} {(news.StarsGained == 1 ? "star" : "stars")}";
             ShowTopHint(text, "Star");
         }
 

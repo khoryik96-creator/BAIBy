@@ -524,7 +524,8 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Medicine");
             Assert.That(Reaction(view.gameObject), Does.Contain("Dose 1 of 2"));
             Assert.That(Child<Text>(view.gameObject, "Condition Chip Label").text, Is.EqualTo("Recovering · medicine 1 of 2"));
-            Assert.That(Child<Button>(view.gameObject, "Medicine").interactable, Is.False, "one dose per meal");
+            Tap(view.gameObject, "Medicine");
+            Assert.That(Reaction(view.gameObject), Does.Contain("already had medicine with this meal"), "one dose per meal");
 
             UnityEngine.Object.Destroy(view.gameObject);
             yield return null;
@@ -924,7 +925,9 @@ namespace BAIby.Tests
             Assert.That(Child<RectTransform>(view.gameObject, "Pet Care Panel").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Pet medicine");
             Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("Dose 1 of 2"));
-            Assert.That(Child<Button>(view.gameObject, "Pet medicine").interactable, Is.False, "one dose per meal");
+            Tap(view.gameObject, "Pet medicine");
+            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("already had medicine with this meal"),
+                "one dose per meal, and the tile says so");
 
             clock = new DateTimeOffset(2026, 3, 4, 18, 30, 0, TimeSpan.Zero);
             Tap(view.gameObject, "Pet care Feed");
