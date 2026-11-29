@@ -251,20 +251,21 @@ namespace BAIby.Application
             return aged > real ? aged : real;
         }
 
-        // Life events (LifeEvents): a pet's traits, and today's event while it is still unanswered.
+        // Life events (LifeEvents): a companion's traits, and today's event while it is still unanswered.
         public TraitRecord TraitsOf(int slot) => traits.TryGetValue(slot, out var record) ? record : TraitRecord.Empty;
 
         public LifeEvent TodaysLifeEvent(int slot)
         {
             var companion = Find(slot);
-            var state = companion?.PetState;
-            if (state == null || IsResting(slot))
+            if (companion == null || (companion.PetState == null && companion.State == null) || IsResting(slot))
                 return null;
             var day = PetCareDays.DayNumber(PetNow(slot));
             var record = TraitsOf(slot);
             if (record.LastDay == day || day - PetCareDays.DayNumber(companion.AdoptedAt) < 1)
                 return null; // one a day, and none on the day it arrives
-            return LifeEvents.For(state.Species, companion.AdoptedAt.UtcTicks, day, record.LastId);
+            return companion.PetState != null
+                ? LifeEvents.For(companion.PetState.Species, companion.AdoptedAt.UtcTicks, day, record.LastId)
+                : LifeEvents.ForBaby(companion.AdoptedAt.UtcTicks, day, record.LastId);
         }
 
         // Answers today's event with a choice: the trait grows (saved) and the outcome line comes back.

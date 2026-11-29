@@ -385,7 +385,9 @@ namespace BAIby.Presentation
                 $"{state.Name} is settled. Meals, play, bed and a wash each day keep the routine.");
             UpdateRoutineHelpers(state.Name, false, session.FeederStock, session.FeederCapacity);
             var growth = session.Growth;
-            development.UpdateDetails(state, age.text, status.text, growth, session.Bonding);
+            var babySlot = household?.Active?.Slot ?? -1;
+            var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) : string.Empty;
+            development.UpdateDetails(state, age.text, traits.Length > 0 ? traits.Trim() : status.text, growth, session.Bonding);
             report.UpdateDetails(BabyReport.From(state), growth,
                 TemperamentLine(session.Security, session.Curiosity, state.Bond));
             UpdatePhotoTile();
@@ -573,7 +575,7 @@ namespace BAIby.Presentation
             LayoutCareSheet();
         }
 
-        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk, Game }
+        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk, Game, Moment }
 
         private void ShowPanel(NurseryPanel next)
         {

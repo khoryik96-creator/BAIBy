@@ -13,38 +13,55 @@ namespace BAIby.Presentation
     {
         private LifeEventPanel lifeEvent;
         private LifeEvent shownEvent;
+        private int eventSlot = -1;
 
         private void BuildLifeEventPanel() =>
-            lifeEvent = new LifeEventPanel(Tray("Life Event Panel", false, LifeEventPanel.Height), ChooseLifeEvent,
-                () => ShowPetPanel(PetPanel.Care));
+            lifeEvent = new LifeEventPanel(Tray("Life Event Panel", false, LifeEventPanel.Height), ChooseLifeEvent, LaterLifeEvent);
 
         private void ApplyLifeEvent() =>
-            lifeEvent?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Moment && shownEvent != null);
+            lifeEvent?.Root.SetActive(shownEvent != null &&
+                ((view == HouseholdView.PetRoom && petPanel == PetPanel.Moment) ||
+                 (view == HouseholdView.Nursery && activePanel == NurseryPanel.Moment)));
 
-        // Opens today's moment, once per visit day, when nothing else needs saying first.
+        private void LaterLifeEvent()
+        {
+            shownEvent = null;
+            if (view == HouseholdView.Nursery)
+                ShowPanel(NurseryPanel.Care);
+            else
+                ShowPetPanel(PetPanel.Care);
+        }
+
+        // Opens today's moment, once per visit day, when nothing else needs saying first (a pet's room or the nursery).
         private bool TryOpenLifeEvent(HouseholdCompanion companion)
         {
-            if (lifeEvent == null || companion?.PetState == null || !companion.PetSession.HasCare)
+            if (lifeEvent == null || companion == null)
+                return false;
+            if (companion.PetState != null ? !companion.PetSession.HasCare : companion.State == null)
                 return false;
             var happening = household.TodaysLifeEvent(companion.Slot);
             if (happening == null ||
                 !storiesShown.Add("moment:" + companion.AdoptedAt.UtcTicks + ":" + household.PetNow(companion.Slot).ToString("yyyy-MM-dd")))
                 return false;
             shownEvent = happening;
+            eventSlot = companion.Slot;
             lifeEvent.Show(happening, companion.Name);
-            ShowPetPanel(PetPanel.Moment);
+            if (companion.PetState != null)
+                ShowPetPanel(PetPanel.Moment);
+            else
+                ShowPanel(NurseryPanel.Moment);
             return true;
         }
 
         private void ChooseLifeEvent(int choice)
         {
-            var companion = FindCompanion(petSlot);
+            var companion = FindCompanion(eventSlot);
             if (companion == null || shownEvent == null)
                 return;
             string outcome;
             try
             {
-                outcome = household.AnswerLifeEvent(petSlot, shownEvent.Id, choice);
+                outcome = household.AnswerLifeEvent(eventSlot, shownEvent.Id, choice);
             }
             catch (Exception error)
             {
@@ -54,9 +71,18 @@ namespace BAIby.Presentation
 
             var trait = shownEvent.Choices[choice].Trait;
             shownEvent = null;
-            petPanel = PetPanel.Care;
             FloatHearts(5);
-            PaintPetRoom(outcome == null ? null : outcome + $" {companion.Name} is growing up {TraitWord(trait)}.");
+            var line = outcome == null ? null : outcome + $" {companion.Name} is growing up {TraitWord(trait)}.";
+            if (companion.PetState == null)
+            {
+                ShowPanel(NurseryPanel.Care);
+                if (line != null)
+                    status.text = line;
+                return;
+            }
+
+            petPanel = PetPanel.Care;
+            PaintPetRoom(line);
         }
 
         // "Brave and gentle so far." for Growth (empty before the first choice).

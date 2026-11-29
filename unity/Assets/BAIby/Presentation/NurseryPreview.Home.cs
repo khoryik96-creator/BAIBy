@@ -236,9 +236,12 @@ namespace BAIby.Presentation
             var failure = TakeCelebrations(companion.Slot, ref unlocked);
             Paint(Reaction.None, unlocked);
             // A memory, once a day, when nothing was announced.
-            if (!unlocked.UnlockedSitting && !unlocked.UnlockedCrawling && !unlocked.UnlockedWalking &&
-                TryRecall(companion, out var memory))
+            var quiet = !unlocked.UnlockedSitting && !unlocked.UnlockedCrawling && !unlocked.UnlockedWalking;
+            if (quiet && TryRecall(companion, out var memory))
                 status.text = memory;
+            // Or a little moment with choices, about two days in three.
+            else if (quiet && failure == null)
+                TryOpenLifeEvent(companion);
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", unlocked);
             return unlocked;
