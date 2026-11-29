@@ -71,6 +71,7 @@ namespace BAIby.Presentation
             }
 
             var trait = shownEvent.Choices[choice].Trait;
+            var answeredId = shownEvent.Id;
             shownEvent = null;
             FloatHearts(5);
             var line = outcome == null ? null : outcome + $" {companion.Name} is growing up {TraitWord(trait)}.";
@@ -78,8 +79,10 @@ namespace BAIby.Presentation
             {
                 ShowPanel(NurseryPanel.Care);
                 Paint(Reaction.None); // Growth picks up the new trait
+                // A playdate is a toddler's first friend.
+                var chapter = answeredId == "baby.visitor" || answeredId == "toddler.playdate" ? NoteToddler(friend: true) : null;
                 if (line != null)
-                    status.text = line;
+                    status.text = chapter != null ? line + " " + chapter : line;
                 return;
             }
 

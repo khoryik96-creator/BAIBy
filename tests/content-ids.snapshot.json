@@ -586,6 +586,12 @@
     "Birthday": 7,
     "Game": 8
   },
+  "ToddlerGoal": {
+    "FirstSentence": 0,
+    "NewFoods": 1,
+    "PottyTrained": 2,
+    "FirstFriend": 3
+  },
   "Trait": {
     "Brave": 0,
     "Gentle": 1,

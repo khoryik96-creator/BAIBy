@@ -105,8 +105,8 @@ Each chapter is optional to continue. A player can keep a child at a favourite a
 ## Order of work
 
 1. Companion mind phase 1 (in progress): memory, wants, gifts and moods. Every later chapter depends on it.
-2. Life events engine and traits, tried first on the current baby and pets (small events with choices).
-3. **Toddler chapter**: the first new age, with new art for the toddler poses.
+2. Life events engine and traits, tried first on the current baby and pets (small events with choices). **Built.**
+3. **Toddler chapter**: the first new age, with new art for the toddler poses. **First slice built**: the Toddler stage, the chapter goals (first sentence, every food, potty training, a first friend) and a park playdate moment; it uses the walker art until the toddler illustrations are commissioned.
 4. Relationships: friends and playdates, then little fall-outs to repair.
 5. Little kid and school kid chapters, with school routine and hobbies.
 6. Teen chapter, with the optional crush storyline behind a parent setting.

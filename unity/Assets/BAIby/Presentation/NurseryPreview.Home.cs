@@ -237,7 +237,10 @@ namespace BAIby.Presentation
             Paint(Reaction.None, unlocked);
             // A memory, once a day, when nothing was announced.
             var quiet = !unlocked.UnlockedSitting && !unlocked.UnlockedCrawling && !unlocked.UnlockedWalking;
-            if (quiet && TryRecall(companion, out var memory))
+            var chapter = quiet ? NoteToddler() : null;
+            if (chapter != null)
+                status.text = chapter;
+            else if (quiet && TryRecall(companion, out var memory))
                 status.text = memory;
             // Or a little moment with choices, about two days in three.
             else if (quiet && failure == null)
@@ -828,7 +831,7 @@ namespace BAIby.Presentation
                 var stage = HouseholdRules.StageOf(state);
                 card.Picture.sprite = Portrait(stage);
                 card.Picture.enabled = card.Picture.sprite != null;
-                card.Stage.text = StageDay(StageTitle(stage), state.Age);
+                card.Stage.text = StageDay(ToddlerChapter.IsToddler(state) ? "Toddler" : StageTitle(stage), state.Age);
                 if (card.Resting)
                 {
                     ShowMood(card, "Resting quietly", Mist, Muted, Divider);

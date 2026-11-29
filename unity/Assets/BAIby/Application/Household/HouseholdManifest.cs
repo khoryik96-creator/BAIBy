@@ -245,6 +245,16 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each toddler's chapter so far (ToddlerChapter), by slot. Saved while any are kept.
+        public IReadOnlyDictionary<int, ToddlerRecord> Toddlers { get; private set; } = new Dictionary<int, ToddlerRecord>();
+
+        public HouseholdManifest WithToddlers(IReadOnlyDictionary<int, ToddlerRecord> toddlers)
+        {
+            var copy = Copy();
+            copy.Toddlers = new Dictionary<int, ToddlerRecord>(toddlers ?? throw new ArgumentNullException(nameof(toddlers)));
+            return copy;
+        }
+
         // Each companion's traits and last life event (LifeEvents), by slot. Saved while any are kept.
         public IReadOnlyDictionary<int, TraitRecord> Traits { get; private set; } = new Dictionary<int, TraitRecord>();
 
@@ -377,6 +387,7 @@ namespace BAIby.Application
                 Palettes = Palettes,
                 Personalities = Personalities,
                 Traits = Traits,
+                Toddlers = Toddlers,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

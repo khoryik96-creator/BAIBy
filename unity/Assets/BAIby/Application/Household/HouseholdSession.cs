@@ -108,6 +108,7 @@ namespace BAIby.Application
         private readonly List<PetCoat> palettes = new List<PetCoat>();
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
+        private readonly Dictionary<int, ToddlerRecord> toddlers = new Dictionary<int, ToddlerRecord>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
@@ -249,6 +250,56 @@ namespace BAIby.Application
                 return real;
             var aged = companion.AdoptedAt + age.Value;
             return aged > real ? aged : real;
+        }
+
+        // The toddler chapter (ToddlerChapter): whether the slot's baby is a toddler, its chapter so far, and noting
+        // what happened. Newly completed goals pay their stars (outside the daily cap) and come back to celebrate.
+        public bool IsToddler(int slot) => ToddlerChapter.IsToddler(Find(slot)?.State);
+
+        public ToddlerRecord ToddlerOf(int slot) => toddlers.TryGetValue(slot, out var record) ? record : ToddlerRecord.Empty;
+
+        public IReadOnlyList<ToddlerGoal> NoteToddler(int slot, CareAction? action = null, Food food = Food.Milk, bool friend = false)
+        {
+            if (!IsToddler(slot))
+                return Array.Empty<ToddlerGoal>();
+            var record = ToddlerOf(slot);
+            if (action.HasValue)
+                record = ToddlerChapter.AfterCare(record, action.Value, food);
+            if (friend)
+                record = ToddlerChapter.WithFriend(record);
+            var (goals, next) = ToddlerChapter.Celebrate(record);
+            var had = toddlers.TryGetValue(slot, out var before);
+            if (had && before.Foods.Count == next.Foods.Count && before.Potty == next.Potty && before.Friend == next.Friend &&
+                before.Celebrated.Count == next.Celebrated.Count)
+                return goals;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            toddlers[slot] = next;
+            if (goals.Count > 0)
+            {
+                var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), goals.Count * ToddlerChapter.GoalStars);
+                var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+                pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                    pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, gained.Level);
+                progress = gained;
+            }
+
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    toddlers[slot] = before;
+                else
+                    toddlers.Remove(slot);
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return goals;
         }
 
         // Life events (LifeEvents): a companion's traits, and today's event while it is still unanswered.
@@ -1502,6 +1553,9 @@ namespace BAIby.Application
             traits.Clear();
             foreach (var pair in manifest.Traits)
                 traits[pair.Key] = pair.Value;
+            toddlers.Clear();
+            foreach (var pair in manifest.Toddlers)
+                toddlers[pair.Key] = pair.Value;
             palettes.Clear();
             palettes.AddRange(manifest.Palettes);
             wantsMet.Clear();
@@ -1692,6 +1746,15 @@ namespace BAIby.Application
 
             if (keptTraits.Count > 0)
                 manifest = manifest.WithTraits(keptTraits);
+            var keptToddlers = new Dictionary<int, ToddlerRecord>();
+            foreach (var pair in toddlers)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptToddlers[pair.Key] = pair.Value;
+            }
+
+            if (keptToddlers.Count > 0)
+                manifest = manifest.WithToddlers(keptToddlers);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);
