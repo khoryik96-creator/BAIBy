@@ -227,7 +227,10 @@ namespace BAIby.Presentation
 
             // A refused care plays nothing; a shy pet answers play with a quiet rest (PetVisuals).
             if (!RefusedCue(outcome.Cue))
+            {
                 petStage.PlayCue(verb);
+                FloatHearts();
+            }
             RememberPetMoment(verb, outcome.Cue);
             var state = FindCompanion(petSlot)?.PetState;
             if (state == null)
