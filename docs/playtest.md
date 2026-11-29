@@ -371,3 +371,11 @@ The included character is a prototype asset for checking animation and game feed
 | Tap a pet | "Meet Pip": five ways to say hello. The right one for its personality brings it closer ("trust 1 of 3"); a slip makes it back off and Robin gives a tip. |
 | Three steps | "Pip chooses you!" (a perfect meeting adds 25 stars), then **Take Pip home** opens the name page with its rescue name, which can be changed. |
 
+## Premium shop
+
+| Step | Expected |
+| --- | --- |
+| Home → gear → parental gate → **Premium shop** | Every paid item with its planned price or Owned: Auto-feeder (hunger bar), Auto-play (happy bar), Auto-groom & tidy (clean bar), Auto-rest (energy bar), Helper set, More rooms, Every breed, Cozy knits, Garden party, Cloud nursery, Starlight, Founder pack. |
+| Tap an item in a test build | It is added for testing (Owned) or removed; More rooms opens the rooms sheet. Outside test builds it says the item opens with the app store release. |
+| Grown-ups → **Helpers** | Four toggles in two rows: Feeding, Play, Tidy and Rest. |
+
