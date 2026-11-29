@@ -108,8 +108,8 @@ namespace BAIby.Presentation
             CareTile("Soothe", careActions, "Soothe", "Soothe", Lilac, () => Care(CareAction.Soothe));
             CareTile("Rest", careActions, "Rest", "Rest", Sky, () => Care(CareAction.Rest));
             washUpButton = CareTile("Wash up", careActions, "Wash", "Wash", Mint, () => ShowPanel(NurseryPanel.Hygiene));
-            CareTile("Play with rattle", careActions, "Rattle", "Rattle", Butter, () => Care(CareAction.Play, Toy.Rattle));
-            CareTile("Play with plush", careActions, "Plush", "Plush", Blush, () => Care(CareAction.Play, Toy.Plush));
+            CareTile("Play with rattle", careActions, "Rattle", "Rattle", Butter, () => BabyGameTapped(CareAction.Play, Toy.Rattle));
+            CareTile("Play with plush", careActions, "Plush", "Plush", Blush, () => BabyGameTapped(CareAction.Play, Toy.Plush));
             // Talk time, once First words are reached.
             talkButton = CareTile("Talk", careActions, "Talk", "Talk", Lilac, OpenTalk);
             // Not care: a journal photo of the moment, three a day.

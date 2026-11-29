@@ -1758,6 +1758,10 @@ namespace BAIby.Tests
             Assert.That(button.gameObject.activeInHierarchy && button.interactable, Is.True, name);
             var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             Assert.That(ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler), Is.True);
+            // A care mini-game (playtime, a bath or a brush) opened: these tests take its Quick way to the care.
+            if (name != "Game quick" && view.GetComponentsInChildren<Button>(true)
+                    .Any(b => b.name == "Game quick" && b.gameObject.activeInHierarchy))
+                Tap(view, "Game quick");
         }
     }
 }

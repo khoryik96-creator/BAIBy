@@ -43,6 +43,7 @@ static class ProgressChecks
         Ensure(ProgressRules.DeedsFor(CareTags.Walk | CareTags.Together, CareReason.WalkOnTime).SequenceEqual(new[] { Deed.Play, Deed.OnTime }),
             "a walk on time is play and on time");
         Ensure(ProgressRules.DeedsFor(CareTags.None, CareReason.NoRoutineTag).Count == 0, "untagged care earns nothing");
+        Ensure(ProgressRules.StarsFor(Deed.Perfect) == ProgressRules.PerfectBonus, "a perfect mini-game pays a little extra");
     }
 
     private static void Goals()

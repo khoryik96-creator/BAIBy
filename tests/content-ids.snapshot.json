@@ -171,7 +171,8 @@
     "Play": 3,
     "Tidy": 4,
     "Bedtime": 5,
-    "Photo": 6
+    "Photo": 6,
+    "Perfect": 7
   },
   "DevelopmentTrack": {
     "Motor": 0,

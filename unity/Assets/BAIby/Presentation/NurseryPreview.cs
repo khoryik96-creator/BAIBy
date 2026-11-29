@@ -60,6 +60,7 @@ namespace BAIby.Presentation
             FitRoutineStrip();
             FitTalkSheet();
             FrameStage();
+            miniGame?.Tick(Time.unscaledDeltaTime);
             if (Input.GetKeyDown(KeyCode.Escape))
                 GoBack();
 
@@ -530,7 +531,7 @@ namespace BAIby.Presentation
             newSound = new NewSoundPanel(Tray("New Sound Panel", false, 360),
                 () => ShowPanel(NurseryPanel.Care), action => Care(action));
             hygiene = new HygienePanel(Tray("Hygiene Panel", false, 360),
-                () => ShowPanel(NurseryPanel.Care), OpenDiaperExercise, () => Care(CareAction.Bath));
+                () => ShowPanel(NurseryPanel.Care), OpenDiaperExercise, () => BabyGameTapped(CareAction.Bath));
             diaper = new DiaperPanel(Tray("Diaper Panel", false, 378),
                 () => ShowPanel(NurseryPanel.Hygiene), CompleteDiaper);
             decor = new DecorPanel(Tray("Decor Panel", false, 360), CloseDecor, ChooseRoomTheme, CyclePetWear);
@@ -550,7 +551,7 @@ namespace BAIby.Presentation
             LayoutCareSheet();
         }
 
-        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk }
+        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk, Game }
 
         private void ShowPanel(NurseryPanel next)
         {
@@ -653,6 +654,7 @@ namespace BAIby.Presentation
             routine.Root.SetActive(adopted && activePanel == NurseryPanel.Routine);
             doctor.Root.SetActive(adopted && activePanel == NurseryPanel.Doctor);
             talk.Root.SetActive(adopted && activePanel == NurseryPanel.Talk);
+            ApplyMiniGame();
             // The journal opens from Growth here, or from Home for any companion.
             journal.Root.SetActive(view == HouseholdView.Journal || (adopted && activePanel == NurseryPanel.Journal));
             routineStripWanted = adopted && (activePanel == NurseryPanel.Care || activePanel == NurseryPanel.Routine);

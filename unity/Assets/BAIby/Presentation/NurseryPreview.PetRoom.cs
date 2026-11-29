@@ -394,7 +394,7 @@ namespace BAIby.Presentation
             {
                 var verb = verbs[i].Verb;
                 // A fish's wipe of the glass is a little wipe gesture (with a one-tap Quick wipe); every other verb is a tap.
-                Action act = verb == PetVerb.WipeGlass ? (Action)OpenGlassWipe : () => CarePet(verb);
+                Action act = verb == PetVerb.WipeGlass ? (Action)OpenGlassWipe : () => PetVerbTapped(verb);
                 var button = CareTile("Pet care " + verb, petVerbArea, VerbTitle(verb, species), VerbIcon(verb),
                     TileTints[i % TileTints.Length], act);
                 petVerbButtons.Add(button);

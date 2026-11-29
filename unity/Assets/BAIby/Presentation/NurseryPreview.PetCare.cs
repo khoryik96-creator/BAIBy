@@ -47,7 +47,7 @@ namespace BAIby.Presentation
         // A photo catches the moment of the last care for this long, as for the baby.
         private const float PetMomentSeconds = 120;
 
-        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass }
+        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game }
 
         private PetPanel petPanel;
         private Button petRoutineButton;

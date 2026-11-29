@@ -225,6 +225,9 @@ namespace BAIby.Application
             NoteProgress(ProgressRules.DeedsFor(tags, state.Care.LastReason), milestones, true);
         }
 
+        // A perfect care mini-game (call before the care it belongs to, so the screen shows one total).
+        public void NotePerfect() => NoteProgress(new[] { Deed.Perfect }, 0, false);
+
         // Little Paws Rescue: a perfect first meeting pays a milestone's bonus.
         public void NoteRescueMeet(bool perfect)
         {

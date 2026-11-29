@@ -254,6 +254,7 @@ namespace BAIby.Presentation
             rescue.Root.SetActive(view == HouseholdView.Rescue);
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);
             glass?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Glass);
+            ApplyMiniGame();
             ApplyPetPanels();
             foreach (var meter in petMeters)
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);

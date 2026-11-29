@@ -5,7 +5,7 @@ using System.Linq;
 namespace BAIby.Simulation
 {
     // What a care counted as for progression. Saved as numbers in goals: append, never renumber.
-    public enum Deed { Meal = 0, OnTime = 1, Together = 2, Play = 3, Tidy = 4, Bedtime = 5, Photo = 6 }
+    public enum Deed { Meal = 0, OnTime = 1, Together = 2, Play = 3, Tidy = 4, Bedtime = 5, Photo = 6, Perfect = 7 }
 
     // A daily goal's kind. Saved as numbers: append, never renumber.
     public enum GoalKind { OnTime = 0, Meals = 1, Play = 2, Together = 3, Tidy = 4, Bedtime = 5, Photo = 6 }
@@ -95,7 +95,11 @@ namespace BAIby.Simulation
         public const int OnTimeBonus = 3;
         public const int MaxLevel = 99;
 
-        public static int StarsFor(Deed deed) => deed == Deed.Photo ? 1 : deed == Deed.OnTime ? OnTimeBonus : 2;
+        public const int PerfectBonus = 5;
+
+        // A perfect mini-game pays a little extra, still inside the daily care cap.
+        public static int StarsFor(Deed deed) =>
+            deed == Deed.Photo ? 1 : deed == Deed.OnTime ? OnTimeBonus : deed == Deed.Perfect ? PerfectBonus : 2;
 
         public static long StarsForLevel(int level) => 25L * level * (level - 1);
 

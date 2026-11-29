@@ -36,6 +36,8 @@ namespace BAIby.Presentation
             if (news.StarsGained <= 0)
                 return;
             string text;
+            var perfect = perfectNews ? "Perfect! " : string.Empty;
+            perfectNews = false;
             if (news.LeveledUp)
                 text = $"Level {news.LevelAfter}! +{news.StarsGained} stars";
             else if (news.AllGoalsDone)
@@ -43,7 +45,7 @@ namespace BAIby.Presentation
             else if (news.GoalsCompleted.Count > 0)
                 text = $"Goal done: {GoalText(news.GoalsCompleted[news.GoalsCompleted.Count - 1], 0)}! +{news.StarsGained} stars";
             else
-                text = $"+{news.StarsGained} stars";
+                text = $"{perfect}+{news.StarsGained} stars";
             ShowTopHint(text, "Star");
         }
 
