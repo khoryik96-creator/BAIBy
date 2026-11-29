@@ -13,7 +13,7 @@ namespace BAIby.Presentation
         private GoalsPanel goalsPanel;
 
         private void BuildGoalsPanel() =>
-            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), ShowHome);
+            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), ShowHome, ShowShop);
 
         private void ShowGoals()
         {
@@ -66,7 +66,7 @@ namespace BAIby.Presentation
 
         private sealed class GoalsPanel
         {
-            public const float Height = 560;
+            public const float Height = 650;
 
             private readonly Text level;
             private readonly Text stars;
@@ -78,7 +78,7 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public GoalsPanel(RectTransform content, Action close)
+            public GoalsPanel(RectTransform content, Action close, Action shop)
             {
                 Root = content.parent.gameObject;
                 var heading = Label("Goals Heading", content, "Today's goals", 38, Ink, TextAnchor.MiddleLeft,
@@ -115,6 +115,12 @@ namespace BAIby.Presentation
                 bonus = Label("Goals Bonus", content, "", 22, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(bonus, 15, 22);
                 PlaceFromTop(bonus.rectTransform, 0, 1, 478, 548);
+                // Spend stars on free looks; nothing here costs money.
+                var shopButton = ActionButton("Open star shop", content, 0, 1, 0, 0, shop, Butter, ButterInk);
+                shopButton.GetComponentInChildren<Text>().text = "Star Shop";
+                PlaceFromTop((RectTransform)shopButton.transform, 0, 1, 560, 640, 3, 3);
+                SoftShapes.Round(shopButton.image, 1f);
+                SoftShapes.Lift(shopButton.gameObject);
                 Root.SetActive(false);
             }
 

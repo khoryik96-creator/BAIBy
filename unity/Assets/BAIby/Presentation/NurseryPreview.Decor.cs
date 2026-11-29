@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BAIby.Application;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
@@ -171,21 +172,25 @@ namespace BAIby.Presentation
         }
 
         // The free colours, then the pet pack's.
-        private static PetAppearance NextAccent(PetAppearance look)
+        private PetAppearance NextAccent(PetAppearance look)
         {
             var colours = AccentChoices();
             var at = Array.IndexOf(colours, look.AccessoryAccent);
             return look.WithAccessoryAccent(colours[(at + 1) % colours.Length]);
         }
 
-        private static Outfit[] AccentChoices()
+        // The free colours, the pet pack's, then the Star Shop colours the household bought.
+        private Outfit[] AccentChoices()
         {
-            var colours = new Outfit[CosmeticCatalog.FreeAccents.Count + CosmeticCatalog.PackAccents.Count];
-            for (var i = 0; i < CosmeticCatalog.FreeAccents.Count; i++)
-                colours[i] = CosmeticCatalog.FreeAccents[i];
-            for (var i = 0; i < CosmeticCatalog.PackAccents.Count; i++)
-                colours[CosmeticCatalog.FreeAccents.Count + i] = CosmeticCatalog.PackAccents[i];
-            return colours;
+            var colours = new List<Outfit>(CosmeticCatalog.FreeAccents);
+            colours.AddRange(CosmeticCatalog.PackAccents);
+            foreach (var item in StarShop.Items)
+            {
+                if (item.Kind == ShopKind.PetColour && household != null && household.OwnsShopItem(item.Id))
+                    colours.Add(item.Look);
+            }
+
+            return colours.ToArray();
         }
 
         private static string WearName(PetAccessory wear)

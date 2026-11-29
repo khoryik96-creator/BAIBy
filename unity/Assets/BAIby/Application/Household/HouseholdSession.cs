@@ -573,6 +573,9 @@ namespace BAIby.Application
             if (appearance.Breed != current.Breed || appearance.Coat != current.Coat || appearance.SpecialCoatId != current.SpecialCoatId)
                 throw new ArgumentException("Only a pet's accessory and its colour can change.", nameof(appearance));
             pets.Catalog.ValidateChoice(appearance);
+            if (appearance.AccessoryAccent != current.AccessoryAccent && StarShop.ForPetColour(appearance.AccessoryAccent) is ShopItem colour &&
+                !shopOwned.Contains(colour.Id))
+                throw new InvalidOperationException("This colour is bought in the Star Shop.");
             if (!CosmeticCatalog.CanWear(current, appearance, entitlements))
                 throw new InvalidOperationException("This accessory is part of a pack the household doesn't own.");
             companion.PetSession.SetAppearance(appearance);

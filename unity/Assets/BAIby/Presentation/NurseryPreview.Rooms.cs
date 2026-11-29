@@ -36,6 +36,7 @@ namespace BAIby.Presentation
             helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, 500), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
             BuildGoalsPanel();
+            BuildShopPanel();
             BuildMiniGamePanel();
             remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,
@@ -52,6 +53,7 @@ namespace BAIby.Presentation
             looksPanel.Root.SetActive(view == HouseholdView.Looks);
             remindersPanel.Root.SetActive(view == HouseholdView.Reminders);
             goalsPanel.Root.SetActive(view == HouseholdView.Goals);
+            shopPanel.Root.SetActive(view == HouseholdView.Shop);
             journal.Root.SetActive(view == HouseholdView.Journal);
             wakePanel.Root.SetActive(view == HouseholdView.Wake);
         }
@@ -67,6 +69,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Helpers: return helpersPanel.Feedback;
                 case HouseholdView.Looks: return looksPanel.Feedback;
                 case HouseholdView.Reminders: return remindersPanel.Feedback;
+                case HouseholdView.Shop: return shopPanel.Feedback;
                 case HouseholdView.Journal: return journal.Feedback;
                 case HouseholdView.Wake: return wakePanel.Feedback;
                 case HouseholdView.Choose: return choice.Feedback;

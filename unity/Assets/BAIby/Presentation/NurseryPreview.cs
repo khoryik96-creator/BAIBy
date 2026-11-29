@@ -106,6 +106,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Rescue:
                     RescueBack();
                     break;
+                case HouseholdView.Shop:
+                    ShowGoals();
+                    break;
                 case HouseholdView.PetRoom:
                     if (petPanel != PetPanel.Care)
                         ShowPetPanel(petPanel == PetPanel.Journal ? PetPanel.Growth : PetPanel.Care);
