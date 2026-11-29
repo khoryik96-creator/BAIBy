@@ -98,6 +98,7 @@ namespace BAIby.Application
         // Helpers the household switched off; owned helpers are on otherwise.
         private readonly List<HelperKind> helpersOff = new List<HelperKind>();
         private bool talkTyping;
+        private readonly List<CareMoment> reminderMoments = new List<CareMoment>();
         private NurseryTheme petRoomTheme;
         private int activeSlot;
         private string storedManifest;
@@ -194,6 +195,45 @@ namespace BAIby.Application
         // Whether children may type in Talk time (Grown-ups, behind the parental gate). Off by default; saved in the
         // manifest only while on. The typed words themselves are never saved anywhere.
         public bool TalkTyping => talkTyping;
+
+        // The moments picked for opt-in reminders (none by default; Grown-ups, behind the parental gate).
+        public IReadOnlyList<CareMoment> ReminderMoments => reminderMoments.AsReadOnly();
+
+        public void SetReminderMoments(IEnumerable<CareMoment> moments)
+        {
+            var picked = HouseholdManifest.PickReminders(moments);
+            var before = new List<CareMoment>(reminderMoments);
+            reminderMoments.Clear();
+            reminderMoments.AddRange(picked);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                reminderMoments.Clear();
+                reminderMoments.AddRange(before);
+                throw;
+            }
+        }
+
+        // The reminders the household's picked moments ask for from now: every readable, awake companion with a care
+        // record (resting ones are paused), planned 48 hours ahead (ReminderPlanner).
+        public IReadOnlyList<Reminder> PlanReminders(DateTimeOffset now)
+        {
+            if (reminderMoments.Count == 0)
+                return Array.Empty<Reminder>();
+            var list = new List<ReminderCompanion>();
+            foreach (var companion in companions)
+            {
+                if (!companion.IsReadable || IsResting(companion.Slot))
+                    continue;
+                var care = companion.IsPet ? companion.PetState?.Care : companion.State?.Care;
+                if (care != null && !string.IsNullOrWhiteSpace(companion.Name))
+                    list.Add(new ReminderCompanion(companion.Name, care));
+            }
+            return ReminderPlanner.Plan(now, list, reminderMoments);
+        }
 
         public void SetTalkTyping(bool on)
         {
@@ -1008,6 +1048,8 @@ namespace BAIby.Application
             helpersOff.AddRange(manifest.HelpersOff);
             talkTyping = manifest.TalkTyping;
             petRoomTheme = manifest.PetRoomTheme;
+            reminderMoments.Clear();
+            reminderMoments.AddRange(manifest.ReminderMoments);
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
             var active = Find(manifest.ActiveSlot);
@@ -1130,6 +1172,8 @@ namespace BAIby.Application
                 manifest = manifest.WithHelpersOff(helpersOff);
             if (talkTyping)
                 manifest = manifest.WithTalkTyping(true);
+            if (reminderMoments.Count > 0)
+                manifest = manifest.WithReminderMoments(reminderMoments);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

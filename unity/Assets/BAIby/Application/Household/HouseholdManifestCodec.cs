@@ -109,6 +109,14 @@ namespace BAIby.Application
             if (manifest.PetRoomTheme != NurseryTheme.Sage)
                 root.Add(new XElement("rooms", new XAttribute("pet-theme", (int)manifest.PetRoomTheme)));
 
+            if (manifest.ReminderMoments.Count > 0)
+            {
+                var at = new List<string>();
+                foreach (var moment in manifest.ReminderMoments)
+                    at.Add(((int)moment).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                root.Add(new XElement("reminders", new XAttribute("at", string.Join(" ", at))));
+            }
+
             return root.ToString(SaveOptions.DisableFormatting);
         }
 
@@ -191,6 +199,19 @@ namespace BAIby.Application
                 var talk = root.Element("talk");
                 if (talk != null && (bool)Attribute(talk, "typing"))
                     manifest = manifest.WithTalkTyping(true);
+                var reminders = root.Element("reminders");
+                if (reminders != null)
+                {
+                    // A moment this build cannot offer is dropped, so the reminders simply stay quieter.
+                    var moments = new List<CareMoment>();
+                    foreach (var part in ((string)Attribute(reminders, "at")).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        if (int.TryParse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture,
+                            out var value) && Enum.IsDefined(typeof(CareMoment), value))
+                            moments.Add((CareMoment)value);
+                    }
+                    manifest = manifest.WithReminderMoments(moments);
+                }
                 var rooms = root.Element("rooms");
                 if (rooms != null)
                 {

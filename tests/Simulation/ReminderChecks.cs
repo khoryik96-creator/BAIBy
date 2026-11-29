@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BAIby.Application;
 using BAIby.Simulation;
 
 // Opt-in reminders (docs/care-and-growth.md, Notifications): at most two picked moments, one reminder a day each for
@@ -19,6 +20,7 @@ static class ReminderChecks
         HouseholdSharesOneReminder();
         AwayModeAndNapsAreQuiet();
         CopyIsGentle();
+        Saved();
         Console.WriteLine("Reminder checks passed.");
     }
 
@@ -99,6 +101,26 @@ static class ReminderChecks
             foreach (var word in ReminderPlanner.BannedWords)
                 Ensure(phrase.IndexOf(word, StringComparison.OrdinalIgnoreCase) < 0, $"\"{phrase}\" avoids \"{word}\"");
         Ensure(phrases.Last() == "Check-in time for Mia, Rex and Pip", "mixed moments read as a check-in");
+    }
+
+    // The picked moments live in the household manifest only while some are picked; an unknown moment is dropped.
+    private static void Saved()
+    {
+        const string empty = "<household version=\"1\" active=\"1\"><companions>" +
+            "<companion slot=\"1\" adopted=\"639028224000000000\" /></companions>" +
+            "<celebrations /><keepsakes /></household>";
+        var manifest = HouseholdManifestCodec.Decode(empty);
+        Ensure(manifest.ReminderMoments.Count == 0, "reminders are off by default");
+        Ensure(!HouseholdManifestCodec.Encode(manifest).Contains("reminders"), "nothing is saved while they are off");
+        var picked = manifest.WithReminderMoments(new[] { CareMoment.Bedtime, CareMoment.Morning, CareMoment.Evening });
+        Ensure(picked.ReminderMoments.SequenceEqual(new[] { CareMoment.Morning, CareMoment.Evening }),
+            "at most two, in Grown-ups' order");
+        var payload = HouseholdManifestCodec.Encode(picked);
+        Ensure(payload.Contains("<reminders at=\"0 2\" />"), "saved as moment numbers: " + payload);
+        Ensure(HouseholdManifestCodec.Decode(payload).ReminderMoments.SequenceEqual(picked.ReminderMoments), "the picks round-trip");
+        var newer = payload.Replace("at=\"0 2\"", "at=\"0 9\"");
+        Ensure(HouseholdManifestCodec.Decode(newer).ReminderMoments.SequenceEqual(new[] { CareMoment.Morning }),
+            "a moment a newer build added is dropped");
     }
 
     // A ledger past its first-day grace, so windows from `at` onwards count.
