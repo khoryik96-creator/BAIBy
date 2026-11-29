@@ -271,7 +271,7 @@ namespace BAIby.Presentation
             // Settling down for a rest or a nap: a little dream from its memories.
             if (!RefusedCue(outcome.Cue) && (verb == PetVerb.Rest || verb == PetVerb.Nap))
             {
-                var dream = DreamLine(FindCompanion(petSlot));
+                var dream = DreamLine(FindCompanion(petSlot), true);
                 if (dream != null)
                     text += " " + dream;
             }
