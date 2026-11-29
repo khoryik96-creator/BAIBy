@@ -19,6 +19,7 @@ namespace BAIby.Tests.Appearance
             PythonPaletteMatchesLookPacks();
             KnownValueRecolor();
             RecolorRoundsHalfToEvenAndClamps();
+            DarkOutfitsKeepTheirLineArt();
             WeightsSumRule();
             AlphaOverMatchesStraightAlphaFormula();
             OverlayOffsetsConvertBetweenRowOrders();
@@ -124,6 +125,44 @@ namespace BAIby.Tests.Appearance
             CheckPixel(mixed, 125, 83, 42, 255, "skin and outfit weights mix per the contract formula");
 
             Check(AppearanceRecolor.RecolorChannel(90, 45, 180) == 22, "90 * 45 / 180 = 22.5 rounds half to even");
+        }
+
+        // Midnight (and the Founder outfit) scale the outfit-main channels below DarkOutfitScale; the baby's outline on
+        // them keeps its drawn colour (at most LineShade of the fabric) instead of going near-black, the map never decreases, the fabric's own
+        // colour is exact, and every lighter outfit is unchanged (the floor is the baby's only: pets opt out).
+        private static void DarkOutfitsKeepTheirLineArt()
+        {
+            // The shipped baby layout's outfit reference (Resources/BAIby/Baby/Appearance/layout.json).
+            var main = new AppearanceColor(247, 223, 196);
+            var midnight = AppearancePalette.OutfitMain(Outfit.Midnight, main);
+            int[] line = { 78, 42, 24 };
+            for (int channel = 0; channel < 3; channel++)
+            {
+                double to = midnight[channel], from = main[channel];
+                Check(AppearanceRecolor.RecolorMainChannel((int)from, to, from, channel) == (byte)to,
+                    "Midnight's fabric is its own colour (channel " + channel + ")");
+                var outline = AppearanceRecolor.RecolorMainChannel(line[channel], to, from, channel);
+                Check(outline == AppearanceRecolor.RoundToByte(Math.Min(line[channel], AppearanceRecolor.LineShade * to)) &&
+                      outline < (byte)to,
+                    "Midnight keeps its drawn outline, darker than the fabric (channel " + channel + ")");
+                for (int source = 1; source < 256; source++)
+                    Check(AppearanceRecolor.RecolorMainChannel(source, to, from, channel) >=
+                          AppearanceRecolor.RecolorMainChannel(source - 1, to, from, channel),
+                        "the floored map never decreases (channel " + channel + ", " + source + ")");
+            }
+            Check(AppearanceRecolor.RecolorMainChannel(78, 70, 247, 0) == 49, "the outline's red is 0.7 * 70 = 49, not 78 * 70 / 247");
+            Check(AppearanceRecolor.RecolorMainChannel(200, 70, 247, 0) == 57, "fabric shading scales as before");
+            foreach (Outfit outfit in Enum.GetValues(typeof(Outfit)))
+            {
+                if (outfit == Outfit.Midnight || outfit == Outfit.FernGold)
+                    continue;
+                var target = AppearancePalette.OutfitMain(outfit, main);
+                for (int channel = 0; channel < 3; channel++)
+                    for (int source = 0; source < 256; source += 17)
+                        Check(AppearanceRecolor.RecolorMainChannel(source, target[channel], main[channel], channel) ==
+                              AppearanceRecolor.RecolorChannel(source, target[channel], main[channel]),
+                            outfit + " is unchanged by the line floor");
+            }
         }
 
         private static void RecolorRoundsHalfToEvenAndClamps()

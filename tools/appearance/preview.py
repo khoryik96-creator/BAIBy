@@ -50,7 +50,7 @@ class Assets:
             oi, orr = self.load(rel)
             img, reg = composite(img, reg, oi, orr, o["x"], o["y"])
         tg, rf = targets(self.ref, skin, hair, outfit)
-        return recolor(img, reg, tg, rf)
+        return recolor(img, reg, tg, rf, line_floor=True)
 
 
 def font(size):
