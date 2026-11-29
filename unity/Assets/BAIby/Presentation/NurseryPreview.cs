@@ -77,6 +77,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Settings:
                 case HouseholdView.Journal:
                 case HouseholdView.Wake:
+                case HouseholdView.Goals:
                     ShowHome();
                     break;
                 case HouseholdView.Helpers:
@@ -229,6 +230,8 @@ namespace BAIby.Presentation
             }
 
             RememberMoment(result.Reaction);
+            household?.NoteBabyCare(action, Milestones(result.UnlockedSitting, result.UnlockedCrawling, result.UnlockedWalking));
+            ShowProgressNews();
             if (activePanel == NurseryPanel.Blocks)
                 ShowPanel(NurseryPanel.Development);
             else if (activePanel == NurseryPanel.Diaper || activePanel == NurseryPanel.Hygiene ||
@@ -238,6 +241,9 @@ namespace BAIby.Presentation
                 action == CareAction.Play ? toy : (Toy?)null, food);
             return true;
         }
+
+        private static int Milestones(bool sitting, bool crawling, bool walking) =>
+            (sitting ? 1 : 0) + (crawling ? 1 : 0) + (walking ? 1 : 0);
 
         private void OpenDiaperExercise()
         {

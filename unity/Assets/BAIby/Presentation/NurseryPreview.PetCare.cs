@@ -357,6 +357,7 @@ namespace BAIby.Presentation
                 return;
             }
 
+            ShowProgressNews();
             var session = FindCompanion(petSlot)?.PetSession;
             var left = session?.PhotosLeft ?? 0;
             var text = outcome.Cue == PetCue.Bored

@@ -35,6 +35,7 @@ namespace BAIby.Presentation
                 ShowMoreRooms, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel);
             helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, 500), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
+            BuildGoalsPanel();
             remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,
                 (look, stage, rest) => nursery.PhotoSprite(ShownLook(look), stage, rest));
@@ -49,6 +50,7 @@ namespace BAIby.Presentation
             helpersPanel.Root.SetActive(view == HouseholdView.Helpers);
             looksPanel.Root.SetActive(view == HouseholdView.Looks);
             remindersPanel.Root.SetActive(view == HouseholdView.Reminders);
+            goalsPanel.Root.SetActive(view == HouseholdView.Goals);
             journal.Root.SetActive(view == HouseholdView.Journal);
             wakePanel.Root.SetActive(view == HouseholdView.Wake);
         }

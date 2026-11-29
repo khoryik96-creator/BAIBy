@@ -223,6 +223,8 @@ namespace BAIby.Presentation
                 return;
             }
 
+            ShowProgressNews();
+
             // A refused care plays nothing; a shy pet answers play with a quiet rest (PetVisuals).
             if (!RefusedCue(outcome.Cue))
                 petStage.PlayCue(verb);

@@ -12,7 +12,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -85,7 +85,7 @@ namespace BAIby.Presentation
         private void BuildHome()
         {
             home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption, AskGoodbye,
-                OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings));
+                OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals);
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, 340), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
             BuildAdoptionPanels();
@@ -440,6 +440,7 @@ namespace BAIby.Presentation
         // portrait, name, stage and day, a mood pill and Visit), the "Your home is full" row and the keepsakes.
         private sealed partial class HomePanel
         {
+            private (Image Pill, Text Label, Image Mark) progressChip;
             private const float TopPad = 30;
             private const float CardHeight = 536;
             private const float Gap = 22;
@@ -469,7 +470,7 @@ namespace BAIby.Presentation
             public Text Feedback { get; }
 
             public HomePanel(RectTransform content, Action closeHome, Action<int> open, Action adopt, Action<int> farewell,
-                Action<int> journal, Action<int> wake, Action moreRooms, Action settings)
+                Action<int> journal, Action<int> wake, Action moreRooms, Action settings, Action goals)
             {
                 this.content = content;
                 this.open = open;
@@ -492,6 +493,17 @@ namespace BAIby.Presentation
                 var grownUps = IconButton("Household settings", content, "Gear", settings, Paper);
                 PlaceFromTop((RectTransform)grownUps.transform, 1, 1, TopPad, TopPad + 82, -82, 0);
                 SoftShapes.Lift(grownUps.gameObject);
+
+                // The carer level and stars; tapping opens today's goals (no gate: it is the player's own progress).
+                progressChip = Pill("Home progress", content, "", Butter, ButterInk, ButterInk, "Star");
+                var chipRoot = (RectTransform)progressChip.Pill.transform.parent;
+                chipRoot.anchorMin = chipRoot.anchorMax = new Vector2(1, 1);
+                chipRoot.pivot = new Vector2(1, 1);
+                var chipButton = chipRoot.gameObject.AddComponent<Button>();
+                chipButton.targetGraphic = progressChip.Pill;
+                progressChip.Pill.raycastTarget = true;
+                chipButton.onClick.AddListener(() => goals());
+                SoftShapes.Lift(chipRoot.gameObject);
 
                 playtestChip = Box("Home playtest chip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 SoftShapes.Pill(Surface(playtestChip, FernSoft));
@@ -554,8 +566,17 @@ namespace BAIby.Presentation
 
             // Updates the companion cards in place for the minute tick, so focus, a press in progress and
             // any feedback survive it. The states are previews; nothing is written.
+            public void ShowProgress(CarerProgress progress)
+            {
+                var root = (RectTransform)progressChip.Pill.transform.parent;
+                progressChip.Label.text = $"Level {progress.Level} · {progress.Stars}";
+                root.sizeDelta = new Vector2(PillWidth(progressChip.Label, Px(10) + 36), 82);
+                root.anchoredPosition = new Vector2(-82 - Px(10), -TopPad);
+            }
+
             public void Refresh(HouseholdSession household)
             {
+                ShowProgress(household.Progress);
                 foreach (var card in companionCards)
                 {
                     var state = household.PreviewState(card.Slot);
@@ -570,6 +591,7 @@ namespace BAIby.Presentation
             // Rebuilds the cards from the household and returns the first card for focus.
             public Button Show(HouseholdSession household, bool playtestOn, bool developerMode)
             {
+                ShowProgress(household.Progress);
                 ClearCards();
                 Feedback.text = string.Empty;
                 playtestBadge.text = developerMode ? "Developer mode" : "Playtest unlocks";

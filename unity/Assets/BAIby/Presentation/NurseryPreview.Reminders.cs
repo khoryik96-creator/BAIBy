@@ -90,12 +90,14 @@ namespace BAIby.Presentation
                     break;
                 if (!remindersShown.Add(reminder.At.UtcTicks * 8 + (int)reminder.Moment))
                     continue;
-                ShowReminderHint(reminder.Text);
+                ShowTopHint(reminder.Text, "Routine");
                 break;
             }
         }
 
-        private void ShowReminderHint(string text)
+        // A small pill at the top of the screen (a reminder, or what care just earned); it goes when tapped or a minute
+        // later.
+        private void ShowTopHint(string text, string icon)
         {
             if (reminderHint.Pill == null)
             {
@@ -111,6 +113,8 @@ namespace BAIby.Presentation
 
             var root = (RectTransform)reminderHint.Pill.transform.parent;
             reminderHint.Label.text = text;
+            reminderHint.Mark.sprite = Icon(icon);
+            reminderHint.Mark.enabled = reminderHint.Mark.sprite != null;
             var width = Mathf.Min(PillWidth(reminderHint.Label, Px(10) + 36) + Px(12), ((RectTransform)safeArea).rect.width - Px(32));
             root.sizeDelta = new Vector2(width, Px(44));
             root.anchoredPosition = new Vector2(0, -Px(10));
