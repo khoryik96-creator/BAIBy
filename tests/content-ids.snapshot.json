@@ -138,6 +138,17 @@
     "Play": 256,
     "Walk": 512
   },
+  "CoatLength": {
+    "Hairless": 0,
+    "Short": 1,
+    "Medium": 2,
+    "Long": 3
+  },
+  "CoatState": {
+    "Neat": 0,
+    "Fluffy": 1,
+    "Overgrown": 2
+  },
   "CompanionKind": {
     "Baby": 0,
     "Pet": 1
@@ -179,6 +190,12 @@
     "Learning": 1,
     "Social": 2,
     "Physical": 3
+  },
+  "DropKind": {
+    "None": 0,
+    "Stars": 1,
+    "RareStars": 2,
+    "Palette": 3
   },
   "EarnedGoal": {
     "FirstFullCareDay": 0,
@@ -417,7 +434,12 @@
     "Yellow": 16,
     "Purple": 17,
     "Chocolate": 18,
-    "Tricolor": 19
+    "Tricolor": 19,
+    "Bubblegum": 20,
+    "Mint": 21,
+    "Lavender": 22,
+    "Sky": 23,
+    "Sunset": 24
   },
   "PetCue": {
     "Content": 0,
@@ -434,6 +456,23 @@
     "SkillBack": 11,
     "Napping": 12,
     "NewTrick": 13
+  },
+  "PetGift": {
+    "None": 0,
+    "Feather": 1,
+    "Ribbon": 2,
+    "Leaf": 3,
+    "Stick": 4,
+    "TennisBall": 5,
+    "Pebble": 6,
+    "Dandelion": 7,
+    "SunflowerSeed": 8,
+    "Acorn": 9,
+    "Shell": 10,
+    "Button": 11,
+    "Daisy": 12,
+    "Sock": 13,
+    "CloverLeaf": 14
   },
   "PetMeter": {
     "Fullness": 0,
@@ -494,6 +533,14 @@
     "Bath": 6,
     "Poorly": 7,
     "Blocks": 8
+  },
+  "RecallKind": {
+    "None": 0,
+    "MilestoneAnniversary": 1,
+    "GotThrough": 2,
+    "SharedFeeling": 3,
+    "FondMoment": 4,
+    "DaysTogether": 5
   },
   "RoutinePreset": {
     "SchoolDay": 0,

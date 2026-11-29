@@ -128,12 +128,14 @@ namespace BAIby.Character
 
         // Shows a pet's look at a stage. resting shows the rest pose (napping or sleepy). Building happens
         // here and in Update, only for the poses that are about to be visible.
-        public void Show(PetAppearance appearance, PetCatalog catalog, PetStage stage, bool resting)
+        // fur: how grown out a cat's or dog's coat is (CoatCare); a grown-out coat is drawn with tufts round the pose.
+        public void Show(PetAppearance appearance, PetCatalog catalog, PetStage stage, bool resting,
+            CoatState fur = CoatState.Neat)
         {
             if (appearance == null || catalog == null)
                 return;
 
-            var next = Look.Of(appearance, catalog, stage);
+            var next = Look.Of(appearance, catalog, stage, fur);
             if (habitatFor != next.Species)
                 ShowHabitat(next.Species);
             // The tank castle is a layer of the tank, behind the fish, shown while the fish has it.
@@ -437,6 +439,9 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(key.Stage, resting);
             var pixels = composer.Compose(key.Breed, key.Coat, key.Accessory, key.Accent, pose, LoadArt, PixelRowOrder.BottomUp,
                 out int width, out int height);
+            if (key.Fur != CoatState.Neat)
+                pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
+                    out width, out height);
 
             if (downsample > 1)
                 pixels = Downsample(pixels, ref width, ref height, downsample);
@@ -903,8 +908,10 @@ namespace BAIby.Character
         // that has art, its accent and the stage.
         private sealed class Look : System.IEquatable<Look>
         {
-            private Look(Species species, PetBreed breed, PetCoat coat, PetAccessory accessory, Outfit accent, PetStage stage)
+            private Look(Species species, PetBreed breed, PetCoat coat, PetAccessory accessory, Outfit accent, PetStage stage,
+                CoatState fur)
             {
+                Fur = fur;
                 Species = species;
                 Breed = breed;
                 Coat = coat;
@@ -919,9 +926,10 @@ namespace BAIby.Character
             public PetAccessory Accessory { get; }
             public Outfit Accent { get; }
             public PetStage Stage { get; }
+            public CoatState Fur { get; }
 
             // A saved coat or accessory the catalog no longer offers renders with the breed default.
-            public static Look Of(PetAppearance appearance, PetCatalog catalog, PetStage stage)
+            public static Look Of(PetAppearance appearance, PetCatalog catalog, PetStage stage, CoatState fur = CoatState.Neat)
             {
                 var coat = appearance.Coat;
                 var accessory = appearance.Accessory;
@@ -931,19 +939,19 @@ namespace BAIby.Character
                     accessory = catalog.EffectiveAccessory(appearance);
                 }
 
-                return new Look(appearance.Species, appearance.Breed, coat, accessory, appearance.AccessoryAccent, stage);
+                return new Look(appearance.Species, appearance.Breed, coat, accessory, appearance.AccessoryAccent, stage, fur);
             }
 
             public bool SameLook(Look other) =>
                 other != null && Species == other.Species && Breed == other.Breed && Coat == other.Coat &&
-                Accessory == other.Accessory && Accent == other.Accent;
+                Accessory == other.Accessory && Accent == other.Accent && Fur == other.Fur;
 
             public bool Equals(Look other) => SameLook(other) && Stage == other.Stage;
 
             public override bool Equals(object obj) => Equals(obj as Look);
 
             public override int GetHashCode() =>
-                ((((int)Breed * 31 + (int)Coat) * 31 + (int)Accessory) * 31 + (int)Accent) * 31 + (int)Stage;
+                (((((int)Breed * 31 + (int)Coat) * 31 + (int)Accessory) * 31 + (int)Accent) * 31 + (int)Stage) * 31 + (int)Fur;
         }
 
         private readonly struct Portrait

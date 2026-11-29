@@ -274,7 +274,7 @@ namespace BAIby.Presentation
 
             var active = household?.Active;
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady;
+                view == HouseholdView.HomeReady || (view == HouseholdView.Certificate && active?.PetState == null);
             var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)
@@ -286,7 +286,8 @@ namespace BAIby.Presentation
             nursery.SetBabyShown(!petInRoom && !petBehindHome);
             petStage.SetShown(petInRoom || petBehindHome);
             if (petBehindHome && !petInRoom)
-                petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState));
+                petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
+                    FurOf(active.Slot));
             // Portraits stay while Home or a pet's journal (its photos) is on screen.
             if (view != HouseholdView.Home && view != HouseholdView.Journal &&
                 !(view == HouseholdView.PetRoom && petPanel == PetPanel.Journal))

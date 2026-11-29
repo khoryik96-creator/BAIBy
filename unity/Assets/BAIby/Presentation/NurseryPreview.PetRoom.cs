@@ -93,6 +93,8 @@ namespace BAIby.Presentation
                 tiles.Add((button, 1));
             if (petPhotoButton != null && petPhotoButton.gameObject.activeSelf)
                 tiles.Add((petPhotoButton, 1));
+            if (petTrimButton != null && petTrimButton.gameObject.activeSelf)
+                tiles.Add((petTrimButton, 1));
             if (petHealthButton != null && petHealthButton.gameObject.activeSelf)
                 tiles.Add((petHealthButton, 1.6f));
             LayoutTiles(petVerbArea, tiles, y, metrics.Tile, metrics.Gap);
@@ -137,6 +139,8 @@ namespace BAIby.Presentation
             // The first week's story line, once a day, when nothing else has to be said.
             if (message == null && celebration == null && TryStory(companion, out var story))
                 message = story;
+            else if (message == null && celebration == null && TryRecall(companion, out var memory))
+                message = memory;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
             var first = petVerbButtons.Count > 0 ? petVerbButtons[0] : null;
             if (first != null)
@@ -256,6 +260,20 @@ namespace BAIby.Presentation
                 }
             }
 
+            if (!RefusedCue(outcome.Cue))
+            {
+                var wanted = MeetWant(state.Name, verb);
+                if (wanted != null)
+                    text = wanted + " " + text;
+            }
+            // Settling down for a rest or a nap: a little dream from its memories.
+            if (!RefusedCue(outcome.Cue) && (verb == PetVerb.Rest || verb == PetVerb.Nap))
+            {
+                var dream = DreamLine(FindCompanion(petSlot));
+                if (dream != null)
+                    text += " " + dream;
+            }
+
             if (outcome.CompletedCareDay)
                 text += $" That's a full day of care for {state.Name}.";
             foreach (var breed in AnnouncedBreeds(outcome))
@@ -342,8 +360,9 @@ namespace BAIby.Presentation
             age.text = DayLine(state.Age, PetStageTitle(state.Species, state.Stage));
             favorite.text = string.Empty;
             petTitle.text = "Care for " + state.Name;
-            petBond.text = "Bond: " + BondTierName(state.BondTier) + MoodWord(state) +
-                MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now);
+            var mood = MoodWord(state);
+            petBond.text = "Bond: " + BondTierName(state.BondTier) + (mood.Length > 0 ? mood : EventMood(companion)) +
+                MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now) + WantLine(petSlot);
 
             var species = household.PetCatalog.Get(state.Species);
             var shownMeters = new List<NeedMeter>();
@@ -369,7 +388,7 @@ namespace BAIby.Presentation
                 button.interactable = !household.IsResting(petSlot);
 
             petStage.Show(decorPreview && petWearDraft != null ? petWearDraft : ShownPet(state.Appearance), household.PetCatalog,
-                state.Stage, IsSleepy(state) || IsPoorly(state));
+                state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
             // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
             var helperLine = TakeHelperLine(petSlot, state.Name, true);
@@ -378,7 +397,7 @@ namespace BAIby.Presentation
             if (message != null)
                 petStatus.text = message;
             else if (!keepStatus || string.IsNullOrEmpty(petStatus.text))
-                petStatus.text = DescribePetCondition(state) ?? DescribePetNeeds(state);
+                petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? DescribePetNeeds(state);
             UpdateFeederChip(state);
             PaintPetCare(companion);
             LayoutTopStack();

@@ -122,7 +122,7 @@ namespace BAIby.Presentation
             var nurseryShown = view == HouseholdView.Nursery && session?.State != null;
             header.SetActive(view == HouseholdView.Nursery || view == HouseholdView.Adoption || view == HouseholdView.Choose ||
                 view == HouseholdView.PetAdoption || view == HouseholdView.PetRoom || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady || view == HouseholdView.Certificate);
+                view == HouseholdView.HomeReady);
             welcome.SetActive(view == HouseholdView.Adoption);
             backToHome.gameObject.SetActive(view == HouseholdView.Adoption && household != null &&
                 household.Companions.Count > 0);
@@ -235,6 +235,10 @@ namespace BAIby.Presentation
             nursery.ResetPresentation();
             var failure = TakeCelebrations(companion.Slot, ref unlocked);
             Paint(Reaction.None, unlocked);
+            // A memory, once a day, when nothing was announced.
+            if (!unlocked.UnlockedSitting && !unlocked.UnlockedCrawling && !unlocked.UnlockedWalking &&
+                TryRecall(companion, out var memory))
+                status.text = memory;
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", unlocked);
             return unlocked;

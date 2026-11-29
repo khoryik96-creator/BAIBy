@@ -92,7 +92,7 @@ namespace BAIby.Presentation
                 if (pet != null)
                 {
                     petWearDraft = pet.Appearance;
-                    petStage.Show(ShownPet(pet.Appearance), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet));
+                    petStage.Show(ShownPet(pet.Appearance), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
                     decor.ShowWear(pet.Appearance, Owned);
                 }
             }

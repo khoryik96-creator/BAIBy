@@ -101,7 +101,7 @@ namespace BAIby.Presentation
             // A pet's Growth: the projection, rhythm, Bond and Trust (temperament's Security for pets), and the journal.
             // `meals` is how many on-time meals the setback's good day asks for.
             public void UpdatePet(PetState pet, string ageText, string feedback, GrowthReport growth, BondRecord bonding,
-                SecurityPhase trust, int meals)
+                SecurityPhase trust, int meals, string shelf = null)
             {
                 SetMode(true);
                 age.text = ageText;
@@ -112,7 +112,8 @@ namespace BAIby.Presentation
                 rhythm.text = days == 1 ? "1 day" : $"{days} days";
                 bond.text = $"{Mathf.RoundToInt((float)pet.Bond)} / 100";
                 blockTowers.text = TrustWord(trust, pet.Bond);
-                Feedback.text = feedback;
+                // The gift shelf takes the line under the cards (the room's last words are on the room's own bubble).
+                Feedback.text = string.IsNullOrEmpty(shelf) ? feedback : shelf.Trim();
             }
 
             // A dog's tricks (familiarity with fetch): the ones learned, and the games to the next.

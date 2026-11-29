@@ -212,6 +212,92 @@ namespace BAIby.Application
             return picked.AsReadOnly();
         }
 
+        // The carer's signature on each pet's adoption certificate, by slot: strokes of points on a 100 x 40 pad,
+        // "x,y;x,y|x,y;..." (at most MaxSignature characters). Saved while any are signed.
+        public const int MaxSignature = 2400;
+        public IReadOnlyDictionary<int, string> Signatures { get; private set; } = new Dictionary<int, string>();
+
+        public HouseholdManifest WithSignatures(IReadOnlyDictionary<int, string> signatures)
+        {
+            var copy = Copy();
+            var kept = new Dictionary<int, string>();
+            foreach (var pair in signatures ?? throw new ArgumentNullException(nameof(signatures)))
+            {
+                if (IsSignature(pair.Value))
+                    kept[pair.Key] = pair.Value;
+            }
+
+            copy.Signatures = kept;
+            return copy;
+        }
+
+        // Digits, commas, semicolons and bars only, within the length limit.
+        public static bool IsSignature(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length > MaxSignature)
+                return false;
+            foreach (var c in value)
+            {
+                if (!(c >= '0' && c <= '9') && c != ',' && c != ';' && c != '|')
+                    return false;
+            }
+
+            return true;
+        }
+
+        // Each companion's presents (Drops), by slot, and the palette coats the household has. Saved while there are any.
+        public IReadOnlyDictionary<int, DropRecord> Drops { get; private set; } = new Dictionary<int, DropRecord>();
+        public IReadOnlyList<PetCoat> Palettes { get; private set; } = Array.Empty<PetCoat>();
+
+        public HouseholdManifest WithDrops(IReadOnlyDictionary<int, DropRecord> drops, IEnumerable<PetCoat> palettes)
+        {
+            var copy = Copy();
+            copy.Drops = new Dictionary<int, DropRecord>(drops ?? throw new ArgumentNullException(nameof(drops)));
+            copy.Palettes = (palettes ?? throw new ArgumentNullException(nameof(palettes)))
+                .Where(BAIby.Simulation.Pets.Drops.IsPaletteCoat).Distinct().ToList().AsReadOnly();
+            return copy;
+        }
+
+        // Gifts pets brought (PetWants), oldest first, at most PetWants.MaxGifts; and, by slot, the last stretch whose
+        // want was met (so one want gives one gift). Saved while there are any.
+        public IReadOnlyList<GiftRecord> Gifts { get; private set; } = Array.Empty<GiftRecord>();
+        public IReadOnlyDictionary<int, long> WantsMet { get; private set; } = new Dictionary<int, long>();
+
+        public HouseholdManifest WithGifts(IEnumerable<GiftRecord> gifts, IReadOnlyDictionary<int, long> wantsMet)
+        {
+            var copy = Copy();
+            var kept = new List<GiftRecord>();
+            foreach (var gift in gifts ?? throw new ArgumentNullException(nameof(gifts)))
+            {
+                if (gift.Gift != PetGift.None && Enum.IsDefined(typeof(PetGift), gift.Gift) && gift.At > 0)
+                    kept.Add(gift);
+            }
+
+            if (kept.Count > PetWants.MaxGifts)
+                kept.RemoveRange(0, kept.Count - PetWants.MaxGifts);
+            copy.Gifts = kept.AsReadOnly();
+            copy.WantsMet = new Dictionary<int, long>(wantsMet ?? throw new ArgumentNullException(nameof(wantsMet)));
+            return copy;
+        }
+
+        // When each cat's or dog's coat was last trimmed (CoatCare), by slot, in UTC ticks. Saved while any are kept;
+        // a pet without one counts from its adoption.
+        public IReadOnlyDictionary<int, long> Trims { get; private set; } = new Dictionary<int, long>();
+
+        public HouseholdManifest WithTrims(IReadOnlyDictionary<int, long> trims)
+        {
+            var copy = Copy();
+            var kept = new Dictionary<int, long>();
+            foreach (var pair in trims ?? throw new ArgumentNullException(nameof(trims)))
+            {
+                if (pair.Value > 0 && pair.Value <= DateTimeOffset.MaxValue.UtcTicks)
+                    kept[pair.Key] = pair.Value;
+            }
+
+            copy.Trims = kept;
+            return copy;
+        }
+
         // Star Shop items the household bought (StarShop IDs). Saved while any are owned.
         public IReadOnlyList<string> ShopOwned { get; private set; } = Array.Empty<string>();
 
@@ -255,6 +341,12 @@ namespace BAIby.Application
                 ReminderMoments = ReminderMoments,
                 Progress = Progress,
                 ShopOwned = ShopOwned,
+                Signatures = Signatures,
+                Trims = Trims,
+                Gifts = Gifts,
+                WantsMet = WantsMet,
+                Drops = Drops,
+                Palettes = Palettes,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.
@@ -355,5 +447,20 @@ namespace BAIby.Application
             Celebrations = pending.AsReadOnly();
             Keepsakes = kept.AsReadOnly();
         }
+    }
+
+    // A gift a pet brought: whose slot, what, and when (UTC ticks).
+    public readonly struct GiftRecord
+    {
+        public GiftRecord(int slot, PetGift gift, long at)
+        {
+            Slot = slot;
+            Gift = gift;
+            At = at;
+        }
+
+        public int Slot { get; }
+        public PetGift Gift { get; }
+        public long At { get; }
     }
 }
