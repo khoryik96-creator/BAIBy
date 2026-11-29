@@ -138,6 +138,17 @@
     "Play": 256,
     "Walk": 512
   },
+  "CoatLength": {
+    "Hairless": 0,
+    "Short": 1,
+    "Medium": 2,
+    "Long": 3
+  },
+  "CoatState": {
+    "Neat": 0,
+    "Fluffy": 1,
+    "Overgrown": 2
+  },
   "CompanionKind": {
     "Baby": 0,
     "Pet": 1

@@ -82,11 +82,13 @@ namespace BAIby.Presentation
         {
             petPhotoButton = null;
             petHealthButton = null;
+            petTrimButton = null;
             if (PetCareProfile.For(species) == null)
                 return;
 
             petPhotoButton = CareTile("Take a pet photo", petVerbArea, "Photo", "Photo", Mist, TakePetPhoto);
             petPhotoLabel = petPhotoButton.GetComponentInChildren<Text>();
+            BuildPetTrimTile(species);
             petHealthButton = CareTile("Vet", petVerbArea, "Vet", "Doctor", Sky, UsePetHealthAction);
             petHealthIcon = petHealthButton.transform.Find("Badge/Icon").GetComponent<Image>();
             petHealthTitle = petHealthButton.GetComponentInChildren<Text>();
@@ -260,6 +262,7 @@ namespace BAIby.Presentation
                 petPhotoButton.interactable = !resting;
             }
 
+            PaintPetCoat(companion);
             UpdateRoutineSlots(session.Routine, care.Preset, true);
             routine.UpdateFor(state.Name, care, DescribePetCondition(state) ?? (state.Species == Species.Hamster
                 ? $"{state.Name} is settled. A day nap through school hours, then dinner, wheel time and fresh bedding " +

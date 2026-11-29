@@ -28,6 +28,7 @@ namespace BAIby.Tests.Appearance
             LayoutValidatesAndNamesResources();
             CommittedLayoutParsesWhenPresent();
             PetArtChecks.Run(Check);
+            CoatFringeGrowsTuftsAboveTheFloor();
 
             Console.WriteLine(failures == 0
                 ? "Appearance checks passed (" + checks + " checks)."
@@ -564,6 +565,54 @@ namespace BAIby.Tests.Appearance
             {
                 Check(true, label);
             }
+        }
+
+        // A grown-out coat: the canvas grows left, right and up (the floor row stays the bottom row), tufts appear round
+        // the pose in its coat colour or the outline, never below the paws, the same every time, and a neat coat is untouched.
+        private static void CoatFringeGrowsTuftsAboveTheFloor()
+        {
+            const int w = 60, h = 80;
+            var pose = new byte[w * h * 4];
+            for (var y = 20; y < 60; y++)
+            for (var x = 15; x < 45; x++)
+            {
+                var i = (y * w + x) * 4;
+                var edge = x < 17 || x > 42 || y > 57 || y < 22;
+                pose[i] = (byte)(edge ? 77 : 240);
+                pose[i + 1] = (byte)(edge ? 41 : 172);
+                pose[i + 2] = (byte)(edge ? 23 : 110);
+                pose[i + 3] = 255;
+            }
+
+            var same = CoatFringe.Grow(pose, w, h, 0, 1, out var nw, out var nh);
+            Check(same == pose && nw == w && nh == h, "a neat coat leaves the pose as it is");
+            var grown = CoatFringe.Grow(pose, w, h, .1, 1, out var gw, out var gh);
+            var again = CoatFringe.Grow(pose, w, h, .1, 1, out _, out _);
+            Check(gw > w && gh > h && (gw - w) % 2 == 0, "the canvas grows evenly left and right, and up");
+            Check(Convert.ToBase64String(grown) == Convert.ToBase64String(again), "the tufts are the same every time");
+            var pad = (gw - w) / 2;
+            var furAbove = 0;
+            var furBelow = 0;
+            var sameColours = true;
+            for (var y = 0; y < gh; y++)
+            for (var x = 0; x < gw; x++)
+            {
+                var i = (y * gw + x) * 4;
+                var inside = x - pad >= 15 && x - pad < 45 && y >= 20 && y < 60;
+                if (inside || grown[i + 3] == 0)
+                    continue;
+                if (y >= 60)
+                    furAbove++;
+                else if (y < 16 && x - pad >= 20 && x - pad < 40)
+                    furBelow++;
+                var coat = grown[i] == 240 && grown[i + 1] == 172 && grown[i + 2] == 110;
+                var line = grown[i] == 77 && grown[i + 1] == 41 && grown[i + 2] == 23;
+                sameColours &= coat || line;
+            }
+
+            Check(furAbove > 0, "tufts grow round the top of the pose");
+            Check(furBelow == 0, "no tufts under the paws");
+            Check(sameColours, "tufts are in the coat colour with the art's outline");
         }
 
         private static void Check(bool condition, string label)

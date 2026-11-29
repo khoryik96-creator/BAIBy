@@ -102,6 +102,7 @@ namespace BAIby.Application
         private CarerProgress progress = CarerProgress.Empty;
         private readonly List<string> shopOwned = new List<string>();
         private readonly Dictionary<int, string> signatures = new Dictionary<int, string>();
+        private readonly Dictionary<int, long> trims = new Dictionary<int, long>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
         private int activeSlot;
@@ -230,6 +231,40 @@ namespace BAIby.Application
                     signatures[slot] = before;
                 throw;
             }
+        }
+
+        // When a pet's coat was last trimmed (CoatCare): saved after the first trim, otherwise its adoption.
+        public DateTimeOffset TrimmedAt(int slot)
+        {
+            if (trims.TryGetValue(slot, out var ticks))
+                return new DateTimeOffset(ticks, TimeSpan.Zero);
+            var companion = Find(slot);
+            return companion != null ? companion.AdoptedAt : now();
+        }
+
+        // A trim: the coat is neat again from now. Returns false when there is nothing to trim yet.
+        public bool TrimCoat(int slot)
+        {
+            var companion = Find(slot);
+            var breed = companion?.PetState?.Appearance.Breed;
+            if (breed == null || !CoatCare.CanTrim(breed.Value, TrimmedAt(slot), now()))
+                return false;
+            var had = trims.TryGetValue(slot, out var before);
+            trims[slot] = now().UtcTicks;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    trims[slot] = before;
+                else
+                    trims.Remove(slot);
+                throw;
+            }
+
+            return true;
         }
 
         // The Star Shop: what the household bought, and buying with stars (saved with the manifest).
@@ -1194,6 +1229,9 @@ namespace BAIby.Application
             signatures.Clear();
             foreach (var pair in manifest.Signatures)
                 signatures[pair.Key] = pair.Value;
+            trims.Clear();
+            foreach (var pair in manifest.Trims)
+                trims[pair.Key] = pair.Value;
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
             var active = Find(manifest.ActiveSlot);
@@ -1332,6 +1370,15 @@ namespace BAIby.Application
 
             if (kept.Count > 0)
                 manifest = manifest.WithSignatures(kept);
+            var keptTrims = new Dictionary<int, long>();
+            foreach (var pair in trims)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptTrims[pair.Key] = pair.Value;
+            }
+
+            if (keptTrims.Count > 0)
+                manifest = manifest.WithTrims(keptTrims);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

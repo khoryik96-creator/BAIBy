@@ -64,7 +64,7 @@ namespace BAIby.Presentation
                 var pet = FindCompanion(petSlot)?.PetState;
                 petWearDraft = pet?.Appearance;
                 if (pet != null)
-                    petStage.Show(ShownPet(pet.Appearance), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet));
+                    petStage.Show(ShownPet(pet.Appearance), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
             }
             else if (session?.State != null)
             {
@@ -135,7 +135,7 @@ namespace BAIby.Presentation
             if (locked != null)
             {
                 decorPreview = true;
-                petStage.Show(next, household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet));
+                petStage.Show(next, household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
                 decor.ShowWear(next, Owned);
                 decor.Feedback.text = CosmeticCatalog.LockedLine(locked);
                 return;
@@ -152,7 +152,7 @@ namespace BAIby.Presentation
             }
 
             decorPreview = false;
-            petStage.Show(ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet));
+            petStage.Show(ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
             decor.ShowWear(next, Owned);
             decor.Feedback.text = string.Empty;
         }

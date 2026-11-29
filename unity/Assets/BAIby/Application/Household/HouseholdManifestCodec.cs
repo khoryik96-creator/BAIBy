@@ -133,6 +133,14 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Trims.Count > 0)
+            {
+                var trims = new XElement("trims");
+                foreach (var pair in manifest.Trims)
+                    trims.Add(new XElement("trim", new XAttribute("slot", pair.Key), new XAttribute("at", pair.Value)));
+                root.Add(trims);
+            }
+
             if (manifest.ShopOwned.Count > 0)
                 root.Add(new XElement("shop", new XAttribute("owned", string.Join(" ", manifest.ShopOwned))));
 
@@ -264,6 +272,22 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithSignatures(signatures);
+                }
+                var trimmed = root.Element("trims");
+                if (trimmed != null)
+                {
+                    // A trim that does not read is dropped; that coat then counts from adoption.
+                    var trims = new Dictionary<int, long>();
+                    foreach (var element in trimmed.Elements("trim"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        long at;
+                        if (slot.HasValue && long.TryParse((string)element.Attribute("at"), System.Globalization.NumberStyles.None,
+                                System.Globalization.CultureInfo.InvariantCulture, out at))
+                            trims[slot.Value] = at;
+                    }
+
+                    manifest = manifest.WithTrims(trims);
                 }
                 var shop = root.Element("shop");
                 if (shop != null)

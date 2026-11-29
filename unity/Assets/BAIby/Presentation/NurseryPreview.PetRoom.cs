@@ -93,6 +93,8 @@ namespace BAIby.Presentation
                 tiles.Add((button, 1));
             if (petPhotoButton != null && petPhotoButton.gameObject.activeSelf)
                 tiles.Add((petPhotoButton, 1));
+            if (petTrimButton != null && petTrimButton.gameObject.activeSelf)
+                tiles.Add((petTrimButton, 1));
             if (petHealthButton != null && petHealthButton.gameObject.activeSelf)
                 tiles.Add((petHealthButton, 1.6f));
             LayoutTiles(petVerbArea, tiles, y, metrics.Tile, metrics.Gap);
@@ -371,7 +373,7 @@ namespace BAIby.Presentation
                 button.interactable = !household.IsResting(petSlot);
 
             petStage.Show(decorPreview && petWearDraft != null ? petWearDraft : ShownPet(state.Appearance), household.PetCatalog,
-                state.Stage, IsSleepy(state) || IsPoorly(state));
+                state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
             // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
             var helperLine = TakeHelperLine(petSlot, state.Name, true);

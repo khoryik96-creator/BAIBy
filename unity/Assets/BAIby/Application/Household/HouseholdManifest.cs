@@ -245,6 +245,24 @@ namespace BAIby.Application
             return true;
         }
 
+        // When each cat's or dog's coat was last trimmed (CoatCare), by slot, in UTC ticks. Saved while any are kept;
+        // a pet without one counts from its adoption.
+        public IReadOnlyDictionary<int, long> Trims { get; private set; } = new Dictionary<int, long>();
+
+        public HouseholdManifest WithTrims(IReadOnlyDictionary<int, long> trims)
+        {
+            var copy = Copy();
+            var kept = new Dictionary<int, long>();
+            foreach (var pair in trims ?? throw new ArgumentNullException(nameof(trims)))
+            {
+                if (pair.Value > 0 && pair.Value <= DateTimeOffset.MaxValue.UtcTicks)
+                    kept[pair.Key] = pair.Value;
+            }
+
+            copy.Trims = kept;
+            return copy;
+        }
+
         // Star Shop items the household bought (StarShop IDs). Saved while any are owned.
         public IReadOnlyList<string> ShopOwned { get; private set; } = Array.Empty<string>();
 
@@ -289,6 +307,7 @@ namespace BAIby.Application
                 Progress = Progress,
                 ShopOwned = ShopOwned,
                 Signatures = Signatures,
+                Trims = Trims,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.
