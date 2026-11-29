@@ -16,7 +16,7 @@ namespace BAIby.Simulation
     {
         // A need within this much of its floor counts as at the floor (closed-form instants are rounded up to a tick).
         private const double AtFloor = 1e-9;
-        private static readonly HelperKind[] Kinds = { HelperKind.Feeder, HelperKind.Play, HelperKind.Tidy };
+        private static readonly HelperKind[] Kinds = { HelperKind.Feeder, HelperKind.Play, HelperKind.Tidy, HelperKind.Rest };
 
         private readonly HelperSettings settings;
         private readonly HelperRules rules;
@@ -30,6 +30,7 @@ namespace BAIby.Simulation
         private int feeds;
         private int plays;
         private int tidies;
+        private int rests;
         private long lastServe;
         // The preview day's care day, and whether its counts still have to start again at the first activation.
         private long previewDay;
@@ -49,6 +50,7 @@ namespace BAIby.Simulation
             feeds = record.Feeds;
             plays = record.Plays;
             tidies = record.Tidies;
+            rests = record.Rests;
             lastServe = record.LastServe;
         }
 
@@ -56,7 +58,7 @@ namespace BAIby.Simulation
         // When the feeder served, in order (UTC ticks of real advances).
         public List<long> Served { get; } = new List<long>();
 
-        public HelperRecord Record => new HelperRecord(stock, day, feeds, plays, tidies, lastServe);
+        public HelperRecord Record => new HelperRecord(stock, day, feeds, plays, tidies, lastServe, rests);
 
         // Null when no helper may act, so the needs follow exactly the rules without helpers.
         public static HelperRun Begin(CareRecord care, HelperSettings settings, HelperRules rules, TimeSpan dayStart)
@@ -103,6 +105,7 @@ namespace BAIby.Simulation
                     feeds = 0;
                     plays = 0;
                     tidies = 0;
+                    rests = 0;
                 }
 
                 var before = Need(values, kind);
@@ -123,6 +126,9 @@ namespace BAIby.Simulation
                     case HelperKind.Play:
                         plays++;
                         break;
+                    case HelperKind.Rest:
+                        rests++;
+                        break;
                     default:
                         tidies++;
                         break;
@@ -139,7 +145,7 @@ namespace BAIby.Simulation
         // these rates per hour (long.MaxValue when none can). A need already at its floor that may not act yet (the
         // daily limit) waits for the next care day; a preview day has no next day.
         public long Next(BabyNeeds.Values values, long at, TimeSpan offset, double fullness, double comfort,
-            double cleanliness)
+            double cleanliness, double energy = 0)
         {
             if (at >= coverageEnd)
                 return long.MaxValue;
@@ -155,7 +161,9 @@ namespace BAIby.Simulation
                 long wait;
                 if (value > floor + AtFloor)
                 {
-                    var rate = kind == HelperKind.Feeder ? fullness : kind == HelperKind.Play ? comfort : cleanliness;
+                    // Energy rises while asleep (a negative fall), so the rest helper waits for the waking hours.
+                    var rate = kind == HelperKind.Feeder ? fullness : kind == HelperKind.Play ? comfort
+                        : kind == HelperKind.Rest ? energy : cleanliness;
                     if (rate <= 0)
                         continue;
                     wait = (long)Math.Ceiling((value - floor) / rate * TimeSpan.TicksPerHour);
@@ -188,12 +196,14 @@ namespace BAIby.Simulation
             {
                 case HelperKind.Feeder: return stock > 0;
                 case HelperKind.Play: return fresh || today != day || plays < rules.DailyLimit;
+                case HelperKind.Rest: return fresh || today != day || rests < rules.DailyLimit;
                 default: return fresh || today != day || tidies < rules.DailyLimit;
             }
         }
 
         private static double Need(BabyNeeds.Values values, HelperKind kind) =>
-            kind == HelperKind.Feeder ? values.Satiety : kind == HelperKind.Play ? values.Comfort : values.Cleanliness;
+            kind == HelperKind.Feeder ? values.Satiety : kind == HelperKind.Play ? values.Comfort
+                : kind == HelperKind.Rest ? values.Energy : values.Cleanliness;
 
         private static BabyNeeds.Values With(BabyNeeds.Values values, HelperKind kind, double value)
         {
@@ -204,6 +214,9 @@ namespace BAIby.Simulation
                     break;
                 case HelperKind.Play:
                     values.Comfort = value;
+                    break;
+                case HelperKind.Rest:
+                    values.Energy = value;
                     break;
                 default:
                     values.Cleanliness = value;

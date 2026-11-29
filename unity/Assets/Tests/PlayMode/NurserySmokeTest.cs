@@ -704,6 +704,7 @@ namespace BAIby.Tests
 
             // Revoking the test rooms works like a refund: Ivy rests, read-only, and her save is untouched.
             Tap(view.gameObject, "Settings more rooms");
+            Tap(view.gameObject, "Premium home.rooms2");
             var ivySave = PlayerPrefs.GetString(saveKey + ".slot3");
             Tap(view.gameObject, "Playtest rooms toggle");
             Assert.That(Child<Text>(view.gameObject, "More Rooms Feedback").text, Does.Contain("resting"));

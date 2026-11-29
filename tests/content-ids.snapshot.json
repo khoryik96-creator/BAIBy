@@ -258,7 +258,8 @@
   "HelperKind": {
     "Feeder": 0,
     "Play": 1,
-    "Tidy": 2
+    "Tidy": 2,
+    "Rest": 3
   },
   "JournalKind": {
     "Arrival": 0,

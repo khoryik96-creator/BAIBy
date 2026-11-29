@@ -32,11 +32,12 @@ namespace BAIby.Presentation
             gate = new GatePanel(Tray("Parental Gate Panel", false, 420), CancelGate, SubmitGate);
             moreRooms = new MoreRoomsPanel(Tray("More Rooms Panel", false, 400), ShowHome, ToggleTestRooms);
             settings = new SettingsPanel(Tray("Household Settings Panel", false, SettingsPanel.Height), ShowHome, RestorePurchases,
-                ShowMoreRooms, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel);
-            helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, 500), ShowSettings, ToggleHelper, ToggleTestHelpers);
+                ShowPremium, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel);
+            helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, 590), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
             BuildGoalsPanel();
             BuildShopPanel();
+            BuildPremiumPanel();
             BuildMiniGamePanel();
             remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,
@@ -54,6 +55,7 @@ namespace BAIby.Presentation
             remindersPanel.Root.SetActive(view == HouseholdView.Reminders);
             goalsPanel.Root.SetActive(view == HouseholdView.Goals);
             shopPanel.Root.SetActive(view == HouseholdView.Shop);
+            premiumPanel.Root.SetActive(view == HouseholdView.Premium);
             journal.Root.SetActive(view == HouseholdView.Journal);
             wakePanel.Root.SetActive(view == HouseholdView.Wake);
         }
@@ -70,6 +72,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Looks: return looksPanel.Feedback;
                 case HouseholdView.Reminders: return remindersPanel.Feedback;
                 case HouseholdView.Shop: return shopPanel.Feedback;
+                case HouseholdView.Premium: return premiumPanel.Feedback;
                 case HouseholdView.Journal: return journal.Feedback;
                 case HouseholdView.Wake: return wakePanel.Feedback;
                 case HouseholdView.Choose: return choice.Feedback;
@@ -443,7 +446,8 @@ namespace BAIby.Presentation
                 var restoreButton = ActionButton("Restore purchases", content, 0, 0.5f, 0, 0, restore, Fern, Color.white);
                 PlaceFromTop((RectTransform)restoreButton.transform, 0, 0.5f, 208, 284, 3, 3);
                 var roomsButton = ActionButton("Settings more rooms", content, 0.5f, 1, 0, 0, moreRooms, Mist, Ink);
-                roomsButton.GetComponentInChildren<Text>().text = "More rooms";
+                // Every paid item in one place: a helper for each bar, rooms, breeds and looks.
+                roomsButton.GetComponentInChildren<Text>().text = "Premium shop";
                 PlaceFromTop((RectTransform)roomsButton.transform, 0.5f, 1, 208, 284, 3, 3);
                 // Switch each owned helper on or off for the household; nothing here sells them.
                 var helpersButton = ActionButton("Settings helpers", content, 0, 1 / 3f, 0, 0, helpers, Mist, Ink);

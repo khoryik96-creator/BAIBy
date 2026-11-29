@@ -65,6 +65,9 @@ namespace BAIby.Simulation
 
             foreach (var helped in events)
             {
+                // A rest top-up is not written in the journal; its day keeps the feed, play and tidy counts.
+                if (helped.Kind == HelperKind.Rest)
+                    continue;
                 var day = DayOf(startAge + helped.Elapsed);
                 JournalEntry old = null;
                 var entries = journal.Entries;

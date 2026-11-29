@@ -68,7 +68,7 @@ static class EntitlementChecks
         Equal(true, household.CanAdoptBreed(PetBreed.Tabby), "developer mode opens earned breeds");
         Equal(true, household.CanAdoptBreed(PetBreed.Bengal), "developer mode opens premium breeds");
         Equal(HouseholdRules.FreeCompanions + 2, household.Capacity, "developer mode opens the extra rooms");
-        Equal(HelperSettings.All, household.Helpers, "developer mode turns every helper on");
+        Equal(new HelperSettings(true, true, true, true), household.Helpers, "developer mode turns every helper on, rest included");
         Equal(progress.FullCareDays, household.ProgressFor(Species.Cat).FullCareDays, "real progress is untouched");
         Equal(progress.HighestBond, household.ProgressFor(Species.Cat).HighestBond, "real Bond progress is untouched");
 

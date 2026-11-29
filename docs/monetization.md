@@ -32,6 +32,7 @@ It merges an economy proposal and a policy review with the user's decisions: pai
 | `breedpack.all` "Every breed" | Every current premium breed of every shipped species | Include breeds added later | $14.99 |
 | `helper.feeder` | When Satiety (Fullness) reaches its floor, serves one stocked portion up to a ceiling below full. The player stocks up to 6 portions. | Act without stock, or give on-time, preference, milestone or streak credit | $2.99 |
 | `helper.play` | When Comfort (Calm for fish) reaches its floor, a small top-up, at most 3 times per 24 h | Change familiarity, Connection, Bond, favorites, development counts or tricks | $2.99 |
+| `helper.rest` (sold on its own; not in `helper.set`) | When Energy (Hay for a rabbit) reaches 40 while awake, back to 65, at most 3 times per care day; never at night. A cosy bed, a night light (fish) or a hay top-up (rabbit) | Change familiarity, Bond, development or the rhythm | $2.99 |
 | `helper.tidy` | When Cleanliness (Litter, Bedding, Water) reaches its floor, restores it to 70, at most 3 times per 24 h | Reach 100 (a full change, bath or water change stays hands-on), hygiene development | $2.99 |
 | `helper.set` | All three helpers | Anything beyond the three | $5.99 |
 | Look pack `look.<pack>` (built: Cozy knits, Garden party; later Rainy Day, Little Explorer, Bedtime) | 6 to 10 named outfits, headwear or decor, previewed on the player's own companion | Affect any stat or reaction | $1.99 to $2.99 |
