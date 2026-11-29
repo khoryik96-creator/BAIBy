@@ -1762,6 +1762,17 @@ namespace BAIby.Tests
             Assert.That(button.gameObject.activeInHierarchy && button.interactable, Is.True, name);
             var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             Assert.That(ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler), Is.True);
+            // Adopting a pet opens "Get the home ready" and then its certificate: these tests set everything out and
+            // close the certificate, so the room is on screen as before.
+            if (name == "Adopt pet" && view.GetComponentsInChildren<Button>(true)
+                    .Any(b => b.name == "Home ready item 0" && b.gameObject.activeInHierarchy))
+            {
+                for (var i = 0; i < 3; i++)
+                    Tap(view, "Home ready item " + i);
+                Tap(view, "Bring pet home");
+                Tap(view, "Close certificate");
+            }
+
             // A care mini-game (playtime, a bath or a brush) opened: these tests take its Quick way to the care.
             if (name != "Game quick" && view.GetComponentsInChildren<Button>(true)
                     .Any(b => b.name == "Game quick" && b.gameObject.activeInHierarchy))
