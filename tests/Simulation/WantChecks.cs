@@ -50,6 +50,29 @@ static class WantChecks
         Ensure(HouseholdManifestCodec.Decode(payload.Replace("kind=\"4\"", "kind=\"999\"")).Gifts.Count == 1, "an unknown gift is dropped");
         var many = Enumerable.Range(0, PetWants.MaxGifts + 5).Select(i => new GiftRecord(1, PetGift.Leaf, morning.UtcTicks + i));
         Ensure(manifest.WithGifts(many, new Dictionary<int, long>()).Gifts.Count == PetWants.MaxGifts, "the shelf keeps the newest gifts");
+        // A personality leans the wants: a playful dog wants fetch more often than a calm one does.
+        int Count(Personality personality, PetVerb verb)
+        {
+            var n = 0;
+            for (var day = 0; day < 200; day++)
+            foreach (var hour in new[] { 8, 12, 16 })
+            {
+                var local = new DateTimeOffset(morning.Date.AddDays(day).AddHours(hour), TimeSpan.Zero);
+                if (PetWants.TryWant(Species.Dog, 7, local, out var v, personality) && v == verb)
+                    n++;
+            }
+
+            return n;
+        }
+
+        Ensure(Count(Personality.Playful, PetVerb.Fetch) > Count(Personality.Calm, PetVerb.Fetch) * 3 / 2,
+            "a playful dog wants fetch more often");
+        Ensure(PetWants.Leaning(Species.Cat, Personality.Calm) == PetVerb.Brush && PetWants.Leaning(Species.Dog, Personality.Curious) == PetVerb.Walk,
+            "each personality has a leaning");
+        var minds = HouseholdManifestCodec.Decode(HouseholdManifestCodec.Encode(
+            manifest.WithPersonalities(new Dictionary<int, Personality> { [1] = Personality.Shy })));
+        Ensure(minds.Personalities[1] == Personality.Shy, "a personality round-trips");
+        Ensure(!HouseholdManifestCodec.Encode(manifest).Contains("personalities"), "nothing is saved without one");
         Console.WriteLine("Want checks passed.");
     }
 

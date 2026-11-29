@@ -428,3 +428,10 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Open a pet's room between 06:00 and 11:00 (its own time) | Once a day the room opens with its morning hello, in the species' way ("Good morning! Toffee does the morning wiggle..."; a hamster is curling up after its night). |
 | Open it between 19:00 and 23:00 | Once a day, the goodnight ritual ("Evening! Toffee brings you a toy, then circles three times on the bed."). A memory, the first-week story or a celebration comes first when there is one. |
+
+## Personality
+
+| Step | Expected |
+| --- | --- |
+| Adopt from Little Paws Rescue, then open **Growth** | The age line ends with the personality met at the rescue ("Day 3 · Puppy · Playful"). A pet chosen from the breed list takes its breed's leaning. |
+| Watch its wants over a few days | A playful pet wants games more often (a dog fetch, a cat the wand), a calm or shy one cuddles and grooming, a curious one walks or the wand. |

@@ -134,6 +134,14 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Personalities.Count > 0)
+            {
+                var minds = new XElement("personalities");
+                foreach (var pair in manifest.Personalities)
+                    minds.Add(new XElement("personality", new XAttribute("slot", pair.Key), new XAttribute("kind", (int)pair.Value)));
+                root.Add(minds);
+            }
+
             if (manifest.Drops.Count > 0 || manifest.Palettes.Count > 0)
             {
                 var drops = new XElement("drops", new XAttribute("palettes", string.Join(" ", manifest.Palettes.Select(c => (int)c))));
@@ -295,6 +303,22 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var minds = root.Element("personalities");
+                if (minds != null)
+                {
+                    // A personality that does not read (or one a newer build added) falls back to the breed's leaning.
+                    var personalities = new Dictionary<int, Personality>();
+                    foreach (var element in minds.Elements("personality"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var kind = (int?)element.Attribute("kind");
+                        if (slot.HasValue && kind.HasValue && Enum.IsDefined(typeof(Personality), kind.Value))
+                            personalities[slot.Value] = (Personality)kind.Value;
+                    }
+
+                    manifest = manifest.WithPersonalities(personalities);
+                }
+
                 var dropped = root.Element("drops");
                 if (dropped != null)
                 {

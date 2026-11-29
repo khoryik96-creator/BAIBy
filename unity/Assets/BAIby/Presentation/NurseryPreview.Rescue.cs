@@ -18,6 +18,8 @@ namespace BAIby.Presentation
         private RescuePanel rescue;
         private IReadOnlyList<RescueCandidate> rescueCandidates = Array.Empty<RescueCandidate>();
         private RescueCandidate meeting;
+        // The rescue pet taken home and its personality, kept for its adoption (only while that breed is the draft).
+        private (PetBreed Breed, Personality Personality)? rescuedPersonality;
         private MeetState meetState;
 
         private void BuildRescuePanel() =>
@@ -128,6 +130,7 @@ namespace BAIby.Presentation
             draftSpecies = PetIds.SpeciesOf(meeting.Breed);
             draftBreed = meeting.Breed;
             draftCoat = meeting.Coat;
+            rescuedPersonality = (meeting.Breed, meeting.Personality);
             petAdoption.NameField.text = meeting.Name;
             view = HouseholdView.PetAdoption;
             ShowPetAdoptionPage(2);
