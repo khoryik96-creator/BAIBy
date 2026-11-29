@@ -61,7 +61,17 @@ namespace BAIby.Application
         // Whether a look can be put on: earned looks need their care rhythm unless earned looks are unlocked (developer
         // mode).
         public bool CanWear(BabyAppearance appearance, bool unlockEarned = false) =>
-            State != null && appearance != null && simulation.CanWear(State, appearance, unlockEarned);
+            State != null && appearance != null && simulation.CanWear(State, appearance, unlockEarned, Level, Bought);
+
+        // The household's carer level (set by HouseholdSession); level outfits wait for it. Alone, a baby is level 1.
+        public Func<int> CarerLevel { get; set; }
+
+        private int Level => CarerLevel?.Invoke() ?? 1;
+
+        // Whether the household bought a Star Shop outfit (set by HouseholdSession). Alone, nothing is bought.
+        public Func<Outfit, bool> ShopOwns { get; set; }
+
+        private bool Bought(Outfit outfit) => ShopOwns?.Invoke(outfit) ?? false;
 
         public BabySession(BabySimulation simulation, IBabySaveStore saves, Func<DateTimeOffset> now)
         {
@@ -188,8 +198,8 @@ namespace BAIby.Application
         {
             if (appearance == null)
                 throw new ArgumentNullException(nameof(appearance));
-            if (!simulation.CanWear(GetAdoptedBaby(), appearance, unlockEarned))
-                throw new InvalidOperationException("This look is earned with a longer care rhythm.");
+            if (!simulation.CanWear(GetAdoptedBaby(), appearance, unlockEarned, Level, Bought))
+                throw new InvalidOperationException("This look is earned with a longer care rhythm or a higher carer level.");
             if (!CosmeticCatalog.CanWear(GetAdoptedBaby().Appearance, appearance, entitlements))
                 throw new InvalidOperationException("This look is part of a pack the household doesn't own.");
 

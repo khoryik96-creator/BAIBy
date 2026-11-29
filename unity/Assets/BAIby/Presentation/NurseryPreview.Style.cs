@@ -25,7 +25,21 @@ namespace BAIby.Presentation
             var next = change(saved);
             if (!session.CanWear(next, DeveloperModeOn))
             {
-                // Earned looks wait for their care rhythm; they are never sold.
+                // Earned looks wait for their care rhythm or carer level; they are never sold.
+                var item = StarShop.ForOutfit(next.Outfit);
+                if (item != null && next.Outfit != saved.Outfit && !(household?.OwnsShopItem(item.Id) ?? false))
+                {
+                    style.Feedback.text = $"The {item.Name} is in the Star Shop for {item.Price} stars (Home → your level → Star Shop).";
+                    return;
+                }
+
+                var level = EarnedLooks.LevelFor(next.Outfit);
+                if (level > (household?.Progress.Level ?? 1))
+                {
+                    style.Feedback.text = $"Earned at carer level {level}. Every bit of care brings you closer!";
+                    return;
+                }
+
                 var days = Math.Max(EarnedLooks.RhythmFor(next.Headwear), EarnedLooks.RhythmFor(next.Outfit));
                 style.Feedback.text = $"Earned with a {days}-day care rhythm. Keep caring each day!";
                 return;
@@ -61,7 +75,8 @@ namespace BAIby.Presentation
         {
             // A saved special look whose pack isn't owned (a refund) shows the free default; the choice is kept.
             bool shown = nursery.SetAppearance(ShownLook(appearance), retryFailed);
-            style.SetEarned(session?.Bonding?.LongestRhythm ?? 0, DeveloperModeOn);
+            style.SetEarned(session?.Bonding?.LongestRhythm ?? 0, household?.Progress.Level ?? 1, DeveloperModeOn,
+                id => household != null && household.OwnsShopItem(id));
             style.SetSpecial(Owned);
             style.UpdateSelection(appearance);
             if (!shown)
@@ -118,14 +133,15 @@ namespace BAIby.Presentation
                     Category(3, "Outfit", tabs, grid, choose, new[]
                     {
                         Wear(Outfit.Sage), Wear(Outfit.Oat), Wear(Outfit.Sky), Wear(Outfit.Blush),
-                        Wear(Outfit.Butter), Wear(Outfit.Lilac), Wear(Outfit.Terracotta), Wear(Outfit.Midnight)
+                        Wear(Outfit.Butter), Wear(Outfit.Lilac), Wear(Outfit.Terracotta), Wear(Outfit.Midnight),
+                        Wear(Outfit.Peach), Wear(Outfit.Seafoam), Wear(Outfit.Plum), Wear(Outfit.Sunny)
                     }),
                     // The look packs' outfits: Cozy knits, Garden party, then the Founder pack's Fern & gold.
                     Category(4, "More", tabs, grid, choose, new[]
                     {
                         Wear(Outfit.OatmealKnit), Wear(Outfit.BerryKnit), Wear(Outfit.MossKnit), Wear(Outfit.FogKnit),
                         Wear(Outfit.FernGold), Wear(Outfit.Rosebud), Wear(Outfit.Marigold), Wear(Outfit.GardenMint),
-                        Wear(Outfit.Bluebell)
+                        Wear(Outfit.Bluebell), Wear(Outfit.Cocoa), Wear(Outfit.Cherry), Wear(Outfit.Denim)
                     }),
                     Category(5, "Hat", tabs, grid, choose, new[]
                     {
@@ -157,10 +173,10 @@ namespace BAIby.Presentation
             }
 
             // Which earned looks are earned: by the longest care rhythm, or all of them in developer mode.
-            public void SetEarned(int longestRhythm, bool unlockAll)
+            public void SetEarned(int longestRhythm, int level, bool unlockAll, Func<string, bool> owns)
             {
                 foreach (var category in categories)
-                    category.SetEarned(longestRhythm, unlockAll);
+                    category.SetEarned(longestRhythm, level, unlockAll, owns);
             }
 
             // Which special looks the household owns: a locked one carries the "Special" chip.
@@ -221,7 +237,7 @@ namespace BAIby.Presentation
                 new SwatchSpec(OutfitName(outfit), ToColor(AppearancePalette.OutfitMain(outfit, SageMain)),
                     ToColor(AppearancePalette.OutfitAccent(outfit, SageAccent)), look => look.WithOutfit(outfit),
                     EarnedLooks.RhythmFor(outfit), CosmeticCatalog.PackFor(CosmeticCatalog.OutfitId(outfit)) != null
-                        ? CosmeticCatalog.OutfitId(outfit) : null);
+                        ? CosmeticCatalog.OutfitId(outfit) : null, EarnedLooks.LevelFor(outfit)) { Shop = StarShop.ForOutfit(outfit) };
 
             private static SwatchSpec Hat(Headwear headwear, string title) =>
                 new SwatchSpec(title, null, null, look => look.WithHeadwear(headwear), EarnedLooks.RhythmFor(headwear),
@@ -231,7 +247,7 @@ namespace BAIby.Presentation
         private sealed class SwatchSpec
         {
             public SwatchSpec(string title, Color? chip, Color? trim, Func<BabyAppearance, BabyAppearance> change,
-                int earnedAt = 0, string specialId = null)
+                int earnedAt = 0, string specialId = null, int levelAt = 0)
             {
                 SpecialId = specialId;
                 Title = title;
@@ -239,10 +255,17 @@ namespace BAIby.Presentation
                 Trim = trim;
                 Change = change;
                 EarnedAt = earnedAt;
+                LevelAt = levelAt;
             }
 
             // The care rhythm (days) that earns this look; 0 for a look that is always there.
             public int EarnedAt { get; }
+
+            // The carer level that earns this look; 0 for a look no level gates.
+            public int LevelAt { get; }
+
+            // The Star Shop item that sells this look, if any.
+            public ShopItem Shop { get; set; }
             // The content ID of a look-pack item (CosmeticCatalog); null for a free or earned look.
             public string SpecialId { get; }
 
@@ -283,10 +306,10 @@ namespace BAIby.Presentation
                     swatch.UpdateSelection(appearance);
             }
 
-            public void SetEarned(int longestRhythm, bool unlockAll)
+            public void SetEarned(int longestRhythm, int level, bool unlockAll, Func<string, bool> owns)
             {
                 foreach (var swatch in swatches)
-                    swatch.SetEarned(longestRhythm, unlockAll);
+                    swatch.SetEarned(longestRhythm, level, unlockAll, owns);
             }
 
             public void SetSpecial(IEntitlements owned)
@@ -319,6 +342,8 @@ namespace BAIby.Presentation
             private readonly Text label;
             private readonly bool colour;
             private readonly int earnedAt;
+            private readonly int levelAt;
+            private readonly ShopItem shopItem;
             private readonly string specialId;
             private readonly Image badge;
             private readonly Text badgeLabel;
@@ -376,8 +401,10 @@ namespace BAIby.Presentation
 
                 // An earned look's badge sits on the chip's top right: "Earned", or the rhythm that earns it.
                 earnedAt = spec.EarnedAt;
+                levelAt = spec.LevelAt;
+                shopItem = spec.Shop;
                 specialId = spec.SpecialId;
-                if (earnedAt > 0 || specialId != null)
+                if (earnedAt > 0 || levelAt > 0 || shopItem != null || specialId != null)
                 {
                     // Beside a colour chip's top right, or on a pill's top right corner; clear of the tabs above.
                     var anchor = colour ? new Vector2(0.5f, 1) : Vector2.one;
@@ -392,8 +419,26 @@ namespace BAIby.Presentation
                 }
             }
 
-            public void SetEarned(int longestRhythm, bool unlockAll)
+            public void SetEarned(int longestRhythm, int level, bool unlockAll, Func<string, bool> owns)
             {
+                if (shopItem != null)
+                {
+                    locked = !unlockAll && !owns(shopItem.Id);
+                    badge.color = locked ? Butter : FernSoft;
+                    badgeLabel.color = locked ? ButterInk : FernDeep;
+                    badgeLabel.text = locked ? $"{shopItem.Price} stars" : "Yours";
+                    return;
+                }
+
+                if (levelAt > 0)
+                {
+                    locked = !unlockAll && level < levelAt;
+                    badge.color = locked ? Mist : FernSoft;
+                    badgeLabel.color = locked ? Muted : FernDeep;
+                    badgeLabel.text = locked ? $"Level {levelAt}" : "Earned";
+                    return;
+                }
+
                 if (earnedAt <= 0)
                     return;
 

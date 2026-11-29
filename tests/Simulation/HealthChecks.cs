@@ -346,10 +346,13 @@ static class HealthChecks
         var visit = At(2026, 3, 2, 6, 0);
         var recovering = Unwell(visit, CareCondition.Recovering, health: 40);
         var early = game.Advance(recovering, At(2026, 3, 2, 6, 30)).State;
-        Equal(MedicineState.WaitForMeal, BabySimulation.Medicine(early), "medicine waits for a meal window");
-        var tooEarly = game.ApplyCare(early, CareAction.Medicine);
-        Equal(Reaction.MedicineNotNow, tooEarly.Reaction, "outside a meal window the dose does not count");
-        Equal(0, tooEarly.State.Care.MedicineDoses, "no dose outside a meal window");
+        // Medicine works at any time, one dose per meal: before breakfast a dose counts for breakfast.
+        Equal(MedicineState.Ready, BabySimulation.Medicine(early), "medicine can be given between meals");
+        var earlyDose = game.ApplyCare(early, CareAction.Medicine);
+        Equal(Reaction.MedicineTaken, earlyDose.Reaction, "a dose before breakfast counts");
+        Equal(1, earlyDose.State.Care.MedicineDoses, "for breakfast");
+        Equal(MedicineState.GivenThisMeal, BabySimulation.Medicine(game.Advance(earlyDose.State, At(2026, 3, 2, 8, 0)).State),
+            "breakfast already had its dose");
 
         var breakfast = game.Advance(early, At(2026, 3, 2, 8, 0)).State;
         Equal(MedicineState.Ready, BabySimulation.Medicine(breakfast), "breakfast is a meal window");
@@ -548,7 +551,7 @@ static class HealthChecks
         Equal(CareCondition.Recovering, new BabySession(game, saves, () => clock).State.Care.Condition,
             "the visit is saved");
         Equal(false, session.CanVisitDoctor, "no second visit");
-        Equal(MedicineState.WaitForMeal, session.Medicine, "12:35 is between meals");
+        Equal(MedicineState.Ready, session.Medicine, "12:35 is between meals: a dose would count for the snack");
         clock = At(2026, 3, 2, 15, 0);
         session.Refresh();
         Equal(MedicineState.Ready, session.Medicine, "the snack window is open");

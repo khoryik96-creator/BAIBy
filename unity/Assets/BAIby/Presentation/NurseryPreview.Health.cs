@@ -138,7 +138,8 @@ namespace BAIby.Presentation
                 healthButton.name = "Medicine";
                 healthButtonTitle.text = "Medicine";
                 healthButtonCaption.text = MedicineCaption(medicine, state);
-                healthButton.interactable = medicine == MedicineState.Ready;
+                // Always tappable: outside a meal the tap says when the next dose can go in.
+                healthButton.interactable = true;
                 healthButton.image.color = FernSoft;
                 healthIcon.sprite = Icon("Medicine");
             }
@@ -173,7 +174,7 @@ namespace BAIby.Presentation
         {
             switch (medicine)
             {
-                case MedicineState.Ready: return "With this meal";
+                case MedicineState.Ready: return "Ready now";
                 case MedicineState.GivenThisMeal: return "Given · next meal";
                 default: return "At " + NextMeal(state);
             }

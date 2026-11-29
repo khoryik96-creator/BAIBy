@@ -88,7 +88,9 @@ static class GoldenScenario
         Tick(40);
         for (var slot = 1; slot <= HouseholdRules.PhysicalSlots; slot++)
             log.Append(slot).Append(':').Append(store.SlotStore(slot).Primary).Append('\n');
-        log.Append(store.ManifestPrimary);
+        // Progression (stars and goals, ProgressChecks) came after this hash was taken; its element is left out so the
+        // scenario still proves every record and the rest of the manifest unchanged.
+        log.Append(System.Text.RegularExpressions.Regex.Replace(store.ManifestPrimary ?? string.Empty, "<progress [^>]*/>", string.Empty));
         using (var sha = SHA256.Create())
         {
             var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(log.ToString()));

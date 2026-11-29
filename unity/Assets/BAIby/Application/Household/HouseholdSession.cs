@@ -98,6 +98,10 @@ namespace BAIby.Application
         // Helpers the household switched off; owned helpers are on otherwise.
         private readonly List<HelperKind> helpersOff = new List<HelperKind>();
         private bool talkTyping;
+        private readonly List<CareMoment> reminderMoments = new List<CareMoment>();
+        private CarerProgress progress = CarerProgress.Empty;
+        private readonly List<string> shopOwned = new List<string>();
+        private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
         private int activeSlot;
         private string storedManifest;
@@ -194,6 +198,143 @@ namespace BAIby.Application
         // Whether children may type in Talk time (Grown-ups, behind the parental gate). Off by default; saved in the
         // manifest only while on. The typed words themselves are never saved anywhere.
         public bool TalkTyping => talkTyping;
+
+        // The moments picked for opt-in reminders (none by default; Grown-ups, behind the parental gate).
+        public IReadOnlyList<CareMoment> ReminderMoments => reminderMoments.AsReadOnly();
+
+        // The household's clock (injected for tests and the playtest's time travel).
+        public DateTimeOffset Now => now();
+
+        // Stars, today's goals and the carer level (ProgressRules), as of today.
+        public CarerProgress Progress => ProgressRules.On(progress, PetCareDays.DayNumber(now()));
+
+        // The Star Shop: what the household bought, and buying with stars (saved with the manifest).
+        public IReadOnlyList<string> ShopOwned => shopOwned.AsReadOnly();
+
+        public bool OwnsShopItem(string id) => shopOwned.Contains(id);
+
+        public ShopResult BuyFromShop(string id)
+        {
+            var (next, result) = StarShop.Buy(Progress, shopOwned, id);
+            if (result != ShopResult.Bought)
+                return result;
+            var before = progress;
+            progress = next;
+            shopOwned.Add(id);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                progress = before;
+                shopOwned.Remove(id);
+                throw;
+            }
+
+            return result;
+        }
+
+        // What progression brought since the screen last asked (stars, goals, a new level), once.
+        public ProgressNews TakeProgressNews()
+        {
+            var news = pendingNews ?? ProgressNews.None;
+            pendingNews = null;
+            return news;
+        }
+
+        // A baby's care counts for progression from its tags and the routine's reason for it (call after the care).
+        public void NoteBabyCare(CareAction action, int milestones)
+        {
+            var state = Active?.State;
+            if (state?.Care == null)
+                return;
+            var tags = BabySimulation.BabyCareProfile.TagsFor(BabySimulation.CareVerbFor(action));
+            NoteProgress(ProgressRules.DeedsFor(tags, state.Care.LastReason), milestones, true);
+        }
+
+        // A perfect care mini-game (call before the care it belongs to, so the screen shows one total).
+        public void NotePerfect() => NoteProgress(new[] { Deed.Perfect }, 0, false);
+
+        // Little Paws Rescue: a perfect first meeting pays a milestone's bonus.
+        public void NoteRescueMeet(bool perfect)
+        {
+            if (perfect)
+                NoteProgress(Array.Empty<Deed>(), 1, true);
+        }
+
+        public void NoteBabyPhoto(int milestones) => NoteProgress(new[] { Deed.Photo }, milestones, true);
+
+        // Progress is saved with the manifest; a failed write keeps it for the next one rather than failing the care.
+        private void NoteProgress(IReadOnlyList<Deed> deeds, int milestones, bool write)
+        {
+            var day = PetCareDays.DayNumber(now());
+            var (next, news) = ProgressRules.Record(progress, day, deeds);
+            var stars = news.StarsGained;
+            var completed = new List<GoalKind>(news.GoalsCompleted);
+            for (var i = 0; i < milestones; i++)
+            {
+                var milestone = ProgressRules.Milestone(next, day);
+                next = milestone.Progress;
+                stars += milestone.News.StarsGained;
+            }
+
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            if (pendingNews != null)
+            {
+                stars += pendingNews.StarsGained;
+                completed.InsertRange(0, pendingNews.GoalsCompleted);
+            }
+            pendingNews = new ProgressNews(stars, completed, news.AllGoalsDone || (pendingNews?.AllGoalsDone ?? false),
+                levelBefore, next.Level);
+            progress = next;
+            if (!write)
+                return;
+            try
+            {
+                WriteManifest();
+            }
+            catch (Exception)
+            {
+                // Kept in memory; the next manifest write saves it.
+            }
+        }
+
+        public void SetReminderMoments(IEnumerable<CareMoment> moments)
+        {
+            var picked = HouseholdManifest.PickReminders(moments);
+            var before = new List<CareMoment>(reminderMoments);
+            reminderMoments.Clear();
+            reminderMoments.AddRange(picked);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                reminderMoments.Clear();
+                reminderMoments.AddRange(before);
+                throw;
+            }
+        }
+
+        // The reminders the household's picked moments ask for from now: every readable, awake companion with a care
+        // record (resting ones are paused), planned 48 hours ahead (ReminderPlanner).
+        public IReadOnlyList<Reminder> PlanReminders(DateTimeOffset now)
+        {
+            if (reminderMoments.Count == 0)
+                return Array.Empty<Reminder>();
+            var list = new List<ReminderCompanion>();
+            foreach (var companion in companions)
+            {
+                if (!companion.IsReadable || IsResting(companion.Slot))
+                    continue;
+                var care = companion.IsPet ? companion.PetState?.Care : companion.State?.Care;
+                if (care != null && !string.IsNullOrWhiteSpace(companion.Name))
+                    list.Add(new ReminderCompanion(companion.Name, care));
+            }
+            return ReminderPlanner.Plan(now, list, reminderMoments);
+        }
 
         public void SetTalkTyping(bool on)
         {
@@ -385,6 +526,9 @@ namespace BAIby.Application
             var day = before.CareDays.Record(kind, PetCareDays.DayNumber(now()), rule.Meals, rule.Bedtime);
             var completed = day.Completed;
             AddPetCelebrations(slot, companion.PetSession.Reached, care.BecameGrown);
+            if (!Refused(care.Cue))
+                NoteProgress(ProgressRules.DeedsFor(PetCareProfile.For(species).TagsFor(verb), companion.PetState.Care?.LastReason ?? CareReason.None),
+                    companion.PetSession.Reached.Count, false);
             SaveProgress(species, before.WithCareDays(day.Days));
             return new PetCareOutcome(care.Cue, care.BecameGrown, completed, NewlyUnlocked(species, before));
         }
@@ -396,12 +540,17 @@ namespace BAIby.Application
         public PetCareOutcome GivePetMedicine(int slot) => PetAction(slot, session => session.GiveMedicine());
 
         // A journal photo of the pet; Cue is Content when it was taken and Bored once today's three are taken.
-        public PetCareOutcome TakePetPhoto(int slot, PhotoMoment moment) =>
-            PetAction(slot, session =>
+        public PetCareOutcome TakePetPhoto(int slot, PhotoMoment moment)
+        {
+            var outcome = PetAction(slot, session =>
             {
                 var photo = session.TakePhoto(moment);
                 return (photo.Taken ? PetCue.Content : PetCue.Bored, photo.BecameGrown);
             });
+            if (outcome.Cue == PetCue.Content)
+                NoteProgress(new[] { Deed.Photo }, 0, true);
+            return outcome;
+        }
 
         // Away mode for a pet: up to 14 days, free. Any care brings the pet back to normal.
         public PetCareOutcome StartPetAway(int slot, TimeSpan duration) =>
@@ -424,6 +573,9 @@ namespace BAIby.Application
             if (appearance.Breed != current.Breed || appearance.Coat != current.Coat || appearance.SpecialCoatId != current.SpecialCoatId)
                 throw new ArgumentException("Only a pet's accessory and its colour can change.", nameof(appearance));
             pets.Catalog.ValidateChoice(appearance);
+            if (appearance.AccessoryAccent != current.AccessoryAccent && StarShop.ForPetColour(appearance.AccessoryAccent) is ShopItem colour &&
+                !shopOwned.Contains(colour.Id))
+                throw new InvalidOperationException("This colour is bought in the Star Shop.");
             if (!CosmeticCatalog.CanWear(current, appearance, entitlements))
                 throw new InvalidOperationException("This accessory is part of a pack the household doesn't own.");
             companion.PetSession.SetAppearance(appearance);
@@ -885,6 +1037,8 @@ namespace BAIby.Application
         {
             session.Helpers = () => Helpers;
             session.TalkTyping = () => talkTyping;
+            session.CarerLevel = () => Progress.Level;
+            session.ShopOwns = outfit => StarShop.ForOutfit(outfit) is ShopItem item && shopOwned.Contains(item.Id);
             return session;
         }
 
@@ -1008,6 +1162,11 @@ namespace BAIby.Application
             helpersOff.AddRange(manifest.HelpersOff);
             talkTyping = manifest.TalkTyping;
             petRoomTheme = manifest.PetRoomTheme;
+            reminderMoments.Clear();
+            reminderMoments.AddRange(manifest.ReminderMoments);
+            progress = manifest.Progress;
+            shopOwned.Clear();
+            shopOwned.AddRange(manifest.ShopOwned);
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
             var active = Find(manifest.ActiveSlot);
@@ -1130,6 +1289,12 @@ namespace BAIby.Application
                 manifest = manifest.WithHelpersOff(helpersOff);
             if (talkTyping)
                 manifest = manifest.WithTalkTyping(true);
+            if (reminderMoments.Count > 0)
+                manifest = manifest.WithReminderMoments(reminderMoments);
+            if (progress.LifetimeStars > 0)
+                manifest = manifest.WithProgress(progress);
+            if (shopOwned.Count > 0)
+                manifest = manifest.WithShopOwned(shopOwned);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

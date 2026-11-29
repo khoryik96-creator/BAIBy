@@ -43,6 +43,9 @@ namespace BAIby.Presentation
             }
 
             var unlocked = (result.UnlockedSitting, result.UnlockedCrawling, result.UnlockedWalking);
+            if (result.Taken)
+                household?.NoteBabyPhoto(Milestones(result.UnlockedSitting, result.UnlockedCrawling, result.UnlockedWalking));
+            ShowProgressNews();
             Paint(Reaction.None, unlocked);
             if (unlocked.UnlockedSitting || unlocked.UnlockedCrawling || unlocked.UnlockedWalking)
                 return;

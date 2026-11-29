@@ -60,6 +60,8 @@ namespace BAIby.Presentation
             FitRoutineStrip();
             FitTalkSheet();
             FrameStage();
+            miniGame?.Tick(Time.unscaledDeltaTime);
+            ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
                 GoBack();
 
@@ -77,10 +79,12 @@ namespace BAIby.Presentation
                 case HouseholdView.Settings:
                 case HouseholdView.Journal:
                 case HouseholdView.Wake:
+                case HouseholdView.Goals:
                     ShowHome();
                     break;
                 case HouseholdView.Helpers:
                 case HouseholdView.Looks:
+                case HouseholdView.Reminders:
                     ShowSettings();
                     break;
                 case HouseholdView.Gate:
@@ -99,6 +103,12 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.PetAdoption:
                     PetAdoptionBack();
+                    break;
+                case HouseholdView.Rescue:
+                    RescueBack();
+                    break;
+                case HouseholdView.Shop:
+                    ShowGoals();
                     break;
                 case HouseholdView.PetRoom:
                     if (petPanel != PetPanel.Care)
@@ -136,6 +146,8 @@ namespace BAIby.Presentation
             refreshIn = 60;
             if (household == null)
                 return;
+
+            UpdateReminderHint();
 
             if (view == HouseholdView.Home && !resumed)
             {
@@ -226,6 +238,8 @@ namespace BAIby.Presentation
             }
 
             RememberMoment(result.Reaction);
+            household?.NoteBabyCare(action, Milestones(result.UnlockedSitting, result.UnlockedCrawling, result.UnlockedWalking));
+            ShowProgressNews();
             if (activePanel == NurseryPanel.Blocks)
                 ShowPanel(NurseryPanel.Development);
             else if (activePanel == NurseryPanel.Diaper || activePanel == NurseryPanel.Hygiene ||
@@ -235,6 +249,9 @@ namespace BAIby.Presentation
                 action == CareAction.Play ? toy : (Toy?)null, food);
             return true;
         }
+
+        private static int Milestones(bool sitting, bool crawling, bool walking) =>
+            (sitting ? 1 : 0) + (crawling ? 1 : 0) + (walking ? 1 : 0);
 
         private void OpenDiaperExercise()
         {
@@ -297,7 +314,9 @@ namespace BAIby.Presentation
             wake.text = string.Empty;
             age.text = DayLine(state.Age, StageName(state));
             careTitle.text = "Care for " + state.Name;
-            favorite.text = state.FavoriteToy is Toy favored ? $"Favorite: {ToyName(favored)}" : string.Empty;
+            favorite.text = (state.FavoriteToy is Toy favored ? $"Favorite: {ToyName(favored)}" : string.Empty) +
+                MealTimer(state.Care != null ? BabySimulation.Routine(state) : null, household?.Now ?? DateTimeOffset.Now);
+            favorite.text = favorite.text.TrimStart(' ', '·');
             satiety.Set(state.Satiety);
             comfort.Set(state.Comfort);
             energy.Set(state.Energy);
@@ -518,7 +537,7 @@ namespace BAIby.Presentation
             newSound = new NewSoundPanel(Tray("New Sound Panel", false, 360),
                 () => ShowPanel(NurseryPanel.Care), action => Care(action));
             hygiene = new HygienePanel(Tray("Hygiene Panel", false, 360),
-                () => ShowPanel(NurseryPanel.Care), OpenDiaperExercise, () => Care(CareAction.Bath));
+                () => ShowPanel(NurseryPanel.Care), OpenDiaperExercise, () => BabyGameTapped(CareAction.Bath));
             diaper = new DiaperPanel(Tray("Diaper Panel", false, 378),
                 () => ShowPanel(NurseryPanel.Hygiene), CompleteDiaper);
             decor = new DecorPanel(Tray("Decor Panel", false, 360), CloseDecor, ChooseRoomTheme, CyclePetWear);
@@ -538,7 +557,7 @@ namespace BAIby.Presentation
             LayoutCareSheet();
         }
 
-        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk }
+        private enum NurseryPanel { Care, Development, Blocks, Report, Feeding, NewSound, Hygiene, Diaper, Decor, Style, Routine, Doctor, Journal, Talk, Game }
 
         private void ShowPanel(NurseryPanel next)
         {
@@ -641,6 +660,7 @@ namespace BAIby.Presentation
             routine.Root.SetActive(adopted && activePanel == NurseryPanel.Routine);
             doctor.Root.SetActive(adopted && activePanel == NurseryPanel.Doctor);
             talk.Root.SetActive(adopted && activePanel == NurseryPanel.Talk);
+            ApplyMiniGame();
             // The journal opens from Growth here, or from Home for any companion.
             journal.Root.SetActive(view == HouseholdView.Journal || (adopted && activePanel == NurseryPanel.Journal));
             routineStripWanted = adopted && (activePanel == NurseryPanel.Care || activePanel == NurseryPanel.Routine);

@@ -361,7 +361,7 @@ static class HamsterCareChecks
         Equal(PetCue.MedicineTaken, first.Cue, "the first dose, with dinner");
         Equal(MedicineState.GivenThisMeal, PetSimulation.Medicine(first.State), "one dose per meal");
         var morning = sim.Step(first.State, At(4, 9, 0)).State;
-        Equal(MedicineState.WaitForMeal, PetSimulation.Medicine(morning), "a hamster has no breakfast: the next dose waits for dinner");
+        Equal(MedicineState.Ready, PetSimulation.Medicine(morning), "a hamster has no breakfast: a morning dose counts for dinner");
         var dinner = sim.Step(morning, At(4, 18, 0)).State;
         var second = sim.GiveMedicine(dinner);
         Equal(PetCue.MedicineDone, second.Cue, "two doses on two evenings end Recovering");

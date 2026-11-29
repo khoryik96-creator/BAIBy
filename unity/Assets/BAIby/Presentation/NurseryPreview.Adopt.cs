@@ -36,6 +36,7 @@ namespace BAIby.Presentation
             choice = new ChoicePanel(Tray("Adopt Choice Panel", false, 378), ShowHome, StartBabyAdoption, StartPetAdoption);
             petAdoption = new PetAdoptionPanel(Tray("Pet Adoption Panel", false, 378), PetAdoptionBack, ChooseSpecies,
                 ChooseBreed, ChooseCoat, () => ShowPetAdoptionPage(2), CycleAdoptionWear, AdoptPet);
+            BuildRescuePanel();
         }
 
         // "+ Adopt" and the first launch: choose a baby or a pet.
@@ -92,7 +93,8 @@ namespace BAIby.Presentation
                 draftCoat = household.PetCatalog.Get(draftBreed).DefaultCoat;
             }
 
-            ShowPetAdoptionPage(1);
+            // Little Paws Rescue first; its "choose a breed yourself" opens the breed picker.
+            ShowRescue(species);
         }
 
         private void ChooseBreed(PetBreed breed)
@@ -249,14 +251,16 @@ namespace BAIby.Presentation
         {
             choice.Root.SetActive(view == HouseholdView.Choose);
             petAdoption.Root.SetActive(view == HouseholdView.PetAdoption);
+            rescue.Root.SetActive(view == HouseholdView.Rescue);
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);
             glass?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Glass);
+            ApplyMiniGame();
             ApplyPetPanels();
             foreach (var meter in petMeters)
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);
 
             var active = household?.Active;
-            var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption;
+            var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue;
             var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)

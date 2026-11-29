@@ -224,7 +224,8 @@ namespace BAIby.Simulation
             return (AfterCare(draft.Build(), CareTags.None, needs, tunables), healed);
         }
 
-        // Medicine goes with meals: one dose counts per meal window, and only while recovering.
+        // Medicine can be given at any time while recovering, one dose per meal: outside a meal window a dose counts for
+        // the next meal (CareRules.MedicineMealKey).
         public static MedicineState Medicine(CareRecord record)
         {
             if (record == null)
@@ -232,13 +233,11 @@ namespace BAIby.Simulation
             if (record.Condition != CareCondition.Recovering)
                 return MedicineState.NotNeeded;
 
-            var window = CareRules.MealWindowAt(record);
-            if (window == null)
+            var key = CareRules.MedicineMealKey(record);
+            if (key == null)
                 return MedicineState.WaitForMeal;
 
-            return CareRules.WindowKey(record.CareDay, window.Value) == record.LastDoseWindow
-                ? MedicineState.GivenThisMeal
-                : MedicineState.Ready;
+            return key.Value == record.LastDoseWindow ? MedicineState.GivenThisMeal : MedicineState.Ready;
         }
 
         // Counts a medicine dose; RecoveryDoses doses in different meal windows end Recovering. `record` already
@@ -254,7 +253,7 @@ namespace BAIby.Simulation
 
             var draft = record.ToBuilder();
             draft.MedicineDoses = Math.Min(CareRecord.MaxDoses, record.MedicineDoses + 1);
-            draft.LastDoseWindow = CareRules.WindowKey(record.CareDay, CareRules.MealWindowAt(record).Value);
+            draft.LastDoseWindow = CareRules.MedicineMealKey(record).Value;
             draft.LastReason = CareReason.MedicineDose;
             if (draft.MedicineDoses >= tunables.RecoveryDoses)
                 BecomeWell(draft, record.Checkpoint, CareConditionCause.MedicineCourse);

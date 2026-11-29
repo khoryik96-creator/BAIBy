@@ -298,6 +298,35 @@ namespace BAIby.Simulation
             return null;
         }
 
+        // The meal a medicine dose belongs to (WindowKey): the meal window open now, else the next one (later today, or
+        // the first of the next care day). So medicine can be given at any time, one dose per meal. Null before the
+        // ledger has an anchor or for a routine without meals.
+        public static long? MedicineMealKey(CareRecord record)
+        {
+            if (record == null)
+                throw new ArgumentNullException(nameof(record));
+            if (record.AwaitingAnchor)
+                return null;
+
+            var open = MealWindowAt(record);
+            if (open.HasValue)
+                return WindowKey(record.CareDay, open.Value);
+
+            var at = record.Checkpoint.UtcTicks;
+            CareMoment? first = null;
+            foreach (var window in RoutineCalendar.Windows(record.Routine, record.Preset, record.WakeTime))
+            {
+                if (window.Core != CareTags.Meal || (int)window.Moment >= RoutineCalendar.MomentCount)
+                    continue;
+                if (first == null)
+                    first = window.Moment;
+                if (at < Place(record.CareDay, record.Offset, window.Open))
+                    return WindowKey(record.CareDay, window.Moment);
+            }
+
+            return first.HasValue ? WindowKey(record.CareDay + 1, first.Value) : (long?)null;
+        }
+
         // Whether the companion is in its day nap at the record's checkpoint (a hamster through school hours). Care then
         // stays gentle: the presentation peeks quietly, and the wheel waits for the evening.
         public static bool IsNapping(CareRecord record)

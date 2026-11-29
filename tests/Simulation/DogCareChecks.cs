@@ -356,7 +356,7 @@ static class DogCareChecks
         Equal(PetCue.MedicineTaken, first.Cue, "the first dose, with breakfast");
         Equal(MedicineState.GivenThisMeal, PetSimulation.Medicine(first.State), "one dose per meal");
         var afternoon = sim.Step(first.State, At(3, 15, 0)).State;
-        Equal(MedicineState.WaitForMeal, PetSimulation.Medicine(afternoon), "between meals the next dose waits for dinner");
+        Equal(MedicineState.Ready, PetSimulation.Medicine(afternoon), "between meals a dose would count for dinner");
         var dinner = sim.Step(afternoon, At(3, 18, 30)).State;
         var second = sim.GiveMedicine(dinner);
         Equal(PetCue.MedicineDone, second.Cue, "a dose with breakfast and one with dinner end Recovering");

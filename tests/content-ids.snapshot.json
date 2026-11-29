@@ -1,4 +1,11 @@
 {
+  "Approach": {
+    "SitQuietly": 0,
+    "OfferHand": 1,
+    "Treat": 2,
+    "Stroke": 3,
+    "Toy": 4
+  },
   "BabyStage": {
     "Newborn": 0,
     "Sitter": 1,
@@ -157,6 +164,16 @@
     "HopCircuit": 18,
     "FlopOfTrust": 19
   },
+  "Deed": {
+    "Meal": 0,
+    "OnTime": 1,
+    "Together": 2,
+    "Play": 3,
+    "Tidy": 4,
+    "Bedtime": 5,
+    "Photo": 6,
+    "Perfect": 7
+  },
   "DevelopmentTrack": {
     "Motor": 0,
     "Learning": 1,
@@ -201,6 +218,15 @@
     "Milk": 0,
     "Banana": 1,
     "Oats": 2
+  },
+  "GoalKind": {
+    "OnTime": 0,
+    "Meals": 1,
+    "Play": 2,
+    "Together": 3,
+    "Tidy": 4,
+    "Bedtime": 5,
+    "Photo": 6
   },
   "HairColor": {
     "Chestnut": 0,
@@ -300,7 +326,20 @@
     "Marigold": 13,
     "GardenMint": 14,
     "Bluebell": 15,
-    "FernGold": 16
+    "FernGold": 16,
+    "Peach": 17,
+    "Seafoam": 18,
+    "Plum": 19,
+    "Sunny": 20,
+    "Cocoa": 21,
+    "Cherry": 22,
+    "Denim": 23
+  },
+  "Personality": {
+    "Shy": 0,
+    "Playful": 1,
+    "Calm": 2,
+    "Curious": 3
   },
   "PetAccessory": {
     "None": 0,
@@ -463,6 +502,10 @@
     "Normal": 0,
     "Away": 1,
     "Helper": 2
+  },
+  "ShopKind": {
+    "Outfit": 0,
+    "PetColour": 1
   },
   "SkinTone": {
     "Warm": 0,

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 
@@ -187,6 +188,50 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The moments a grown-up picked for opt-in reminders (Grown-ups, behind the parental gate): none by default,
+        // at most ReminderPlanner.MaxPerDay, in Grown-ups' order. Saved only while some are picked.
+        public IReadOnlyList<CareMoment> ReminderMoments { get; private set; } = Array.Empty<CareMoment>();
+
+        public HouseholdManifest WithReminderMoments(IEnumerable<CareMoment> moments)
+        {
+            var copy = Copy();
+            copy.ReminderMoments = PickReminders(moments);
+            return copy;
+        }
+
+        // The offered moments among those given, in Grown-ups' order, at most ReminderPlanner.MaxPerDay.
+        public static IReadOnlyList<CareMoment> PickReminders(IEnumerable<CareMoment> moments)
+        {
+            if (moments == null)
+                throw new ArgumentNullException(nameof(moments));
+            var given = moments.ToList();
+            var picked = new List<CareMoment>();
+            foreach (var moment in ReminderPlanner.Choices)
+                if (given.Contains(moment) && picked.Count < ReminderPlanner.MaxPerDay)
+                    picked.Add(moment);
+            return picked.AsReadOnly();
+        }
+
+        // Star Shop items the household bought (StarShop IDs). Saved while any are owned.
+        public IReadOnlyList<string> ShopOwned { get; private set; } = Array.Empty<string>();
+
+        public HouseholdManifest WithShopOwned(IEnumerable<string> ids)
+        {
+            var copy = Copy();
+            copy.ShopOwned = (ids ?? throw new ArgumentNullException(nameof(ids))).Distinct().ToList().AsReadOnly();
+            return copy;
+        }
+
+        // Stars, today's goals and the carer level (ProgressRules). Saved once anything is earned.
+        public CarerProgress Progress { get; private set; } = CarerProgress.Empty;
+
+        public HouseholdManifest WithProgress(CarerProgress progress)
+        {
+            var copy = Copy();
+            copy.Progress = progress ?? throw new ArgumentNullException(nameof(progress));
+            return copy;
+        }
+
         // The room theme every pet room shows (Decor in a pet's room). Sage by default; a premium theme is a content ID
         // like the nursery's, shown only while its pack is owned (CosmeticCatalog).
         public NurseryTheme PetRoomTheme { get; private set; }
@@ -207,6 +252,9 @@ namespace BAIby.Application
                 HelpersOff = HelpersOff,
                 TalkTyping = TalkTyping,
                 PetRoomTheme = PetRoomTheme,
+                ReminderMoments = ReminderMoments,
+                Progress = Progress,
+                ShopOwned = ShopOwned,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

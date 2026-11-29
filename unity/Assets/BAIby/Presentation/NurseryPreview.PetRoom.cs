@@ -223,6 +223,8 @@ namespace BAIby.Presentation
                 return;
             }
 
+            ShowProgressNews();
+
             // A refused care plays nothing; a shy pet answers play with a quiet rest (PetVisuals).
             if (!RefusedCue(outcome.Cue))
                 petStage.PlayCue(verb);
@@ -330,7 +332,8 @@ namespace BAIby.Presentation
             age.text = DayLine(state.Age, PetStageTitle(state.Species, state.Stage));
             favorite.text = string.Empty;
             petTitle.text = "Care for " + state.Name;
-            petBond.text = "Bond: " + BondTierName(state.BondTier) + MoodWord(state);
+            petBond.text = "Bond: " + BondTierName(state.BondTier) + MoodWord(state) +
+                MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now);
 
             var species = household.PetCatalog.Get(state.Species);
             var shownMeters = new List<NeedMeter>();
@@ -392,7 +395,7 @@ namespace BAIby.Presentation
             {
                 var verb = verbs[i].Verb;
                 // A fish's wipe of the glass is a little wipe gesture (with a one-tap Quick wipe); every other verb is a tap.
-                Action act = verb == PetVerb.WipeGlass ? (Action)OpenGlassWipe : () => CarePet(verb);
+                Action act = verb == PetVerb.WipeGlass ? (Action)OpenGlassWipe : () => PetVerbTapped(verb);
                 var button = CareTile("Pet care " + verb, petVerbArea, VerbTitle(verb, species), VerbIcon(verb),
                     TileTints[i % TileTints.Length], act);
                 petVerbButtons.Add(button);

@@ -133,7 +133,7 @@ Care slice 3 of [care and growth](care-and-growth.md). Health is a second track 
 | Stay in the nursery for 15 minutes with Health below 30 (keep the tab in front) | The baby becomes **Sick — needs the doctor** (rose chip): it lies in its nap pose under a lilac blanket, a thermometer bubble replaces the sniffle, and the status says it is resting with a little fever. Returning to the app never makes a baby sick on the spot; the 15 minutes count from the return. |
 | Tap **Rattle**, **Read a story**, **Stack blocks** or **Wash → Bath time** while sick | Gently refused: "feels too poorly for that and stays snuggled in bed", a small shake, and nothing changes. **Feed**, **Soothe**, **Rest** and **Change diaper** still work. |
 | Tap **Doctor**, then **Visit Dr. Lee** | The panel invites a free visit, then says "Dr. Lee listens, checks a temperature and says Mia needs rest and medicine." Health rises by 15. A sick baby, or one still below Health 50, is now **Recovering · medicine 0 of 2** (sage chip, the quilt and a capsule bubble); a baby only a little under the weather goes home well. Dr. Lee's sheet shows the three steps (visit, medicine at a meal, medicine at the next) with the current one in sage. **Not now** closes the sheet before the visit and **Done** after it. |
-| Look at **Medicine** outside a meal window | The tile is dimmed and says when the next meal starts (School day: breakfast 07:00 to 12:00, snack 14:00 to 18:00, dinner 18:00 to 21:30). |
+| Tap **Medicine** outside a meal window | The tile reads "Ready now": medicine works at any time, one dose per meal. Between meals the dose counts for the next meal (before breakfast it is breakfast's), so tapping again at that meal says it already had its dose. |
 | Tap **Medicine** during a meal, then again in the same meal | The first dose counts ("Dose 1 of 2") and the chip reads **1 of 2**; the tile then reads "Given · next meal" until the next meal window. |
 | Give the second dose in another meal window | "Well again!": the chip, the blanket and the button disappear. If Health is still below 50, the baby is under the weather again at the next refresh, so keep feeding and resting. |
 | Leave a recovering baby alone for 36 hours | Recovering ends by itself once Health is 60 or more. Health recovers twice as fast for the first 36 hours after the visit. |
@@ -345,3 +345,29 @@ For example `/nursery/?ent=look.cozy-knits,room.starlight`.
 | Reopen a save from before this build | Byte for byte the same: looks and rooms are content IDs in the existing appearance and decor fields; a pet room theme is a `<rooms pet-theme="N"/>` manifest element written only when it is not Sage. |
 
 The included character is a prototype asset for checking animation and game feedback. Record short clips from the same camera for art reviews. Confirm mobile frame pacing and lifecycle separately on Android and iOS hardware.
+
+## Reminders
+
+| Step | Expected |
+| --- | --- |
+| Home → gear → parental gate → **Reminders** | "Reminders" with Breakfast, After school, Dinner and Bedtime, all Off. |
+| Turn on **Breakfast** and **Dinner**, then try **Bedtime** | Breakfast and Dinner read "On"; Bedtime says "Two reminders a day at most. Turn one off first." |
+| Leave BAIby open past 07:30 with breakfast not given | A small hint at the top: "Breakfast time for Mia" (with every companion that has breakfast). Tap it to hide it; it shows once. |
+
+## Stars, goals and levels
+
+| Step | Expected |
+| --- | --- |
+| Care for anyone (feed, play, wash, bed, a photo) | A small toast at the top: "+2 stars" (an on-time routine "+5 stars"). Care stars stop at 120 a day; nothing is ever taken away. |
+| Home → the butter **Level · stars** chip | "Today's goals": the level, stars to the next level, three goals with counts (for example "Give 3 meals · 1 of 3"). |
+| Finish a goal, then all three | "Goal done: ...! +17 stars", then "All of today's goals done!" (15 a goal, 20 more for all three). A milestone adds 25. |
+| Reach level 3, 5, 7, 10 | Style → Outfit shows Peach, Seafoam, Plum and Sunny with a "Level N" badge until earned; tapping a locked one says which level earns it. |
+
+## Little Paws Rescue
+
+| Step | Expected |
+| --- | --- |
+| + Adopt → A pet → a species | "Little Paws Rescue": Robin introduces three pets, each with a name, breed, personality (Shy, Playful, Calm or Curious) and a short story. "Or choose a breed yourself" opens the breed picker (every breed, earned and premium, as before). |
+| Tap a pet | "Meet Pip": five ways to say hello. The right one for its personality brings it closer ("trust 1 of 3"); a slip makes it back off and Robin gives a tip. |
+| Three steps | "Pip chooses you!" (a perfect meeting adds 25 stars), then **Take Pip home** opens the name page with its rescue name, which can be changed. |
+
