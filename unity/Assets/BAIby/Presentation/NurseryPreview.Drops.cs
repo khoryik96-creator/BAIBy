@@ -86,6 +86,8 @@ namespace BAIby.Presentation
                     }
                 }
 
+                if (shown && !present.gameObject.activeSelf)
+                    present.transform.SetAsLastSibling(); // above the room's own layers, so a tap reaches it
                 present.gameObject.SetActive(shown);
                 presentBox.color = rare ? RareBox : PresentBox;
             }

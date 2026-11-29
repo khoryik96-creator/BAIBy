@@ -174,9 +174,9 @@ namespace BAIby.Presentation
 
             if (coats.Count < 2)
             {
-                decor.Feedback.text = household.Palettes.Count == 0
+                ShowTopHint(household.Palettes.Count == 0
                     ? "Rare golden presents can hold a colour palette for a brand new coat."
-                    : string.Empty;
+                    : $"{pet.Name} has just the one coat for now.", "Star", 5);
                 return;
             }
 
@@ -195,8 +195,9 @@ namespace BAIby.Presentation
             decorPreview = false;
             petStage.Show(ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
             decor.ShowWear(next, Owned);
-            decor.Feedback.text = Drops.IsPaletteCoat(next.Coat) ? "A palette coat from a rare present!" :
-                household.Palettes.Count == 0 ? "Rare golden presents can hold a colour palette for a brand new coat." : string.Empty;
+            decor.Feedback.text = string.Empty;
+            if (Drops.IsPaletteCoat(next.Coat))
+                ShowTopHint($"{Drops.PaletteName(next.Coat)}: a palette coat from a rare present!", "Star", 4);
         }
 
         private static PetAppearance NextWear(PetAppearance look, PetCatalog catalog)
