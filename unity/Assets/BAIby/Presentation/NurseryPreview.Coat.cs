@@ -21,7 +21,7 @@ namespace BAIby.Presentation
             var state = companion?.PetState;
             if (state == null || household == null || !CoatCare.NeedsTrims(state.Appearance.Breed))
                 return CoatState.Neat;
-            return CoatCare.StateOf(state.Appearance.Breed, household.TrimmedAt(slot), household.Now);
+            return CoatCare.StateOf(state.Appearance.Breed, household.TrimmedAt(slot), household.PetNow(slot));
         }
 
         private void BuildPetTrimTile(Species species)
@@ -46,7 +46,7 @@ namespace BAIby.Presentation
             petTrimLabel.text = fur == CoatState.Overgrown ? "Trim!" : "Trim";
             petTrimButton.interactable = !household.IsResting(companion.Slot);
             if (fur == CoatState.Overgrown &&
-                storiesShown.Add("coat:" + companion.AdoptedAt.UtcTicks + ":" + household.Now.ToString("yyyy-MM-dd")))
+                storiesShown.Add("coat:" + companion.AdoptedAt.UtcTicks + ":" + household.PetNow(companion.Slot).ToString("yyyy-MM-dd")))
                 ShowTopHint($"{state.Name}'s fur has grown into their eyes. Time for a trim!", "Brush", 5);
         }
 

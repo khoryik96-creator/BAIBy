@@ -16,7 +16,7 @@ namespace BAIby.Presentation
             if (journal == null)
                 return false;
 
-            var now = household.Now;
+            var now = companion.IsPet ? household.PetNow(companion.Slot) : household.Now;
             if (!storiesShown.Add("recall:" + companion.AdoptedAt.UtcTicks + ":" + now.ToString("yyyy-MM-dd")))
                 return false;
             var seed = (int)(now.Date.Ticks / System.TimeSpan.TicksPerDay) ^ companion.Slot * 977;

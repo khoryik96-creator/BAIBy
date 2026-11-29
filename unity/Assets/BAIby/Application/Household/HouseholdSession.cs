@@ -233,6 +233,14 @@ namespace BAIby.Application
             }
         }
 
+        // A pet's own time: the household's clock, or ahead of it when a playtest moved the pet on a day.
+        public DateTimeOffset PetNow(int slot)
+        {
+            var state = Find(slot)?.PetState;
+            var real = now();
+            return state != null && state.TimeCheckpoint > real ? state.TimeCheckpoint : real;
+        }
+
         // When a pet's coat was last trimmed (CoatCare): saved after the first trim, otherwise its adoption.
         public DateTimeOffset TrimmedAt(int slot)
         {
@@ -247,10 +255,10 @@ namespace BAIby.Application
         {
             var companion = Find(slot);
             var breed = companion?.PetState?.Appearance.Breed;
-            if (breed == null || !CoatCare.CanTrim(breed.Value, TrimmedAt(slot), now()))
+            if (breed == null || !CoatCare.CanTrim(breed.Value, TrimmedAt(slot), PetNow(slot)))
                 return false;
             var had = trims.TryGetValue(slot, out var before);
-            trims[slot] = now().UtcTicks;
+            trims[slot] = PetNow(slot).UtcTicks;
             try
             {
                 WriteManifest();
