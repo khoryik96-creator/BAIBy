@@ -12,7 +12,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, HomeReady, Certificate }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -121,7 +121,8 @@ namespace BAIby.Presentation
         {
             var nurseryShown = view == HouseholdView.Nursery && session?.State != null;
             header.SetActive(view == HouseholdView.Nursery || view == HouseholdView.Adoption || view == HouseholdView.Choose ||
-                view == HouseholdView.PetAdoption || view == HouseholdView.PetRoom || view == HouseholdView.Rescue);
+                view == HouseholdView.PetAdoption || view == HouseholdView.PetRoom || view == HouseholdView.Rescue ||
+                view == HouseholdView.HomeReady || view == HouseholdView.Certificate);
             welcome.SetActive(view == HouseholdView.Adoption);
             backToHome.gameObject.SetActive(view == HouseholdView.Adoption && household != null &&
                 household.Companions.Count > 0);

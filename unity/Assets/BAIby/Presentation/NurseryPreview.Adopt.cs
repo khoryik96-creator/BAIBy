@@ -37,6 +37,7 @@ namespace BAIby.Presentation
             petAdoption = new PetAdoptionPanel(Tray("Pet Adoption Panel", false, 378), PetAdoptionBack, ChooseSpecies,
                 ChooseBreed, ChooseCoat, () => ShowPetAdoptionPage(2), CycleAdoptionWear, AdoptPet);
             BuildRescuePanel();
+            BuildStoryPanels();
         }
 
         // "+ Adopt" and the first launch: choose a baby or a pet.
@@ -228,12 +229,21 @@ namespace BAIby.Presentation
                 return;
             }
 
+            // Everything checks out: get the home ready, then bring the pet home (BringPetHome).
+            ShowHomeReady();
+        }
+
+        // Adopts the draft pet and opens its room; null when it could not be saved.
+        private HouseholdCompanion AdoptPetNow()
+        {
+            var name = petAdoption.NameField.text;
             var before = household.Companions.Count;
             try
             {
                 var companion = household.AdoptPet(name, DraftLook());
                 petStage.PlayArrival();
                 ShowPetRoom(companion, $"Welcome home, {companion.Name}! Have a look around your new room.");
+                return companion;
             }
             catch (Exception error)
             {
@@ -242,6 +252,7 @@ namespace BAIby.Presentation
                 if (household.Companions.Count > before && view == HouseholdView.PetAdoption && household.Active?.PetSession != null)
                     ShowPetRoom(household.Active);
                 ReportFailure(error, "Your new pet couldn't be saved. Please try again.");
+                return null;
             }
         }
 
@@ -252,6 +263,8 @@ namespace BAIby.Presentation
             choice.Root.SetActive(view == HouseholdView.Choose);
             petAdoption.Root.SetActive(view == HouseholdView.PetAdoption);
             rescue.Root.SetActive(view == HouseholdView.Rescue);
+            homeReady.Root.SetActive(view == HouseholdView.HomeReady);
+            certificate.Root.SetActive(view == HouseholdView.Certificate);
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);
             glass?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Glass);
             ApplyMiniGame();
@@ -260,7 +273,8 @@ namespace BAIby.Presentation
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);
 
             var active = household?.Active;
-            var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue;
+            var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
+                view == HouseholdView.HomeReady;
             var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)

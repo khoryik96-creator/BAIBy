@@ -379,3 +379,12 @@ The included character is a prototype asset for checking animation and game feed
 | Tap an item in a test build | It is added for testing (Owned) or removed; More rooms opens the rooms sheet. Outside test builds it says the item opens with the app store release. |
 | Grown-ups → **Helpers** | Four toggles in two rows: Feeding, Play, Tidy and Rest. |
 
+## Adoption story
+
+| Step | Expected |
+| --- | --- |
+| Name a pet and tap **Welcome home** | "Get the home ready": three things in the species' words (a cat: a cosy bed, the food bowl, a feather toy; a fish: fresh water, plants, a few flakes; a rabbit: the hutch, the hay rack, the litter tray). Each tap ticks one off; **Bring Pip home** wakes up when all three are done. |
+| Tap **Bring Pip home** | The adoption certificate: "This certifies that Pip the Domestic shorthair cat is part of the family", the gotcha day, Day 1 together and the carer level. **Done** opens the room. |
+| Open the pet's room on days 2 to 7 (Next day) | The first visit each day opens with a first-week line ("Day 3: Pip is learning your voice..."), ending "Day 7: Settled in!". |
+| Open the room on the pet's gotcha day a year later | "Happy gotcha day, Pip!" with the certificate and the days together. |
+

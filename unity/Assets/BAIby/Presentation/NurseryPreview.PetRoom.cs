@@ -134,12 +134,19 @@ namespace BAIby.Presentation
             nursery.ResetPresentation();
             BuildPetVerbs(companion.PetState.Species);
             var celebration = TakePetCelebrations(out var failure);
+            // The first week's story line, once a day, when nothing else has to be said.
+            if (message == null && celebration == null && TryStory(companion, out var story))
+                message = story;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
             var first = petVerbButtons.Count > 0 ? petVerbButtons[0] : null;
             if (first != null)
                 first.Select();
             if (failure != null)
                 Debug.LogException(failure);
+            // A yearly gotcha day brings the certificate back, once that day.
+            if (message == null && IsGotchaDay(companion) &&
+                storiesShown.Add("gotcha:" + companion.AdoptedAt.UtcTicks + ":" + household.Now.Year))
+                ShowCertificate(companion, false);
         }
 
         // The minute tick and resume: every companion advances, and the room shows any growth.
