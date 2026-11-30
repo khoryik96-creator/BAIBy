@@ -1,6 +1,6 @@
 # UI and progression overhaul
 
-**Status: slices 1 to 5 built** (room tabs, star pill, goal bars, species portraits; `ActionClock` badges, the present chip, the care-star notice and Home's Today card; the Arcade's Bubble pop and tap hearts on a daily play allowance; upgrades; the Journey with a streak and seven claimable badges). Still to come: the collection book and per-companion life path on the Journey screen.
+**Status: slices 1 to 5 built** (room tabs, star pill, goal bars, species portraits; `ActionClock` badges, the present chip, the care-star notice and Home's Today card; the Arcade's Bubble pop and tap hearts on a daily play allowance; upgrades; the Journey with a streak and seven claimable badges). The Journey has three pages: Badges (with the streak), Collection (six shelves) and Life path (a row per companion, `LifeStages`).
 
 The goal: a cleaner, more modern look that is easy to read at a glance, and a game where progress is always visible and earning something always feels good. Some things are worth grinding by tapping; others wait on a timer, and every timer shows how long is left.
 

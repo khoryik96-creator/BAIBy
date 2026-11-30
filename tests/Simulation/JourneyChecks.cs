@@ -58,6 +58,12 @@ static class JourneyChecks
                back.Streak == saved.Streak && back.Best == saved.Best, "the journey round-trips: " + payload);
         var bad = HouseholdManifestCodec.Decode(payload.Replace("best=\"7\"", "best=\"x\"")).Journey;
         Ensure(bad.Best == bad.Streak, "a bad best reads as the run");
+        var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12));
+        var newborn = game.Adopt("Mia", new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        Ensure(LifeStages.BabyIndex(newborn, false) == 0 && LifeStages.Baby[0] == "Newborn" && LifeStages.Baby.Count == 9,
+            "a newborn starts the life path");
+        Ensure(LifeStages.BabyNext(4).Contains("day 35") && LifeStages.BabyNext(8) == "All grown up!", "what comes next");
+        Ensure(LifeStages.PetNext(1).Contains("day 150"), "a pet's golden years");
         Console.WriteLine("Journey checks passed.");
     }
 
