@@ -225,6 +225,14 @@ namespace BAIby.Application
                 root.Add(minds);
             }
 
+            if (!manifest.Journey.IsEmpty)
+            {
+                var journey = manifest.Journey;
+                root.Add(new XElement("journey", new XAttribute("counts", string.Join(" ", journey.Counts)),
+                    new XAttribute("claimed", string.Join(" ", journey.Claimed)), new XAttribute("day", journey.LastDay),
+                    new XAttribute("streak", journey.Streak), new XAttribute("best", journey.Best)));
+            }
+
             if (!manifest.Upgrades.IsEmpty)
             {
                 var upgrades = manifest.Upgrades;
@@ -617,6 +625,23 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithDrops(drops, palettes);
+                }
+
+                // The journey: numbers that do not read count as none; badges a newer build added are ignored.
+                var travelled = root.Element("journey");
+                if (travelled != null)
+                {
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    long[] Longs(string name) => ((string)travelled.Attribute(name) ?? string.Empty)
+                        .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(t => long.TryParse(t, System.Globalization.NumberStyles.None, inv, out var v) ? v : 0).ToArray();
+                    var counts = Longs("counts");
+                    var claimed = Longs("claimed").Select(v => (int)Math.Min(v, int.MaxValue)).ToArray();
+                    long.TryParse((string)travelled.Attribute("day"), System.Globalization.NumberStyles.Integer, inv, out var lastDay);
+                    int.TryParse((string)travelled.Attribute("streak"), System.Globalization.NumberStyles.None, inv, out var streak);
+                    int.TryParse((string)travelled.Attribute("best"), System.Globalization.NumberStyles.None, inv, out var best);
+                    manifest = manifest.WithJourney(new JourneyRecord(counts, claimed,
+                        travelled.Attribute("day") != null && lastDay != 0 ? lastDay : long.MinValue, streak, best));
                 }
 
                 // Upgrades: levels this build does not know are ignored; a build that does not read is dropped.

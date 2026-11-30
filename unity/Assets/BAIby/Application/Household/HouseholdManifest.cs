@@ -353,6 +353,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The household's journey (Journey): badge tallies and claims, and the days-in-a-row streak.
+        public JourneyRecord Journey { get; private set; } = JourneyRecord.Empty;
+
+        public HouseholdManifest WithJourney(JourneyRecord journey)
+        {
+            var copy = Copy();
+            copy.Journey = journey ?? throw new ArgumentNullException(nameof(journey));
+            return copy;
+        }
+
         // The household's upgrades (Upgrades): levels and the one being built. Saved while there are any.
         public UpgradeRecord Upgrades { get; private set; } = UpgradeRecord.Empty;
 
@@ -466,6 +476,7 @@ namespace BAIby.Application
                 Drops = Drops,
                 Palettes = Palettes,
                 Upgrades = Upgrades,
+                Journey = Journey,
                 Personalities = Personalities,
                 Traits = Traits,
                 Toddlers = Toddlers,

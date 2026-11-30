@@ -14,7 +14,7 @@ namespace BAIby.Presentation
         private GoalsPanel goalsPanel;
 
         private void BuildGoalsPanel() =>
-            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), CloseGoals, ShowShop, ShowUpgrades);
+            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), CloseGoals, ShowShop, ShowUpgrades, ShowJourney);
 
         private void ShowGoals()
         {
@@ -34,6 +34,14 @@ namespace BAIby.Presentation
                 return;
 
             var news = household.TakeProgressNews();
+            if (household.TakeStreakBonus())
+            {
+                ShowTopHint($"7 days in a row! +{Journey.StreakBonusStars} bonus stars", "Star", 6);
+                Sfx("levelup", 0.8f);
+                UpdateStarPill();
+                return;
+            }
+
             if (news.StarsGained <= 0)
             {
                 NoteCareStarsFull();
@@ -119,7 +127,7 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public GoalsPanel(RectTransform content, Action close, Action shop, Action upgrades)
+            public GoalsPanel(RectTransform content, Action close, Action shop, Action upgrades, Action journey)
             {
                 Root = content.parent.gameObject;
                 var heading = Label("Goals Heading", content, "Today's goals", 38, Ink, TextAnchor.MiddleLeft,
@@ -166,14 +174,19 @@ namespace BAIby.Presentation
                 FitText(bonus, 15, 22);
                 PlaceFromTop(bonus.rectTransform, 0, 1, 478, 548);
                 // Spend stars on free looks; nothing here costs money.
-                var shopButton = ActionButton("Open star shop", content, 0, 0.5f, 0, 0, shop, Butter, ButterInk);
-                shopButton.GetComponentInChildren<Text>().text = "Star Shop";
-                PlaceFromTop((RectTransform)shopButton.transform, 0, 0.5f, 560, 640, 3, 8);
+                var shopButton = ActionButton("Open star shop", content, 0, 1 / 3f, 0, 0, shop, Butter, ButterInk);
+                shopButton.GetComponentInChildren<Text>().text = "Shop";
+                PlaceFromTop((RectTransform)shopButton.transform, 0, 1 / 3f, 560, 640, 3, 6);
                 SoftShapes.Round(shopButton.image, 1f);
                 SoftShapes.Lift(shopButton.gameObject);
-                var upgradesButton = ActionButton("Open upgrades", content, 0.5f, 1, 0, 0, upgrades, Fern, Color.white);
+                var journeyButton = ActionButton("Open journey", content, 1 / 3f, 2 / 3f, 0, 0, journey, Lilac, Ink);
+                journeyButton.GetComponentInChildren<Text>().text = "Journey";
+                PlaceFromTop((RectTransform)journeyButton.transform, 1 / 3f, 2 / 3f, 560, 640, 6, 6);
+                SoftShapes.Round(journeyButton.image, 1f);
+                SoftShapes.Lift(journeyButton.gameObject);
+                var upgradesButton = ActionButton("Open upgrades", content, 2 / 3f, 1, 0, 0, upgrades, Fern, Color.white);
                 upgradesButton.GetComponentInChildren<Text>().text = "Upgrades";
-                PlaceFromTop((RectTransform)upgradesButton.transform, 0.5f, 1, 560, 640, 8, 3);
+                PlaceFromTop((RectTransform)upgradesButton.transform, 2 / 3f, 1, 560, 640, 6, 3);
                 SoftShapes.Round(upgradesButton.image, 1f);
                 SoftShapes.Lift(upgradesButton.gameObject);
                 Root.SetActive(false);

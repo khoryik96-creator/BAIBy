@@ -99,6 +99,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Upgrades:
                     CloseUpgrades();
                     break;
+                case HouseholdView.Badges:
+                    CloseJourney();
+                    break;
                 case HouseholdView.Helpers:
                 case HouseholdView.Looks:
                 case HouseholdView.Reminders:

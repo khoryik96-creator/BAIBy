@@ -391,6 +391,15 @@ The included character is a prototype asset for checking animation and game feed
 | Star jar level 1 | "Bonus stars left today" starts at 170. |
 | Present basket | The "Present in …" countdown is 10 minutes shorter per level; at level 5 each everyday present holds 2 more stars. |
 
+## Journey: streak and badges
+
+| Step | Expected |
+| --- | --- |
+| Today's goals → **Journey** (the row now reads **Shop · Journey · Upgrades**) | "Journey": a butter streak card ("1 day in a row · best 1. Day 7 brings 30 stars!") with seven dots, the first gold; then seven badge rows (**Little chef, Present finder, Perfect player, Bubble popper, Home builder, Always there, Goal getter**), each with three grey medals, "3 / 10 meals given" and a green fill. |
+| Give 10 meals in all | **Little chef** shows a faint bronze medal and a green **Claim +10**; the star pill has a small amber dot. Claim: "+10 stars!", a solid bronze medal, the count now aims at 100, and the dot goes. |
+| Care on seven days in a row (playtest: **Next day** with care each day) | Each day fills a dot; on day 7 the toast reads "7 days in a row! +30 bonus stars". Missing a day starts the run at 1 again; the best run and every badge stay. |
+| Play Bubble pop rounds, open presents, buy upgrade levels | **Bubble popper**, **Present finder** and **Home builder** count up. |
+
 ## Reminders
 
 | Step | Expected |

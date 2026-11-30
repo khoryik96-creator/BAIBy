@@ -57,11 +57,13 @@ namespace BAIby.Presentation
         private int FinishArcadeRound(int score)
         {
             var earned = Math.Min(30, score / 2);
-            if (earned <= 0 || household == null)
+            if (household == null)
                 return 0;
             try
             {
-                var paid = household.PlayStars(earned);
+                var paid = household.PlayStars(earned, arcadeRound: true);
+                if (paid <= 0)
+                    return 0;
                 FloatHearts(Math.Min(10, 3 + paid / 3), "Star");
                 ShowProgressNews();
                 return paid;

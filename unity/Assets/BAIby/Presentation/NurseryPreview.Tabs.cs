@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +26,7 @@ namespace BAIby.Presentation
         private Text starPillCount;
         private Text starPillLevel;
         private int starPillShown = -1;
+        private Image starPillDot;
         private float starPillPopAt = -1;
 
         private static readonly string[] TabTitles = { "Care", "Play", "Grow", "Style" };
@@ -136,6 +138,11 @@ namespace BAIby.Presentation
                 new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
             starPillLevel = Label("Level", starPill.transform, "Lv 1", 20, ButterInk, TextAnchor.MiddleLeft,
                 new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
+            // A badge waiting to be claimed (the Journey) puts a small dot on the pill.
+            var dot = Box("Claim Dot", starPill.transform, Vector2.one, Vector2.one, new Vector2(-18, -18), new Vector2(0, 0));
+            starPillDot = Surface(dot, Amber);
+            SoftShapes.Disc(starPillDot);
+            dot.gameObject.SetActive(false);
             starPill.gameObject.SetActive(false);
         }
 
@@ -153,6 +160,7 @@ namespace BAIby.Presentation
             }
 
             starPillCount.text = progress.Stars.ToString();
+            starPillDot.gameObject.SetActive(Journey.Claimable(household.Journey) > 0);
             starPillLevel.text = "Lv " + progress.Level;
             var countWidth = TextWidth(starPillCount);
             starPillCount.rectTransform.offsetMax = new Vector2(-(StarPillWidth - 56 - countWidth), 0);

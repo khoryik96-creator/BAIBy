@@ -39,6 +39,7 @@ namespace BAIby.Presentation
             BuildGoalsPanel();
             BuildArcade();
             BuildUpgrades();
+            BuildJourney();
             BuildShopPanel();
             BuildPremiumPanel();
             BuildMiniGamePanel();
@@ -60,6 +61,7 @@ namespace BAIby.Presentation
             goalsPanel.Root.SetActive(view == HouseholdView.Goals);
             arcade.Root.SetActive(view == HouseholdView.Arcade);
             upgradesPanel.Root.SetActive(view == HouseholdView.Upgrades);
+            journeyPanel.Root.SetActive(view == HouseholdView.Badges);
             shopPanel.Root.SetActive(view == HouseholdView.Shop);
             premiumPanel.Root.SetActive(view == HouseholdView.Premium);
             journal.Root.SetActive(view == HouseholdView.Journal);
@@ -79,6 +81,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Reminders: return remindersPanel.Feedback;
                 case HouseholdView.Shop: return shopPanel.Feedback;
                 case HouseholdView.Upgrades: return upgradesPanel.Feedback;
+                case HouseholdView.Badges: return journeyPanel.Feedback;
                 case HouseholdView.Premium: return premiumPanel.Feedback;
                 case HouseholdView.Journal: return journal.Feedback;
                 case HouseholdView.Wake: return wakePanel.Feedback;

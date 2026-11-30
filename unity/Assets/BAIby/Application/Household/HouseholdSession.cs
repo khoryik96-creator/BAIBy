@@ -107,6 +107,7 @@ namespace BAIby.Application
         private readonly Dictionary<int, DropRecord> drops = new Dictionary<int, DropRecord>();
         private readonly List<PetCoat> palettes = new List<PetCoat>();
         private UpgradeRecord upgrades = UpgradeRecord.Empty;
+        private JourneyRecord journey = JourneyRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
         private readonly Dictionary<int, ToddlerRecord> toddlers = new Dictionary<int, ToddlerRecord>();
@@ -784,8 +785,10 @@ namespace BAIby.Application
 
         // Stars from play (an Arcade round, a full heart of taps): ProgressRules.Play pays them in full up to the day's
         // play allowance, then slowly. Returns the stars paid.
-        public int PlayStars(int earned)
+        public int PlayStars(int earned, bool arcadeRound = false)
         {
+            if (arcadeRound)
+                journey = Simulation.Journey.Tally(journey, BadgeKind.Arcade);
             if (earned <= 0)
                 return 0;
             var progressBefore = progress;
@@ -809,6 +812,49 @@ namespace BAIby.Application
             return news.StarsGained;
         }
 
+        // The household's journey: badges, claims and the streak.
+        public JourneyRecord Journey => journey;
+
+        // True once after day 7 of a streak paid its bonus, for the screen to celebrate.
+        public bool StreakBonusWaiting { get; private set; }
+
+        public bool TakeStreakBonus()
+        {
+            var waiting = StreakBonusWaiting;
+            StreakBonusWaiting = false;
+            return waiting;
+        }
+
+        // Claims a badge's next tier: its stars go to the carer (outside the daily caps). Returns the stars paid.
+        public int ClaimBadge(BadgeKind kind)
+        {
+            var (claimed, stars) = Simulation.Journey.Claim(journey, kind);
+            if (stars <= 0)
+                return 0;
+            var journeyBefore = journey;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            journey = claimed;
+            var (next, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), stars);
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
+            progress = next;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                journey = journeyBefore;
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return stars;
+        }
+
         // Play stars still paid in full today.
         public int PlayLeft => ProgressRules.PlayLeft(progress, PetCareDays.DayNumber(now()), PlayCap);
 
@@ -829,8 +875,10 @@ namespace BAIby.Application
                 return result;
             var upgradesBefore = upgrades;
             var progressBefore = progress;
+            var journeyBefore = journey;
             upgrades = record;
             progress = paid;
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Upgrades);
             try
             {
                 WriteManifest();
@@ -839,6 +887,7 @@ namespace BAIby.Application
             {
                 upgrades = upgradesBefore;
                 progress = progressBefore;
+                journey = journeyBefore;
                 throw;
             }
 
@@ -861,6 +910,8 @@ namespace BAIby.Application
             var had = drops.TryGetValue(slot, out var before);
             var progressBefore = progress;
             var newsBefore = pendingNews;
+            var journeyBefore = journey;
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Presents);
             drops[slot] = found.Record;
             if (found.Kind == DropKind.Palette)
                 palettes.Add(found.Palette);
@@ -885,6 +936,7 @@ namespace BAIby.Application
                     drops.Remove(slot);
                 if (found.Kind == DropKind.Palette)
                     palettes.Remove(found.Palette);
+                journey = journeyBefore;
                 progress = progressBefore;
                 pendingNews = newsBefore;
                 throw;
@@ -1061,6 +1113,23 @@ namespace BAIby.Application
             var (next, news) = ProgressRules.Record(progress, day, deeds);
             var stars = news.StarsGained;
             var completed = new List<GoalKind>(news.GoalsCompleted);
+            // The journey: meals, perfect games and goals count toward badges, and any care keeps the streak going
+            // (day 7 of a run pays its bonus here, outside the care cap).
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Meals, deeds.Count(deed => deed == Deed.Meal));
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Perfect, deeds.Count(deed => deed == Deed.Perfect));
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Goals, news.GoalsCompleted.Count);
+            if (deeds.Any(deed => deed != Deed.Perfect))
+            {
+                var (ran, bonus) = Simulation.Journey.NoteDay(journey, day);
+                journey = ran;
+                if (bonus > 0)
+                {
+                    var award = ProgressRules.Award(next, day, bonus);
+                    next = award.Progress;
+                    stars += award.News.StarsGained;
+                    StreakBonusWaiting = true;
+                }
+            }
             for (var i = 0; i < milestones; i++)
             {
                 var milestone = ProgressRules.Milestone(next, day);
@@ -2002,6 +2071,7 @@ namespace BAIby.Application
             palettes.Clear();
             palettes.AddRange(manifest.Palettes);
             upgrades = manifest.Upgrades;
+            journey = manifest.Journey;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
                 wantsMet[pair.Key] = pair.Value;
@@ -2174,6 +2244,8 @@ namespace BAIby.Application
                 manifest = manifest.WithDrops(keptDrops, palettes);
             if (!upgrades.IsEmpty)
                 manifest = manifest.WithUpgrades(upgrades);
+            if (!journey.IsEmpty)
+                manifest = manifest.WithJourney(journey);
             var keptMinds = new Dictionary<int, Personality>();
             foreach (var pair in personalities)
             {
