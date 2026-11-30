@@ -50,7 +50,8 @@ namespace BAIby.Editor
             }
         }
 
-        // A test APK for phones: debug-signed (no keystore needed), portrait, IL2CPP ARM64 (64-bit only phones run it).
+        // A test APK for phones: debug-signed (no keystore needed), portrait, IL2CPP ARM64 (64-bit only phones run it), with
+        // the playtest tools (BAIBY_PLAYTEST: developer mode and test unlocks in Grown-ups).
         // The store build will add a release keystore, an app bundle and the icons (docs/store-release.md).
         [MenuItem("BAIby/Build Android Test APK")]
         public static void BuildAndroid()
@@ -76,6 +77,8 @@ namespace BAIby.Editor
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.Android.useCustomKeystore = false;
+            // Test APKs keep the playtest tools (developer mode, test unlocks); a store build leaves this define out.
+            PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android, "BAIBY_PLAYTEST");
             EditorUserBuildSettings.buildAppBundle = false;
 
             var output = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "build", "Android", "BAIby.apk"));

@@ -138,6 +138,11 @@ namespace BAIby.Character
         private SpriteRenderer capsuleWarm;
         private SpriteRenderer capsuleLight;
 
+        // A tap on the baby: a happy squash, bounce and wiggle (cosmetic; the care itself is unchanged).
+        private float boopStarted = -100;
+
+        public void Boop() => boopStarted = Time.unscaledTime;
+
         // The screen-space y (pixels from the bottom) of the pose ceiling at the current aspect.
         public float PoseCeilingScreenY =>
             nurseryCamera == null ? 0 : nurseryCamera.WorldToScreenPoint(transform.TransformPoint(new Vector3(0, PoseCeiling, 0))).y;
@@ -1028,6 +1033,12 @@ namespace BAIby.Character
             float idleBounce = idleMove == 3 ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * idleBell : 0;
             float idleStretch = idleMove == 4 ? idleBell : 0;
 
+            float boopT = Mathf.Clamp01((now - boopStarted) / .75f);
+            float boop = boopT < 1 ? Mathf.Sin(boopT * Mathf.PI) : 0;
+            float boopHop = boop * Mathf.Abs(Mathf.Sin(boopT * Mathf.PI * 2));
+            float boopWiggle = boop * Mathf.Sin(boopT * Mathf.PI * 5) * 4.5f;
+            float boopSquash = boopT < .18f ? Mathf.Sin(boopT / .18f * Mathf.PI) : 0;
+
             stageBlend = Mathf.MoveTowards(stageBlend, targetStage, Time.unscaledDeltaTime * 2.45f);
             SetStageOpacity(Mathf.SmoothStep(0, 1, resting));
 
@@ -1040,15 +1051,15 @@ namespace BAIby.Character
             float lift = Mathf.Abs(stride) * .055f + Mathf.Abs(step) * .075f;
             baby.localPosition = new Vector3(.08f * play + .10f * reach + travel - .05f * pushAway,
                 stageGround - .024f * Mathf.Min(1, resting + soundComfort) - .018f * bath + .022f * feed + lift - .03f * upset
-                - .02f * unwellLook + .032f * hop - .012f * calm + .022f * idleBounce, 0);
+                - .02f * unwellLook + .032f * hop - .012f * calm + .022f * idleBounce + .05f * boopHop, 0);
             baby.localRotation = Quaternion.Euler(0, 0,
                 Mathf.Sin(now * 1.25f) * soothe * 4 - 4 * resting - 4 * reach - stride * 1.65f
                 - 2.6f * reading + 2.8f * soundComfort - 3.8f * soundExplore + 1.7f * bath - 2.8f * step
                 - 2.8f * blocks + fidget + refuseShake + 3.5f * upset * (1 - resting) + 2.4f * unwellLook * (1 - resting)
-                + Mathf.Sin(elapsed * 4.2f) * 2.2f * bounce + 1.6f * calm + idleTilt + idleRock);
-            baby.localScale = new Vector3(1 + breath * .5f - .018f * idleStretch,
+                + Mathf.Sin(elapsed * 4.2f) * 2.2f * bounce + 1.6f * calm + idleTilt + idleRock + boopWiggle);
+            baby.localScale = new Vector3(1 + breath * .5f - .018f * idleStretch + .05f * boopSquash,
                 1 + breath + .03f * idleStretch + .022f * feed + .016f * (reading + soundExplore) + .010f * fresh + .014f * blocks + .014f * hop
-                - .025f * upset - .018f * unwellLook, 1);
+                - .025f * upset - .018f * unwellLook - .05f * boopSquash + .02f * boop, 1);
             shade.transform.localPosition = new Vector3(travel, stageGround - .06f, 0);
             shade.transform.localScale = new Vector3(visibleWidth * Mathf.Lerp(.75f, .45f, walkerWeight * (1 - rest)), .46f, 1);
 

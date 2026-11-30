@@ -1556,7 +1556,11 @@ namespace BAIby.Tests
             // Nobody can fail: try every hello until the pet chooses you (a slip only backs it off with a tip).
             var approaches = new[] { "SitQuietly", "OfferHand", "Treat", "Stroke", "Toy" };
             for (var tries = 0; tries < 20 && !Child<Button>(view.gameObject, "Rescue take home").gameObject.activeInHierarchy; tries++)
+            {
+                // The first tap arms the gesture; the second does it at once (the quick way).
                 Tap(view.gameObject, "Approach " + approaches[tries % approaches.Length]);
+                Tap(view.gameObject, "Approach " + approaches[tries % approaches.Length]);
+            }
             Assert.That(Child<Text>(view.gameObject, "Rescue Line").text, Does.Contain(name + " chooses you!"));
             Tap(view.gameObject, "Rescue take home");
             Assert.That(Child<InputField>(view.gameObject, "Pet Name").text, Is.EqualTo(name), "it comes home with its rescue name");

@@ -24,7 +24,7 @@ namespace BAIby.Presentation
 
         private void BuildRescuePanel() =>
             rescue = new RescuePanel(Tray("Rescue Panel", false, RescuePanel.Height), RescueBack, MeetCandidate,
-                () => { view = HouseholdView.PetAdoption; ShowPetAdoptionPage(1); }, TryApproach, TakeRescueHome);
+                () => { view = HouseholdView.PetAdoption; ShowPetAdoptionPage(1); }, ChooseApproach, TakeRescueHome);
 
         private void ShowRescue(Species species)
         {
@@ -69,6 +69,7 @@ namespace BAIby.Presentation
 
             meeting = rescueCandidates[index];
             meetState = new MeetState(meeting.Personality);
+            DisarmGesture();
             PreviewCandidate(meeting, meeting.Personality == Personality.Shy);
             petStage.PlayArrival();
             rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState,
@@ -277,6 +278,7 @@ namespace BAIby.Presentation
                 breedYourself.gameObject.SetActive(false);
                 foreach (var button in approaches)
                 {
+                    button.image.color = Mist;
                     button.gameObject.SetActive(!state.Chosen);
                     button.interactable = !state.Chosen;
                 }
@@ -292,6 +294,16 @@ namespace BAIby.Presentation
             }
 
             public void FocusFirst() => candidates[0].Select();
+
+            // The armed approach shows in green until it is done.
+            public void Highlight(Approach armed)
+            {
+                for (var i = 0; i < approaches.Length; i++)
+                    approaches[i].image.color = Approaches[i] == armed ? FernSoft : Mist;
+            }
+
+            // The guide line while a gesture is in progress.
+            public void SetLine(string text) => line.text = text;
         }
     }
 }

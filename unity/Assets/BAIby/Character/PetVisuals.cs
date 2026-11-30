@@ -177,6 +177,11 @@ namespace BAIby.Character
         // A little "new arrival" pop, for adoption and the breed picker.
         public void PlayArrival() => arrived = Time.unscaledTime;
 
+        // A tap on the pet: a happy hop with a little head tilt (cosmetic).
+        private float boopStarted = -100;
+
+        public void Boop() => boopStarted = Time.unscaledTime;
+
         // How cloudy a fish's water looks, 0 (clear) to 1 (the haze layer at full strength). It eases in and out.
         public void SetWater(float cloudiness) => SetMess(cloudiness);
 
@@ -660,7 +665,11 @@ namespace BAIby.Character
             float happy = sinceCue > CueDuration * .6f && sinceCue < CueDuration && !shy
                 ? Mathf.Sin((sinceCue - CueDuration * .6f) / (CueDuration * .4f) * Mathf.PI) * .25f
                 : 0;
-            hop = Mathf.Max(hop, swims ? 0 : Mathf.Max(idleHop, happy));
+            float boopT = Mathf.Clamp01((now - boopStarted) / .7f);
+            float boop = boopT < 1 ? Mathf.Sin(boopT * Mathf.PI) : 0;
+            float boopHop = boop * Mathf.Abs(Mathf.Sin(boopT * Mathf.PI * 2)) * .3f;
+            idleTilt += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 6f;
+            hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(idleHop, happy), boopHop));
             float breath = Mathf.Sin(now * 2.1f) * Mathf.Lerp(.010f, .005f, resting);
 
             float scale = pixelScale * (float)RuntimeScale();

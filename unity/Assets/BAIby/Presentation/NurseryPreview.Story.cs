@@ -256,7 +256,7 @@ namespace BAIby.Presentation
 
         private sealed class CertificatePanel
         {
-            public const float Height = 600;
+            public const float Height = 720;
 
             private readonly Text title;
             private readonly Text body;
@@ -279,7 +279,7 @@ namespace BAIby.Presentation
             {
                 Root = content.parent.gameObject;
                 var card = Box("Certificate Card", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(card, 0, 1, 8, 500, 3, 3);
+                PlaceFromTop(card, 0, 1, 8, 626, 3, 3);
                 SoftShapes.Radius(Surface(card, Butter), Px(20));
                 var edge = Box("Certificate Edge", card, Vector2.zero, Vector2.one, new Vector2(Px(6), Px(6)), new Vector2(-Px(6), -Px(6)));
                 SoftShapes.Dashed(Surface(edge, ButterInk), Px(16));
@@ -289,14 +289,14 @@ namespace BAIby.Presentation
                 body = Label("Certificate Body", card, "", 22, Ink, TextAnchor.UpperCenter, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(body, 14, 22);
                 body.supportRichText = true; // the official name stands out; names are letters, numbers and spaces only
-                PlaceFromTop(body.rectTransform, 0, 1, 70, 250, 24, 24);
+                PlaceFromTop(body.rectTransform, 0, 1, 70, 226, 24, 24);
 
                 // The official name, typed on the certificate itself.
                 nameLabel = Label("Certificate Name Label", card, "Official name", 18, ButterInk, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(nameLabel.rectTransform, 0, 1, 252, 280, 28, 28);
+                PlaceFromTop(nameLabel.rectTransform, 0, 1, 228, 254, 28, 28);
                 var field = Box("Certificate Name", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(field, 0, 1, 282, 344, 24, 24);
+                PlaceFromTop(field, 0, 1, 256, 314, 24, 24);
                 nameField = field.gameObject.AddComponent<InputField>();
                 nameField.targetGraphic = TextField(field);
                 nameField.characterLimit = 28;
@@ -304,45 +304,45 @@ namespace BAIby.Presentation
                 nameField.textComponent = Label("Certificate Name Text", field, "", 28, Ink, TextAnchor.MiddleCenter,
                     new Vector2(16, 0), Vector2.one, new Vector2(-16, 0), FontStyle.Bold);
 
-                // The signing line: a finger (or the mouse) signs on it.
+                // The signing area: big enough to sign comfortably with a finger (or the mouse).
                 var padBox = Box("Certificate Signature", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(padBox, 0, 1, 352, 452, 28, 28);
+                PlaceFromTop(padBox, 0, 1, 324, 584, 20, 20);
                 var padSurface = Surface(padBox, new Color(1, 1, 1, 0.55f));
                 padSurface.raycastTarget = true;
                 SoftShapes.Radius(padSurface, Px(12));
-                var line = Box("Certificate Signature Line", padBox, new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.18f),
+                var line = Box("Certificate Signature Line", padBox, new Vector2(0.06f, 0.16f), new Vector2(0.94f, 0.16f),
                     new Vector2(0, -1), new Vector2(0, 1));
                 Surface(line, ButterInk);
                 pad = padBox.gameObject.AddComponent<SignaturePad>();
                 padCaption = Label("Certificate Sign Here", card, "Sign here", 17, ButterInk, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(padCaption.rectTransform, 0, 1, 454, 480, 30, 30);
+                PlaceFromTop(padCaption.rectTransform, 0, 1, 588, 614, 30, 30);
 
                 // The stamp that lands once it is signed.
                 stamp = Label("Certificate Stamp", card, "OFFICIAL", 26, new Color(0.78f, 0.27f, 0.3f, 0.9f), TextAnchor.MiddleCenter,
                     new Vector2(0.62f, 0), new Vector2(0.62f, 0), Vector2.zero, FontStyle.Bold);
                 var stampRect = stamp.rectTransform;
-                stampRect.anchorMin = stampRect.anchorMax = new Vector2(0.76f, 0.2f);
+                stampRect.anchorMin = stampRect.anchorMax = new Vector2(0.76f, 0.12f);
                 stampRect.sizeDelta = new Vector2(Px(110), Px(36));
                 stampRect.localRotation = Quaternion.Euler(0, 0, 14);
 
                 hint = Label("Certificate Hint", content, "", 19, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(hint, 14, 19);
-                PlaceFromTop(hint.rectTransform, 0, 1, 504, 528, 6, 6);
+                PlaceFromTop(hint.rectTransform, 0, 1, 630, 654, 6, 6);
 
                 clear = ActionButton("Clear signature", content, 0, 0.3f, 0, 0, () => pad.Clear(), Mist, Ink);
                 clear.GetComponentInChildren<Text>().text = "Clear";
-                PlaceFromTop((RectTransform)clear.transform, 0, 0.3f, 528, 594, 3, 3);
+                PlaceFromTop((RectTransform)clear.transform, 0, 0.3f, 654, 716, 3, 3);
                 SoftShapes.Round(clear.image, 1f);
                 sign = ActionButton("Sign certificate", content, 0.3f, 1, 0, 0, signIt, Fern, Color.white);
                 sign.GetComponentInChildren<Text>().text = "Sign & welcome home";
                 FitText(sign.GetComponentInChildren<Text>(), 15, 22);
-                PlaceFromTop((RectTransform)sign.transform, 0.3f, 1, 528, 594, 3, 3);
+                PlaceFromTop((RectTransform)sign.transform, 0.3f, 1, 654, 716, 3, 3);
                 SoftShapes.Round(sign.image, 1f);
                 SoftShapes.Lift(sign.gameObject);
                 Close = ActionButton("Close certificate", content, 0, 1, 0, 0, close, Fern, Color.white);
                 Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0, 1, 528, 594, 3, 3);
+                PlaceFromTop((RectTransform)Close.transform, 0, 1, 654, 716, 3, 3);
                 SoftShapes.Round(Close.image, 1f);
                 Root.SetActive(false);
             }

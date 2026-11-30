@@ -151,6 +151,17 @@ def sfx():
     for i, f in enumerate([1500, 1800, 1650]):
         place(t, glide(f, f * 1.15, 0.05, 0.03) * 0.6, i * 0.08)
     out["pet_small"] = t
+    # A baby's giggle: four quick "hee" bursts falling in pitch, each with a little wobble.
+    t = silence(0.75)
+    for i in range(4):
+        f = 880 - i * 70
+        n = int(SR * 0.09)
+        tt = np.arange(n) / SR
+        fr = f * (1 + 0.06 * np.sin(2 * np.pi * 28 * tt)) * (1 + 0.15 * tt / 0.09)
+        ph = 2 * np.pi * np.cumsum(fr) / SR
+        burst = (np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.sin(np.pi * tt / 0.09) ** 0.7
+        place(t, burst * (1 - i * 0.12), i * 0.13)
+    out["giggle"] = reverb(t, 0.2)
     return out
 
 
