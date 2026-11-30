@@ -223,6 +223,13 @@ namespace BAIby.Simulation.Pets
                 new LifeChoice("Suggest going with the whole group", Trait.Friendly, "{0} goes with friends, laughs all night, and feels happy just being friends.")),
         };
 
+        // Moving on (GrownUpChapter): finishing school and choosing a path.
+        public static readonly LifeEvent Graduation = new LifeEvent(GrownUpChapter.PathMoment, Array.Empty<Species>(),
+            "{0} is 18 and finishing school! Caps in the air. What comes next?",
+            new LifeChoice("Study at university", Trait.Curious, "{0} packs a big bag of books and a little bag of courage. University, here they come!"),
+            new LifeChoice("Art or drama school", Trait.Playful, "{0} gets a place at art and drama school. The world is their stage!"),
+            new LifeChoice("Learn a trade", Trait.Brave, "{0} starts an apprenticeship, learning with their hands. So proud!"));
+
         // Today's event for a pet, or null: about two days in three, never the same as the last one.
         // fallouts: whether a friendship is close enough for a little fall-out (30 or more).
         public static LifeEvent For(Species species, long seed, long day, string lastId, bool fallouts = false) =>
@@ -270,6 +277,9 @@ namespace BAIby.Simulation.Pets
                 if (e.Id == id)
                     return e;
             }
+
+            if (id == Graduation.Id)
+                return Graduation;
 
             if (id == TalentShow.Id)
                 return TalentShow;

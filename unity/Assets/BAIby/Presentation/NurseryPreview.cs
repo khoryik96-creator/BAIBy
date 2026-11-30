@@ -407,6 +407,7 @@ namespace BAIby.Presentation
             development.UpdateDetails(state, age.text, traits.Length > 0 ? traits.Trim() : status.text, growth, session.Bonding);
             report.UpdateDetails(BabyReport.From(state), growth,
                 TemperamentLine(session.Security, session.Curiosity, state.Bond));
+            report.ShowAlbum(AlbumLines(state));
             UpdatePhotoTile();
             UpdateTalkTile(state);
             feeding.UpdateDetails(state, status.text);
@@ -422,8 +423,10 @@ namespace BAIby.Presentation
         // The same, stage first, for Home cards: "Early sitter · Day 5".
         private static string StageDay(string stage, TimeSpan age) => $"{stage} · Day {(int)age.TotalDays + 1}";
 
-        private static string StageName(BabyState state)
+        private string StageName(BabyState state)
         {
+            if (IsGrownUp(state))
+                return "Grown up";
             if (TeenChapter.IsTeen(state))
                 return "Teen";
             if (SchoolChapter.IsSchoolKid(state))

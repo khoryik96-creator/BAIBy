@@ -24,6 +24,8 @@ namespace BAIby.Presentation
             private readonly Text blocks;
             private readonly Text bond;
             private readonly Text temperament;
+            private readonly Text heading;
+            private readonly Text interests;
 
             public GameObject Root { get; }
             public Button Done { get; }
@@ -31,7 +33,7 @@ namespace BAIby.Presentation
             public ReportPanel(RectTransform content, Action close)
             {
                 Root = content.parent.gameObject;
-                SheetHeading("Report Heading", content, "Baby report", Height);
+                heading = SheetHeading("Report Heading", content, "Baby report", Height);
                 Done = SheetClose("Close baby report", "Done", content, Height, close);
 
                 Section("Report Growth Section", content, 474, 510, "Growth");
@@ -48,7 +50,7 @@ namespace BAIby.Presentation
                 crawling = Milestone("Crawling", "Report Crawling", content, 265);
                 walking = Milestone("First steps", "Report Walking", content, 231);
 
-                Section("Interests", content, 189, 226);
+                interests = Section("Interests", content, 189, 226);
                 favoriteToy = Line("Report Favorite Toy", content, 154, 187);
                 stories = Line("Report Stories", content, 122, 154);
                 blocks = Line("Report Blocks", content, 90, 122);
@@ -87,10 +89,25 @@ namespace BAIby.Presentation
                 temperament.text = temperamentLine ?? string.Empty;
             }
 
-            private static void Section(string name, Transform content, float bottom, float top, string text = null)
-            {
+            private static Text Section(string name, Transform content, float bottom, float top, string text = null) =>
                 Label(name, content, text ?? name, 30, Ink, TextAnchor.MiddleLeft,
                     new Vector2(0, bottom), Vector2.right, new Vector2(0, top), FontStyle.Bold);
+
+            // From the toddler years on, Interests becomes the life album (three lines), and the report is a life report.
+            public void ShowAlbum(string[] album)
+            {
+                if (album == null)
+                {
+                    heading.text = "Baby report";
+                    interests.text = "Interests";
+                    return;
+                }
+
+                heading.text = "Life report";
+                interests.text = "Life album";
+                favoriteToy.text = album[0];
+                stories.text = album[1];
+                blocks.text = album[2];
             }
 
             private static Text Line(string name, Transform content, float bottom, float top, float right = 1)

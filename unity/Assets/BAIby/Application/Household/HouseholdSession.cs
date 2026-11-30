@@ -113,6 +113,7 @@ namespace BAIby.Application
         private readonly Dictionary<int, SchoolRecord> schoolKids = new Dictionary<int, SchoolRecord>();
         private readonly Dictionary<int, TeenRecord> teens = new Dictionary<int, TeenRecord>();
         private bool teenCrush;
+        private readonly Dictionary<int, LifePath> paths = new Dictionary<int, LifePath>();
         private readonly Dictionary<int, Dictionary<int, FriendRecord>> friends = new Dictionary<int, Dictionary<int, FriendRecord>>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
@@ -262,6 +263,9 @@ namespace BAIby.Application
         public bool IsTeen(int slot) => TeenChapter.IsTeen(Find(slot)?.State);
 
         public TeenRecord TeenOf(int slot) => teens.TryGetValue(slot, out var record) ? record : TeenRecord.Empty;
+
+        // The path chosen at graduation (None before it); a child with one is a Grown up.
+        public LifePath PathOf(int slot) => paths.TryGetValue(slot, out var path) ? path : LifePath.None;
 
         public bool TeenCrush => teenCrush;
 
@@ -492,6 +496,8 @@ namespace BAIby.Application
                         var teenDue = TeenChapter.DueMoment(TeenOf(slot), teenCrush);
                         if (teenDue != null)
                             return LifeEvents.Find(teenDue);
+                        if (PathOf(slot) == LifePath.None && GrownUpChapter.Ready(companion.State, TeenOf(slot)))
+                            return LifeEvents.Graduation;
                     }
                 }
             }
@@ -516,6 +522,10 @@ namespace BAIby.Application
             var hadKid = kids.TryGetValue(slot, out var kidBefore);
             var hadSchool = schoolKids.TryGetValue(slot, out var schoolBefore);
             var hadTeen = teens.TryGetValue(slot, out var teenBefore);
+            var hadPath = paths.TryGetValue(slot, out var pathBefore);
+            var graduated = id == GrownUpChapter.PathMoment && GrownUpChapter.PathFor(choice) != LifePath.None;
+            if (graduated)
+                paths[slot] = GrownUpChapter.PathFor(choice);
             var teenAfter = TeenChapter.Answered(TeenOf(slot), id, choice);
             if (!ReferenceEquals(teenAfter, TeenOf(slot)))
                 teens[slot] = teenAfter;
@@ -544,9 +554,10 @@ namespace BAIby.Application
 
             var progressBefore = progress;
             var newsBefore = pendingNews;
-            if (becameBest)
+            var bonus = (becameBest ? ToddlerChapter.GoalStars : 0) + (graduated ? GrownUpChapter.GraduationStars : 0);
+            if (bonus > 0)
             {
-                var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), ToddlerChapter.GoalStars);
+                var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), bonus);
                 var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
                 pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
                     pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, gained.Level);
@@ -576,6 +587,10 @@ namespace BAIby.Application
                     teens[slot] = teenBefore;
                 else
                     teens.Remove(slot);
+                if (hadPath)
+                    paths[slot] = pathBefore;
+                else
+                    paths.Remove(slot);
                 progress = progressBefore;
                 pendingNews = newsBefore;
                 throw;
@@ -1836,6 +1851,9 @@ namespace BAIby.Application
             foreach (var pair in manifest.Teens)
                 teens[pair.Key] = pair.Value;
             teenCrush = manifest.TeenCrush;
+            paths.Clear();
+            foreach (var pair in manifest.Paths)
+                paths[pair.Key] = pair.Value;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2069,6 +2087,15 @@ namespace BAIby.Application
 
             if (keptTeens.Count > 0 || teenCrush)
                 manifest = manifest.WithTeens(keptTeens, teenCrush);
+            var keptPaths = new Dictionary<int, LifePath>();
+            foreach (var pair in paths)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptPaths[pair.Key] = pair.Value;
+            }
+
+            if (keptPaths.Count > 0)
+                manifest = manifest.WithPaths(keptPaths);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {
