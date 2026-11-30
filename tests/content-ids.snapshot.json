@@ -302,6 +302,12 @@
     "HobbyShowcase": 2,
     "BestFriend": 3
   },
+  "LifePath": {
+    "None": 0,
+    "University": 1,
+    "ArtSchool": 2,
+    "Trade": 3
+  },
   "MomentStatus": {
     "Pending": 0,
     "OnTime": 1,

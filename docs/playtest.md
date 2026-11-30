@@ -491,3 +491,11 @@ The included character is a prototype asset for checking animation and game feed
 | With "Teen first crush: off" | The dance moment: "It's the school dance! Pip is going with a group of friends." |
 | With it on | Instead: "Pip keeps mentioning someone from art class, and goes a bit pink." Choices to listen kindly, say the feelings are normal, or go with the whole group; at most one shared dance. Nothing beyond that. |
 | Open **Growth** | "Teen chapter 2 of 4: a talk to have, the school dance." |
+
+## Moving on and the life album
+
+| Step | Expected |
+| --- | --- |
+| From the toddler years, Growth → **Baby report** | It is a "Life report": Interests becomes "Life album" with three lines, e.g. "Chapters: toddler, little kid · 6 of 8 goals", "Hobby: drawing · Passion: art · Brave and gentle", "Closest friend: Sam (good friend) · Path: university". |
+| Answer all four teen moments, then reach day 120 | "Pip is 18 and finishing school! Caps in the air. What comes next?": Study at university, Art or drama school, or Learn a trade. Any choice: "Congratulations, Pip! Off to university..." with a shower of stars (+50). |
+| After graduating | The age line and Home card say "Grown up". Pip stays in the home; nobody has to leave. |

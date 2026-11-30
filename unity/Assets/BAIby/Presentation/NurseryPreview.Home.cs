@@ -593,7 +593,7 @@ namespace BAIby.Presentation
                 {
                     var state = household.PreviewState(card.Slot);
                     if (state != null)
-                        Describe(card, state);
+                        Describe(card, state, household.PathOf(card.Slot) != LifePath.None);
                     else if (household.PreviewPetState(card.Slot) is PetState pet)
                         DescribePet(card, pet);
                     card.Badge.SetActive(!card.Resting && household.HasCelebrations(card.Slot));
@@ -652,7 +652,8 @@ namespace BAIby.Presentation
                             ? PetCard(companion.Slot, household.PreviewPetState(companion.Slot), cell, companion == active,
                                 !resting && household.HasCelebrations(companion.Slot), household.CanSayGoodbye, resting)
                             : CompanionCard(companion.Slot, household.PreviewState(companion.Slot), cell, companion == active,
-                                !resting && household.HasCelebrations(companion.Slot), household.CanSayGoodbye, resting);
+                                !resting && household.HasCelebrations(companion.Slot), household.CanSayGoodbye, resting,
+                                household.PathOf(companion.Slot) != LifePath.None);
                     if (first == null)
                         first = card;
                 }
@@ -816,22 +817,22 @@ namespace BAIby.Presentation
             }
 
             private Button CompanionCard(int slot, BabyState state, RectTransform cell, bool isActive, bool isNew,
-                bool canSayGoodbye, bool resting)
+                bool canSayGoodbye, bool resting, bool grownUp = false)
             {
                 var details = BuildCard(slot, state.Name, cell, isActive, isNew, canSayGoodbye, resting, FernSoft, false,
                     out var card);
-                Describe(details, state);
+                Describe(details, state, grownUp);
                 companionCards.Add(details);
                 return card;
             }
 
             // The parts of a companion card that change with time.
-            private static void Describe(CardDetails card, BabyState state)
+            private static void Describe(CardDetails card, BabyState state, bool grownUp = false)
             {
                 var stage = HouseholdRules.StageOf(state);
                 card.Picture.sprite = Portrait(stage);
                 card.Picture.enabled = card.Picture.sprite != null;
-                card.Stage.text = StageDay(TeenChapter.IsTeen(state) ? "Teen" : SchoolChapter.IsSchoolKid(state) ? "School kid" : KidChapter.IsLittleKid(state) ? "Little kid" : ToddlerChapter.IsToddler(state) ? "Toddler" : StageTitle(stage), state.Age);
+                card.Stage.text = StageDay(grownUp && TeenChapter.IsTeen(state) ? "Grown up" : TeenChapter.IsTeen(state) ? "Teen" : SchoolChapter.IsSchoolKid(state) ? "School kid" : KidChapter.IsLittleKid(state) ? "Little kid" : ToddlerChapter.IsToddler(state) ? "Toddler" : StageTitle(stage), state.Age);
                 if (card.Resting)
                 {
                     ShowMood(card, "Resting quietly", Mist, Muted, Divider);

@@ -245,6 +245,23 @@ namespace BAIby.Application
             return true;
         }
 
+        // The path each grown-up chose at graduation (GrownUpChapter), by slot. Saved while any are kept.
+        public IReadOnlyDictionary<int, LifePath> Paths { get; private set; } = new Dictionary<int, LifePath>();
+
+        public HouseholdManifest WithPaths(IReadOnlyDictionary<int, LifePath> paths)
+        {
+            var copy = Copy();
+            var kept = new Dictionary<int, LifePath>();
+            foreach (var pair in paths ?? throw new ArgumentNullException(nameof(paths)))
+            {
+                if (pair.Value != LifePath.None && Enum.IsDefined(typeof(LifePath), pair.Value))
+                    kept[pair.Key] = pair.Value;
+            }
+
+            copy.Paths = kept;
+            return copy;
+        }
+
         // Each teen's chapter so far (TeenChapter), by slot, and whether a parent allowed the optional first-crush
         // storyline (off unless switched on in Grown-ups). Saved while any are kept or the storyline is on.
         public IReadOnlyDictionary<int, TeenRecord> Teens { get; private set; } = new Dictionary<int, TeenRecord>();
@@ -436,6 +453,7 @@ namespace BAIby.Application
                 SchoolKids = SchoolKids,
                 Teens = Teens,
                 TeenCrush = TeenCrush,
+                Paths = Paths,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

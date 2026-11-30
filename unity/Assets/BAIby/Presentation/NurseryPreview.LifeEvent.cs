@@ -74,6 +74,7 @@ namespace BAIby.Presentation
 
             var trait = shownEvent.Choices[choice].Trait;
             var answeredSocial = shownEvent.Social;
+            var answeredId = shownEvent.Id;
             shownEvent = null;
             FloatHearts(5);
             var line = outcome == null ? null : outcome + $" {companion.Name} is growing up {TraitWord(trait)}.";
@@ -85,6 +86,13 @@ namespace BAIby.Presentation
                 var chapter = (answeredSocial == SocialKind.Playdate ? NoteToddler(friend: true) : null) ?? NoteTeen() ?? NoteKid() ?? NoteSchool();
                 if (line != null)
                     status.text = chapter != null ? line + " " + chapter : line;
+                if (answeredId == GrownUpChapter.PathMoment)
+                {
+                    status.text = GraduationLine(companion.Name, household.PathOf(eventSlot));
+                    FloatHearts(12, "Star");
+                    ShowProgressNews();
+                }
+
                 return;
             }
 

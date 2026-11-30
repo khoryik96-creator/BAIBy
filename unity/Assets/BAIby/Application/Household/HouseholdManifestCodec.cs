@@ -134,6 +134,14 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Paths.Count > 0)
+            {
+                var paths = new XElement("paths");
+                foreach (var pair in manifest.Paths)
+                    paths.Add(new XElement("path", new XAttribute("slot", pair.Key), new XAttribute("kind", (int)pair.Value)));
+                root.Add(paths);
+            }
+
             if (manifest.Teens.Count > 0 || manifest.TeenCrush)
             {
                 var teens = new XElement("teens", new XAttribute("crush", manifest.TeenCrush));
@@ -367,6 +375,22 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var pathsElement = root.Element("paths");
+                if (pathsElement != null)
+                {
+                    // A path that does not read (or one a newer build added) is dropped; the graduation comes again.
+                    var paths = new Dictionary<int, LifePath>();
+                    foreach (var element in pathsElement.Elements("path"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var kind = (int?)element.Attribute("kind");
+                        if (slot.HasValue && kind.HasValue && Enum.IsDefined(typeof(LifePath), kind.Value))
+                            paths[slot.Value] = (LifePath)kind.Value;
+                    }
+
+                    manifest = manifest.WithPaths(paths);
+                }
+
                 var teensElement = root.Element("teens");
                 if (teensElement != null)
                 {
