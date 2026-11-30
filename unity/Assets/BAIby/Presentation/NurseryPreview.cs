@@ -65,6 +65,7 @@ namespace BAIby.Presentation
             UpdatePresent();
             UpdateMusic();
             UpdateBoop();
+            UpdateStarPillPop();
             UpdateGesture();
             ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -84,8 +85,10 @@ namespace BAIby.Presentation
                 case HouseholdView.Settings:
                 case HouseholdView.Journal:
                 case HouseholdView.Wake:
-                case HouseholdView.Goals:
                     ShowHome();
+                    break;
+                case HouseholdView.Goals:
+                    CloseGoals();
                     break;
                 case HouseholdView.Helpers:
                 case HouseholdView.Looks:
@@ -721,8 +724,6 @@ namespace BAIby.Presentation
             // The journal opens from Growth here, or from Home for any companion.
             journal.Root.SetActive(view == HouseholdView.Journal || (adopted && activePanel == NurseryPanel.Journal));
             routineStripWanted = adopted && (activePanel == NurseryPanel.Care || activePanel == NurseryPanel.Routine);
-            decorButton.gameObject.SetActive(adopted && activePanel == NurseryPanel.Care);
-            styleButton.gameObject.SetActive(adopted && activePanel == NurseryPanel.Care);
             UpdateHouseholdChips(adopted && activePanel == NurseryPanel.Care);
             var hasPendingSound = adopted && session.State.HasPendingNewSound;
             newSound.Root.SetActive(hasPendingSound && activePanel == NurseryPanel.NewSound);

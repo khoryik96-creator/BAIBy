@@ -33,6 +33,7 @@ namespace BAIby.Presentation
         private RectTransform petBubbleRect;
         private string petBubbleText;
         private Button petNextDay;
+        private Button petDecorButton;
         private Species? petVerbsFor;
         private int petSlot;
 
@@ -56,8 +57,7 @@ namespace BAIby.Presentation
                 Vector2.zero, Vector2.one, Vector2.zero);
             FitText(petBond, 16, 22);
             petVerbArea = Box("Pet care buttons", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
-            petNextDay = ActionButton("Pet preview next day", panel, 0, 1, 0, 0, PreviewPetNextDay, Paper, Ink);
-            WithIcon(petNextDay, "Next day", "NextDay", Ink);
+            petNextDay = CareTile("Pet preview next day", petVerbArea, "Next day", "NextDay", Mist, PreviewPetNextDay);
             BuildPetCareControls(panel);
             BuildGlassPanel();
 
@@ -81,24 +81,11 @@ namespace BAIby.Presentation
                 return;
 
             var metrics = Metrics();
-            var bottomRow = new List<Button> { petNextDay };
-            if (petRoutineButton != null && petRoutineButton.gameObject.activeSelf)
-                bottomRow.Add(petRoutineButton);
-            if (petGrowthButton != null && petGrowthButton.gameObject.activeSelf)
-                bottomRow.Add(petGrowthButton);
-            PlaceRow(bottomRow, metrics.Bottom, metrics.Row, metrics.Gap, StackWidth);
-            var y = metrics.Bottom + metrics.Row + metrics.Gap + 4;
-            var tiles = new List<(Button Button, float Weight)>();
-            foreach (var button in petVerbButtons)
-                tiles.Add((button, 1));
-            if (petPhotoButton != null && petPhotoButton.gameObject.activeSelf)
-                tiles.Add((petPhotoButton, 1));
-            if (petTrimButton != null && petTrimButton.gameObject.activeSelf)
-                tiles.Add((petTrimButton, 1));
-            if (petHealthButton != null && petHealthButton.gameObject.activeSelf)
-                tiles.Add((petHealthButton, 1.6f));
-            LayoutTiles(petVerbArea, tiles, y, metrics.Tile, metrics.Gap);
-            y += 2 * metrics.Tile + metrics.Gap * 2 + 6;
+            petTabBar.Place(metrics.Bottom, TabBarHeight);
+            var y = metrics.Bottom + TabBarHeight + metrics.Gap;
+            var all = new List<Button>(petVerbButtons) { petPhotoButton, petTrimButton, petHealthButton,
+                petGrowthButton, petRoutineButton, petNextDay, petDecorButton };
+            y += LayoutTabTiles(petVerbArea, TabTiles(all, petHealthButton), y, metrics.Tile, metrics.Gap) + 6;
             petHead.offsetMin = new Vector2(0, y);
             petHead.offsetMax = new Vector2(0, y + metrics.Heading);
             var right = 0f;
@@ -423,9 +410,14 @@ namespace BAIby.Presentation
                 return;
 
             petVerbButtons.Clear();
+            var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
+                petNextDay.transform, petDecorButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
             {
                 var child = petVerbArea.GetChild(i);
+                if (kept.Contains(child))
+                    continue;
+                tileTabs.Remove(child.GetComponent<Button>());
                 child.gameObject.SetActive(false);
                 child.SetParent(null, false);
                 Destroy(child.gameObject);
@@ -439,6 +431,7 @@ namespace BAIby.Presentation
                 Action act = verb == PetVerb.WipeGlass ? (Action)OpenGlassWipe : () => PetVerbTapped(verb);
                 var button = CareTile("Pet care " + verb, petVerbArea, VerbTitle(verb, species), VerbIcon(verb),
                     TileTints[i % TileTints.Length], act);
+                Tab(button, TabOf(verb));
                 petVerbButtons.Add(button);
             }
 

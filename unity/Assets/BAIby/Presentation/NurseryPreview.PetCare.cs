@@ -65,16 +65,22 @@ namespace BAIby.Presentation
         private int petStickerSlot;
         private int petShownLongest;
 
-        // The bottom row's Routine (standing in for the strip when it does not fit) and Growth buttons.
+        // The Grow tab's Growth and Routine tiles and the Style tab's Room tile; they stay when the species' tiles are
+        // rebuilt.
         private void BuildPetCareControls(RectTransform panel)
         {
-            petRoutineButton = ActionButton("Pet routine", panel, 0, 1, 0, 0, () => ShowPetPanel(PetPanel.Routine), Mist, Ink);
-            WithIcon(petRoutineButton, "Routine", "Routine", Ink);
+            petGrowthButton = CareTile("Pet growth", petVerbArea, "Growth", "Growth", FernSoft, () => ShowPetPanel(PetPanel.Growth));
+            petGrowthButton.gameObject.SetActive(false);
+            petRoutineButton = CareTile("Pet routine", petVerbArea, "Routine", "Routine", Butter, () => ShowPetPanel(PetPanel.Routine));
             petRoutineLabel = petRoutineButton.GetComponentInChildren<Text>();
             petRoutineButton.gameObject.SetActive(false);
-            petGrowthButton = ActionButton("Pet growth", panel, 0, 1, 0, 0, () => ShowPetPanel(PetPanel.Growth), Fern, Color.white);
-            WithIcon(petGrowthButton, "Growth", "Growth", Color.white);
-            petGrowthButton.gameObject.SetActive(false);
+            petDecorButton = CareTile("Pet decor", petVerbArea, "Room", "Decor", Sky, OpenDecor);
+            Tab(petGrowthButton, RoomTab.Grow);
+            Tab(petRoutineButton, RoomTab.Grow);
+            Tab(petNextDay, RoomTab.Grow);
+            Tab(petDecorButton, RoomTab.Style);
+            petTabBar = new TabBar("Pet Tabs", panel, PickRoomTab);
+            petTabBar.Show(roomTab);
         }
 
         // The Photo tile and the Vet or Medicine tile after the species' verbs, for a species with a care profile.
@@ -87,6 +93,7 @@ namespace BAIby.Presentation
                 return;
 
             petPhotoButton = CareTile("Take a pet photo", petVerbArea, "Photo", "Photo", Mist, TakePetPhoto);
+            Tab(petPhotoButton, RoomTab.Play);
             petPhotoLabel = petPhotoButton.GetComponentInChildren<Text>();
             BuildPetTrimTile(species);
             petHealthButton = CareTile("Vet", petVerbArea, "Vet", "Doctor", Sky, UsePetHealthAction);
@@ -189,7 +196,7 @@ namespace BAIby.Presentation
                     var focus = previous switch
                     {
                         PetPanel.Growth or PetPanel.Journal => petGrowthButton,
-                        PetPanel.Decor => decorButton,
+                        PetPanel.Decor => petDecorButton,
                         PetPanel.Routine => routineStripFits ? routineStrip.Open : (Selectable)petRoutineButton,
                         PetPanel.Vet when petHealthButton != null && petHealthButton.gameObject.activeSelf &&
                             petHealthButton.interactable => petHealthButton,

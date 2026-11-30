@@ -84,7 +84,8 @@ namespace BAIby.Presentation
 
         private void BuildHome()
         {
-            home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption, AskGoodbye,
+            home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption,
+                slot => RequestGate(() => AskGoodbye(slot)),
                 OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals, ToggleSound);
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, 340), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
@@ -138,6 +139,8 @@ namespace BAIby.Presentation
         private void UpdateHouseholdChips(bool visible)
         {
             homeChip.gameObject.SetActive(visible);
+            starPill.gameObject.SetActive(visible);
+            UpdateStarPill();
             wake.gameObject.SetActive(!visible);
             var next = visible ? NextCompanion() : null;
             switchChip.gameObject.SetActive(next != null);
@@ -155,6 +158,7 @@ namespace BAIby.Presentation
                 return;
 
             view = HouseholdView.Home;
+            ResetRoomTab();
             ApplyHouseholdView();
             var first = home.Show(household, PlaytestOn, DeveloperModeOn);
             home.ShowSound(SoundOff);

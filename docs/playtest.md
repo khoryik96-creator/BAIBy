@@ -106,7 +106,7 @@ Care slice 2 of [care and growth](care-and-growth.md). Needs follow the real clo
 | Step | Expected result |
 | --- | --- |
 | Look under the needs card at 390 x 844 | A slim dot timeline shows Breakfast, Snack (Lunch on the Home preset), Dinner, Play, Bed and Wash. A filled sage dot is done on time (yellow when done late, rose when missed), a peach ring is due now (a filled peach dot when late), a grey dot is later, a lilac dot is away, and a grey ring is free. The strip ends above the baby's head and never overlaps the header or the care sheet. |
-| Shrink the window (a phone browser with its toolbars, about 390 x 664, or a desktop window such as 640 x 950) | The strip never covers the baby's head: where it would, it folds into a **Routine** button between **Next day** and **Growth** in the care sheet, which names the window to look after (**Breakfast now**, **Snack late**) or reads **Routine**. Tapping it opens the Routine panel. |
+| Shrink the window (a phone browser with its toolbars, about 390 x 664, or a desktop window such as 640 x 950) | The strip never covers the baby's head: where it would, it hides. The **Grow** tab's **Routine** tile names the window to look after (**Breakfast now**, **Snack late**) or reads **Routine**, and opens the Routine panel. |
 | Open the Routine panel from the strip or the button, then press Escape or **Done** | Keyboard focus returns to the strip or the button that opened it. |
 | Feed inside the breakfast window | The Breakfast chip reads **On time**. |
 | Leave breakfast past 10:00 | The chip reads **Late** and the baby starts fussing: a gentle fidget, a slightly cooler tint and "is fussing. It's past mealtime." Feeding calms it and the chip reads **Done late**. |
@@ -345,6 +345,18 @@ For example `/nursery/?ent=look.cozy-knits,room.starlight`.
 | Reopen a save from before this build | Byte for byte the same: looks and rooms are content IDs in the existing appearance and decor fields; a pet room theme is a `<rooms pet-theme="N"/>` manifest element written only when it is not Sage. |
 
 The included character is a prototype asset for checking animation and game feedback. Record short clips from the same camera for art reviews. Confirm mobile frame pacing and lifecycle separately on Android and iOS hardware.
+
+## Room tabs and the star pill
+
+| Step | Expected |
+| --- | --- |
+| Open a baby's room | One header card: Home, the name and day, and a butter pill with a star, the stars (0) and **Lv 1**. The care sheet has one row of tiles (**Feed, Soothe, Rest, Wash**) over a tab bar: **Care · Play · Grow · Style**, Care open. |
+| Tap **Play**, **Grow**, **Style** | Play: Rattle, Plush, Photo (and Talk after First words). Grow: Growth, Routine, Next day. Style: Outfit, Room. The sheet keeps its height. |
+| Feed the baby | "+2 stars" toast; the pill's number goes up with a little pop. |
+| Tap the pill | Today's goals: a yellow level bar, a green fill on each goal for its progress, and "New goals in …" counting to midnight. **Done** goes back to the room, not Home. |
+| A pet's room | The same header and tabs. Care holds meals, brushing, trims and the vet; Play holds petting, walks, fetch and Photo; Style holds **Room**. |
+| Home → companion card → **Say goodbye** | The grown-ups check comes first. |
+| Home → **Adopt** → **A pet** | Each species tile shows its own young pet, not a paw. |
 
 ## Reminders
 
