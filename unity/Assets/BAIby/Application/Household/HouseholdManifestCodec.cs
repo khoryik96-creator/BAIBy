@@ -123,7 +123,8 @@ namespace BAIby.Application
                     new XAttribute("day", progress.Day),
                     new XAttribute("today", progress.CareStarsToday),
                     new XAttribute("bonus", progress.BonusTaken),
-                    new XAttribute("goals", string.Join(" ", goals))));
+                    new XAttribute("goals", string.Join(" ", goals)),
+                    progress.PlayStarsToday > 0 ? new XAttribute("play", progress.PlayStarsToday) : null));
             }
 
             if (manifest.Signatures.Count > 0)
@@ -285,7 +286,9 @@ namespace BAIby.Application
             var today = (int)Attribute(element, "today");
             if (stars < 0 || lifetime < 0 || today < 0)
                 throw new InvalidDataException("The household's stars can't be negative.");
-            return new CarerProgress(stars, lifetime, (long)Attribute(element, "day"), today, goals, (bool)Attribute(element, "bonus"));
+            // Play stars (optional, newer saves): a missing or bad value is simply none played today.
+            var play = int.TryParse((string)element.Attribute("play"), out var played) && played > 0 ? played : 0;
+            return new CarerProgress(stars, lifetime, (long)Attribute(element, "day"), today, goals, (bool)Attribute(element, "bonus"), play);
         }
 
         public static HouseholdManifest Decode(string payload)

@@ -192,12 +192,7 @@ namespace BAIby.Presentation
         {
             var back = goalsReturn;
             goalsReturn = HouseholdView.Home;
-            if (back == HouseholdView.PetRoom && FindCompanion(petSlot)?.PetState != null && !household.IsResting(petSlot))
-                ShowPetRoom(FindCompanion(petSlot));
-            else if (back == HouseholdView.Nursery && household?.Active != null)
-                ShowActiveCompanion();
-            else
-                ShowHome();
+            ReturnTo(back);
         }
 
         // The tab bar at the bottom of a room's sheet: four segments on a soft track, the open one on white.

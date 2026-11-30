@@ -369,6 +369,16 @@ The included character is a prototype asset for checking animation and game feed
 | A pet's room | Its meal verbs (Bowl, Hay, Sprinkle…) and **Photo** carry the same badges. |
 | Home | Under the heading, a **Today** card: the level and stars, a yellow bar to the next level, three goal boxes that fill green ("Meals 1/3", "Photo done") and "… stars to level 2 · new goals in 9h 12m". Tapping it opens Today's goals. |
 
+## Something to grind: the Arcade and tap hearts
+
+| Step | Expected |
+| --- | --- |
+| A room → **Play** → **Arcade** | "Bubble pop": blue bubbles float up a pale blue field for 30 seconds; each tap pops one (+1), a golden one is +5. The line above counts the score and seconds. |
+| Let the round end | "Score 24! +12 stars" with **Play again**; the line reads "Bonus stars left today: 138". The star pill and goals show the stars. |
+| Play rounds until the bonus stars are used up (150 a day) | Later rounds still pay: a quarter of what they earn, at least one star. Nothing is ever taken away; there is no timer to wait out. |
+| **Done** | Back to the room the Arcade was opened from. |
+| Tap the baby or pet in its room again and again | Hearts and a giggle each time, and a white pill on the right counts "3 / 10"; the tenth tap reads "+1 star!" and pays a play star. |
+
 ## Reminders
 
 | Step | Expected |

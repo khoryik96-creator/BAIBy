@@ -75,6 +75,8 @@ namespace BAIby.Presentation
             petRoutineLabel = petRoutineButton.GetComponentInChildren<Text>();
             petRoutineButton.gameObject.SetActive(false);
             petDecorButton = CareTile("Pet decor", petVerbArea, "Room", "Decor", Sky, OpenDecor);
+            petArcadeButton = CareTile("Pet arcade", petVerbArea, "Arcade", "Star", Butter, ShowArcade);
+            Tab(petArcadeButton, RoomTab.Play);
             Tab(petGrowthButton, RoomTab.Grow);
             Tab(petRoutineButton, RoomTab.Grow);
             Tab(petNextDay, RoomTab.Grow);

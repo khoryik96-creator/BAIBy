@@ -781,6 +781,36 @@ namespace BAIby.Application
             }
         }
 
+        // Stars from play (an Arcade round, a full heart of taps): ProgressRules.Play pays them in full up to the day's
+        // play allowance, then slowly. Returns the stars paid.
+        public int PlayStars(int earned)
+        {
+            if (earned <= 0)
+                return 0;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            var (next, news) = ProgressRules.Play(progress, PetCareDays.DayNumber(now()), earned);
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
+            progress = next;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return news.StarsGained;
+        }
+
+        // Play stars still paid in full today.
+        public int PlayLeft => ProgressRules.PlayLeft(progress, PetCareDays.DayNumber(now()));
+
         // Picks up the companion's present: stars go to the carer (outside the daily cap), a palette to the household.
         public (DropKind Kind, int Stars, PetCoat Palette) CollectDrop(int slot)
         {

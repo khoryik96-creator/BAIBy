@@ -67,6 +67,7 @@ namespace BAIby.Presentation
             UpdateBoop();
             UpdateStarPillPop();
             UpdateTimers();
+            UpdateArcade();
             UpdateGesture();
             ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -90,6 +91,9 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Goals:
                     CloseGoals();
+                    break;
+                case HouseholdView.Arcade:
+                    CloseArcade();
                     break;
                 case HouseholdView.Helpers:
                 case HouseholdView.Looks:

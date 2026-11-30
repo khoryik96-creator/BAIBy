@@ -21,6 +21,7 @@ static class ProgressChecks
         Saved();
         LevelLooks();
         Shop();
+        Play();
         Console.WriteLine("Progress checks passed.");
     }
 
@@ -126,6 +127,37 @@ static class ProgressChecks
             "stars and goals round-trip: " + payload);
         var unknown = System.Text.RegularExpressions.Regex.Replace(payload, "goals=\"[^\"]*\"", "goals=\"99:1:0 0:2:1\"");
         Ensure(HouseholdManifestCodec.Decode(unknown).Progress.Goals.Count == 1, "a goal a newer build added is dropped");
+    }
+
+    // Play pays in full up to the day's allowance, then one star in every four (at least one a round); a new day
+    // starts the allowance again; care's cap and goals are untouched; it round-trips.
+    private static void Play()
+    {
+        var start = ProgressRules.On(CarerProgress.Empty, Day);
+        var (round, news) = ProgressRules.Play(start, Day, 20);
+        Ensure(news.StarsGained == 20 && round.Stars == 20 && round.PlayStarsToday == 20, "a round pays in full");
+        Ensure(round.CareStarsToday == 0 && round.Goals.SequenceEqual(start.Goals), "play leaves care's cap and the goals alone");
+        Ensure(ProgressRules.PlayLeft(round, Day) == ProgressRules.DailyPlayCap - 20, "the allowance left");
+        var p = round;
+        for (var i = 0; i < 6; i++)
+            p = ProgressRules.Play(p, Day, 20).Progress;
+        Ensure(p.PlayStarsToday == 140 && p.Stars == 140, "seven rounds of 20 still pay in full");
+        var (edge, edgeNews) = ProgressRules.Play(p, Day, 30);
+        Ensure(edgeNews.StarsGained == 10 + 5 && edge.PlayStarsToday == ProgressRules.DailyPlayCap,
+            "the round over the line pays the rest in full and a quarter of the excess");
+        Ensure(ProgressRules.Play(edge, Day, 20).News.StarsGained == 5, "after the allowance, one star in four");
+        Ensure(ProgressRules.Play(edge, Day, 2).News.StarsGained == 1, "a small round still pays a star");
+        Ensure(ProgressRules.Play(edge, Day, 0).News.StarsGained == 0, "nothing earned, nothing paid");
+        Ensure(ProgressRules.PlayLeft(edge, Day + 1) == ProgressRules.DailyPlayCap, "a new day starts the allowance again");
+        const string empty = "<household version=\"1\" active=\"1\"><companions>" +
+            "<companion slot=\"1\" adopted=\"639028224000000000\" /></companions><celebrations /><keepsakes /></household>";
+        var manifest = HouseholdManifestCodec.Decode(empty);
+        var payload = HouseholdManifestCodec.Encode(manifest.WithProgress(round));
+        Ensure(payload.Contains("play=\"20\"") && HouseholdManifestCodec.Decode(payload).Progress.PlayStarsToday == 20, "play stars round-trip");
+        var older = HouseholdManifestCodec.Encode(manifest.WithProgress(ProgressRules.Record(start, Day, new[] { Deed.Meal }).Progress));
+        Ensure(!older.Contains("play=") && HouseholdManifestCodec.Decode(older).Progress.PlayStarsToday == 0, "no play, no attribute");
+        Ensure(HouseholdManifestCodec.Decode(payload.Replace("play=\"20\"", "play=\"x\"")).Progress.PlayStarsToday == 0,
+            "a bad value reads as none");
     }
 
     // The carer level earns four outfits; they are earned, never sold, and one already worn stays wearable.

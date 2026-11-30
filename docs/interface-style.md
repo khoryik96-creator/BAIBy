@@ -78,6 +78,8 @@ no hard outlines on interface surfaces. The only dark outline is the quilt's, wh
 - **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill in its top right corner. White
   with Secondary text for a countdown or "N left", Fern with white for **Now**, BlushInk with white for **Late**, Mist
   with Muted text when used up until midnight. The next present's place shows a white "Present in 1h 15m" chip.
+- **Arcade** (`NurseryPreview.Arcade`): a 760-unit sheet, Bubble pop on a pale blue field (#EEF5FB) with blue
+  bubbles and golden ones worth 5, Play again in Fern; the tap-heart pill sits at the room's right edge.
 - **Today card** (Home): a white card under the heading with the level and stars, a level bar, three goal boxes that
   fill green and a footer with the stars to the next level and the time to new goals; it opens Today's goals.
 - The care sheet sizes its tiles to the screen height (`Metrics`) so the baby's face stays clear in short desktop

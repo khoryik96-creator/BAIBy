@@ -111,6 +111,8 @@ namespace BAIby.Presentation
             talkButton = CareTile("Talk", careActions, "Talk", "Talk", Lilac, OpenTalk);
             // Not care: a journal photo of the moment, three a day.
             photoButton = CareTile("Take a photo", careActions, "Photo", "Photo", Mist, TakePhoto);
+            // The Arcade: Bubble pop, as many rounds as you like.
+            var arcadeTile = CareTile("Arcade", careActions, "Arcade", "Star", Butter, ShowArcade);
             // Grow: growth and the journal, the routine (BuildRoutine adds it) and, in playtests, Next day.
             developmentButton = CareTile("Development", careActions, "Growth", "Growth", FernSoft,
                 () => ShowPanel(NurseryPanel.Development));
@@ -120,7 +122,7 @@ namespace BAIby.Presentation
             decorButton = CareTile("Decor", careActions, "Room", "Decor", Sky, OpenDecor);
             careTiles.AddRange(careActions.GetComponentsInChildren<Button>(true));
             talkButton.gameObject.SetActive(false);
-            foreach (var tile in new[] { rattle, plush, talkButton, photoButton })
+            foreach (var tile in new[] { rattle, plush, talkButton, photoButton, arcadeTile })
                 Tab(tile, RoomTab.Play);
             Tab(developmentButton, RoomTab.Grow);
             Tab(previewDayButton, RoomTab.Grow);

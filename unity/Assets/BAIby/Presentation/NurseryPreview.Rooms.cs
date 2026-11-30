@@ -37,6 +37,7 @@ namespace BAIby.Presentation
             helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, 590), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
             BuildGoalsPanel();
+            BuildArcade();
             BuildShopPanel();
             BuildPremiumPanel();
             BuildMiniGamePanel();
@@ -56,6 +57,7 @@ namespace BAIby.Presentation
             looksPanel.Root.SetActive(view == HouseholdView.Looks);
             remindersPanel.Root.SetActive(view == HouseholdView.Reminders);
             goalsPanel.Root.SetActive(view == HouseholdView.Goals);
+            arcade.Root.SetActive(view == HouseholdView.Arcade);
             shopPanel.Root.SetActive(view == HouseholdView.Shop);
             premiumPanel.Root.SetActive(view == HouseholdView.Premium);
             journal.Root.SetActive(view == HouseholdView.Journal);
