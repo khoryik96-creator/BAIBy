@@ -481,3 +481,13 @@ The included character is a prototype asset for checking animation and game feed
 | Read a story | Story time is homework: "Homework time! Pip works on spelling and sums: 2 of 5."; the fifth: "Report card day! \"Pip tries so hard and is kind to everyone.\"" (+25 stars). The report card praises effort, never cleverness. |
 | After two homework sessions, the next visit | The talent show moment; any choice: "Pip was a star at the talent show!" (+25 stars). |
 | Make up after a fall-out with a friend | "Pip made up after a fall-out, kindly and bravely." (+25 stars). Growth shows "School kid chapter 1 of 4: homework 2 of 5, the talent show, making up after a fall-out." |
+
+## Teen chapter
+
+| Step | Expected |
+| --- | --- |
+| Raise a school kid to day 90 | "Teen" on the age line and Home card. The next visits open the chapter's moments, one a day: finding a passion (the sports team, the art club or the drama club), a first job walking the neighbour's dog, a disagreement about staying out later talked through, and the school dance. Each: +25 stars. |
+| Grown-ups (behind the gate) | Two half-width switches: "Talk time typing: off" and "Teen first crush: off". The crush storyline is off by default. |
+| With "Teen first crush: off" | The dance moment: "It's the school dance! Pip is going with a group of friends." |
+| With it on | Instead: "Pip keeps mentioning someone from art class, and goes a bit pink." Choices to listen kindly, say the feelings are normal, or go with the whole group; at most one shared dance. Nothing beyond that. |
+| Open **Growth** | "Teen chapter 2 of 4: a talk to have, the school dance." |

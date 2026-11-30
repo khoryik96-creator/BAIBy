@@ -134,6 +134,17 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Teens.Count > 0 || manifest.TeenCrush)
+            {
+                var teens = new XElement("teens", new XAttribute("crush", manifest.TeenCrush));
+                foreach (var pair in manifest.Teens)
+                    teens.Add(new XElement("teen", new XAttribute("slot", pair.Key), new XAttribute("passion", (int)pair.Value.Passion),
+                        new XAttribute("job", pair.Value.Job), new XAttribute("talked", pair.Value.Talked),
+                        new XAttribute("dance", pair.Value.Dance),
+                        new XAttribute("done", string.Join(" ", pair.Value.Celebrated.Select(g => (int)g)))));
+                root.Add(teens);
+            }
+
             if (manifest.SchoolKids.Count > 0)
             {
                 var school = new XElement("schoolkids");
@@ -356,6 +367,29 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var teensElement = root.Element("teens");
+                if (teensElement != null)
+                {
+                    // A record that does not read starts again; the crush storyline stays off unless it reads as on.
+                    var teens = new Dictionary<int, TeenRecord>();
+                    foreach (var element in teensElement.Elements("teen"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var passion = (int?)element.Attribute("passion");
+                        bool job, talked, dance;
+                        if (!slot.HasValue || !passion.HasValue || !bool.TryParse((string)element.Attribute("job"), out job) ||
+                            !bool.TryParse((string)element.Attribute("talked"), out talked) ||
+                            !bool.TryParse((string)element.Attribute("dance"), out dance))
+                            continue;
+                        var done = Numbers((string)element.Attribute("done")).Where(n => Enum.IsDefined(typeof(TeenGoal), n)).Select(n => (TeenGoal)n);
+                        teens[slot.Value] = new TeenRecord(Enum.IsDefined(typeof(Passion), passion.Value) ? (Passion)passion.Value : Passion.None,
+                            job, talked, dance, done);
+                    }
+
+                    bool crush;
+                    manifest = manifest.WithTeens(teens, bool.TryParse((string)teensElement.Attribute("crush"), out crush) && crush);
+                }
+
                 var schoolElement = root.Element("schoolkids");
                 if (schoolElement != null)
                 {

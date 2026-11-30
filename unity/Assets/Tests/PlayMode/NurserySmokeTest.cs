@@ -1603,7 +1603,9 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Household settings");
             PassGate(view.gameObject);
             Assert.That(Child<Button>(view.gameObject, "Settings talk typing").GetComponentInChildren<Text>(true).text,
-                Does.Contain("Let children type in Talk time"));
+                Does.Contain("Talk time typing: off"));
+            Assert.That(Child<Button>(view.gameObject, "Settings teen crush").GetComponentInChildren<Text>(true).text,
+                Does.Contain("Teen first crush: off"), "the crush storyline is off until a grown-up turns it on");
             Tap(view.gameObject, "Settings talk typing");
             Assert.That(Child<Text>(view.gameObject, "Settings Feedback").text, Does.Contain("never saved"));
             Tap(view.gameObject, "Close settings");

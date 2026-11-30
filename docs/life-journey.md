@@ -109,7 +109,7 @@ Each chapter is optional to continue. A player can keep a child at a favourite a
 3. **Toddler chapter**: the first new age, with new art for the toddler poses. **First slice built**: the Toddler stage, the chapter goals (first sentence, every food, potty training, a first friend) and a park playdate moment; it uses the walker art until the toddler illustrations are commissioned.
 4. Relationships: friends and playdates, then little fall-outs to repair. **Built**: two friends per companion, a friendship level from playdates, gentle fading, fall-outs that always end in making up, and best friends.
 5. Little kid and school kid chapters, with school routine and hobbies. **Little kid slice built**: the Little kid stage from day 35, the first school day, choosing a hobby (music, drawing, swimming), practice through playtime to a recital, a fridge drawing or a swimming badge, and a best friend. **School kid slice built**: the School kid stage from day 60, homework through story time to an effort-praising report card, learning to ride a bike, the talent show, and making up after a fall-out.
-6. Teen chapter, with the optional crush storyline behind a parent setting.
+6. Teen chapter, with the optional crush storyline behind a parent setting. **First slice built**: the Teen stage from day 90, a passion, a first job, a disagreement talked through, and the school dance (with friends, or a shy first crush only when a parent turns it on in Grown-ups; off by default).
 7. Pet journey: training, adventures, pet friends and the golden years.
 
 **Art note:** every new age needs new character art (poses per age). This is the biggest cost and is best
