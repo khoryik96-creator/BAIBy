@@ -262,8 +262,13 @@ namespace BAIby.Presentation
             {
                 var chapter = NoteToddler(action, food);
                 var kid = NoteKid(action == CareAction.Play && Enjoyed(result.Reaction));
-                if (chapter != null || kid != null)
-                    status.text = chapter != null && kid != null ? chapter + " " + kid : chapter ?? kid;
+                var school = NoteSchool(action == CareAction.ReadStory && Enjoyed(result.Reaction));
+                var lines = new System.Collections.Generic.List<string>();
+                foreach (var line in new[] { chapter, kid, school })
+                    if (line != null)
+                        lines.Add(line);
+                if (lines.Count > 0)
+                    status.text = string.Join(" ", lines);
             }
 
             return true;
@@ -291,7 +296,7 @@ namespace BAIby.Presentation
             try
             {
                 Paint(Reaction.None, session.AdvancePreview(TimeSpan.FromDays(1)));
-                var chapter = NoteToddler() ?? NoteKid();
+                var chapter = NoteToddler() ?? NoteKid() ?? NoteSchool();
                 if (chapter != null)
                     status.text = chapter;
             }
@@ -398,7 +403,7 @@ namespace BAIby.Presentation
             var growth = session.Growth;
             var babySlot = household?.Active?.Slot ?? -1;
             var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) + FriendsLine(babySlot) +
-                (KidChapter.IsLittleKid(state) ? KidLine(state) : ToddlerLine(state)) : string.Empty;
+                (SchoolChapter.IsSchoolKid(state) ? SchoolLine(state) : KidChapter.IsLittleKid(state) ? KidLine(state) : ToddlerLine(state)) : string.Empty;
             development.UpdateDetails(state, age.text, traits.Length > 0 ? traits.Trim() : status.text, growth, session.Bonding);
             report.UpdateDetails(BabyReport.From(state), growth,
                 TemperamentLine(session.Security, session.Curiosity, state.Bond));
@@ -419,6 +424,8 @@ namespace BAIby.Presentation
 
         private static string StageName(BabyState state)
         {
+            if (SchoolChapter.IsSchoolKid(state))
+                return "School kid";
             if (KidChapter.IsLittleKid(state))
                 return "Little kid";
             if (ToddlerChapter.IsToddler(state))

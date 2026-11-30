@@ -180,6 +180,19 @@ namespace BAIby.Simulation.Pets
             new LifeChoice("A drawing class", Trait.Curious, "{0} draws you, the house and a purple sun. Drawing it is!"),
             new LifeChoice("Swimming lessons", Trait.Brave, "{0} splashes in the pool with armbands on. Swimming it is!"));
 
+        // The school kid chapter's own moments (SchoolChapter): learning to ride a bike, and the talent show.
+        public static readonly LifeEvent Bike = new LifeEvent(SchoolChapter.BikeMoment, Array.Empty<Species>(),
+            "Today {0} learns to ride a bike! Helmet on. Wobble, wobble...",
+            new LifeChoice("Hold the seat and run alongside", Trait.Gentle, "You run alongside, then let go... {0} is riding! Wobbly, but riding!"),
+            new LifeChoice("Cheer: you can do it!", Trait.Brave, "{0} falls once, gets back on, and pedals all the way to the end of the path!"),
+            new LifeChoice("Make it a game: ride to the tree", Trait.Playful, "To the tree and back! {0} is laughing so much they forget to wobble."));
+
+        public static readonly LifeEvent TalentShow = new LifeEvent(SchoolChapter.ShowMoment, Array.Empty<Species>(),
+            "The school talent show is today. {0} peeks out from behind the curtain, a bit nervous.",
+            new LifeChoice("Wave from the front row", Trait.Gentle, "{0} spots you, smiles, and does the best show ever."),
+            new LifeChoice("Do it together with a friend", Trait.Friendly, "{0} and a friend go on stage together. The crowd loves it!"),
+            new LifeChoice("Take a deep breath, go for it", Trait.Brave, "{0} takes a deep breath and steps out. Big applause!"));
+
         // Today's event for a pet, or null: about two days in three, never the same as the last one.
         // fallouts: whether a friendship is close enough for a little fall-out (30 or more).
         public static LifeEvent For(Species species, long seed, long day, string lastId, bool fallouts = false) =>
@@ -220,6 +233,10 @@ namespace BAIby.Simulation.Pets
                 return School;
             if (id == HobbyChoice.Id)
                 return HobbyChoice;
+            if (id == Bike.Id)
+                return Bike;
+            if (id == TalentShow.Id)
+                return TalentShow;
 
             return null;
         }

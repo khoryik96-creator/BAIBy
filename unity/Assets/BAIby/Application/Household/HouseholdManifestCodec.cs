@@ -134,6 +134,17 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.SchoolKids.Count > 0)
+            {
+                var school = new XElement("schoolkids");
+                foreach (var pair in manifest.SchoolKids)
+                    school.Add(new XElement("schoolkid", new XAttribute("slot", pair.Key), new XAttribute("homework", pair.Value.Homework),
+                        new XAttribute("bike", pair.Value.Bike), new XAttribute("show", pair.Value.TalentShow),
+                        new XAttribute("madeup", pair.Value.MadeUp),
+                        new XAttribute("done", string.Join(" ", pair.Value.Celebrated.Select(g => (int)g)))));
+                root.Add(school);
+            }
+
             if (manifest.Kids.Count > 0)
             {
                 var kids = new XElement("kids");
@@ -345,6 +356,27 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var schoolElement = root.Element("schoolkids");
+                if (schoolElement != null)
+                {
+                    // A record that does not read starts again; goals a newer build added are dropped.
+                    var school = new Dictionary<int, SchoolRecord>();
+                    foreach (var element in schoolElement.Elements("schoolkid"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var homework = (int?)element.Attribute("homework");
+                        bool bike, show, madeUp;
+                        if (!slot.HasValue || !homework.HasValue || !bool.TryParse((string)element.Attribute("bike"), out bike) ||
+                            !bool.TryParse((string)element.Attribute("show"), out show) ||
+                            !bool.TryParse((string)element.Attribute("madeup"), out madeUp))
+                            continue;
+                        var done = Numbers((string)element.Attribute("done")).Where(n => Enum.IsDefined(typeof(SchoolGoal), n)).Select(n => (SchoolGoal)n);
+                        school[slot.Value] = new SchoolRecord(homework.Value, bike, show, madeUp, done);
+                    }
+
+                    manifest = manifest.WithSchoolKids(school);
+                }
+
                 var kidsElement = root.Element("kids");
                 if (kidsElement != null)
                 {

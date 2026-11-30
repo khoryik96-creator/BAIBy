@@ -472,3 +472,12 @@ The included character is a prototype asset for checking animation and game feed
 | The next day | "Pip wants to try something new after school": Music lessons, A drawing class or Swimming lessons; the choice is the hobby (+25 stars). |
 | Play with the rattle or plush | Playtime is practice: "Pip practises drawing: 3 of 5."; the fifth brings a recital, a drawing on the fridge or a swimming badge (+25 stars). |
 | Become best friends with a playmate | "Pip has a best friend!" (+25 stars). Growth shows "Little kid chapter 2 of 4: drawing practice 3 of 5, a best friend to make." |
+
+## School kid chapter
+
+| Step | Expected |
+| --- | --- |
+| Raise a little kid to day 60 | The age line and Home card say "School kid". The next visit opens "Today Pip learns to ride a bike!"; any choice: "Pip can ride a bike!" (+25 stars). |
+| Read a story | Story time is homework: "Homework time! Pip works on spelling and sums: 2 of 5."; the fifth: "Report card day! \"Pip tries so hard and is kind to everyone.\"" (+25 stars). The report card praises effort, never cleverness. |
+| After two homework sessions, the next visit | The talent show moment; any choice: "Pip was a star at the talent show!" (+25 stars). |
+| Make up after a fall-out with a friend | "Pip made up after a fall-out, kindly and bravely." (+25 stars). Growth shows "School kid chapter 1 of 4: homework 2 of 5, the talent show, making up after a fall-out." |
