@@ -242,8 +242,8 @@ namespace BAIby.Presentation
                 status.text = chapter;
             else if (quiet && TryRecall(companion, out var memory))
                 status.text = memory;
-            // Or a little moment with choices, about two days in three.
-            else if (quiet && failure == null)
+            // And a little moment with choices, about two days in three (its sheet opens below the status).
+            if (quiet && failure == null)
                 TryOpenLifeEvent(companion);
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", unlocked);

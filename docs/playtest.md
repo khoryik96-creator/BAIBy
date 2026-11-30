@@ -499,3 +499,13 @@ The included character is a prototype asset for checking animation and game feed
 | From the toddler years, Growth → **Baby report** | It is a "Life report": Interests becomes "Life album" with three lines, e.g. "Chapters: toddler, little kid · 6 of 8 goals", "Hobby: drawing · Passion: art · Brave and gentle", "Closest friend: Sam (good friend) · Path: university". |
 | Answer all four teen moments, then reach day 120 | "Pip is 18 and finishing school! Caps in the air. What comes next?": Study at university, Art or drama school, or Learn a trade. Any choice: "Congratulations, Pip! Off to university..." with a shower of stars (+50). |
 | After graduating | The age line and Home card say "Grown up". Pip stays in the home; nobody has to leave. |
+
+## The pet's journey
+
+| Step | Expected |
+| --- | --- |
+| Once a pet is grown, open its room | An adventure in its own way: a dog's day at the beach, a cat's garden expedition, a rabbit's meadow, a hamster's cardboard castle, a fish's tank makeover. Any choice: "Toffee's first big adventure!" (+25 stars). |
+| The next visit | The local pet show: a blue ribbon, Friendliest Pet or Best Behaved (+25 stars). |
+| Best friends with a neighbourhood pet | "Toffee has a best friend in the neighbourhood!" (+25 stars). |
+| Day 150 | "Senior dog", "Wise old cat", "Senior bunny", "Old timer" (hamster) or "Wise old fish" on the age line and Home card, and "Toffee is in their golden years: a little slower, a lot cosier, and loved just the same." (+25 stars). Pets never die. |
+| Growth | "Journey 2 of 4: a best friend, golden years ahead." |

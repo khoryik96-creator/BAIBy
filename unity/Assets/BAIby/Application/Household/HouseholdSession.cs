@@ -114,6 +114,7 @@ namespace BAIby.Application
         private readonly Dictionary<int, TeenRecord> teens = new Dictionary<int, TeenRecord>();
         private bool teenCrush;
         private readonly Dictionary<int, LifePath> paths = new Dictionary<int, LifePath>();
+        private readonly Dictionary<int, PetJourneyRecord> petJourneys = new Dictionary<int, PetJourneyRecord>();
         private readonly Dictionary<int, Dictionary<int, FriendRecord>> friends = new Dictionary<int, Dictionary<int, FriendRecord>>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
@@ -256,6 +257,48 @@ namespace BAIby.Application
                 return real;
             var aged = companion.AdoptedAt + age.Value;
             return aged > real ? aged : real;
+        }
+
+        // The pet's journey (PetJourney): its record, and celebrating what is newly done (an adventure, the show, a best
+        // friend, the golden years). Each pays stars once.
+        public PetJourneyRecord JourneyOf(int slot) => petJourneys.TryGetValue(slot, out var record) ? record : PetJourneyRecord.Empty;
+
+        public IReadOnlyList<PetJourneyGoal> NotePetJourney(int slot)
+        {
+            var state = Find(slot)?.PetState;
+            if (state == null || !state.IsGrown)
+                return Array.Empty<PetJourneyGoal>();
+            var day = PetCareDays.DayNumber(PetNow(slot));
+            var best = FriendsOf(slot).Values.Any(f => Friends.LevelOn(f, day) >= Friends.BestFrom);
+            var record = JourneyOf(slot);
+            var (goals, next) = PetJourney.Celebrate(record, best, PetJourney.IsSenior(state));
+            if (goals.Count == 0)
+                return goals;
+            var had = petJourneys.TryGetValue(slot, out var before);
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            petJourneys[slot] = next;
+            var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), goals.Count * ToddlerChapter.GoalStars);
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, gained.Level);
+            progress = gained;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    petJourneys[slot] = before;
+                else
+                    petJourneys.Remove(slot);
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return goals;
         }
 
         // The teen chapter (TeenChapter): whether the slot's child is a teen, its chapter, celebrating what its moments
@@ -502,6 +545,14 @@ namespace BAIby.Application
                 }
             }
 
+            // A grown pet's journey moments come first: an adventure, then the pet show.
+            if (companion.PetState != null)
+            {
+                var journeyDue = PetJourney.DueMoment(companion.PetState, JourneyOf(slot));
+                if (journeyDue != null && LifeEvents.Find(journeyDue) is LifeEvent journeyMoment)
+                    return journeyMoment;
+            }
+
             var fallouts = Friends.AnyFalloutReady(FriendsOf(slot), day);
             return companion.PetState != null
                 ? LifeEvents.For(companion.PetState.Species, companion.AdoptedAt.UtcTicks, day, record.LastId, fallouts)
@@ -523,6 +574,10 @@ namespace BAIby.Application
             var hadSchool = schoolKids.TryGetValue(slot, out var schoolBefore);
             var hadTeen = teens.TryGetValue(slot, out var teenBefore);
             var hadPath = paths.TryGetValue(slot, out var pathBefore);
+            var hadJourney = petJourneys.TryGetValue(slot, out var journeyBefore);
+            var journeyAfter = PetJourney.Answered(JourneyOf(slot), id);
+            if (!ReferenceEquals(journeyAfter, JourneyOf(slot)))
+                petJourneys[slot] = journeyAfter;
             var graduated = id == GrownUpChapter.PathMoment && GrownUpChapter.PathFor(choice) != LifePath.None;
             if (graduated)
                 paths[slot] = GrownUpChapter.PathFor(choice);
@@ -591,6 +646,10 @@ namespace BAIby.Application
                     paths[slot] = pathBefore;
                 else
                     paths.Remove(slot);
+                if (hadJourney)
+                    petJourneys[slot] = journeyBefore;
+                else
+                    petJourneys.Remove(slot);
                 progress = progressBefore;
                 pendingNews = newsBefore;
                 throw;
@@ -1854,6 +1913,9 @@ namespace BAIby.Application
             paths.Clear();
             foreach (var pair in manifest.Paths)
                 paths[pair.Key] = pair.Value;
+            petJourneys.Clear();
+            foreach (var pair in manifest.PetJourneys)
+                petJourneys[pair.Key] = pair.Value;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2096,6 +2158,15 @@ namespace BAIby.Application
 
             if (keptPaths.Count > 0)
                 manifest = manifest.WithPaths(keptPaths);
+            var keptJourneys = new Dictionary<int, PetJourneyRecord>();
+            foreach (var pair in petJourneys)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptJourneys[pair.Key] = pair.Value;
+            }
+
+            if (keptJourneys.Count > 0)
+                manifest = manifest.WithPetJourneys(keptJourneys);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {

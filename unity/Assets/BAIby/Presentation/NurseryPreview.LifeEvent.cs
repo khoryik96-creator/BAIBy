@@ -97,7 +97,8 @@ namespace BAIby.Presentation
             }
 
             petPanel = PetPanel.Care;
-            PaintPetRoom(line);
+            var journey = NotePetJourney(companion);
+            PaintPetRoom(journey != null && line != null ? line + " " + journey : line ?? journey);
         }
 
         // "Friends: Biscuit (good friend), Pepper (new friend)." for Growth (empty before the first playdate).

@@ -230,6 +230,35 @@ namespace BAIby.Simulation.Pets
             new LifeChoice("Art or drama school", Trait.Playful, "{0} gets a place at art and drama school. The world is their stage!"),
             new LifeChoice("Learn a trade", Trait.Brave, "{0} starts an apprenticeship, learning with their hands. So proud!"));
 
+        // The pet's journey (PetJourney): an adventure in each species' own way, then the pet show.
+        public static readonly IReadOnlyList<LifeEvent> PetJourneyMoments = new[]
+        {
+            new LifeEvent(PetJourney.AdventureMoment(Pets.Species.Dog), new[] { Pets.Species.Dog }, "A day at the beach! {0} has never seen so much sand.",
+                new LifeChoice("Chase the waves", Trait.Playful, "{0} chases every wave and comes back soggy and grinning."),
+                new LifeChoice("Dig a giant hole", Trait.Curious, "{0} digs to the middle of the earth (nearly). Best day ever."),
+                new LifeChoice("Paddle in, nice and slow", Trait.Brave, "One paw, two paws... {0} is swimming!")),
+            new LifeEvent(PetJourney.AdventureMoment(Pets.Species.Cat), new[] { Pets.Species.Cat }, "The garden door is open. {0} goes on a great expedition.",
+                new LifeChoice("Follow at a distance", Trait.Gentle, "{0} explores every flowerpot, then comes back to rub your legs."),
+                new LifeChoice("Bring the feather wand", Trait.Playful, "{0} pounces through the tall grass like a tiny tiger."),
+                new LifeChoice("Let them climb the tree", Trait.Brave, "{0} climbs the low branch and surveys the kingdom.")),
+            new LifeEvent(PetJourney.AdventureMoment(Pets.Species.Rabbit), new[] { Pets.Species.Rabbit }, "A sunny afternoon in a safe meadow pen. {0}'s nose is twitching.",
+                new LifeChoice("Scatter some clover", Trait.Curious, "{0} hops from clover to clover, nibbling every one."),
+                new LifeChoice("Sit quietly nearby", Trait.Gentle, "{0} flops in the sun right beside you."),
+                new LifeChoice("Set out a little tunnel", Trait.Playful, "{0} zooms through the tunnel and does the biggest binky!")),
+            new LifeEvent(PetJourney.AdventureMoment(Pets.Species.Hamster), new[] { Pets.Species.Hamster }, "You build {0} a cardboard castle with tunnels and towers.",
+                new LifeChoice("Hide seeds in the towers", Trait.Curious, "{0} finds every seed and stuffs their cheeks proudly."),
+                new LifeChoice("Add a wobbly bridge", Trait.Brave, "{0} crosses the wobbly bridge like a hero."),
+                new LifeChoice("Make a cosy bedroom", Trait.Gentle, "{0} moves in at once and naps in the castle.")),
+            new LifeEvent(PetJourney.AdventureMoment(Pets.Species.Fish), new[] { Pets.Species.Fish }, "Tank makeover day! New stones, new plants, a little bridge for {0}.",
+                new LifeChoice("Add a swim-through arch", Trait.Playful, "{0} swims through the arch again and again."),
+                new LifeChoice("Plant a leafy corner", Trait.Gentle, "{0} rests in the new leaves, calm and happy."),
+                new LifeChoice("Hide a treasure chest", Trait.Curious, "{0} inspects the treasure chest very seriously.")),
+            new LifeEvent(PetJourney.ShowMoment, Array.Empty<Species>(), "It's the local pet show! {0} is all brushed and ready.",
+                new LifeChoice("Show off a trick", Trait.Brave, "{0} does their best trick. A blue ribbon!"),
+                new LifeChoice("Just have fun meeting everyone", Trait.Friendly, "{0} makes lots of friends and wins the Friendliest Pet ribbon!"),
+                new LifeChoice("Stay calm and gentle", Trait.Gentle, "{0} is so calm the judges give them the Best Behaved ribbon!")),
+        };
+
         // Today's event for a pet, or null: about two days in three, never the same as the last one.
         // fallouts: whether a friendship is close enough for a little fall-out (30 or more).
         public static LifeEvent For(Species species, long seed, long day, string lastId, bool fallouts = false) =>
@@ -280,6 +309,12 @@ namespace BAIby.Simulation.Pets
 
             if (id == Graduation.Id)
                 return Graduation;
+            foreach (var e in PetJourneyMoments)
+            {
+                if (e.Id == id)
+                    return e;
+            }
+
 
             if (id == TalentShow.Id)
                 return TalentShow;

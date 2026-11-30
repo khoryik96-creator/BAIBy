@@ -134,6 +134,16 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.PetJourneys.Count > 0)
+            {
+                var journeys = new XElement("petjourneys");
+                foreach (var pair in manifest.PetJourneys)
+                    journeys.Add(new XElement("petjourney", new XAttribute("slot", pair.Key), new XAttribute("adventure", pair.Value.Adventure),
+                        new XAttribute("show", pair.Value.Show),
+                        new XAttribute("done", string.Join(" ", pair.Value.Celebrated.Select(g => (int)g)))));
+                root.Add(journeys);
+            }
+
             if (manifest.Paths.Count > 0)
             {
                 var paths = new XElement("paths");
@@ -375,6 +385,26 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var journeysElement = root.Element("petjourneys");
+                if (journeysElement != null)
+                {
+                    // A record that does not read starts again; goals a newer build added are dropped.
+                    var journeys = new Dictionary<int, PetJourneyRecord>();
+                    foreach (var element in journeysElement.Elements("petjourney"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        bool adventure, show;
+                        if (!slot.HasValue || !bool.TryParse((string)element.Attribute("adventure"), out adventure) ||
+                            !bool.TryParse((string)element.Attribute("show"), out show))
+                            continue;
+                        var done = Numbers((string)element.Attribute("done")).Where(n => Enum.IsDefined(typeof(PetJourneyGoal), n))
+                            .Select(n => (PetJourneyGoal)n);
+                        journeys[slot.Value] = new PetJourneyRecord(adventure, show, done);
+                    }
+
+                    manifest = manifest.WithPetJourneys(journeys);
+                }
+
                 var pathsElement = root.Element("paths");
                 if (pathsElement != null)
                 {
