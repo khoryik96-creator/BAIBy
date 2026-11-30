@@ -391,7 +391,7 @@ The included character is a prototype asset for checking animation and game feed
 | Star jar level 1 | "Bonus stars left today" starts at 170. |
 | Present basket | The "Present in …" countdown is 10 minutes shorter per level; at level 5 each everyday present holds 2 more stars. |
 
-## Journey: streak and badges
+## Journey: streak, badges, collection and life path
 
 | Step | Expected |
 | --- | --- |
@@ -399,6 +399,8 @@ The included character is a prototype asset for checking animation and game feed
 | Give 10 meals in all | **Little chef** shows a faint bronze medal and a green **Claim +10**; the star pill has a small amber dot. Claim: "+10 stars!", a solid bronze medal, the count now aims at 100, and the dot goes. |
 | Care on seven days in a row (playtest: **Next day** with care each day) | Each day fills a dot; on day 7 the toast reads "7 days in a row! +30 bonus stars". Missing a day starts the run at 1 again; the best run and every badge stay. |
 | Play Bubble pop rounds, open presents, buy upgrade levels | **Bubble popper**, **Present finder** and **Home builder** count up. |
+| Journey → **Collection** | Six shelves in two columns: **Medals** (of 21), **Upgrade levels** (of 20), **Star Shop looks**, **Colour palettes** (of 5), **Pet gifts** (of 15) and **Keepsakes** (a count), each with "N of M" and a green bar; a full shelf turns soft green. |
+| Journey → **Life path** | A row per companion (up to four): "Mia · Newborn", nine dots for Newborn to Grown up (done ones green, the current one larger and yellow) and what comes next ("Next: sitting up", "Next: little kid from day 35"). A pet has three dots: Young, Grown, Golden years. |
 
 ## Reminders
 
