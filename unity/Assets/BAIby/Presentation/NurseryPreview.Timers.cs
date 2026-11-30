@@ -64,8 +64,9 @@ namespace BAIby.Presentation
             {
                 if (string.IsNullOrEmpty(text))
                     return;
-                var rect = Box("Timer Badge", tile.transform, Vector2.one, Vector2.one, Vector2.zero, Vector2.zero);
-                rect.pivot = Vector2.one;
+                // On the tile's top edge, centred, so it never covers the tile's icon.
+                var rect = Box("Timer Badge", tile.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+                rect.pivot = new Vector2(0.5f, 0.5f);
                 var pill = Surface(rect, Paper);
                 SoftShapes.Pill(pill);
                 var label = Label("Timer Label", rect, "", 19, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
@@ -100,7 +101,8 @@ namespace BAIby.Presentation
 
             var rectTransform = (RectTransform)badge.Pill.transform;
             rectTransform.sizeDelta = new Vector2(Mathf.Max(TextWidth(badge.Label) + 22, 40), 32);
-            rectTransform.anchoredPosition = new Vector2(-6, -6);
+            rectTransform.anchoredPosition = new Vector2(0, 2);
+            SoftShapes.Lift(badge.Pill.gameObject);
         }
 
         // Where the next present will appear, while it is on its way: "Present in 1h 15m".
