@@ -633,10 +633,10 @@ namespace BAIby.Presentation
                         var chipWidth = PillWidth(playtestBadge, Px(10));
                         PlaceFromTop(playtestChip, 0, 0, y, y + 44, x, -x - chipWidth);
                     }
-
-                    y += 56;
                 }
 
+                // The row is kept even without chips: the level chip sits at its right end, under the gear.
+                y += 56;
                 y += 18;
                 var cardsTop = y;
                 Button first = null;
