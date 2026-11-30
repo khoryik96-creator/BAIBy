@@ -1,6 +1,6 @@
 # UI and progression overhaul
 
-**Status: slices 1 to 3 built** (room tabs, star pill, goal bars, species portraits; `ActionClock` badges, the present chip, the care-star notice and Home's Today card; the Arcade's Bubble pop and tap hearts on a daily play allowance of 150 full-rate stars). Slice 4 next.
+**Status: slices 1 to 4 built** (room tabs, star pill, goal bars, species portraits; `ActionClock` badges, the present chip, the care-star notice and Home's Today card; the Arcade's Bubble pop and tap hearts on a daily play allowance; upgrades). Slice 5 (Journey, badges, collection, streak) next.
 
 The goal: a cleaner, more modern look that is easy to read at a glance, and a game where progress is always visible and earning something always feels good. Some things are worth grinding by tapping; others wait on a timer, and every timer shows how long is left.
 
@@ -76,6 +76,19 @@ A pure `ActionClock` (Simulation) gives every action one state: **Ready**, **Coo
 3. **Generous but bounded:** the first 150 grind stars a day pay full rate; after that a round pays 1 star, and a chip says so ("Bonus stars left today: 40"). Nothing is ever taken away, and there are no paid skips. This keeps it fair for kids (Kids Category and Families rules).
 
 ### D. Upgrades (slice 4)
+
+**As built:** four household upgrades with effects the game applies directly. The bottle, bath and bed upgrades below
+would change care numbers in the simulation, and are left for later.
+
+- **Present basket:** presents come 10 minutes sooner per level; at level 5 each holds 2 more stars.
+- **Toy box:** Bubble pop lasts 3 seconds longer per level, with more golden bubbles.
+- **Star jar:** 20 more full-rate play stars a day per level.
+- **Cuddle cushion:** one tap fewer to fill a heart.
+
+They cost 40, 90, 160, 250 and 400 stars. Levels 3 to 5 build for 10 minutes, 1 hour and 4 hours, one at a time
+(`Upgrades`, `UpgradeChecks`, saved as `<upgrades levels="…" build="…" ready="…">`).
+
+**First plan:**
 
 Room items that level up with stars and make care better. Higher levels take real time to finish, shown with a ring.
 

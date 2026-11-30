@@ -379,6 +379,18 @@ The included character is a prototype asset for checking animation and game feed
 | **Done** | Back to the room the Arcade was opened from. |
 | Tap the baby or pet in its room again and again | Hearts and a giggle each time, and a white pill on the right counts "3 / 10"; the tenth tap reads "+1 star!" and pays a play star. |
 
+## Upgrades
+
+| Step | Expected |
+| --- | --- |
+| A room → **Grow** → **Upgrades** (or Today's goals → **Upgrades**) | "Upgrades", the stars to spend, and four white rows: **Present basket**, **Toy box**, **Star jar**, **Cuddle cushion**, each with "Lv 0", what it does, five grey pips and a butter "40 stars" button (grey when you can't afford it). |
+| Buy a level 1 | "Toy box is now level 1!", a star burst, the first pip turns yellow, the button reads "90 stars", and the star pill drops by 40. |
+| Buy level 3 of anything | The button reads "Ready in 10m" and counts down each second; the next pip is butter while it builds; every other button says one builds at a time. After 10 minutes the level is there (also after closing the sheet or the game). |
+| Toy box level 2, then the Arcade | Rounds last 36 seconds and golden bubbles come more often. |
+| Cuddle cushion level 3 | The tap-heart meter reads "x / 7". |
+| Star jar level 1 | "Bonus stars left today" starts at 170. |
+| Present basket | The "Present in …" countdown is 10 minutes shorter per level; at level 5 each everyday present holds 2 more stars. |
+
 ## Reminders
 
 | Step | Expected |

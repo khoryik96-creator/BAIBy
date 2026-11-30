@@ -353,6 +353,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The household's upgrades (Upgrades): levels and the one being built. Saved while there are any.
+        public UpgradeRecord Upgrades { get; private set; } = UpgradeRecord.Empty;
+
+        public HouseholdManifest WithUpgrades(UpgradeRecord upgrades)
+        {
+            var copy = Copy();
+            copy.Upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
+            return copy;
+        }
+
         // Each companion's presents (Drops), by slot, and the palette coats the household has. Saved while there are any.
         public IReadOnlyDictionary<int, DropRecord> Drops { get; private set; } = new Dictionary<int, DropRecord>();
         public IReadOnlyList<PetCoat> Palettes { get; private set; } = Array.Empty<PetCoat>();
@@ -455,6 +465,7 @@ namespace BAIby.Application
                 WantsMet = WantsMet,
                 Drops = Drops,
                 Palettes = Palettes,
+                Upgrades = Upgrades,
                 Personalities = Personalities,
                 Traits = Traits,
                 Toddlers = Toddlers,

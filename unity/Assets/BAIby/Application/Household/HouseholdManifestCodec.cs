@@ -225,6 +225,14 @@ namespace BAIby.Application
                 root.Add(minds);
             }
 
+            if (!manifest.Upgrades.IsEmpty)
+            {
+                var upgrades = manifest.Upgrades;
+                root.Add(new XElement("upgrades", new XAttribute("levels", string.Join(" ", upgrades.Levels)),
+                    upgrades.Building.HasValue ? new XAttribute("build", (int)upgrades.Building.Value) : null,
+                    upgrades.Building.HasValue ? new XAttribute("ready", upgrades.ReadyTicks) : null));
+            }
+
             if (manifest.Drops.Count > 0 || manifest.Palettes.Count > 0)
             {
                 var drops = new XElement("drops", new XAttribute("palettes", string.Join(" ", manifest.Palettes.Select(c => (int)c))));
@@ -609,6 +617,21 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithDrops(drops, palettes);
+                }
+
+                // Upgrades: levels this build does not know are ignored; a build that does not read is dropped.
+                var upgraded = root.Element("upgrades");
+                if (upgraded != null)
+                {
+                    var levels = new List<int>();
+                    foreach (var token in ((string)upgraded.Attribute("levels") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                        levels.Add(int.TryParse(token, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var level) ? level : 0);
+                    UpgradeItem? building = null;
+                    long ready = 0;
+                    if (int.TryParse((string)upgraded.Attribute("build"), out var item) && Enum.IsDefined(typeof(UpgradeItem), item) &&
+                        long.TryParse((string)upgraded.Attribute("ready"), out ready) && ready > 0)
+                        building = (UpgradeItem)item;
+                    manifest = manifest.WithUpgrades(new UpgradeRecord(levels, building, ready));
                 }
 
                 var given = root.Element("gifts");

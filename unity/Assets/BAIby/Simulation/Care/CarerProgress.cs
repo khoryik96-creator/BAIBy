@@ -202,11 +202,12 @@ namespace BAIby.Simulation
 
         // Stars earned in play (a round of the Arcade, a full heart of taps): in full until today's play allowance is
         // used, then one for every SlowPlay earned, and at least one for any round that earned something.
-        public static (CarerProgress Progress, ProgressNews News) Play(CarerProgress progress, long day, int earned)
+        public static (CarerProgress Progress, ProgressNews News) Play(CarerProgress progress, long day, int earned,
+            int cap = DailyPlayCap)
         {
             var current = On(progress, day);
             earned = Math.Max(0, earned);
-            var full = Math.Min(earned, Math.Max(0, DailyPlayCap - current.PlayStarsToday));
+            var full = Math.Min(earned, Math.Max(0, cap - current.PlayStarsToday));
             var rest = earned - full;
             var slow = rest > 0 ? Math.Max(1, rest / SlowPlay) : 0;
             return Gain(current, full + slow, current.CareStarsToday, current.Goals, current.BonusTaken, Array.Empty<GoalKind>(), false,
@@ -214,7 +215,8 @@ namespace BAIby.Simulation
         }
 
         // Play stars still paid in full today.
-        public static int PlayLeft(CarerProgress progress, long day) => Math.Max(0, DailyPlayCap - On(progress, day).PlayStarsToday);
+        public static int PlayLeft(CarerProgress progress, long day, int cap = DailyPlayCap) =>
+            Math.Max(0, cap - On(progress, day).PlayStarsToday);
 
         private static (CarerProgress, ProgressNews) Gain(CarerProgress current, int gained, int careToday, IEnumerable<DailyGoal> goals,
             bool bonusTaken, IReadOnlyList<GoalKind> completed, bool all, int? playToday = null)

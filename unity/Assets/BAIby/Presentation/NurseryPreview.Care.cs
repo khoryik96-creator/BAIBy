@@ -116,6 +116,7 @@ namespace BAIby.Presentation
             // Grow: growth and the journal, the routine (BuildRoutine adds it) and, in playtests, Next day.
             developmentButton = CareTile("Development", careActions, "Growth", "Growth", FernSoft,
                 () => ShowPanel(NurseryPanel.Development));
+            var upgradesTile = CareTile("Upgrades", careActions, "Upgrades", "Plus", Lilac, ShowUpgrades);
             previewDayButton = CareTile("Preview next day", careActions, "Next day", "NextDay", Mist, NextPreviewDay);
             // Style: outfits and the room.
             styleButton = CareTile("Style", careActions, "Outfit", "Style", Blush, () => ShowPanel(NurseryPanel.Style));
@@ -126,6 +127,7 @@ namespace BAIby.Presentation
                 Tab(tile, RoomTab.Play);
             Tab(developmentButton, RoomTab.Grow);
             Tab(previewDayButton, RoomTab.Grow);
+            Tab(upgradesTile, RoomTab.Grow);
             Tab(styleButton, RoomTab.Style);
             Tab(decorButton, RoomTab.Style);
             careTabBar = new TabBar("Care Tabs", panel, PickRoomTab);

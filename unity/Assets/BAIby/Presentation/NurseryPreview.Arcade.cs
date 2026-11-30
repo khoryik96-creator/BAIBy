@@ -30,7 +30,8 @@ namespace BAIby.Presentation
             view = HouseholdView.Arcade;
             ApplyHouseholdView();
             arcade.Root.SetActive(true);
-            arcade.Begin(household.PlayLeft);
+            arcade.Begin(household.PlayLeft, Upgrades.ArcadeExtraSeconds(household.Upgrade(UpgradeItem.ToyBox)),
+                Upgrades.GoldenChance(household.Upgrade(UpgradeItem.ToyBox)));
         }
 
         private void CloseArcade()
@@ -86,7 +87,8 @@ namespace BAIby.Presentation
             if (household == null)
                 return;
             tapHearts++;
-            if (tapHearts >= ProgressRules.TapsPerStar)
+            var taps = Upgrades.TapsPerStar(household.Upgrade(UpgradeItem.CuddleCushion));
+            if (tapHearts >= taps)
             {
                 tapHearts = 0;
                 try
@@ -110,7 +112,7 @@ namespace BAIby.Presentation
                 rect.anchoredPosition = Vector2.zero;
             }
 
-            tapMeter.Label.text = tapHearts == 0 ? "+1 star!" : $"{tapHearts} / {ProgressRules.TapsPerStar}";
+            tapMeter.Label.text = tapHearts == 0 ? "+1 star!" : $"{tapHearts} / {taps}";
             ((RectTransform)tapMeter.Pill.transform).sizeDelta = new Vector2(PillWidth(tapMeter.Label, Px(10) + 30) + Px(8), 48);
             tapMeter.Pill.gameObject.SetActive(true);
             tapMeter.Pill.transform.SetAsLastSibling();
@@ -120,7 +122,9 @@ namespace BAIby.Presentation
         private sealed class ArcadePanel
         {
             public const float Height = 760;
-            private const float RoundTime = 30;
+            private const float BaseTime = 30;
+            private float roundTime = BaseTime;
+            private double goldenChance = 0.12;
             private const int Pool = 10;
             private static readonly Color BubbleBlue = new Color(0.74f, 0.88f, 1f, 0.95f);
             private static readonly Color Golden = new Color(0.98f, 0.82f, 0.32f, 1f);
@@ -180,7 +184,7 @@ namespace BAIby.Presentation
                     FontStyle.Bold);
                 result.rectTransform.offsetMin = new Vector2(24, 140);
                 result.rectTransform.offsetMax = new Vector2(-24, -40);
-                again = ActionButton("Arcade again", field, 0.2f, 0.8f, 0, 0, () => Begin(playLeft), Fern, Color.white);
+                again = ActionButton("Arcade again", field, 0.2f, 0.8f, 0, 0, () => Begin(playLeft, roundTime - BaseTime, goldenChance), Fern, Color.white);
                 again.GetComponentInChildren<Text>().text = "Play again";
                 var againRect = (RectTransform)again.transform;
                 againRect.anchorMin = new Vector2(0.2f, 0);
@@ -192,9 +196,11 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Begin(int left)
+            public void Begin(int left, float extraSeconds, double golden)
             {
                 playLeft = left;
+                roundTime = BaseTime + Mathf.Max(0, extraSeconds);
+                goldenChance = golden;
                 running = true;
                 clock = 0;
                 spawnIn = 0;
@@ -208,7 +214,7 @@ namespace BAIby.Presentation
 
             private void ShowStatus() =>
                 status.text = running
-                    ? $"Score {score} · {Mathf.CeilToInt(Mathf.Max(0, RoundTime - clock))}s left · golden bubbles are 5!"
+                    ? $"Score {score} · {Mathf.CeilToInt(Mathf.Max(0, roundTime - clock))}s left · golden bubbles are 5!"
                     : $"Bonus stars left today: {playLeft}";
 
             public void Tick(float delta)
@@ -216,7 +222,7 @@ namespace BAIby.Presentation
                 if (!running)
                     return;
                 clock += delta;
-                if (clock >= RoundTime)
+                if (clock >= roundTime)
                 {
                     End();
                     return;
@@ -225,7 +231,7 @@ namespace BAIby.Presentation
                 spawnIn -= delta;
                 if (spawnIn <= 0)
                 {
-                    spawnIn = Mathf.Lerp(0.7f, 0.38f, clock / RoundTime);
+                    spawnIn = Mathf.Lerp(0.7f, 0.38f, clock / roundTime);
                     Spawn();
                 }
 
@@ -252,7 +258,7 @@ namespace BAIby.Presentation
                 {
                     if (bubbles[i].Button.gameObject.activeSelf)
                         continue;
-                    var golden = random.NextDouble() < 0.12;
+                    var golden = random.NextDouble() < goldenChance;
                     var size = golden ? 92f : 100f + (float)random.NextDouble() * 40f;
                     var width = field.rect.width;
                     var x = (float)(random.NextDouble() - 0.5) * (width - size - 40);

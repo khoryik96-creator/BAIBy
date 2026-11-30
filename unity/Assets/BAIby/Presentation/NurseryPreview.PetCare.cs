@@ -76,6 +76,8 @@ namespace BAIby.Presentation
             petRoutineButton.gameObject.SetActive(false);
             petDecorButton = CareTile("Pet decor", petVerbArea, "Room", "Decor", Sky, OpenDecor);
             petArcadeButton = CareTile("Pet arcade", petVerbArea, "Arcade", "Star", Butter, ShowArcade);
+            petUpgradesButton = CareTile("Pet upgrades", petVerbArea, "Upgrades", "Plus", Lilac, ShowUpgrades);
+            Tab(petUpgradesButton, RoomTab.Grow);
             Tab(petArcadeButton, RoomTab.Play);
             Tab(petGrowthButton, RoomTab.Grow);
             Tab(petRoutineButton, RoomTab.Grow);

@@ -106,6 +106,7 @@ namespace BAIby.Application
         private readonly List<GiftRecord> gifts = new List<GiftRecord>();
         private readonly Dictionary<int, DropRecord> drops = new Dictionary<int, DropRecord>();
         private readonly List<PetCoat> palettes = new List<PetCoat>();
+        private UpgradeRecord upgrades = UpgradeRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
         private readonly Dictionary<int, ToddlerRecord> toddlers = new Dictionary<int, ToddlerRecord>();
@@ -738,7 +739,7 @@ namespace BAIby.Application
                 return false;
             var record = DropsFor(companion);
             rare = record.RareWaiting;
-            return Drops.DropReady(record, companion.AdoptedAt.UtcTicks, PetNow(slot));
+            return Drops.DropReady(record, companion.AdoptedAt.UtcTicks, PetNow(slot), PresentSooner);
         }
 
         // When a companion's next everyday present comes, on its own clock (PetNow), for the room's countdown.
@@ -747,7 +748,7 @@ namespace BAIby.Application
             var companion = Find(slot);
             if (companion == null || (companion.PetState == null && companion.State == null))
                 return null;
-            return Drops.NextDropAt(DropsFor(companion), companion.AdoptedAt.UtcTicks);
+            return Drops.NextDropAt(DropsFor(companion), companion.AdoptedAt.UtcTicks, PresentSooner);
         }
 
         // Notes today for the seven-day run when every bar is at 75% or more (saved only when it changes the run).
@@ -789,7 +790,7 @@ namespace BAIby.Application
                 return 0;
             var progressBefore = progress;
             var newsBefore = pendingNews;
-            var (next, news) = ProgressRules.Play(progress, PetCareDays.DayNumber(now()), earned);
+            var (next, news) = ProgressRules.Play(progress, PetCareDays.DayNumber(now()), earned, PlayCap);
             var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
             pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
                 pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
@@ -809,7 +810,40 @@ namespace BAIby.Application
         }
 
         // Play stars still paid in full today.
-        public int PlayLeft => ProgressRules.PlayLeft(progress, PetCareDays.DayNumber(now()));
+        public int PlayLeft => ProgressRules.PlayLeft(progress, PetCareDays.DayNumber(now()), PlayCap);
+
+        private int PlayCap => Simulation.Upgrades.PlayCap(Upgrade(UpgradeItem.StarJar));
+        private TimeSpan PresentSooner => Simulation.Upgrades.PresentSooner(Upgrade(UpgradeItem.PresentBasket));
+
+        // The household's upgrades, with a finished build counted (Upgrades.Settle; saved on the next write).
+        public UpgradeRecord Upgrades => Simulation.Upgrades.Settle(upgrades, now());
+
+        public int Upgrade(UpgradeItem item) => Upgrades.LevelOf(item);
+
+        // Buys an upgrade's next level with stars: ready at once, or building with a countdown (levels 3 to 5).
+        public UpgradeResult BuyUpgrade(UpgradeItem item)
+        {
+            var current = ProgressRules.On(progress, PetCareDays.DayNumber(now()));
+            var (record, paid, result) = Simulation.Upgrades.Buy(upgrades, current, item, now());
+            if (result != UpgradeResult.Done && result != UpgradeResult.Building)
+                return result;
+            var upgradesBefore = upgrades;
+            var progressBefore = progress;
+            upgrades = record;
+            progress = paid;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                upgrades = upgradesBefore;
+                progress = progressBefore;
+                throw;
+            }
+
+            return result;
+        }
 
         // Picks up the companion's present: stars go to the carer (outside the daily cap), a palette to the household.
         public (DropKind Kind, int Stars, PetCoat Palette) CollectDrop(int slot)
@@ -818,7 +852,10 @@ namespace BAIby.Application
             if (companion == null || (companion.PetState == null && companion.State == null))
                 return (DropKind.None, 0, default);
             var record = DropsFor(companion);
-            var found = Drops.Collect(record, companion.AdoptedAt.UtcTicks, PetNow(slot), companion.PetState != null, palettes);
+            var found = Drops.Collect(record, companion.AdoptedAt.UtcTicks, PetNow(slot), companion.PetState != null, palettes, PresentSooner);
+            var extra = found.Kind == DropKind.Stars ? Simulation.Upgrades.PresentExtraStars(Upgrade(UpgradeItem.PresentBasket)) : 0;
+            if (extra > 0)
+                found = (found.Kind, found.Stars + extra, found.Palette, found.Record);
             if (found.Kind == DropKind.None)
                 return (DropKind.None, 0, default);
             var had = drops.TryGetValue(slot, out var before);
@@ -1964,6 +2001,7 @@ namespace BAIby.Application
             }
             palettes.Clear();
             palettes.AddRange(manifest.Palettes);
+            upgrades = manifest.Upgrades;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
                 wantsMet[pair.Key] = pair.Value;
@@ -2134,6 +2172,8 @@ namespace BAIby.Application
 
             if (keptDrops.Count > 0 || palettes.Count > 0)
                 manifest = manifest.WithDrops(keptDrops, palettes);
+            if (!upgrades.IsEmpty)
+                manifest = manifest.WithUpgrades(upgrades);
             var keptMinds = new Dictionary<int, Personality>();
             foreach (var pair in personalities)
             {

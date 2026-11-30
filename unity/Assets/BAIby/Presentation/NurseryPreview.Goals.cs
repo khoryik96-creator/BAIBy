@@ -14,7 +14,7 @@ namespace BAIby.Presentation
         private GoalsPanel goalsPanel;
 
         private void BuildGoalsPanel() =>
-            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), CloseGoals, ShowShop);
+            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), CloseGoals, ShowShop, ShowUpgrades);
 
         private void ShowGoals()
         {
@@ -119,7 +119,7 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public GoalsPanel(RectTransform content, Action close, Action shop)
+            public GoalsPanel(RectTransform content, Action close, Action shop, Action upgrades)
             {
                 Root = content.parent.gameObject;
                 var heading = Label("Goals Heading", content, "Today's goals", 38, Ink, TextAnchor.MiddleLeft,
@@ -166,11 +166,16 @@ namespace BAIby.Presentation
                 FitText(bonus, 15, 22);
                 PlaceFromTop(bonus.rectTransform, 0, 1, 478, 548);
                 // Spend stars on free looks; nothing here costs money.
-                var shopButton = ActionButton("Open star shop", content, 0, 1, 0, 0, shop, Butter, ButterInk);
+                var shopButton = ActionButton("Open star shop", content, 0, 0.5f, 0, 0, shop, Butter, ButterInk);
                 shopButton.GetComponentInChildren<Text>().text = "Star Shop";
-                PlaceFromTop((RectTransform)shopButton.transform, 0, 1, 560, 640, 3, 3);
+                PlaceFromTop((RectTransform)shopButton.transform, 0, 0.5f, 560, 640, 3, 8);
                 SoftShapes.Round(shopButton.image, 1f);
                 SoftShapes.Lift(shopButton.gameObject);
+                var upgradesButton = ActionButton("Open upgrades", content, 0.5f, 1, 0, 0, upgrades, Fern, Color.white);
+                upgradesButton.GetComponentInChildren<Text>().text = "Upgrades";
+                PlaceFromTop((RectTransform)upgradesButton.transform, 0.5f, 1, 560, 640, 8, 3);
+                SoftShapes.Round(upgradesButton.image, 1f);
+                SoftShapes.Lift(upgradesButton.gameObject);
                 Root.SetActive(false);
             }
 
