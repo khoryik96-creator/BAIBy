@@ -245,6 +245,16 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each school kid's chapter so far (SchoolChapter), by slot. Saved while any are kept.
+        public IReadOnlyDictionary<int, SchoolRecord> SchoolKids { get; private set; } = new Dictionary<int, SchoolRecord>();
+
+        public HouseholdManifest WithSchoolKids(IReadOnlyDictionary<int, SchoolRecord> schoolKids)
+        {
+            var copy = Copy();
+            copy.SchoolKids = new Dictionary<int, SchoolRecord>(schoolKids ?? throw new ArgumentNullException(nameof(schoolKids)));
+            return copy;
+        }
+
         // Each little kid's chapter so far (KidChapter), by slot. Saved while any are kept.
         public IReadOnlyDictionary<int, KidRecord> Kids { get; private set; } = new Dictionary<int, KidRecord>();
 
@@ -410,6 +420,7 @@ namespace BAIby.Application
                 Toddlers = Toddlers,
                 Friends = Friends,
                 Kids = Kids,
+                SchoolKids = SchoolKids,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

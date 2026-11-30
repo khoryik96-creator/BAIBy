@@ -563,6 +563,12 @@
     "Away": 1,
     "Helper": 2
   },
+  "SchoolGoal": {
+    "ReportCard": 0,
+    "RodeABike": 1,
+    "TalentShow": 2,
+    "MadeUp": 3
+  },
   "ShopKind": {
     "Outfit": 0,
     "PetColour": 1

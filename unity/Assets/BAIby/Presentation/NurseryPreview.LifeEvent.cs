@@ -82,7 +82,7 @@ namespace BAIby.Presentation
                 ShowPanel(NurseryPanel.Care);
                 Paint(Reaction.None); // Growth picks up the new trait
                 // A playdate is a toddler's first friend.
-                var chapter = (answeredSocial == SocialKind.Playdate ? NoteToddler(friend: true) : null) ?? NoteKid();
+                var chapter = (answeredSocial == SocialKind.Playdate ? NoteToddler(friend: true) : null) ?? NoteKid() ?? NoteSchool();
                 if (line != null)
                     status.text = chapter != null ? line + " " + chapter : line;
                 return;

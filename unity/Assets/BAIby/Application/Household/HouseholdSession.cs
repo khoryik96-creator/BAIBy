@@ -110,6 +110,7 @@ namespace BAIby.Application
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
         private readonly Dictionary<int, ToddlerRecord> toddlers = new Dictionary<int, ToddlerRecord>();
         private readonly Dictionary<int, KidRecord> kids = new Dictionary<int, KidRecord>();
+        private readonly Dictionary<int, SchoolRecord> schoolKids = new Dictionary<int, SchoolRecord>();
         private readonly Dictionary<int, Dictionary<int, FriendRecord>> friends = new Dictionary<int, Dictionary<int, FriendRecord>>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
@@ -254,6 +255,55 @@ namespace BAIby.Application
             return aged > real ? aged : real;
         }
 
+        // The school kid chapter (SchoolChapter): whether the slot's child is a school kid, its chapter, and noting
+        // homework (story time) and making up after a fall-out. Newly completed goals pay stars and come back.
+        public bool IsSchoolKid(int slot) => SchoolChapter.IsSchoolKid(Find(slot)?.State);
+
+        public SchoolRecord SchoolOf(int slot) => schoolKids.TryGetValue(slot, out var record) ? record : SchoolRecord.Empty;
+
+        public IReadOnlyList<SchoolGoal> NoteSchool(int slot, bool homework = false)
+        {
+            if (!IsSchoolKid(slot))
+                return Array.Empty<SchoolGoal>();
+            var record = SchoolOf(slot);
+            if (homework)
+                record = SchoolChapter.AfterHomework(record);
+            if (!record.MadeUp && FriendsOf(slot).Values.Any(f => f.MadeUp > 0))
+                record = record.With(madeUp: true);
+            var (goals, next) = SchoolChapter.Celebrate(record);
+            var had = schoolKids.TryGetValue(slot, out var before);
+            if ((had && ReferenceEquals(before, next)) || (!had && ReferenceEquals(next, SchoolRecord.Empty)))
+                return goals;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            schoolKids[slot] = next;
+            if (goals.Count > 0)
+            {
+                var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), goals.Count * ToddlerChapter.GoalStars);
+                var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+                pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                    pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, gained.Level);
+                progress = gained;
+            }
+
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    schoolKids[slot] = before;
+                else
+                    schoolKids.Remove(slot);
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return goals;
+        }
+
         // The little kid chapter (KidChapter): whether the slot's child is a little kid, its chapter, and noting playtime
         // (hobby practice) and best friends. Newly completed goals pay their stars and come back to celebrate.
         public bool IsLittleKid(int slot) => KidChapter.IsLittleKid(Find(slot)?.State);
@@ -376,6 +426,12 @@ namespace BAIby.Application
                     return LifeEvents.School;
                 if (kid.Hobby == Hobby.None)
                     return LifeEvents.HobbyChoice;
+                if (SchoolChapter.IsSchoolKid(companion.State))
+                {
+                    var due = SchoolChapter.DueMoment(SchoolOf(slot));
+                    if (due != null)
+                        return LifeEvents.Find(due);
+                }
             }
 
             var fallouts = Friends.AnyFalloutReady(FriendsOf(slot), day);
@@ -396,6 +452,11 @@ namespace BAIby.Application
             var picked = happening.Choices[choice];
             var day = PetCareDays.DayNumber(PetNow(slot));
             var hadKid = kids.TryGetValue(slot, out var kidBefore);
+            var hadSchool = schoolKids.TryGetValue(slot, out var schoolBefore);
+            if (id == SchoolChapter.BikeMoment)
+                schoolKids[slot] = SchoolOf(slot).With(bike: true);
+            else if (id == SchoolChapter.ShowMoment)
+                schoolKids[slot] = SchoolOf(slot).With(talentShow: true);
             if (id == KidChapter.SchoolMoment)
                 kids[slot] = KidOf(slot).With(schoolDay: true);
             else if (id == KidChapter.HobbyMoment)
@@ -441,6 +502,10 @@ namespace BAIby.Application
                     kids[slot] = kidBefore;
                 else
                     kids.Remove(slot);
+                if (hadSchool)
+                    schoolKids[slot] = schoolBefore;
+                else
+                    schoolKids.Remove(slot);
                 progress = progressBefore;
                 pendingNews = newsBefore;
                 throw;
@@ -1694,6 +1759,9 @@ namespace BAIby.Application
             kids.Clear();
             foreach (var pair in manifest.Kids)
                 kids[pair.Key] = pair.Value;
+            schoolKids.Clear();
+            foreach (var pair in manifest.SchoolKids)
+                schoolKids[pair.Key] = pair.Value;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -1909,6 +1977,15 @@ namespace BAIby.Application
 
             if (keptKids.Count > 0)
                 manifest = manifest.WithKids(keptKids);
+            var keptSchool = new Dictionary<int, SchoolRecord>();
+            foreach (var pair in schoolKids)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptSchool[pair.Key] = pair.Value;
+            }
+
+            if (keptSchool.Count > 0)
+                manifest = manifest.WithSchoolKids(keptSchool);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {
