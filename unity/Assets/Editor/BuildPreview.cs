@@ -49,5 +49,48 @@ namespace BAIby.Editor
                 PlayerSettings.WebGL.template = previousTemplate;
             }
         }
+
+        // A test APK for phones: debug-signed (no keystore needed), portrait, IL2CPP ARM64 (64-bit only phones run it).
+        // The store build will add a release keystore, an app bundle and the icons (docs/store-release.md).
+        [MenuItem("BAIby/Build Android Test APK")]
+        public static void BuildAndroid()
+        {
+            var scenes = EditorBuildSettings.scenes
+                .Where(scene => scene.enabled)
+                .Select(scene => scene.path)
+                .ToArray();
+
+            if (scenes.Length == 0)
+                throw new BuildFailedException("Enable the Nursery scene in Build Profiles before building.");
+
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new BuildFailedException("Install Android Build Support for this Unity editor.");
+
+            PlayerSettings.productName = "BAIby";
+            PlayerSettings.companyName = "BAIby";
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.baiby.preview");
+            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.Android.useCustomKeystore = false;
+            EditorUserBuildSettings.buildAppBundle = false;
+
+            var output = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "build", "Android", "BAIby.apk"));
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = output,
+                target = BuildTarget.Android,
+            });
+
+            if (report.summary.result != BuildResult.Succeeded || !File.Exists(output))
+                throw new BuildFailedException($"Android test build failed: {report.summary.result}.");
+
+            Debug.Log($"BAIby Android test APK written to {output}");
+        }
     }
 }
