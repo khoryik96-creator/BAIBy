@@ -134,6 +134,17 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Kids.Count > 0)
+            {
+                var kids = new XElement("kids");
+                foreach (var pair in manifest.Kids)
+                    kids.Add(new XElement("kid", new XAttribute("slot", pair.Key), new XAttribute("school", pair.Value.SchoolDay),
+                        new XAttribute("hobby", (int)pair.Value.Hobby), new XAttribute("practice", pair.Value.Practice),
+                        new XAttribute("best", pair.Value.BestFriend),
+                        new XAttribute("done", string.Join(" ", pair.Value.Celebrated.Select(g => (int)g)))));
+                root.Add(kids);
+            }
+
             if (manifest.Friends.Count > 0)
             {
                 var friends = new XElement("friends");
@@ -334,6 +345,29 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var kidsElement = root.Element("kids");
+                if (kidsElement != null)
+                {
+                    // A record that does not read starts again; goals a newer build added are dropped.
+                    var kids = new Dictionary<int, KidRecord>();
+                    foreach (var element in kidsElement.Elements("kid"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var hobby = (int?)element.Attribute("hobby");
+                        var practice = (int?)element.Attribute("practice");
+                        bool school, best;
+                        if (!slot.HasValue || !hobby.HasValue || !practice.HasValue ||
+                            !bool.TryParse((string)element.Attribute("school"), out school) ||
+                            !bool.TryParse((string)element.Attribute("best"), out best))
+                            continue;
+                        var done = Numbers((string)element.Attribute("done")).Where(n => Enum.IsDefined(typeof(KidGoal), n)).Select(n => (KidGoal)n);
+                        kids[slot.Value] = new KidRecord(school, Enum.IsDefined(typeof(Hobby), hobby.Value) ? (Hobby)hobby.Value : Hobby.None,
+                            practice.Value, best, done);
+                    }
+
+                    manifest = manifest.WithKids(kids);
+                }
+
                 var friendsElement = root.Element("friends");
                 if (friendsElement != null)
                 {

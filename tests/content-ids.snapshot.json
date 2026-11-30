@@ -278,6 +278,12 @@
     "Tidy": 2,
     "Rest": 3
   },
+  "Hobby": {
+    "None": 0,
+    "Music": 1,
+    "Drawing": 2,
+    "Swimming": 3
+  },
   "JournalKind": {
     "Arrival": 0,
     "Milestone": 1,
@@ -289,6 +295,12 @@
     "FirstWords": 7,
     "Talk": 8,
     "BigTalk": 9
+  },
+  "KidGoal": {
+    "FirstSchoolDay": 0,
+    "PickedHobby": 1,
+    "HobbyShowcase": 2,
+    "BestFriend": 3
   },
   "MomentStatus": {
     "Pending": 0,
