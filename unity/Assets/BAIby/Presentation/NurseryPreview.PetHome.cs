@@ -40,7 +40,7 @@ namespace BAIby.Presentation
                 if (card.Picture.sprite != sprite)
                     card.Picture.sprite = sprite;
                 card.Picture.enabled = sprite != null;
-                card.Stage.text = StageDay(PetStageTitle(state.Species, state.Stage), state.Age);
+                card.Stage.text = StageDay(PetLifeTitle(state), state.Age);
                 if (card.Resting)
                 {
                     ShowMood(card, "Resting quietly", Mist, Muted, Divider);

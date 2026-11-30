@@ -245,6 +245,16 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each pet's journey so far (PetJourney), by slot. Saved while any are kept.
+        public IReadOnlyDictionary<int, PetJourneyRecord> PetJourneys { get; private set; } = new Dictionary<int, PetJourneyRecord>();
+
+        public HouseholdManifest WithPetJourneys(IReadOnlyDictionary<int, PetJourneyRecord> journeys)
+        {
+            var copy = Copy();
+            copy.PetJourneys = new Dictionary<int, PetJourneyRecord>(journeys ?? throw new ArgumentNullException(nameof(journeys)));
+            return copy;
+        }
+
         // The path each grown-up chose at graduation (GrownUpChapter), by slot. Saved while any are kept.
         public IReadOnlyDictionary<int, LifePath> Paths { get; private set; } = new Dictionary<int, LifePath>();
 
@@ -454,6 +464,7 @@ namespace BAIby.Application
                 Teens = Teens,
                 TeenCrush = TeenCrush,
                 Paths = Paths,
+                PetJourneys = PetJourneys,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

@@ -498,6 +498,12 @@
     "Sock": 13,
     "CloverLeaf": 14
   },
+  "PetJourneyGoal": {
+    "Adventure": 0,
+    "PetShow": 1,
+    "BestFriend": 2,
+    "GoldenYears": 3
+  },
   "PetMeter": {
     "Fullness": 0,
     "Energy": 1,
