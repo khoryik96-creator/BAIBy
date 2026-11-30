@@ -285,7 +285,7 @@ namespace BAIby.Presentation
             var personality = household.PersonalityOf(companion.Slot);
             var ageLine = personality.HasValue ? age.text + " · " + Rescue.Describe(personality.Value) : age.text;
             development.UpdatePet(state, ageLine, petStatus.text, session.Growth, session.Bonding, session.Trust, meals,
-                TraitLine(companion.Slot) + GiftShelfLine(companion.Slot, state.Name).Trim());
+                TraitLine(companion.Slot) + FriendsLine(companion.Slot) + GiftShelfLine(companion.Slot, state.Name).Trim());
             doctor.UpdateFor(state.Name, care, session.CanVisitVet, petVetText, session.MedicineCourse, true);
             petStage.SetCondition(care.Condition, state.ShySkill != MotorSkill.None);
         }

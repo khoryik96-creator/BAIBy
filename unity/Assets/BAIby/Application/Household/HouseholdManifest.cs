@@ -245,6 +245,16 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each companion's friends (Friends), as slot and friend. Saved while any are kept.
+        public IReadOnlyList<SlotFriend> Friends { get; private set; } = Array.Empty<SlotFriend>();
+
+        public HouseholdManifest WithFriends(IEnumerable<SlotFriend> friends)
+        {
+            var copy = Copy();
+            copy.Friends = (friends ?? throw new ArgumentNullException(nameof(friends))).ToList().AsReadOnly();
+            return copy;
+        }
+
         // Each toddler's chapter so far (ToddlerChapter), by slot. Saved while any are kept.
         public IReadOnlyDictionary<int, ToddlerRecord> Toddlers { get; private set; } = new Dictionary<int, ToddlerRecord>();
 
@@ -388,6 +398,7 @@ namespace BAIby.Application
                 Personalities = Personalities,
                 Traits = Traits,
                 Toddlers = Toddlers,
+                Friends = Friends,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.
@@ -503,5 +514,18 @@ namespace BAIby.Application
         public int Slot { get; }
         public PetGift Gift { get; }
         public long At { get; }
+    }
+
+    // A friend of the companion in a slot (Friends).
+    public readonly struct SlotFriend
+    {
+        public SlotFriend(int slot, FriendRecord friend)
+        {
+            Slot = slot;
+            Friend = friend ?? throw new ArgumentNullException(nameof(friend));
+        }
+
+        public int Slot { get; }
+        public FriendRecord Friend { get; }
     }
 }

@@ -21,6 +21,9 @@ namespace BAIby.Simulation.Pets
         public string Outcome { get; }
     }
 
+    // What a moment means for friendships: a playdate brings a friend closer; a fall-out is made up after. Not saved.
+    public enum SocialKind { None, Playdate, Fallout }
+
     public sealed class LifeEvent
     {
         public LifeEvent(string id, Species[] species, string text, params LifeChoice[] choices)
@@ -48,6 +51,15 @@ namespace BAIby.Simulation.Pets
         public IReadOnlyList<LifeChoice> Choices { get; }
 
         public bool HappensTo(Species species) => Species.Length == 0 || Array.IndexOf(Species, species) >= 0;
+
+        // A playdate or a fall-out with a friend ({1} in the text is the friend's name); None otherwise.
+        public SocialKind Social { get; private set; }
+
+        public LifeEvent With(SocialKind social)
+        {
+            Social = social;
+            return this;
+        }
     }
 
     // Life events (docs/life-journey.md, step 2): small, everyday moments with two or three choices, about once a day.
@@ -84,6 +96,14 @@ namespace BAIby.Simulation.Pets
                 new LifeChoice("Let them come and sniff", Trait.Friendly, "{0} sniffs the visitor's hand, then asks for a stroke!"),
                 new LifeChoice("Give them a quiet spot", Trait.Gentle, "{0} watches from a cosy spot and settles."),
                 new LifeChoice("Hand your friend a treat for them", Trait.Brave, "A treat from a new hand! {0} is brave and gets a reward.")),
+            new LifeEvent("pet.friendvisit", Furry, "{1} comes over to play with {0}!",
+                new LifeChoice("A game of chase", Trait.Playful, "{0} and {1} chase round and round until they flop, happy."),
+                new LifeChoice("Share the toys", Trait.Friendly, "{0} drops a favourite toy in front of {1}. Friends!"),
+                new LifeChoice("A quiet sniff and a nap", Trait.Gentle, "{0} and {1} curl up side by side for a nap.")).With(SocialKind.Playdate),
+            new LifeEvent("pet.fallout", Furry, "{0} and {1} both want the same toy. A grumble!",
+                new LifeChoice("A toy each", Trait.Gentle, "A toy each! {0} and {1} play side by side, friends again."),
+                new LifeChoice("Take turns", Trait.Friendly, "Your turn, my turn. {0} and {1} make up and play on."),
+                new LifeChoice("A calm break, then try again", Trait.Brave, "After a calm break, {0} gives {1} a friendly sniff. Made up!")).With(SocialKind.Fallout),
             new LifeEvent("pet.newtoy", Array.Empty<Species>(), "There's a brand new toy in the room. {0} hasn't noticed it yet.",
                 new LifeChoice("Show it to them", Trait.Playful, "You wiggle the new toy and {0} goes wild for it."),
                 new LifeChoice("Let them find it", Trait.Curious, "{0} finds it on their own, sniffs it and claims it."),
@@ -117,10 +137,10 @@ namespace BAIby.Simulation.Pets
                 new LifeChoice("Cuddle and hum a song", Trait.Gentle, "Your humming wins. {0} snuggles in, calm again."),
                 new LifeChoice("Look out of the window together", Trait.Brave, "{0} sees the fluffy dog and points. Not scary after all!"),
                 new LifeChoice("Wave hello to the dog", Trait.Friendly, "{0} waves a tiny hand. The dog wags back!")),
-            new LifeEvent("baby.visitor", Array.Empty<Species>(), MotorSkill.Sitting, "The neighbour's baby comes over. {0} stares at them, wide-eyed.",
-                new LifeChoice("Share the blocks", Trait.Friendly, "{0} hands over a block. A first friend!"),
+            new LifeEvent("baby.visitor", Array.Empty<Species>(), MotorSkill.Sitting, "{1}, the neighbour's little one, comes over. {0} stares at them, wide-eyed.",
+                new LifeChoice("Share the blocks", Trait.Friendly, "{0} hands {1} a block. Friends!"),
                 new LifeChoice("Let them watch first", Trait.Gentle, "{0} watches from your lap, then reaches out a hand."),
-                new LifeChoice("Play peekaboo with both", Trait.Playful, "{0} and the little visitor giggle at peekaboo. The best sound.")),
+                new LifeChoice("Play peekaboo with both", Trait.Playful, "{0} and {1} giggle at peekaboo. The best sound.")).With(SocialKind.Playdate),
             new LifeEvent("baby.book", Array.Empty<Species>(), MotorSkill.Sitting, "{0} brings you the same book for the fifth time today.",
                 new LifeChoice("Read it again, with voices", Trait.Playful, "Silly voices! {0} laughs at the same page every time."),
                 new LifeChoice("Try a new book", Trait.Curious, "A new book! {0} pats every picture."),
@@ -133,23 +153,29 @@ namespace BAIby.Simulation.Pets
                 new LifeChoice("Say hello to the mirror baby", Trait.Friendly, "{0} waves at the mirror baby. It waves back!"),
                 new LifeChoice("Make funny faces together", Trait.Playful, "{0} copies your funny face. Giggles!"),
                 new LifeChoice("Point: that's you!", Trait.Curious, "{0} pats the mirror, then their own nose. Clever!")),
-            new LifeEvent("toddler.playdate", Array.Empty<Species>(), MotorSkill.Walking, "A little one from the park comes over to play with {0}.",
-                new LifeChoice("Build a tower together", Trait.Friendly, "{0} and their new friend build a tower, then knock it down. Giggles!"),
-                new LifeChoice("Take turns on the slide", Trait.Gentle, "{0} waits for their turn and cheers their friend on."),
-                new LifeChoice("Have a dance party", Trait.Playful, "{0} and their friend dance until they flop on the rug.")),
+            new LifeEvent("toddler.playdate", Array.Empty<Species>(), MotorSkill.Walking, "{1} from the park comes over to play with {0}.",
+                new LifeChoice("Build a tower together", Trait.Friendly, "{0} and {1} build a tower, then knock it down. Giggles!"),
+                new LifeChoice("Take turns on the slide", Trait.Gentle, "{0} waits for their turn and cheers {1} on."),
+                new LifeChoice("Have a dance party", Trait.Playful, "{0} and {1} dance until they flop on the rug.")).With(SocialKind.Playdate),
             new LifeEvent("baby.wobble", Array.Empty<Species>(), MotorSkill.Walking, "{0} wobbles and sits down with a bump. Big eyes.",
                 new LifeChoice("Cuddle and kiss it better", Trait.Gentle, "A kiss, a cuddle, and {0} is smiling again."),
                 new LifeChoice("Cheer: up you get!", Trait.Brave, "{0} pushes up again, all by themselves. Hooray!"),
                 new LifeChoice("Laugh together: oops!", Trait.Playful, "\"Oops!\" you both say. {0} thinks it's hilarious.")),
+            new LifeEvent("toddler.fallout", Array.Empty<Species>(), MotorSkill.Walking, "{1} took {0}'s favourite toy, and {0} is upset. A first falling-out.",
+                new LifeChoice("Talk about feelings", Trait.Gentle, "{0} says \"I was sad.\" {1} says sorry, and they make up with a hug."),
+                new LifeChoice("Take turns with a timer", Trait.Friendly, "Turns with a timer! {0} and {1} share, and it's fun again."),
+                new LifeChoice("Help {0} ask for it back", Trait.Brave, "\"My turn now, please,\" says {0}. {1} hands it over, and they play together.")).With(SocialKind.Fallout),
         };
 
         // Today's event for a pet, or null: about two days in three, never the same as the last one.
-        public static LifeEvent For(Species species, long seed, long day, string lastId) =>
-            Pick(All, e => e.HappensTo(species), seed, day, lastId);
+        // fallouts: whether a friendship is close enough for a little fall-out (30 or more).
+        public static LifeEvent For(Species species, long seed, long day, string lastId, bool fallouts = false) =>
+            Pick(All, e => e.HappensTo(species) && (e.Social != SocialKind.Fallout || fallouts), seed, day, lastId);
 
         // Today's event for a baby, the same way, among the moments its skills allow (can: whether it has a skill).
-        public static LifeEvent ForBaby(long seed, long day, string lastId, Func<MotorSkill, bool> can) =>
-            Pick(BabyEvents, e => e.Needs == MotorSkill.None || (can != null && can(e.Needs)), seed, day, lastId);
+        public static LifeEvent ForBaby(long seed, long day, string lastId, Func<MotorSkill, bool> can, bool fallouts = false) =>
+            Pick(BabyEvents, e => (e.Needs == MotorSkill.None || (can != null && can(e.Needs))) &&
+                (e.Social != SocialKind.Fallout || fallouts), seed, day, lastId);
 
         private static LifeEvent Pick(IReadOnlyList<LifeEvent> from, Func<LifeEvent, bool> fits, long seed, long day, string lastId)
         {

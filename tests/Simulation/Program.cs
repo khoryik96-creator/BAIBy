@@ -971,6 +971,7 @@ WantChecks.Run();
 DropChecks.Run();
 LifeEventChecks.Run();
 ToddlerChecks.Run();
+FriendChecks.Run();
 Console.WriteLine("Simulation and wipe geometry checks passed.");
 
 // Ordinary care until the baby is content: meals first, then soothing, rest and a bath.

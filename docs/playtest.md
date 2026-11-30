@@ -454,3 +454,12 @@ The included character is a prototype asset for checking animation and game feed
 | Change the nappy (Wash → nappy) five times | "Potty time! Pip is learning: 3 of 5.", then "Potty trained!" (+25 stars). |
 | Answer the neighbour's baby or the park playdate moment | "Pip made a first friend!" (+25 stars). |
 | Open **Growth** | "Toddler chapter 2 of 4: foods 2 of 3, potty 3 of 5." until "Toddler chapter complete!". |
+
+## Friends
+
+| Step | Expected |
+| --- | --- |
+| A playdate moment (a pet: "Biscuit, the beagle next door, comes over to play with Toffee!"; a baby: "Sam, the neighbour's little one, comes over.") | Any choice brings that friend closer. Growth lists "Friends: Biscuit (new friend)." and later friend, good friend, best friend. Each companion has two possible friends with fixed names. |
+| Play often | At 80: "Toffee and Biscuit are best friends now!" with +25 stars, once. |
+| Once a friendship reaches 30 | Little fall-outs can happen ("Toffee and Biscuit both want the same toy. A grumble!"; a toddler: "Sam took Pip's favourite toy..."). Every choice ends in making up, which brings them a little closer. |
+| A week without a playdate | The friendship fades by 2 a day, never below a new friend. |

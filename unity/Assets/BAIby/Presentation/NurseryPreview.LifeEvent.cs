@@ -46,7 +46,9 @@ namespace BAIby.Presentation
                 return false;
             shownEvent = happening;
             eventSlot = companion.Slot;
-            lifeEvent.Show(happening, companion.Name);
+            var friendIndex = household.FriendIndexFor(companion.Slot, happening);
+            lifeEvent.Show(happening, companion.Name, household.FriendInText(companion.Slot, happening),
+                friendIndex < 0 ? string.Empty : Friends.ShortName(household.FriendName(companion.Slot, friendIndex)));
             if (companion.PetState != null)
                 ShowPetPanel(PetPanel.Moment);
             else
@@ -71,7 +73,7 @@ namespace BAIby.Presentation
             }
 
             var trait = shownEvent.Choices[choice].Trait;
-            var answeredId = shownEvent.Id;
+            var answeredSocial = shownEvent.Social;
             shownEvent = null;
             FloatHearts(5);
             var line = outcome == null ? null : outcome + $" {companion.Name} is growing up {TraitWord(trait)}.";
@@ -80,7 +82,7 @@ namespace BAIby.Presentation
                 ShowPanel(NurseryPanel.Care);
                 Paint(Reaction.None); // Growth picks up the new trait
                 // A playdate is a toddler's first friend.
-                var chapter = answeredId == "baby.visitor" || answeredId == "toddler.playdate" ? NoteToddler(friend: true) : null;
+                var chapter = answeredSocial == SocialKind.Playdate ? NoteToddler(friend: true) : null;
                 if (line != null)
                     status.text = chapter != null ? line + " " + chapter : line;
                 return;
@@ -88,6 +90,23 @@ namespace BAIby.Presentation
 
             petPanel = PetPanel.Care;
             PaintPetRoom(line);
+        }
+
+        // "Friends: Biscuit (good friend), Pepper (new friend)." for Growth (empty before the first playdate).
+        private string FriendsLine(int slot)
+        {
+            var mine = household.FriendsOf(slot);
+            if (mine.Count == 0)
+                return string.Empty;
+            var day = PetCareDays.DayNumber(household.PetNow(slot));
+            var parts = new List<string>();
+            for (var i = 0; i < Friends.PerCompanion; i++)
+            {
+                if (mine.TryGetValue(i, out var friend))
+                    parts.Add($"{Friends.ShortName(household.FriendName(slot, i))} ({Friends.Closeness(Friends.LevelOn(friend, day))})");
+            }
+
+            return "Friends: " + string.Join(", ", parts) + ". ";
         }
 
         // "Brave and gentle so far." for Growth (empty before the first choice).
@@ -149,15 +168,17 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(LifeEvent happening, string name)
+            // friend: the friend's name in the moment's text; pal: just the name, for the choices.
+            public void Show(LifeEvent happening, string name, string friend, string pal)
             {
-                text.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, happening.Text, name);
+                var culture = System.Globalization.CultureInfo.InvariantCulture;
+                text.text = string.Format(culture, happening.Text, name, friend);
                 for (var i = 0; i < choices.Length; i++)
                 {
                     var shown = i < happening.Choices.Count;
                     choices[i].gameObject.SetActive(shown);
                     if (shown)
-                        labels[i].text = happening.Choices[i].Label;
+                        labels[i].text = string.Format(culture, happening.Choices[i].Label, name, pal);
                 }
             }
         }

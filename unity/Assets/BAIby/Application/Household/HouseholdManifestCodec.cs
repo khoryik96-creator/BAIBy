@@ -134,6 +134,16 @@ namespace BAIby.Application
                 root.Add(signed);
             }
 
+            if (manifest.Friends.Count > 0)
+            {
+                var friends = new XElement("friends");
+                foreach (var pair in manifest.Friends)
+                    friends.Add(new XElement("friend", new XAttribute("slot", pair.Slot), new XAttribute("index", pair.Friend.Index),
+                        new XAttribute("level", pair.Friend.Level), new XAttribute("day", pair.Friend.LastDay),
+                        new XAttribute("made", pair.Friend.MadeUp)));
+                root.Add(friends);
+            }
+
             if (manifest.Toddlers.Count > 0)
             {
                 var toddlers = new XElement("toddlers");
@@ -324,6 +334,28 @@ namespace BAIby.Application
 
                     manifest = manifest.WithSignatures(signatures);
                 }
+                var friendsElement = root.Element("friends");
+                if (friendsElement != null)
+                {
+                    // A friend that does not read is dropped (they meet again at the next playdate).
+                    var friends = new List<SlotFriend>();
+                    foreach (var element in friendsElement.Elements("friend"))
+                    {
+                        var slot = (int?)element.Attribute("slot");
+                        var index = (int?)element.Attribute("index");
+                        var level = (int?)element.Attribute("level");
+                        var made = (int?)element.Attribute("made");
+                        long day;
+                        if (slot.HasValue && index.HasValue && index.Value >= 0 && index.Value < BAIby.Simulation.Pets.Friends.PerCompanion &&
+                            level.HasValue && made.HasValue &&
+                            long.TryParse((string)element.Attribute("day"), System.Globalization.NumberStyles.Integer,
+                                System.Globalization.CultureInfo.InvariantCulture, out day))
+                            friends.Add(new SlotFriend(slot.Value, new FriendRecord(index.Value, level.Value, day, made.Value)));
+                    }
+
+                    manifest = manifest.WithFriends(friends);
+                }
+
                 var toddlersElement = root.Element("toddlers");
                 if (toddlersElement != null)
                 {
