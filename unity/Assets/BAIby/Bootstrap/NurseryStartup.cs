@@ -36,20 +36,20 @@ namespace BAIby.Bootstrap
                 // sold and Restore Purchases reports that everything is up to date. Playtest grants count only
                 // in builds that compile the playtest toggle; a release build ignores any it finds.
                 var honorPlaytestGrants = false;
-#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD || BAIBY_PLAYTEST
                 honorPlaytestGrants = true;
 #endif
                 var entitlements = new CachedEntitlements(new PlayerPrefsEntitlementCache(saveKey), clock,
                     honorPlaytestGrants);
                 IPlaytestUnlocks playtest = null;
-#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD || BAIBY_PLAYTEST
                 var unlocks = new TestEntitlements(entitlements, saveKey);
                 unlocks.ApplyUrlFlags(UnityEngine.Application.absoluteURL);
                 playtest = unlocks;
 #endif
                 // Pets share the household, its slots and its rooms; premium breeds read the same entitlements.
                 var pets = new PetSimulation();
-#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD || BAIBY_PLAYTEST
                 // Developer mode (the Grown-ups switch or ?dev=1) grants every product before the household
                 // reads capacity, so rooms and breeds open from the first frame. Granting again on each launch
                 // also covers products added since it was turned on.

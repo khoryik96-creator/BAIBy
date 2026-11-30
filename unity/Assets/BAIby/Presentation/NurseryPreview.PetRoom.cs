@@ -251,6 +251,7 @@ namespace BAIby.Presentation
             {
                 petStage.PlayCue(verb);
                 FloatHearts();
+                PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
             RememberPetMoment(verb, outcome.Cue);
             var state = FindCompanion(petSlot)?.PetState;

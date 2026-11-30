@@ -75,6 +75,7 @@ namespace BAIby.Presentation
             }
 
             petStage.PlayCue(PetVerb.Brush);
+            Sfx("snip");
             FloatHearts(5, "Star");
             var days = CoatCare.DaysToGrowOut(CoatCare.LengthOf(state.Appearance.Breed));
             var pet = state.Species == Species.Dog ? "pup" : "cat";

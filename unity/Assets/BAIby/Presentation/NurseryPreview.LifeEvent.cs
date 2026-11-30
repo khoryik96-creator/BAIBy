@@ -47,6 +47,7 @@ namespace BAIby.Presentation
             shownEvent = happening;
             eventSlot = companion.Slot;
             var friendIndex = household.FriendIndexFor(companion.Slot, happening);
+            Sfx("chime", 0.6f);
             lifeEvent.Show(happening, companion.Name, household.FriendInText(companion.Slot, happening),
                 friendIndex < 0 ? string.Empty : Friends.ShortName(household.FriendName(companion.Slot, friendIndex)));
             if (companion.PetState != null)

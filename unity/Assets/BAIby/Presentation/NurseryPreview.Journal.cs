@@ -31,6 +31,7 @@ namespace BAIby.Presentation
                 return;
 
             var moment = CurrentMoment(session.State);
+            Sfx("camera");
             (bool Taken, bool UnlockedSitting, bool UnlockedCrawling, bool UnlockedWalking) result;
             try
             {

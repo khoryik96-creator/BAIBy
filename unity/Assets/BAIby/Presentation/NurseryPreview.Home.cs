@@ -85,7 +85,7 @@ namespace BAIby.Presentation
         private void BuildHome()
         {
             home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption, AskGoodbye,
-                OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals);
+                OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals, ToggleSound);
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, 340), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
             BuildAdoptionPanels();
@@ -157,6 +157,7 @@ namespace BAIby.Presentation
             view = HouseholdView.Home;
             ApplyHouseholdView();
             var first = home.Show(household, PlaytestOn, DeveloperModeOn);
+            home.ShowSound(SoundOff);
             if (first != null)
                 first.Select();
         }
@@ -480,8 +481,11 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Text Feedback { get; }
 
+            private readonly Button sound;
+            private readonly Image soundIcon;
+
             public HomePanel(RectTransform content, Action closeHome, Action<int> open, Action adopt, Action<int> farewell,
-                Action<int> journal, Action<int> wake, Action moreRooms, Action settings, Action goals)
+                Action<int> journal, Action<int> wake, Action moreRooms, Action settings, Action goals, Action toggleSound)
             {
                 this.content = content;
                 this.open = open;
@@ -499,6 +503,12 @@ namespace BAIby.Presentation
                     new Vector2(0, 34), Vector2.one, Vector2.zero, FontStyle.Bold);
                 rooms = Label("Home Rooms", headingArea, "", 26, Secondary, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.right, new Vector2(0, 34));
+
+                // Sound on or off: no gate, anyone may quieten the game.
+                sound = IconButton("Home sound", content, "Sound", toggleSound, Paper);
+                PlaceFromTop((RectTransform)sound.transform, 1, 1, TopPad, TopPad + 82, -2 * 82 - Gap, 82 + Gap);
+                SoftShapes.Lift(sound.gameObject);
+                soundIcon = sound.transform.Find("Home sound Icon")?.GetComponent<Image>();
 
                 // Household settings sit behind the parental gate; they hold Restore Purchases.
                 var grownUps = IconButton("Household settings", content, "Gear", settings, Paper);
@@ -577,6 +587,13 @@ namespace BAIby.Presentation
 
             // Updates the companion cards in place for the minute tick, so focus, a press in progress and
             // any feedback survive it. The states are previews; nothing is written.
+            // The speaker shows whether sound is on (full ink) or off (faded).
+            public void ShowSound(bool off)
+            {
+                if (soundIcon != null)
+                    soundIcon.color = off ? new Color(Ink.r, Ink.g, Ink.b, 0.3f) : Ink;
+            }
+
             public void ShowProgress(CarerProgress progress)
             {
                 var root = (RectTransform)progressChip.Pill.transform;
@@ -616,7 +633,7 @@ namespace BAIby.Presentation
                     (household.Capacity == HouseholdRules.FreeCompanions ? " · free" : string.Empty);
 
                 var left = active != null ? 82 + Gap : 0;
-                PlaceFromTop(headingArea, 0, 1, TopPad + 2, TopPad + 98, left, 82 + Gap);
+                PlaceFromTop(headingArea, 0, 1, TopPad + 2, TopPad + 98, left, 2 * (82 + Gap));
                 var y = TopPad + 106f;
                 if (playtestChip.gameObject.activeSelf || founderChip.gameObject.activeSelf)
                 {

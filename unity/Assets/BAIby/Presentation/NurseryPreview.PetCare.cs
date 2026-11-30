@@ -359,6 +359,7 @@ namespace BAIby.Presentation
                 return;
 
             var moment = CurrentPetMoment(state);
+            Sfx("camera");
             PetCareOutcome outcome;
             try
             {

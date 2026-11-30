@@ -1,4 +1,4 @@
-#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD || BAIBY_PLAYTEST
 using System;
 using System.Collections.Generic;
 using BAIby.Application;

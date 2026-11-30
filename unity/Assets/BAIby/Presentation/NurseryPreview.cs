@@ -63,6 +63,9 @@ namespace BAIby.Presentation
             miniGame?.Tick(Time.unscaledDeltaTime);
             UpdateHearts();
             UpdatePresent();
+            UpdateMusic();
+            UpdateBoop();
+            UpdateGesture();
             ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
                 GoBack();
@@ -918,6 +921,7 @@ namespace BAIby.Presentation
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.colors = Pressable();
+            button.onClick.AddListener(Clicked);
             button.onClick.AddListener(() => action());
             Label("Label", root, label, 26, foreground, TextAnchor.MiddleCenter,
                 Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -936,6 +940,7 @@ namespace BAIby.Presentation
             button.targetGraphic = image;
             button.colors = Pressable();
             button.onClick.AddListener(() => action());
+            button.onClick.AddListener(Clicked);
             IconAt(objectName + " Icon", root, icon, Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(22));
             return button;
         }

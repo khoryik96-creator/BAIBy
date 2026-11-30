@@ -48,6 +48,7 @@ namespace BAIby.Presentation
             else
                 text = $"{perfect}+{news.StarsGained} {(news.StarsGained == 1 ? "star" : "stars")}";
             ShowTopHint(text, "Star");
+            Sfx(news.LeveledUp || news.AllGoalsDone ? "levelup" : "star", 0.8f);
         }
 
         // The hunger timer under the care title: " · Next meal in 2h 15m", " · Meal time now!", " · Meal is late!", or
