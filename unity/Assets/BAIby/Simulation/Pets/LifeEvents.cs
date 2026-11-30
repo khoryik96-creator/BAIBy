@@ -193,6 +193,36 @@ namespace BAIby.Simulation.Pets
             new LifeChoice("Do it together with a friend", Trait.Friendly, "{0} and a friend go on stage together. The crowd loves it!"),
             new LifeChoice("Take a deep breath, go for it", Trait.Brave, "{0} takes a deep breath and steps out. Big applause!"));
 
+        // The teen chapter's own moments (TeenChapter). The crush moment only appears when a parent has allowed it.
+        public static readonly IReadOnlyList<LifeEvent> TeenMoments = new[]
+        {
+            new LifeEvent(TeenChapter.PassionMoment, Array.Empty<Species>(),
+                "{0} has been trying lots of clubs this term. One of them has really clicked.",
+                new LifeChoice("The sports team", Trait.Brave, "{0} makes the team! Early practices, muddy boots and big cheers."),
+                new LifeChoice("The art club", Trait.Curious, "{0} spends every lunchtime painting. Their room is full of colour."),
+                new LifeChoice("The drama club", Trait.Friendly, "{0} gets a part in the school play, and a whole new group of friends.")),
+            new LifeEvent(TeenChapter.JobMoment, Array.Empty<Species>(),
+                "{0} wants to earn some pocket money walking the neighbour's dog.",
+                new LifeChoice("Help make a plan", Trait.Gentle, "A plan, a lead and a pocket full of treats. {0} is a natural."),
+                new LifeChoice("Let them try on their own", Trait.Brave, "{0} handles it all and comes back proud, with their first wages."),
+                new LifeChoice("Go along the first time", Trait.Friendly, "You walk together the first time. After that, {0} has it covered.")),
+            new LifeEvent(TeenChapter.TalkMoment, Array.Empty<Species>(),
+                "{0} wants to stay out later with friends than you'd like. Voices get a bit loud.",
+                new LifeChoice("Listen first, then decide together", Trait.Gentle, "You listen first. {0} listens back. You find a time you both agree on."),
+                new LifeChoice("Agree a fair time, and keep to it", Trait.Friendly, "A fair time, agreed. {0} texts when they're on the way home."),
+                new LifeChoice("Stay firm, kindly, and explain why", Trait.Brave, "{0} sighs, then nods. \"Okay. I get it.\" A hug at the door.")),
+            new LifeEvent(TeenChapter.DanceMoment, Array.Empty<Species>(),
+                "It's the school dance! {0} is going with a group of friends.",
+                new LifeChoice("Help pick an outfit", Trait.Playful, "{0} looks great and dances all night with their friends."),
+                new LifeChoice("Remind them to just have fun", Trait.Gentle, "{0} has the best time, and tells you all about it at breakfast."),
+                new LifeChoice("Practise saying hi to new people", Trait.Friendly, "{0} makes two new friends at the dance!")),
+            new LifeEvent(TeenChapter.CrushMoment, Array.Empty<Species>(),
+                "{0} keeps mentioning someone from art class, and goes a bit pink. The school dance is coming up.",
+                new LifeChoice("Listen kindly, no teasing", Trait.Gentle, "{0} smiles shyly. It feels good to be listened to."),
+                new LifeChoice("Say these feelings are normal", Trait.Brave, "{0} feels braver, says hi at the dance, and they share one dance. A sweet memory."),
+                new LifeChoice("Suggest going with the whole group", Trait.Friendly, "{0} goes with friends, laughs all night, and feels happy just being friends.")),
+        };
+
         // Today's event for a pet, or null: about two days in three, never the same as the last one.
         // fallouts: whether a friendship is close enough for a little fall-out (30 or more).
         public static LifeEvent For(Species species, long seed, long day, string lastId, bool fallouts = false) =>
@@ -235,6 +265,12 @@ namespace BAIby.Simulation.Pets
                 return HobbyChoice;
             if (id == Bike.Id)
                 return Bike;
+            foreach (var e in TeenMoments)
+            {
+                if (e.Id == id)
+                    return e;
+            }
+
             if (id == TalentShow.Id)
                 return TalentShow;
 

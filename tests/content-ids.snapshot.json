@@ -365,6 +365,12 @@
     "Cherry": 22,
     "Denim": 23
   },
+  "Passion": {
+    "None": 0,
+    "Sport": 1,
+    "Art": 2,
+    "Drama": 3
+  },
   "Personality": {
     "Shy": 0,
     "Playful": 1,
@@ -603,6 +609,12 @@
     "Pet": 6,
     "Birthday": 7,
     "Game": 8
+  },
+  "TeenGoal": {
+    "Passion": 0,
+    "FirstJob": 1,
+    "TalkedItThrough": 2,
+    "SchoolDance": 3
   },
   "ToddlerGoal": {
     "FirstSentence": 0,

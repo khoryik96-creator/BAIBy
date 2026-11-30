@@ -245,6 +245,19 @@ namespace BAIby.Application
             return true;
         }
 
+        // Each teen's chapter so far (TeenChapter), by slot, and whether a parent allowed the optional first-crush
+        // storyline (off unless switched on in Grown-ups). Saved while any are kept or the storyline is on.
+        public IReadOnlyDictionary<int, TeenRecord> Teens { get; private set; } = new Dictionary<int, TeenRecord>();
+        public bool TeenCrush { get; private set; }
+
+        public HouseholdManifest WithTeens(IReadOnlyDictionary<int, TeenRecord> teens, bool crush)
+        {
+            var copy = Copy();
+            copy.Teens = new Dictionary<int, TeenRecord>(teens ?? throw new ArgumentNullException(nameof(teens)));
+            copy.TeenCrush = crush;
+            return copy;
+        }
+
         // Each school kid's chapter so far (SchoolChapter), by slot. Saved while any are kept.
         public IReadOnlyDictionary<int, SchoolRecord> SchoolKids { get; private set; } = new Dictionary<int, SchoolRecord>();
 
@@ -421,6 +434,8 @@ namespace BAIby.Application
                 Friends = Friends,
                 Kids = Kids,
                 SchoolKids = SchoolKids,
+                Teens = Teens,
+                TeenCrush = TeenCrush,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

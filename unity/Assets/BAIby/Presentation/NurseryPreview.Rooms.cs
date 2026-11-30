@@ -32,7 +32,8 @@ namespace BAIby.Presentation
             gate = new GatePanel(Tray("Parental Gate Panel", false, 420), CancelGate, SubmitGate);
             moreRooms = new MoreRoomsPanel(Tray("More Rooms Panel", false, 400), ShowHome, ToggleTestRooms);
             settings = new SettingsPanel(Tray("Household Settings Panel", false, SettingsPanel.Height), ShowHome, RestorePurchases,
-                ShowPremium, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel);
+                ShowPremium, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel,
+                ToggleTeenCrush);
             helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, 590), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
             BuildGoalsPanel();
@@ -417,6 +418,7 @@ namespace BAIby.Presentation
 
             private readonly Text detail;
             private readonly Text typingLabel;
+            private readonly Text crushLabel;
 
             public GameObject Root { get; }
             public Button Close { get; }
@@ -426,7 +428,7 @@ namespace BAIby.Presentation
             private readonly Text developerLabel;
 
             public SettingsPanel(RectTransform content, Action close, Action restore, Action moreRooms, Action toggleDeveloper,
-                Action helpers, Action toggleTyping, Action looks, Action reminders)
+                Action helpers, Action toggleTyping, Action looks, Action reminders, Action toggleCrush)
             {
                 Root = content.parent.gameObject;
                 var heading = Label("Settings Heading", content, "For grown-ups", 38, Ink, TextAnchor.MiddleLeft,
@@ -473,13 +475,22 @@ namespace BAIby.Presentation
                 }
 
                 // Talk time: children may type a few words (off by default). The words are never saved.
-                var typing = ActionButton("Settings talk typing", content, 0, 1, 0, 0, toggleTyping, Paper, Ink);
+                var typing = ActionButton("Settings talk typing", content, 0, 0.5f, 0, 0, toggleTyping, Paper, Ink);
                 typingLabel = typing.GetComponentInChildren<Text>();
                 typingLabel.resizeTextForBestFit = true;
-                typingLabel.resizeTextMinSize = 16;
-                typingLabel.resizeTextMaxSize = 24;
-                PlaceFromTop((RectTransform)typing.transform, 0, 1, 376, 446, 3, 3);
+                typingLabel.resizeTextMinSize = 13;
+                typingLabel.resizeTextMaxSize = 21;
+                PlaceFromTop((RectTransform)typing.transform, 0, 0.5f, 376, 446, 3, 3);
                 SoftShapes.Round(typing.image, 1f);
+
+                // Teens: the optional first-crush storyline (off by default; a shy crush and one dance, nothing more).
+                var crush = ActionButton("Settings teen crush", content, 0.5f, 1, 0, 0, toggleCrush, Paper, Ink);
+                crushLabel = crush.GetComponentInChildren<Text>();
+                crushLabel.resizeTextForBestFit = true;
+                crushLabel.resizeTextMinSize = 13;
+                crushLabel.resizeTextMaxSize = 21;
+                PlaceFromTop((RectTransform)crush.transform, 0.5f, 1, 376, 446, 3, 3);
+                SoftShapes.Round(crush.image, 1f);
 
                 // Developer mode: test builds only (the button stays hidden when there is no playtest toggle).
                 developer = ActionButton("Developer mode", content, 0, 1, 0, 0, toggleDeveloper, Paper, Ink);
@@ -509,8 +520,9 @@ namespace BAIby.Presentation
                         : "Developer mode: off · unlock everything";
                 Feedback.text = string.Empty;
                 typingLabel.text = household.TalkTyping
-                    ? "Children can type in Talk time · tap to turn off"
-                    : "Let children type in Talk time · off";
+                    ? "Talk time typing: on"
+                    : "Talk time typing: off";
+                crushLabel.text = household.TeenCrush ? "Teen first crush: on" : "Teen first crush: off";
                 var rooms = $"Your home has {household.Capacity} rooms.";
                 if (household.HasResting)
                     rooms += " Little ones beyond them are resting and safe, and their needs don't drop.";

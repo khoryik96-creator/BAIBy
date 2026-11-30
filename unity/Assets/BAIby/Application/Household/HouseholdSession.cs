@@ -111,6 +111,8 @@ namespace BAIby.Application
         private readonly Dictionary<int, ToddlerRecord> toddlers = new Dictionary<int, ToddlerRecord>();
         private readonly Dictionary<int, KidRecord> kids = new Dictionary<int, KidRecord>();
         private readonly Dictionary<int, SchoolRecord> schoolKids = new Dictionary<int, SchoolRecord>();
+        private readonly Dictionary<int, TeenRecord> teens = new Dictionary<int, TeenRecord>();
+        private bool teenCrush;
         private readonly Dictionary<int, Dictionary<int, FriendRecord>> friends = new Dictionary<int, Dictionary<int, FriendRecord>>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
@@ -253,6 +255,60 @@ namespace BAIby.Application
                 return real;
             var aged = companion.AdoptedAt + age.Value;
             return aged > real ? aged : real;
+        }
+
+        // The teen chapter (TeenChapter): whether the slot's child is a teen, its chapter, celebrating what its moments
+        // completed, and the parent's choice about the optional first-crush storyline (off by default).
+        public bool IsTeen(int slot) => TeenChapter.IsTeen(Find(slot)?.State);
+
+        public TeenRecord TeenOf(int slot) => teens.TryGetValue(slot, out var record) ? record : TeenRecord.Empty;
+
+        public bool TeenCrush => teenCrush;
+
+        public void SetTeenCrush(bool on)
+        {
+            if (on == teenCrush)
+                return;
+            teenCrush = on;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                teenCrush = !on;
+                throw;
+            }
+        }
+
+        public IReadOnlyList<TeenGoal> NoteTeen(int slot)
+        {
+            if (!IsTeen(slot) || !teens.TryGetValue(slot, out var record))
+                return Array.Empty<TeenGoal>();
+            var (goals, next) = TeenChapter.Celebrate(record);
+            if (goals.Count == 0)
+                return goals;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            teens[slot] = next;
+            var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), goals.Count * ToddlerChapter.GoalStars);
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, gained.Level);
+            progress = gained;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                teens[slot] = record;
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return goals;
         }
 
         // The school kid chapter (SchoolChapter): whether the slot's child is a school kid, its chapter, and noting
@@ -431,6 +487,12 @@ namespace BAIby.Application
                     var due = SchoolChapter.DueMoment(SchoolOf(slot));
                     if (due != null)
                         return LifeEvents.Find(due);
+                    if (TeenChapter.IsTeen(companion.State))
+                    {
+                        var teenDue = TeenChapter.DueMoment(TeenOf(slot), teenCrush);
+                        if (teenDue != null)
+                            return LifeEvents.Find(teenDue);
+                    }
                 }
             }
 
@@ -453,6 +515,10 @@ namespace BAIby.Application
             var day = PetCareDays.DayNumber(PetNow(slot));
             var hadKid = kids.TryGetValue(slot, out var kidBefore);
             var hadSchool = schoolKids.TryGetValue(slot, out var schoolBefore);
+            var hadTeen = teens.TryGetValue(slot, out var teenBefore);
+            var teenAfter = TeenChapter.Answered(TeenOf(slot), id, choice);
+            if (!ReferenceEquals(teenAfter, TeenOf(slot)))
+                teens[slot] = teenAfter;
             if (id == SchoolChapter.BikeMoment)
                 schoolKids[slot] = SchoolOf(slot).With(bike: true);
             else if (id == SchoolChapter.ShowMoment)
@@ -506,6 +572,10 @@ namespace BAIby.Application
                     schoolKids[slot] = schoolBefore;
                 else
                     schoolKids.Remove(slot);
+                if (hadTeen)
+                    teens[slot] = teenBefore;
+                else
+                    teens.Remove(slot);
                 progress = progressBefore;
                 pendingNews = newsBefore;
                 throw;
@@ -1762,6 +1832,10 @@ namespace BAIby.Application
             schoolKids.Clear();
             foreach (var pair in manifest.SchoolKids)
                 schoolKids[pair.Key] = pair.Value;
+            teens.Clear();
+            foreach (var pair in manifest.Teens)
+                teens[pair.Key] = pair.Value;
+            teenCrush = manifest.TeenCrush;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -1986,6 +2060,15 @@ namespace BAIby.Application
 
             if (keptSchool.Count > 0)
                 manifest = manifest.WithSchoolKids(keptSchool);
+            var keptTeens = new Dictionary<int, TeenRecord>();
+            foreach (var pair in teens)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptTeens[pair.Key] = pair.Value;
+            }
+
+            if (keptTeens.Count > 0 || teenCrush)
+                manifest = manifest.WithTeens(keptTeens, teenCrush);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {
