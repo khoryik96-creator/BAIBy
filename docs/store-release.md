@@ -68,7 +68,7 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
 | Data collected | **None** | No network calls, analytics, ads or identifiers anywhere in `unity/Assets`. |
 | Where saves live | On the device only | `PlayerPrefsHouseholdStore` and `PlayerPrefsBabySaveStore`. |
 | Talk time typing | Off by default, gated, **never saved** | Words stay on screen only (see `docs/care-and-growth.md`, Talk time). |
-| Third-party SDKs | None | `unity/Packages/manifest.json` has Unity modules and uGUI only. |
+| Third-party SDKs | None | `unity/Packages/manifest.json` has Unity modules, uGUI and Unity's Mobile Notifications (local only, no push token). |
 | Tracking (ATT) | Not used | — |
 | Purchases | Through the store only, with restore | See "To build" below; the receipt stays on the device. |
 
@@ -88,7 +88,7 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
 | Parental gate before purchases, restore and external links | **Done.** "Type this number", varied each time. |
 | No third-party analytics or ads | **Done.** None in the project. |
 | No links out of the app without the gate | **Done.** The app has no external links. |
-| Notifications optional, local and non-promotional | **Partly done.** Rules and picker are built (off by default, at most two a day). Mobile delivery is not built yet; see below. |
+| Notifications optional, local and non-promotional | **Done on Android.** Off by default, at most two a day, local only. iOS delivery is still to do. |
 | Non-consumable purchases with Restore | **Partly done.** Rules and restore are built. The real store connection is not; see below. |
 | No paid random items | **Done.** |
 | No pressure to buy aimed at children | **Done.** The shop opens only from Home or Grown-ups and is never tied to a need, streak or reaction. |
@@ -113,7 +113,7 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
    - "Waiting for a grown-up" for Ask to Buy and Play approvals.
 
    Today purchases are test unlocks only (`TestEntitlements`, Web and Development builds).
-3. **Local notifications on mobile.** Use the Mobile Notifications package to schedule what `ReminderPlanner` picks. They are local only, with no push token.
+3. **Local notifications on mobile.** **Built for Android** (`NurseryPreview.Notifications`): the Mobile Notifications package schedules what `ReminderPlanner` picks, local only, with no push token. iOS needs the same with `iOSNotificationCenter` once the iOS job exists.
 4. **Store assets.** Icon at 1024 px, feature graphic at 1024 × 500 (Google), screenshots and a short preview video (optional).
 5. **Final check on a real phone:** first launch, an adoption, a day of care, a purchase in the sandbox, restore, and turning reminders on and off.
 

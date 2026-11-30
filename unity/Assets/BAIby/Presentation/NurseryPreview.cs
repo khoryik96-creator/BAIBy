@@ -65,6 +65,10 @@ namespace BAIby.Presentation
             UpdatePresent();
             UpdateMusic();
             UpdateBoop();
+            UpdateStarPillPop();
+            UpdateTimers();
+            UpdateArcade();
+            UpdateUpgrades();
             UpdateGesture();
             ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -84,8 +88,19 @@ namespace BAIby.Presentation
                 case HouseholdView.Settings:
                 case HouseholdView.Journal:
                 case HouseholdView.Wake:
-                case HouseholdView.Goals:
                     ShowHome();
+                    break;
+                case HouseholdView.Goals:
+                    CloseGoals();
+                    break;
+                case HouseholdView.Arcade:
+                    CloseArcade();
+                    break;
+                case HouseholdView.Upgrades:
+                    CloseUpgrades();
+                    break;
+                case HouseholdView.Badges:
+                    CloseJourney();
                     break;
                 case HouseholdView.Helpers:
                 case HouseholdView.Looks:
@@ -140,7 +155,14 @@ namespace BAIby.Presentation
 
         private void OnApplicationPause(bool paused)
         {
-            if (!paused && household != null)
+            if (paused)
+            {
+                ScheduleReminderNotifications();
+                return;
+            }
+
+            ClearShownReminderNotifications();
+            if (household != null)
                 Refresh(resumed: true);
         }
 
@@ -349,8 +371,8 @@ namespace BAIby.Presentation
             wake.text = string.Empty;
             age.text = DayLine(state.Age, StageName(state));
             careTitle.text = "Care for " + state.Name;
-            favorite.text = (state.FavoriteToy is Toy favored ? $"Favorite: {ToyName(favored)}" : string.Empty) +
-                MealTimer(state.Care != null ? BabySimulation.Routine(state) : null, household?.Now ?? DateTimeOffset.Now);
+            // The next meal's time is on the Feed tile's badge (NurseryPreview.Timers), not repeated here.
+            favorite.text = state.FavoriteToy is Toy favored ? $"Favorite: {ToyName(favored)}" : string.Empty;
             favorite.text = favorite.text.TrimStart(' ', '·');
             satiety.Set(state.Satiety);
             comfort.Set(state.Comfort);
@@ -714,8 +736,6 @@ namespace BAIby.Presentation
             // The journal opens from Growth here, or from Home for any companion.
             journal.Root.SetActive(view == HouseholdView.Journal || (adopted && activePanel == NurseryPanel.Journal));
             routineStripWanted = adopted && (activePanel == NurseryPanel.Care || activePanel == NurseryPanel.Routine);
-            decorButton.gameObject.SetActive(adopted && activePanel == NurseryPanel.Care);
-            styleButton.gameObject.SetActive(adopted && activePanel == NurseryPanel.Care);
             UpdateHouseholdChips(adopted && activePanel == NurseryPanel.Care);
             var hasPendingSound = adopted && session.State.HasPendingNewSound;
             newSound.Root.SetActive(hasPendingSound && activePanel == NurseryPanel.NewSound);

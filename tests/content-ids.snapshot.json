@@ -12,6 +12,15 @@
     "Crawler": 2,
     "Walker": 3
   },
+  "BadgeKind": {
+    "Meals": 0,
+    "Presents": 1,
+    "Perfect": 2,
+    "Arcade": 3,
+    "Upgrades": 4,
+    "Streak": 5,
+    "Goals": 6
+  },
   "BondTier": {
     "Acquainted": 0,
     "Trusting": 1,
@@ -640,5 +649,11 @@
     "Friendly": 2,
     "Curious": 3,
     "Playful": 4
+  },
+  "UpgradeItem": {
+    "PresentBasket": 0,
+    "ToyBox": 1,
+    "StarJar": 2,
+    "CuddleCushion": 3
   }
 }

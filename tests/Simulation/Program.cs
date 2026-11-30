@@ -977,6 +977,9 @@ SchoolChecks.Run();
 TeenChecks.Run();
 GrownUpChecks.Run();
 PetJourneyChecks.Run();
+ActionClockChecks.Run();
+UpgradeChecks.Run();
+JourneyChecks.Run();
 Console.WriteLine("Simulation and wipe geometry checks passed.");
 
 // Ordinary care until the baby is content: meals first, then soothing, rest and a bath.

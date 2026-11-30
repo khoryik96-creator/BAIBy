@@ -37,13 +37,12 @@ namespace BAIby.Presentation
             var root = Box("Routine Strip", safeArea, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
                 new Vector2(-StackWidth / 2, -314), new Vector2(StackWidth / 2, -262));
             routineStrip = new RoutineStripView(root, OpenRoutine);
-            routineButton = ActionButton("Routine", previewDayButton.transform.parent, 0, 1, 0, 0,
-                () => ShowPanel(NurseryPanel.Routine), Mist, Ink);
-            routineButton.name = "Open routine";
-            routineButton.transform.SetSiblingIndex(developmentButton.transform.GetSiblingIndex());
-            WithIcon(routineButton, "Routine", "Routine", Ink);
+            // The Routine tile in the Grow tab, beside Growth.
+            routineButton = CareTile("Open routine", careActions, "Routine", "Routine", Butter,
+                () => ShowPanel(NurseryPanel.Routine));
             routineButtonLabel = routineButton.GetComponentInChildren<Text>();
-            routineButton.gameObject.SetActive(false);
+            careTiles.Insert(careTiles.IndexOf(developmentButton) + 1, routineButton);
+            Tab(routineButton, RoomTab.Grow);
             routine = new RoutinePanel(Tray("Routine Panel", false, 378), CloseRoutine,
                 ChooseCareStyle, StartAway, EndAway, StockFeeder);
         }
@@ -89,19 +88,13 @@ namespace BAIby.Presentation
         private void UpdateRoutineEntry()
         {
             routineStrip.Root.SetActive(routineStripWanted && routineStripFits);
-            var folded = !routineStripFits;
-            // A pet's room has its own Routine button in its sheet's bottom row.
-            var petFolded = folded && routineStripWanted && view == HouseholdView.PetRoom;
-            if (petRoutineButton != null && petRoutineButton.gameObject.activeSelf != petFolded)
+            // The Routine tiles (the Grow tab) are always there; a pet's shows while its room has a routine.
+            var petRoutine = routineStripWanted && view == HouseholdView.PetRoom;
+            if (petRoutineButton != null && petRoutineButton.gameObject.activeSelf != petRoutine)
             {
-                petRoutineButton.gameObject.SetActive(petFolded);
+                petRoutineButton.gameObject.SetActive(petRoutine);
                 LayoutPetSheet();
             }
-
-            if (routineButton.gameObject.activeSelf == folded)
-                return;
-            routineButton.gameObject.SetActive(folded);
-            LayoutCareSheet();
         }
 
         private void UpdateRoutineSlots(IReadOnlyList<RoutineSlot> slots, RoutinePreset preset, bool pet = false)

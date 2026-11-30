@@ -106,6 +106,8 @@ namespace BAIby.Application
         private readonly List<GiftRecord> gifts = new List<GiftRecord>();
         private readonly Dictionary<int, DropRecord> drops = new Dictionary<int, DropRecord>();
         private readonly List<PetCoat> palettes = new List<PetCoat>();
+        private UpgradeRecord upgrades = UpgradeRecord.Empty;
+        private JourneyRecord journey = JourneyRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
         private readonly Dictionary<int, ToddlerRecord> toddlers = new Dictionary<int, ToddlerRecord>();
@@ -738,7 +740,16 @@ namespace BAIby.Application
                 return false;
             var record = DropsFor(companion);
             rare = record.RareWaiting;
-            return Drops.DropReady(record, companion.AdoptedAt.UtcTicks, PetNow(slot));
+            return Drops.DropReady(record, companion.AdoptedAt.UtcTicks, PetNow(slot), PresentSooner);
+        }
+
+        // When a companion's next everyday present comes, on its own clock (PetNow), for the room's countdown.
+        public DateTimeOffset? NextDropAt(int slot)
+        {
+            var companion = Find(slot);
+            if (companion == null || (companion.PetState == null && companion.State == null))
+                return null;
+            return Drops.NextDropAt(DropsFor(companion), companion.AdoptedAt.UtcTicks, PresentSooner);
         }
 
         // Notes today for the seven-day run when every bar is at 75% or more (saved only when it changes the run).
@@ -772,6 +783,117 @@ namespace BAIby.Application
             }
         }
 
+        // Stars from play (an Arcade round, a full heart of taps): ProgressRules.Play pays them in full up to the day's
+        // play allowance, then slowly. Returns the stars paid.
+        public int PlayStars(int earned, bool arcadeRound = false)
+        {
+            if (arcadeRound)
+                journey = Simulation.Journey.Tally(journey, BadgeKind.Arcade);
+            if (earned <= 0)
+                return 0;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            var (next, news) = ProgressRules.Play(progress, PetCareDays.DayNumber(now()), earned, PlayCap);
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
+            progress = next;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return news.StarsGained;
+        }
+
+        // The household's journey: badges, claims and the streak.
+        public JourneyRecord Journey => journey;
+
+        // True once after day 7 of a streak paid its bonus, for the screen to celebrate.
+        public bool StreakBonusWaiting { get; private set; }
+
+        public bool TakeStreakBonus()
+        {
+            var waiting = StreakBonusWaiting;
+            StreakBonusWaiting = false;
+            return waiting;
+        }
+
+        // Claims a badge's next tier: its stars go to the carer (outside the daily caps). Returns the stars paid.
+        public int ClaimBadge(BadgeKind kind)
+        {
+            var (claimed, stars) = Simulation.Journey.Claim(journey, kind);
+            if (stars <= 0)
+                return 0;
+            var journeyBefore = journey;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            journey = claimed;
+            var (next, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), stars);
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
+            progress = next;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                journey = journeyBefore;
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return stars;
+        }
+
+        // Play stars still paid in full today.
+        public int PlayLeft => ProgressRules.PlayLeft(progress, PetCareDays.DayNumber(now()), PlayCap);
+
+        private int PlayCap => Simulation.Upgrades.PlayCap(Upgrade(UpgradeItem.StarJar));
+        private TimeSpan PresentSooner => Simulation.Upgrades.PresentSooner(Upgrade(UpgradeItem.PresentBasket));
+
+        // The household's upgrades, with a finished build counted (Upgrades.Settle; saved on the next write).
+        public UpgradeRecord Upgrades => Simulation.Upgrades.Settle(upgrades, now());
+
+        public int Upgrade(UpgradeItem item) => Upgrades.LevelOf(item);
+
+        // Buys an upgrade's next level with stars: ready at once, or building with a countdown (levels 3 to 5).
+        public UpgradeResult BuyUpgrade(UpgradeItem item)
+        {
+            var current = ProgressRules.On(progress, PetCareDays.DayNumber(now()));
+            var (record, paid, result) = Simulation.Upgrades.Buy(upgrades, current, item, now());
+            if (result != UpgradeResult.Done && result != UpgradeResult.Building)
+                return result;
+            var upgradesBefore = upgrades;
+            var progressBefore = progress;
+            var journeyBefore = journey;
+            upgrades = record;
+            progress = paid;
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Upgrades);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                upgrades = upgradesBefore;
+                progress = progressBefore;
+                journey = journeyBefore;
+                throw;
+            }
+
+            return result;
+        }
+
         // Picks up the companion's present: stars go to the carer (outside the daily cap), a palette to the household.
         public (DropKind Kind, int Stars, PetCoat Palette) CollectDrop(int slot)
         {
@@ -779,12 +901,17 @@ namespace BAIby.Application
             if (companion == null || (companion.PetState == null && companion.State == null))
                 return (DropKind.None, 0, default);
             var record = DropsFor(companion);
-            var found = Drops.Collect(record, companion.AdoptedAt.UtcTicks, PetNow(slot), companion.PetState != null, palettes);
+            var found = Drops.Collect(record, companion.AdoptedAt.UtcTicks, PetNow(slot), companion.PetState != null, palettes, PresentSooner);
+            var extra = found.Kind == DropKind.Stars ? Simulation.Upgrades.PresentExtraStars(Upgrade(UpgradeItem.PresentBasket)) : 0;
+            if (extra > 0)
+                found = (found.Kind, found.Stars + extra, found.Palette, found.Record);
             if (found.Kind == DropKind.None)
                 return (DropKind.None, 0, default);
             var had = drops.TryGetValue(slot, out var before);
             var progressBefore = progress;
             var newsBefore = pendingNews;
+            var journeyBefore = journey;
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Presents);
             drops[slot] = found.Record;
             if (found.Kind == DropKind.Palette)
                 palettes.Add(found.Palette);
@@ -809,6 +936,7 @@ namespace BAIby.Application
                     drops.Remove(slot);
                 if (found.Kind == DropKind.Palette)
                     palettes.Remove(found.Palette);
+                journey = journeyBefore;
                 progress = progressBefore;
                 pendingNews = newsBefore;
                 throw;
@@ -985,6 +1113,23 @@ namespace BAIby.Application
             var (next, news) = ProgressRules.Record(progress, day, deeds);
             var stars = news.StarsGained;
             var completed = new List<GoalKind>(news.GoalsCompleted);
+            // The journey: meals, perfect games and goals count toward badges, and any care keeps the streak going
+            // (day 7 of a run pays its bonus here, outside the care cap).
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Meals, deeds.Count(deed => deed == Deed.Meal));
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Perfect, deeds.Count(deed => deed == Deed.Perfect));
+            journey = Simulation.Journey.Tally(journey, BadgeKind.Goals, news.GoalsCompleted.Count);
+            if (deeds.Any(deed => deed != Deed.Perfect))
+            {
+                var (ran, bonus) = Simulation.Journey.NoteDay(journey, day);
+                journey = ran;
+                if (bonus > 0)
+                {
+                    var award = ProgressRules.Award(next, day, bonus);
+                    next = award.Progress;
+                    stars += award.News.StarsGained;
+                    StreakBonusWaiting = true;
+                }
+            }
             for (var i = 0; i < milestones; i++)
             {
                 var milestone = ProgressRules.Milestone(next, day);
@@ -1925,6 +2070,8 @@ namespace BAIby.Application
             }
             palettes.Clear();
             palettes.AddRange(manifest.Palettes);
+            upgrades = manifest.Upgrades;
+            journey = manifest.Journey;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
                 wantsMet[pair.Key] = pair.Value;
@@ -2095,6 +2242,10 @@ namespace BAIby.Application
 
             if (keptDrops.Count > 0 || palettes.Count > 0)
                 manifest = manifest.WithDrops(keptDrops, palettes);
+            if (!upgrades.IsEmpty)
+                manifest = manifest.WithUpgrades(upgrades);
+            if (!journey.IsEmpty)
+                manifest = manifest.WithJourney(journey);
             var keptMinds = new Dictionary<int, Personality>();
             foreach (var pair in personalities)
             {

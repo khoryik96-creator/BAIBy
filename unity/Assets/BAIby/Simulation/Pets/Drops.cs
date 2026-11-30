@@ -40,12 +40,12 @@ namespace BAIby.Simulation.Pets
 
         public static bool IsPaletteCoat(PetCoat coat) => Array.IndexOf(PaletteCoats, coat) >= 0;
 
-        // When the next everyday present appears.
-        public static DateTimeOffset NextDropAt(DropRecord record, long seed) =>
-            new DateTimeOffset(record.LastDropTicks, TimeSpan.Zero).AddHours(2 + 2 * Roll(seed, record.Count, 1));
+        // When the next everyday present appears; a present basket upgrade brings it sooner.
+        public static DateTimeOffset NextDropAt(DropRecord record, long seed, TimeSpan sooner = default) =>
+            new DateTimeOffset(record.LastDropTicks, TimeSpan.Zero).AddHours(2 + 2 * Roll(seed, record.Count, 1)) - sooner;
 
-        public static bool DropReady(DropRecord record, long seed, DateTimeOffset now) =>
-            record.RareWaiting || now >= NextDropAt(record, seed);
+        public static bool DropReady(DropRecord record, long seed, DateTimeOffset now, TimeSpan sooner = default) =>
+            record.RareWaiting || now >= NextDropAt(record, seed, sooner);
 
         // Stars in the next everyday present: 1 to 5.
         public static int Amount(DropRecord record, long seed) => 1 + (int)(Roll(seed, record.Count, 2) * 5) % 5;
@@ -70,9 +70,9 @@ namespace BAIby.Simulation.Pets
         // Picking up the present that is ready: what was in it, and the record after. owned: palettes the household
         // has; a palette never repeats, and with every palette owned the rare present is stars.
         public static (DropKind Kind, int Stars, PetCoat Palette, DropRecord Record) Collect(DropRecord record, long seed,
-            DateTimeOffset now, bool pet, ICollection<PetCoat> owned)
+            DateTimeOffset now, bool pet, ICollection<PetCoat> owned, TimeSpan sooner = default)
         {
-            if (!DropReady(record, seed, now))
+            if (!DropReady(record, seed, now, sooner))
                 return (DropKind.None, 0, default, record);
             var next = new DropRecord(now.UtcTicks, record.Count + 1, record.Streak, record.LastGoodDay, false);
             if (!record.RareWaiting)

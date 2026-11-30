@@ -14,7 +14,7 @@ namespace BAIby.Presentation
         private GoalsPanel goalsPanel;
 
         private void BuildGoalsPanel() =>
-            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), ShowHome, ShowShop);
+            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), CloseGoals, ShowShop, ShowUpgrades, ShowJourney);
 
         private void ShowGoals()
         {
@@ -23,7 +23,7 @@ namespace BAIby.Presentation
 
             view = HouseholdView.Goals;
             ApplyHouseholdView();
-            goalsPanel.Show(household.Progress);
+            goalsPanel.Show(household.Progress, household.Now);
             goalsPanel.Close.Select();
         }
 
@@ -34,8 +34,19 @@ namespace BAIby.Presentation
                 return;
 
             var news = household.TakeProgressNews();
-            if (news.StarsGained <= 0)
+            if (household.TakeStreakBonus())
+            {
+                ShowTopHint($"7 days in a row! +{Journey.StreakBonusStars} bonus stars", "Star", 6);
+                Sfx("levelup", 0.8f);
+                UpdateStarPill();
                 return;
+            }
+
+            if (news.StarsGained <= 0)
+            {
+                NoteCareStarsFull();
+                return;
+            }
             string text;
             var perfect = perfectNews ? "Perfect! " : string.Empty;
             perfectNews = false;
@@ -48,37 +59,8 @@ namespace BAIby.Presentation
             else
                 text = $"{perfect}+{news.StarsGained} {(news.StarsGained == 1 ? "star" : "stars")}";
             ShowTopHint(text, "Star");
+            UpdateStarPill();
             Sfx(news.LeveledUp || news.AllGoalsDone ? "levelup" : "star", 0.8f);
-        }
-
-        // The hunger timer under the care title: " · Next meal in 2h 15m", " · Meal time now!", " · Meal is late!", or
-        // nothing once today's meals are done (a hamster or fish has one).
-        private static string MealTimer(IReadOnlyList<RoutineSlot> slots, DateTimeOffset now)
-        {
-            if (slots == null)
-                return string.Empty;
-            RoutineSlot next = null;
-            foreach (var slot in slots)
-            {
-                var meal = slot.Kind == RoutineSlotKind.MorningMeal || slot.Kind == RoutineSlotKind.AfternoonMeal ||
-                    slot.Kind == RoutineSlotKind.EveningMeal;
-                if (!meal)
-                    continue;
-                if (slot.State == RoutineSlotState.Overdue)
-                    return " · Meal is late!";
-                if (slot.State == RoutineSlotState.Due)
-                    return " · Meal time now!";
-                // An excused meal (the first day's grace) still comes round, so it still counts down.
-                if ((slot.State == RoutineSlotState.Later || slot.State == RoutineSlotState.Excused) && slot.Open > now &&
-                    (next == null || slot.Open < next.Open))
-                    next = slot;
-            }
-
-            if (next == null)
-                return string.Empty;
-            var wait = next.Open - now;
-            return wait.TotalMinutes < 60 ? $" · Next meal in {Math.Max(1, (int)wait.TotalMinutes)}m"
-                : $" · Next meal in {(int)wait.TotalHours}h {wait.Minutes:00}m";
         }
 
         private static string GoalText(GoalKind kind, int target)
@@ -96,6 +78,9 @@ namespace BAIby.Presentation
             }
         }
 
+        // Time to local midnight, when today's goals and care-star allowance start again: "5h 12m" or "12m".
+        private static string ResetIn(DateTimeOffset now) => ActionClock.Countdown(ActionClock.NextDay(now) - now);
+
         private sealed class GoalsPanel
         {
             public const float Height = 650;
@@ -105,12 +90,14 @@ namespace BAIby.Presentation
             private readonly Text[] goals = new Text[3];
             private readonly Text[] states = new Text[3];
             private readonly Image[] rows = new Image[3];
+            private readonly RectTransform[] fills = new RectTransform[3];
+            private readonly RectTransform levelFill;
             private readonly Text bonus;
 
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public GoalsPanel(RectTransform content, Action close, Action shop)
+            public GoalsPanel(RectTransform content, Action close, Action shop, Action upgrades, Action journey)
             {
                 Root = content.parent.gameObject;
                 var heading = Label("Goals Heading", content, "Today's goals", 38, Ink, TextAnchor.MiddleLeft,
@@ -123,7 +110,13 @@ namespace BAIby.Presentation
 
                 level = Label("Goals Level", content, "", 30, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
                     FontStyle.Bold);
-                PlaceFromTop(level.rectTransform, 0, 1, 86, 130);
+                PlaceFromTop(level.rectTransform, 0, 0.5f, 86, 130);
+                // How far the carer is to the next level, as a bar beside the level.
+                var track = Box("Level Track", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(track, 0.5f, 1, 98, 118, 3, 3);
+                SoftShapes.Pill(Surface(track, Mist));
+                levelFill = Box("Level Fill", track, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
+                SoftShapes.Pill(Surface(levelFill, EnergyRing));
                 stars = Label("Goals Stars", content, "", 22, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(stars, 15, 22);
                 PlaceFromTop(stars.rectTransform, 0, 1, 130, 170);
@@ -135,6 +128,9 @@ namespace BAIby.Presentation
                     PlaceFromTop(row, 0, 1, top, top + 84, 3, 3);
                     rows[i] = Surface(row, Mist);
                     SoftShapes.Radius(rows[i], Px(18));
+                    // The goal's progress fills the row from the left.
+                    fills[i] = Box("Goal " + i + " Fill", row, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
+                    SoftShapes.Radius(Surface(fills[i], Hex(0xCFE5D7)), Px(18));
                     goals[i] = Label("Goal " + i + " Text", row, "", 25, Ink, TextAnchor.MiddleLeft,
                         new Vector2(Px(14), 0), new Vector2(0.7f, 1), Vector2.zero, FontStyle.Bold);
                     goals[i].rectTransform.anchorMax = new Vector2(0.7f, 1);
@@ -148,18 +144,32 @@ namespace BAIby.Presentation
                 FitText(bonus, 15, 22);
                 PlaceFromTop(bonus.rectTransform, 0, 1, 478, 548);
                 // Spend stars on free looks; nothing here costs money.
-                var shopButton = ActionButton("Open star shop", content, 0, 1, 0, 0, shop, Butter, ButterInk);
-                shopButton.GetComponentInChildren<Text>().text = "Star Shop";
-                PlaceFromTop((RectTransform)shopButton.transform, 0, 1, 560, 640, 3, 3);
+                var shopButton = ActionButton("Open star shop", content, 0, 1 / 3f, 0, 0, shop, Butter, ButterInk);
+                shopButton.GetComponentInChildren<Text>().text = "Shop";
+                PlaceFromTop((RectTransform)shopButton.transform, 0, 1 / 3f, 560, 640, 3, 6);
                 SoftShapes.Round(shopButton.image, 1f);
                 SoftShapes.Lift(shopButton.gameObject);
+                var journeyButton = ActionButton("Open journey", content, 1 / 3f, 2 / 3f, 0, 0, journey, Lilac, Ink);
+                journeyButton.GetComponentInChildren<Text>().text = "Journey";
+                PlaceFromTop((RectTransform)journeyButton.transform, 1 / 3f, 2 / 3f, 560, 640, 6, 6);
+                SoftShapes.Round(journeyButton.image, 1f);
+                SoftShapes.Lift(journeyButton.gameObject);
+                var upgradesButton = ActionButton("Open upgrades", content, 2 / 3f, 1, 0, 0, upgrades, Fern, Color.white);
+                upgradesButton.GetComponentInChildren<Text>().text = "Upgrades";
+                PlaceFromTop((RectTransform)upgradesButton.transform, 2 / 3f, 1, 560, 640, 6, 3);
+                SoftShapes.Round(upgradesButton.image, 1f);
+                SoftShapes.Lift(upgradesButton.gameObject);
                 Root.SetActive(false);
             }
 
-            public void Show(CarerProgress progress)
+            public void Show(CarerProgress progress, DateTimeOffset now)
             {
                 level.text = $"Level {progress.Level} carer";
                 var next = ProgressRules.StarsForLevel(progress.Level + 1);
+                var from = ProgressRules.StarsForLevel(progress.Level);
+                var reached = Mathf.Clamp01((float)(progress.LifetimeStars - from) / Math.Max(1, next - from));
+                levelFill.anchorMax = new Vector2(reached, 1);
+                levelFill.gameObject.SetActive(reached > 0.04f);
                 stars.text = $"{progress.Stars} stars · {Math.Max(0, next - progress.LifetimeStars)} more to level {progress.Level + 1}";
                 for (var i = 0; i < goals.Length; i++)
                 {
@@ -171,13 +181,18 @@ namespace BAIby.Presentation
                     goals[i].text = GoalText(goal.Kind, goal.Target);
                     states[i].text = goal.Done ? "Done" : $"{goal.Count} of {goal.Target}";
                     states[i].color = goal.Done ? FernDeep : Secondary;
-                    rows[i].color = goal.Done ? FernSoft : Mist;
+                    rows[i].color = Mist;
+                    var share = goal.Done ? 1 : (float)goal.Count / goal.Target;
+                    fills[i].anchorMax = new Vector2(share, 1);
+                    fills[i].gameObject.SetActive(share > 0.04f);
                 }
 
+                var fresh = ResetIn(now);
+                var care = $"Care stars today: {Math.Min(progress.CareStarsToday, ProgressRules.DailyCareCap)} of {ProgressRules.DailyCareCap}.";
                 bonus.text = progress.BonusTaken
-                    ? "All done today! New goals come tomorrow."
-                    : $"Each goal gives {ProgressRules.GoalBonus} stars, and all three {ProgressRules.AllGoalsBonus} more. " +
-                      "Every bit of care earns stars too.";
+                    ? $"All done today! New goals in {fresh}. {care}"
+                    : $"Each goal gives {ProgressRules.GoalBonus} stars, all three {ProgressRules.AllGoalsBonus} more. " +
+                      $"New goals in {fresh}. {care}";
             }
         }
     }

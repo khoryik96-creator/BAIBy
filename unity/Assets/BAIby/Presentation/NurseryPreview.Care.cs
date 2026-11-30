@@ -57,10 +57,7 @@ namespace BAIby.Presentation
             SoftShapes.Disc(homeDot);
             dot.gameObject.SetActive(false);
             homeChip.gameObject.SetActive(false);
-            styleButton = IconButton("Style", headerCard, "Style", () => ShowPanel(NurseryPanel.Style), Mist);
-            styleButton.gameObject.SetActive(false);
-            decorButton = IconButton("Decor", headerCard, "Decor", OpenDecor, Mist);
-            decorButton.gameObject.SetActive(false);
+            BuildStarPill();
 
             title = Label("Baby Name", headerCard, "Your nursery", 41, Ink, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -108,20 +105,33 @@ namespace BAIby.Presentation
             CareTile("Soothe", careActions, "Soothe", "Soothe", Lilac, () => Care(CareAction.Soothe));
             CareTile("Rest", careActions, "Rest", "Rest", Sky, () => Care(CareAction.Rest));
             washUpButton = CareTile("Wash up", careActions, "Wash", "Wash", Mint, () => ShowPanel(NurseryPanel.Hygiene));
-            CareTile("Play with rattle", careActions, "Rattle", "Rattle", Butter, () => BabyGameTapped(CareAction.Play, Toy.Rattle));
-            CareTile("Play with plush", careActions, "Plush", "Plush", Blush, () => BabyGameTapped(CareAction.Play, Toy.Plush));
+            var rattle = CareTile("Play with rattle", careActions, "Rattle", "Rattle", Butter, () => BabyGameTapped(CareAction.Play, Toy.Rattle));
+            var plush = CareTile("Play with plush", careActions, "Plush", "Plush", Blush, () => BabyGameTapped(CareAction.Play, Toy.Plush));
             // Talk time, once First words are reached.
             talkButton = CareTile("Talk", careActions, "Talk", "Talk", Lilac, OpenTalk);
             // Not care: a journal photo of the moment, three a day.
             photoButton = CareTile("Take a photo", careActions, "Photo", "Photo", Mist, TakePhoto);
+            // The Arcade: Bubble pop, as many rounds as you like.
+            var arcadeTile = CareTile("Arcade", careActions, "Arcade", "Star", Butter, ShowArcade);
+            // Grow: growth and the journal, the routine (BuildRoutine adds it) and, in playtests, Next day.
+            developmentButton = CareTile("Development", careActions, "Growth", "Growth", FernSoft,
+                () => ShowPanel(NurseryPanel.Development));
+            var upgradesTile = CareTile("Upgrades", careActions, "Upgrades", "Plus", Lilac, ShowUpgrades);
+            previewDayButton = CareTile("Preview next day", careActions, "Next day", "NextDay", Mist, NextPreviewDay);
+            // Style: outfits and the room.
+            styleButton = CareTile("Style", careActions, "Outfit", "Style", Blush, () => ShowPanel(NurseryPanel.Style));
+            decorButton = CareTile("Decor", careActions, "Room", "Decor", Sky, OpenDecor);
             careTiles.AddRange(careActions.GetComponentsInChildren<Button>(true));
             talkButton.gameObject.SetActive(false);
-
-            previewDayButton = ActionButton("Preview next day", panel, 0, 0.5f, 0, 0, NextPreviewDay, Paper, Ink);
-            WithIcon(previewDayButton, "Next day", "NextDay", Ink);
-            developmentButton = ActionButton("Development", panel, 0.5f, 1, 0, 0,
-                () => ShowPanel(NurseryPanel.Development), Fern, Color.white);
-            WithIcon(developmentButton, "Growth", "Growth", Color.white);
+            foreach (var tile in new[] { rattle, plush, talkButton, photoButton, arcadeTile })
+                Tab(tile, RoomTab.Play);
+            Tab(developmentButton, RoomTab.Grow);
+            Tab(previewDayButton, RoomTab.Grow);
+            Tab(upgradesTile, RoomTab.Grow);
+            Tab(styleButton, RoomTab.Style);
+            Tab(decorButton, RoomTab.Style);
+            careTabBar = new TabBar("Care Tabs", panel, PickRoomTab);
+            careTabBar.Show(roomTab);
 
             // The baby's current message, in a bubble that floats above the sheet near the baby.
             bubbleRect = Box("Speech Bubble", controls.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
@@ -154,30 +164,6 @@ namespace BAIby.Presentation
             SoftShapes.Radius(Surface(badge, new Color(1, 1, 1, 0.75f)), Px(12));
             IconAt("Icon", badge, icon, Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(20));
             return button;
-        }
-
-        // A label beside a leading icon, centred together in the button.
-        private static void WithIcon(Button button, string label, string icon, Color color)
-        {
-            var text = button.GetComponentInChildren<Text>();
-            text.text = label;
-            text.alignment = TextAnchor.MiddleLeft;
-            FitText(text, 18, 26);
-            var image = IconAt("Icon", button.transform, icon, color, new Vector2(0.5f, 0.5f), Vector2.zero, Px(18));
-            CenterWithIcon(text, image, 320);
-        }
-
-        // Keeps an icon and its label centred as a pair within the button's width; a long label shrinks to fit.
-        private static void CenterWithIcon(Text text, Image icon, float buttonWidth)
-        {
-            var size = icon.rectTransform.sizeDelta.x;
-            var width = Mathf.Min(TextWidth(text), buttonWidth - size - 12 - 24);
-            var total = size + 12 + width;
-            icon.rectTransform.anchoredPosition = new Vector2(-total / 2 + size / 2, 0);
-            text.rectTransform.anchorMin = new Vector2(0.5f, 0);
-            text.rectTransform.anchorMax = new Vector2(0.5f, 1);
-            text.rectTransform.offsetMin = new Vector2(-total / 2 + size + 12, 0);
-            text.rectTransform.offsetMax = new Vector2(total / 2 + 4, 0);
         }
 
         private void UpdateMood(CareMood mood)
@@ -236,10 +222,11 @@ namespace BAIby.Presentation
                 return;
 
             var homeShown = homeChip.gameObject.activeSelf;
-            var toolsShown = styleButton.gameObject.activeSelf || decorButton.gameObject.activeSelf;
+            var toolsShown = starPill != null && starPill.gameObject.activeSelf;
             var chipShown = conditionChip != null && conditionChip.gameObject.activeSelf;
             var columnLeft = homeShown ? HeaderPad + HeaderButton + HeaderGap : HeaderPad + 12;
-            var columnRight = toolsShown ? HeaderPad + 2 * HeaderButton + 2 * HeaderGap : HeaderPad + 6;
+            var pillWidth = StarPillWidth;
+            var columnRight = toolsShown ? HeaderPad + pillWidth + HeaderGap : HeaderPad + 6;
             var chipInRow = chipShown && !toolsShown;
             var chipWidth = 0f;
             if (chipShown)
@@ -252,9 +239,8 @@ namespace BAIby.Presentation
 
             var cardHeight = chipShown && !chipInRow ? HeaderRow + ChipHeight + 8 : HeaderRow;
             PlaceInHeader((RectTransform)homeChip.transform, HeaderPad, HeaderPad, HeaderButton, HeaderButton, false);
-            PlaceInHeader((RectTransform)decorButton.transform, HeaderPad, HeaderPad, HeaderButton, HeaderButton, true);
-            PlaceInHeader((RectTransform)styleButton.transform, HeaderPad + HeaderButton + HeaderGap, HeaderPad,
-                HeaderButton, HeaderButton, true);
+            if (starPill != null)
+                PlaceInHeader((RectTransform)starPill.transform, HeaderPad, (HeaderRow - 66) / 2, pillWidth, 66, true);
             Stretch(title.rectTransform, columnLeft, columnRight, 14, 64);
             Stretch(age.rectTransform, columnLeft, columnRight, 64, 96);
             Stretch(wake.rectTransform, columnLeft, columnRight, 64, 96);
@@ -353,22 +339,10 @@ namespace BAIby.Presentation
                 return;
 
             var metrics = Metrics();
-            var bottomRow = new List<Button> { previewDayButton };
-            if (routineButton != null && routineButton.gameObject.activeSelf)
-                bottomRow.Add(routineButton);
-            bottomRow.Add(developmentButton);
-            PlaceRow(bottomRow, metrics.Bottom, metrics.Row, metrics.Gap, StackWidth);
-
-            var y = metrics.Bottom + metrics.Row + metrics.Gap + 4;
-            var tiles = new List<(Button Button, float Weight)>();
-            foreach (var tile in careTiles)
-            {
-                if (tile.gameObject.activeSelf)
-                    tiles.Add((tile, tile == healthButton ? 1.6f : 1));
-            }
-
-            LayoutTiles(careActions, tiles, y, metrics.Tile, metrics.Gap);
-            y += 2 * metrics.Tile + metrics.Gap * 2 + 6;
+            careTabBar.Place(metrics.Bottom, TabBarHeight);
+            var y = metrics.Bottom + TabBarHeight + metrics.Gap;
+            // A little headroom above the tiles for the timer badges on their top edge.
+            y += LayoutTabTiles(careActions, TabTiles(careTiles, healthButton), y, metrics.Tile, metrics.Gap) + 20;
             careHead.offsetMin = new Vector2(0, y);
             careHead.offsetMax = new Vector2(0, y + metrics.Heading);
             LayoutCareHeading(metrics.Heading);
@@ -376,33 +350,6 @@ namespace BAIby.Presentation
             sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + metrics.Heading + SheetBottomPad + SheetTopPad);
             LayoutBubble(bubble, bubbleRect, status, sheet);
             bubbleText = status.text;
-        }
-
-        // A row of equal buttons across the sheet.
-        private static void PlaceRow(IReadOnlyList<Button> buttons, float bottom, float height, float gap, float rowWidth)
-        {
-            var each = (rowWidth - gap * (buttons.Count - 1)) / buttons.Count;
-            for (var i = 0; i < buttons.Count; i++)
-            {
-                var rect = (RectTransform)buttons[i].transform;
-                rect.anchorMin = new Vector2(i / (float)buttons.Count, 0);
-                rect.anchorMax = new Vector2((i + 1) / (float)buttons.Count, 0);
-                rect.offsetMin = new Vector2(i == 0 ? 0 : gap / 2, bottom);
-                rect.offsetMax = new Vector2(i == buttons.Count - 1 ? 0 : -gap / 2, bottom + height);
-                if (buttons[i].transform.Find("Icon") is Transform icon && icon.GetComponent<Image>() is Image image)
-                    CenterWithIcon(buttons[i].GetComponentInChildren<Text>(), image, each);
-            }
-        }
-
-        // Tiles in two rows (four on top at most, half of them rounded up), each row sharing the width by weight.
-        private static void LayoutTiles(RectTransform grid, IReadOnlyList<(Button Button, float Weight)> tiles, float bottom,
-            float tile, float gap)
-        {
-            grid.offsetMin = new Vector2(0, bottom);
-            grid.offsetMax = new Vector2(0, bottom + 2 * tile + gap);
-            var first = tiles.Count > 3 ? Mathf.Min(4, (tiles.Count + 1) / 2) : tiles.Count;
-            PlaceTileRow(tiles, 0, first, tile + gap, tile, gap);
-            PlaceTileRow(tiles, first, tiles.Count, 0, tile, gap);
         }
 
         private static void PlaceTileRow(IReadOnlyList<(Button Button, float Weight)> tiles, int from, int to, float bottom,

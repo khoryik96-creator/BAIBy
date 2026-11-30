@@ -68,7 +68,8 @@ namespace BAIby.Tests
             var poseCeiling = view.GetComponentInChildren<NurseryVisuals>().PoseCeilingScreenY;
             var stripShown = routineStrip.gameObject.activeInHierarchy;
             Assert.That(stripShown, Is.EqualTo(stripCorners[0].y >= poseCeiling), "the strip shows exactly when it clears the baby");
-            Assert.That(Child<Button>(view.gameObject, "Open routine").gameObject.activeInHierarchy, Is.EqualTo(!stripShown));
+            Assert.That(Child<Button>(view.gameObject, "Open routine").gameObject.activeInHierarchy, Is.True,
+                "the Routine tile is always in the Grow tab");
             var routineOpener = stripShown ? "Routine Strip" : "Open routine";
             if (stripShown)
             {
@@ -79,7 +80,7 @@ namespace BAIby.Tests
             {
                 Assert.That(Child<Button>(view.gameObject, "Open routine").transform.parent,
                     Is.EqualTo(Child<Button>(view.gameObject, "Preview next day").transform.parent),
-                    "the Routine button joins the care sheet's bottom row");
+                    "the Routine tile sits with Next day in the Grow tab");
             }
 
             Tap(view.gameObject, routineOpener);
@@ -1785,6 +1786,24 @@ namespace BAIby.Tests
             Assert.That(pad.PointCount, Is.GreaterThanOrEqualTo(4), "the certificate is signed");
         }
 
+        // A room tile in another tab is hidden (its CanvasGroup): open the room's tabs in turn until it shows.
+        private static void ShowTabOf(GameObject view, Button button)
+        {
+            var group = button.GetComponent<CanvasGroup>();
+            if (group == null || group.alpha > 0)
+                return;
+            foreach (var tab in new[] { "Care Tab", "Play Tab", "Grow Tab", "Style Tab" })
+            {
+                var tabButton = view.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == tab && b.gameObject.activeInHierarchy);
+                if (tabButton == null)
+                    continue;
+                ExecuteEvents.Execute(tabButton.gameObject, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left },
+                    ExecuteEvents.pointerClickHandler);
+                if (group.alpha > 0)
+                    return;
+            }
+        }
+
         private static void Tap(GameObject view, string name)
         {
             // A little moment (life event) may open on a room's later days: these tests answer it later.
@@ -1793,6 +1812,7 @@ namespace BAIby.Tests
                 ExecuteEvents.Execute(later.gameObject, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left },
                     ExecuteEvents.pointerClickHandler);
             var button = Child<Button>(view, name);
+            ShowTabOf(view, button);
             Assert.That(button.gameObject.activeInHierarchy && button.interactable, Is.True, name);
             var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             Assert.That(ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler), Is.True);

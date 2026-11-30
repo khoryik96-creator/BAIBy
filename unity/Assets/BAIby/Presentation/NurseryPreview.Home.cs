@@ -12,7 +12,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, HomeReady, Certificate }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, HomeReady, Certificate, Arcade, Upgrades, Badges }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -84,7 +84,8 @@ namespace BAIby.Presentation
 
         private void BuildHome()
         {
-            home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption, AskGoodbye,
+            home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption,
+                slot => RequestGate(() => AskGoodbye(slot)),
                 OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals, ToggleSound);
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, 340), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
@@ -138,6 +139,8 @@ namespace BAIby.Presentation
         private void UpdateHouseholdChips(bool visible)
         {
             homeChip.gameObject.SetActive(visible);
+            starPill.gameObject.SetActive(visible);
+            UpdateStarPill();
             wake.gameObject.SetActive(!visible);
             var next = visible ? NextCompanion() : null;
             switchChip.gameObject.SetActive(next != null);
@@ -155,6 +158,7 @@ namespace BAIby.Presentation
                 return;
 
             view = HouseholdView.Home;
+            ResetRoomTab();
             ApplyHouseholdView();
             var first = home.Show(household, PlaytestOn, DeveloperModeOn);
             home.ShowSound(SoundOff);
@@ -453,6 +457,7 @@ namespace BAIby.Presentation
         private sealed partial class HomePanel
         {
             private (Image Pill, Text Label, Image Mark) progressChip;
+            private TodayCard today;
             private const float TopPad = 30;
             private const float CardHeight = 536;
             private const float Gap = 22;
@@ -525,6 +530,9 @@ namespace BAIby.Presentation
                 progressChip.Pill.raycastTarget = true;
                 chipButton.onClick.AddListener(() => goals());
                 SoftShapes.Lift(chipRoot.gameObject);
+                // The Today card carries the level, stars and goals now; the chip stays built for older layouts.
+                chipRoot.gameObject.SetActive(false);
+                today = new TodayCard(content, goals);
 
                 playtestChip = Box("Home playtest chip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 SoftShapes.Pill(Surface(playtestChip, FernSoft));
@@ -606,6 +614,7 @@ namespace BAIby.Presentation
             public void Refresh(HouseholdSession household)
             {
                 ShowProgress(household.Progress);
+                today.Show(household.Progress, household.Now);
                 foreach (var card in companionCards)
                 {
                     var state = household.PreviewState(card.Slot);
@@ -652,9 +661,13 @@ namespace BAIby.Presentation
                     }
                 }
 
-                // The row is kept even without chips: the level chip sits at its right end, under the gear.
-                y += 56;
+                // The chips' row (founder, playtest) only when there are chips; then the Today card.
+                if (playtestChip.gameObject.activeSelf || founderChip.gameObject.activeSelf)
+                    y += 56;
                 y += 18;
+                today.Show(household.Progress, household.Now);
+                today.Place(y);
+                y += TodayCard.Height + Gap;
                 var cardsTop = y;
                 Button first = null;
                 var companions = household.Companions;

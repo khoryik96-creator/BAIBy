@@ -106,7 +106,7 @@ Care slice 2 of [care and growth](care-and-growth.md). Needs follow the real clo
 | Step | Expected result |
 | --- | --- |
 | Look under the needs card at 390 x 844 | A slim dot timeline shows Breakfast, Snack (Lunch on the Home preset), Dinner, Play, Bed and Wash. A filled sage dot is done on time (yellow when done late, rose when missed), a peach ring is due now (a filled peach dot when late), a grey dot is later, a lilac dot is away, and a grey ring is free. The strip ends above the baby's head and never overlaps the header or the care sheet. |
-| Shrink the window (a phone browser with its toolbars, about 390 x 664, or a desktop window such as 640 x 950) | The strip never covers the baby's head: where it would, it folds into a **Routine** button between **Next day** and **Growth** in the care sheet, which names the window to look after (**Breakfast now**, **Snack late**) or reads **Routine**. Tapping it opens the Routine panel. |
+| Shrink the window (a phone browser with its toolbars, about 390 x 664, or a desktop window such as 640 x 950) | The strip never covers the baby's head: where it would, it hides. The **Grow** tab's **Routine** tile names the window to look after (**Breakfast now**, **Snack late**) or reads **Routine**, and opens the Routine panel. |
 | Open the Routine panel from the strip or the button, then press Escape or **Done** | Keyboard focus returns to the strip or the button that opened it. |
 | Feed inside the breakfast window | The Breakfast chip reads **On time**. |
 | Leave breakfast past 10:00 | The chip reads **Late** and the baby starts fussing: a gentle fidget, a slightly cooler tint and "is fussing. It's past mealtime." Feeding calms it and the chip reads **Done late**. |
@@ -346,6 +346,60 @@ For example `/nursery/?ent=look.cozy-knits,room.starlight`.
 
 The included character is a prototype asset for checking animation and game feedback. Record short clips from the same camera for art reviews. Confirm mobile frame pacing and lifecycle separately on Android and iOS hardware.
 
+## Room tabs and the star pill
+
+| Step | Expected |
+| --- | --- |
+| Open a baby's room | One header card: Home, the name and day, and a butter pill with a star, the stars (0) and **Lv 1**. The care sheet has one row of tiles (**Feed, Soothe, Rest, Wash**) over a tab bar: **Care · Play · Grow · Style**, Care open. |
+| Tap **Play**, **Grow**, **Style** | Play: Rattle, Plush, Photo (and Talk after First words). Grow: Growth, Routine, Next day. Style: Outfit, Room. The sheet keeps its height. |
+| Feed the baby | "+2 stars" toast; the pill's number goes up with a little pop. |
+| Tap the pill | Today's goals: a yellow level bar, a green fill on each goal for its progress, and "New goals in …" counting to midnight. **Done** goes back to the room, not Home. |
+| A pet's room | The same header and tabs. Care holds meals, brushing, trims and the vet; Play holds petting, walks, fetch and Photo; Style holds **Room**. |
+| Home → companion card → **Say goodbye** | The grown-ups check comes first. |
+| Home → **Adopt** → **A pet** | Each species tile shows its own young pet, not a paw. |
+
+## Timers you can see
+
+| Step | Expected |
+| --- | --- |
+| A baby's room, between meals | The **Feed** tile has a small white badge with the time to the next meal ("2h 10m"). When a meal window opens it turns green **Now**; past its time it is a dark pink **Late**. Feeding early still works. |
+| **Play** tab | **Photo** shows "3 left", then "2 left"…; after the third photo a grey badge counts to midnight. |
+| Open a present, stay in the room | Where it was, a white chip reads **Present in 2h 40m** and counts down; the present replaces it when it arrives. |
+| Care until today's care stars are full (Goals shows "Care stars today: 120 of 120") | The next care says "Today's care stars are full! More in 6h 05m. Goals and presents still pay." once that day. |
+| A pet's room | Its meal verbs (Bowl, Hay, Sprinkle…) and **Photo** carry the same badges. |
+| Home | Under the heading, a **Today** card: the level and stars, a yellow bar to the next level, three goal boxes that fill green ("Meals 1/3", "Photo done") and "… stars to level 2 · new goals in 9h 12m". Tapping it opens Today's goals. |
+
+## Something to grind: the Arcade and tap hearts
+
+| Step | Expected |
+| --- | --- |
+| A room → **Play** → **Arcade** | "Bubble pop": blue bubbles float up a pale blue field for 30 seconds; each tap pops one (+1), a golden one is +5. The line above counts the score and seconds. |
+| Let the round end | "Score 24! +12 stars" with **Play again**; the line reads "Bonus stars left today: 138". The star pill and goals show the stars. |
+| Play rounds until the bonus stars are used up (150 a day) | Later rounds still pay: a quarter of what they earn, at least one star. Nothing is ever taken away; there is no timer to wait out. |
+| **Done** | Back to the room the Arcade was opened from. |
+| Tap the baby or pet in its room again and again | Hearts and a giggle each time, and a white pill on the right counts "3 / 10"; the tenth tap reads "+1 star!" and pays a play star. |
+
+## Upgrades
+
+| Step | Expected |
+| --- | --- |
+| A room → **Grow** → **Upgrades** (or Today's goals → **Upgrades**) | "Upgrades", the stars to spend, and four white rows: **Present basket**, **Toy box**, **Star jar**, **Cuddle cushion**, each with "Lv 0", what it does, five grey pips and a butter "40 stars" button (grey when you can't afford it). |
+| Buy a level 1 | "Toy box is now level 1!", a star burst, the first pip turns yellow, the button reads "90 stars", and the star pill drops by 40. |
+| Buy level 3 of anything | The button reads "Ready in 10m" and counts down each second; the next pip is butter while it builds; every other button says one builds at a time. After 10 minutes the level is there (also after closing the sheet or the game). |
+| Toy box level 2, then the Arcade | Rounds last 36 seconds and golden bubbles come more often. |
+| Cuddle cushion level 3 | The tap-heart meter reads "x / 7". |
+| Star jar level 1 | "Bonus stars left today" starts at 170. |
+| Present basket | The "Present in …" countdown is 10 minutes shorter per level; at level 5 each everyday present holds 2 more stars. |
+
+## Journey: streak and badges
+
+| Step | Expected |
+| --- | --- |
+| Today's goals → **Journey** (the row now reads **Shop · Journey · Upgrades**) | "Journey": a butter streak card ("1 day in a row · best 1. Day 7 brings 30 stars!") with seven dots, the first gold; then seven badge rows (**Little chef, Present finder, Perfect player, Bubble popper, Home builder, Always there, Goal getter**), each with three grey medals, "3 / 10 meals given" and a green fill. |
+| Give 10 meals in all | **Little chef** shows a faint bronze medal and a green **Claim +10**; the star pill has a small amber dot. Claim: "+10 stars!", a solid bronze medal, the count now aims at 100, and the dot goes. |
+| Care on seven days in a row (playtest: **Next day** with care each day) | Each day fills a dot; on day 7 the toast reads "7 days in a row! +30 bonus stars". Missing a day starts the run at 1 again; the best run and every badge stay. |
+| Play Bubble pop rounds, open presents, buy upgrade levels | **Bubble popper**, **Present finder** and **Home builder** count up. |
+
 ## Reminders
 
 | Step | Expected |
@@ -353,6 +407,8 @@ The included character is a prototype asset for checking animation and game feed
 | Home → gear → parental gate → **Reminders** | "Reminders" with Breakfast, After school, Dinner and Bedtime, all Off. |
 | Turn on **Breakfast** and **Dinner**, then try **Bedtime** | Breakfast and Dinner read "On"; Bedtime says "Two reminders a day at most. Turn one off first." |
 | Leave BAIby open past 07:30 with breakfast not given | A small hint at the top: "Breakfast time for Mia" (with every companion that has breakfast). Tap it to hide it; it shows once. |
+| **Android APK:** turn on the first reminder | Android 13 and later ask "Allow BAIby to send you notifications?". Saying no shows "Phone notifications are off for BAIby. The reminder still shows while BAIby is open." |
+| **Android APK:** with a reminder on, close BAIby before its time (for example Dinner before 17:30) | At the reminder time a "BAIby" notification reads "Dinner time for Mia". Feeding dinner first, then closing BAIby, drops it. Opening BAIby clears shown reminders. Turning all reminders off cancels them. |
 
 ## Stars, goals and levels
 

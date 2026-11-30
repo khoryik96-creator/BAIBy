@@ -41,13 +41,17 @@ namespace BAIby.Simulation
         public int CareStarsToday { get; }
         public IReadOnlyList<DailyGoal> Goals { get; }
         public bool BonusTaken { get; }
+        // Play stars paid at full rate today (the Arcade and tap play; ProgressRules.Play).
+        public int PlayStarsToday { get; }
 
         public int Level => ProgressRules.LevelFor(LifetimeStars);
 
-        public CarerProgress(int stars, long lifetimeStars, long day, int careStarsToday, IEnumerable<DailyGoal> goals, bool bonusTaken)
+        public CarerProgress(int stars, long lifetimeStars, long day, int careStarsToday, IEnumerable<DailyGoal> goals, bool bonusTaken,
+            int playStarsToday = 0)
         {
-            if (stars < 0 || lifetimeStars < 0 || careStarsToday < 0)
+            if (stars < 0 || lifetimeStars < 0 || careStarsToday < 0 || playStarsToday < 0)
                 throw new ArgumentOutOfRangeException(nameof(stars));
+            PlayStarsToday = playStarsToday;
             Stars = stars;
             LifetimeStars = Math.Max(lifetimeStars, stars);
             Day = day;
@@ -89,6 +93,11 @@ namespace BAIby.Simulation
     public static class ProgressRules
     {
         public const int DailyCareCap = 120;
+        // Play (the Arcade, tap play) pays in full up to this many stars a day, then one star for every SlowPlay
+        // earned (at least one a round), so grinding always pays something and never runs away.
+        public const int DailyPlayCap = 150;
+        public const int SlowPlay = 4;
+        public const int TapsPerStar = 10;
         public const int GoalBonus = 15;
         public const int AllGoalsBonus = 20;
         public const int MilestoneBonus = 25;
@@ -148,7 +157,7 @@ namespace BAIby.Simulation
             if (progress == null)
                 throw new ArgumentNullException(nameof(progress));
             return progress.Day == day ? progress
-                : new CarerProgress(progress.Stars, progress.LifetimeStars, day, 0, GoalsFor(day), false);
+                : new CarerProgress(progress.Stars, progress.LifetimeStars, day, 0, GoalsFor(day), false, 0);
         }
 
         public static (CarerProgress Progress, ProgressNews News) Record(CarerProgress progress, long day, IReadOnlyList<Deed> deeds)
@@ -191,10 +200,29 @@ namespace BAIby.Simulation
             return Gain(current, Math.Max(0, stars), current.CareStarsToday, current.Goals, current.BonusTaken, Array.Empty<GoalKind>(), false);
         }
 
-        private static (CarerProgress, ProgressNews) Gain(CarerProgress current, int gained, int careToday, IEnumerable<DailyGoal> goals,
-            bool bonusTaken, IReadOnlyList<GoalKind> completed, bool all)
+        // Stars earned in play (a round of the Arcade, a full heart of taps): in full until today's play allowance is
+        // used, then one for every SlowPlay earned, and at least one for any round that earned something.
+        public static (CarerProgress Progress, ProgressNews News) Play(CarerProgress progress, long day, int earned,
+            int cap = DailyPlayCap)
         {
-            var next = new CarerProgress(current.Stars + gained, current.LifetimeStars + gained, current.Day, careToday, goals, bonusTaken);
+            var current = On(progress, day);
+            earned = Math.Max(0, earned);
+            var full = Math.Min(earned, Math.Max(0, cap - current.PlayStarsToday));
+            var rest = earned - full;
+            var slow = rest > 0 ? Math.Max(1, rest / SlowPlay) : 0;
+            return Gain(current, full + slow, current.CareStarsToday, current.Goals, current.BonusTaken, Array.Empty<GoalKind>(), false,
+                current.PlayStarsToday + full);
+        }
+
+        // Play stars still paid in full today.
+        public static int PlayLeft(CarerProgress progress, long day, int cap = DailyPlayCap) =>
+            Math.Max(0, cap - On(progress, day).PlayStarsToday);
+
+        private static (CarerProgress, ProgressNews) Gain(CarerProgress current, int gained, int careToday, IEnumerable<DailyGoal> goals,
+            bool bonusTaken, IReadOnlyList<GoalKind> completed, bool all, int? playToday = null)
+        {
+            var next = new CarerProgress(current.Stars + gained, current.LifetimeStars + gained, current.Day, careToday, goals, bonusTaken,
+                playToday ?? current.PlayStarsToday);
             return (next, new ProgressNews(gained, completed, all, current.Level, next.Level));
         }
 

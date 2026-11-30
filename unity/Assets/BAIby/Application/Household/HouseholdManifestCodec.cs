@@ -123,7 +123,8 @@ namespace BAIby.Application
                     new XAttribute("day", progress.Day),
                     new XAttribute("today", progress.CareStarsToday),
                     new XAttribute("bonus", progress.BonusTaken),
-                    new XAttribute("goals", string.Join(" ", goals))));
+                    new XAttribute("goals", string.Join(" ", goals)),
+                    progress.PlayStarsToday > 0 ? new XAttribute("play", progress.PlayStarsToday) : null));
             }
 
             if (manifest.Signatures.Count > 0)
@@ -224,6 +225,22 @@ namespace BAIby.Application
                 root.Add(minds);
             }
 
+            if (!manifest.Journey.IsEmpty)
+            {
+                var journey = manifest.Journey;
+                root.Add(new XElement("journey", new XAttribute("counts", string.Join(" ", journey.Counts)),
+                    new XAttribute("claimed", string.Join(" ", journey.Claimed)), new XAttribute("day", journey.LastDay),
+                    new XAttribute("streak", journey.Streak), new XAttribute("best", journey.Best)));
+            }
+
+            if (!manifest.Upgrades.IsEmpty)
+            {
+                var upgrades = manifest.Upgrades;
+                root.Add(new XElement("upgrades", new XAttribute("levels", string.Join(" ", upgrades.Levels)),
+                    upgrades.Building.HasValue ? new XAttribute("build", (int)upgrades.Building.Value) : null,
+                    upgrades.Building.HasValue ? new XAttribute("ready", upgrades.ReadyTicks) : null));
+            }
+
             if (manifest.Drops.Count > 0 || manifest.Palettes.Count > 0)
             {
                 var drops = new XElement("drops", new XAttribute("palettes", string.Join(" ", manifest.Palettes.Select(c => (int)c))));
@@ -285,7 +302,9 @@ namespace BAIby.Application
             var today = (int)Attribute(element, "today");
             if (stars < 0 || lifetime < 0 || today < 0)
                 throw new InvalidDataException("The household's stars can't be negative.");
-            return new CarerProgress(stars, lifetime, (long)Attribute(element, "day"), today, goals, (bool)Attribute(element, "bonus"));
+            // Play stars (optional, newer saves): a missing or bad value is simply none played today.
+            var play = int.TryParse((string)element.Attribute("play"), out var played) && played > 0 ? played : 0;
+            return new CarerProgress(stars, lifetime, (long)Attribute(element, "day"), today, goals, (bool)Attribute(element, "bonus"), play);
         }
 
         public static HouseholdManifest Decode(string payload)
@@ -606,6 +625,38 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithDrops(drops, palettes);
+                }
+
+                // The journey: numbers that do not read count as none; badges a newer build added are ignored.
+                var travelled = root.Element("journey");
+                if (travelled != null)
+                {
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    long[] Longs(string name) => ((string)travelled.Attribute(name) ?? string.Empty)
+                        .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(t => long.TryParse(t, System.Globalization.NumberStyles.None, inv, out var v) ? v : 0).ToArray();
+                    var counts = Longs("counts");
+                    var claimed = Longs("claimed").Select(v => (int)Math.Min(v, int.MaxValue)).ToArray();
+                    long.TryParse((string)travelled.Attribute("day"), System.Globalization.NumberStyles.Integer, inv, out var lastDay);
+                    int.TryParse((string)travelled.Attribute("streak"), System.Globalization.NumberStyles.None, inv, out var streak);
+                    int.TryParse((string)travelled.Attribute("best"), System.Globalization.NumberStyles.None, inv, out var best);
+                    manifest = manifest.WithJourney(new JourneyRecord(counts, claimed,
+                        travelled.Attribute("day") != null && lastDay != 0 ? lastDay : long.MinValue, streak, best));
+                }
+
+                // Upgrades: levels this build does not know are ignored; a build that does not read is dropped.
+                var upgraded = root.Element("upgrades");
+                if (upgraded != null)
+                {
+                    var levels = new List<int>();
+                    foreach (var token in ((string)upgraded.Attribute("levels") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                        levels.Add(int.TryParse(token, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var level) ? level : 0);
+                    UpgradeItem? building = null;
+                    long ready = 0;
+                    if (int.TryParse((string)upgraded.Attribute("build"), out var item) && Enum.IsDefined(typeof(UpgradeItem), item) &&
+                        long.TryParse((string)upgraded.Attribute("ready"), out ready) && ready > 0)
+                        building = (UpgradeItem)item;
+                    manifest = manifest.WithUpgrades(new UpgradeRecord(levels, building, ready));
                 }
 
                 var given = root.Element("gifts");

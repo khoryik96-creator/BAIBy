@@ -78,7 +78,7 @@ namespace BAIby.Simulation
                 return (progress, result);
             var item = Find(id);
             return (new CarerProgress(progress.Stars - item.Price, progress.LifetimeStars, progress.Day, progress.CareStarsToday,
-                progress.Goals, progress.BonusTaken), ShopResult.Bought);
+                progress.Goals, progress.BonusTaken, progress.PlayStarsToday), ShopResult.Bought);
         }
     }
 }

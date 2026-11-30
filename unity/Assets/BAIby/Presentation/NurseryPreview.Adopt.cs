@@ -128,6 +128,8 @@ namespace BAIby.Presentation
 
             petAdoption.ShowPage(page);
             ApplyHouseholdView();
+            if (page == 0)
+                ShowSpeciesPortraits();
             title.text = "A new arrival";
             age.text = string.Empty;
             favorite.text = string.Empty;
@@ -302,8 +304,8 @@ namespace BAIby.Presentation
             if (petBehindHome && !petInRoom)
                 petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
                     FurOf(active.Slot));
-            // Portraits stay while Home or a pet's journal (its photos) is on screen.
-            if (view != HouseholdView.Home && view != HouseholdView.Journal &&
+            // Portraits stay while Home, the pet picker or a pet's journal (its photos) is on screen.
+            if (view != HouseholdView.Home && view != HouseholdView.Journal && view != HouseholdView.PetAdoption &&
                 !(view == HouseholdView.PetRoom && petPanel == PetPanel.Journal))
                 petStage.ReleasePortraits();
             if (petInRoom)
@@ -318,9 +320,6 @@ namespace BAIby.Presentation
             if (view == HouseholdView.PetRoom)
             {
                 UpdateHouseholdChips(petPanel == PetPanel.Care);
-                // A pet's room has Decor (its theme, and what a cat wears) but no Style.
-                decorButton.gameObject.SetActive(petPanel == PetPanel.Care);
-                styleButton.gameObject.SetActive(false);
                 LayoutTopStack();
             }
         }
@@ -424,6 +423,24 @@ namespace BAIby.Presentation
         }
 
         // The paw line icon, filling the given square.
+        // Each species' first breed in its first coat, young, on the species tiles.
+        private void ShowSpeciesPortraits()
+        {
+            foreach (var species in ShippedSpecies)
+            {
+                try
+                {
+                    var breed = FirstBreed(species);
+                    var look = PetAppearance.Default(household.PetCatalog, breed);
+                    petAdoption.SetSpeciesPortrait(species, petStage.PortraitFor(look, household.PetCatalog, PetStage.Young));
+                }
+                catch (Exception error)
+                {
+                    Debug.LogWarning($"No portrait for {species}: {error.Message}");
+                }
+            }
+        }
+
         private static void PawGlyph(RectTransform area, string name, Color color)
         {
             var paw = Surface(Box(name, area, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), color);
@@ -461,7 +478,7 @@ namespace BAIby.Presentation
                 portrait.sprite = Resources.Load<Sprite>("BAIby/Baby/Newborn");
                 portrait.preserveAspect = true;
                 portrait.enabled = portrait.sprite != null;
-                Pet = Card("Adopt a pet", "A pet", "A kitten, a hamster, a puppy, a fish or a bunny", content, 0.5f, 1, pet, Peach,
+                Pet = Card("Adopt a pet", "A pet", "Kittens, puppies, bunnies and more", content, 0.5f, 1, pet, Peach,
                     out petDetail, out var petIcon);
                 var paw = Box("Adopt a pet paw area", petIcon, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                     new Vector2(-30, -30), new Vector2(30, 30));
@@ -480,7 +497,7 @@ namespace BAIby.Presentation
                 Baby.interactable = canAdoptBaby;
                 Pet.interactable = canAdoptPet;
                 babyDetail.text = canAdoptBaby ? "Raise a little one" : "No free nursery";
-                petDetail.text = canAdoptPet ? "A kitten, a hamster, a puppy, a fish or a bunny" : "No free pet room";
+                petDetail.text = canAdoptPet ? "Kittens, puppies, bunnies and more" : "No free pet room";
             }
 
             private static Button Card(string name, string title, string detail, RectTransform content, float left, float right,
@@ -528,6 +545,8 @@ namespace BAIby.Presentation
             private readonly Action<PetBreed> chooseBreed;
             private readonly Action<PetCoat> chooseCoat;
             private readonly Dictionary<Species, Button> speciesTiles = new Dictionary<Species, Button>();
+            private readonly Dictionary<Species, (Image Portrait, GameObject Paw)> speciesFaces =
+                new Dictionary<Species, (Image Portrait, GameObject Paw)>();
             private readonly List<PickerTile> breedTiles = new List<PickerTile>();
             private readonly List<PickerTile> coatTiles = new List<PickerTile>();
             private Species? builtSpecies;
@@ -582,9 +601,18 @@ namespace BAIby.Presentation
                     var glyph = Box(tile.name + " Glyph", tile.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
                         new Vector2(-18, -74), new Vector2(18, -38));
                     PawGlyph(glyph, tile.name + " paw", shipped ? Ink : WithAlpha(Secondary, 0.5f));
+                    // The species' own young portrait, once it is drawn (SetSpeciesPortrait); the paw until then.
+                    var face = Box(tile.name + " Portrait", tile.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
+                        new Vector2(-40, -96), new Vector2(40, -16));
+                    var portrait = Surface(face, Color.white);
+                    portrait.preserveAspect = true;
+                    portrait.raycastTarget = false;
+                    portrait.enabled = false;
+                    speciesFaces[species] = (portrait, glyph.gameObject);
                     var chip = Box(tile.name + " Note Chip", tile.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                     PlaceFromTop(chip, 0, 1, 140, 168, 8, 8);
                     SoftShapes.Pill(Surface(chip, shipped ? FernSoft : new Color(1, 1, 1, 0.7f)));
+                    chip.gameObject.SetActive(!shipped);
                     var note = Label(tile.name + " Note", chip, shipped ? "Here now" : "Arriving soon", 16,
                         shipped ? FernDeep : Muted, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                     FitText(note, 11, 16);
@@ -599,8 +627,7 @@ namespace BAIby.Presentation
                 }
 
                 var speciesNote = Label("Pet species detail", speciesGroup,
-                    "Every friend is here now. Hamsters nap all day; dogs love a walk after school; a fish needs one " +
-                    "visit a day; rabbits love floor time at dawn and dusk.", 22,
+                    "Hamsters nap all day, dogs love a walk, a fish needs one visit a day, and rabbits love floor time.", 22,
                     Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(speciesNote, 15, 22);
                 PlaceFromTop(speciesNote.rectTransform, 0, 1, 262, 304);
@@ -676,6 +703,15 @@ namespace BAIby.Presentation
                         break;
                     default: NameField.Select(); break;
                 }
+            }
+
+            public void SetSpeciesPortrait(Species species, Sprite sprite)
+            {
+                if (!speciesFaces.TryGetValue(species, out var face) || sprite == null)
+                    return;
+                face.Portrait.sprite = sprite;
+                face.Portrait.enabled = true;
+                face.Paw.SetActive(false);
             }
 
             public void ShowSpecies(Species species)

@@ -41,12 +41,14 @@ namespace BAIby.Presentation
                 nursery.Boop();
                 FloatHearts(3);
                 Sfx("giggle", 0.8f);
+                NoteTapHeart();
             }
             else
             {
                 petStage.Boop();
                 FloatHearts(3);
                 PetVoice(FindCompanion(petSlot).PetState.Species);
+                NoteTapHeart();
             }
         }
     }
