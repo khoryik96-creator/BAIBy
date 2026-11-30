@@ -117,4 +117,7 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
 4. **Store assets.** Icon at 1024 px, feature graphic at 1024 × 500 (Google), screenshots and a short preview video (optional).
 5. **Final check on a real phone:** first launch, an adoption, a day of care, a purchase in the sandbox, restore, and turning reminders on and off.
 
-Items 1 to 3 are engineering. **Item 1 is needed before anything can be tested on a phone again.**
+Items 1 to 3 are engineering. **Item 1 is started:** the **Build Android test APK** workflow
+(`.github/workflows/unity-android-preview.yml`, `BuildPreview.BuildAndroid`) makes a debug-signed, portrait, IL2CPP
+ARM64 APK (`com.baiby.preview`) to install on a phone. The store build still needs a release keystore, an app bundle
+(AAB), icons and the iOS job.
