@@ -16,7 +16,9 @@ static class LifeEventChecks
             Ensure(e.Choices.Count >= 2 && e.Choices.Count <= 3, "two or three choices: " + e.Id);
             Ensure(e.Text.Contains("{0}") && e.Choices.All(c => c.Outcome.Contains("{0}") && c.Label.Length > 0), "named lines: " + e.Id);
             Ensure(e.Choices.Select(c => c.Trait).Distinct().Count() == e.Choices.Count, "each choice grows a different trait: " + e.Id);
-            Ensure(string.Format(e.Text, "Pip").Length > 0, "the text formats: " + e.Id);
+            Ensure(string.Format(e.Text, "Pip", "Sam").Length > 0 && e.Choices.All(c => string.Format(c.Label, "Pip", "Sam").Length > 0 &&
+                string.Format(c.Outcome, "Pip", "Sam").Length > 0), "the text formats: " + e.Id);
+            Ensure(e.Social == SocialKind.None || e.Text.Contains("{1}"), "a social moment names the friend: " + e.Id);
         }
 
         foreach (var e in LifeEvents.BabyEvents)
@@ -24,6 +26,8 @@ static class LifeEventChecks
             Ensure(e.Choices.Count >= 2 && e.Choices.Count <= 3 && e.Text.Contains("{0}") && e.Choices.All(c => c.Outcome.Contains("{0}")),
                 "a baby moment has named choices: " + e.Id);
             Ensure(e.Choices.Select(c => c.Trait).Distinct().Count() == e.Choices.Count, "different traits: " + e.Id);
+            Ensure(string.Format(e.Text, "Pip", "Sam").Length > 0 && e.Choices.All(c => string.Format(c.Label, "Pip", "Sam").Length > 0 &&
+                string.Format(c.Outcome, "Pip", "Sam").Length > 0), "a baby moment formats: " + e.Id);
             Ensure(LifeEvents.Find(e.Id) == e, "a baby moment is found by id: " + e.Id);
         }
 

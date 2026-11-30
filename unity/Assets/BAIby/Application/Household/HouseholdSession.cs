@@ -109,6 +109,7 @@ namespace BAIby.Application
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
         private readonly Dictionary<int, ToddlerRecord> toddlers = new Dictionary<int, ToddlerRecord>();
+        private readonly Dictionary<int, Dictionary<int, FriendRecord>> friends = new Dictionary<int, Dictionary<int, FriendRecord>>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
         private NurseryTheme petRoomTheme;
@@ -314,12 +315,13 @@ namespace BAIby.Application
             var record = TraitsOf(slot);
             if (record.LastDay == day || day - PetCareDays.DayNumber(companion.AdoptedAt) < 1)
                 return null; // one a day, and none on the day it arrives
+            var fallouts = Friends.AnyFalloutReady(FriendsOf(slot), day);
             return companion.PetState != null
-                ? LifeEvents.For(companion.PetState.Species, companion.AdoptedAt.UtcTicks, day, record.LastId)
+                ? LifeEvents.For(companion.PetState.Species, companion.AdoptedAt.UtcTicks, day, record.LastId, fallouts)
                 : LifeEvents.ForBaby(companion.AdoptedAt.UtcTicks, day, record.LastId, skill =>
                     skill == MotorSkill.Sitting ? companion.State.CanSitAndReach
                     : skill == MotorSkill.Crawling ? companion.State.CanCrawl
-                    : skill == MotorSkill.Walking && companion.State.CanWalk);
+                    : skill == MotorSkill.Walking && companion.State.CanWalk, fallouts);
         }
 
         // Answers today's event with a choice: the trait grows (saved) and the outcome line comes back.
@@ -329,8 +331,33 @@ namespace BAIby.Application
             if (happening == null || happening.Id != id || choice < 0 || choice >= happening.Choices.Count)
                 return null;
             var picked = happening.Choices[choice];
+            var day = PetCareDays.DayNumber(PetNow(slot));
             var had = traits.TryGetValue(slot, out var before);
-            traits[slot] = TraitsOf(slot).Answer(PetCareDays.DayNumber(PetNow(slot)), id, picked.Trait);
+            traits[slot] = TraitsOf(slot).Answer(day, id, picked.Trait);
+            // A playdate brings the friend closer; a fall-out made up a little more.
+            var friendIndex = FriendIndexFor(slot, happening);
+            var friendsBefore = new Dictionary<int, FriendRecord>(FriendsOf(slot));
+            var becameBest = false;
+            if (friendIndex >= 0)
+            {
+                friendsBefore.TryGetValue(friendIndex, out var friend);
+                var played = Friends.Played(friend, friendIndex, day, happening.Social == SocialKind.Fallout);
+                var updated = new Dictionary<int, FriendRecord>(friendsBefore) { [friendIndex] = played.Record };
+                friends[slot] = updated;
+                becameBest = played.BecameBest;
+            }
+
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            if (becameBest)
+            {
+                var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), ToddlerChapter.GoalStars);
+                var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+                pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                    pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, gained.Level);
+                progress = gained;
+            }
+
             try
             {
                 WriteManifest();
@@ -341,10 +368,46 @@ namespace BAIby.Application
                     traits[slot] = before;
                 else
                     traits.Remove(slot);
+                friends[slot] = friendsBefore;
+                progress = progressBefore;
+                pendingNews = newsBefore;
                 throw;
             }
 
-            return string.Format(System.Globalization.CultureInfo.InvariantCulture, picked.Outcome, Find(slot).Name);
+            var name = Find(slot).Name;
+            var pal = friendIndex >= 0 ? Friends.ShortName(FriendName(slot, friendIndex)) : string.Empty;
+            var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, picked.Outcome, name, pal);
+            return becameBest ? line + $" {name} and {pal} are best friends now!" : line;
+        }
+
+        // Friends (Friends): a companion's friends so far, today's friend for a social moment, and names.
+        public IReadOnlyDictionary<int, FriendRecord> FriendsOf(int slot) =>
+            friends.TryGetValue(slot, out var mine) ? mine : new Dictionary<int, FriendRecord>();
+
+        public string FriendName(int slot, int index)
+        {
+            var companion = Find(slot);
+            if (companion == null)
+                return string.Empty;
+            return Friends.NameOf(companion.AdoptedAt.UtcTicks, index, companion.PetState?.Species);
+        }
+
+        // The friend a social moment is with (-1 for an ordinary moment).
+        public int FriendIndexFor(int slot, LifeEvent happening)
+        {
+            if (happening == null || happening.Social == SocialKind.None)
+                return -1;
+            return Friends.FriendFor(FriendsOf(slot), PetCareDays.DayNumber(PetNow(slot)), happening.Social == SocialKind.Fallout);
+        }
+
+        // The friend's name as the moment's text uses it ("Biscuit, the beagle next door," mid-sentence).
+        public string FriendInText(int slot, LifeEvent happening)
+        {
+            var index = FriendIndexFor(slot, happening);
+            if (index < 0)
+                return string.Empty;
+            var name = FriendName(slot, index);
+            return name.IndexOf(',') > 0 ? name + "," : name;
         }
 
         // A pet's personality: the one met at the rescue, or its breed's leaning (null for a baby).
@@ -1556,6 +1619,13 @@ namespace BAIby.Application
             toddlers.Clear();
             foreach (var pair in manifest.Toddlers)
                 toddlers[pair.Key] = pair.Value;
+            friends.Clear();
+            foreach (var record in manifest.Friends)
+            {
+                if (!friends.TryGetValue(record.Slot, out var mine))
+                    friends[record.Slot] = mine = new Dictionary<int, FriendRecord>();
+                mine[record.Friend.Index] = record.Friend;
+            }
             palettes.Clear();
             palettes.AddRange(manifest.Palettes);
             wantsMet.Clear();
@@ -1755,6 +1825,17 @@ namespace BAIby.Application
 
             if (keptToddlers.Count > 0)
                 manifest = manifest.WithToddlers(keptToddlers);
+            var keptFriends = new List<SlotFriend>();
+            foreach (var pair in friends)
+            {
+                if (!companions.Exists(c => c.Slot == pair.Key))
+                    continue;
+                foreach (var friend in pair.Value.Values)
+                    keptFriends.Add(new SlotFriend(pair.Key, friend));
+            }
+
+            if (keptFriends.Count > 0)
+                manifest = manifest.WithFriends(keptFriends);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
             var payload = HouseholdManifestCodec.Encode(manifest);

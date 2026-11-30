@@ -396,7 +396,7 @@ namespace BAIby.Presentation
             UpdateRoutineHelpers(state.Name, false, session.FeederStock, session.FeederCapacity);
             var growth = session.Growth;
             var babySlot = household?.Active?.Slot ?? -1;
-            var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) + ToddlerLine(state) : string.Empty;
+            var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) + FriendsLine(babySlot) + ToddlerLine(state) : string.Empty;
             development.UpdateDetails(state, age.text, traits.Length > 0 ? traits.Trim() : status.text, growth, session.Bonding);
             report.UpdateDetails(BabyReport.From(state), growth,
                 TemperamentLine(session.Security, session.Curiosity, state.Bond));
