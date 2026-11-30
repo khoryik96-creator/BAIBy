@@ -9,8 +9,9 @@ namespace BAIby.Presentation
 {
     // Opt-in reminders (docs/care-and-growth.md, Notifications), in Grown-ups behind the parental gate. Off by default;
     // a grown-up picks at most two moments, and each is one gentle note a day for the whole household, 30 minutes after
-    // its window opens and only if it is not done yet (ReminderPlanner). The Web build has no notifications, so while
-    // BAIby is open the note shows as a small hint at the top; it never mentions consequences.
+    // its window opens and only if it is not done yet (ReminderPlanner). While BAIby is open the note shows as a small
+    // hint at the top; on Android it is also a phone notification (NurseryPreview.Notifications). It never mentions
+    // consequences.
     public sealed partial class NurseryPreview
     {
         private RemindersPanel remindersPanel;
@@ -62,6 +63,10 @@ namespace BAIby.Presentation
             remindersPanel.Feedback.text = on
                 ? $"A gentle {RemindersPanel.Title(moment).ToLowerInvariant()} reminder is on."
                 : $"The {RemindersPanel.Title(moment).ToLowerInvariant()} reminder is off.";
+            if (on)
+                AskForReminderPermission();
+            else
+                ScheduleReminderNotifications();
         }
 
         // On each refresh: a picked moment whose reminder time has come (in the last 30 minutes) and is still not done

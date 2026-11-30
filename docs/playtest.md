@@ -353,6 +353,8 @@ The included character is a prototype asset for checking animation and game feed
 | Home → gear → parental gate → **Reminders** | "Reminders" with Breakfast, After school, Dinner and Bedtime, all Off. |
 | Turn on **Breakfast** and **Dinner**, then try **Bedtime** | Breakfast and Dinner read "On"; Bedtime says "Two reminders a day at most. Turn one off first." |
 | Leave BAIby open past 07:30 with breakfast not given | A small hint at the top: "Breakfast time for Mia" (with every companion that has breakfast). Tap it to hide it; it shows once. |
+| **Android APK:** turn on the first reminder | Android 13 and later ask "Allow BAIby to send you notifications?". Saying no shows "Phone notifications are off for BAIby. The reminder still shows while BAIby is open." |
+| **Android APK:** with a reminder on, close BAIby before its time (for example Dinner before 17:30) | At the reminder time a "BAIby" notification reads "Dinner time for Mia". Feeding dinner first, then closing BAIby, drops it. Opening BAIby clears shown reminders. Turning all reminders off cancels them. |
 
 ## Stars, goals and levels
 

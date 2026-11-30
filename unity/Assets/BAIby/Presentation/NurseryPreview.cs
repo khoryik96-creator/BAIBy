@@ -140,7 +140,14 @@ namespace BAIby.Presentation
 
         private void OnApplicationPause(bool paused)
         {
-            if (!paused && household != null)
+            if (paused)
+            {
+                ScheduleReminderNotifications();
+                return;
+            }
+
+            ClearShownReminderNotifications();
+            if (household != null)
                 Refresh(resumed: true);
         }
 

@@ -5,6 +5,7 @@
     "BAIby.Application",
     "BAIby.Simulation",
     "BAIby.Character",
-    "UnityEngine.UI"
+    "UnityEngine.UI",
+    "Unity.Notifications.Android"
   ]
 }
