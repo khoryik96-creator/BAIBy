@@ -121,6 +121,8 @@ namespace BAIby.Presentation
 
             present.gameObject.SetActive(false);
             presentCheckIn = 5;
+            if (found.Kind != DropKind.None)
+                Sfx("present");
             switch (found.Kind)
             {
                 case DropKind.Stars:

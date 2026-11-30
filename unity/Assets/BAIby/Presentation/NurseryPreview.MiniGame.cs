@@ -193,6 +193,8 @@ namespace BAIby.Presentation
 
             public void Start(MiniGameKind game, string title)
             {
+                if (game == MiniGameKind.Bubbles)
+                    Sfx("bubbles", 0.7f);
                 kind = game;
                 heading.text = title;
                 running = true;
@@ -298,6 +300,7 @@ namespace BAIby.Presentation
                     return;
                 bubbles[index].gameObject.SetActive(false);
                 popped++;
+                Sfx("pop", 0.9f);
                 if (popped >= BubbleCount)
                 {
                     End(true, "Perfect! Squeaky clean.");
