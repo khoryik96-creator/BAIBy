@@ -436,13 +436,10 @@ namespace BAIby.Presentation
             {
                 Feedback.text = string.Empty;
                 var owned = household.OwnsAnyHelper;
-                var text = copy + " For a baby the Sitter pops in; a cat has an auto-feeder, a ball launcher and a " +
-                    "self-cleaning litter box, a hamster a seed dispenser, a spare wheel and a self-cleaning litter corner, " +
-                    "a dog an auto-feeder, a ball launcher and a doggy door (walks always need you), a fish an auto " +
-                    "feeder, a bubbler and a filter (a water change always needs you), and a rabbit a pellet feeder, a " +
-                    "willow tunnel and a tray liner (floor time always needs you). A rest helper (a cosy bed, a night " +
-                    "light or a hay top-up) keeps Energy from running out. " +
-                    "They act only when a need runs low, and never count as care.";
+                // Short enough to read at phone size: what helpers are, what never changes. Each room's Routine sheet
+                // names its own helpers (the Sitter, an auto-feeder, a ball launcher...).
+                var text = copy + " Each helps with one bar (food, play, tidy or rest) only when it runs low, and never " +
+                    "counts as care. Walks, water changes and floor time always need you.";
                 if (!owned)
                     text += playtest == null
                         ? " Helpers are coming to the app stores later."
