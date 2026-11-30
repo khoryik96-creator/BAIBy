@@ -506,7 +506,7 @@ namespace BAIby.Presentation
 
                 // Sound on or off: no gate, anyone may quieten the game.
                 sound = IconButton("Home sound", content, "Sound", toggleSound, Paper);
-                PlaceFromTop((RectTransform)sound.transform, 1, 1, TopPad, TopPad + 82, -2 * 82 - Gap, -82 - Gap);
+                PlaceFromTop((RectTransform)sound.transform, 1, 1, TopPad, TopPad + 82, -2 * 82 - Gap, 82 + Gap);
                 SoftShapes.Lift(sound.gameObject);
                 soundIcon = sound.transform.Find("Home sound Icon")?.GetComponent<Image>();
 
