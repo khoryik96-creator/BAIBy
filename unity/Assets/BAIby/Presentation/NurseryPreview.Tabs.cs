@@ -220,6 +220,8 @@ namespace BAIby.Presentation
                     var cell = Box(TabTitles[i] + " Tab", Root, new Vector2(i / 4f, 0), new Vector2((i + 1) / 4f, 1),
                         new Vector2(6, 6), new Vector2(-6, -6));
                     grounds[i] = Surface(cell, Paper);
+                    // Surfaces ignore taps by default; a tab must take them even while its ground is clear.
+                    grounds[i].raycastTarget = true;
                     SoftShapes.Radius(grounds[i], Px(14));
                     SoftShapes.Lift(grounds[i].gameObject);
                     var button = cell.gameObject.AddComponent<Button>();
@@ -227,10 +229,10 @@ namespace BAIby.Presentation
                     button.colors = Pressable();
                     button.onClick.AddListener(() => pick(tab));
                     Buttons[i] = button;
-                    icons[i] = IconAt("Icon", cell, TabIcons[i], Secondary, new Vector2(0.5f, 1), new Vector2(0, -26), 30);
-                    labels[i] = Label("Label", cell, TabTitles[i], 20, Secondary, TextAnchor.MiddleCenter,
-                        Vector2.zero, new Vector2(1, 0), new Vector2(0, 34), FontStyle.Bold);
-                    FitText(labels[i], 15, 20);
+                    icons[i] = IconAt("Icon", cell, TabIcons[i], Secondary, new Vector2(0.5f, 1), new Vector2(0, -27), 34);
+                    labels[i] = Label("Label", cell, TabTitles[i], 23, Secondary, TextAnchor.MiddleCenter,
+                        Vector2.zero, new Vector2(1, 0), new Vector2(0, 36), FontStyle.Bold);
+                    FitText(labels[i], 16, 23);
                 }
             }
 
