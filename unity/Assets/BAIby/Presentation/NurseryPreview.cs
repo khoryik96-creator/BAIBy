@@ -371,8 +371,8 @@ namespace BAIby.Presentation
             wake.text = string.Empty;
             age.text = DayLine(state.Age, StageName(state));
             careTitle.text = "Care for " + state.Name;
-            favorite.text = (state.FavoriteToy is Toy favored ? $"Favorite: {ToyName(favored)}" : string.Empty) +
-                MealTimer(state.Care != null ? BabySimulation.Routine(state) : null, household?.Now ?? DateTimeOffset.Now);
+            // The next meal's time is on the Feed tile's badge (NurseryPreview.Timers), not repeated here.
+            favorite.text = state.FavoriteToy is Toy favored ? $"Favorite: {ToyName(favored)}" : string.Empty;
             favorite.text = favorite.text.TrimStart(' ', '·');
             satiety.Set(state.Satiety);
             comfort.Set(state.Comfort);

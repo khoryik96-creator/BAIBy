@@ -341,7 +341,8 @@ namespace BAIby.Presentation
             var metrics = Metrics();
             careTabBar.Place(metrics.Bottom, TabBarHeight);
             var y = metrics.Bottom + TabBarHeight + metrics.Gap;
-            y += LayoutTabTiles(careActions, TabTiles(careTiles, healthButton), y, metrics.Tile, metrics.Gap) + 6;
+            // A little headroom above the tiles for the timer badges on their top edge.
+            y += LayoutTabTiles(careActions, TabTiles(careTiles, healthButton), y, metrics.Tile, metrics.Gap) + 20;
             careHead.offsetMin = new Vector2(0, y);
             careHead.offsetMax = new Vector2(0, y + metrics.Heading);
             LayoutCareHeading(metrics.Heading);

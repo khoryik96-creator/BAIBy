@@ -87,7 +87,7 @@ namespace BAIby.Presentation
             var y = metrics.Bottom + TabBarHeight + metrics.Gap;
             var all = new List<Button>(petVerbButtons) { petPhotoButton, petTrimButton, petHealthButton,
                 petGrowthButton, petRoutineButton, petUpgradesButton, petNextDay, petDecorButton, petArcadeButton };
-            y += LayoutTabTiles(petVerbArea, TabTiles(all, petHealthButton), y, metrics.Tile, metrics.Gap) + 6;
+            y += LayoutTabTiles(petVerbArea, TabTiles(all, petHealthButton), y, metrics.Tile, metrics.Gap) + 20;
             petHead.offsetMin = new Vector2(0, y);
             petHead.offsetMax = new Vector2(0, y + metrics.Heading);
             var right = 0f;
@@ -363,7 +363,7 @@ namespace BAIby.Presentation
             petTitle.text = "Care for " + state.Name;
             var mood = MoodWord(state);
             petBond.text = "Bond: " + BondTierName(state.BondTier) + (mood.Length > 0 ? mood : EventMood(companion)) +
-                MealTimer(FindCompanion(petSlot)?.PetSession?.Routine, household.Now) + WantLine(petSlot);
+                WantLine(petSlot);
 
             var species = household.PetCatalog.Get(state.Species);
             var shownMeters = new List<NeedMeter>();

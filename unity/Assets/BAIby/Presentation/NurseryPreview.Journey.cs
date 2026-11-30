@@ -127,8 +127,11 @@ namespace BAIby.Presentation
                     var row = Box("Badge " + kind, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                     PlaceFromTop(row, 0, 1, top, top + BadgeRow - 8, 3, 3);
                     SoftShapes.Radius(Surface(row, Mist), Px(16));
-                    fills[i] = Box("Fill", row, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
-                    SoftShapes.Radius(Surface(fills[i], Hex(0xCFE5D7)), Px(16));
+                    // Progress to the next tier: a thin bar under the count.
+                    var track = Box("Track", row, Vector2.zero, new Vector2(0.7f, 0), new Vector2(104, 8), new Vector2(-8, 16));
+                    SoftShapes.Pill(Surface(track, Divider));
+                    fills[i] = Box("Fill", track, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
+                    SoftShapes.Pill(Surface(fills[i], Fern));
                     medals[i] = new Image[Journey.Tiers];
                     for (var t = 0; t < Journey.Tiers; t++)
                     {
@@ -148,7 +151,7 @@ namespace BAIby.Presentation
                     counts[i] = Label("Count", row, "", 19, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
                     FitText(counts[i], 13, 19);
                     counts[i].rectTransform.anchorMax = new Vector2(0.7f, 0.5f);
-                    counts[i].rectTransform.offsetMin = new Vector2(104, 6);
+                    counts[i].rectTransform.offsetMin = new Vector2(104, 16);
                     counts[i].rectTransform.offsetMax = new Vector2(0, -2);
                     var which = kind;
                     claims[i] = ActionButton("Claim " + kind, row, 0.72f, 1, 0, 0, () => claim(which), Fern, Color.white);
