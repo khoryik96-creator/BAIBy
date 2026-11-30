@@ -167,6 +167,19 @@ namespace BAIby.Simulation.Pets
                 new LifeChoice("Help {0} ask for it back", Trait.Brave, "\"My turn now, please,\" says {0}. {1} hands it over, and they play together.")).With(SocialKind.Fallout),
         };
 
+        // The little kid chapter's own moments (KidChapter): the first school day, then choosing a hobby.
+        public static readonly LifeEvent School = new LifeEvent(KidChapter.SchoolMoment, Array.Empty<Species>(),
+            "It's {0}'s first day of school! New shoes, a little backpack and a big, brave smile.",
+            new LifeChoice("A big hug at the gate", Trait.Gentle, "One big hug, and {0} walks in holding the teacher's hand. You're so proud."),
+            new LifeChoice("Wave and be brave", Trait.Brave, "{0} waves, takes a deep breath and marches in. So brave!"),
+            new LifeChoice("Find a friend to walk in with", Trait.Friendly, "{0} spots a friendly face, and they walk in together, chatting."));
+
+        public static readonly LifeEvent HobbyChoice = new LifeEvent(KidChapter.HobbyMoment, Array.Empty<Species>(),
+            "{0} wants to try something new after school. What will it be?",
+            new LifeChoice("Music lessons", Trait.Playful, "{0} bangs a happy rhythm on a little drum. Music it is!"),
+            new LifeChoice("A drawing class", Trait.Curious, "{0} draws you, the house and a purple sun. Drawing it is!"),
+            new LifeChoice("Swimming lessons", Trait.Brave, "{0} splashes in the pool with armbands on. Swimming it is!"));
+
         // Today's event for a pet, or null: about two days in three, never the same as the last one.
         // fallouts: whether a friendship is close enough for a little fall-out (30 or more).
         public static LifeEvent For(Species species, long seed, long day, string lastId, bool fallouts = false) =>
@@ -203,6 +216,10 @@ namespace BAIby.Simulation.Pets
                 if (e.Id == id)
                     return e;
             }
+            if (id == School.Id)
+                return School;
+            if (id == HobbyChoice.Id)
+                return HobbyChoice;
 
             return null;
         }

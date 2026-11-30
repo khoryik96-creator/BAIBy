@@ -261,8 +261,9 @@ namespace BAIby.Presentation
             if (Enjoyed(result.Reaction) || action == CareAction.ChangeDiaper)
             {
                 var chapter = NoteToddler(action, food);
-                if (chapter != null)
-                    status.text = chapter;
+                var kid = NoteKid(action == CareAction.Play && Enjoyed(result.Reaction));
+                if (chapter != null || kid != null)
+                    status.text = chapter != null && kid != null ? chapter + " " + kid : chapter ?? kid;
             }
 
             return true;
@@ -290,7 +291,7 @@ namespace BAIby.Presentation
             try
             {
                 Paint(Reaction.None, session.AdvancePreview(TimeSpan.FromDays(1)));
-                var chapter = NoteToddler();
+                var chapter = NoteToddler() ?? NoteKid();
                 if (chapter != null)
                     status.text = chapter;
             }
@@ -396,7 +397,8 @@ namespace BAIby.Presentation
             UpdateRoutineHelpers(state.Name, false, session.FeederStock, session.FeederCapacity);
             var growth = session.Growth;
             var babySlot = household?.Active?.Slot ?? -1;
-            var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) + FriendsLine(babySlot) + ToddlerLine(state) : string.Empty;
+            var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) + FriendsLine(babySlot) +
+                (KidChapter.IsLittleKid(state) ? KidLine(state) : ToddlerLine(state)) : string.Empty;
             development.UpdateDetails(state, age.text, traits.Length > 0 ? traits.Trim() : status.text, growth, session.Bonding);
             report.UpdateDetails(BabyReport.From(state), growth,
                 TemperamentLine(session.Security, session.Curiosity, state.Bond));
@@ -417,6 +419,8 @@ namespace BAIby.Presentation
 
         private static string StageName(BabyState state)
         {
+            if (KidChapter.IsLittleKid(state))
+                return "Little kid";
             if (ToddlerChapter.IsToddler(state))
                 return "Toddler";
             if (state.CanWalk)

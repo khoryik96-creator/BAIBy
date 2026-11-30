@@ -108,7 +108,7 @@ Each chapter is optional to continue. A player can keep a child at a favourite a
 2. Life events engine and traits, tried first on the current baby and pets (small events with choices). **Built.**
 3. **Toddler chapter**: the first new age, with new art for the toddler poses. **First slice built**: the Toddler stage, the chapter goals (first sentence, every food, potty training, a first friend) and a park playdate moment; it uses the walker art until the toddler illustrations are commissioned.
 4. Relationships: friends and playdates, then little fall-outs to repair. **Built**: two friends per companion, a friendship level from playdates, gentle fading, fall-outs that always end in making up, and best friends.
-5. Little kid and school kid chapters, with school routine and hobbies.
+5. Little kid and school kid chapters, with school routine and hobbies. **Little kid slice built**: the Little kid stage from day 35, the first school day, choosing a hobby (music, drawing, swimming), practice through playtime to a recital, a fridge drawing or a swimming badge, and a best friend.
 6. Teen chapter, with the optional crush storyline behind a parent setting.
 7. Pet journey: training, adventures, pet friends and the golden years.
 

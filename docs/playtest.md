@@ -463,3 +463,12 @@ The included character is a prototype asset for checking animation and game feed
 | Play often | At 80: "Toffee and Biscuit are best friends now!" with +25 stars, once. |
 | Once a friendship reaches 30 | Little fall-outs can happen ("Toffee and Biscuit both want the same toy. A grumble!"; a toddler: "Sam took Pip's favourite toy..."). Every choice ends in making up, which brings them a little closer. |
 | A week without a playdate | The friendship fades by 2 a day, never below a new friend. |
+
+## Little kid chapter
+
+| Step | Expected |
+| --- | --- |
+| Raise a toddler to day 35 | The age line and Home card say "Little kid". The next nursery visit opens the first school day moment ("It's Pip's first day of school!"); any choice: "First school day done!" (+25 stars). |
+| The next day | "Pip wants to try something new after school": Music lessons, A drawing class or Swimming lessons; the choice is the hobby (+25 stars). |
+| Play with the rattle or plush | Playtime is practice: "Pip practises drawing: 3 of 5."; the fifth brings a recital, a drawing on the fridge or a swimming badge (+25 stars). |
+| Become best friends with a playmate | "Pip has a best friend!" (+25 stars). Growth shows "Little kid chapter 2 of 4: drawing practice 3 of 5, a best friend to make." |
