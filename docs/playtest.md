@@ -358,6 +358,17 @@ The included character is a prototype asset for checking animation and game feed
 | Home → companion card → **Say goodbye** | The grown-ups check comes first. |
 | Home → **Adopt** → **A pet** | Each species tile shows its own young pet, not a paw. |
 
+## Timers you can see
+
+| Step | Expected |
+| --- | --- |
+| A baby's room, between meals | The **Feed** tile has a small white badge with the time to the next meal ("2h 10m"). When a meal window opens it turns green **Now**; past its time it is a dark pink **Late**. Feeding early still works. |
+| **Play** tab | **Photo** shows "3 left", then "2 left"…; after the third photo a grey badge counts to midnight. |
+| Open a present, stay in the room | Where it was, a white chip reads **Present in 2h 40m** and counts down; the present replaces it when it arrives. |
+| Care until today's care stars are full (Goals shows "Care stars today: 120 of 120") | The next care says "Today's care stars are full! More in 6h 05m. Goals and presents still pay." once that day. |
+| A pet's room | Its meal verbs (Bowl, Hay, Sprinkle…) and **Photo** carry the same badges. |
+| Home | Under the heading, a **Today** card: the level and stars, a yellow bar to the next level, three goal boxes that fill green ("Meals 1/3", "Photo done") and "… stars to level 2 · new goals in 9h 12m". Tapping it opens Today's goals. |
+
 ## Reminders
 
 | Step | Expected |

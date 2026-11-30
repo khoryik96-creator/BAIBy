@@ -410,6 +410,7 @@ namespace BAIby.Presentation
                 return;
 
             petVerbButtons.Clear();
+            petMealTiles.Clear();
             var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
                 petNextDay.transform, petDecorButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
@@ -432,6 +433,8 @@ namespace BAIby.Presentation
                 var button = CareTile("Pet care " + verb, petVerbArea, VerbTitle(verb, species), VerbIcon(verb),
                     TileTints[i % TileTints.Length], act);
                 Tab(button, TabOf(verb));
+                if (PetCareDays.KindOf(household.PetCatalog.Get(species), verb) == PetCareKind.Meal)
+                    petMealTiles.Add(button);
                 petVerbButtons.Add(button);
             }
 

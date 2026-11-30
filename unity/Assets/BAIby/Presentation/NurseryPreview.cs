@@ -66,6 +66,7 @@ namespace BAIby.Presentation
             UpdateMusic();
             UpdateBoop();
             UpdateStarPillPop();
+            UpdateTimers();
             UpdateGesture();
             ExpireTopHint();
             if (Input.GetKeyDown(KeyCode.Escape))

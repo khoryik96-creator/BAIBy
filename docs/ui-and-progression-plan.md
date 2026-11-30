@@ -1,6 +1,6 @@
 # UI and progression overhaul
 
-**Status: plan, slice 1 next.** Based on a full play-through of the Web build at 390 px (a new baby, care, Home, goals, the Star Shop and the pet adoption) and on the progression code (`CarerProgress`, `StarShop`, `Drops`, `JournalRules`).
+**Status: slices 1 and 2 built** (room tabs, star pill, goal bars, species portraits; `ActionClock` badges, the present chip, the care-star notice and Home's Today card). Based on a full play-through of the Web build at 390 px (a new baby, care, Home, goals, the Star Shop and the pet adoption) and on the progression code (`CarerProgress`, `StarShop`, `Drops`, `JournalRules`).
 
 The goal: a cleaner, more modern look that is easy to read at a glance, and a game where progress is always visible and earning something always feels good. Some things are worth grinding by tapping; others wait on a timer, and every timer shows how long is left.
 

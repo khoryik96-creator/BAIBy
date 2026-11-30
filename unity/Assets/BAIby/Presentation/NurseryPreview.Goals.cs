@@ -35,7 +35,10 @@ namespace BAIby.Presentation
 
             var news = household.TakeProgressNews();
             if (news.StarsGained <= 0)
+            {
+                NoteCareStarsFull();
                 return;
+            }
             string text;
             var perfect = perfectNews ? "Perfect! " : string.Empty;
             perfectNews = false;
@@ -98,16 +101,7 @@ namespace BAIby.Presentation
         }
 
         // Time to local midnight, when today's goals and care-star allowance start again: "5h 12m" or "12m".
-        private static string ResetIn(DateTimeOffset now) => Span(now.Date.AddDays(1) - now.DateTime);
-
-        // A short countdown: "2h 10m", "45m", or "1m" for anything under a minute.
-        private static string Span(TimeSpan left)
-        {
-            if (left <= TimeSpan.Zero)
-                return "1m";
-            var minutes = (int)Math.Ceiling(left.TotalMinutes);
-            return minutes >= 60 ? $"{minutes / 60}h {minutes % 60}m" : $"{minutes}m";
-        }
+        private static string ResetIn(DateTimeOffset now) => ActionClock.Countdown(ActionClock.NextDay(now) - now);
 
         private sealed class GoalsPanel
         {
@@ -206,10 +200,11 @@ namespace BAIby.Presentation
                 }
 
                 var fresh = ResetIn(now);
+                var care = $"Care stars today: {Math.Min(progress.CareStarsToday, ProgressRules.DailyCareCap)} of {ProgressRules.DailyCareCap}.";
                 bonus.text = progress.BonusTaken
-                    ? $"All done today! New goals in {fresh}."
+                    ? $"All done today! New goals in {fresh}. {care}"
                     : $"Each goal gives {ProgressRules.GoalBonus} stars, all three {ProgressRules.AllGoalsBonus} more. " +
-                      $"New goals in {fresh}.";
+                      $"New goals in {fresh}. {care}";
             }
         }
     }

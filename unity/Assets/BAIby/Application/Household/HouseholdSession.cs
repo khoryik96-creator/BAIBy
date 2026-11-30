@@ -741,6 +741,15 @@ namespace BAIby.Application
             return Drops.DropReady(record, companion.AdoptedAt.UtcTicks, PetNow(slot));
         }
 
+        // When a companion's next everyday present comes, on its own clock (PetNow), for the room's countdown.
+        public DateTimeOffset? NextDropAt(int slot)
+        {
+            var companion = Find(slot);
+            if (companion == null || (companion.PetState == null && companion.State == null))
+                return null;
+            return Drops.NextDropAt(DropsFor(companion), companion.AdoptedAt.UtcTicks);
+        }
+
         // Notes today for the seven-day run when every bar is at 75% or more (saved only when it changes the run).
         public void NoteDropDay(int slot)
         {

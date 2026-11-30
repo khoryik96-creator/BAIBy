@@ -75,6 +75,11 @@ no hard outlines on interface surfaces. The only dark outline is the quilt's, wh
 - **Star pill:** the header's right side is a Butter pill with a star, the stars to spend and "Lv N"; it pops when
   stars come in and opens Today's goals, which come back to the room. Goals show a level bar, a fill on each goal and
   "New goals in 5h 12m" (local midnight).
+- **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill in its top right corner. White
+  with Secondary text for a countdown or "N left", Fern with white for **Now**, BlushInk with white for **Late**, Mist
+  with Muted text when used up until midnight. The next present's place shows a white "Present in 1h 15m" chip.
+- **Today card** (Home): a white card under the heading with the level and stars, a level bar, three goal boxes that
+  fill green and a footer with the stars to the next level and the time to new goals; it opens Today's goals.
 - The care sheet sizes its tiles to the screen height (`Metrics`) so the baby's face stays clear in short desktop
   windows; on wide screens the speech bubble moves beside the baby.
 - The Talk sheet keeps its optional text field at the top, above the feeling chips, and rises
