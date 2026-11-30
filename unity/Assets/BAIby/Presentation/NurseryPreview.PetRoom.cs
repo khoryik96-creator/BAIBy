@@ -144,12 +144,13 @@ namespace BAIby.Presentation
             else if (message == null && celebration == null && TryRecall(companion, out var memory))
                 message = memory;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
-            // The pet's journey (golden years, a best friend) is celebrated on arrival.
-            var journeyLine = message == null && celebration == null ? NotePetJourney(companion) : null;
+            // The pet's journey (golden years, a best friend) is celebrated on arrival, after whatever the room said.
+            var journeyLine = celebration == null ? NotePetJourney(companion) : null;
             if (journeyLine != null)
-                PaintPetRoom(journeyLine);
-            // A little moment opens once a day when the room has nothing more pressing to say.
-            else if (message == null && celebration == null)
+                PaintPetRoom(message != null ? message + " " + journeyLine : journeyLine);
+            // A little moment opens once a day unless something was celebrated; the room's words stay in its bubble
+            // (a helper summary or a memory would otherwise hide every moment).
+            else if (celebration == null)
                 TryOpenLifeEvent(companion);
             var first = petVerbButtons.Count > 0 ? petVerbButtons[0] : null;
             if (first != null)
