@@ -16,7 +16,8 @@ namespace BAIby.Presentation
     {
         // Cards in the order they show: the free rooms, the room packs, then the Founder pack's room.
         private static readonly NurseryTheme[] Themes =
-            { NurseryTheme.Sage, NurseryTheme.Peach, NurseryTheme.CloudNursery, NurseryTheme.Starlight, NurseryTheme.GoldenHour };
+            { NurseryTheme.Sage, NurseryTheme.Peach, NurseryTheme.CloudNursery, NurseryTheme.Starlight, NurseryTheme.GoldenHour,
+                NurseryTheme.RainyReadingRoom, NurseryTheme.OrchardCottage, NurseryTheme.TidepoolStudio };
         // What a cat can wear, in the order the Wear button cycles.
         // The wear a pet steps through, skipping what its species cannot have: a cat's or a dog's neck wear, a hamster's bow,
         // a fish's tank castle.
@@ -252,6 +253,9 @@ namespace BAIby.Presentation
             {
                 case NurseryTheme.CloudNursery: return "Cloud nursery";
                 case NurseryTheme.GoldenHour: return "Golden hour";
+                case NurseryTheme.TidepoolStudio: return "Tidepool studio";
+                case NurseryTheme.OrchardCottage: return "Orchard cottage";
+                case NurseryTheme.RainyReadingRoom: return "Rainy reading room";
                 default: return theme.ToString();
             }
         }
@@ -264,6 +268,9 @@ namespace BAIby.Presentation
                 case NurseryTheme.CloudNursery: return new Color32(198, 220, 238, 255);
                 case NurseryTheme.Starlight: return new Color32(104, 108, 160, 255);
                 case NurseryTheme.GoldenHour: return new Color32(240, 206, 140, 255);
+                case NurseryTheme.TidepoolStudio: return new Color32(142, 194, 177, 255);
+                case NurseryTheme.OrchardCottage: return new Color32(238, 188, 153, 255);
+                case NurseryTheme.RainyReadingRoom: return new Color32(163, 174, 142, 255);
                 default: return new Color32(165, 181, 159, 255);
             }
         }
@@ -305,7 +312,7 @@ namespace BAIby.Presentation
                 }
 
                 // A cat's room adds what the cat wears: the item and its colour, each a soft button that steps on.
-                var wearTop = CardsTop + 2 * (CardHeight + 8);
+                var wearTop = CardsTop + ((Themes.Length + 2) / 3) * (CardHeight + 8);
                 var rowBox = Box("Decor Wear Row", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(rowBox, 0, 1, wearTop, wearTop + 82);
                 wearRow = rowBox.gameObject;
@@ -343,7 +350,7 @@ namespace BAIby.Presentation
             {
                 heading.text = pet ? "Pet room decor" : "Nursery decor";
                 wearRow.SetActive(wears);
-                var top = CardsTop + 2 * (CardHeight + 8) + (wears ? 90 : 0);
+                var top = CardsTop + ((Themes.Length + 2) / 3) * (CardHeight + 8) + (wears ? 90 : 0);
                 PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 62);
                 var height = top + 66;
                 tray.offsetMax = new Vector2(tray.offsetMax.x, tray.offsetMin.y + height + SheetChrome);

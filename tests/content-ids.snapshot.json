@@ -352,7 +352,10 @@
     "Peach": 1,
     "CloudNursery": 2,
     "Starlight": 3,
-    "GoldenHour": 4
+    "GoldenHour": 4,
+    "RainyReadingRoom": 5,
+    "OrchardCottage": 6,
+    "TidepoolStudio": 7
   },
   "Outfit": {
     "Sage": 0,

@@ -55,6 +55,7 @@ namespace BAIby.Character
         private Texture2D decoder;
         private PetComposer composer;
         private string artFolder;
+        private PetLayout pebblePreviewLayout;
         private Look look;
         private Sprite awakeSprite;
         private Sprite restSprite;
@@ -438,9 +439,30 @@ namespace BAIby.Character
             if (layout == null)
                 throw new System.InvalidOperationException("There is no art for the " + key.Species + " yet.");
 
+            artFolder = Art + key.Species + "/";
+            // Handoff preview selector. Production selection should use the saved appearance ID.
+            if (key.Breed == PetBreed.DomesticShorthair && key.Coat == PetCoat.Gray)
+            {
+                artFolder = "BAIby/PetPreviews/Pebble/";
+                if (pebblePreviewLayout == null)
+                {
+                    var asset = Resources.Load<TextAsset>(artFolder + "layout");
+                    if (asset == null)
+                        throw new System.InvalidOperationException("The Pebble preview layout is missing.");
+                    try
+                    {
+                        pebblePreviewLayout = PetLayout.FromData(JsonUtility.FromJson<PetLayoutData>(asset.text));
+                    }
+                    finally
+                    {
+                        Resources.UnloadAsset(asset);
+                    }
+                }
+                layout = pebblePreviewLayout;
+            }
+
             if (composer == null || composer.Layout != layout)
                 composer = new PetComposer(layout);
-            artFolder = Art + key.Species + "/";
             var pose = PetLayout.PoseName(key.Stage, resting);
             var pixels = composer.Compose(key.Breed, key.Coat, key.Accessory, key.Accent, pose, LoadArt, PixelRowOrder.BottomUp,
                 out int width, out int height);

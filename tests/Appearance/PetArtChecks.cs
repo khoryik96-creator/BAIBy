@@ -22,6 +22,7 @@ namespace BAIby.Tests.Appearance
 
         public static void Run(Action<bool, string> check)
         {
+            PebblePreview(check);
             var layout = LoadLayout();
             LayoutCoversEveryCatBreed(layout, check);
             PaletteFollowsTheContract(layout, check);
@@ -32,6 +33,34 @@ namespace BAIby.Tests.Appearance
             Dog(LoadLayout(DogFolder), check);
             Fish(LoadLayout(FishFolder), check);
             Rabbit(LoadLayout(RabbitFolder), check);
+        }
+
+        private static void PebblePreview(Action<bool, string> check)
+        {
+            var folder = Path.GetFullPath(Path.Combine(CatFolder, "..", "..", "PetPreviews", "Pebble"));
+            var layout = LoadLayout(folder);
+            var composer = new PetComposer(layout);
+            PetArtSource source = (path, w, h) => Png.Read(Path.Combine(folder, path + ".bytes"), w, h);
+            foreach (string pose in new[] { "YoungAwake", "YoungRest", "GrownAwake", "GrownRest" })
+            {
+                byte[] bare = null;
+                foreach (var wear in new[] { PetAccessory.None, PetAccessory.Collar, PetAccessory.Bow, PetAccessory.Bandana })
+                {
+                    var pixels = composer.Compose(PetBreed.DomesticShorthair, PetCoat.Gray, wear, Outfit.Sage, pose,
+                        source, PixelRowOrder.TopDown, out int w, out int h);
+                    var span = pixels.AsSpan(0, w * h * 4);
+                    if (wear == PetAccessory.None)
+                    {
+                        bare = span.ToArray();
+                        int visible = 0;
+                        for (int i = 3; i < bare.Length; i += 4)
+                            if (bare[i] > 127) visible++;
+                        check(visible > w * h / 10, "Visible Pebble " + pose);
+                    }
+                    else
+                        check(!span.SequenceEqual(bare), "Pebble wears " + wear + " in " + pose);
+                }
+            }
         }
 
         // P5: every rabbit breed ships; each composes from the shipped art in every pose with its ears (its markings

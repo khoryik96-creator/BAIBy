@@ -3,7 +3,7 @@ using System;
 namespace BAIby.Simulation
 {
     // Saved content IDs (append only). Sage and Peach are free; the others are room themes (CosmeticCatalog).
-    public enum NurseryTheme { Sage = 0, Peach = 1, CloudNursery = 2, Starlight = 3, GoldenHour = 4 }
+    public enum NurseryTheme { Sage = 0, Peach = 1, CloudNursery = 2, Starlight = 3, GoldenHour = 4, RainyReadingRoom = 5, OrchardCottage = 6, TidepoolStudio = 7 }
     public enum Toy { Rattle, Plush }
     public enum Food { Milk = 0, Banana = 1, Oats = 2 }
     public enum CareAction { Feed, Soothe, Play, Rest, ReadStory, ChangeDiaper, ComfortNewSound, ExploreNewSound, Bath, StackBlocks, Medicine }
