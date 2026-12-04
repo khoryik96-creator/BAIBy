@@ -1,0 +1,101 @@
+# Pet art spec: four poses per breed (Pebble as the worked example)
+
+**For:** whoever draws the remaining pets, by hand or with an image tool, so each breed's design from the art library
+(`Premium/Designs/*.png`) can replace its composed art in the game.
+
+**Why:** a pet in its room needs four drawings. The design sheets give one awake portrait per breed, so the game shows
+those designs on Home's cards and in the breed picker. Pebble (the gray Domestic Shorthair, `Everyday/Pebble`) is the
+only animal drawn in all four poses so far, and is the model for everything below.
+
+## What to draw for each breed
+
+The same animal, in the coat it was designed in, in four poses:
+
+| File | Pose |
+| --- | --- |
+| `YoungAwake.png` | Young, sitting up, looking at the viewer (the design portrait, slightly smaller and rounder) |
+| `YoungRest.png` | Young, curled up asleep, eyes closed in the same place as when open |
+| `GrownAwake.png` | Grown, sitting up, a little bigger and longer than young, same face and markings |
+| `GrownRest.png` | Grown, lying stretched along the floor, asleep |
+
+Match the design sheets' style:
+- warm cocoa outline;
+- glossy eyes with two highlights;
+- soft blush;
+- light from the upper left;
+- two-tone shading.
+
+Keep the side of any one-sided marking (a Corgi blaze, a Harlequin's half face) when the head turns. At phone size,
+ears, body outline and big markings matter more than fur detail.
+
+## Canvas sizes (pixels, transparent PNG)
+
+Every pose is a **transparent RGBA PNG on exactly this canvas**:
+- the animal touches the bottom edge, leaving a 4-pixel floor margin;
+- it is centred left to right;
+- nothing else is in the frame (no background, label or shadow).
+
+| Species | YoungAwake | YoungRest | GrownAwake | GrownRest |
+| --- | --- | --- | --- | --- |
+| Cat | 454 × 540 | 529 × 387 | 476 × 610 | 579 × 391 |
+| Dog | 495 × 595 | 642 × 412 | 478 × 611 | 665 × 383 |
+| Corgi | 451 × 555 | 623 × 445 | 476 × 554 | 645 × 407 |
+| Rabbit | 417 × 665 | 610 × 396 | 413 × 723 | 641 × 389 |
+| Flemish giant | 461 × 764 | 693 × 419 | 508 × 839 | 735 × 412 |
+| Hamster | 462 × 426 | 556 × 286 | 452 × 438 | 581 × 286 |
+| Fish | 431 × 423 | 438 × 409 | 555 × 469 | 560 × 447 |
+| Neon tetra school | 569 × 335 | 552 × 293 | 595 × 349 | 578 × 306 |
+
+Pebble's four PNGs in `Everyday/Pebble` are on these cat canvases. Open one beside a new drawing to check the
+scale and the floor line.
+
+## Accessories: simple and removable
+
+Draw the animal **bare**. Wear comes as separate layers, so the player can take it off. Cats and dogs get:
+- a plain collar band;
+- a small flat bow under the chin;
+- a small bandana.
+
+Hamsters get the bow only. Fish and rabbits get no neck wear.
+
+For each piece and each pose, deliver a transparent PNG **on the same canvas as the pose**, holding only the
+accessory where it sits on that pose. Name them `Collar/YoungAwake.png`, `Bow/GrownRest.png` and so on.
+
+- **One flat colour** per piece (the game recolours it to the player's choice). No pattern, print or text.
+- Keep the nose, mouth and bib visible. The bow stays under the chin when the animal lies down.
+- No hats or body outfits yet: they need a torso layer the game does not have.
+
+## Hand-off
+
+Zip one folder per breed, named after its stable breed name, for example:
+
+    BritishShorthair/YoungAwake.png
+    BritishShorthair/YoungRest.png
+    BritishShorthair/GrownAwake.png
+    BritishShorthair/GrownRest.png
+    BritishShorthair/Collar/YoungAwake.png …
+
+Upload the zip to a release in this repository (Releases → Draft a new release → attach), as with the art library.
+Stable breed names:
+- **Cat:** Ragdoll, MaineCoon, Bengal, BritishShorthair, RussianBlue, Sphynx.
+- **Dog:** Corgi, Poodle, Dachshund, Husky, Samoyed, Pomeranian, Dalmatian, BorderCollie.
+- **Fish:** NeonTetraSchool, Angelfish, Koi, Clownfish, Discus.
+- **Rabbit:** Lionhead, Angora, Rex, FlemishGiant, Harlequin.
+- **Hamster:** TeddyBear, Panda, Sapphire, Campbells.
+
+## What happens next (engineering)
+
+For each breed that arrives:
+
+1. **Stage the poses.** `Tools/prepare_look.py` stages the four poses against the species layout. It checks canvas
+   size, transparency and region weights.
+2. **Add the accessories.** Each accessory is cropped to a pose-relative overlay, as in the Pebble patch.
+3. **Give the look its own ID.** The look gets a stable look ID and a saved selection. This replaces the preview's
+   "gray Domestic Shorthair" match, so older saves keep their current art.
+4. **Check it.** Appearance checks compose every pose with and without each accessory. The breed is then
+   play-tested in a room at phone width: awake, napping, young and grown, with each accessory on and off.
+
+Other coats of the same breed keep today's composed art until they get drawings or region maps (see
+`Premium/Cosmetics/COSMETICS.md`).
+
+**Sphynx and Dachshund** have no composed art today, so they stay "arriving soon" until their four poses come in.
