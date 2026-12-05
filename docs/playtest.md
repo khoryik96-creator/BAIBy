@@ -402,6 +402,16 @@ The included character is a prototype asset for checking animation and game feed
 | Journey → **Collection** | Six shelves in two columns: **Medals** (of 21), **Upgrade levels** (of 20), **Star Shop looks**, **Colour palettes** (of 5), **Pet gifts** (of 14) and **Keepsakes** (a count), each with "N of M" and a green bar; a full shelf turns soft green. |
 | Journey → **Life path** | A row per companion (up to four): "Mia · Newborn", nine dots for Newborn to Grown up (done ones green, the current one larger and yellow) and what comes next ("Next: sitting up", "Next: little kid from day 35"). A pet has three dots: Young, Grown, Golden years. |
 
+## Hand-drawn pets
+
+| Step | Expected |
+| --- | --- |
+| Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. A British Shorthair in Cream or Silver still shows the older composed art. |
+| **Nap** (or wait for night) | It lies down to sleep in its own drawn rest pose, crossfading from awake. |
+| Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
+| Room → **Style** → **Room**, step **Wears** and **Colour** | A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
+| Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
+
 ## Reminders
 
 | Step | Expected |

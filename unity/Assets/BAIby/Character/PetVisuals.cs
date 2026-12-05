@@ -55,7 +55,7 @@ namespace BAIby.Character
         private Texture2D decoder;
         private PetComposer composer;
         private string artFolder;
-        private PetLayout pebblePreviewLayout;
+        private readonly Dictionary<string, bool> drawnArt = new Dictionary<string, bool>();
         private Look look;
         private Sprite awakeSprite;
         private Sprite restSprite;
@@ -439,33 +439,29 @@ namespace BAIby.Character
             if (layout == null)
                 throw new System.InvalidOperationException("There is no art for the " + key.Species + " yet.");
 
-            artFolder = Art + key.Species + "/";
-            // Handoff preview selector. Production selection should use the saved appearance ID.
-            if (key.Breed == PetBreed.DomesticShorthair && key.Coat == PetCoat.Gray)
+            var pose = PetLayout.PoseName(key.Stage, resting);
+            int width, height;
+            byte[] pixels;
+            if (HasDrawnArt(key))
             {
-                artFolder = "BAIby/PetPreviews/Pebble/";
-                if (pebblePreviewLayout == null)
-                {
-                    var asset = Resources.Load<TextAsset>(artFolder + "layout");
-                    if (asset == null)
-                        throw new System.InvalidOperationException("The Pebble preview layout is missing.");
-                    try
-                    {
-                        pebblePreviewLayout = PetLayout.FromData(JsonUtility.FromJson<PetLayoutData>(asset.text));
-                    }
-                    finally
-                    {
-                        Resources.UnloadAsset(asset);
-                    }
-                }
-                layout = pebblePreviewLayout;
+                // Hand-drawn art (DrawnPetArt): the coat's own pose, with the breed's wear laid on in the accent colour.
+                if (!layout.TryGetPoseSize(layout.ShownPose(key.Breed, pose), out width, out height))
+                    throw new System.InvalidOperationException("The " + key.Species + " layout has no " + pose + " canvas.");
+                artFolder = DrawnPetArt.Root;
+                pixels = LoadArt(DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
+                if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
+                    DrawnPetArt.Wear(pixels, LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height),
+                        AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3)));
+            }
+            else
+            {
+                artFolder = Art + key.Species + "/";
+                if (composer == null || composer.Layout != layout)
+                    composer = new PetComposer(layout);
+                pixels = composer.Compose(key.Breed, key.Coat, key.Accessory, key.Accent, pose, LoadArt, PixelRowOrder.BottomUp,
+                    out width, out height);
             }
 
-            if (composer == null || composer.Layout != layout)
-                composer = new PetComposer(layout);
-            var pose = PetLayout.PoseName(key.Stage, resting);
-            var pixels = composer.Compose(key.Breed, key.Coat, key.Accessory, key.Accent, pose, LoadArt, PixelRowOrder.BottomUp,
-                out int width, out int height);
             if (key.Fur != CoatState.Neat)
                 pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
                     out width, out height);
@@ -493,6 +489,25 @@ namespace BAIby.Character
             }
 
             return sprite;
+        }
+
+        // Whether a breed and coat has hand-drawn poses (checked once per look and remembered).
+        private bool HasDrawnArt(Look key) =>
+            Exists(DrawnPetArt.Root + DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, "YoungAwake"));
+
+        private bool HasDrawnWear(Look key, string pose) =>
+            Exists(DrawnPetArt.Root + DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose));
+
+        private bool Exists(string path)
+        {
+            if (drawnArt.TryGetValue(path, out var known))
+                return known;
+            var asset = Resources.Load<TextAsset>(path);
+            known = asset != null;
+            if (asset != null)
+                Resources.UnloadAsset(asset);
+            drawnArt[path] = known;
+            return known;
         }
 
         private PetLayout LayoutFor(Species species)

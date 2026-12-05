@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text.Json;
 using BAIby.Character;
 using BAIby.Simulation;
@@ -22,7 +23,7 @@ namespace BAIby.Tests.Appearance
 
         public static void Run(Action<bool, string> check)
         {
-            PebblePreview(check);
+            DrawnArt(check);
             var layout = LoadLayout();
             LayoutCoversEveryCatBreed(layout, check);
             PaletteFollowsTheContract(layout, check);
@@ -35,32 +36,68 @@ namespace BAIby.Tests.Appearance
             Rabbit(LoadLayout(RabbitFolder), check);
         }
 
-        private static void PebblePreview(Action<bool, string> check)
+        // Hand-drawn art (DrawnPetArt, docs/pet-art-spec.md): every catalog coat but two (the British shorthair's Cream
+        // and Silver keep composed art) is drawn in all four poses on its species' canvases; every breed with neck wear has
+        // each piece drawn for every pose; laying wear on in an accent colour changes only where the wear is.
+        private static void DrawnArt(Action<bool, string> check)
         {
-            var folder = Path.GetFullPath(Path.Combine(CatFolder, "..", "..", "PetPreviews", "Pebble"));
-            var layout = LoadLayout(folder);
-            var composer = new PetComposer(layout);
-            PetArtSource source = (path, w, h) => Png.Read(Path.Combine(folder, path + ".bytes"), w, h);
-            foreach (string pose in new[] { "YoungAwake", "YoungRest", "GrownAwake", "GrownRest" })
+            var root = Path.GetFullPath(Path.Combine(CatFolder, "..", "..", "PetArt"));
+            var catalog = PetCatalog.Default;
+            var drawn = 0;
+            var wearChecked = 0;
+            foreach (var species in new[] { Species.Cat, Species.Dog, Species.Fish, Species.Rabbit, Species.Hamster })
             {
-                byte[] bare = null;
-                foreach (var wear in new[] { PetAccessory.None, PetAccessory.Collar, PetAccessory.Bow, PetAccessory.Bandana })
+                var layout = LoadLayout(Path.GetFullPath(Path.Combine(CatFolder, "..", species.ToString())));
+                var offers = catalog.Get(species).Accessories.Where(a => a != PetAccessory.None && a != PetAccessory.TankCastle).ToArray();
+                foreach (var breed in catalog.BreedsOf(species))
                 {
-                    var pixels = composer.Compose(PetBreed.DomesticShorthair, PetCoat.Gray, wear, Outfit.Sage, pose,
-                        source, PixelRowOrder.TopDown, out int w, out int h);
-                    var span = pixels.AsSpan(0, w * h * 4);
-                    if (wear == PetAccessory.None)
+                    foreach (var coat in breed.Coats)
                     {
-                        bare = span.ToArray();
-                        int visible = 0;
-                        for (int i = 3; i < bare.Length; i += 4)
-                            if (bare[i] > 127) visible++;
-                        check(visible > w * h / 10, "Visible Pebble " + pose);
+                        var folder = Path.Combine(root, species.ToString(), breed.Breed.ToString(), coat.ToString());
+                        var expectedMissing = breed.Breed == PetBreed.BritishShorthair && coat != PetCoat.Blue;
+                        check(Directory.Exists(folder) != expectedMissing, "drawn art for " + breed.Breed + " " + coat);
+                        if (!Directory.Exists(folder))
+                            continue;
+                        foreach (var pose in new[] { "YoungAwake", "YoungRest", "GrownAwake", "GrownRest" })
+                        {
+                            check(layout.TryGetPoseSize(layout.ShownPose(breed.Breed, pose), out var w, out var h), "a canvas for " + pose);
+                            var pixels = Png.Read(Path.Combine(folder, pose + ".bytes"), w, h);
+                            var visible = 0;
+                            for (var k = 3; k < pixels.Length; k += 4)
+                                if (pixels[k] > 127) visible++;
+                            check(visible > w * h / 12, "a visible " + breed.Breed + " " + coat + " " + pose);
+                            drawn++;
+                            if (coat != breed.Coats[0] && !(breed.Breed == PetBreed.DomesticShorthair))
+                                continue;
+                            foreach (var accessory in offers)
+                            {
+                                var wearPath = Path.Combine(root, species.ToString(), breed.Breed.ToString(), "Wear", accessory.ToString(), pose + ".bytes");
+                                check(File.Exists(wearPath), breed.Breed + " wears a " + accessory + " in " + pose);
+                                if (!File.Exists(wearPath))
+                                    continue;
+                                var wear = Png.Read(wearPath, w, h);
+                                var dressed = (byte[])pixels.Clone();
+                                var accent = AppearancePalette.OutfitAccent(Outfit.Sky, layout.Reference.Region(3));
+                                DrawnPetArt.Wear(dressed, wear, accent);
+                                var changed = 0;
+                                var outside = 0;
+                                for (var k = 0; k < pixels.Length; k += 4)
+                                {
+                                    var differs = dressed[k] != pixels[k] || dressed[k + 1] != pixels[k + 1] || dressed[k + 2] != pixels[k + 2];
+                                    if (differs) changed++;
+                                    if (differs && wear[k + 3] == 0) outside++;
+                                }
+
+                                check(changed > 0 && outside == 0, breed.Breed + " " + accessory + " shows in " + pose + " and only there");
+                                wearChecked++;
+                            }
+                        }
                     }
-                    else
-                        check(!span.SequenceEqual(bare), "Pebble wears " + wear + " in " + pose);
                 }
             }
+
+            check(drawn == 528, "528 drawn poses (" + drawn + ")");
+            check(wearChecked > 300, "wear laid on every drawn breed (" + wearChecked + ")");
         }
 
         // P5: every rabbit breed ships; each composes from the shipped art in every pose with its ears (its markings
@@ -258,8 +295,9 @@ namespace BAIby.Tests.Appearance
             };
             foreach (var breed in PetCatalog.Default.BreedsOf(Species.Dog))
             {
+                // The Dachshund has no composed art; it ships with its hand-drawn art (DrawnArt checks it).
                 var shipped = breed.Breed != PetBreed.Dachshund;
-                check(breed.AvailableNow == shipped, breed.Breed + (shipped ? " ships with the dog" : " is arriving soon"));
+                check(breed.AvailableNow, breed.Breed + " ships with the dog");
                 if (!shipped)
                 {
                     check(!layout.TryGetOverlay(PetLayout.MarkingsPath(breed.Breed, "YoungAwake"), out _), "the Dachshund has no art yet");
@@ -585,14 +623,16 @@ namespace BAIby.Tests.Appearance
             }
         }
 
-        // A minimal PNG reader for the shipped art: 8-bit RGBA, not interlaced. Returns top-down rows.
+        // A minimal PNG reader for the shipped art: 8-bit RGBA or 8-bit palette (the drawn art), not interlaced. Returns
+        // top-down RGBA rows.
         private static class Png
         {
             public static byte[] Read(string path, int width, int height)
             {
                 var bytes = File.ReadAllBytes(path);
                 var data = new MemoryStream();
-                int w = 0, h = 0;
+                int w = 0, h = 0, kind = 6;
+                byte[] palette = null, alpha = null;
                 for (var offset = 8; offset < bytes.Length;)
                 {
                     var length = (bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3];
@@ -601,8 +641,19 @@ namespace BAIby.Tests.Appearance
                     {
                         w = Big(bytes, offset + 8);
                         h = Big(bytes, offset + 12);
-                        if (bytes[offset + 16] != 8 || bytes[offset + 17] != 6 || bytes[offset + 20] != 0)
-                            throw new InvalidDataException(path + " is not 8-bit RGBA without interlacing.");
+                        kind = bytes[offset + 17];
+                        if (bytes[offset + 16] != 8 || (kind != 6 && kind != 3) || bytes[offset + 20] != 0)
+                            throw new InvalidDataException(path + " is not 8-bit RGBA or palette without interlacing.");
+                    }
+                    else if (type == "PLTE")
+                    {
+                        palette = new byte[length];
+                        Array.Copy(bytes, offset + 8, palette, 0, length);
+                    }
+                    else if (type == "tRNS")
+                    {
+                        alpha = new byte[length];
+                        Array.Copy(bytes, offset + 8, alpha, 0, length);
                     }
                     else if (type == "IDAT")
                     {
@@ -619,15 +670,30 @@ namespace BAIby.Tests.Appearance
                 var raw = new MemoryStream();
                 using (var inflate = new ZLibStream(data, CompressionMode.Decompress))
                     inflate.CopyTo(raw);
-                return Unfilter(raw.ToArray(), w, h);
+                if (kind == 6)
+                    return Unfilter(raw.ToArray(), w, h, 4);
+                if (palette == null)
+                    throw new InvalidDataException(path + " has no palette.");
+                var indices = Unfilter(raw.ToArray(), w, h, 1);
+                var rgba = new byte[w * h * 4];
+                for (var i = 0; i < indices.Length; i++)
+                {
+                    var entry = indices[i];
+                    rgba[i * 4] = palette[entry * 3];
+                    rgba[i * 4 + 1] = palette[entry * 3 + 1];
+                    rgba[i * 4 + 2] = palette[entry * 3 + 2];
+                    rgba[i * 4 + 3] = alpha != null && entry < alpha.Length ? alpha[entry] : (byte)255;
+                }
+
+                return rgba;
             }
 
             private static int Big(byte[] bytes, int offset) =>
                 (bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3];
 
-            private static byte[] Unfilter(byte[] raw, int width, int height)
+            private static byte[] Unfilter(byte[] raw, int width, int height, int bpp)
             {
-                var stride = width * 4;
+                var stride = width * bpp;
                 var output = new byte[stride * height];
                 for (var y = 0; y < height; y++)
                 {
@@ -635,9 +701,9 @@ namespace BAIby.Tests.Appearance
                     var line = y * (stride + 1) + 1;
                     for (var x = 0; x < stride; x++)
                     {
-                        int a = x >= 4 ? output[y * stride + x - 4] : 0;
+                        int a = x >= bpp ? output[y * stride + x - bpp] : 0;
                         int b = y > 0 ? output[(y - 1) * stride + x] : 0;
-                        int c = x >= 4 && y > 0 ? output[(y - 1) * stride + x - 4] : 0;
+                        int c = x >= bpp && y > 0 ? output[(y - 1) * stride + x - bpp] : 0;
                         int value = raw[line + x];
                         switch (filter)
                         {

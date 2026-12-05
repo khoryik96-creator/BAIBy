@@ -183,8 +183,6 @@ namespace BAIby.Presentation
             if (!catalog.Get(draftBreed).AvailableNow)
                 shown = PetAppearance.Default(catalog, FirstBreed(draftSpecies));
             petStage.Show(shown, catalog, PetStage.Young, false);
-            // The breed page shows a breed's design (its default coat), also for a breed still arriving.
-            ShowBreedDesign(petAdoption.Page == 1 ? DesignPortrait(draftBreed, draftCoat) : null);
         }
 
         private PetAppearance DraftLook()
@@ -290,8 +288,6 @@ namespace BAIby.Presentation
             foreach (var meter in petMeters)
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);
 
-            if (view != HouseholdView.PetAdoption)
-                HideBreedDesign();
             var active = household?.Active;
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
                 view == HouseholdView.HomeReady || (view == HouseholdView.Certificate && active?.PetState == null);
@@ -329,9 +325,7 @@ namespace BAIby.Presentation
         }
 
         private Sprite PetPortrait(PetState state) =>
-            state == null || household == null ? null
-                : DesignPortrait(state.Appearance.Breed, state.Appearance.Coat) ??
-                  petStage.PortraitFor(ShownPet(state.Appearance), household.PetCatalog, state.Stage);
+            state == null || household == null ? null : petStage.PortraitFor(ShownPet(state.Appearance), household.PetCatalog, state.Stage);
 
         private string BreedStatus(BreedDefinition breed, bool unlocked)
         {
