@@ -720,8 +720,8 @@ static class DogCareChecks
         Equal("MixedBreed:Free,Golden:Earned,Beagle:Earned,Shiba:Earned,Corgi:Premium,Poodle:Premium,Dachshund:Premium,Husky:Premium," +
               "Samoyed:Premium,Pomeranian:Premium,Dalmatian:Premium,BorderCollie:Premium",
             string.Join(",", breeds.Select(breed => breed.Breed + ":" + breed.Unlock)), "the dog's breed ladder");
-        Equal("Dachshund", string.Join(",", breeds.Where(breed => !breed.AvailableNow).Select(breed => breed.Breed)),
-            "every dog breed ships with P3 except the Dachshund, whose long body needs a new silhouette");
+        Equal("", string.Join(",", breeds.Where(breed => !breed.AvailableNow).Select(breed => breed.Breed)),
+            "every dog breed ships; the Dachshund arrived with its drawn art");
         Equal(true, Catalog.Get(PetBreed.Corgi).AvailableNow, "the Corgi ships");
         Equal(BreedUnlock.Premium, Catalog.Get(PetBreed.Corgi).Unlock, "and the Corgi is premium");
         Equal("breed.dog.corgi", Catalog.Get(PetBreed.Corgi).ProductId, "sold as breed.dog.corgi");
@@ -753,11 +753,11 @@ static class DogCareChecks
             "care earns the Golden, the Beagle and the Shiba");
         Equal("MixedBreed,Corgi", string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Dog, none, new[] { "breed.dog.corgi" })),
             "buying the Corgi opens the Corgi");
-        Equal("MixedBreed,Corgi,Poodle,Husky,Samoyed,Pomeranian,Dalmatian,BorderCollie",
+        Equal("MixedBreed,Corgi,Poodle,Dachshund,Husky,Samoyed,Pomeranian,Dalmatian,BorderCollie",
             string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Dog, none, new[] { "breedpack.dog" })),
-            "the pack opens every premium dog that has shipped; the Dachshund waits for its art");
+            "the pack opens every premium dog");
         Equal(true, PetUnlocks.IsUnlocked(Catalog, PetBreed.Dachshund, none, new[] { "breedpack.dog" }),
-            "a pack owner keeps the Dachshund for when it arrives");
+            "a pack owner has the Dachshund");
         Equal((2, true), PetCareDays.RuleFor(Species.Dog), "a dog's care day: two meals, together time and bed");
     }
 

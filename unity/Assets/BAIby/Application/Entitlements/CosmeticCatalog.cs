@@ -40,6 +40,7 @@ namespace BAIby.Application
         public const string CozyKnits = "look.cozy-knits";
         public const string GardenParty = "look.garden-party";
         public const string CloudNursery = "room.cloud-nursery";
+        public const string StorybookRooms = "room.storybook-rooms";
         public const string Starlight = "room.starlight";
         public const string CatBandanasBows = "petwear.cat.bandanas-bows";
         public const string Founder = "supporter.founder";
@@ -74,6 +75,9 @@ namespace BAIby.Application
                 "A bandana and a bow for every cat, and three more colours (Butter, Lilac and Terracotta) for collars too.",
                 PetWearId(Species.Cat, PetAccessory.Bandana), PetWearId(Species.Cat, PetAccessory.Bow),
                 PetAccentId(Outfit.Butter), PetAccentId(Outfit.Lilac), PetAccentId(Outfit.Terracotta)),
+            new CosmeticPack(StorybookRooms, "Storybook rooms",
+                "Rainy reading room, Orchard cottage and Tidepool studio for nursery and pet rooms.",
+                RoomId(NurseryTheme.RainyReadingRoom), RoomId(NurseryTheme.OrchardCottage), RoomId(NurseryTheme.TidepoolStudio)),
             new CosmeticPack(Founder, "Founder pack",
                 "For grown-ups who want to support the game: the Fern & gold outfit, the Golden hour room and a " +
                 "Founder badge on the household card.",

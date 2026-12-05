@@ -191,7 +191,7 @@ static class PetHouseholdChecks
         Equal(true, owner.CanAdoptBreed(PetBreed.Bengal), "an owned premium recolor breed is adoptable");
         Equal(true, owner.CanAdoptBreed(PetBreed.Ragdoll), "an owned overlay breed with its art is adoptable");
         Equal(true, owner.IsBreedUnlocked(PetBreed.Sphynx), "an owned new-silhouette breed is unlocked");
-        Equal(false, owner.CanAdoptBreed(PetBreed.Sphynx), "an owned breed waits for its art");
+        Equal(true, owner.CanAdoptBreed(PetBreed.Sphynx), "an owned new-silhouette breed is adoptable now its drawn art has arrived");
         Equal(PetBreed.Bengal, owner.AdoptPet("Bee", new PetAppearance(PetBreed.Bengal, PetCoat.Golden)).PetState.Breed,
             "an owned premium breed is adopted");
 

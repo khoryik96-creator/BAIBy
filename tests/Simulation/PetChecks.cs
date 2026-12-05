@@ -217,9 +217,11 @@ static class PetChecks
                 // fish, drawn procedurally with the fish (P4), the Neon tetra school on its own base, and every rabbit (P5),
                 // the Lionhead's mane and Angora's fluff as overlays and the Flemish giant on a larger base. The Ragdoll and
                 // Maine Coon ship with their markings overlays (colour points, lynx tufts).
+                // The Sphynx and Dachshund arrived with the hand-drawn art (DrawnPetArt).
                 var shipsWithSpecies = breed.Breed == PetBreed.TeddyBear ||
-                    breed.Species == Species.Dog && breed.Breed != PetBreed.Dachshund || breed.Species == Species.Fish ||
-                    breed.Species == Species.Rabbit || breed.Breed == PetBreed.Ragdoll || breed.Breed == PetBreed.MaineCoon;
+                    breed.Species == Species.Dog || breed.Species == Species.Fish ||
+                    breed.Species == Species.Rabbit || breed.Breed == PetBreed.Ragdoll || breed.Breed == PetBreed.MaineCoon ||
+                    breed.Breed == PetBreed.Sphynx;
                 Equal(expected.Art == BreedArtTier.Recolor || shipsWithSpecies, breed.AvailableNow,
                     $"{name} availability follows its art tier");
                 Equal<EarnedGoal?>(null, breed.Goal, $"{name} needs no goal");
@@ -287,7 +289,7 @@ static class PetChecks
         Equal("DomesticShorthair,Tabby,Ragdoll,Bengal", string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat,
             ProgressFor(EarnedGoal.FirstFullCareDay), new[] { "breed.cat.bengal", "breed.cat.ragdoll", "breed.dog.husky" })),
             "earned and owned shipped breeds are adoptable");
-        Equal("DomesticShorthair,Tabby,Tuxedo,Siamese,Calico,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue",
+        Equal("DomesticShorthair,Tabby,Tuxedo,Siamese,Calico,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx",
             string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat, full, everything)), "everything shipped is adoptable");
 
         var merged = new SpeciesGoalProgress(1, 45, false, 2).Merge(new SpeciesGoalProgress(0, 20, true, 7));
@@ -363,9 +365,9 @@ static class PetChecks
 
         Equal(true, PetUnlocks.CanAdopt(Catalog, PetBreed.Bengal, SpeciesGoalProgress.None, new[] { "breedpack.cat" }), "cat pack adopts a Bengal");
         Equal(true, PetUnlocks.CanAdopt(Catalog, PetBreed.Koi, SpeciesGoalProgress.None, new[] { "breedpack.all" }), "every-breed pack adopts a Koi");
-        Equal(false, PetUnlocks.CanAdopt(Catalog, PetBreed.Sphynx, SpeciesGoalProgress.None, new[] { "breedpack.cat" }),
-            "a pack breed waits for its art");
-        Equal("DomesticShorthair,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue",
+        Equal(true, PetUnlocks.CanAdopt(Catalog, PetBreed.Sphynx, SpeciesGoalProgress.None, new[] { "breedpack.cat" }),
+            "the Sphynx arrived with its drawn art");
+        Equal("DomesticShorthair,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx",
             string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat, SpeciesGoalProgress.None, new[] { "breedpack.cat" })),
             "a new household with the cat pack adopts the starter and shipped premium cats");
         Equal(false, Catalog.GrantsBreed("breedpack.dog", PetBreed.Bengal), "the dog pack grants no cat");

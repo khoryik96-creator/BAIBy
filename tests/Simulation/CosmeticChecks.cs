@@ -27,7 +27,7 @@ static class CosmeticChecks
     private static void CheckCatalogue()
     {
         var products = CosmeticCatalog.Products;
-        Equal(6, products.Count, "six cosmetics products");
+        Equal(7, products.Count, "seven cosmetics products");
         foreach (var expected in new[] { "look.cozy-knits", "look.garden-party", "room.cloud-nursery", "room.starlight",
                      "petwear.cat.bandanas-bows", "supporter.founder" })
             Equal(true, products.Contains(expected), $"{expected} is a cosmetics product");
@@ -63,6 +63,8 @@ static class CosmeticChecks
             InPack(CosmeticCatalog.PetAccentId(accent), CosmeticCatalog.CatBandanasBows);
         InPack(CosmeticCatalog.OutfitId(Outfit.FernGold), CosmeticCatalog.Founder);
         InPack(CosmeticCatalog.RoomId(NurseryTheme.GoldenHour), CosmeticCatalog.Founder);
+        foreach (var theme in new[] { NurseryTheme.RainyReadingRoom, NurseryTheme.OrchardCottage, NurseryTheme.TidepoolStudio })
+            InPack(CosmeticCatalog.RoomId(theme), CosmeticCatalog.StorybookRooms);
         InPack(CosmeticCatalog.FounderBadge, CosmeticCatalog.Founder);
 
         // Every outfit, hat and room added after the free set is in a pack, except the carer-level rewards and the Star

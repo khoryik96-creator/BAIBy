@@ -542,13 +542,13 @@ namespace BAIby.Simulation.Pets
                 Premium(PetBreed.RussianBlue, "russian_blue", recolor, Coats(PetCoat.Blue),
                     Trade(PetMeter.Comfort, 12, PetMeter.Cleanliness, 16), 0, -10),
                 Premium(PetBreed.Sphynx, "sphynx", silhouette, Coats(PetCoat.Cream, PetCoat.Gray, PetCoat.Black),
-                    Trade(PetMeter.Cleanliness, 16, PetMeter.Comfort, 12), 10, 10),
+                    Trade(PetMeter.Cleanliness, 16, PetMeter.Comfort, 12), 10, 10, availableNow: true),
 
                 // Rates: Fullness 4, Exercise 3, Energy 2, Cleanliness 1.5 per hour, so 12% of 4 = 16% of 3, 10% of 4 =
                 // 20% of 2, 12% of 3 = 18% of 2, 10% of 3 = 20% of 1.5 and 12% of 2 = 16% of 1.5. Every dog breed ships
                 // with the species (P3) by recolour, a markings overlay or a feature overlay, the Corgi too (its short
-                // legs and big ears are a scale and a feature overlay on the base); only the Dachshund's long body needs a
-                // new silhouette, so it is listed as arriving soon.
+                // legs and big ears are a scale and a feature overlay on the base); the Dachshund's long body is hand-drawn
+                // (DrawnPetArt), like the Sphynx.
                 Free(PetBreed.MixedBreed, recolor, Coats(PetCoat.Tan, PetCoat.Black, PetCoat.Brown, PetCoat.Cream, PetCoat.White),
                     Trade(PetMeter.Exercise, 12, PetMeter.Energy, 18), 5, 5),
                 Earned(PetBreed.Golden, EarnedGoal.FirstFullCareDay, overlay, Coats(PetCoat.Golden, PetCoat.Cream, PetCoat.Red),
@@ -562,7 +562,7 @@ namespace BAIby.Simulation.Pets
                 Premium(PetBreed.Poodle, "poodle", overlay, Coats(PetCoat.White, PetCoat.Black, PetCoat.Chocolate, PetCoat.Cream),
                     Trade(PetMeter.Cleanliness, 20, PetMeter.Exercise, 10), 5, 5, availableNow: true),
                 Premium(PetBreed.Dachshund, "dachshund", silhouette, Coats(PetCoat.Red, PetCoat.Chocolate, PetCoat.Black),
-                    Trade(PetMeter.Fullness, 12, PetMeter.Exercise, 16), 0, 10),
+                    Trade(PetMeter.Fullness, 12, PetMeter.Exercise, 16), 0, 10, availableNow: true),
                 Premium(PetBreed.Husky, "husky", recolor, Coats(PetCoat.Gray, PetCoat.Black, PetCoat.Red),
                     Trade(PetMeter.Exercise, 12, PetMeter.Energy, 18), 15, 10),
                 Premium(PetBreed.Samoyed, "samoyed", overlay, Coats(PetCoat.White, PetCoat.Cream),

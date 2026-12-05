@@ -296,6 +296,9 @@ namespace BAIby.Character
                 case NurseryTheme.CloudNursery: return "BackdropCloud";
                 case NurseryTheme.Starlight: return "BackdropStarlight";
                 case NurseryTheme.GoldenHour: return "BackdropGoldenHour";
+                case NurseryTheme.TidepoolStudio: return "BackdropTidepoolStudio";
+                case NurseryTheme.OrchardCottage: return "BackdropOrchardCottage";
+                case NurseryTheme.RainyReadingRoom: return "BackdropRainyReadingRoom";
                 default: return null;
             }
         }
