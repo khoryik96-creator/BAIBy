@@ -331,8 +331,10 @@ namespace BAIby.Presentation
         {
             var settings = state != null && Simulation.Pets.PetSimulation.HasHelpers(state)
                 ? household?.Helpers ?? HelperSettings.None : HelperSettings.None;
-            petStage?.SetHelpers(settings.Feeder, settings.Play, settings.Tidy, settings.Rest, state?.Care?.Helpers.Stock ?? 0,
-                HelperRules.Default.MaxStock);
+            // The plan keeps the feeder filled: before its first top-up (a pet just adopted) it already shows full.
+            var stock = state?.Care?.Helpers.Stock ?? 0;
+            petStage?.SetHelpers(settings.Feeder, settings.Play, settings.Tidy, settings.Rest,
+                stock > 0 ? stock : HelperRules.Default.MaxStock, HelperRules.Default.MaxStock);
         }
 
         // Grown-ups: switch each owned helper on or off for the household, behind the parental gate. Test builds add a

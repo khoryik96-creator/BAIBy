@@ -287,13 +287,13 @@ namespace BAIby.Presentation
                         shown = x + width <= room;
                         if (shown)
                         {
-                            Place((RectTransform)chip.Pill.transform.parent, new Vector2(0, 0.5f), new Vector2(x, 0),
+                            Place((RectTransform)chip.Pill.transform, new Vector2(0, 0.5f), new Vector2(x, 0),
                                 new Vector2(width, 42));
                             x += width + 10;
                         }
                     }
 
-                    chip.Pill.transform.parent.gameObject.SetActive(shown);
+                    chip.Pill.gameObject.SetActive(shown);
                 }
             }
 

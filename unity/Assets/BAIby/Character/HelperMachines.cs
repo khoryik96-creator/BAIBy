@@ -6,7 +6,7 @@ namespace BAIby.Character
     // The helpers you can see (docs/care-and-growth.md, Helpers): while a helper is on, its machine stands in the pet's
     // room. The auto feeder stands to the right, its window showing the food as high as it is stocked, and gives a little
     // wobble when it fills the bowl; the ball launcher stands to the left and now and then puffs its ball up; the cosy
-    // bed with its moon night light sits at the back, right of the middle; and the tidy robot trundles to and fro along
+    // bed with its moon night light sits at the back, beside the feeder; and the tidy robot trundles to and fro along
     // the front of the floor. Beside a cage or pen they stand in front of it, and a fish's tank has none. Art from
     // tools/pets/helpers.py.
     public sealed class HelperMachines
@@ -106,9 +106,9 @@ namespace BAIby.Character
 
             if (bed.gameObject.activeSelf)
             {
-                // On an open floor it sits at the back, right of the middle, so the pet does not stand in front of it.
-                float size = Size(visibleWidth, caged ? .15f : .19f, 360);
-                bed.localPosition = new Vector3(visibleWidth * (caged ? -.24f : .13f), floorY + (caged ? -.14f : .16f), 0);
+                // On an open floor it sits at the back, between the middle (where the pet likes to stand) and the feeder.
+                float size = Size(visibleWidth, caged ? .15f : .17f, 360);
+                bed.localPosition = new Vector3(visibleWidth * (caged ? -.24f : .22f), floorY + (caged ? -.14f : .2f), 0);
                 bed.localScale = new Vector3(size, size, 1);
                 bedArt.sortingOrder = caged ? 5 : -5;
             }
