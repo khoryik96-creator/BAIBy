@@ -293,9 +293,7 @@ namespace BAIby.Presentation
             else
                 routine.HideHelpers();
             var meals = Math.Min(GrowthTunables.Default.RecoveryMeals, RoutineCalendar.MealWindows(care.Routine));
-            var personality = household.PersonalityOf(companion.Slot);
-            var ageLine = personality.HasValue ? age.text + " · " + Rescue.Describe(personality.Value) : age.text;
-            development.UpdatePet(state, ageLine, session.Growth, session.Bonding, session.Trust, meals,
+            development.UpdatePet(state, age.text, session.Growth, session.Bonding, session.Trust, meals,
                 GrowthChips(companion.Slot, null, companion));
             doctor.UpdateFor(state.Name, care, session.CanVisitVet, petVetText, session.MedicineCourse, true);
             petStage.SetCondition(care.Condition, state.ShySkill != MotorSkill.None);

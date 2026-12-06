@@ -106,7 +106,7 @@ namespace BAIby.Presentation
 
                 rhythm = MetricCard("Rhythm", "Rhythm Value", "Sun", content, 0, 1f / 3, Lilac, out _, out _);
                 bond = MetricCard("Bond", "Bond Value", "Heart", content, 1f / 3, 2f / 3, Blush, out _, out var bondCard);
-                var bar = Box("Bond Bar", bondCard, Vector2.zero, Vector2.right, new Vector2(14, 10), new Vector2(-14, 18));
+                var bar = Box("Bond Bar", bondCard, Vector2.zero, Vector2.right, new Vector2(72, 22), new Vector2(-14, 32));
                 SoftShapes.Pill(Surface(bar, WithAlpha(Color.white, 0.8f)));
                 bondBar = Surface(Box("Bond Bar Fill", bar, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero), BlushInk);
                 SoftShapes.Pill(bondBar);
@@ -330,20 +330,21 @@ namespace BAIby.Presentation
                 return button;
             }
 
-            // A pastel card: an icon, a big value and a small label under it.
+            // A pastel card: a small icon and label on top, a big value below.
             private static Text MetricCard(string label, string valueName, string icon, Transform parent, float left,
                 float right, Color tint, out Image iconImage, out RectTransform card)
             {
                 card = Box(label, parent, new Vector2(left, 0), new Vector2(right, 0),
-                    new Vector2(left == 0 ? 0 : 8, 166), new Vector2(right == 1 ? 0 : -8, Height - 258));
+                    new Vector2(left == 0 ? 0 : 8, 164), new Vector2(right == 1 ? 0 : -8, Height - 254));
                 SoftShapes.Radius(Surface(card, tint), Px(20));
-                iconImage = IconAt(label + " Icon", card, icon, Ink, new Vector2(0, 1), new Vector2(30, -28), 32);
-                var value = Label(valueName, card, "", 32, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(54, 28), Vector2.one, new Vector2(-10, -6), FontStyle.Bold);
-                FitText(value, 18, 32);
+                iconImage = IconAt(label + " Icon", card, icon, Muted, new Vector2(0, 1), new Vector2(26, -24), 24);
                 var name = Label("Metric Label", card, label, 18, Muted, TextAnchor.MiddleLeft,
-                    new Vector2(14, 0), Vector2.right, new Vector2(-10, 30), FontStyle.Bold);
+                    new Vector2(44, -40), Vector2.one, new Vector2(-8, -8), FontStyle.Bold);
+                name.rectTransform.anchorMin = new Vector2(0, 1);
                 FitText(name, 13, 18);
+                var value = Label(valueName, card, "", 30, Ink, TextAnchor.MiddleLeft,
+                    new Vector2(14, 6), Vector2.right, new Vector2(-8, 48), FontStyle.Bold);
+                FitText(value, 18, 30);
                 return value;
             }
         }

@@ -114,6 +114,8 @@ namespace BAIby.Presentation
                 chips.Add(tricks);
             if (baby != null && ChapterChip(baby, slot) is string chapter)
                 chips.Add(("Star", chapter));
+            if (pet != null && household.PersonalityOf(slot) is Personality personality)
+                chips.Add(("Paw", Rescue.Describe(personality)));
             var leading = LifeEvents.Leading(household.TraitsOf(slot).Points);
             if (leading.Count > 0)
             {
