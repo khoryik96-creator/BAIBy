@@ -36,8 +36,8 @@ namespace BAIby.Tests.Appearance
             Rabbit(LoadLayout(RabbitFolder), check);
         }
 
-        // Hand-drawn art (DrawnPetArt, docs/pet-art-spec.md): every catalog coat but two (the British shorthair's Cream
-        // and Silver keep composed art) is drawn in all four poses on its species' canvases; every breed with neck wear has
+        // Hand-drawn art (DrawnPetArt, docs/pet-art-spec.md): every catalog coat is drawn in all four poses on its
+        // species' canvases; every breed with neck wear has
         // each piece drawn for every pose; laying wear on in an accent colour changes only where the wear is.
         private static void DrawnArt(Action<bool, string> check)
         {
@@ -54,8 +54,7 @@ namespace BAIby.Tests.Appearance
                     foreach (var coat in breed.Coats)
                     {
                         var folder = Path.Combine(root, species.ToString(), breed.Breed.ToString(), coat.ToString());
-                        var expectedMissing = breed.Breed == PetBreed.BritishShorthair && coat != PetCoat.Blue;
-                        check(Directory.Exists(folder) != expectedMissing, "drawn art for " + breed.Breed + " " + coat);
+                        check(Directory.Exists(folder), "drawn art for " + breed.Breed + " " + coat);
                         if (!Directory.Exists(folder))
                             continue;
                         foreach (var pose in new[] { "YoungAwake", "YoungRest", "GrownAwake", "GrownRest" })
@@ -96,7 +95,7 @@ namespace BAIby.Tests.Appearance
                 }
             }
 
-            check(drawn == 528, "528 drawn poses (" + drawn + ")");
+            check(drawn == 536, "536 drawn poses (" + drawn + ")");
             check(wearChecked > 300, "wear laid on every drawn breed (" + wearChecked + ")");
         }
 

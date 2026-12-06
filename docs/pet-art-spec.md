@@ -85,7 +85,7 @@ Stable breed names:
 
 ## How it is wired in (built)
 
-The drawn art lives in `Resources/BAIby/PetArt/{Species}/{Breed}/{Coat}/{Pose}.bytes`, and each breed's wear in `.../{Breed}/Wear/{Accessory}/{Pose}.bytes`. Each image is a 256-colour PNG, about a sixth of the original size. `PetVisuals` uses a coat's drawings whenever they exist; a coat without drawings keeps the composed art. Wear is laid on in the player's colour (`DrawnPetArt.Wear`). Poses that floated above the floor were lowered to the 4-pixel margin on import. `PetArtChecks.DrawnArt` checks every coat, pose and accessory. A fish's tank castle has no drawn version yet, so drawn fish show without it.
+The drawn art lives in `Resources/BAIby/PetArt/{Species}/{Breed}/{Coat}/{Pose}.bytes`, and each breed's wear in `.../{Breed}/Wear/{Accessory}/{Pose}.bytes`. Each image is a 256-colour PNG, about a sixth of the original size. `PetVisuals` uses a coat's drawings whenever they exist; every catalog coat has drawings now; one without would keep the composed art. Wear is laid on in the player's colour (`DrawnPetArt.Wear`). Poses that floated above the floor were lowered to the 4-pixel margin on import. `PetArtChecks.DrawnArt` checks every coat, pose and accessory. A fish's tank castle has no drawn version yet, so drawn fish show without it.
 
 ## What happened next (engineering)
 

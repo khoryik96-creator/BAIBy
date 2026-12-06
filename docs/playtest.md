@@ -406,7 +406,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. A British Shorthair in Cream or Silver still shows the older composed art. |
+| Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. |
 | **Nap** (or wait for night) | It lies down to sleep in its own drawn rest pose, crossfading from awake. |
 | Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
 | Room → **Style** → **Room**, step **Wears** and **Colour** | A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
