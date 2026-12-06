@@ -240,6 +240,7 @@ namespace BAIby.Presentation
         {
             var name = petAdoption.NameField.text;
             var before = household.Companions.Count;
+            var paidPerfect = false;
             try
             {
                 var companion = household.AdoptPet(name, DraftLook());
@@ -253,11 +254,18 @@ namespace BAIby.Presentation
                     {
                         Debug.LogWarning("The rescue personality couldn't be saved: " + error.Message);
                     }
+
+                    paidPerfect = rescuedPerfect;
+                    if (paidPerfect)
+                        household.NoteRescueMeet(true);
                 }
 
                 rescuedPersonality = null;
+                rescuedPerfect = false;
                 petStage.PlayArrival();
                 ShowPetRoom(companion, $"Welcome home, {companion.Name}! Have a look around your new room.");
+                if (paidPerfect)
+                    ShowProgressNews();
                 return companion;
             }
             catch (Exception error)

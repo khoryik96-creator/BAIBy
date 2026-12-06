@@ -20,6 +20,9 @@ namespace BAIby.Presentation
         {
             if (household == null)
                 return;
+            // Opened from a room or Home (not coming back from one of its own pages): that is where Done returns.
+            if (view != HouseholdView.Goals && view != HouseholdView.Shop && view != HouseholdView.Upgrades && view != HouseholdView.Badges)
+                goalsReturn = view;
 
             view = HouseholdView.Goals;
             ApplyHouseholdView();
@@ -34,16 +37,21 @@ namespace BAIby.Presentation
                 return;
 
             var news = household.TakeProgressNews();
-            if (household.TakeStreakBonus())
-            {
-                ShowTopHint($"7 days in a row! +{Journey.StreakBonusStars} bonus stars", "Star", 6);
-                Sfx("levelup", 0.8f);
-                UpdateStarPill();
-                return;
-            }
-
+            // Day 7 of a run pays its bonus with the care that kept the streak; the care's own news (a level, a goal)
+            // still shows with it.
+            var streak = household.TakeStreakBonus();
+            var streakText = $"7 days in a row! +{Journey.StreakBonusStars} bonus stars";
             if (news.StarsGained <= 0)
             {
+                if (streak)
+                {
+                    ShowTopHint(streakText, "Star", 6);
+                    Sfx("levelup", 0.8f);
+                    UpdateStarPill();
+                    FlyStars(Journey.StreakBonusStars);
+                    return;
+                }
+
                 NoteCareStarsFull();
                 return;
             }
@@ -58,7 +66,9 @@ namespace BAIby.Presentation
                 text = $"Goal done: {GoalText(news.GoalsCompleted[news.GoalsCompleted.Count - 1], 0)}! +{news.StarsGained} stars";
             else
                 text = $"{perfect}+{news.StarsGained} {(news.StarsGained == 1 ? "star" : "stars")}";
-            ShowTopHint(text, "Star");
+            if (streak)
+                text = streakText + " · " + text;
+            ShowTopHint(text, "Star", streak ? 6 : 4);
             UpdateStarPill();
             FlyStars(news.StarsGained);
             if (news.LeveledUp)

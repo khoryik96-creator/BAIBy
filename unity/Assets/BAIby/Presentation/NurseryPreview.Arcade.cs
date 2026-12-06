@@ -16,6 +16,9 @@ namespace BAIby.Presentation
         private ArcadePanel arcade;
         private HouseholdView arcadeReturn = HouseholdView.Home;
         private int tapHearts;
+        // Full heart meters since the day's full-rate play allowance ran out: like the Arcade, taps then pay one star
+        // for every ProgressRules.SlowPlay meters (paying each meter alone would always round up to a whole star).
+        private int slowTapMeters;
         private float tapMeterShownAt = -10;
         private (Image Pill, Text Label, Image Mark) tapMeter;
 
@@ -95,9 +98,17 @@ namespace BAIby.Presentation
                 tapHearts = 0;
                 try
                 {
-                    household.PlayStars(1);
-                    FloatHearts(6, "Star");
-                    ShowProgressNews();
+                    if (household.PlayLeft <= 0 && ++slowTapMeters < ProgressRules.SlowPlay)
+                    {
+                        FloatHearts(3, "Heart");
+                    }
+                    else
+                    {
+                        slowTapMeters = 0;
+                        household.PlayStars(1);
+                        FloatHearts(6, "Star");
+                        ShowProgressNews();
+                    }
                 }
                 catch (Exception error)
                 {

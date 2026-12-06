@@ -73,8 +73,18 @@ namespace BAIby.Presentation
             var strokes = certificate.Signature;
             petAdoption.NameField.text = name;
             view = HouseholdView.PetAdoption;
+            var count = household.Companions.Count;
             if (!(AdoptPetNow() is HouseholdCompanion companion))
+            {
+                // Nothing was adopted: stay on the certificate and say so there (the adoption panel is hidden).
+                if (household.Companions.Count == count)
+                {
+                    view = HouseholdView.Certificate;
+                    certificate.Hint("Your new pet couldn't be saved. Please try again.");
+                }
+
                 return;
+            }
             try
             {
                 household.SetSignature(companion.Slot, strokes);
@@ -106,6 +116,13 @@ namespace BAIby.Presentation
 
         private void CloseCertificate()
         {
+            // Before signing, Back returns to getting the home ready; the draft pet is not adopted yet.
+            if (certificateDraft)
+            {
+                ShowHomeReady();
+                return;
+            }
+
             var companion = FindCompanion(petSlot);
             if (companion?.PetState != null)
                 ShowPetRoom(companion, $"Welcome home, {companion.Name}! Have a look around your new room.");
