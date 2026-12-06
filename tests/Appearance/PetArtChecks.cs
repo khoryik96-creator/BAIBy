@@ -64,7 +64,7 @@ namespace BAIby.Tests.Appearance
                 if (closedChecked >= 12 && pair.Key != "Dog/Poodle/GrownAwake")
                     continue;
                 var pixels = Png.Read(file, size.Width, size.Height);
-                foreach (var face in new[] { PetEyes.Face.Closed, PetEyes.Face.Happy, PetEyes.Face.Sleepy })
+                foreach (var face in (PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face)))
                 foreach (var bottomUp in new[] { false, true })
                 {
                     var source = bottomUp ? Flip(pixels, size.Width, size.Height) : pixels;
@@ -92,12 +92,19 @@ namespace BAIby.Tests.Appearance
             try { PetEyes.Parse("Cat/Tabby/GrownAwake 1 2 3"); }
             catch (FormatException) { threw = true; }
             check(threw, "a short eye line is rejected");
+            var most = PetEyes.Parse("Hamster/Panda/GrownAwake 1 2 3 4 5 6 7 8 most=1.05");
+            check(most["Hamster/Panda/GrownAwake"][0].Most == 1.05 && most["Hamster/Panda/GrownAwake"][1].Most == 1.05,
+                "an eye line may say how far its eyes reach");
+            threw = false;
+            try { PetEyes.Parse("Hamster/Panda/GrownAwake 1 2 3 4 5 6 7 8 most=3"); }
+            catch (FormatException) { threw = true; }
+            check(threw, "an eye's reach stays near the eye");
         }
 
         private static bool Near(PetEyes.Box box, int x, int y)
         {
             double cx = (box.Left + box.Right) / 2.0, cy = (box.Top + box.Bottom) / 2.0;
-            double rx = (box.Right - box.Left) / 2.0 * 1.4 + 4, ry = (box.Bottom - box.Top) / 2.0 * 1.4 + 4;
+            double rx = (box.Right - box.Left) / 2.0 * PetEyes.Reach + 4, ry = (box.Bottom - box.Top) / 2.0 * PetEyes.Reach + 4;
             return Math.Abs(x - cx) <= rx && Math.Abs(y - cy) <= ry;
         }
 
