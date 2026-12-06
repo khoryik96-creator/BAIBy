@@ -50,18 +50,6 @@ namespace BAIby.Presentation
                 : $"That's just what {name} wanted! {name} brought you a present: {PetWants.GiftName(gift)}. It's on the gift shelf.";
         }
 
-        // The gift shelf line on Growth: the newest gifts first.
-        private string GiftShelfLine(int slot, string name)
-        {
-            var gifts = household.GiftsFrom(slot);
-            if (gifts.Count == 0)
-                return $" Gift shelf: empty for now. Give {name} what they want and see what turns up!";
-            var shown = new List<string>();
-            for (var i = gifts.Count - 1; i >= 0 && shown.Count < 6; i--)
-                shown.Add(PetWants.GiftName(gifts[i]));
-            return $" Gift shelf ({gifts.Count}): " + string.Join(", ", shown) + (gifts.Count > shown.Count ? " and more." : ".");
-        }
-
         private static string WantWord(PetVerb verb)
         {
             switch (verb)

@@ -64,26 +64,5 @@ namespace BAIby.Presentation
             }
         }
 
-        // Growth's journey line for a grown pet: "Journey 2 of 4: the pet show, a best friend to make."
-        private string PetJourneyLine(HouseholdCompanion companion)
-        {
-            var state = companion?.PetState;
-            if (state == null || !state.IsGrown)
-                return string.Empty;
-            var record = household.JourneyOf(companion.Slot);
-            var done = record.Celebrated.Count;
-            if (done >= 4)
-                return "Journey complete! ";
-            var left = new List<string>();
-            if (!record.Adventure)
-                left.Add("an adventure");
-            if (!record.Show)
-                left.Add("the pet show");
-            if (!System.Linq.Enumerable.Contains(record.Celebrated, PetJourneyGoal.BestFriend))
-                left.Add("a best friend");
-            if (!System.Linq.Enumerable.Contains(record.Celebrated, PetJourneyGoal.GoldenYears))
-                left.Add("golden years ahead");
-            return $"Journey {done} of 4: " + string.Join(", ", left) + ". ";
-        }
     }
 }

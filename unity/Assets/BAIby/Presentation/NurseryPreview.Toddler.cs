@@ -62,25 +62,5 @@ namespace BAIby.Presentation
             }
         }
 
-        // Growth's chapter line: "Toddler chapter 2 of 4: foods 2 of 3, potty 3 of 5, a first friend to make."
-        private string ToddlerLine(BabyState state)
-        {
-            var slot = household?.Active?.Slot ?? -1;
-            if (slot < 0 || !ToddlerChapter.IsToddler(state))
-                return string.Empty;
-            var record = household.ToddlerOf(slot);
-            var done = ToddlerChapter.DoneCount(record);
-            var total = System.Enum.GetValues(typeof(ToddlerGoal)).Length;
-            if (done == total)
-                return "Toddler chapter complete! ";
-            var left = new List<string>();
-            if (!ToddlerChapter.Done(ToddlerGoal.NewFoods, record))
-                left.Add($"foods {record.Foods.Count} of {ToddlerChapter.FoodCount}");
-            if (!ToddlerChapter.Done(ToddlerGoal.PottyTrained, record))
-                left.Add($"potty {record.Potty} of {ToddlerChapter.PottyTimes}");
-            if (!ToddlerChapter.Done(ToddlerGoal.FirstFriend, record))
-                left.Add("a first friend to make");
-            return $"Toddler chapter {done} of {total}: " + string.Join(", ", left) + ". ";
-        }
     }
 }

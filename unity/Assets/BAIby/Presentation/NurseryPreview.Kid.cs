@@ -60,27 +60,5 @@ namespace BAIby.Presentation
         private static string HobbyWord(Hobby hobby) =>
             hobby == Hobby.Music ? "music" : hobby == Hobby.Drawing ? "drawing" : hobby == Hobby.Swimming ? "swimming" : "a hobby";
 
-        // Growth's chapter line, for a little kid.
-        private string KidLine(BabyState state)
-        {
-            var slot = household?.Active?.Slot ?? -1;
-            if (slot < 0 || !KidChapter.IsLittleKid(state))
-                return string.Empty;
-            var record = household.KidOf(slot);
-            var done = KidChapter.DoneCount(record);
-            var total = System.Enum.GetValues(typeof(KidGoal)).Length;
-            if (done == total)
-                return "Little kid chapter complete! ";
-            var left = new List<string>();
-            if (!record.SchoolDay)
-                left.Add("the first school day");
-            else if (record.Hobby == Hobby.None)
-                left.Add("a hobby to choose");
-            else if (record.Practice < KidChapter.PracticeTimes)
-                left.Add($"{HobbyWord(record.Hobby)} practice {record.Practice} of {KidChapter.PracticeTimes}");
-            if (!record.BestFriend)
-                left.Add("a best friend to make");
-            return $"Little kid chapter {done} of {total}: " + string.Join(", ", left) + ". ";
-        }
     }
 }

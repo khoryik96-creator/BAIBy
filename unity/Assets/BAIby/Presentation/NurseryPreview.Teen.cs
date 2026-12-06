@@ -51,29 +51,6 @@ namespace BAIby.Presentation
             }
         }
 
-        // Growth's chapter line, for a teen.
-        private string TeenLine(BabyState state)
-        {
-            var slot = household?.Active?.Slot ?? -1;
-            if (slot < 0 || !TeenChapter.IsTeen(state))
-                return string.Empty;
-            var record = household.TeenOf(slot);
-            var done = TeenChapter.DoneCount(record);
-            var total = Enum.GetValues(typeof(TeenGoal)).Length;
-            if (done == total)
-                return "Teen chapter complete! ";
-            var left = new List<string>();
-            if (record.Passion == Passion.None)
-                left.Add("a passion to find");
-            if (!record.Job)
-                left.Add("a first job");
-            if (!record.Talked)
-                left.Add("a talk to have");
-            if (!record.Dance)
-                left.Add("the school dance");
-            return $"Teen chapter {done} of {total}: " + string.Join(", ", left) + ". ";
-        }
-
         // Grown-ups: the optional first-crush storyline for teens (off by default, behind the gate).
         private void ToggleTeenCrush()
         {

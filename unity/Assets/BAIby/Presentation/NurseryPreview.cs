@@ -432,9 +432,8 @@ namespace BAIby.Presentation
             UpdateRoutineHelpers(state.Name, false, session.FeederStock, session.FeederCapacity);
             var growth = session.Growth;
             var babySlot = household?.Active?.Slot ?? -1;
-            var traits = household != null && babySlot >= 0 ? TraitLine(babySlot) + FriendsLine(babySlot) +
-                (TeenChapter.IsTeen(state) ? TeenLine(state) : SchoolChapter.IsSchoolKid(state) ? SchoolLine(state) : KidChapter.IsLittleKid(state) ? KidLine(state) : ToddlerLine(state)) : string.Empty;
-            development.UpdateDetails(state, age.text, traits.Length > 0 ? traits.Trim() : status.text, growth, session.Bonding);
+            development.UpdateDetails(state, age.text, growth, session.Bonding, GrowthChips(babySlot, state, null),
+                ChapterNext(state, babySlot));
             report.UpdateDetails(BabyReport.From(state), growth,
                 TemperamentLine(session.Security, session.Curiosity, state.Bond));
             report.ShowAlbum(AlbumLines(state));

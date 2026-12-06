@@ -103,8 +103,8 @@ nominal pace and a helper past the absence ceiling holds Q 0.3. Stories (5), new
 time (3) feed Learning. Within a session one long advance equals many short ones, as for the motor milestones.
 
 - On screen: a celebration ("Mia said their first words, and it's in the journal! Talk time is open: tap Talk to share
-  how you feel."), a journal entry **First words!** and, once walking is reached, Growth's projection card ("Likely to
-  say first words in about 3 days", then "Sitting, crawling, first steps and first words reached"). Reached while the
+  how you feel."), a journal entry **First words!** and, once walking is reached, the **Words** node on Growth's path
+  ("~3 days" under it, then a tick). Reached while the
   baby is off screen, they wait as a celebration in the manifest's own `<talk-celebrations>` element, which a build
   without Talk time ignores.
 - Next day previews with care and a story every day reach them about day 18; with no care at all (sick, so paused)
