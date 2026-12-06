@@ -257,7 +257,8 @@ namespace BAIby.Application
             var age = companion?.PetState?.Age ?? companion?.State?.Age;
             if (companion == null || !age.HasValue || companion.AdoptedAt > DateTimeOffset.MaxValue - age.Value)
                 return real;
-            var aged = companion.AdoptedAt + age.Value;
+            // In the household's local offset, so day numbers are local dates (a saved adoption time reads back in UTC).
+            var aged = (companion.AdoptedAt + age.Value).ToOffset(real.Offset);
             return aged > real ? aged : real;
         }
 
@@ -521,7 +522,7 @@ namespace BAIby.Application
                 return null;
             var day = PetCareDays.DayNumber(PetNow(slot));
             var record = TraitsOf(slot);
-            if (record.LastDay == day || day - PetCareDays.DayNumber(companion.AdoptedAt) < 1)
+            if (record.LastDay == day || day - PetCareDays.DayNumber(companion.AdoptedAt.ToOffset(now().Offset)) < 1)
                 return null; // one a day, and none on the day it arrives
             // A little kid's chapter moments come first: the first school day, then choosing a hobby.
             if (companion.State != null && KidChapter.IsLittleKid(companion.State))
@@ -787,6 +788,7 @@ namespace BAIby.Application
         // play allowance, then slowly. Returns the stars paid.
         public int PlayStars(int earned, bool arcadeRound = false)
         {
+            var journeyBefore = journey;
             if (arcadeRound)
                 journey = Simulation.Journey.Tally(journey, BadgeKind.Arcade);
             if (earned <= 0)
@@ -806,6 +808,7 @@ namespace BAIby.Application
             {
                 progress = progressBefore;
                 pendingNews = newsBefore;
+                journey = journeyBefore;
                 throw;
             }
 
@@ -970,6 +973,7 @@ namespace BAIby.Application
             var at = PetNow(slot);
             var stretch = PetWants.StretchOf(at.ToOffset(state.Care.Offset));
             var hadMet = wantsMet.TryGetValue(slot, out var before);
+            var giftsBefore = new List<GiftRecord>(gifts);
             wantsMet[slot] = stretch;
             gift = PetWants.GiftFor(state.Species, companion.AdoptedAt.UtcTicks, stretch);
             if (gift != PetGift.None)
@@ -989,8 +993,8 @@ namespace BAIby.Application
                     wantsMet[slot] = before;
                 else
                     wantsMet.Remove(slot);
-                if (gift != PetGift.None)
-                    gifts.RemoveAt(gifts.Count - 1);
+                gifts.Clear();
+                gifts.AddRange(giftsBefore);
                 throw;
             }
 
@@ -1510,11 +1514,33 @@ namespace BAIby.Application
 
         private HouseholdCompanion Welcome(HouseholdCompanion companion)
         {
+            // A slot freed by a goodbye (in this session or before a relaunch) may still hold the last companion's
+            // records in memory; a newcomer starts with none of them.
+            ForgetSlot(companion.Slot);
             companions.Add(companion);
             occupied.Add(companion.Slot);
             activeSlot = companion.Slot;
             WriteManifest();
             return companion;
+        }
+
+        // Drops every per-slot record (the companion that held the slot has gone).
+        private void ForgetSlot(int slot)
+        {
+            signatures.Remove(slot);
+            trims.Remove(slot);
+            drops.Remove(slot);
+            personalities.Remove(slot);
+            traits.Remove(slot);
+            toddlers.Remove(slot);
+            kids.Remove(slot);
+            schoolKids.Remove(slot);
+            teens.Remove(slot);
+            paths.Remove(slot);
+            petJourneys.Remove(slot);
+            friends.Remove(slot);
+            wantsMet.Remove(slot);
+            gifts.RemoveAll(gift => gift.Slot == slot);
         }
 
         private HouseholdCompanion AwakePet(int slot)
@@ -1728,6 +1754,7 @@ namespace BAIby.Application
             companions.Remove(companion);
             occupied.Remove(slot);
             celebrations.RemoveAll(celebration => celebration.Slot == slot);
+            ForgetSlot(slot);
             if (activeSlot == slot)
                 activeSlot = FirstReadableSlot();
 
