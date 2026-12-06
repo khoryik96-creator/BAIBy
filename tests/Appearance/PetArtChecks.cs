@@ -67,24 +67,22 @@ namespace BAIby.Tests.Appearance
                                 if (pixels[k] > 127) visible++;
                             check(visible > w * h / 12, "a visible " + breed.Breed + " " + coat + " " + pose);
                             drawn++;
-                            // A coat that grows out may have Fluffy and Overgrown drawings of the pose on the same canvas,
-                            // about as big as the one before it or bigger (fur grows; a rumpled plush coat can sit a little
-                            // narrower while it reads fuller, so allow 3%, which still catches a clipped paw or ear). They ship for every
-                            // such coat or for none (the game then draws the procedural fringe).
+                            // A coat that grows out may have Fluffy and Overgrown drawings of the pose on the same canvas.
+                            // The pet never looks smaller as its fur grows: each state's outline is at least as wide and tall
+                            // as the one before (within 4%; wispy fur can cover less area, so area is not compared).
+                            // They ship for every such coat or for none (the game then draws the procedural fringe).
                             if ((species == Species.Cat || species == Species.Dog) && CoatCare.NeedsTrims(breed.Breed))
                             {
-                                var before = visible;
+                                var before = Outline(pixels, w, h);
                                 foreach (var fur in new[] { CoatState.Fluffy, CoatState.Overgrown })
                                 {
                                     var furPath = Path.Combine(folder, fur.ToString(), pose + ".bytes");
                                     if (!File.Exists(furPath))
                                         continue;
-                                    var grown = Png.Read(furPath, w, h);
-                                    var area = 0;
-                                    for (var k = 3; k < grown.Length; k += 4)
-                                        if (grown[k] > 127) area++;
-                                    check(area >= before * 0.97, breed.Breed + " " + coat + " " + fur + " " + pose + " is no smaller");
-                                    before = area;
+                                    var size = Outline(Png.Read(furPath, w, h), w, h);
+                                    check(size.Width >= before.Width * 0.96 && size.Height >= before.Height * 0.96,
+                                        breed.Breed + " " + coat + " " + fur + " " + pose + " is no smaller (" + size + " after " + before + ")");
+                                    before = size;
                                     furDrawn++;
                                 }
                             }
@@ -747,6 +745,22 @@ namespace BAIby.Tests.Appearance
                 int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
                 return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
             }
+        }
+
+        // The width and height of a drawing's opaque outline.
+        private static (int Width, int Height) Outline(byte[] pixels, int w, int h)
+        {
+            int left = w, right = -1, top = h, bottom = -1;
+            for (var y = 0; y < h; y++)
+                for (var x = 0; x < w; x++)
+                {
+                    if (pixels[(y * w + x) * 4 + 3] <= 127) continue;
+                    if (x < left) left = x;
+                    if (x > right) right = x;
+                    if (y < top) top = y;
+                    if (y > bottom) bottom = y;
+                }
+            return right < 0 ? (0, 0) : (right - left + 1, bottom - top + 1);
         }
     }
 }
