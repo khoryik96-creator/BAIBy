@@ -1,7 +1,9 @@
 # BAIby grooming artwork
 
-The Cats and Dogs directories contain transparent full-body replacement sprites for all catalog colours of the 22 breeds with trims. Paths follow Breed/Coat/Pose/State.png. Use one sprite for the current state and then compose the existing accessory. Each state uses its original pose canvas and origin. Disable the procedural fringe when displaying these sprites to avoid applying growth twice.
+Cats and Dogs contain all 64 catalog coats for the 22 breeds with a trim state. Select a full-body sprite using Breed/Coat/Pose/State.png, then draw the equipped accessory. Use the original canvas and pivot for that pose. Bypass the procedural fringe when using these sprites. Each species includes previews of all four poses and a checksum manifest.
 
-The Neat pose uses the existing coat artwork. Fluffy and Overgrown reshape its outer silhouette, preserving each coat's colours and markings. Growth is intentionally subtle on short coats. Each directory includes a young-awake comparison sheet for each breed and a CSV inventory with image dimensions and SHA-256 checksums. The remaining 24 breeds have no groomable coat in the game.
+BabyHair contains registered transparent hair overlays and green-channel recolor maps for nine ages, awake and resting, across four styles and three lengths. See [baby hair integration and palette notes](BabyHair/README.md).
 
-The References folder contains the earlier character design sheets, including baby hair and optional cat looks. Those are visual references. The production sprite directories cover the pet breed catalog. This graphics release has not been playtested in Unity.
+[PhoneReview](PhoneReview) shows representative coats at a maximum sprite dimension of 96 pixels. The CSV measures the furthest outward silhouette movement between consecutive stages for each coat and pose. The metric measures a local tip or edge. It does not measure whether a player can identify the stage from memory.
+
+References contains the earlier design sheets, including the optional named cats. The production pet sprites cover the game’s breed catalog. Unity animation, headwear fit and on-device presentation still need playtesting.
