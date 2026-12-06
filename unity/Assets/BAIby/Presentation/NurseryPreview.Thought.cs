@@ -60,6 +60,7 @@ namespace BAIby.Presentation
                 return;
             var now = Time.unscaledTime;
             UpdateSleepZs(now);
+            UpdateBond(now);
             UpdateProps(now);
             if (now >= thoughtCheckAt)
             {

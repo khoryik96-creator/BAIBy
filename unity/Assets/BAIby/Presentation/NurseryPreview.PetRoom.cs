@@ -100,12 +100,38 @@ namespace BAIby.Presentation
             petBubbleText = petStatus.text;
         }
 
+        // The words fade away once read (longer lines stay longer), so the room is the pet, not a page of text.
+        private string petBubbleSeen;
+        private float petBubbleSince;
+        private CanvasGroup petBubbleFade;
+
         private void UpdatePetBubble()
         {
-            if (petStatus == null || petStatus.text == petBubbleText)
+            if (petStatus == null)
                 return;
-            LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, FeederChipLift);
-            petBubbleText = petStatus.text;
+            if (petStatus.text != petBubbleText)
+            {
+                LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, FeederChipLift);
+                petBubbleText = petStatus.text;
+            }
+
+            var now = Time.unscaledTime;
+            if (petStatus.text != petBubbleSeen)
+            {
+                petBubbleSeen = petStatus.text;
+                petBubbleSince = now;
+            }
+
+            if (petBubbleFade == null)
+            {
+                petBubbleFade = petBubbleRect.gameObject.AddComponent<CanvasGroup>();
+                petBubbleFade.blocksRaycasts = false;
+                petBubbleFade.interactable = false;
+            }
+
+            var stays = Mathf.Min(9f, 3f + (petBubbleSeen?.Length ?? 0) * 0.04f);
+            var age = now - petBubbleSince;
+            petBubbleFade.alpha = age < stays ? Mathf.Clamp01(age / 0.2f) : Mathf.Clamp01(1 - (age - stays) / 0.6f);
         }
 
         private void ShowPetRoom(HouseholdCompanion companion) => ShowPetRoom(companion, null);
@@ -396,6 +422,8 @@ namespace BAIby.Presentation
             petStage.Show(decorPreview && petWearDraft != null ? petWearDraft : ShownPet(state.Appearance), household.PetCatalog,
                 state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
+            petStage.SetTrust((int)state.BondTier);
+            petStage.SetMood(PetMoodOf(state));
             // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
             var helperLine = TakeHelperLine(petSlot, state.Name, true);
             if (helperLine != null)

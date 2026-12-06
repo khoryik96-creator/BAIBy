@@ -94,6 +94,12 @@ namespace BAIby.Character
         private float perkStarted = -100;
         private float purrStarted = -100;
         private bool hopOnArrival;
+        // How much it trusts you (the bond tier: 0 acquainted, 1 trusting, 2 best friends). A new pet keeps a little
+        // distance: called, it comes part of the way, and follows slowly from further back. Best friends run to you.
+        private int trust = 1;
+        // How it feels (-1 low: needs going unmet; 1 happy: everything looked after). A low pet droops, moves slowly
+        // and sighs; a happy one sways, bounces in its steps and potters about more.
+        private float mood;
         private readonly System.Random idleRandom = new System.Random();
         private float reunionStarted = -100;
         private int reunionBounces;
@@ -176,16 +182,20 @@ namespace BAIby.Character
             float half = rect.width * .5f / Screen.width;
             float range = Mathf.Clamp(.5f - half - .03f, 0, .34f);
             float to = Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range);
+            // A shy pet comes only part of the way.
+            if (trust == 0)
+                to = roamX + (to - roamX) * .55f;
             if (Mathf.Abs(to - roamX) < .03f)
                 return false;
             roamFrom = roamX;
             roamTo = to;
             roamDir = to > roamX ? 1 : -1;
             facing = roamDir * artFacing;
-            // Called over, it hurries: a little quicker than a wander.
-            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / (Gait().Speed * 1.6f), .5f, 3f);
+            // Called over, it hurries (a best friend most of all, with a happy hop when it gets there).
+            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / (Gait().Speed * Eagerness), .4f, 3.5f);
             idleMove = IdleMove.Wander;
             idleStarted = now;
+            hopOnArrival = trust == 2;
             return true;
         }
 
@@ -215,10 +225,29 @@ namespace BAIby.Character
         // Being stroked: a contented purr (a soft shiver and a lean into the hand).
         public void Purr() => purrStarted = Time.unscaledTime;
 
+        public int Trust => trust;
+
+        public void SetTrust(int tier) => trust = Mathf.Clamp(tier, 0, 2);
+
+        public void SetMood(float value) => mood = Mathf.Clamp(value, -1, 1);
+
+        private float Low => Mathf.Max(0, -mood);
+        private float Glad => Mathf.Max(0, mood);
+
+        // Speed when called or following, by trust.
+        private float Eagerness => trust == 0 ? .85f : trust == 2 ? 2.2f : 1.6f;
+
         // Opening its room: it comes over to its spot and gives a happy hop when it gets there.
         public void Greet()
         {
             hopOnArrival = false;
+            // A shy pet only looks up; others come over, and a best friend bounces when it arrives.
+            if (trust == 0)
+            {
+                perkStarted = Time.unscaledTime;
+                return;
+            }
+
             if (Mathf.Abs(roamX) > .06f && WalkTowardSpot(0))
                 hopOnArrival = true;
             else
@@ -234,7 +263,7 @@ namespace BAIby.Character
             roamTo = spot;
             roamDir = spot > roamX ? 1 : -1;
             facing = roamDir * artFacing;
-            roamTime = Mathf.Clamp(Mathf.Abs(spot - roamX) / (Gait().Speed * 1.6f), .5f, 3f);
+            roamTime = Mathf.Clamp(Mathf.Abs(spot - roamX) / (Gait().Speed * Eagerness), .4f, 3.5f);
             idleMove = IdleMove.Wander;
             idleStarted = now;
             return true;
@@ -820,7 +849,9 @@ namespace BAIby.Character
             {
                 // Walking about is the most common thing a pet does on its own; a fish drifts in its tank instead.
                 var roll = idleRandom.Next(10);
-                idleMove = !swims && roll < 5 ? IdleMove.Wander : (IdleMove)(1 + idleRandom.Next(4));
+                idleMove = !swims && roll < 5 ? IdleMove.Wander
+                    : Glad > .5f && roll < 7 ? IdleMove.Hop
+                    : (IdleMove)(1 + idleRandom.Next(4));
                 idleStarted = now;
                 idleSide = idleRandom.Next(2) == 0 ? -1 : 1;
                 if (idleMove == IdleMove.Wander && !StartWalk())
@@ -844,11 +875,12 @@ namespace BAIby.Character
                     idleMove = IdleMove.None;
                 idleNext = now + 2f;
                 float delta = followTo - roamX;
-                if (Mathf.Abs(delta) > .008f)
+                // A shy pet keeps a little way back from your finger.
+                if (Mathf.Abs(delta) > (trust == 0 ? .1f : .008f))
                 {
                     roamDir = delta > 0 ? 1 : -1;
                     facing = roamDir * artFacing;
-                    roamX += roamDir * Mathf.Min(Mathf.Abs(delta), gait.Speed * 1.9f * Time.unscaledDeltaTime);
+                    roamX += roamDir * Mathf.Min(Mathf.Abs(delta), gait.Speed * (Eagerness + .3f) * Time.unscaledDeltaTime);
                     moving = 1;
                 }
 
@@ -865,7 +897,7 @@ namespace BAIby.Character
             if (moving > 0)
             {
                 float step = stepClock * gait.Steps * Mathf.PI;
-                stepHop = Mathf.Abs(Mathf.Sin(step)) * gait.Bounce * moving;
+                stepHop = Mathf.Abs(Mathf.Sin(step)) * gait.Bounce * moving * (1 - .5f * Low + .35f * Glad);
                 stepLean = (Mathf.Sin(step * 2) * gait.Rock - 4f * roamDir) * moving;
             }
 
@@ -875,7 +907,7 @@ namespace BAIby.Character
                     boopStarted = now;
                 hopOnArrival = false;
                 idleMove = IdleMove.None;
-                idleNext = now + 2.5f + (float)idleRandom.NextDouble() * 3.5f;
+                idleNext = now + (2.5f + (float)idleRandom.NextDouble() * 3.5f) * (1 + Low) * (1 - .3f * Glad);
             }
 
             facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 7f);
@@ -896,6 +928,10 @@ namespace BAIby.Character
             hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(Mathf.Max(idleHop, happy), boopHop), stepHop));
             idleTilt += stepLean;
             float breath = Mathf.Sin(now * 2.1f) * Mathf.Lerp(.010f, .005f, resting);
+            // Mood in the body: a low pet sits lower and lets out a slow sigh now and then; a happy one sways gently.
+            float sigh = Mathf.Pow(Mathf.Max(0, Mathf.Sin(now * .9f)), 12) * .035f * Low * (1 - resting);
+            float droop = .035f * Low * (1 - resting);
+            idleTilt += Mathf.Sin(now * 1.7f) * 2f * Glad * (1 - resting);
             // Noticing a touch: a quick stretch up (ears up). Being stroked: a soft shiver, leaning into the hand.
             float perkT = (now - perkStarted) / .35f;
             float perk = perkT >= 0 && perkT < 1 ? Mathf.Sin(perkT * Mathf.PI) : 0;
@@ -963,7 +999,7 @@ namespace BAIby.Character
             rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt) + nod);
             rig.localScale = new Vector3(
                 idleFlip * facingShown * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
-                scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked), 1);
+                scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh), 1);
 
             if (habitatBack.enabled)
             {
@@ -1016,7 +1052,7 @@ namespace BAIby.Character
             roamTo = to;
             roamDir = to > roamX ? 1 : -1;
             facing = roamDir * artFacing;
-            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / Gait().Speed, 1.2f, 5f);
+            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / (Gait().Speed * (1 - .4f * Low)), 1.2f, 6f);
             return true;
         }
 

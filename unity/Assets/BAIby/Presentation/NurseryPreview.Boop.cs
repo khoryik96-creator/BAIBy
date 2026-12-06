@@ -76,9 +76,14 @@ namespace BAIby.Presentation
                 petTouchAt = now;
                 petTouchOnPet = petStage.IsOnPet(at);
                 petTouchDragging = false;
+                NoteRoomTouch();
                 // It notices you straight away: a turn towards your finger and a little perk.
                 if (!petTouchOnPet)
+                {
                     petStage.LookToward(at);
+                    PetNoticed();
+                }
+
                 return;
             }
 
@@ -87,6 +92,7 @@ namespace BAIby.Presentation
 
             if (Input.GetMouseButton(0))
             {
+                NoteRoomTouch();
                 if (!petTouchDragging && ((at - petTouchFrom).magnitude > DragPixels || (!petTouchOnPet && now - petTouchAt > 0.3f)))
                 {
                     petTouchDragging = true;
@@ -105,11 +111,13 @@ namespace BAIby.Presentation
                         petStage.Purr();
                         FloatHearts(1);
                         NoteTapHeart();
+                        PetStroked();
                     }
                 }
                 else
                 {
                     petStage.Follow(at);
+                    Learn(Gesture.Call);
                 }
 
                 return;
@@ -125,9 +133,15 @@ namespace BAIby.Presentation
                 FloatHearts(3);
                 PetVoice(FindCompanion(petSlot).PetState.Species);
                 NoteTapHeart();
+                PetBooped();
             }
-            else if (!petStage.WalkToward(at))
+            else if (petStage.WalkToward(at))
             {
+                PetCalled(at, true);
+            }
+            else
+            {
+                ShowRipple(at);
                 // Somewhere it can't go (a pen, a tank, or it is resting): a boop says hello instead.
                 petStage.Boop();
                 FloatHearts(2);
