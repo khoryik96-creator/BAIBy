@@ -76,6 +76,17 @@ namespace BAIby.Character
         private float idleStarted = -100;
         private float idleNext = 3;
         private float idleSide = 1;
+        // Roaming: where the pet stands along the floor (a fraction of the visible width, 0 = its home spot), the walk
+        // it is on (from, to, how long), and which way it faces (eased, so a turn squeezes through the middle).
+        private float roamX;
+        private float roamFrom;
+        private float roamTo;
+        private float roamTime = 1;
+        private float facing = 1;
+        private float facingShown = 1;
+        // Which way the awake drawing looks (1 right or straight ahead, -1 left), so a walk never goes backwards.
+        private float artFacing = 1;
+        private float roamDir = 1;
         private readonly System.Random idleRandom = new System.Random();
         private float reunionStarted = -100;
         private int reunionBounces;
@@ -137,6 +148,40 @@ namespace BAIby.Character
             return rect.width > 1 && rect.height > 1;
         }
 
+        // Whether a screen point (pixels from the bottom left) is on the pet, with a little slack for small fingers.
+        public bool IsOnPet(Vector2 screen)
+        {
+            if (!TryGetScreenRect(out var rect))
+                return false;
+            var pad = Mathf.Max(rect.width, rect.height) * .08f;
+            return Rect.MinMaxRect(rect.xMin - pad, rect.yMin - pad, rect.xMax + pad, rect.yMax + pad).Contains(screen);
+        }
+
+        // A tap on the floor: an awake pet that walks about trots over to that spot. False when it can't (asleep, busy,
+        // swimming, or in a pen or cage).
+        public bool WalkToward(Vector2 screen)
+        {
+            var now = Time.unscaledTime;
+            if (look == null || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f ||
+                now - cueStarted < CueDuration || now - binkyStarted < 4f || now - reunionStarted < 2f ||
+                !TryGetScreenRect(out var rect) || Screen.width <= 0)
+                return false;
+            float half = rect.width * .5f / Screen.width;
+            float range = Mathf.Clamp(.5f - half - .03f, 0, .34f);
+            float to = Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range);
+            if (Mathf.Abs(to - roamX) < .03f)
+                return false;
+            roamFrom = roamX;
+            roamTo = to;
+            roamDir = to > roamX ? 1 : -1;
+            facing = roamDir * artFacing;
+            // Called over, it hurries: a little quicker than a wander.
+            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / (Gait().Speed * 1.6f), .5f, 3f);
+            idleMove = IdleMove.Wander;
+            idleStarted = now;
+            return true;
+        }
+
         public void SetShown(bool shown)
         {
             if (gameObject.activeSelf != shown)
@@ -161,6 +206,11 @@ namespace BAIby.Character
             if (look == null || !look.Equals(next))
             {
                 var grewUp = look != null && look.SameLook(next) && look.Stage != next.Stage;
+                if (look == null || look.Species != next.Species || look.Breed != next.Breed || look.Coat != next.Coat)
+                {
+                    roamX = roamFrom = roamTo = 0;
+                    facing = facingShown = 1;
+                }
                 DiscardLook();
                 look = next;
                 if (grewUp)
@@ -498,6 +548,8 @@ namespace BAIby.Character
             // Transparent texels take their visible neighbours' colour (alpha stays 0), so filtering never darkens the
             // edge: the drawn art stores them as black, and Downsample writes black for empty blocks.
             AppearanceRecolor.BleedTransparentEdges(pixels, width, height);
+            if (!resting && owner == lookAssets)
+                artFacing = FacingOf(pixels, width, height);
 
             int length = width * height * AppearanceRecolor.Channels;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -708,24 +760,43 @@ namespace BAIby.Character
             bool busy = sinceCue < CueDuration || resting > .05f || now - reunionStarted < 2f || now - binkyStarted < 4f;
             if (!busy && idleMove == IdleMove.None && now >= idleNext)
             {
-                idleMove = (IdleMove)(1 + idleRandom.Next(5));
+                // Walking about is the most common thing a pet does on its own; a fish drifts in its tank instead.
+                var roll = idleRandom.Next(10);
+                idleMove = !swims && roll < 5 ? IdleMove.Wander : (IdleMove)(1 + idleRandom.Next(4));
                 idleStarted = now;
                 idleSide = idleRandom.Next(2) == 0 ? -1 : 1;
+                if (idleMove == IdleMove.Wander && !StartWalk())
+                    idleMove = IdleMove.Tilt;
             }
 
-            float idleLength = idleMove == IdleMove.Look ? 2.6f : idleMove == IdleMove.Wander ? 3.2f : 1.3f;
+            float idleLength = idleMove == IdleMove.Look ? 2.6f : idleMove == IdleMove.Wander ? roamTime : 1.3f;
             float idleT = idleMove == IdleMove.None ? 0 : Mathf.Clamp01((now - idleStarted) / idleLength);
             float idleBell = Mathf.Sin(idleT * Mathf.PI);
+            // The walk: eased along the floor, with steps (a trot, a scurry or hops) and a lean into the direction.
+            float stepHop = 0;
+            float stepLean = 0;
+            if (idleMove == IdleMove.Wander)
+            {
+                float ease = idleT * idleT * (3 - 2 * idleT);
+                roamX = Mathf.Lerp(roamFrom, roamTo, ease);
+                var gait = Gait();
+                float moving = Mathf.Clamp01(Mathf.Min(idleT, 1 - idleT) * 8);
+                float step = (now - idleStarted) * gait.Steps * Mathf.PI;
+                stepHop = Mathf.Abs(Mathf.Sin(step)) * gait.Bounce * moving;
+                stepLean = (Mathf.Sin(step * 2) * gait.Rock - 4f * roamDir) * moving;
+            }
+
             if (idleMove != IdleMove.None && (idleT >= 1 || busy))
             {
                 idleMove = IdleMove.None;
-                idleNext = now + 3.5f + (float)idleRandom.NextDouble() * 4f;
+                idleNext = now + 2.5f + (float)idleRandom.NextDouble() * 3.5f;
             }
+
+            facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 7f);
 
             float idleTilt = idleMove == IdleMove.Tilt ? 7f * idleSide * idleBell : 0;
             float idleHop = idleMove == IdleMove.Hop ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * .35f * idleBell : 0;
             float idleStretch = idleMove == IdleMove.Stretch ? idleBell : 0;
-            float idleShift = idleMove == IdleMove.Wander ? idleSide * idleBell * .06f : 0;
             // Looking the other way flips the pose for a moment, with a quick turn at each end.
             float idleFlip = idleMove == IdleMove.Look ? (idleT > .12f && idleT < .88f ? -1 : 1) : 1;
             // After any care: a happy little bounce at the end of the cue.
@@ -736,12 +807,15 @@ namespace BAIby.Character
             float boop = boopT < 1 ? Mathf.Sin(boopT * Mathf.PI) : 0;
             float boopHop = boop * Mathf.Abs(Mathf.Sin(boopT * Mathf.PI * 2)) * .3f;
             idleTilt += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 6f;
-            hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(idleHop, happy), boopHop));
+            hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(Mathf.Max(idleHop, happy), boopHop), stepHop));
+            idleTilt += stepLean;
             float breath = Mathf.Sin(now * 2.1f) * Mathf.Lerp(.010f, .005f, resting);
 
             float scale = pixelScale * (float)RuntimeScale();
             float squash = 1 - .05f * eat + .03f * Mathf.Sin(pop * Mathf.PI);
-            float x = visibleWidth * (-.02f + (swims ? 0 : idleShift));
+            float home = visibleWidth * -.02f;
+            float x = home + (swims ? 0 : roamX * visibleWidth);
+            float ground = x;
             float lift = 0;
             float wiggle = 0;
             float closer = 0;
@@ -795,7 +869,7 @@ namespace BAIby.Character
             float nod = eat > 0 ? Mathf.Sin(sinceCue * 9f) * 3f * eat : 0;
             rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt) + nod);
             rig.localScale = new Vector3(
-                idleFlip * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
+                idleFlip * facingShown * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
                 scale * (1 + closer) * (squash + breath + .07f * idleStretch), 1);
 
             if (habitatBack.enabled)
@@ -819,7 +893,7 @@ namespace BAIby.Character
             // A swimming pet has no contact shade on the floor.
             shade.enabled = !swims;
             float shadeWidth = PoseWidth() * scale * Mathf.Lerp(.78f, .62f, hop);
-            shade.transform.localPosition = new Vector3(visibleWidth * -.02f, floorY - .03f, 0);
+            shade.transform.localPosition = new Vector3(ground, floorY - .03f, 0);
             shade.transform.localScale = new Vector3(Mathf.Max(.4f, shadeWidth), .34f, 1);
 
             // The health bubble floats above the pet's head, a little lower when it rests.
@@ -827,12 +901,83 @@ namespace BAIby.Character
             {
                 var height = PoseHeight() * scale * Mathf.Lerp(1f, .78f, resting);
                 var width = PoseWidth() * scale;
-                badge.localPosition = new Vector3(visibleWidth * -.02f + width * .32f,
+                badge.localPosition = new Vector3(ground + width * .32f,
                     floorY + lift + height + .18f + Mathf.Sin(now * 1.8f) * .03f, 0);
             }
         }
 
-        // The unscaled height of the shown pose.
+        // Picks a new spot along the floor and starts walking there; false when there is no room to move. A pet in a
+        // pen or cage (rabbit, hamster) potters about inside it; others cross the room, staying on screen.
+        private bool StartWalk()
+        {
+            float half = PoseWidth() * pixelScale * (float)RuntimeScale() * .5f / Mathf.Max(.01f, visibleWidth);
+            float range = habitatBack != null && habitatBack.enabled ? .07f : Mathf.Clamp(.5f - half - .05f, 0, .3f);
+            if (range < .03f)
+                return false;
+            float to = roamX;
+            for (int i = 0; i < 6 && Mathf.Abs(to - roamX) < range * .45f; i++)
+                to = ((float)idleRandom.NextDouble() * 2 - 1) * range;
+            if (Mathf.Abs(to - roamX) < .02f)
+                return false;
+            roamFrom = roamX;
+            roamTo = to;
+            roamDir = to > roamX ? 1 : -1;
+            facing = roamDir * artFacing;
+            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / Gait().Speed, 1.2f, 5f);
+            return true;
+        }
+
+        // Where the head points: the top of the silhouette against the whole, in bottom-up RGBA rows. A head well to one
+        // side means a three-quarter view facing that way; anything near the middle counts as facing right.
+        private static float FacingOf(byte[] pixels, int width, int height)
+        {
+            int top = -1, bottom = height;
+            for (int y = height - 1; y >= 0 && top < 0; y--)
+                for (int x = 0; x < width; x++)
+                    if (pixels[(y * width + x) * 4 + 3] > 128) { top = y; break; }
+            for (int y = 0; y < height && bottom == height; y++)
+                for (int x = 0; x < width; x++)
+                    if (pixels[(y * width + x) * 4 + 3] > 128) { bottom = y; break; }
+            if (top < 0 || top <= bottom)
+                return 1;
+            double headSum = 0, bodySum = 0;
+            long headCount = 0, bodyCount = 0;
+            int headFrom = top - (top - bottom) * 2 / 5;
+            for (int y = bottom; y <= top; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[(y * width + x) * 4 + 3] <= 128)
+                        continue;
+                    bodySum += x;
+                    bodyCount++;
+                    if (y >= headFrom)
+                    {
+                        headSum += x;
+                        headCount++;
+                    }
+                }
+            }
+
+            if (headCount == 0 || bodyCount == 0)
+                return 1;
+            var lean = (headSum / headCount - bodySum / bodyCount) / width;
+            return lean < -.03 ? -1 : 1;
+        }
+
+        // How each kind of pet gets about: steps per second, bounce (in hops), side-to-side rock and speed (visible
+        // widths per second). Cats pad, dogs trot, hamsters scurry, rabbits hop.
+        private (float Steps, float Bounce, float Rock, float Speed) Gait()
+        {
+            switch (look?.Species ?? Species.Cat)
+            {
+                case Species.Dog: return (5.5f, .16f, 3f, .16f);
+                case Species.Hamster: return (9f, .07f, 2f, .1f);
+                case Species.Rabbit: return (2.2f, .55f, 1.5f, .12f);
+                default: return (4.5f, .1f, 3.5f, .12f);
+            }
+        }
+
         // The awake pose's size; while only the rest pose is built (a pet shown resting), it is estimated from that
         // rest pose rather than the invisible placeholder blob.
         private float PoseHeight()

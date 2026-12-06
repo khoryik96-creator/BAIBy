@@ -45,6 +45,13 @@ namespace BAIby.Presentation
             }
             else
             {
+                // A tap on the floor calls the pet over; a tap on the pet itself is a boop.
+                if (!petStage.IsOnPet(at) && petStage.WalkToward(at))
+                {
+                    lastBoop = Time.unscaledTime - 0.2f;
+                    return;
+                }
+
                 petStage.Boop();
                 FloatHearts(3);
                 PetVoice(FindCompanion(petSlot).PetState.Species);
