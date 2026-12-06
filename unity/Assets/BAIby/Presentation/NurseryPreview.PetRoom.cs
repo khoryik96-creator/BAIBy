@@ -348,7 +348,11 @@ namespace BAIby.Presentation
             if (state == null)
                 return;
 
-            var text = CueText(state, verb, outcome.Cue);
+            // Everyday care that went well needs no words: the bowl, the toy, the hearts and the pet's own reaction say
+            // it. The bubble speaks only for news (a want met, binkies, a dream, a full day, a new breed, growing up) and
+            // to explain a care the pet turned down.
+            var routine = outcome.Cue == PetCue.Content && CareCueText(state, verb, outcome.Cue) == null;
+            var text = routine ? string.Empty : CueText(state, verb, outcome.Cue);
             // A rabbit's signature moment: floor time with a happy, well-cared rabbit ends in binkies (display only).
             if (verb == PetVerb.FloorTime && outcome.Cue == PetCue.Content)
             {
@@ -380,7 +384,7 @@ namespace BAIby.Presentation
             foreach (var breed in AnnouncedBreeds(outcome))
                 text += $" New breed to adopt: {BreedName(breed)}!";
             var grown = TakePetCelebrations(out _);
-            PaintPetRoom(grown != null ? grown + " " + text : text);
+            PaintPetRoom((grown != null ? grown + " " + text : text).Trim());
         }
 
         private static string DaysOld(int days) => days == 1 ? "1 day" : $"{days} days";
