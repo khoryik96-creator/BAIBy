@@ -13,7 +13,7 @@ namespace BAIby.Presentation
 
         private void BuildHaircutTile()
         {
-            haircutButton = CareTile("Haircut", careActions, "Haircut", "Style", Butter, CutBabyHair);
+            haircutButton = CareTile("Haircut", careActions, "Haircut", "Brush", Butter, CutBabyHair);
             haircutButton.gameObject.SetActive(false);
             careTiles.Add(haircutButton);
             Tab(haircutButton, RoomTab.Care);
