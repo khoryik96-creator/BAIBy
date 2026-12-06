@@ -1,6 +1,6 @@
 # Nursery rooms and presents
 
-[Eight room designs](rooms.jpg) · [Everyday and rare presents](presents.jpg) · [Illustrated character-scale mockup](character-scale.jpg)
+[Full-resolution Orchard Cottage mockup](orchard-at-game-resolution.png) · [Eight room designs](rooms.jpg) · [Everyday and rare presents](presents.jpg) · [Illustrated character-scale mockup](character-scale.jpg)
 
 The eight portrait backgrounds use the game's existing 941 × 1672 canvases, resource filenames and importer metadata. Sage and Peach are everyday rooms. Cloud Nursery and Starlight belong to their individual packs, Golden Hour to Founder, and the reading room, cottage and tidepool to Storybook Rooms. The artwork replaces the shared nursery and pet-room backdrops on this branch.
 
