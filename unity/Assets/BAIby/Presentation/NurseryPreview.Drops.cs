@@ -125,6 +125,7 @@ namespace BAIby.Presentation
                 var t = Time.unscaledTime;
                 var rect = (RectTransform)present.transform;
                 var hop = new Vector2(0, Mathf.Abs(Mathf.Sin(t * 2.4f)) * Px(10));
+                KeepPresentBesidePet();
                 rect.anchoredPosition = presentSpot.HasValue ? HintLocal(presentSpot.Value) + hop : hop;
                 rect.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.7f) * 6);
             }
@@ -132,6 +133,24 @@ namespace BAIby.Presentation
 
         // Where a newly found present goes: in a pet's room, on the floor on the far side of the pet, and the pet trots
         // over to it; anywhere else (and for a fish, whose present floats outside its tank) at the side of the room.
+        // The pet walks about, so the present slides aside whenever the pet would stand on it.
+        private void KeepPresentBesidePet()
+        {
+            if (!presentSpot.HasValue || petStage == null || !petStage.TryGetScreenRect(out var pet))
+                return;
+            var spot = presentSpot.Value;
+            var clear = pet.width * 0.42f + Px(44);
+            var gap = spot.x - pet.center.x;
+            if (Mathf.Abs(gap) >= clear)
+                return;
+            var side = gap >= 0 ? 1 : -1;
+            var target = pet.center.x + side * clear;
+            if (target < Screen.width * 0.1f || target > Screen.width * 0.9f)
+                target = pet.center.x - side * clear;
+            spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f), Px(240) * Time.unscaledDeltaTime);
+            presentSpot = spot;
+        }
+
         private void PlacePresent()
         {
             presentSpot = null;
