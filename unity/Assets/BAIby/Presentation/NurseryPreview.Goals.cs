@@ -60,6 +60,9 @@ namespace BAIby.Presentation
                 text = $"{perfect}+{news.StarsGained} {(news.StarsGained == 1 ? "star" : "stars")}";
             ShowTopHint(text, "Star");
             UpdateStarPill();
+            FlyStars(news.StarsGained);
+            if (news.LeveledUp)
+                CelebrateLevel(news.LevelAfter);
             Sfx(news.LeveledUp || news.AllGoalsDone ? "levelup" : "star", 0.8f);
         }
 

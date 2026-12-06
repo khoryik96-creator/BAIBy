@@ -220,6 +220,7 @@ namespace BAIby.Presentation
 
         private void CarePet(PetVerb verb)
         {
+            NeedMeter.PopWindow = Time.unscaledTime + 1.5f;
             PetCareOutcome outcome;
             try
             {

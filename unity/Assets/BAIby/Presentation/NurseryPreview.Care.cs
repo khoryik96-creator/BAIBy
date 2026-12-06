@@ -152,6 +152,7 @@ namespace BAIby.Presentation
         {
             var button = ActionButton(objectName, parent, 0, 1, 0, 0, action, tint, Ink);
             SoftShapes.Radius(button.image, Px(20));
+            button.gameObject.AddComponent<PressBounce>();
             var text = button.GetComponentInChildren<Text>();
             text.text = label;
             FitText(text, 18, 26);
