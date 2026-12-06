@@ -18,6 +18,11 @@ namespace BAIby.Presentation
         private float thoughtCheckAt;
         private float thoughtBornAt;
         private float thoughtQuietUntil;
+        // A sleeping pet breathes out a slow drift of z's.
+        private readonly System.Collections.Generic.List<(RectTransform Rect, Text Text, float Born)> sleepZs =
+            new System.Collections.Generic.List<(RectTransform, Text, float)>();
+        private float nextZ;
+        private const float ZLife = 2.6f;
 
         private void BuildThought()
         {
@@ -54,6 +59,7 @@ namespace BAIby.Presentation
             if (safeArea == null || household == null)
                 return;
             var now = Time.unscaledTime;
+            UpdateSleepZs(now);
             if (now >= thoughtCheckAt)
             {
                 thoughtCheckAt = now + 0.5f;
@@ -147,6 +153,44 @@ namespace BAIby.Presentation
             }
 
             return best;
+        }
+
+        private void UpdateSleepZs(float now)
+        {
+            var state = view == HouseholdView.PetRoom && petPanel == PetPanel.Care ? FindCompanion(petSlot)?.PetState : null;
+            var asleep = state != null && (household.IsResting(petSlot) || IsSleepy(state)) && state.Species != Species.Fish;
+            if (asleep && now >= nextZ && petStage != null && petStage.TryGetScreenRect(out var rect))
+            {
+                nextZ = now + 1.3f;
+                var at = HintLocal(new Vector2(rect.center.x + rect.width * 0.18f, rect.yMax - rect.height * 0.1f));
+                var size = sleepZs.Count % 2 == 0 ? 30 : 38;
+                var text = Label("Sleep z", safeArea, "z", size, new Color(0.36f, 0.42f, 0.62f, 1), TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, FontStyle.Bold);
+                var box = text.rectTransform;
+                box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
+                box.sizeDelta = new Vector2(48, 48);
+                box.anchoredPosition = at;
+                sleepZs.Add((box, text, now));
+            }
+
+            for (var i = sleepZs.Count - 1; i >= 0; i--)
+            {
+                var (box, text, born) = sleepZs[i];
+                var t = (now - born) / ZLife;
+                if (box == null || t >= 1 || !asleep)
+                {
+                    if (box != null)
+                        Destroy(box.gameObject);
+                    sleepZs.RemoveAt(i);
+                    continue;
+                }
+
+                // Up and to the side, swaying, growing a little, fading at the end.
+                box.anchoredPosition += new Vector2(Px(14) + Mathf.Sin(t * 9) * Px(18), Px(34)) * Time.unscaledDeltaTime;
+                box.localScale = Vector3.one * (0.6f + 0.6f * t);
+                box.localRotation = Quaternion.Euler(0, 0, -12 + Mathf.Sin(t * 6) * 8);
+                text.color = new Color(text.color.r, text.color.g, text.color.b, t < 0.2f ? t / 0.2f : 1 - (t - 0.2f) / 0.8f);
+            }
         }
 
         private void ThoughtTapped()

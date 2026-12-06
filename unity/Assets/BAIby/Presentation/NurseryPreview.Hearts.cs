@@ -19,14 +19,19 @@ namespace BAIby.Presentation
                 return;
 
             var colour = icon == "Star" ? new Color(0.96f, 0.72f, 0.2f, 1) : new Color(0.93f, 0.45f, 0.55f, 1);
+            // From the pet's head wherever it has walked to; from the middle of the room for the baby.
+            var petShown = view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.Certificate;
+            var origin = petShown && petStage != null && petStage.TryGetScreenRect(out var pet)
+                ? HintLocal(new Vector2(pet.center.x, pet.yMax - pet.height * 0.2f))
+                : HintPoint(new Vector2(0.5f, 0.55f));
             for (var i = 0; i < count; i++)
             {
-                var rect = Box("Floating " + icon, safeArea, new Vector2(0.5f, 0.55f), new Vector2(0.5f, 0.55f),
+                var rect = Box("Floating " + icon, safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                     new Vector2(-Px(13), -Px(13)), new Vector2(Px(13), Px(13)));
                 var image = Surface(rect, colour);
                 image.sprite = Icon(icon);
                 image.preserveAspect = true;
-                rect.anchoredPosition = new Vector2((float)(heartRandom.NextDouble() - 0.5) * Px(120), (float)heartRandom.NextDouble() * Px(30));
+                rect.anchoredPosition = origin + new Vector2((float)(heartRandom.NextDouble() - 0.5) * Px(120), (float)heartRandom.NextDouble() * Px(30));
                 hearts.Add((rect, image, Time.unscaledTime + i * 0.12f, (float)(heartRandom.NextDouble() - 0.5) * Px(40)));
             }
         }
