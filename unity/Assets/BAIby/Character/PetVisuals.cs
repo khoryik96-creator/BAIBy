@@ -172,6 +172,17 @@ namespace BAIby.Character
             EnsureSprites();
         }
 
+        // Clears what belongs to the pet in a room (its health bubble, mess, a cue or a celebration in progress), for
+        // the places that show a pet outside its room: the breed picker, rescue meetings and the certificate.
+        public void ResetState()
+        {
+            SetCondition(CareCondition.Well, false);
+            hazeTarget = hazeShown = 0;
+            cueStarted = reunionStarted = binkyStarted = helloStarted = -100;
+            binkies = 0;
+            reunionBounces = 0;
+        }
+
         // The health condition's bubble, and whether the newest skill is shy (play shows a quiet rest).
         public void SetCondition(CareCondition health, bool shySkill)
         {
@@ -484,6 +495,9 @@ namespace BAIby.Character
 
             if (downsample > 1)
                 pixels = Downsample(pixels, ref width, ref height, downsample);
+            // Transparent texels take their visible neighbours' colour (alpha stays 0), so filtering never darkens the
+            // edge: the drawn art stores them as black, and Downsample writes black for empty blocks.
+            AppearanceRecolor.BleedTransparentEdges(pixels, width, height);
 
             int length = width * height * AppearanceRecolor.Channels;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -819,10 +833,15 @@ namespace BAIby.Character
         }
 
         // The unscaled height of the shown pose.
+        // The awake pose's size; while only the rest pose is built (a pet shown resting), it is estimated from that
+        // rest pose rather than the invisible placeholder blob.
         private float PoseHeight()
         {
-            var sprite = awake.sprite;
-            return sprite == null ? 3f : sprite.bounds.size.y;
+            if (awakeSprite != null)
+                return awakeSprite.bounds.size.y;
+            if (restSprite != null)
+                return restSprite.bounds.size.y / .78f;
+            return awake.sprite == null ? 3f : awake.sprite.bounds.size.y;
         }
 
         // A soft disc one unit across, centered, for the health bubble.
@@ -862,7 +881,7 @@ namespace BAIby.Character
         // The unscaled width of the shown pose (pose art is 100 pixels per unit).
         private float PoseWidth()
         {
-            var sprite = awake.sprite;
+            var sprite = awakeSprite != null ? awakeSprite : restSprite != null ? restSprite : awake.sprite;
             return sprite == null ? 4.2f : sprite.bounds.size.x;
         }
 

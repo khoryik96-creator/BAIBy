@@ -693,6 +693,8 @@ namespace BAIby.Character
             if (appearanceDecoder != null)
                 DestroyImmediate(appearanceDecoder);
             appearanceDecoder = null;
+            // The decoded art is kept only for one batch: browsing many looks would otherwise hold every image.
+            appearanceSources.Clear();
         }
 
         private AppearanceLayout LoadAppearanceLayout()
@@ -769,7 +771,7 @@ namespace BAIby.Character
         }
 
         // Decodes a PNG stored as Resources/BAIby/Baby/Appearance/{path}.bytes into RGBA bytes with
-        // bottom-up rows (Unity texture order). Decoded art is cached. One decode texture is reused for
+        // bottom-up rows (Unity texture order). Decoded art is cached for the batch. One decode texture is reused for
         // every image and freed by BuildPoses once the batch is done.
         private byte[] LoadAppearanceSource(string path, int width, int height)
         {

@@ -62,6 +62,7 @@ namespace BAIby.Presentation
         private void PreviewCandidate(RescueCandidate candidate, bool resting)
         {
             var look = new PetAppearance(candidate.Breed, candidate.Coat, null, PetAccessory.None, Outfit.Sage);
+            petStage.ResetState();
             petStage.Show(look, household.PetCatalog, PetStage.Young, resting);
         }
 

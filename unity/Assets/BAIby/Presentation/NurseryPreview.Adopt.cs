@@ -182,6 +182,7 @@ namespace BAIby.Presentation
             // A breed still arriving has no art: the preview keeps the species' free breed in its colours.
             if (!catalog.Get(draftBreed).AvailableNow)
                 shown = PetAppearance.Default(catalog, FirstBreed(draftSpecies));
+            petStage.ResetState();
             petStage.Show(shown, catalog, PetStage.Young, false);
         }
 
@@ -316,6 +317,7 @@ namespace BAIby.Presentation
                     FurOf(active.Slot));
             if (view == HouseholdView.Certificate)
             {
+                petStage.ResetState();
                 if (certificateDraft)
                     petStage.Show(DraftLook(), household.PetCatalog, PetStage.Young, false);
                 else if (FindCompanion(petSlot)?.PetState is PetState certified)
