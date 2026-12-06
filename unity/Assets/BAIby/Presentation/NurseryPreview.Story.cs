@@ -20,6 +20,8 @@ namespace BAIby.Presentation
         private HomeReadyPanel homeReady;
         private CertificatePanel certificate;
         private readonly HashSet<string> storiesShown = new HashSet<string>();
+        // True while the certificate is signed before the pet is adopted (the stage shows the draft look).
+        private bool certificateDraft;
 
         private void BuildStoryPanels()
         {
@@ -44,6 +46,7 @@ namespace BAIby.Presentation
         // Every item set out: the adoption certificate to sign, with the official name, before the pet comes home.
         private void BringPetHome()
         {
+            certificateDraft = true;
             view = HouseholdView.Certificate;
             ApplyHouseholdView();
             certificate.ShowSigning(petAdoption.NameField.text.Trim(), BreedName(draftBreed), SpeciesName(draftSpecies),
@@ -92,6 +95,7 @@ namespace BAIby.Presentation
                 return;
 
             petSlot = companion.Slot;
+            certificateDraft = false;
             view = HouseholdView.Certificate;
             ApplyHouseholdView();
             var days = Math.Max(1, (int)Math.Floor((household.Now - companion.AdoptedAt).TotalDays) + 1);

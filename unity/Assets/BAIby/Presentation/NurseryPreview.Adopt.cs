@@ -289,8 +289,10 @@ namespace BAIby.Presentation
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);
 
             var active = household?.Active;
+            // The certificate always shows the pet it is for: the draft while it is signed, then the adopted pet (never the
+            // household's active pet, which may be another one).
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady || (view == HouseholdView.Certificate && active?.PetState == null);
+                view == HouseholdView.HomeReady || view == HouseholdView.Certificate;
             var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)
@@ -304,6 +306,13 @@ namespace BAIby.Presentation
             if (petBehindHome && !petInRoom)
                 petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
                     FurOf(active.Slot));
+            if (view == HouseholdView.Certificate)
+            {
+                if (certificateDraft)
+                    petStage.Show(DraftLook(), household.PetCatalog, PetStage.Young, false);
+                else if (FindCompanion(petSlot)?.PetState is PetState certified)
+                    petStage.Show(ShownPet(certified.Appearance), household.PetCatalog, certified.Stage, false, FurOf(petSlot));
+            }
             // Portraits stay while Home, the pet picker or a pet's journal (its photos) is on screen.
             if (view != HouseholdView.Home && view != HouseholdView.Journal && view != HouseholdView.PetAdoption &&
                 !(view == HouseholdView.PetRoom && petPanel == PetPanel.Journal))
