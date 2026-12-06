@@ -411,6 +411,9 @@ The included character is a prototype asset for checking animation and game feed
 | Play Bubble pop rounds, open presents, buy upgrade levels | **Bubble popper**, **Present finder** and **Home builder** count up. |
 | Journey → **Collection** | Six shelves in two columns: **Medals** (of 21), **Upgrade levels** (of 20), **Star Shop looks**, **Colour palettes** (of 5), **Pet gifts** (of 14) and **Keepsakes** (a count), each with "N of M" and a green bar; a full shelf turns soft green. |
 | Journey → **Life path** | A row per companion (up to four): "Mia · Newborn", nine dots for Newborn to Grown up (done ones green, the current one larger and yellow) and what comes next ("Next: sitting up", "Next: little kid from day 35"). A pet has three dots: Young, Grown, Golden years. |
+| Journey → **Home** (before 3 goals) | A little house: a pink roof and chimney over six rooms, all grey with a lock; under it "Garden: 0 / 3 goals" and an empty bar. |
+| Meet 3 daily goals, then Journey | The star pill has its amber dot, and the Journey opens on **Home** (unless a badge waits): the Garden room is soft green with a sun and a green **Build** pill; the line reads "Tap Garden to build it!". Tap it: hearts with a house icon, "Garden built! A flower pot for the pets.", the room turns green with its name, and the line moves on to "Playroom: 3 / 9 goals". |
+| A pet's room after building | A flower pot stands against the back wall on the left. Each room built adds its gift: toy chest, treat jar, night lamp, paddling pool (front left, on the floor) and climbing tree. A pen keeps them behind it; a fish tank has none. Web preview: `?home=6` shows all six in the room without saving anything. |
 
 ## Hand-drawn pets
 

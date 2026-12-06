@@ -335,6 +335,7 @@ namespace BAIby.Presentation
             var stock = state?.Care?.Helpers.Stock ?? 0;
             petStage?.SetHelpers(settings.Feeder, settings.Play, settings.Tidy, settings.Rest,
                 stock > 0 ? stock : HelperRules.Default.MaxStock, HelperRules.Default.MaxStock);
+            RefreshHomeProps();
         }
 
         // Grown-ups: switch each owned helper on or off for the household, behind the parental gate. Test builds add a

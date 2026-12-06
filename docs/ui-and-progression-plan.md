@@ -119,6 +119,13 @@ A **Journey** screen, reached from the level ring:
 5. **Claim to collect:** finished goals and badges wait with a "Claim" button, so the reward is a deliberate tap with a little burst.
 6. A **7-day streak calendar**, with a bigger present on day 7. Missing a day never resets anything already earned.
 
+### F. Long-term goals
+
+Weeks-long goals that only grow, never lapse:
+
+1. **Dream home** (built): the Journey's **Home** page is a little house of six rooms under a roof: Garden, Playroom, Kitchen, Bedroom, Pool and Treehouse, built in that order. Each opens when enough daily goals have been met over the household's whole life (3, 9, 18, 30, 45 and 63; at most three a day, so the last is about three weeks of steady play away), and a tap on it builds it, free. A built room fills with colour and brings a drawn gift to every pet's room (`HomeProps`): a flower pot, a toy chest, a treat jar, a night lamp, a paddling pool and a climbing tree. A quiet week only means the next room waits; nothing built is ever lost. Rules in `Simulation/Care/DreamHome.cs`, saved as `<dreamhome built="n">`.
+2. **Rescue center**, a **journey map** and a **collection album** follow.
+
 ## Order of work
 
 1. **Slice 1: the shell** (header, tab bar, tile states, star counter, level ring, Home and picker clean-up).

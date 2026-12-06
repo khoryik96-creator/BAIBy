@@ -9,6 +9,10 @@ outline). Every image stands on its bottom edge (the floor line).
 - ``Bed``: a cosy round bed with a moon night light (rest).
 - ``TidyBot``: a little round cleaning robot with a smile and brush whiskers (tidy); it trundles about the floor.
 
+And the dream home's gifts (docs/ui-and-progression-plan.md, long-term goals), one per area built, which stand about
+every pet's room (HomeProps): ``Plant`` (garden), ``ToyChest`` (playroom), ``TreatJar`` (kitchen), ``Lamp``
+(bedroom), ``Pool`` (a paddling pool) and ``CatTree`` (a climbing tree, the treehouse).
+
 Run: python3 -I tools/pets/helpers.py unity/Assets/Resources/BAIby/Pets/Helpers
 Writes the PNGs as .bytes and prints the feeder's window rectangle (FeederWindow in PetVisuals).
 """
@@ -179,9 +183,115 @@ def tidybot():
     return img.resize((w, h), Image.LANCZOS)
 
 
+def heart(d, cx, cy, r, fill):
+    d.ellipse(s((cx - r, cy - r * .9, cx + r * .1, cy + r * .2)), fill=fill)
+    d.ellipse(s((cx - r * .1, cy - r * .9, cx + r, cy + r * .2)), fill=fill)
+    d.polygon(s((cx - r, cy - r * .3, cx + r, cy - r * .3, cx, cy + r)), fill=fill)
+
+
+def plant():
+    w, h = 180, 260
+    img, d = canvas(w, h)
+    green, green_shade = (150, 206, 140, 255), (118, 178, 112, 255)
+    for box, fill in (((22, 40, 100, 140), green_shade), ((80, 30, 158, 130), green_shade), ((40, 6, 140, 120), green),
+                      ((10, 80, 90, 160), green), ((90, 74, 170, 156), green)):
+        ellipse(d, box, fill, line=7)
+    ellipse(d, (96, 22, 140, 66), (250, 170, 186, 255), line=6)   # a flower
+    d.ellipse(s((111, 37, 125, 51)), fill=(255, 226, 120, 255))
+    d.polygon(s((30, 150, 150, 150, 136, 252, 44, 252)), fill=OUTLINE)  # the pot
+    d.polygon(s((38, 154, 142, 154, 130, 246, 50, 246)), fill=CORAL)
+    d.polygon(s((108, 154, 142, 154, 130, 246, 104, 246)), fill=CORAL_SHADE)
+    rounded(d, (22, 140, 158, 176), 10, (250, 176, 150, 255), line=7)
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def toychest():
+    w, h = 260, 220
+    img, d = canvas(w, h)
+    ellipse(d, (40, 30, 112, 102), (122, 196, 240, 255), line=7)  # a ball poking out
+    d.arc(s((52, 42, 100, 90)), 200, 320, fill=(250, 250, 250, 255), width=5 * S)
+    ellipse(d, (150, 20, 196, 66), (214, 168, 120, 255), line=6)  # a teddy's ears and head
+    ellipse(d, (186, 20, 232, 66), (214, 168, 120, 255), line=6)
+    ellipse(d, (150, 34, 232, 110), (226, 184, 138, 255), line=7)
+    for x in (178, 204):
+        d.ellipse(s((x - 5, 62, x + 5, 72)), fill=OUTLINE)
+    rounded(d, (14, 84, 246, 214), 22, (200, 186, 232, 255))      # the chest
+    d.rounded_rectangle(s((190, 92, 238, 206)), radius=16 * S, fill=(176, 160, 214, 255))
+    rounded(d, (14, 84, 246, 214), 22, None)
+    rounded(d, (6, 74, 254, 112), 16, (176, 160, 214, 255))      # the lid's rim
+    heart(d, 130, 160, 20, CORAL)
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def treatjar():
+    w, h = 150, 200
+    img, d = canvas(w, h)
+    rounded(d, (12, 46, 138, 196), 34, (236, 246, 248, 255))      # the glass
+    rnd = random.Random(11)
+    for _ in range(9):                                            # treats inside
+        tx, ty = rnd.uniform(36, 114), rnd.uniform(110, 176)
+        d.ellipse(s((tx - 15, ty - 11, tx + 15, ty + 11)), fill=OUTLINE)
+        d.ellipse(s((tx - 11, ty - 7, tx + 11, ty + 7)), fill=KIBBLE[rnd.randrange(4)] + (255,))
+    d.rounded_rectangle(s((24, 64, 36, 150)), radius=6 * S, fill=(255, 255, 255, 200))
+    rounded(d, (12, 46, 138, 196), 34, None)
+    rounded(d, (20, 22, 130, 56), 12, CORAL)                      # the lid
+    ellipse(d, (60, 2, 90, 32), CORAL_SHADE, line=6)
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def lamp():
+    w, h = 170, 330
+    img, d = canvas(w, h)
+    glow = Image.new('RGBA', (w * S, h * S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse(s((0, 10, 170, 170)), fill=(255, 236, 170, 90))
+    img.alpha_composite(glow)
+    rounded(d, (76, 100, 94, 310), 9, (240, 232, 220, 255), line=6)  # the stalk
+    rounded(d, (36, 296, 134, 326), 14, (186, 214, 246, 255))       # the foot
+    d.pieslice(s((14, 20, 156, 160)), 180, 360, fill=OUTLINE)       # the shade
+    d.pieslice(s((22, 28, 148, 152)), 180, 360, fill=(255, 226, 150, 255))
+    rounded(d, (14, 84, 156, 104), 10, (250, 196, 110, 255), line=6)
+    for x, y in ((56, 54), (100, 44), (122, 70)):                  # little stars on the shade
+        d.ellipse(s((x - 5, y - 5, x + 5, y + 5)), fill=(255, 250, 230, 255))
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def pool():
+    w, h = 340, 170
+    img, d = canvas(w, h)
+    ellipse(d, (8, 40, 332, 166), (250, 170, 186, 255))            # the ring
+    ellipse(d, (34, 54, 306, 136), (150, 212, 240, 255), line=6)   # the water
+    d.arc(s((80, 70, 170, 100)), 200, 340, fill=(230, 246, 255, 255), width=4 * S)
+    d.arc(s((190, 92, 270, 120)), 200, 340, fill=(230, 246, 255, 255), width=4 * S)
+    ellipse(d, (196, 38, 268, 104), (255, 220, 100, 255), line=6)  # a rubber duck
+    ellipse(d, (238, 12, 286, 60), (255, 220, 100, 255), line=6)
+    d.polygon(s((282, 32, 306, 40, 282, 46)), fill=(246, 150, 80, 255))
+    d.ellipse(s((260, 26, 268, 34)), fill=OUTLINE)
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def cattree():
+    w, h = 230, 400
+    img, d = canvas(w, h)
+    rope, rope_line = (232, 206, 160, 255), (206, 176, 128, 255)
+    for box in ((40, 120, 76, 376), (150, 250, 186, 376)):          # sisal posts
+        rounded(d, box, 10, rope, line=6)
+        for y in range(box[1] + 14, box[3] - 6, 16):
+            d.line(s((box[0] + 6, y, box[2] - 6, y + 4)), fill=rope_line, width=3 * S)
+    rounded(d, (10, 360, 220, 396), 16, (164, 222, 204, 255))       # the base
+    rounded(d, (110, 228, 226, 262), 14, (164, 222, 204, 255))      # a low shelf
+    ellipse(d, (6, 64, 122, 140), (200, 186, 232, 255))             # the top bed
+    ellipse(d, (22, 72, 106, 112), (252, 236, 222, 255), line=6)
+    d.line(s((104, 128, 104, 196)), fill=OUTLINE, width=4 * S)      # a dangling toy
+    ellipse(d, (88, 190, 120, 222), CORAL, line=6)
+    return img.resize((w, h), Image.LANCZOS)
+
+
+PROPS = (('Plant', plant), ('ToyChest', toychest), ('TreatJar', treatjar), ('Lamp', lamp), ('Pool', pool), ('CatTree', cattree))
+
+
 def main(out):
     for name, image in (('FeederBody', body()), ('FeederKibble', kibble()), ('FeederGlass', glass()),
-                        ('Launcher', launcher()), ('Bed', bed()), ('TidyBot', tidybot())):
+                        ('Launcher', launcher()), ('Bed', bed()), ('TidyBot', tidybot())) + tuple((n, f()) for n, f in PROPS):
         image.save(f'{out}/{name}.bytes', format='PNG', optimize=True)
     print('canvas', W, H, 'window', *WINDOW)
 

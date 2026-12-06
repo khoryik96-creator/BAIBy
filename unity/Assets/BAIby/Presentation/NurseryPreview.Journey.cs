@@ -16,8 +16,11 @@ namespace BAIby.Presentation
         private JourneyPanel journeyPanel;
         private HouseholdView journeyReturn = HouseholdView.Home;
 
-        private void BuildJourney() =>
+        private void BuildJourney()
+        {
             journeyPanel = new JourneyPanel(Tray("Journey Panel", false, JourneyPanel.Height), CloseJourney, ClaimBadge);
+            dreamHomePage = new DreamHomePage(journeyPanel.HomePage, TapHomeArea);
+        }
 
         private void ShowJourney()
         {
@@ -28,8 +31,11 @@ namespace BAIby.Presentation
             view = HouseholdView.Badges;
             ApplyHouseholdView();
             journeyPanel.Root.SetActive(true);
-            journeyPanel.ShowPage(0);
+            // Straight to what is waiting: a badge to claim first, else a room to build.
+            journeyPanel.ShowPage(Journey.Claimable(household.Journey) == 0 && household.HomeBuildable.HasValue ? 3 : 0);
             journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now));
+            dreamHomePage.Feedback.text = "";
+            ShowDreamHome();
             journeyPanel.ShowShelves(Shelves());
             journeyPanel.ShowLives(Lives());
         }
@@ -133,10 +139,10 @@ namespace BAIby.Presentation
             private readonly Image[][] medals;
             private readonly Button[] claims;
 
-            private static readonly string[] PageNames = { "Badges", "Collection", "Life path" };
-            private readonly RectTransform[] pages = new RectTransform[3];
-            private readonly Image[] tabGrounds = new Image[3];
-            private readonly Text[] tabLabels = new Text[3];
+            private static readonly string[] PageNames = { "Badges", "Collection", "Life path", "Home" };
+            private readonly RectTransform[] pages = new RectTransform[4];
+            private readonly Image[] tabGrounds = new Image[4];
+            private readonly Text[] tabLabels = new Text[4];
             private readonly Image[] shelfFills = new Image[6];
             private readonly RectTransform[] shelfBars = new RectTransform[6];
             private readonly Text[] shelfTitles = new Text[6];
@@ -149,18 +155,20 @@ namespace BAIby.Presentation
 
             public GameObject Root { get; }
             public Text Feedback { get; }
+            public RectTransform HomePage => pages[3];
 
             public JourneyPanel(RectTransform content, Action close, Action<BadgeKind> claim)
             {
                 Root = content.parent.gameObject;
-                // Three pages under a segmented control: badges and the streak, the collection, and each life path.
+                // Four pages under a segmented control: badges and the streak, the collection, each life path, and the dream home.
                 var tabs = Box("Journey Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(tabs, 0, 1, TabsTop, TabsTop + 60, 3, 3);
                 SoftShapes.Radius(Surface(tabs, Mist), Px(16));
-                for (var i = 0; i < 3; i++)
+                for (var i = 0; i < PageNames.Length; i++)
                 {
                     var index = i;
-                    var cell = Box(PageNames[i] + " Page Tab", tabs, new Vector2(i / 3f, 0), new Vector2((i + 1) / 3f, 1),
+                    var cell = Box(PageNames[i] + " Page Tab", tabs, new Vector2(i / (float)PageNames.Length, 0),
+                        new Vector2((i + 1) / (float)PageNames.Length, 1),
                         new Vector2(5, 5), new Vector2(-5, -5));
                     tabGrounds[i] = Surface(cell, Paper);
                     tabGrounds[i].raycastTarget = true;
@@ -265,7 +273,7 @@ namespace BAIby.Presentation
             public void ShowPage(int index)
             {
                 page = index;
-                for (var i = 0; i < 3; i++)
+                for (var i = 0; i < PageNames.Length; i++)
                 {
                     pages[i].gameObject.SetActive(i == page);
                     tabGrounds[i].color = i == page ? Paper : new Color(1, 1, 1, 0);

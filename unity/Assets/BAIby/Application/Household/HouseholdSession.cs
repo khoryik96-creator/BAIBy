@@ -108,6 +108,7 @@ namespace BAIby.Application
         private readonly Dictionary<int, DropRecord> drops = new Dictionary<int, DropRecord>();
         private readonly List<PetCoat> palettes = new List<PetCoat>();
         private UpgradeRecord upgrades = UpgradeRecord.Empty;
+        private int homeBuilt;
         private JourneyRecord journey = JourneyRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
@@ -869,6 +870,32 @@ namespace BAIby.Application
         public UpgradeRecord Upgrades => Simulation.Upgrades.Settle(upgrades, now());
 
         public int Upgrade(UpgradeItem item) => Upgrades.LevelOf(item);
+
+        // The dream home: areas built, the daily goals met over the household's life, and the area waiting to be built.
+        public int HomeBuilt => homeBuilt;
+        public long GoalsMet => journey.CountOf(BadgeKind.Goals);
+        public HomeArea? HomeBuildable => DreamHome.Buildable(homeBuilt, GoalsMet);
+
+        // Builds the dream home's next area when the goals have opened it (free); null when there is nothing to build.
+        public HomeArea? BuildHomeArea()
+        {
+            var (built, area) = DreamHome.Build(homeBuilt, GoalsMet);
+            if (!area.HasValue)
+                return null;
+            var before = homeBuilt;
+            homeBuilt = built;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                homeBuilt = before;
+                throw;
+            }
+
+            return area;
+        }
 
         // Buys an upgrade's next level with stars: ready at once, or building with a countdown (levels 3 to 5).
         public UpgradeResult BuyUpgrade(UpgradeItem item)
@@ -2172,6 +2199,7 @@ namespace BAIby.Application
             palettes.Clear();
             palettes.AddRange(manifest.Palettes);
             upgrades = manifest.Upgrades;
+            homeBuilt = manifest.HomeBuilt;
             journey = manifest.Journey;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
@@ -2347,6 +2375,8 @@ namespace BAIby.Application
                 manifest = manifest.WithDrops(keptDrops, palettes);
             if (!upgrades.IsEmpty)
                 manifest = manifest.WithUpgrades(upgrades);
+            if (homeBuilt > 0)
+                manifest = manifest.WithHomeBuilt(homeBuilt);
             if (!journey.IsEmpty)
                 manifest = manifest.WithJourney(journey);
             var keptMinds = new Dictionary<int, Personality>();

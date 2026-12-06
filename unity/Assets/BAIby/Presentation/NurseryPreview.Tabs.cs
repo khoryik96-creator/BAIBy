@@ -163,7 +163,7 @@ namespace BAIby.Presentation
             }
 
             starPillCount.text = progress.Stars.ToString();
-            starPillDot.gameObject.SetActive(Journey.Claimable(household.Journey) > 0);
+            starPillDot.gameObject.SetActive(Journey.Claimable(household.Journey) > 0 || household.HomeBuildable.HasValue);
             starPillLevel.text = "Lv " + progress.Level;
             var countWidth = TextWidth(starPillCount);
             starPillCount.rectTransform.offsetMax = new Vector2(-(StarPillWidth - 56 - countWidth), 0);

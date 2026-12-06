@@ -46,6 +46,8 @@ namespace BAIby.Character
 
         // The helpers' machines in the room (HelperMachines).
         private HelperMachines machines;
+        // The dream home's gifts in the room (HomeProps).
+        private HomeProps homeProps;
         private readonly List<Portrait> portraits = new List<Portrait>();
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
@@ -268,6 +270,9 @@ namespace BAIby.Character
         // Shows the helpers' machines in the room (those switched on), with the feeder's stock of capacity portions.
         public void SetHelpers(bool feeder, bool play, bool tidy, bool rest, int stock, int capacity) =>
             machines?.Set(feeder, play, tidy, rest, stock, capacity);
+
+        // Shows a prop for each of the dream home's areas built (the first `built` in building order).
+        public void SetHomeProps(int built) => homeProps?.Set(built);
 
         private float Low => Mathf.Max(0, -mood);
         private float Glad => Mathf.Max(0, mood);
@@ -542,6 +547,7 @@ namespace BAIby.Character
             habitatFront = AddLayer(transform, "Pet habitat front", null, Color.white, 4);
             habitatBack.enabled = habitatFront.enabled = habitatHaze.enabled = habitatCastle.enabled = false;
             machines = new HelperMachines(transform, generatedAssets);
+            homeProps = new HomeProps(transform, generatedAssets);
             BuildBadge();
         }
 
@@ -1212,6 +1218,7 @@ namespace BAIby.Character
             }
 
             machines?.Place(now, visibleWidth, floorY, habitatBack.enabled, swims);
+            homeProps?.Place(visibleWidth, floorY, habitatBack.enabled, swims);
 
             // A swimming pet has no contact shade on the floor.
             shade.enabled = !swims;

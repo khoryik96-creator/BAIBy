@@ -245,6 +245,9 @@ namespace BAIby.Application
                     upgrades.Building.HasValue ? new XAttribute("ready", upgrades.ReadyTicks) : null));
             }
 
+            if (manifest.HomeBuilt > 0)
+                root.Add(new XElement("dreamhome", new XAttribute("built", manifest.HomeBuilt)));
+
             if (manifest.Drops.Count > 0 || manifest.Palettes.Count > 0)
             {
                 var drops = new XElement("drops", new XAttribute("palettes", string.Join(" ", manifest.Palettes.Select(c => (int)c))));
@@ -682,6 +685,11 @@ namespace BAIby.Application
                         building = (UpgradeItem)item;
                     manifest = manifest.WithUpgrades(new UpgradeRecord(levels, building, ready));
                 }
+
+                // The dream home: a count that does not read is none; areas a newer build added are kept to these.
+                if (int.TryParse((string)root.Element("dreamhome")?.Attribute("built"), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var homeBuilt))
+                    manifest = manifest.WithHomeBuilt(homeBuilt);
 
                 var given = root.Element("gifts");
                 if (given != null)
