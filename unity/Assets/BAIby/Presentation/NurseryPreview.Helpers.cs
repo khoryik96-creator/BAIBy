@@ -29,7 +29,6 @@ namespace BAIby.Presentation
         private string helperNote;
         private string helperAttention;
         private int helperNoteSlot;
-        private (Image Pill, Text Label, Image Mark) feederChip;
 
         private void ShowHelpersPanel()
         {
@@ -275,22 +274,13 @@ namespace BAIby.Presentation
                 return;
             }
 
-            string line;
-            if (settings.Feeder)
-                line = !pet ? $"The Sitter's bottles: {stock} of {capacity}."
-                    : HamsterShown ? $"Seed dispenser: {stock} of {capacity} portions."
-                    : FishShown ? $"Auto feeder: {stock} of {capacity} sprinkles."
-                    : RabbitShown ? $"Pellet feeder: {stock} of {capacity} portions." : $"Auto-feeder: {stock} of {capacity} portions.";
-            else
-                line = !pet ? "The Sitter pops in to play and tidy."
-                    : HamsterShown ? "The spare wheel and litter corner are on."
-                    : DogShown ? "The ball launcher and doggy door are on. Walks always need you."
-                    : FishShown ? "The bubbler and filter are on. Glass time and water changes need you."
-                    : RabbitShown ? "The willow tunnel and tray liner are on. Floor time and hay need you."
-                    : "The ball launcher and litter box are on.";
-            routine.ShowHelpers(HelperCopyFor(name), line, settings.Feeder,
-                pet ? (stock >= capacity ? "Feeder full" : "Fill the feeder") : (stock >= capacity ? "Bottles ready" : "Leave bottles"),
-                stock < capacity);
+            // Helpers are a monthly plan that keeps itself going: nothing to fill or top up.
+            string line = !pet ? "The Sitter pops in when you're busy."
+                : FishShown ? "Helpers keep the tank steady. Glass time and water changes need you."
+                : DogShown ? "Helpers keep things steady. Walks always need you."
+                : RabbitShown ? "Helpers keep things steady. Floor time and hay need you."
+                : "Helpers keep things steady while you're busy.";
+            routine.ShowHelpers(HelperCopyFor(name), line, false, "", false);
         }
 
         // Hands-on and free: the player leaves the Sitter a full set of bottles, or fills the cat's feeder.
@@ -335,37 +325,15 @@ namespace BAIby.Presentation
             routine.Summary.text = $"The Sitter has {session.FeederStock} bottles ready, for when {session.State.Name} gets hungry.";
         }
 
-        // The cat's room shows the feeder's stock as a small chip at the sheet's top-left, like a bowl on the floor.
-        private void UpdateFeederChip(Simulation.Pets.PetState state)
+        // The room shows each helper that is on as its machine (PetVisuals.SetHelpers): the feeder with its food level,
+        // the ball launcher, the cosy bed and the tidy robot.
+        private void UpdateHelperMachines(Simulation.Pets.PetState state)
         {
-            var shown = state != null && Simulation.Pets.PetSimulation.HasHelpers(state) && (household?.Helpers.Feeder ?? false);
-            if (feederChip.Pill == null)
-            {
-                if (!shown)
-                    return;
-                feederChip = Pill("Feeder Stock", petCare.transform, "", Paper, Ink, Muted, "Bowl");
-                SoftShapes.Lift(feederChip.Pill.gameObject);
-            }
-
-            var root = (RectTransform)feederChip.Pill.transform;
-            if (root.gameObject.activeSelf != shown)
-                petBubbleText = null; // the speech bubble moves up or down with the chip on its next layout
-            root.gameObject.SetActive(shown);
-            if (!shown)
-                return;
-
-            var stock = state.Care?.Helpers.Stock ?? 0;
-            feederChip.Label.text = $"{stock}/{HelperRules.Default.MaxStock}";
-            feederChip.Label.color = stock == 0 ? Muted : Ink;
-            var width = PillWidth(feederChip.Label, Px(10) + 36);
-            root.anchorMin = new Vector2(0, 1);
-            root.anchorMax = new Vector2(0, 1);
-            root.offsetMin = new Vector2(SideMargin, 12);
-            root.offsetMax = new Vector2(SideMargin + width, 12 + 52);
+            var settings = state != null && Simulation.Pets.PetSimulation.HasHelpers(state)
+                ? household?.Helpers ?? HelperSettings.None : HelperSettings.None;
+            petStage?.SetHelpers(settings.Feeder, settings.Play, settings.Tidy, settings.Rest, state?.Care?.Helpers.Stock ?? 0,
+                HelperRules.Default.MaxStock);
         }
-
-        // The pet's speech bubble sits above the feeder chip when the chip shows, so neither covers the other.
-        private float FeederChipLift => feederChip.Pill != null && feederChip.Pill.gameObject.activeSelf ? 60 : 0;
 
         // Grown-ups: switch each owned helper on or off for the household, behind the parental gate. Test builds add a
         // playtest toggle for the whole set; a build without a store says helpers are coming. No prices, no prompts.

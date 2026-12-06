@@ -100,7 +100,7 @@ namespace BAIby.Presentation
             LayoutBondHearts(right, metrics.Heading);
             var sheet = (RectTransform)petCare.transform;
             sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + metrics.Heading + SheetBottomPad + SheetTopPad);
-            LayoutBubble(petBubble, petBubbleRect, petStatus, sheet, FeederChipLift);
+            LayoutBubble(petBubble, petBubbleRect, petStatus, sheet, 0);
             petBubbleText = petStatus.text;
         }
 
@@ -116,7 +116,7 @@ namespace BAIby.Presentation
             UpdateBondHearts();
             if (petStatus.text != petBubbleText)
             {
-                LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, FeederChipLift);
+                LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, 0);
                 petBubbleText = petStatus.text;
             }
 
@@ -517,7 +517,7 @@ namespace BAIby.Presentation
                 petStatus.text = message;
             else if (!keepStatus || string.IsNullOrEmpty(petStatus.text))
                 petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? DescribePetNeeds(state);
-            UpdateFeederChip(state);
+            UpdateHelperMachines(state);
             PaintPetCare(companion);
             LayoutTopStack();
             LayoutPetSheet();

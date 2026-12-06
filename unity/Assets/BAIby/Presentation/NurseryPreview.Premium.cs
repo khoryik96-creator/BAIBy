@@ -22,11 +22,11 @@ namespace BAIby.Presentation
 
         private static readonly PremiumItem[] PremiumItems =
         {
-            new PremiumItem { Id = ProductIds.HelperFeeder, Title = "Auto-feeder", What = "Hunger bar", Price = "$2.99" },
-            new PremiumItem { Id = ProductIds.HelperPlay, Title = "Auto-play", What = "Happy bar", Price = "$2.99" },
-            new PremiumItem { Id = ProductIds.HelperTidy, Title = "Auto-groom & tidy", What = "Clean bar", Price = "$2.99" },
-            new PremiumItem { Id = ProductIds.HelperRest, Title = "Auto-rest", What = "Energy bar", Price = "$2.99" },
-            new PremiumItem { Id = ProductIds.HelperSet, Title = "Helper set", What = "Feeder, play and groom", Price = "$5.99" },
+            new PremiumItem { Id = ProductIds.HelperFeeder, Title = "Auto-feeder", What = "Hunger bar", Price = "$2.99/mo" },
+            new PremiumItem { Id = ProductIds.HelperPlay, Title = "Auto-play", What = "Happy bar", Price = "$2.99/mo" },
+            new PremiumItem { Id = ProductIds.HelperTidy, Title = "Auto-groom & tidy", What = "Clean bar", Price = "$2.99/mo" },
+            new PremiumItem { Id = ProductIds.HelperRest, Title = "Auto-rest", What = "Energy bar", Price = "$2.99/mo" },
+            new PremiumItem { Id = ProductIds.HelperSet, Title = "Helper set", What = "Feeder, play and groom", Price = "$5.99/mo" },
             new PremiumItem { Id = ProductIds.HomeRooms2, Title = "More rooms", What = "+2 little ones", Price = "$2.99" },
             new PremiumItem { Id = PetIds.AllBreedsPackProductId, Title = "Every breed", What = "All premium breeds", Price = "$14.99" },
             new PremiumItem { Id = CosmeticCatalog.CozyKnits, Title = "Cozy knits", What = "4 outfits and a beanie", Price = "$1.99" },

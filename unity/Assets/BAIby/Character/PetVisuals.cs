@@ -43,6 +43,9 @@ namespace BAIby.Character
 
         private readonly List<Object> lookAssets = new List<Object>();
         private readonly List<Object> generatedAssets = new List<Object>();
+
+        // The helpers' machines in the room (HelperMachines).
+        private HelperMachines machines;
         private readonly List<Portrait> portraits = new List<Portrait>();
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
@@ -261,6 +264,10 @@ namespace BAIby.Character
 
         // Cross (fussy, or put out): a frown, with brows drawn down.
         public void SetGrumpy(bool value) => grumpy = value;
+
+        // Shows the helpers' machines in the room (those switched on), with the feeder's stock of capacity portions.
+        public void SetHelpers(bool feeder, bool play, bool tidy, bool rest, int stock, int capacity) =>
+            machines?.Set(feeder, play, tidy, rest, stock, capacity);
 
         private float Low => Mathf.Max(0, -mood);
         private float Glad => Mathf.Max(0, mood);
@@ -534,6 +541,7 @@ namespace BAIby.Character
             habitatHaze = AddLayer(transform, "Pet habitat haze", null, new Color(1, 1, 1, 0), 3);
             habitatFront = AddLayer(transform, "Pet habitat front", null, Color.white, 4);
             habitatBack.enabled = habitatFront.enabled = habitatHaze.enabled = habitatCastle.enabled = false;
+            machines = new HelperMachines(transform, generatedAssets);
             BuildBadge();
         }
 
@@ -1202,6 +1210,8 @@ namespace BAIby.Character
                 habitatHaze.enabled = habitatHaze.sprite != null && hazeShown > .01f;
                 habitatHaze.color = new Color(1, 1, 1, hazeShown);
             }
+
+            machines?.Place(now, visibleWidth, floorY, habitatBack.enabled, swims);
 
             // A swimming pet has no contact shade on the floor.
             shade.enabled = !swims;
