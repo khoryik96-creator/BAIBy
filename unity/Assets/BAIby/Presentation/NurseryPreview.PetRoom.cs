@@ -179,7 +179,12 @@ namespace BAIby.Presentation
             bondHeartsShown = bond;
             var steps = new[] { 0.0, PetState.TrustingBond, PetState.BestFriendsBond, 100.0 };
             for (var i = 0; i < bondFills.Length; i++)
-                bondFills[i].fillAmount = Mathf.Clamp01((float)((bond - steps[i]) / (steps[i + 1] - steps[i])));
+            {
+                // Any progress on a heart shows: the fill starts a third of the way up (a heart's tip alone is too small
+                // to see), then rises to the top as the bond grows towards the next tier.
+                var k = Mathf.Clamp01((float)((bond - steps[i]) / (steps[i + 1] - steps[i])));
+                bondFills[i].fillAmount = k <= 0 ? 0 : 0.3f + 0.7f * k;
+            }
         }
 
         private void LayoutBondHearts(float right, float height)

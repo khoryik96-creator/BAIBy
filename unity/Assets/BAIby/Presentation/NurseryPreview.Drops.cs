@@ -22,8 +22,8 @@ namespace BAIby.Presentation
         // brought it); this is that spot on screen, or null for the old place at the side of the room.
         private Vector2? presentSpot;
         // "+5" and a star that spring up from an opened present and float away: the reward without a sentence.
-        private readonly System.Collections.Generic.List<(RectTransform Rect, Graphic[] Parts, float Born)> giftPops =
-            new System.Collections.Generic.List<(RectTransform, Graphic[], float)>();
+        private readonly System.Collections.Generic.List<(RectTransform Rect, CanvasGroup Fade, float Born)> giftPops =
+            new System.Collections.Generic.List<(RectTransform, CanvasGroup, float)>();
 
         // The companion whose room is on screen (-1 when no room is).
         private int RoomSlot()
@@ -129,7 +129,9 @@ namespace BAIby.Presentation
                 var x = pet.center.x < Screen.width * 0.5f ? Screen.width * 0.74f : Screen.width * 0.26f;
                 var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + Px(28), Screen.height * 0.34f, Screen.height * 0.78f);
                 presentSpot = new Vector2(x, y);
-                petStage.WalkToward(presentSpot.Value);
+                // It trots up and stops beside the box, not on it.
+                var beside = x > pet.center.x ? -1 : 1;
+                petStage.WalkToward(new Vector2(x + beside * (pet.width * 0.5f + Px(34)), y));
             }
 
             var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);
@@ -141,14 +143,22 @@ namespace BAIby.Presentation
             var from = LocalOf((RectTransform)present.transform);
             var rect = Box("Gift pop", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-70, -30),
                 new Vector2(70, 30));
-            rect.anchoredPosition = from + new Vector2(0, 40);
-            var star = IconAt("Star", rect, "Star", EnergyRing, new Vector2(0.5f, 0.5f), new Vector2(-34, 0), 44);
+            rect.anchoredPosition = from + new Vector2(0, 50);
+            // A white pill with a big gold star and the amount, so it reads at a glance over any room.
+            var pill = Surface(rect, Color.white);
+            SoftShapes.Pill(pill);
+            SoftShapes.Lift(rect.gameObject);
+            pill.raycastTarget = false;
+            var star = IconAt("Star", rect, "Star", new Color(0.96f, 0.72f, 0.2f, 1), new Vector2(0.5f, 0.5f), new Vector2(-30, 0), 48);
             star.raycastTarget = false;
-            var amount = Label("Amount", rect, "+" + stars, 44, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+            var amount = Label("Amount", rect, "+" + stars, 46, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                 Vector2.zero, FontStyle.Bold);
-            amount.rectTransform.offsetMin = new Vector2(72, 0);
+            amount.rectTransform.offsetMin = new Vector2(70, 0);
             amount.raycastTarget = false;
-            giftPops.Add((rect, new Graphic[] { star, amount }, Time.unscaledTime));
+            var fade = rect.gameObject.AddComponent<CanvasGroup>();
+            fade.blocksRaycasts = false;
+            fade.interactable = false;
+            giftPops.Add((rect, fade, Time.unscaledTime));
         }
 
         private void UpdateGiftPops()
@@ -156,7 +166,7 @@ namespace BAIby.Presentation
             var now = Time.unscaledTime;
             for (var i = giftPops.Count - 1; i >= 0; i--)
             {
-                var (rect, parts, born) = giftPops[i];
+                var (rect, fade, born) = giftPops[i];
                 var t = (now - born) / 1.6f;
                 if (rect == null || t >= 1)
                 {
@@ -170,12 +180,7 @@ namespace BAIby.Presentation
                 var k = Mathf.Clamp01(t / 0.25f) - 1;
                 rect.localScale = Vector3.one * Mathf.Max(0.01f, 1 + 2.7f * k * k * k + 1.7f * k * k);
                 rect.anchoredPosition += new Vector2(0, 46 * Time.unscaledDeltaTime);
-                var alpha = t < 0.66f ? 1 : 1 - (t - 0.66f) / 0.34f;
-                foreach (var part in parts)
-                {
-                    if (part != null)
-                        part.color = new Color(part.color.r, part.color.g, part.color.b, alpha);
-                }
+                fade.alpha = t < 0.66f ? 1 : 1 - (t - 0.66f) / 0.34f;
 
                 rect.SetAsLastSibling();
             }

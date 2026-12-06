@@ -13,8 +13,8 @@ namespace BAIby.Presentation
         private enum PropMotion { Bowl, Toy, Sweep, Pop }
 
         private const float PropLife = 2.2f;
-        private readonly List<(RectTransform Rect, Image Image, PropMotion Motion, float Born)> props =
-            new List<(RectTransform, Image, PropMotion, float)>();
+        private readonly List<(RectTransform Rect, CanvasGroup Fade, PropMotion Motion, float Born)> props =
+            new List<(RectTransform, CanvasGroup, PropMotion, float)>();
         private static readonly Color PropTint = new Color(0.82f, 0.47f, 0.33f, 1);
 
         private void ShowCareProp(PetVerb verb)
@@ -22,15 +22,21 @@ namespace BAIby.Presentation
             if (safeArea == null || petStage == null || !petStage.TryGetScreenRect(out _))
                 return;
             var motion = PropFor(verb);
-            var size = motion == PropMotion.Bowl ? Px(40) : Px(30);
+            // A sticker: the care's icon on a white disc, so it reads clearly over any room or coat.
+            var size = motion == PropMotion.Bowl ? Px(34) : Px(28);
             var rect = Box("Care prop", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-size, -size),
                 new Vector2(size, size));
-            var image = Surface(rect, PropTint);
-            image.sprite = Icon(VerbIcon(verb));
-            image.preserveAspect = true;
-            image.raycastTarget = false;
+            var disc = Surface(rect, Color.white);
+            SoftShapes.Disc(disc);
+            SoftShapes.Lift(rect.gameObject);
+            disc.raycastTarget = false;
+            var icon = IconAt("Icon", rect, VerbIcon(verb), PropTint, new Vector2(0.5f, 0.5f), Vector2.zero, size * 1.25f);
+            icon.raycastTarget = false;
+            var fade = rect.gameObject.AddComponent<CanvasGroup>();
+            fade.blocksRaycasts = false;
+            fade.interactable = false;
             rect.gameObject.SetActive(false);
-            props.Add((rect, image, motion, Time.unscaledTime));
+            props.Add((rect, fade, motion, Time.unscaledTime));
         }
 
         private static PropMotion PropFor(PetVerb verb)
@@ -69,7 +75,7 @@ namespace BAIby.Presentation
             var onScreen = view == HouseholdView.PetRoom && petStage != null && petStage.TryGetScreenRect(out pet);
             for (var i = props.Count - 1; i >= 0; i--)
             {
-                var (rect, image, motion, born) = props[i];
+                var (rect, fade, motion, born) = props[i];
                 var t = (now - born) / PropLife;
                 if (rect == null || t >= 1 || !onScreen)
                 {
@@ -92,7 +98,10 @@ namespace BAIby.Presentation
                         // Dropped in front of it with a little bounce, then it stays while the pet eats.
                         var drop = Mathf.Clamp01(t / 0.14f);
                         var bounce = drop < 1 ? (1 - drop) * Px(90) : Mathf.Abs(Mathf.Sin((t - 0.14f) * 18)) * Px(6) * Mathf.Max(0, 1 - (t - 0.14f) * 6);
-                        at = new Vector2(pet.center.x + pet.width * 0.3f, floor + bounce);
+                        // Beside its front paws, on the side it faces the room from (kept on screen).
+                        var side = pet.center.x > Screen.width * 0.5f ? -1 : 1;
+                        var x = Mathf.Clamp(pet.center.x + side * (pet.width * 0.5f + Px(30)), Px(40), Screen.width - Px(40));
+                        at = new Vector2(x, floor + Px(20) + bounce);
                         break;
                     }
                     case PropMotion.Toy:
@@ -121,7 +130,8 @@ namespace BAIby.Presentation
                 rect.anchoredPosition = HintLocal(at);
                 rect.localRotation = Quaternion.Euler(0, 0, turn);
                 rect.localScale = Vector3.one * scale;
-                image.color = new Color(PropTint.r, PropTint.g, PropTint.b, alpha);
+                fade.alpha = alpha;
+                rect.SetAsLastSibling();
             }
         }
     }

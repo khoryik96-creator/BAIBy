@@ -64,11 +64,14 @@ namespace BAIby.Presentation
                 text = $"All of today's goals done! +{news.StarsGained} stars";
             else if (news.GoalsCompleted.Count > 0)
                 text = $"Goal done: {GoalText(news.GoalsCompleted[news.GoalsCompleted.Count - 1], 0)}! +{news.StarsGained} stars";
-            else
+            else if (perfect.Length > 0 || streak)
                 text = $"{perfect}+{news.StarsGained} {(news.StarsGained == 1 ? "star" : "stars")}";
+            else
+                text = null; // plain stars need no words: they fly into the star pill, which pops
             if (streak)
                 text = streakText + " · " + text;
-            ShowTopHint(text, "Star", streak ? 6 : 4);
+            if (text != null)
+                ShowTopHint(text, "Star", streak ? 6 : 4);
             UpdateStarPill();
             FlyStars(news.StarsGained);
             if (news.LeveledUp)

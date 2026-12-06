@@ -325,12 +325,14 @@ namespace BAIby.Presentation
             Gesture? lesson = !Learned(Gesture.Tap) ? Gesture.Tap : !Learned(Gesture.Stroke) ? Gesture.Stroke
                 : !Learned(Gesture.Call) ? Gesture.Call : (Gesture?)null;
             var asleep = household.IsResting(petSlot) || (FindCompanion(petSlot)?.PetState is PetState state && IsSleepy(state));
-            var show = lesson.HasValue && !asleep && now - lastRoomTouch > CoachAfter && thoughtVerb == null;
+            // It shows a few seconds at a time (then rests), and never over a sleeping pet or one in a care's scene.
+            var idle = now - lastRoomTouch - CoachAfter;
+            var show = lesson.HasValue && !asleep && idle > 0 && idle % 9f < 4f && thoughtVerb == null && petStage.IsFree;
             coach.gameObject.SetActive(show);
             if (!show)
                 return;
 
-            var t = now - lastRoomTouch - CoachAfter;
+            var t = idle;
             var centre = new Vector2(pet.center.x, pet.center.y + pet.height * 0.1f);
             Vector2 at;
             var press = 1f;

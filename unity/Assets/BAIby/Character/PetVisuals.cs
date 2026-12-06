@@ -222,6 +222,9 @@ namespace BAIby.Character
             followUntil = Time.unscaledTime + .25f;
         }
 
+        // Awake and not in the middle of a care's little scene: free to be coached or called.
+        public bool IsFree => look != null && restBlend < .05f && Time.unscaledTime - cueStarted >= CueDuration;
+
         // Being stroked: a contented purr (a soft shiver and a lean into the hand).
         public void Purr() => purrStarted = Time.unscaledTime;
 
@@ -916,7 +919,9 @@ namespace BAIby.Character
                 idleNext = now + (2.5f + (float)idleRandom.NextDouble() * 3.5f) * (1 + Low) * (1 - .3f * Glad);
             }
 
-            facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 7f);
+            facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 10f);
+            // A turn is a quick flip, not a squash: the pose never gets thinner than about a third of its width.
+            float turnScale = (facingShown < 0 ? -1 : 1) * (.35f + .65f * Mathf.Abs(facingShown));
 
             float idleTilt = idleMove == IdleMove.Tilt ? 7f * idleSide * idleBell : 0;
             float idleHop = idleMove == IdleMove.Hop ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * .35f * idleBell : 0;
@@ -1004,7 +1009,7 @@ namespace BAIby.Character
             float nod = eat > 0 ? Mathf.Sin(sinceCue * 9f) * 3f * eat : 0;
             rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt) + nod);
             rig.localScale = new Vector3(
-                idleFlip * facingShown * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
+                idleFlip * turnScale * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
                 scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh), 1);
 
             if (habitatBack.enabled)
