@@ -606,13 +606,19 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(key.Stage, resting);
             int width, height;
             byte[] pixels;
+            var drawnFur = false;
             if (HasDrawnArt(key))
             {
                 // Hand-drawn art (DrawnPetArt): the coat's own pose, with the breed's wear laid on in the accent colour.
                 if (!layout.TryGetPoseSize(layout.ShownPose(key.Breed, pose), out width, out height))
                     throw new System.InvalidOperationException("The " + key.Species + " layout has no " + pose + " canvas.");
                 artFolder = DrawnPetArt.Root;
-                pixels = LoadArt(DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
+                // A grown-out coat has its own drawing of the pose; the fur is then already grown (no fringe on top).
+                var groomed = key.Fur != CoatState.Neat &&
+                    Exists(DrawnPetArt.Root + DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose));
+                pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose)
+                    : DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
+                drawnFur = groomed;
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                     DrawnPetArt.Wear(pixels, LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height),
                         AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3)));
@@ -626,7 +632,7 @@ namespace BAIby.Character
                     out width, out height);
             }
 
-            if (key.Fur != CoatState.Neat)
+            if (key.Fur != CoatState.Neat && !drawnFur)
                 pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
                     out width, out height);
 
