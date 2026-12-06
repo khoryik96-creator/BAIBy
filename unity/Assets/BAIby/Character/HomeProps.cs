@@ -6,7 +6,7 @@ namespace BAIby.Character
     // The dream home's gifts in the pet's room (docs/ui-and-progression-plan.md, long-term goals): one prop for each
     // area the household has built, in every pet's room. Along the back wall from the left, a flower pot (garden), a
     // climbing tree (treehouse) and a toy chest (playroom); on the right a treat jar (kitchen) and a night lamp
-    // (bedroom); and a paddling pool (pool) on the floor at the front left. Behind the pet, and behind a cage or pen;
+    // (bedroom), standing where the wall meets the floor; and a paddling pool (pool) on the floor at the front left. Behind the pet, and behind a cage or pen;
     // a fish's tank has none. Art from tools/pets/helpers.py.
     public sealed class HomeProps
     {
@@ -17,12 +17,12 @@ namespace BAIby.Character
         // the floor line), its width as a share of the visible width, and its sorting order on an open floor.
         private static readonly (string Name, float X, float Y, float Share, int Order)[] Props =
         {
-            ("Plant", -.43f, 1.45f, .1f, -8),
-            ("ToyChest", -.15f, 1.6f, .14f, -9),
-            ("TreatJar", .17f, 1.6f, .06f, -9),
-            ("Lamp", .43f, 1.4f, .1f, -8),
+            ("Plant", -.44f, .7f, .1f, -8),
+            ("ToyChest", -.12f, .72f, .14f, -9),
+            ("TreatJar", .34f, .85f, .06f, -9),
+            ("Lamp", .45f, .75f, .1f, -8),
             ("Pool", -.27f, -.42f, .24f, 2),
-            ("CatTree", -.3f, 1.25f, .15f, -7),
+            ("CatTree", -.3f, .62f, .15f, -7),
         };
 
         private readonly List<Object> assets;

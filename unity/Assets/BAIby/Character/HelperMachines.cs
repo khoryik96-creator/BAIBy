@@ -106,9 +106,10 @@ namespace BAIby.Character
 
             if (bed.gameObject.activeSelf)
             {
-                // On an open floor it sits at the back, between the middle (where the pet likes to stand) and the feeder.
+                // On an open floor it sits at the back where the wall meets the floor, right of the middle (where the pet likes
+                // to stand), so the pet does not hide it.
                 float size = Size(visibleWidth, caged ? .15f : .17f, 360);
-                bed.localPosition = new Vector3(visibleWidth * (caged ? -.24f : .22f), floorY + (caged ? -.14f : .2f), 0);
+                bed.localPosition = new Vector3(visibleWidth * (caged ? -.24f : .2f), floorY + (caged ? -.14f : .6f), 0);
                 bed.localScale = new Vector3(size, size, 1);
                 bedArt.sortingOrder = caged ? 5 : -5;
             }

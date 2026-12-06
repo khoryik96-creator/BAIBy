@@ -29,7 +29,18 @@ namespace BAIby.Presentation
                     adoptable.Add(breed);
             }
 
+            // Never a name one of the household's own companions has.
+            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var companion in household.Companions)
+                taken.Add(companion.Name ?? string.Empty);
             var guests = Rescue.CandidatesFor(species, adoptable, Shelter.GuestSeed(helped));
+            foreach (var guest in guests)
+                if (!taken.Contains(guest.Name))
+                    return guest;
+            for (var extra = 1; extra < 8; extra++)
+                foreach (var guest in Rescue.CandidatesFor(species, adoptable, Shelter.GuestSeed(helped) + extra * 104729L))
+                    if (!taken.Contains(guest.Name))
+                        return guest;
             return guests.Count > 0 ? guests[0] : null;
         }
 
@@ -57,6 +68,9 @@ namespace BAIby.Presentation
             title.text = "Little Paws Rescue";
             age.text = string.Empty;
             DisarmGesture();
+            // Little Paws, not the pet's own room: no helper machines or home things around the guest.
+            petStage.SetHelpers(false, false, false, false, 0, 0);
+            petStage.SetHomeProps(0);
             PreviewCandidate(guest, guest.Personality == Personality.Shy);
             petStage.PlayArrival();
             var visit = household.Shelter.Visits + 1;
@@ -180,7 +194,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < Photos; i++)
                 {
                     var column = i % 3;
-                    var top = Top + 318 + i / 3 * 206;
+                    var top = Top + 366 + i / 3 * 206;
                     var frame = Box("Photo " + i, root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                     PlaceFromTop(frame, column / 3f, (column + 1) / 3f, top, top + 194, column == 0 ? 3 : 6, column == 2 ? 3 : 6);
                     SoftShapes.Radius(Surface(frame, Paper), Px(16));
@@ -199,10 +213,10 @@ namespace BAIby.Presentation
 
                 emptyWall = Label("Empty wall", root, "Pets you help find a family hang here.", 22, Secondary, TextAnchor.MiddleCenter,
                     Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(emptyWall.rectTransform, 0, 1, Top + 330, Top + 400, 3, 3);
+                PlaceFromTop(emptyWall.rectTransform, 0, 1, Top + 370, Top + 440, 3, 3);
                 FitText(emptyWall, 15, 22);
                 Feedback = Label("Shelter feedback", root, "", 22, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(Feedback.rectTransform, 0, 1, Top + 736, Top + 790, 3, 3);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, Top + 306, Top + 356, 3, 3);
                 FitText(Feedback, 15, 22);
             }
 
