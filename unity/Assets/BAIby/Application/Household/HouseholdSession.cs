@@ -100,6 +100,7 @@ namespace BAIby.Application
         private bool talkTyping;
         private readonly List<CareMoment> reminderMoments = new List<CareMoment>();
         private CarerProgress progress = CarerProgress.Empty;
+        private VisitCard visits = VisitCard.Empty;
         private readonly List<string> shopOwned = new List<string>();
         private readonly Dictionary<int, string> signatures = new Dictionary<int, string>();
         private readonly Dictionary<int, long> trims = new Dictionary<int, long>();
@@ -895,6 +896,43 @@ namespace BAIby.Application
             }
 
             return result;
+        }
+
+        // Hello gifts (VisitGifts): the household's paw-stamp card, and whether today's gift is still waiting. The local
+        // calendar day decides, as it does for the daily goals.
+        public VisitCard Visits => visits;
+
+        public bool VisitGiftReady => companions.Count > 0 && VisitGifts.Ready(visits, PetCareDays.DayNumber(now()));
+
+        // Opens today's hello gift: a paw on the card and its stars (outside the daily cap). Nothing when it was opened.
+        public VisitGift OpenVisitGift()
+        {
+            if (!VisitGiftReady)
+                return new VisitGift(0, visits.Stamps, false);
+            var day = PetCareDays.DayNumber(now());
+            var (card, gift) = VisitGifts.Open(visits, day);
+            var visitsBefore = visits;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            visits = card;
+            var (next, news) = ProgressRules.Award(progress, day, gift.Stars);
+            var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+            pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
+            progress = next;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                visits = visitsBefore;
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return gift;
         }
 
         // Picks up the companion's present: stars go to the carer (outside the daily cap), a palette to the household.
@@ -2085,6 +2123,7 @@ namespace BAIby.Application
             reminderMoments.Clear();
             reminderMoments.AddRange(manifest.ReminderMoments);
             progress = manifest.Progress;
+            visits = manifest.Visits;
             shopOwned.Clear();
             shopOwned.AddRange(manifest.ShopOwned);
             signatures.Clear();
@@ -2263,6 +2302,8 @@ namespace BAIby.Application
                 manifest = manifest.WithReminderMoments(reminderMoments);
             if (progress.LifetimeStars > 0)
                 manifest = manifest.WithProgress(progress);
+            if (!visits.IsEmpty)
+                manifest = manifest.WithVisits(visits);
             if (shopOwned.Count > 0)
                 manifest = manifest.WithShopOwned(shopOwned);
             // Only the signatures of companions still in the household.

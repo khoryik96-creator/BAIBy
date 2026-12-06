@@ -446,6 +446,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The paw-stamp card of hello gifts (VisitGifts). Saved once a gift is opened.
+        public VisitCard Visits { get; private set; } = VisitCard.Empty;
+
+        public HouseholdManifest WithVisits(VisitCard visits)
+        {
+            var copy = Copy();
+            copy.Visits = visits ?? throw new ArgumentNullException(nameof(visits));
+            return copy;
+        }
+
         // The room theme every pet room shows (Decor in a pet's room). Sage by default; a premium theme is a content ID
         // like the nursery's, shown only while its pack is owned (CosmeticCatalog).
         public NurseryTheme PetRoomTheme { get; private set; }
@@ -468,6 +478,7 @@ namespace BAIby.Application
                 PetRoomTheme = PetRoomTheme,
                 ReminderMoments = ReminderMoments,
                 Progress = Progress,
+                Visits = Visits,
                 ShopOwned = ShopOwned,
                 Signatures = Signatures,
                 Trims = Trims,

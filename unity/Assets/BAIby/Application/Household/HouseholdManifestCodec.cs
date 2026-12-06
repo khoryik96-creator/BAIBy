@@ -233,6 +233,10 @@ namespace BAIby.Application
                     new XAttribute("streak", journey.Streak), new XAttribute("best", journey.Best)));
             }
 
+            if (!manifest.Visits.IsEmpty)
+                root.Add(new XElement("visits", new XAttribute("day", manifest.Visits.LastDay),
+                    new XAttribute("stamps", manifest.Visits.Stamps), new XAttribute("cards", manifest.Visits.Cards)));
+
             if (!manifest.Upgrades.IsEmpty)
             {
                 var upgrades = manifest.Upgrades;
@@ -651,6 +655,17 @@ namespace BAIby.Application
                     int.TryParse((string)travelled.Attribute("best"), System.Globalization.NumberStyles.None, inv, out var best);
                     manifest = manifest.WithJourney(new JourneyRecord(counts, claimed,
                         travelled.Attribute("day") != null && lastDay != 0 ? lastDay : long.MinValue, streak, best));
+                }
+
+                // The hello-gift card: numbers that do not read count as a fresh card.
+                var visited = root.Element("visits");
+                if (visited != null)
+                {
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    var dayRead = long.TryParse((string)visited.Attribute("day"), System.Globalization.NumberStyles.Integer, inv, out var visitDay);
+                    int.TryParse((string)visited.Attribute("stamps"), System.Globalization.NumberStyles.None, inv, out var stamps);
+                    int.TryParse((string)visited.Attribute("cards"), System.Globalization.NumberStyles.None, inv, out var cards);
+                    manifest = manifest.WithVisits(new VisitCard(dayRead ? visitDay : long.MinValue, stamps, cards));
                 }
 
                 // Upgrades: levels this build does not know are ignored; a build that does not read is dropped.

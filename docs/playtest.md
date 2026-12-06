@@ -364,6 +364,7 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | A baby's room, between meals | The **Feed** tile has a small white badge with the time to the next meal ("2h 10m"). When a meal window opens it turns green **Now**; past its time it is a dark pink **Late**. Feeding early still works. |
 | **Play** tab | **Photo** shows "3 left", then "2 left"…; after the third photo a grey badge counts to midnight. |
+| First visit of the day, with a pet | A mint present with a paw on its bow waits in the room before the everyday present. Tapping it pops "+4" (5, 6… up to 9), the pet perks up, and a white card of seven paws shows the new paw turning gold, then fades after about 3 seconds. It does not come back until tomorrow; the seventh paw is a gold star worth 25 and starts a fresh card. Skipping days costs nothing: the next visit stamps the next paw. |
 | Open a present, stay in the room | Where it was, a white chip reads **Present in 2h 40m** and counts down; the present replaces it when it arrives. |
 | Care until today's care stars are full (Goals shows "Care stars today: 120 of 120") | The next care says "Today's care stars are full! More in 6h 05m. Goals and presents still pay." once that day. |
 | A pet's room | Its meal verbs (Bowl, Hay, Sprinkle…) and **Photo** carry the same badges. |

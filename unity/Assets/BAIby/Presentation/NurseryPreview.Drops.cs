@@ -1,5 +1,6 @@
 using System;
 using BAIby.Application;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,8 +15,12 @@ namespace BAIby.Presentation
         private static readonly Color PresentBox = new Color(0.93f, 0.52f, 0.6f);
         private static readonly Color PresentRibbon = new Color(1f, 0.93f, 0.62f);
         private static readonly Color RareBox = new Color(0.96f, 0.76f, 0.26f);
+        private static readonly Color HelloBox = new Color(0.45f, 0.76f, 0.72f);
         private Button present;
         private Image presentBox;
+        private Image presentBow;
+        // The present on the floor is today's hello gift (VisitGifts) rather than an everyday present.
+        private bool presentIsHello;
         private float presentCheckIn;
         private int presentSlot = -1;
         // In a pet's room the present sits on the floor beside the pet (which trots over to it, as if it had just
@@ -52,10 +57,10 @@ namespace BAIby.Presentation
             var down = Box("Ribbon down", rect, new Vector2(0.42f, 0), new Vector2(0.58f, 1), Vector2.zero, Vector2.zero);
             Surface(down, PresentRibbon).raycastTarget = false;
             var bow = Box("Bow", rect, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-Px(14), -Px(4)), new Vector2(Px(14), Px(18)));
-            var bowImage = Surface(bow, PresentRibbon);
-            bowImage.sprite = Icon("Heart");
-            bowImage.preserveAspect = true;
-            bowImage.raycastTarget = false;
+            presentBow = Surface(bow, PresentRibbon);
+            presentBow.sprite = Icon("Heart");
+            presentBow.preserveAspect = true;
+            presentBow.raycastTarget = false;
             present.gameObject.SetActive(false);
         }
 
@@ -78,18 +83,22 @@ namespace BAIby.Presentation
             }
 
             UpdateGiftPops();
+            UpdateStampCard();
 
             if (presentCheckIn <= 0)
             {
                 presentCheckIn = 5;
                 var shown = false;
                 var rare = false;
+                var hello = false;
                 if (slot >= 0)
                 {
                     try
                     {
+                        // The day's first visit finds a hello gift first; the everyday present waits its turn.
+                        hello = household.VisitGiftReady;
                         household.NoteDropDay(slot);
-                        shown = household.DropReady(slot, out rare);
+                        shown = hello || household.DropReady(slot, out rare);
                     }
                     catch (Exception error)
                     {
@@ -104,7 +113,9 @@ namespace BAIby.Presentation
                 }
 
                 present.gameObject.SetActive(shown);
-                presentBox.color = rare ? RareBox : PresentBox;
+                presentIsHello = hello;
+                presentBox.color = hello ? HelloBox : rare ? RareBox : PresentBox;
+                presentBow.sprite = Icon(hello ? "Paw" : "Heart");
             }
 
             if (present.gameObject.activeSelf)
@@ -191,6 +202,12 @@ namespace BAIby.Presentation
             var slot = RoomSlot();
             if (slot < 0)
                 return;
+            if (presentIsHello)
+            {
+                OpenHelloGift();
+                return;
+            }
+
             var name = FindCompanion(slot)?.Name ?? "Your little one";
             (DropKind Kind, int Stars, PetCoat Palette) found;
             try
@@ -238,6 +255,109 @@ namespace BAIby.Presentation
             }
 
             ShowProgressNews();
+        }
+
+        // --- Hello gifts (VisitGifts) ------------------------------------------------------------------------------
+
+        private RectTransform stampCard;
+        private CanvasGroup stampFade;
+        private RectTransform stampNew;
+        private float stampShown = -100;
+
+        private void OpenHelloGift()
+        {
+            VisitGift gift;
+            try
+            {
+                gift = household.OpenVisitGift();
+            }
+            catch (Exception error)
+            {
+                ReportFailure(error, "The gift couldn't be saved. Please try again.");
+                return;
+            }
+
+            present.gameObject.SetActive(false);
+            presentIsHello = false;
+            presentSpot = null;
+            presentCheckIn = 5;
+            if (gift.Stars <= 0)
+                return;
+            Sfx("present");
+            ShowGiftPop(gift.Stars);
+            FloatHearts(gift.CardDone ? 10 : Math.Max(3, gift.Stars), "Star");
+            if (view == HouseholdView.PetRoom && petStage != null)
+            {
+                petStage.Boop();
+                ShowEmote("Heart", null);
+            }
+            else
+                nursery?.Boop();
+
+            ShowStampCard(gift.Stamp);
+            ShowProgressNews();
+        }
+
+        // The paw-stamp card, without words: seven paws, the ones stamped in gold, the newest springing in, and a big
+        // star in place of the seventh. It shows for a few seconds after a hello gift is opened.
+        private void ShowStampCard(int stamp)
+        {
+            if (stampCard != null)
+                Destroy(stampCard.gameObject);
+            const float size = 38, gap = 8;
+            var width = VisitGifts.CardSize * size + (VisitGifts.CardSize - 1) * gap + 28;
+            stampCard = Box("Paw card", safeArea, new Vector2(0.5f, 0.72f), new Vector2(0.5f, 0.72f),
+                new Vector2(-width / 2, -30), new Vector2(width / 2, 30));
+            var pill = Surface(stampCard, Color.white);
+            SoftShapes.Pill(pill);
+            SoftShapes.Lift(stampCard.gameObject);
+            pill.raycastTarget = false;
+            stampNew = null;
+            for (var i = 1; i <= VisitGifts.CardSize; i++)
+            {
+                var x = -width / 2 + 14 + (i - 1) * (size + gap) + size / 2;
+                var last = i == VisitGifts.CardSize;
+                var stamped = i <= stamp;
+                var spot = Box("Paw " + i, stampCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(x - size / 2, -size / 2), new Vector2(x + size / 2, size / 2));
+                var disc = Surface(spot, stamped ? new Color(1f, 0.86f, 0.45f) : new Color(0.93f, 0.92f, 0.89f));
+                SoftShapes.Pill(disc);
+                disc.raycastTarget = false;
+                var icon = IconAt("Mark", spot, last ? "Star" : "Paw",
+                    stamped ? new Color(0.62f, 0.4f, 0.12f) : new Color(0.78f, 0.76f, 0.72f), new Vector2(0.5f, 0.5f),
+                    Vector2.zero, last ? 30 : 24);
+                icon.raycastTarget = false;
+                if (i == stamp)
+                    stampNew = spot;
+            }
+
+            stampFade = stampCard.gameObject.AddComponent<CanvasGroup>();
+            stampFade.blocksRaycasts = false;
+            stampFade.interactable = false;
+            stampShown = Time.unscaledTime;
+        }
+
+        private void UpdateStampCard()
+        {
+            if (stampCard == null)
+                return;
+            var t = Time.unscaledTime - stampShown;
+            if (t > 3.6f || RoomSlot() < 0)
+            {
+                Destroy(stampCard.gameObject);
+                stampCard = null;
+                return;
+            }
+
+            stampCard.SetAsLastSibling();
+            stampFade.alpha = Mathf.Clamp01(t / 0.2f) * (t < 3f ? 1 : 1 - (t - 3f) / 0.6f);
+            if (stampNew != null)
+            {
+                // The new paw lands a moment after the card appears, with a bounce.
+                var k = Mathf.Clamp01((t - 0.35f) / 0.3f);
+                var bounce = k <= 0 ? 0 : 1 + Mathf.Sin(k * Mathf.PI) * 0.45f;
+                stampNew.localScale = Vector3.one * Mathf.Max(0.01f, k <= 0 ? 0.01f : bounce);
+            }
         }
     }
 }
