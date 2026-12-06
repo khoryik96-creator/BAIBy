@@ -13,9 +13,6 @@ namespace BAIby.Presentation
     {
         private static readonly Color WantGlow = new Color(1f, 0.82f, 0.86f);
 
-        private string WantLine(int slot) =>
-            household != null && household.TryPetWant(slot, out var verb) ? " · Wants " + WantWord(verb) : string.Empty;
-
         private void PaintPetWant(HouseholdCompanion companion)
         {
             var wanting = household.TryPetWant(companion.Slot, out var verb);

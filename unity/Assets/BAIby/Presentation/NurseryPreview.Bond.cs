@@ -120,7 +120,8 @@ namespace BAIby.Presentation
             ShowEmote("Heart", null);
         }
 
-        // How the pet feels, from -1 (a need left low) to 1 (every need well looked after): its lowest need decides.
+        // How the pet feels, from -1 (a need left low) to 1 (every need well looked after): its lowest need decides, a
+        // fussy or upset mood pulls it down, and a happy moment (a gift it brought, a new skill, a want answered) lifts it.
         private float PetMoodOf(PetState state)
         {
             if (state == null)
@@ -130,7 +131,14 @@ namespace BAIby.Presentation
             var lowest = 100.0;
             foreach (var meter in household.PetCatalog.Get(state.Species).Meters)
                 lowest = System.Math.Min(lowest, state.Meter(meter.Meter));
-            return Mathf.Clamp((float)((lowest - 45) / 30), -1, 1);
+            var mood = Mathf.Clamp((float)((lowest - 45) / 30), -1, 1);
+            if (state.Care?.Mood == BAIby.Simulation.CareMood.Upset)
+                mood = Mathf.Min(mood, -0.7f);
+            else if (state.Care?.Mood == BAIby.Simulation.CareMood.Fussy)
+                mood = Mathf.Min(mood, -0.3f);
+            else if (FindCompanion(petSlot) is BAIby.Application.HouseholdCompanion companion && companion.PetState == state && HappyMoment(companion))
+                mood = Mathf.Max(mood, 0.8f);
+            return mood;
         }
 
         // The care a good long stroke counts as, for the species that have one.

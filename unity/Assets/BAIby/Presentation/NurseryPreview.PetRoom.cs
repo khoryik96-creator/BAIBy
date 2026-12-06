@@ -58,6 +58,7 @@ namespace BAIby.Presentation
             petBond = Label("Pet Bond", petHead, "", 22, Secondary, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, Vector2.zero);
             FitText(petBond, 16, 22);
+            BuildBondHearts();
             petVerbArea = Box("Pet care buttons", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
             petNextDay = CareTile("Pet preview next day", petVerbArea, "Next day", "NextDay", Mist, PreviewPetNextDay);
             BuildPetCareControls(panel);
@@ -94,6 +95,7 @@ namespace BAIby.Presentation
             if (switchChip != null && switchChip.gameObject.activeSelf && switchChip.transform.parent == petHead)
                 right = PlacePill((RectTransform)switchChip.transform, switchLabel, right, metrics.Heading, 260, 0);
             LayoutTitleBlock(petTitle, petBond, right, metrics.Heading);
+            LayoutBondHearts(right, metrics.Heading);
             var sheet = (RectTransform)petCare.transform;
             sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + metrics.Heading + SheetBottomPad + SheetTopPad);
             LayoutBubble(petBubble, petBubbleRect, petStatus, sheet, FeederChipLift);
@@ -109,6 +111,7 @@ namespace BAIby.Presentation
         {
             if (petStatus == null)
                 return;
+            UpdateBondHearts();
             if (petStatus.text != petBubbleText)
             {
                 LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, FeederChipLift);
@@ -132,6 +135,73 @@ namespace BAIby.Presentation
             var stays = Mathf.Min(9f, 3f + (petBubbleSeen?.Length ?? 0) * 0.04f);
             var age = now - petBubbleSince;
             petBubbleFade.alpha = age < stays ? Mathf.Clamp01(age / 0.2f) : Mathf.Clamp01(1 - (age - stays) / 0.6f);
+        }
+
+        // Bond as three hearts beside the name: the first fills on the way to Trusting, the second on the way to Best
+        // friends, the third as best friends grow closer still. A rise in bond makes them pulse.
+        private readonly Image[] bondFills = new Image[3];
+        private RectTransform bondHearts;
+        private int bondHeartsSlot = -1;
+        private double bondHeartsShown;
+        private float bondPulseAt = -10;
+
+        private void BuildBondHearts()
+        {
+            bondHearts = Box("Bond hearts", petHead, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero);
+            bondHearts.pivot = new Vector2(0, 0.5f);
+            for (var i = 0; i < bondFills.Length; i++)
+            {
+                var slot = Box("Heart " + (i + 1), bondHearts, new Vector2(i / 3f, 0), new Vector2((i + 1) / 3f, 1),
+                    new Vector2(2, 0), new Vector2(-2, 0));
+                var back = Surface(slot, new Color(0.93f, 0.45f, 0.55f, 0.22f));
+                back.sprite = Icon("Heart");
+                back.preserveAspect = true;
+                back.raycastTarget = false;
+                var fillBox = Box("Fill", slot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var fill = Surface(fillBox, new Color(0.93f, 0.45f, 0.55f, 1));
+                fill.sprite = Icon("Heart");
+                fill.preserveAspect = true;
+                fill.type = Image.Type.Filled;
+                fill.fillMethod = Image.FillMethod.Vertical;
+                fill.fillOrigin = (int)Image.OriginVertical.Bottom;
+                fill.raycastTarget = false;
+                bondFills[i] = fill;
+            }
+        }
+
+        private void PaintBondHearts(int slot, double bond)
+        {
+            if (bondHearts == null)
+                return;
+            if (slot == bondHeartsSlot && bond > bondHeartsShown + 0.01)
+                bondPulseAt = Time.unscaledTime;
+            bondHeartsSlot = slot;
+            bondHeartsShown = bond;
+            var steps = new[] { 0.0, PetState.TrustingBond, PetState.BestFriendsBond, 100.0 };
+            for (var i = 0; i < bondFills.Length; i++)
+                bondFills[i].fillAmount = Mathf.Clamp01((float)((bond - steps[i]) / (steps[i + 1] - steps[i])));
+        }
+
+        private void LayoutBondHearts(float right, float height)
+        {
+            if (bondHearts == null || petHead.rect.width <= 0)
+                return;
+            var size = Px(26);
+            var width = size * 3 + Px(6);
+            var room = Mathf.Max(0, petHead.rect.width - right - width - Px(12));
+            var name = Mathf.Min(petTitle.preferredWidth, room);
+            petTitle.rectTransform.offsetMax = new Vector2(-(petHead.rect.width - name - Px(4)), 0);
+            bondHearts.sizeDelta = new Vector2(width, size);
+            bondHearts.anchoredPosition = new Vector2(name + Px(12), 0);
+        }
+
+        private void UpdateBondHearts()
+        {
+            if (bondHearts == null)
+                return;
+            var age = Time.unscaledTime - bondPulseAt;
+            var pulse = age < 0.6f ? 1 + 0.25f * Mathf.Sin(age / 0.6f * Mathf.PI) : 1;
+            bondHearts.localScale = Vector3.one * pulse;
         }
 
         private void ShowPetRoom(HouseholdCompanion companion) => ShowPetRoom(companion, null);
@@ -391,10 +461,11 @@ namespace BAIby.Presentation
             title.text = state.Name;
             age.text = DayLine(state.Age, PetLifeTitle(state));
             favorite.text = string.Empty;
-            petTitle.text = "Care for " + state.Name;
-            var mood = MoodWord(state);
-            petBond.text = "Bond: " + BondTierName(state.BondTier) + (mood.Length > 0 ? mood : EventMood(companion)) +
-                WantLine(petSlot);
+            // The name and three hearts that fill as the bond grows; how it feels and what it wants show in the pet itself
+            // (its walk, its thought bubble) rather than in words here.
+            petTitle.text = state.Name;
+            petBond.text = string.Empty;
+            PaintBondHearts(petSlot, state.Bond);
 
             var species = household.PetCatalog.Get(state.Species);
             var shownMeters = new List<NeedMeter>();

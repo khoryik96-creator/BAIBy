@@ -11,23 +11,22 @@ namespace BAIby.Presentation
     // it naps, made from its real memories: the newest gift on its shelf, a recent photo or its latest milestone.
     public sealed partial class NurseryPreview
     {
-        // An event mood for the care line, or empty (the bar moods in MoodWord come first).
-        private string EventMood(HouseholdCompanion companion)
+        // A happy moment that shows in the pet's walk: it brought a gift lately, learned something new today, or got what
+        // it wanted this stretch.
+        private bool HappyMoment(HouseholdCompanion companion)
         {
             var state = companion?.PetState;
             if (state == null || household == null)
-                return string.Empty;
+                return false;
             var now = household.PetNow(companion.Slot);
             var gift = household.LastGiftAt(companion.Slot);
             if (gift.HasValue && now - gift.Value < TimeSpan.FromHours(2))
-                return " · Delighted";
+                return true;
             var journal = companion.PetSession?.Journal;
             var milestone = journal?.Entries.LastOrDefault(e => e.Kind == JournalKind.Milestone);
             if (milestone != null && now - milestone.At < TimeSpan.FromDays(1) && now >= milestone.At)
-                return " · Proud";
-            if (household.WantMetThisStretch(companion.Slot))
-                return " · Playful";
-            return string.Empty;
+                return true;
+            return household.WantMetThisStretch(companion.Slot);
         }
 
         // While the pet naps: what it is dreaming of (null when it is awake or has nothing to dream of yet).

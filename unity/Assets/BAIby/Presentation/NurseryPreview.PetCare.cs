@@ -573,21 +573,6 @@ namespace BAIby.Presentation
 
         // " · Restless" (a hamster is " · Fidgety") or " · Grumpy" beside the Bond tier, while it lasts; a hamster napping
         // through the day shows " · Napping".
-        private static string MoodWord(PetState state)
-        {
-            switch (state.Care?.Mood)
-            {
-                case CareMood.Fussy:
-                    return state.Species == Species.Hamster ? " · Fidgety" : state.Species == Species.Fish ? " · Skittish"
-                        : state.Species == Species.Rabbit ? " · Twitchy" : " · Restless";
-                case CareMood.Content when PetSimulation.IsNapping(state):
-                    return state.Species == Species.Rabbit ? " · Dozing" : " · Napping";
-                case CareMood.Upset:
-                    return state.Species == Species.Fish ? " · Sulky" : state.Species == Species.Rabbit ? " · Thumping" : " · Grumpy";
-                default: return string.Empty;
-            }
-        }
-
         // What the pet's health, mood, a shy skill, the rug and Away mode ask for, or null.
         private static string DescribePetCondition(PetState state)
         {
