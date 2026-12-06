@@ -76,6 +76,20 @@ def main():
         fail(f"poses mismatch: {sorted(poses)}")
     overlays = {o["path"]: o for o in layout.get("overlays", [])}
     want = {f"Hair/{s}/{p}" for s in STYLES for p in POSES} | {f"Headwear/{k}/{p}" for k in HEADWEAR for p in POSES}
+    # Hair growth states (import_hair_growth.py): the two states per style that are not the shipped hair.
+    growth = {"Curls": ("FreshTrim", "GrowingOut")}
+    want |= {f"HairGrowth/{s}/{g}/{p}" for s in STYLES for g in growth.get(s, ("FreshTrim", "ReadyForTrim")) for p in POSES}
+    for rel in sorted(o for o in want if o.startswith("HairGrowth/")):
+        ip, rp = OUT_DIR / f"{rel}.bytes", OUT_DIR / f"{rel}Regions.bytes"
+        if not ip.exists() or not rp.exists():
+            fail(f"missing {rel}(.Regions).bytes")
+            continue
+        o = overlays.get(rel, {})
+        img, reg = load(ip), load(rp)
+        if img.shape != reg.shape or img.shape[:2] != (o.get("height"), o.get("width")):
+            fail(f"{rel}: image {img.shape} / regions {reg.shape} vs layout {o.get('width')}x{o.get('height')}")
+        check_meta(ip, False)
+        check_meta(rp, False)
     if set(overlays) != want:
         fail(f"overlay set mismatch: missing {sorted(want - set(overlays))[:5]} extra {sorted(set(overlays) - want)[:5]}")
     for o in layout.get("overlays", []):

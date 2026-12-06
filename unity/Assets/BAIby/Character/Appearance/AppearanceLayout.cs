@@ -156,6 +156,26 @@ namespace BAIby.Character
 
         public static string HairPath(HairStyle style, string pose) => "Hair/" + StyleName(style) + "/" + pose;
 
+        // The hair for a growth state (HairCare): each style's shipped hair is one of its states (the fuller Curls are
+        // ready for a trim; the other styles' are growing out), and the other two are HairGrowth overlays.
+        public static string HairPath(HairStyle style, HairGrowth growth, string pose) =>
+            growth == ShippedGrowth(style) ? HairPath(style, pose)
+                : "HairGrowth/" + StyleName(style) + "/" + GrowthName(growth) + "/" + pose;
+
+        public static HairGrowth ShippedGrowth(HairStyle style) =>
+            style == HairStyle.Curls ? HairGrowth.ReadyForTrim : HairGrowth.GrowingOut;
+
+        private static string GrowthName(HairGrowth growth)
+        {
+            switch (growth)
+            {
+                case HairGrowth.FreshTrim: return "FreshTrim";
+                case HairGrowth.GrowingOut: return "GrowingOut";
+                case HairGrowth.ReadyForTrim: return "ReadyForTrim";
+                default: throw new ArgumentOutOfRangeException(nameof(growth));
+            }
+        }
+
         // Null when the look has no headwear.
         public static string HeadwearPath(Headwear headwear, string pose)
         {

@@ -400,6 +400,10 @@ namespace BAIby.Tests.Appearance
             Check(AppearanceLayout.BasePath("Sitter") == "Base/Sitter", "base path");
             Check(AppearanceLayout.RegionsPath(AppearanceLayout.BasePath("Sitter")) == "Base/SitterRegions", "base regions path");
             Check(AppearanceLayout.HairPath(HairStyle.Tuft, "WalkerRest") == "Hair/Tuft/WalkerRest", "hair path");
+            Check(AppearanceLayout.HairPath(HairStyle.Tuft, HairGrowth.GrowingOut, "Walker") == "Hair/Tuft/Walker" &&
+                  AppearanceLayout.HairPath(HairStyle.Curls, HairGrowth.ReadyForTrim, "Walker") == "Hair/Curls/Walker" &&
+                  AppearanceLayout.HairPath(HairStyle.Curls, HairGrowth.FreshTrim, "Walker") == "HairGrowth/Curls/FreshTrim/Walker",
+                "hair growth paths: each style's shipped hair is one of its states");
             Check(AppearanceLayout.HeadwearPath(Headwear.BearBeanie, "Crawler") == "Headwear/BearBeanie/Crawler", "headwear path");
             Check(AppearanceLayout.HeadwearPath(Headwear.None, "Crawler") == null, "no headwear has no overlay");
             foreach (HairStyle style in Enum.GetValues(typeof(HairStyle)))
@@ -472,8 +476,17 @@ namespace BAIby.Tests.Appearance
                 if (!layout.TryGetPoseSize(pose, out _, out _))
                     missing.Add("pose " + pose);
                 foreach (HairStyle style in Enum.GetValues(typeof(HairStyle)))
+                {
                     if (!layout.TryGetOverlay(AppearanceLayout.HairPath(style, pose), out _))
                         missing.Add(AppearanceLayout.HairPath(style, pose));
+                    // Every hair growth state (HairCare) of every style has its overlay on every pose.
+                    foreach (HairGrowth growth in Enum.GetValues(typeof(HairGrowth)))
+                    {
+                        var grown = AppearanceLayout.HairPath(style, growth, pose);
+                        if (!layout.TryGetOverlay(grown, out var found) || found.Pose != pose)
+                            missing.Add(grown);
+                    }
+                }
                 foreach (Headwear kind in Enum.GetValues(typeof(Headwear)))
                 {
                     var overlayPath = AppearanceLayout.HeadwearPath(kind, pose);

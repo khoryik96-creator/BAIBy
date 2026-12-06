@@ -59,6 +59,7 @@ namespace BAIby.Presentation
             FitText(healthButtonCaption, 14, 19);
             healthButton.gameObject.SetActive(false);
             careTiles.Add(healthButton);
+            BuildHaircutTile();
 
             doctor = new DoctorPanel(Tray("Doctor Panel", false, 378), CloseDoctor, VisitDoctorOrVet);
         }

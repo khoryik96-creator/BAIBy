@@ -408,8 +408,8 @@ namespace BAIby.Application
             return copy;
         }
 
-        // When each cat's or dog's coat was last trimmed (CoatCare), by slot, in UTC ticks. Saved while any are kept;
-        // a pet without one counts from its adoption.
+        // When each cat's or dog's coat was last trimmed (CoatCare), or a little one's hair last cut (HairCare), by slot,
+        // in UTC ticks. Saved while any are kept; without one a pet counts from its adoption (a baby a little before).
         public IReadOnlyDictionary<int, long> Trims { get; private set; } = new Dictionary<int, long>();
 
         public HouseholdManifest WithTrims(IReadOnlyDictionary<int, long> trims)

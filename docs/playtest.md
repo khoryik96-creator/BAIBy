@@ -465,6 +465,15 @@ The included character is a prototype asset for checking animation and game feed
 | Keep going to day 14 | Grown out: longer tufts, the tile reads **Trim!**, and once a day the room opens with "Pip's fur has grown into their eyes. Time for a trim!". |
 | Tap **Trim** | "Snip, snip!", a brush wiggle and stars; the tufts are gone and the tile hides until the coat grows back. The trim day is saved with the household. |
 
+## Baby hair and haircuts
+
+| Step | Expected |
+| --- | --- |
+| Adopt a baby | Its hair is growing out: Coils, Smooth and Tuft look as they always have; Curls are a little shorter than the full curls. No Haircut tile yet. |
+| Tap Next day 6 times (about ten days after the starting point) | The hair is long and a little wild (for Curls, the full curls), and a **Haircut** tile joins the care tiles. |
+| Tap **Haircut** | A snip, a happy bounce and stars, no words: the hair is short and neat, and the tile hides. Three days later it is growing out again; about ten days after the cut the tile comes back. The haircut is saved with the household. |
+| Change the hairstyle in Style while the hair is short or long | The new style shows at the same length. Journal photos keep each style's everyday hair. |
+
 ## Wants and gifts
 
 | Step | Expected |

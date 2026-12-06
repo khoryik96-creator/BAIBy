@@ -1053,6 +1053,41 @@ namespace BAIby.Application
             return true;
         }
 
+        // A little one's hair (HairCare): when it was last cut, from the same record as a pet's trims (one per slot).
+        public DateTimeOffset HairCutAt(int slot)
+        {
+            if (trims.TryGetValue(slot, out var ticks))
+                return new DateTimeOffset(ticks, TimeSpan.Zero);
+            var companion = Find(slot);
+            return HairCare.FirstCut(companion != null ? companion.AdoptedAt : now());
+        }
+
+        public HairGrowth HairOf(int slot) => HairCare.StateOf(HairCutAt(slot), PetNow(slot));
+
+        // A haircut: short and neat again from now. Returns false for a pet, or when the hair is not ready for one.
+        public bool CutHair(int slot)
+        {
+            var companion = Find(slot);
+            if (companion?.State == null || !HairCare.CanCut(HairCutAt(slot), PetNow(slot)))
+                return false;
+            var had = trims.TryGetValue(slot, out var before);
+            trims[slot] = PetNow(slot).UtcTicks;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    trims[slot] = before;
+                else
+                    trims.Remove(slot);
+                throw;
+            }
+
+            return true;
+        }
+
         // The Star Shop: what the household bought, and buying with stars (saved with the manifest).
         public IReadOnlyList<string> ShopOwned => shopOwned.AsReadOnly();
 

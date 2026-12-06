@@ -238,6 +238,9 @@ def main(argv):
     if lp.exists():
         old = {o["path"]: o for o in json.loads(lp.read_text())["overlays"]}
 
+    # Hair growth overlays come from import_hair_growth.py, not from this build: carry them over unchanged.
+    layout["overlays"].extend(o for path, o in old.items() if path.startswith("HairGrowth/"))
+
     def keep(rel, p):
         o = old.get(rel)
         if o is None:

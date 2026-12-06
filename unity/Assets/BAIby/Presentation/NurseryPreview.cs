@@ -356,7 +356,9 @@ namespace BAIby.Presentation
                 canCrawl: state?.ShowsCrawling ?? false, food: food, canWalk: state?.ShowsWalking ?? false);
             nursery.SetCondition(state?.Care.Mood ?? CareMood.Content, state?.Care.Mess ?? 0,
                 state?.Care.Condition ?? CareCondition.Well);
-            // After Present, so the look is built first for the stage that is actually shown.
+            // After Present, so the look is built first for the stage that is actually shown; with the hair as grown
+            // out as it is today (HairCare).
+            PaintHair(state);
             ApplyBabyAppearance(state?.Appearance ?? BabyAppearance.Default);
 
             if (!adopted)

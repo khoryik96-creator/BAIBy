@@ -967,6 +967,7 @@ ProgressChecks.Run();
 RescueChecks.Run();
 RecallChecks.Run();
 CoatChecks.Run();
+HairChecks.Run();
 WantChecks.Run();
 DropChecks.Run();
 LifeEventChecks.Run();

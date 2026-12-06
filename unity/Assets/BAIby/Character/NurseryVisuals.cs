@@ -61,6 +61,9 @@ namespace BAIby.Character
         private BabyAppearance shownAppearance = BabyAppearance.Default;
         // The look whose art could not be built; it is not rebuilt again unless a retry is asked for.
         private BabyAppearance failedAppearance;
+        // How grown out the hair is (HairCare); null shows each style's shipped hair. Part of every built look.
+        private HairGrowth? hairGrowth;
+        private HairGrowth? shownGrowth;
         // Null while the original art (the default look) is shown.
         private BuiltLook currentLook;
         private Sprite[] originalPoseSprites;
@@ -336,7 +339,7 @@ namespace BAIby.Character
                 appearance = BabyAppearance.Default;
             if (!retryFailed && appearance.Equals(failedAppearance))
                 return false;
-            if (appearance.Equals(shownAppearance))
+            if (appearance.Equals(shownAppearance) && GrowthFor(appearance) == shownGrowth)
                 return true;
 
             var layers = PoseLayers();
@@ -349,7 +352,8 @@ namespace BAIby.Character
 
             failedAppearance = null;
             shownAppearance = appearance;
-            if (appearance.Equals(BabyAppearance.Default))
+            shownGrowth = GrowthFor(appearance);
+            if (appearance.Equals(BabyAppearance.Default) && shownGrowth == AppearanceLayout.ShippedGrowth(appearance.HairStyle))
             {
                 currentLook = null;
                 ShowPoseSprites(layers, originalPoseSprites);
@@ -357,7 +361,7 @@ namespace BAIby.Character
                 return true;
             }
 
-            currentLook = CachedLook(appearance);
+            currentLook = CachedLook(appearance, shownGrowth.Value);
             // Poses not built yet show the original art (same size) until they are needed.
             for (int i = 0; i < layers.Length; i++)
             {
@@ -378,19 +382,27 @@ namespace BAIby.Character
             return BuildPoses(needed);
         }
 
-        private BuiltLook CachedLook(BabyAppearance appearance)
+        // The hair growth shown with a look: the one set by SetHairGrowth, or the style's shipped hair.
+        private HairGrowth GrowthFor(BabyAppearance appearance) =>
+            hairGrowth ?? AppearanceLayout.ShippedGrowth(appearance.HairStyle);
+
+        // How grown out the hair is (null: each style's shipped hair). Takes effect at the next SetAppearance, which
+        // rebuilds the look when the growth changed.
+        public void SetHairGrowth(HairGrowth? growth) => hairGrowth = growth;
+
+        private BuiltLook CachedLook(BabyAppearance appearance, HairGrowth growth)
         {
             for (int i = 0; i < builtLooks.Count; i++)
             {
                 var look = builtLooks[i];
-                if (!look.Appearance.Equals(appearance))
+                if (!look.Appearance.Equals(appearance) || look.Growth != growth)
                     continue;
                 builtLooks.RemoveAt(i);
                 builtLooks.Insert(0, look);
                 return look;
             }
 
-            var created = new BuiltLook(appearance, PoseLayers().Length);
+            var created = new BuiltLook(appearance, growth, PoseLayers().Length);
             builtLooks.Insert(0, created);
             // The look on screen is never evicted here: it is either Default or now second in the list.
             while (builtLooks.Count > CachedLooks)
@@ -407,12 +419,15 @@ namespace BAIby.Character
             var pose = Mathf.Clamp(stage, 0, 3) * 2 + (rest ? 1 : 0);
             var layers = PoseLayers();
             var original = originalPoseSprites != null ? originalPoseSprites[pose]
-                : layers[pose] != null && shownAppearance.Equals(BabyAppearance.Default) ? layers[pose].sprite : null;
+                : layers[pose] != null && currentLook == null ? layers[pose].sprite : null;
             if (original == null)
                 original = LoadSprite(Art + "Baby/" + AppearanceLayout.PoseNames[pose]);
             if (appearance == null || appearance.Equals(BabyAppearance.Default) || layers[pose] == null)
                 return original;
-            if (currentLook != null && currentLook.Appearance.Equals(appearance) && currentLook.Sprites[pose] != null)
+            // Photos keep each style's shipped hair (how long it was that day isn't recorded).
+            var photoGrowth = AppearanceLayout.ShippedGrowth(appearance.HairStyle);
+            if (currentLook != null && currentLook.Appearance.Equals(appearance) && currentLook.Growth == photoGrowth &&
+                currentLook.Sprites[pose] != null)
                 return currentLook.Sprites[pose];
 
             for (int i = 0; i < photoSprites.Count; i++)
@@ -422,11 +437,11 @@ namespace BAIby.Character
                     return kept.Look.Sprites[0] ?? original;
             }
 
-            var built = new BuiltLook(appearance, 1);
+            var built = new BuiltLook(appearance, photoGrowth, 1);
             try
             {
                 var layout = LoadAppearanceLayout();
-                built.Sprites[0] = BuildPoseSprite(layout, AppearanceLayout.PoseNames[pose], appearance,
+                built.Sprites[0] = BuildPoseSprite(layout, AppearanceLayout.PoseNames[pose], appearance, photoGrowth,
                     AppearancePalette.Targets(appearance, layout.Reference), built.Assets);
             }
             catch (System.Exception exception)
@@ -481,7 +496,8 @@ namespace BAIby.Character
                         targets = AppearancePalette.Targets(look.Appearance, layout.Reference);
                     }
 
-                    var sprite = BuildPoseSprite(layout, AppearanceLayout.PoseNames[pose], look.Appearance, targets, look.Assets);
+                    var sprite = BuildPoseSprite(layout, AppearanceLayout.PoseNames[pose], look.Appearance, look.Growth, targets,
+                        look.Assets);
                     look.Sprites[pose] = sprite;
                     layers[pose].sprite = sprite;
                 }
@@ -492,6 +508,7 @@ namespace BAIby.Character
             {
                 failedAppearance = look.Appearance;
                 shownAppearance = BabyAppearance.Default;
+                shownGrowth = AppearanceLayout.ShippedGrowth(BabyAppearance.Default.HairStyle);
                 currentLook = null;
                 ShowPoseSprites(layers, originalPoseSprites);
                 DiscardLook(look);
@@ -716,7 +733,7 @@ namespace BAIby.Character
             return appearanceLayout;
         }
 
-        private Sprite BuildPoseSprite(AppearanceLayout layout, string pose, BabyAppearance appearance,
+        private Sprite BuildPoseSprite(AppearanceLayout layout, string pose, BabyAppearance appearance, HairGrowth growth,
             AppearanceColors targets, List<Object> created)
         {
             if (!layout.TryGetPoseSize(pose, out int width, out int height))
@@ -733,7 +750,7 @@ namespace BAIby.Character
             System.Buffer.BlockCopy(LoadAppearanceSource(basePath, width, height), 0, appearancePixels, 0, length);
             System.Buffer.BlockCopy(LoadAppearanceSource(AppearanceLayout.RegionsPath(basePath), width, height),
                 0, appearanceRegions, 0, length);
-            CompositeAppearanceOverlay(layout, AppearanceLayout.HairPath(appearance.HairStyle, pose), pose, width, height);
+            CompositeAppearanceOverlay(layout, AppearanceLayout.HairPath(appearance.HairStyle, growth, pose), pose, width, height);
             var headwearPath = AppearanceLayout.HeadwearPath(appearance.Headwear, pose);
             if (headwearPath != null)
                 CompositeAppearanceOverlay(layout, headwearPath, pose, width, height);
@@ -1549,13 +1566,15 @@ namespace BAIby.Character
 
         private sealed class BuiltLook
         {
-            public BuiltLook(BabyAppearance appearance, int poseCount)
+            public BuiltLook(BabyAppearance appearance, HairGrowth growth, int poseCount)
             {
                 Appearance = appearance;
+                Growth = growth;
                 Sprites = new Sprite[poseCount];
             }
 
             public BabyAppearance Appearance { get; }
+            public HairGrowth Growth { get; }
             // Built pose sprites in PoseLayers order; null until a pose is needed.
             public Sprite[] Sprites { get; }
             // Textures and sprites owned by this look, destroyed when it leaves the cache.
