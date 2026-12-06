@@ -124,7 +124,8 @@ A **Journey** screen, reached from the level ring:
 Weeks-long goals that only grow, never lapse:
 
 1. **Dream home** (built): the Journey's **Home** page is a little house of six rooms under a roof: Garden, Playroom, Kitchen, Bedroom, Pool and Treehouse, built in that order. Each opens when enough daily goals have been met over the household's whole life (3, 9, 18, 30, 45 and 63; at most three a day, so the last is about three weeks of steady play away), and a tap on it builds it, free. A built room fills with colour and brings a drawn gift to every pet's room (`HomeProps`): a flower pot, a toy chest, a treat jar, a night lamp, a paddling pool and a climbing tree. A quiet week only means the next room waits; nothing built is ever lost. Rules in `Simulation/Care/DreamHome.cs`, saved as `<dreamhome built="n">`.
-2. **Rescue center**, a **journey map** and a **collection album** follow.
+2. **Rescue center** (built): the Journey's **Rescue** page. Volunteer at Little Paws once a day: the meet-and-greet game with the pet staying there. After three visits (any three days) a family adopts it, its photo goes on the wall (the newest six show; twelve are kept) and the next pet arrives: cats, dogs, rabbits and hamsters in turn, from the breeds the household can adopt. Titles at 1, 3, 6 and 10 pets helped (Kind helper, Foster friend, Rescue hero, Shelter of the year) pay 15, 25, 40 and 60 stars once. No room or purchase is needed, and nothing lapses. Rules in `Simulation/Pets/Shelter.cs`, saved as `<shelter>` with its photos.
+3. A **journey map** and a **collection album** follow; the Journey's tabs already read Badges, Album, Path, Home and Rescue.
 
 ## Order of work
 

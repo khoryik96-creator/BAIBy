@@ -109,6 +109,7 @@ namespace BAIby.Application
         private readonly List<PetCoat> palettes = new List<PetCoat>();
         private UpgradeRecord upgrades = UpgradeRecord.Empty;
         private int homeBuilt;
+        private ShelterRecord shelter = ShelterRecord.Empty;
         private JourneyRecord journey = JourneyRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
@@ -895,6 +896,47 @@ namespace BAIby.Application
             }
 
             return area;
+        }
+
+        // Volunteering at Little Paws Rescue (Shelter): the record, and whether today's visit is still to come.
+        public ShelterRecord Shelter => shelter;
+        public bool CanVisitShelter => Simulation.Pets.Shelter.CanVisit(shelter, PetCareDays.DayNumber(now()));
+
+        // A finished visit with the pet staying at the rescue. On its third visit it finds a family; a title reached
+        // then is celebrated at once with its stars (shown as progress news).
+        public (VisitResult Result, string Title, int Stars) VisitShelter(ShelterPhoto guest)
+        {
+            var (visited, result) = Simulation.Pets.Shelter.Visit(shelter, PetCareDays.DayNumber(now()), guest);
+            if (result == VisitResult.AlreadyToday)
+                return (result, null, 0);
+            var title = Simulation.Pets.Shelter.TitleWaiting(visited);
+            var (celebrated, stars) = Simulation.Pets.Shelter.Celebrate(visited);
+            var shelterBefore = shelter;
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            shelter = celebrated;
+            if (stars > 0)
+            {
+                var (next, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), stars);
+                var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+                pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                    pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore, next.Level);
+                progress = next;
+            }
+
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                shelter = shelterBefore;
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return (result, title?.Name, stars);
         }
 
         // Buys an upgrade's next level with stars: ready at once, or building with a countdown (levels 3 to 5).
@@ -2200,6 +2242,7 @@ namespace BAIby.Application
             palettes.AddRange(manifest.Palettes);
             upgrades = manifest.Upgrades;
             homeBuilt = manifest.HomeBuilt;
+            shelter = manifest.Shelter;
             journey = manifest.Journey;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
@@ -2377,6 +2420,8 @@ namespace BAIby.Application
                 manifest = manifest.WithUpgrades(upgrades);
             if (homeBuilt > 0)
                 manifest = manifest.WithHomeBuilt(homeBuilt);
+            if (!shelter.IsEmpty)
+                manifest = manifest.WithShelter(shelter);
             if (!journey.IsEmpty)
                 manifest = manifest.WithJourney(journey);
             var keptMinds = new Dictionary<int, Personality>();

@@ -20,9 +20,13 @@ namespace BAIby.Presentation
         {
             journeyPanel = new JourneyPanel(Tray("Journey Panel", false, JourneyPanel.Height), CloseJourney, ClaimBadge);
             dreamHomePage = new DreamHomePage(journeyPanel.HomePage, TapHomeArea);
+            shelterPage = new ShelterPage(journeyPanel.RescuePage, StartShelterVisit);
         }
 
-        private void ShowJourney()
+        private void ShowJourney() => ShowJourney(-1);
+
+        // Opens the Journey on a page (-1: on whatever is waiting).
+        private void ShowJourney(int page)
         {
             if (household == null)
                 return;
@@ -32,10 +36,12 @@ namespace BAIby.Presentation
             ApplyHouseholdView();
             journeyPanel.Root.SetActive(true);
             // Straight to what is waiting: a badge to claim first, else a room to build.
-            journeyPanel.ShowPage(Journey.Claimable(household.Journey) == 0 && household.HomeBuildable.HasValue ? 3 : 0);
+            journeyPanel.ShowPage(page >= 0 ? page : Journey.Claimable(household.Journey) == 0 && household.HomeBuildable.HasValue ? 3 : 0);
             journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now));
             dreamHomePage.Feedback.text = "";
+            shelterPage.Feedback.text = "";
             ShowDreamHome();
+            ShowShelter();
             journeyPanel.ShowShelves(Shelves());
             journeyPanel.ShowLives(Lives());
         }
@@ -139,10 +145,10 @@ namespace BAIby.Presentation
             private readonly Image[][] medals;
             private readonly Button[] claims;
 
-            private static readonly string[] PageNames = { "Badges", "Collection", "Life path", "Home" };
-            private readonly RectTransform[] pages = new RectTransform[4];
-            private readonly Image[] tabGrounds = new Image[4];
-            private readonly Text[] tabLabels = new Text[4];
+            private static readonly string[] PageNames = { "Badges", "Album", "Path", "Home", "Rescue" };
+            private readonly RectTransform[] pages = new RectTransform[5];
+            private readonly Image[] tabGrounds = new Image[5];
+            private readonly Text[] tabLabels = new Text[5];
             private readonly Image[] shelfFills = new Image[6];
             private readonly RectTransform[] shelfBars = new RectTransform[6];
             private readonly Text[] shelfTitles = new Text[6];
@@ -156,11 +162,13 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Text Feedback { get; }
             public RectTransform HomePage => pages[3];
+            public RectTransform RescuePage => pages[4];
 
             public JourneyPanel(RectTransform content, Action close, Action<BadgeKind> claim)
             {
                 Root = content.parent.gameObject;
-                // Four pages under a segmented control: badges and the streak, the collection, each life path, and the dream home.
+                // Five pages under a segmented control: badges and the streak, the collection album, each life path, the dream
+                // home and the rescue center.
                 var tabs = Box("Journey Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(tabs, 0, 1, TabsTop, TabsTop + 60, 3, 3);
                 SoftShapes.Radius(Surface(tabs, Mist), Px(16));
