@@ -59,6 +59,14 @@ namespace BAIby.Character
         private Look look;
         private Sprite awakeSprite;
         private Sprite blinkSprite;
+        // Faces from the same eyes: a happy squint ("^ ^") while it is stroked, booped or delighted, and heavy sleepy
+        // lids when it is tired or low.
+        private Sprite happySprite;
+        private Sprite sleepySprite;
+        private bool drowsy;
+        // The drawings on soft grids (PetBody), so the head, feet and chest can move on their own.
+        private PetBody awakeBody;
+        private PetBody restBody;
         private Sprite restSprite;
         // Blinks: a drawn pet with known eyes (PetEyes) closes them for a moment every few seconds while awake; a cat
         // stroked gives a slow blink back.
@@ -242,6 +250,9 @@ namespace BAIby.Character
 
         public void SetMood(float value) => mood = Mathf.Clamp(value, -1, 1);
 
+        // Tired but not yet asleep: heavy lids, and now and then the head nods as it dozes off.
+        public void SetDrowsy(bool value) => drowsy = value;
+
         private float Low => Mathf.Max(0, -mood);
         private float Glad => Mathf.Max(0, mood);
 
@@ -368,8 +379,9 @@ namespace BAIby.Character
             blinkNext = start + length + 2.2f + (float)idleRandom.NextDouble() * 3.8f;
         }
 
-        // Swaps in the eyes-closed pose for a blink (or two in a row), only while the pet is awake.
-        private void UpdateBlink(float now, float resting)
+        // Swaps in the eyes-closed pose for a blink (or two in a row), only while the pet is awake; between blinks, the
+        // happy or sleepy face when it feels that way.
+        private void UpdateBlink(float now, float resting, bool glad)
         {
             if (awakeSprite == null)
                 return;
@@ -378,7 +390,11 @@ namespace BAIby.Character
             float t = now - blinkStart;
             bool closedNow = blinkSprite != null && resting < .05f &&
                 ((t >= 0 && t < blinkLength) || (blinkTwice && t >= blinkLength + .12f && t < blinkLength * 2 + .12f));
-            var shown = closedNow ? blinkSprite : awakeSprite;
+            bool sleepyNow = drowsy || Low > .5f;
+            var shown = closedNow ? blinkSprite
+                : glad && happySprite != null ? happySprite
+                : sleepyNow && sleepySprite != null ? sleepySprite
+                : awakeSprite;
             if (awake.sprite != shown)
                 awake.sprite = shown;
         }
@@ -496,6 +512,8 @@ namespace BAIby.Character
             shade = AddLayer(transform, "Pet contact shade", SoftShape(true), new Color32(89, 68, 56, 56), -5);
             awake = AddLayer(rig, "Pet awake artwork", null, Color.white, 1);
             rest = AddLayer(rig, "Pet rest artwork", null, Color.white, 2);
+            awakeBody = new PetBody(awake);
+            restBody = new PetBody(rest);
             placeholder = SoftShape(false);
             habitatBack = AddLayer(transform, "Pet habitat back", null, Color.white, -6);
             habitatCastle = AddLayer(transform, "Pet habitat castle", null, Color.white, -5);
@@ -675,7 +693,7 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(key.Stage, resting);
             int width, height;
             byte[] pixels;
-            byte[] closed = null;
+            byte[] closed = null, happy = null, sleepy = null;
             var blink = !resting && downsample == 1 && owner == lookAssets;
             var drawnFur = false;
             if (HasDrawnArt(key))
@@ -695,14 +713,19 @@ namespace BAIby.Character
                 {
                     closed = (byte[])pixels.Clone();
                     PetEyes.Close(closed, width, height, box, bottomUp: true);
+                    happy = (byte[])pixels.Clone();
+                    PetEyes.Paint(happy, width, height, box, true, PetEyes.Face.Happy);
+                    sleepy = (byte[])pixels.Clone();
+                    PetEyes.Paint(sleepy, width, height, box, true, PetEyes.Face.Sleepy);
                 }
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                 {
                     var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);
                     var accent = AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3));
                     DrawnPetArt.Wear(pixels, wear, accent);
-                    if (closed != null)
-                        DrawnPetArt.Wear(closed, wear, accent);
+                    foreach (var face in new[] { closed, happy, sleepy })
+                        if (face != null)
+                            DrawnPetArt.Wear(face, wear, accent);
                 }
             }
             else
@@ -716,7 +739,7 @@ namespace BAIby.Character
 
             // The procedural fringe moves the canvas, so a fringed coat does not blink.
             if (key.Fur != CoatState.Neat && !drawnFur)
-                closed = null;
+                closed = happy = sleepy = null;
             if (key.Fur != CoatState.Neat && !drawnFur)
                 pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
                     out width, out height);
@@ -730,9 +753,17 @@ namespace BAIby.Character
                 artFacing = FacingOf(pixels, width, height);
             if (blink)
             {
-                if (closed != null)
-                    AppearanceRecolor.BleedTransparentEdges(closed, width, height);
-                blinkSprite = closed != null ? MakeSprite(closed, width, height, downsample, key.Species + " " + pose + " blink", owner) : null;
+                Sprite Face(byte[] face, string name)
+                {
+                    if (face == null)
+                        return null;
+                    AppearanceRecolor.BleedTransparentEdges(face, width, height);
+                    return MakeSprite(face, width, height, downsample, key.Species + " " + pose + " " + name, owner);
+                }
+
+                blinkSprite = Face(closed, "blink");
+                happySprite = Face(happy, "happy");
+                sleepySprite = Face(sleepy, "sleepy");
             }
 
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
@@ -918,7 +949,6 @@ namespace BAIby.Character
 
             float resting = Mathf.SmoothStep(0, 1, restBlend);
             SetAlpha(awake, 1 - resting);
-            UpdateBlink(now, resting);
             SetAlpha(rest, resting);
 
             float active = sinceCue < CueDuration ? Mathf.Sin(Mathf.Clamp01(sinceCue / CueDuration) * Mathf.PI) : 0;
@@ -967,6 +997,10 @@ namespace BAIby.Character
             // The walk: eased along the floor, with steps (a trot, a scurry or hops) and a lean into the direction.
             float stepHop = 0;
             float stepLean = 0;
+            // The body's own bends (PetBody): the head turns about the neck, the feet swing, the top leans.
+            float headTurn = 0;
+            float feet = 0;
+            float lean = 0;
             float moving = 0;
             float stepClock = 0;
             var gait = Gait();
@@ -1002,6 +1036,10 @@ namespace BAIby.Character
                 float step = stepClock * gait.Steps * Mathf.PI;
                 stepHop = Mathf.Abs(Mathf.Sin(step)) * gait.Bounce * moving * (1 - .5f * Low + .35f * Glad);
                 stepLean = (Mathf.Sin(step * 2) * gait.Rock - 4f * roamDir) * moving;
+                // A waddle: the feet swing out on each step under a steadier head, and the body leans forward.
+                feet = Mathf.Sin(step) * .035f * moving;
+                headTurn -= Mathf.Sin(step) * 3f * moving;
+                lean += .03f * artFacing * moving;
             }
 
             if (idleMove != IdleMove.None && (idleT >= 1 || busy))
@@ -1017,7 +1055,9 @@ namespace BAIby.Character
             // A turn is a quick flip, not a squash: the pose never gets thinner than about a third of its width.
             float turnScale = (facingShown < 0 ? -1 : 1) * (.35f + .65f * Mathf.Abs(facingShown));
 
-            float idleTilt = idleMove == IdleMove.Tilt ? 7f * idleSide * idleBell : 0;
+            // A head tilt is mostly the head, turning on the neck.
+            float idleTilt = idleMove == IdleMove.Tilt ? 2f * idleSide * idleBell : 0;
+            headTurn += idleMove == IdleMove.Tilt ? 13f * idleSide * idleBell : 0;
             float idleHop = idleMove == IdleMove.Hop ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * .35f * idleBell : 0;
             float idleStretch = idleMove == IdleMove.Stretch ? idleBell : 0;
             // Looking the other way flips the pose for a moment, with a quick turn at each end.
@@ -1029,7 +1069,8 @@ namespace BAIby.Character
             float boopT = Mathf.Clamp01((now - boopStarted) / .7f);
             float boop = boopT < 1 ? Mathf.Sin(boopT * Mathf.PI) : 0;
             float boopHop = boop * Mathf.Abs(Mathf.Sin(boopT * Mathf.PI * 2)) * .3f;
-            idleTilt += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 6f;
+            idleTilt += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 2f;
+            headTurn += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 8f;
             hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(Mathf.Max(idleHop, happy), boopHop), stepHop));
             idleTilt += stepLean;
             float breath = Mathf.Sin(now * 2.1f) * Mathf.Lerp(.010f, .005f, resting);
@@ -1043,7 +1084,9 @@ namespace BAIby.Character
             float strokeT = (now - purrStarted) / .6f;
             float stroked = strokeT >= 0 && strokeT < 1 ? Mathf.Sin(strokeT * Mathf.PI) : 0;
             purr += Mathf.Sin(now * 30f) * stroked;
-            idleTilt += stroked * 4f * -roamDir;
+            idleTilt += stroked * 1.5f * -roamDir;
+            // Leaning its head into the hand.
+            headTurn += stroked * 9f * -roamDir;
 
             float scale = pixelScale * (float)RuntimeScale();
             float squash = 1 - .05f * eat + .03f * Mathf.Sin(pop * Mathf.PI);
@@ -1099,12 +1142,40 @@ namespace BAIby.Character
             hazeShown = Mathf.MoveTowards(hazeShown, hazeTarget, Time.unscaledDeltaTime * .5f);
 
             rig.localPosition = new Vector3(x, floorY + lift + .32f * hop - .02f * eat, 0);
-            // Eating nods the head; a stretch rises tall and thin, then settles.
-            float nod = eat > 0 ? Mathf.Sin(sinceCue * 9f) * 3f * eat : 0;
-            rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt) + nod);
+            // Eating: leaning in to the food with munching nods of the head. Grooming turns the head side to side.
+            headTurn -= artFacing * Mathf.Abs(Mathf.Sin(sinceCue * 9f)) * 8f * eat;
+            lean += .03f * artFacing * eat;
+            headTurn += 6f * groom;
+            // Drowsy: every few seconds the head drops as it nods off, then lifts again.
+            if (drowsy && !swims)
+                headTurn -= artFacing * Mathf.Pow(Mathf.Max(0, Mathf.Sin(now * .8f)), 10) * 10f * (1 - resting);
+            rig.localRotation = Quaternion.Euler(0, 0, 1.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt));
             rig.localScale = new Vector3(
-                idleFlip * turnScale * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
+                idleFlip * turnScale * scale * (1 + closer + .02f * eat - .04f * idleStretch),
                 scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh), 1);
+
+            // Happy face: stroked, booped, delighted by care, a welcome, binkies or a happy hop.
+            bool glad = !shy && (now - boopStarted < .9f || now - purrStarted < 1f ||
+                (sinceCue > .25f && sinceCue < CueDuration && (cue == PetVerb.Pet || cue == PetVerb.GentleHold ||
+                    cue == PetVerb.Wand || cue == PetVerb.Fetch || cue == PetVerb.Walk || cue == PetVerb.FloorTime)) ||
+                now - reunionStarted < reunionBounces * bounceTime || sinceBinky < circuit + binkies * BinkyTime ||
+                idleMove == IdleMove.Hop);
+            UpdateBlink(now, resting, glad);
+            var bend = new PetBody.Bend
+            {
+                Head = swims ? 0 : headTurn,
+                Lean = swims ? 0 : lean,
+                Feet = swims ? 0 : feet,
+                Breath = Mathf.Sin(now * 2.1f) * .022f,
+                Squish = stroked,
+                Ripple = swims ? .012f : 0,
+                RipplePhase = now * 5f,
+            };
+            awakeBody?.Draw(bend);
+            bend.Lying = true;
+            bend.Head = bend.Lean = bend.Feet = 0;
+            bend.Breath = (Mathf.Sin(now * 1.3f) * .5f + .5f) * .035f;
+            restBody?.Draw(bend);
 
             if (habitatBack.enabled)
             {
@@ -1286,6 +1357,8 @@ namespace BAIby.Character
             lookAssets.Clear();
             awakeSprite = null;
             blinkSprite = null;
+            happySprite = null;
+            sleepySprite = null;
             restSprite = null;
             awakeFailed = false;
             restFailed = false;
@@ -1356,6 +1429,8 @@ namespace BAIby.Character
 
         private void OnDestroy()
         {
+            awakeBody?.Destroy();
+            restBody?.Destroy();
             DiscardHabitat();
             DiscardLook();
             ReleasePortraits();

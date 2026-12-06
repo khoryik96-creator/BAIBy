@@ -4,12 +4,16 @@ using System.Globalization;
 
 namespace BAIby.Character
 {
-    // Where a drawn pet's eyes are, so it can blink (Resources/BAIby/PetArt/Eyes.txt, docs/pet-art-spec.md). Every coat of a
-    // breed shares its drawing, so the eyes are listed once per breed and awake pose. Close paints a closed eye over each:
-    // a lid in the fur colour just above the eye, and a soft curved line where the lashes meet.
+    // Where a drawn pet's eyes are, so it can blink and make faces (Resources/BAIby/PetArt/Eyes.txt,
+    // docs/pet-art-spec.md). Every coat of a breed shares its drawing, so the eyes are listed once per breed and awake
+    // pose. Paint draws a face over each eye: closed (a lid in the fur colour and a soft downward curve where the lashes
+    // meet), happy (the lid with an upward "^" curve, a smiling squint) or sleepy (the lid lowered halfway, so the lower
+    // half of the eye still shows under a heavy lid line).
     public static class PetEyes
     {
         public const string Path = "BAIby/PetArt/Eyes";
+
+        public enum Face { Closed, Happy, Sleepy }
 
         public readonly struct Box
         {
@@ -59,7 +63,11 @@ namespace BAIby.Character
 
         // Paints both eyes closed on an RGBA pose. Rows run from the top when bottomUp is false (PNG order) or from the
         // bottom (Unity's texture order); the boxes are always from the top-left.
-        public static void Close(byte[] pixels, int width, int height, IReadOnlyList<Box> eyes, bool bottomUp)
+        public static void Close(byte[] pixels, int width, int height, IReadOnlyList<Box> eyes, bool bottomUp) =>
+            Paint(pixels, width, height, eyes, bottomUp, Face.Closed);
+
+        // Paints a face over both eyes (see the class comment).
+        public static void Paint(byte[] pixels, int width, int height, IReadOnlyList<Box> eyes, bool bottomUp, Face face)
         {
             if (pixels == null)
                 throw new ArgumentNullException(nameof(pixels));
@@ -68,10 +76,10 @@ namespace BAIby.Character
             if (eyes == null)
                 return;
             foreach (var eye in eyes)
-                CloseOne(pixels, width, height, eye, bottomUp);
+                PaintOne(pixels, width, height, eye, bottomUp, face);
         }
 
-        private static void CloseOne(byte[] pixels, int width, int height, Box eye, bool bottomUp)
+        private static void PaintOne(byte[] pixels, int width, int height, Box eye, bool bottomUp, Face face)
         {
             // A little bigger than the eye, so its outline is covered too.
             double cx = (eye.Left + eye.Right) / 2.0, cy = (eye.Top + eye.Bottom) / 2.0;
@@ -81,6 +89,8 @@ namespace BAIby.Character
 
             int x0 = Math.Max(0, (int)Math.Floor(cx - rx - 2)), x1 = Math.Min(width - 1, (int)Math.Ceiling(cx + rx + 2));
             int y0 = Math.Max(0, (int)Math.Floor(cy - ry - 2)), y1 = Math.Min(height - 1, (int)Math.Ceiling(cy + ry + 2));
+            // A sleepy lid comes down to just above the middle of the eye, arching a little; below it the eye shows.
+            double LidLine(double tc) => cy + ry * .2 - ry * .1 * (1 - tc * tc);
             for (var y = y0; y <= y1; y++)
                 for (var x = x0; x <= x1; x++)
                 {
@@ -93,14 +103,23 @@ namespace BAIby.Character
                         continue;
                     // Soft edge, and a touch of shade toward the lower lid.
                     double cover = d < .82 ? 1 : (1 - d) / .18;
+                    if (face == Face.Sleepy)
+                    {
+                        // Only above the lid line (with a pixel of softening), and in the eye's own width.
+                        double tc = Math.Max(-1, Math.Min(1, (x - cx) / (rx * .86)));
+                        cover *= Math.Max(0, Math.Min(1, LidLine(tc) - y + .5));
+                    }
+
+                    if (cover <= 0)
+                        continue;
                     double shade = 1 - .07 * Math.Max(0, dy);
                     for (var c = 0; c < 3; c++)
                         pixels[i + c] = Mix(pixels[i + c], lid[c] * shade, cover);
                 }
 
-            // The closed eye: a gentle downward curve across the lower middle of the lid.
-            double half = rx * .72, thick = Math.Max(1.6, rx * .16);
-            double baseY = cy + ry * .08, sag = ry * .28;
+            // The line: a gentle downward curve for a closed eye, an upward "^" for a happy one, and the heavy lid's edge
+            // for a sleepy one.
+            double half = rx * (face == Face.Sleepy ? .86 : .72), thick = Math.Max(1.6, rx * (face == Face.Closed ? .16 : .19));
             for (var y = y0; y <= y1; y++)
                 for (var x = x0; x <= x1; x++)
                 {
@@ -108,7 +127,9 @@ namespace BAIby.Character
                     if (t < -1.15 || t > 1.15)
                         continue;
                     double tc = Math.Max(-1, Math.Min(1, t));
-                    double curveY = baseY + sag * (1 - tc * tc);
+                    double curveY = face == Face.Happy ? cy + ry * .3 - ry * .5 * (1 - tc * tc)
+                        : face == Face.Sleepy ? LidLine(tc)
+                        : cy + ry * .08 + ry * .28 * (1 - tc * tc);
                     double px = cx + tc * half;
                     double dist = Math.Sqrt((x - px) * (x - px) + (y - curveY) * (y - curveY));
                     double ink = Math.Max(0, Math.Min(1, thick / 2 + .6 - dist));

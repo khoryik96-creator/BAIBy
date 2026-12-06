@@ -64,11 +64,12 @@ namespace BAIby.Tests.Appearance
                 if (closedChecked >= 12 && pair.Key != "Dog/Poodle/GrownAwake")
                     continue;
                 var pixels = Png.Read(file, size.Width, size.Height);
+                foreach (var face in new[] { PetEyes.Face.Closed, PetEyes.Face.Happy, PetEyes.Face.Sleepy })
                 foreach (var bottomUp in new[] { false, true })
                 {
                     var source = bottomUp ? Flip(pixels, size.Width, size.Height) : pixels;
                     var closed = (byte[])source.Clone();
-                    PetEyes.Close(closed, size.Width, size.Height, pair.Value, bottomUp);
+                    PetEyes.Paint(closed, size.Width, size.Height, pair.Value, bottomUp, face);
                     int inside = 0, outside = 0;
                     for (var y = 0; y < size.Height; y++)
                         for (var x = 0; x < size.Width; x++)
@@ -79,7 +80,7 @@ namespace BAIby.Tests.Appearance
                             if (Near(left, x, y) || Near(right, x, y)) inside++;
                             else outside++;
                         }
-                    check(inside > 0 && outside == 0, pair.Key + " closes its eyes and nothing else (" + inside + ", " + outside +
+                    check(inside > 0 && outside == 0, pair.Key + " paints a " + face + " face on its eyes and nothing else (" + inside + ", " + outside +
                         (bottomUp ? ", bottom-up)" : ")"));
                 }
 

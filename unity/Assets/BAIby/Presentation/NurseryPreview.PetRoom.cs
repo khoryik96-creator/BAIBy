@@ -16,6 +16,8 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         private const double SleepyEnergy = 30;
+        // Below this (and above SleepyEnergy) a pet is drowsy: heavy lids and a nodding head.
+        private const double DrowsyEnergy = 45;
 
         // A property, not a static field: the tints live in another part of this partial class, and static fields
         // across partial files may initialise in either order, which left every pet tile transparent.
@@ -504,6 +506,7 @@ namespace BAIby.Presentation
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
             petStage.SetTrust((int)state.BondTier);
             petStage.SetMood(PetMoodOf(state));
+            petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
             // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
             var helperLine = TakeHelperLine(petSlot, state.Name, true);
             if (helperLine != null)
