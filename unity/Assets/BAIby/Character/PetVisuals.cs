@@ -58,7 +58,15 @@ namespace BAIby.Character
         private readonly Dictionary<string, bool> drawnArt = new Dictionary<string, bool>();
         private Look look;
         private Sprite awakeSprite;
+        private Sprite blinkSprite;
         private Sprite restSprite;
+        // Blinks: a drawn pet with known eyes (PetEyes) closes them for a moment every few seconds while awake; a cat
+        // stroked gives a slow blink back.
+        private static Dictionary<string, PetEyes.Box[]> eyes;
+        private float blinkStart = -100;
+        private float blinkLength;
+        private float blinkNext;
+        private bool blinkTwice;
         private bool awakeFailed;
         private bool restFailed;
         private bool wantsRest;
@@ -340,6 +348,57 @@ namespace BAIby.Character
         {
             cue = verb;
             cueStarted = Time.unscaledTime;
+            // A stroked cat answers with a slow blink: a cat's "I trust you".
+            if (verb == PetVerb.Pet && look != null && look.Species == Species.Cat)
+                StartBlink(cueStarted + .45f, .75f, false);
+        }
+
+        private void StartBlink(float start, float length, bool twice)
+        {
+            blinkStart = start;
+            blinkLength = length;
+            blinkTwice = twice;
+            blinkNext = start + length + 2.2f + (float)idleRandom.NextDouble() * 3.8f;
+        }
+
+        // Swaps in the eyes-closed pose for a blink (or two in a row), only while the pet is awake.
+        private void UpdateBlink(float now, float resting)
+        {
+            if (awakeSprite == null)
+                return;
+            if (blinkSprite != null && now >= blinkNext && resting < .05f)
+                StartBlink(now, .13f, idleRandom.Next(4) == 0);
+            float t = now - blinkStart;
+            bool closedNow = blinkSprite != null && resting < .05f &&
+                ((t >= 0 && t < blinkLength) || (blinkTwice && t >= blinkLength + .12f && t < blinkLength * 2 + .12f));
+            var shown = closedNow ? blinkSprite : awakeSprite;
+            if (awake.sprite != shown)
+                awake.sprite = shown;
+        }
+
+        // The eye boxes for a drawn pose, or null when its eyes are not known (it then never blinks).
+        private static PetEyes.Box[] EyesOf(Look key, string pose)
+        {
+            if (eyes == null)
+            {
+                var asset = Resources.Load<TextAsset>(PetEyes.Path);
+                try
+                {
+                    eyes = PetEyes.Parse(asset != null ? asset.text : null);
+                }
+                catch (System.FormatException exception)
+                {
+                    Debug.LogWarning("Pet eyes could not be read, so pets will not blink: " + exception.Message);
+                    eyes = new Dictionary<string, PetEyes.Box[]>();
+                }
+                finally
+                {
+                    if (asset != null)
+                        Resources.UnloadAsset(asset);
+                }
+            }
+
+            return eyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var box) ? box : null;
         }
 
         // A little "new arrival" pop, for adoption and the breed picker.
@@ -609,6 +668,8 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(key.Stage, resting);
             int width, height;
             byte[] pixels;
+            byte[] closed = null;
+            var blink = !resting && downsample == 1 && owner == lookAssets;
             var drawnFur = false;
             if (HasDrawnArt(key))
             {
@@ -622,9 +683,20 @@ namespace BAIby.Character
                 pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose)
                     : DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
                 drawnFur = groomed;
+                // The same pose with its eyes closed, for blinking (only the room's own awake pet).
+                if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
+                {
+                    closed = (byte[])pixels.Clone();
+                    PetEyes.Close(closed, width, height, box, bottomUp: true);
+                }
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
-                    DrawnPetArt.Wear(pixels, LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height),
-                        AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3)));
+                {
+                    var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);
+                    var accent = AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3));
+                    DrawnPetArt.Wear(pixels, wear, accent);
+                    if (closed != null)
+                        DrawnPetArt.Wear(closed, wear, accent);
+                }
             }
             else
             {
@@ -635,6 +707,9 @@ namespace BAIby.Character
                     out width, out height);
             }
 
+            // The procedural fringe moves the canvas, so a fringed coat does not blink.
+            if (key.Fur != CoatState.Neat && !drawnFur)
+                closed = null;
             if (key.Fur != CoatState.Neat && !drawnFur)
                 pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
                     out width, out height);
@@ -646,10 +721,21 @@ namespace BAIby.Character
             AppearanceRecolor.BleedTransparentEdges(pixels, width, height);
             if (!resting && owner == lookAssets)
                 artFacing = FacingOf(pixels, width, height);
+            if (blink)
+            {
+                if (closed != null)
+                    AppearanceRecolor.BleedTransparentEdges(closed, width, height);
+                blinkSprite = closed != null ? MakeSprite(closed, width, height, downsample, key.Species + " " + pose + " blink", owner) : null;
+            }
 
+            return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
+        }
+
+        private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
+        {
             int length = width * height * AppearanceRecolor.Channels;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            texture.name = key.Species + " " + pose + " " + label;
+            texture.name = name;
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
             var data = texture.GetPixelData<byte>(0);
@@ -825,6 +911,7 @@ namespace BAIby.Character
 
             float resting = Mathf.SmoothStep(0, 1, restBlend);
             SetAlpha(awake, 1 - resting);
+            UpdateBlink(now, resting);
             SetAlpha(rest, resting);
 
             float active = sinceCue < CueDuration ? Mathf.Sin(Mathf.Clamp01(sinceCue / CueDuration) * Mathf.PI) : 0;
@@ -1191,6 +1278,7 @@ namespace BAIby.Character
                 Destroy(asset);
             lookAssets.Clear();
             awakeSprite = null;
+            blinkSprite = null;
             restSprite = null;
             awakeFailed = false;
             restFailed = false;
