@@ -50,7 +50,7 @@ namespace BAIby.Simulation
         public const int GoalStars = 25;
 
         public static bool IsToddler(BabyState state) =>
-            state != null && state.CanWalk && state.HasFirstWords && TalkRules.TierOf(state.Age, state.Bond) == TalkTier.Toddler;
+            state != null && state.CanWalk && state.HasFirstWords && TalkRules.TierOf(state) == TalkTier.Toddler;
 
         public static int FoodCount => Enum.GetValues(typeof(Food)).Length;
 

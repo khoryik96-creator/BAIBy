@@ -80,9 +80,22 @@ namespace BAIby.Simulation
             return next == null ? ActionStatus.Free : new ActionStatus(ActionGate.Waiting, next.Open);
         }
 
-        // Photos: so many left today, or none until midnight.
-        public static ActionStatus Photos(int left, DateTimeOffset now) =>
-            left > 0 ? new ActionStatus(ActionGate.Ready, left: left) : new ActionStatus(ActionGate.DoneToday, NextDay(now));
+        // Photos: so many left today, or none until the little one's next day of age (backAt, from NextAgeDay), which
+        // is when JournalRules.PhotosLeft counts afresh; midnight when no such instant is given.
+        public static ActionStatus Photos(int left, DateTimeOffset now, DateTimeOffset? backAt = null) =>
+            left > 0 ? new ActionStatus(ActionGate.Ready, left: left)
+                : new ActionStatus(ActionGate.DoneToday, backAt.HasValue && backAt.Value > now ? backAt.Value : NextDay(now));
+
+        // The instant the next whole day of age starts, for an age measured at a checkpoint: photos are counted per day
+        // of age (JournalRules.DayOf), which turns at the time of day the companion arrived, not at midnight.
+        public static DateTimeOffset NextAgeDay(DateTimeOffset checkpoint, TimeSpan age, DateTimeOffset now)
+        {
+            var ageTicks = Math.Max(0, age.Ticks);
+            var elapsed = Math.Max(0, (now - checkpoint).Ticks);
+            var ageNow = ageTicks > long.MaxValue - elapsed ? long.MaxValue : ageTicks + elapsed;
+            var intoDay = ageNow % TimeSpan.TicksPerDay;
+            return now + TimeSpan.FromTicks(TimeSpan.TicksPerDay - intoDay);
+        }
 
         // The everyday present: Ready when it is on the floor, else Waiting until it comes.
         public static ActionStatus Present(bool ready, DateTimeOffset nextAt, DateTimeOffset now) =>

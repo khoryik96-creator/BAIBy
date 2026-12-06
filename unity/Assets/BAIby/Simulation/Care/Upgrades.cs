@@ -26,7 +26,7 @@ namespace BAIby.Simulation
         public UpgradeItem? Building { get; }
         public long ReadyTicks { get; }
         public DateTimeOffset? ReadyAt => Building.HasValue ? new DateTimeOffset(ReadyTicks, TimeSpan.Zero) : (DateTimeOffset?)null;
-        public IReadOnlyList<int> Levels => levels;
+        public IReadOnlyList<int> Levels => Array.AsReadOnly(levels);
         public bool IsEmpty => Building == null && levels.All(level => level == 0);
 
         public int LevelOf(UpgradeItem item)

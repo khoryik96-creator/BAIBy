@@ -35,8 +35,8 @@ namespace BAIby.Simulation
         public long LastDay { get; }
         public int Streak { get; }
         public int Best { get; }
-        public IReadOnlyList<long> Counts => counts;
-        public IReadOnlyList<int> Claimed => claimed;
+        public IReadOnlyList<long> Counts => Array.AsReadOnly(counts);
+        public IReadOnlyList<int> Claimed => Array.AsReadOnly(claimed);
         public bool IsEmpty => LastDay == long.MinValue && counts.All(n => n == 0) && claimed.All(n => n == 0);
 
         public long CountOf(BadgeKind kind) => kind == BadgeKind.Streak ? Best : counts[(int)kind];
@@ -56,7 +56,7 @@ namespace BAIby.Simulation
         public const int Tiers = 3;
         public const int StreakBonusDay = 7;
         public const int StreakBonusStars = 30;
-        public static readonly int[] TierStars = { 10, 25, 50 };
+        public static readonly IReadOnlyList<int> TierStars = Array.AsReadOnly(new[] { 10, 25, 50 });
 
         public static readonly IReadOnlyList<BadgeKind> Kinds = new[]
             { BadgeKind.Meals, BadgeKind.Presents, BadgeKind.Perfect, BadgeKind.Arcade, BadgeKind.Upgrades, BadgeKind.Streak, BadgeKind.Goals };

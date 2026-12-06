@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BAIby.Simulation.Pets
 {
@@ -36,9 +37,10 @@ namespace BAIby.Simulation.Pets
         public const double HighBar = 75;
         public const int StreakDays = 7;
         public const int RareStars = 30;
-        public static readonly PetCoat[] PaletteCoats = { PetCoat.Bubblegum, PetCoat.Mint, PetCoat.Lavender, PetCoat.Sky, PetCoat.Sunset };
+        public static readonly IReadOnlyList<PetCoat> PaletteCoats =
+            Array.AsReadOnly(new[] { PetCoat.Bubblegum, PetCoat.Mint, PetCoat.Lavender, PetCoat.Sky, PetCoat.Sunset });
 
-        public static bool IsPaletteCoat(PetCoat coat) => Array.IndexOf(PaletteCoats, coat) >= 0;
+        public static bool IsPaletteCoat(PetCoat coat) => PaletteCoats.Contains(coat);
 
         // When the next everyday present appears; a present basket upgrade brings it sooner.
         public static DateTimeOffset NextDropAt(DropRecord record, long seed, TimeSpan sooner = default) =>
@@ -54,7 +56,7 @@ namespace BAIby.Simulation.Pets
         // present (50%) and the run starts over either way.
         public static DropRecord NoteDay(DropRecord record, long seed, long day, bool allHigh)
         {
-            if (!allHigh || day == record.LastGoodDay)
+            if (!allHigh || day <= record.LastGoodDay)
                 return record;
             var streak = record.LastGoodDay == day - 1 ? record.Streak + 1 : 1;
             var rare = record.RareWaiting;

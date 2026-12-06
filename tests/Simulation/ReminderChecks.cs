@@ -17,6 +17,7 @@ static class ReminderChecks
         NothingUnlessPicked();
         TwoMomentsADayFortyEightHoursAhead();
         DoneMomentsAreSkipped();
+        AfterMidnight();
         HouseholdSharesOneReminder();
         AwayModeAndNapsAreQuiet();
         CopyIsGentle();
@@ -58,6 +59,24 @@ static class ReminderChecks
         care = CareRules.ApplyCare(CareRules.Advance(care, At(2, 7, 10), Tunables), CareTags.Meal, 50, Tunables);
         var plan = ReminderPlanner.Plan(At(2, 7, 15), new[] { new ReminderCompanion("Mia", care) }, new[] { CareMoment.Morning });
         Ensure(plan.Count > 0 && plan[0].At == At(3, 7, 30), "breakfast already given today: the next reminder is tomorrow's");
+    }
+
+    // Between midnight and the 04:00 care-day start the record still holds the evening's statuses; the morning ahead
+    // must still be reminded, whether or not the record has been advanced.
+    private static void AfterMidnight()
+    {
+        var care = Anchored(At(2, 6, 0), CareRoutine.Baby);
+        var late = At(3, 0, 30);
+        var moments = new[] { CareMoment.Morning, CareMoment.Evening };
+        foreach (var record in new[] { CareRules.Advance(care, late, Tunables), care })
+        {
+            var plan = ReminderPlanner.Plan(late, new[] { new ReminderCompanion("Mia", record) }, moments);
+            Ensure(plan.Any(r => r.At == At(3, 7, 30)) && plan.Any(r => r.At == At(3, 18, 30)),
+                "planned at 00:30, the coming breakfast and dinner are reminded");
+        }
+
+        var stale = ReminderPlanner.Plan(At(4, 5, 0), new[] { new ReminderCompanion("Mia", care) }, moments);
+        Ensure(stale.Any(r => r.At == At(4, 7, 30)), "a record left on an earlier care day still plans today's moments");
     }
 
     private static void HouseholdSharesOneReminder()

@@ -68,18 +68,23 @@ namespace BAIby.Simulation
             foreach (var companion in companions)
             {
                 var care = companion.Care;
-                var today = now.ToOffset(care.Offset).Date;
+                // Day 0 is the care day now falls in (it runs to 04:00 the next morning), not the calendar date: just
+                // after midnight the record still holds the evening's statuses, and the morning ahead is day 1. A
+                // record left on an earlier care day has nothing settled for today yet.
+                var careDay = RoutineCalendar.CareDayOf(now.UtcTicks, care.Offset, CareTunables.Default.DayStart);
+                var behind = care.CareDay < careDay;
+                var today = RoutineCalendar.CalendarDate(careDay);
                 for (int day = 0; day <= 2; day++)
                 {
-                    var preset = day == 0 ? care.Preset : care.NextPreset;
-                    var wake = day == 0 ? care.WakeTime : care.NextWakeTime;
+                    var preset = day == 0 && !behind ? care.Preset : care.NextPreset;
+                    var wake = day == 0 && !behind ? care.WakeTime : care.NextWakeTime;
                     var windows = RoutineCalendar.Windows(care.Routine, preset, wake);
                     foreach (var moment in moments)
                     {
                         var window = windows.FirstOrDefault(w => w.Moment == moment && !w.Nap);
                         if (window == null)
                             continue;
-                        if (day == 0 && care.StatusOf(moment) != MomentStatus.Pending)
+                        if (day == 0 && !behind && care.StatusOf(moment) != MomentStatus.Pending)
                             continue;
                         var date = today.AddDays(day);
                         var at = new DateTimeOffset(date + window.Open + AfterOpen, care.Offset);

@@ -151,12 +151,14 @@ namespace BAIby.Simulation
             return new[] { routine[Pick(2, 1)], together[Pick(2, 2)], small[Pick(3, 3)] };
         }
 
-        // The progress on a local calendar day: a new day brings new goals and a fresh cap; stars are kept.
+        // The progress on a local calendar day: a new day brings new goals and a fresh cap; stars are kept. An earlier
+        // day (the clock set back, or travel west over midnight) keeps the current day's record, so changing the
+        // clock never hands out a second allowance.
         public static CarerProgress On(CarerProgress progress, long day)
         {
             if (progress == null)
                 throw new ArgumentNullException(nameof(progress));
-            return progress.Day == day ? progress
+            return day <= progress.Day ? progress
                 : new CarerProgress(progress.Stars, progress.LifetimeStars, day, 0, GoalsFor(day), false, 0);
         }
 
