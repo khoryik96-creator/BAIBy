@@ -45,6 +45,7 @@ namespace BAIby.Tests.Appearance
             var catalog = PetCatalog.Default;
             var drawn = 0;
             var wearChecked = 0;
+            var furDrawn = 0;
             foreach (var species in new[] { Species.Cat, Species.Dog, Species.Fish, Species.Rabbit, Species.Hamster })
             {
                 var layout = LoadLayout(Path.GetFullPath(Path.Combine(CatFolder, "..", species.ToString())));
@@ -66,6 +67,26 @@ namespace BAIby.Tests.Appearance
                                 if (pixels[k] > 127) visible++;
                             check(visible > w * h / 12, "a visible " + breed.Breed + " " + coat + " " + pose);
                             drawn++;
+                            // A coat that grows out has Fluffy and Overgrown drawings of the pose on the same canvas,
+                            // each at least as big as the one before it (fur grows, it never shrinks).
+                            if ((species == Species.Cat || species == Species.Dog) && CoatCare.NeedsTrims(breed.Breed))
+                            {
+                                var before = visible;
+                                foreach (var fur in new[] { CoatState.Fluffy, CoatState.Overgrown })
+                                {
+                                    var furPath = Path.Combine(folder, fur.ToString(), pose + ".bytes");
+                                    check(File.Exists(furPath), breed.Breed + " " + coat + " " + fur + " " + pose + " is drawn");
+                                    if (!File.Exists(furPath))
+                                        continue;
+                                    var grown = Png.Read(furPath, w, h);
+                                    var area = 0;
+                                    for (var k = 3; k < grown.Length; k += 4)
+                                        if (grown[k] > 127) area++;
+                                    check(area >= before * 0.995, breed.Breed + " " + coat + " " + fur + " " + pose + " is no smaller");
+                                    before = area;
+                                    furDrawn++;
+                                }
+                            }
                             if (coat != breed.Coats[0] && !(breed.Breed == PetBreed.DomesticShorthair))
                                 continue;
                             foreach (var accessory in offers)
@@ -96,6 +117,7 @@ namespace BAIby.Tests.Appearance
             }
 
             check(drawn == 536, "536 drawn poses (" + drawn + ")");
+            check(furDrawn == 512, "512 grown-out fur poses (" + furDrawn + ")");
             check(wearChecked > 300, "wear laid on every drawn breed (" + wearChecked + ")");
         }
 

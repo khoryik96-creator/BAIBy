@@ -461,7 +461,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Adopt a long-haired dog or cat (Golden, Poodle, Samoyed, Pomeranian, Border collie, Ragdoll, Maine Coon) and tap Next day 9 times | The coat is getting fluffy: little tufts round the head, back and tail (none under the paws), and a **Trim** tile in the care tray. Medium coats (Corgi, Shiba, Husky, Tabby, Calico, mixed breed) take about 13 days, short coats about 18; a Sphynx, rabbits, hamsters and fish never need a trim. |
+| Adopt a long-haired dog or cat (Golden, Poodle, Samoyed, Pomeranian, Border collie, Ragdoll, Maine Coon) and tap Next day 9 times | The coat is getting fluffy: the pet switches to its hand-drawn Fluffy coat (fuller cheeks, chest and tail), and a **Trim** tile appears in the care tray. Left longer it turns Overgrown: stray tufts at the cheeks, chest and ears. Medium coats (Corgi, Shiba, Husky, Tabby, Calico, mixed breed) take about 13 days, short coats about 18; a Sphynx, rabbits, hamsters and fish never need a trim. |
 | Keep going to day 14 | Grown out: longer tufts, the tile reads **Trim!**, and once a day the room opens with "Pip's fur has grown into their eyes. Time for a trim!". |
 | Tap **Trim** | "Snip, snip!", a brush wiggle and stars; the tufts are gone and the tile hides until the coat grows back. The trim day is saved with the household. |
 
