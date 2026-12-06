@@ -243,6 +243,7 @@ namespace BAIby.Presentation
             if (!RefusedCue(outcome.Cue))
             {
                 petStage.PlayCue(verb);
+                ShowCareProp(verb);
                 FloatHearts();
                 PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
