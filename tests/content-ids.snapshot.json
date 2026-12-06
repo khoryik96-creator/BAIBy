@@ -262,6 +262,11 @@
     "Honey": 4,
     "Platinum": 5
   },
+  "HairGrowth": {
+    "FreshTrim": 0,
+    "GrowingOut": 1,
+    "ReadyForTrim": 2
+  },
   "HairStyle": {
     "Curls": 0,
     "Coils": 1,

@@ -12,13 +12,12 @@ namespace BAIby.Presentation
     // pet, now and then a colour palette for its coat (Style). Shown in the nursery and in a pet's room.
     public sealed partial class NurseryPreview
     {
-        private static readonly Color PresentBox = new Color(0.93f, 0.52f, 0.6f);
-        private static readonly Color PresentRibbon = new Color(1f, 0.93f, 0.62f);
-        private static readonly Color RareBox = new Color(0.96f, 0.76f, 0.26f);
-        private static readonly Color HelloBox = new Color(0.45f, 0.76f, 0.72f);
+        private static readonly Color HelloBadge = new Color(0.36f, 0.68f, 0.62f);
+        // The everyday present's red, for the "Present in …" chip.
+        private static readonly Color PresentTint = new Color(0.9f, 0.4f, 0.32f);
         private Button present;
         private Image presentBox;
-        private Image presentBow;
+        private Image presentBadge;
         // The present on the floor is today's hello gift (VisitGifts) rather than an everyday present.
         private bool presentIsHello;
         private float presentCheckIn;
@@ -45,22 +44,25 @@ namespace BAIby.Presentation
         private void BuildPresent()
         {
             var rect = Box("Present", safeArea, new Vector2(0.13f, 0.5f), new Vector2(0.13f, 0.5f),
-                new Vector2(-Px(30), -Px(28)), new Vector2(Px(30), Px(28)));
-            presentBox = Surface(rect, PresentBox);
-            presentBox.raycastTarget = true; // Surface images ignore taps; the present must catch them
-            SoftShapes.Radius(presentBox, Px(10));
+                new Vector2(-Px(38), -Px(38)), new Vector2(Px(38), Px(38)));
+            // The drawn present (PresentEveryday or PresentRare); the hello gift is the everyday box with a paw badge.
+            presentBox = rect.gameObject.AddComponent<Image>();
+            presentBox.sprite = Icon("PresentEveryday");
+            presentBox.preserveAspect = true;
+            presentBox.raycastTarget = true;
             present = rect.gameObject.AddComponent<Button>();
             present.targetGraphic = presentBox;
+            present.transition = Selectable.Transition.None;
             present.onClick.AddListener(OpenPresent);
-            var across = Box("Ribbon across", rect, new Vector2(0, 0.42f), new Vector2(1, 0.58f), Vector2.zero, Vector2.zero);
-            Surface(across, PresentRibbon).raycastTarget = false;
-            var down = Box("Ribbon down", rect, new Vector2(0.42f, 0), new Vector2(0.58f, 1), Vector2.zero, Vector2.zero);
-            Surface(down, PresentRibbon).raycastTarget = false;
-            var bow = Box("Bow", rect, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-Px(14), -Px(4)), new Vector2(Px(14), Px(18)));
-            presentBow = Surface(bow, PresentRibbon);
-            presentBow.sprite = Icon("Heart");
-            presentBow.preserveAspect = true;
-            presentBow.raycastTarget = false;
+            var badge = Box("Paw badge", rect, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-Px(20), -Px(16)), new Vector2(Px(4), Px(8)));
+            presentBadge = Surface(badge, HelloBadge);
+            presentBadge.raycastTarget = false;
+            SoftShapes.Radius(presentBadge, Px(12));
+            var paw = Box("Paw", badge, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-Px(8), -Px(8)), new Vector2(Px(8), Px(8)));
+            var pawIcon = Surface(paw, Color.white);
+            pawIcon.sprite = Icon("Paw");
+            pawIcon.preserveAspect = true;
+            pawIcon.raycastTarget = false;
             present.gameObject.SetActive(false);
         }
 
@@ -114,8 +116,8 @@ namespace BAIby.Presentation
 
                 present.gameObject.SetActive(shown);
                 presentIsHello = hello;
-                presentBox.color = hello ? HelloBox : rare ? RareBox : PresentBox;
-                presentBow.sprite = Icon(hello ? "Paw" : "Heart");
+                presentBox.sprite = Icon(rare && !hello ? "PresentRare" : "PresentEveryday");
+                presentBadge.gameObject.SetActive(hello);
             }
 
             if (present.gameObject.activeSelf)
