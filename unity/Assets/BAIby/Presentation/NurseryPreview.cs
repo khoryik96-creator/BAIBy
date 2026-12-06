@@ -69,6 +69,7 @@ namespace BAIby.Presentation
             UpdateTimers();
             UpdateArcade();
             UpdateJuice();
+            UpdateThought();
             UpdateUpgrades();
             UpdateGesture();
             ExpireTopHint();

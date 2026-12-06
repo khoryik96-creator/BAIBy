@@ -133,6 +133,9 @@ namespace BAIby.Presentation
             else if (message == null && celebration == null && TryRecall(companion, out var memory))
                 message = memory;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
+            // It comes over to say hello when you open its room.
+            petStage.Greet();
+            thoughtQuietUntil = Time.unscaledTime + 1.5f;
             // The pet's journey (golden years, a best friend) is celebrated on arrival, after whatever the room said.
             var journeyLine = celebration == null ? NotePetJourney(companion) : null;
             if (journeyLine != null)

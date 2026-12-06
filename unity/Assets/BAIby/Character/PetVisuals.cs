@@ -87,6 +87,13 @@ namespace BAIby.Character
         // Which way the awake drawing looks (1 right or straight ahead, -1 left), so a walk never goes backwards.
         private float artFacing = 1;
         private float roamDir = 1;
+        // Following a finger along the floor (until followUntil), a perk when it notices a touch, a purr when stroked,
+        // and a happy hop owed at the end of a walk (a greeting).
+        private float followTo;
+        private float followUntil = -100;
+        private float perkStarted = -100;
+        private float purrStarted = -100;
+        private bool hopOnArrival;
         private readonly System.Random idleRandom = new System.Random();
         private float reunionStarted = -100;
         private int reunionBounces;
@@ -177,6 +184,57 @@ namespace BAIby.Character
             facing = roamDir * artFacing;
             // Called over, it hurries: a little quicker than a wander.
             roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / (Gait().Speed * 1.6f), .5f, 3f);
+            idleMove = IdleMove.Wander;
+            idleStarted = now;
+            return true;
+        }
+
+        // It notices a touch: turns to look that way (when the touch is well to one side) and perks up.
+        public void LookToward(Vector2 screen)
+        {
+            if (look == null || restBlend > .05f || !TryGetScreenRect(out var rect))
+                return;
+            perkStarted = Time.unscaledTime;
+            if (swimHeight > 0 || Mathf.Abs(screen.x - rect.center.x) < rect.width * .3f)
+                return;
+            roamDir = screen.x > rect.center.x ? 1 : -1;
+            facing = roamDir * artFacing;
+        }
+
+        // Called each frame while a finger is held and dragged on the floor: it trots after it.
+        public void Follow(Vector2 screen)
+        {
+            if (look == null || !TryGetScreenRect(out var rect) || Screen.width <= 0)
+                return;
+            float half = rect.width * .5f / Screen.width;
+            float range = Mathf.Clamp(.5f - half - .03f, 0, .34f);
+            followTo = Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range);
+            followUntil = Time.unscaledTime + .25f;
+        }
+
+        // Being stroked: a contented purr (a soft shiver and a lean into the hand).
+        public void Purr() => purrStarted = Time.unscaledTime;
+
+        // Opening its room: it comes over to its spot and gives a happy hop when it gets there.
+        public void Greet()
+        {
+            hopOnArrival = false;
+            if (Mathf.Abs(roamX) > .06f && WalkTowardSpot(0))
+                hopOnArrival = true;
+            else
+                boopStarted = Time.unscaledTime;
+        }
+
+        private bool WalkTowardSpot(float spot)
+        {
+            var now = Time.unscaledTime;
+            if (look == null || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f)
+                return false;
+            roamFrom = roamX;
+            roamTo = spot;
+            roamDir = spot > roamX ? 1 : -1;
+            facing = roamDir * artFacing;
+            roamTime = Mathf.Clamp(Mathf.Abs(spot - roamX) / (Gait().Speed * 1.6f), .5f, 3f);
             idleMove = IdleMove.Wander;
             idleStarted = now;
             return true;
@@ -775,19 +833,47 @@ namespace BAIby.Character
             // The walk: eased along the floor, with steps (a trot, a scurry or hops) and a lean into the direction.
             float stepHop = 0;
             float stepLean = 0;
-            if (idleMove == IdleMove.Wander)
+            float moving = 0;
+            float stepClock = 0;
+            var gait = Gait();
+            bool penned = habitatBack != null && habitatBack.enabled;
+            if (now < followUntil && !busy && !swims && !penned)
+            {
+                // Following a finger: straight after it at a hurry, no easing, until it stops.
+                if (idleMove != IdleMove.None)
+                    idleMove = IdleMove.None;
+                idleNext = now + 2f;
+                float delta = followTo - roamX;
+                if (Mathf.Abs(delta) > .008f)
+                {
+                    roamDir = delta > 0 ? 1 : -1;
+                    facing = roamDir * artFacing;
+                    roamX += roamDir * Mathf.Min(Mathf.Abs(delta), gait.Speed * 1.9f * Time.unscaledDeltaTime);
+                    moving = 1;
+                }
+
+                stepClock = now;
+            }
+            else if (idleMove == IdleMove.Wander)
             {
                 float ease = idleT * idleT * (3 - 2 * idleT);
                 roamX = Mathf.Lerp(roamFrom, roamTo, ease);
-                var gait = Gait();
-                float moving = Mathf.Clamp01(Mathf.Min(idleT, 1 - idleT) * 8);
-                float step = (now - idleStarted) * gait.Steps * Mathf.PI;
+                moving = Mathf.Clamp01(Mathf.Min(idleT, 1 - idleT) * 8);
+                stepClock = now - idleStarted;
+            }
+
+            if (moving > 0)
+            {
+                float step = stepClock * gait.Steps * Mathf.PI;
                 stepHop = Mathf.Abs(Mathf.Sin(step)) * gait.Bounce * moving;
                 stepLean = (Mathf.Sin(step * 2) * gait.Rock - 4f * roamDir) * moving;
             }
 
             if (idleMove != IdleMove.None && (idleT >= 1 || busy))
             {
+                if (idleMove == IdleMove.Wander && idleT >= 1 && hopOnArrival)
+                    boopStarted = now;
+                hopOnArrival = false;
                 idleMove = IdleMove.None;
                 idleNext = now + 2.5f + (float)idleRandom.NextDouble() * 3.5f;
             }
@@ -810,6 +896,13 @@ namespace BAIby.Character
             hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(Mathf.Max(idleHop, happy), boopHop), stepHop));
             idleTilt += stepLean;
             float breath = Mathf.Sin(now * 2.1f) * Mathf.Lerp(.010f, .005f, resting);
+            // Noticing a touch: a quick stretch up (ears up). Being stroked: a soft shiver, leaning into the hand.
+            float perkT = (now - perkStarted) / .35f;
+            float perk = perkT >= 0 && perkT < 1 ? Mathf.Sin(perkT * Mathf.PI) : 0;
+            float strokeT = (now - purrStarted) / .6f;
+            float stroked = strokeT >= 0 && strokeT < 1 ? Mathf.Sin(strokeT * Mathf.PI) : 0;
+            purr += Mathf.Sin(now * 30f) * stroked;
+            idleTilt += stroked * 4f * -roamDir;
 
             float scale = pixelScale * (float)RuntimeScale();
             float squash = 1 - .05f * eat + .03f * Mathf.Sin(pop * Mathf.PI);
@@ -870,7 +963,7 @@ namespace BAIby.Character
             rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt) + nod);
             rig.localScale = new Vector3(
                 idleFlip * facingShown * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
-                scale * (1 + closer) * (squash + breath + .07f * idleStretch), 1);
+                scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked), 1);
 
             if (habitatBack.enabled)
             {
