@@ -174,6 +174,17 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Button Back { get; }
 
+            // The sheet's top edge in screen pixels (from the bottom): the room above it is where gestures start.
+            public float TopScreenY
+            {
+                get
+                {
+                    var corners = new Vector3[4];
+                    ((RectTransform)Root.transform).GetWorldCorners(corners);
+                    return corners[1].y;
+                }
+            }
+
             public RescuePanel(RectTransform content, Action back, Action<int> meet, Action chooseBreed, Action<Approach> approach,
                 Action takeHome)
             {

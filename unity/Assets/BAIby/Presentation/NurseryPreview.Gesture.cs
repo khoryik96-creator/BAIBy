@@ -94,8 +94,9 @@ namespace BAIby.Presentation
 
             var approach = armed.Value;
             Vector2 at = Input.mousePosition;
-            // The room above the rescue sheet (which takes a little under half the screen).
-            var inRoom = at.y / Mathf.Max(1, Screen.height) > 0.48f && at.y / Mathf.Max(1, Screen.height) < 0.86f;
+            // The room above the rescue sheet and below the title card. The sheet's height depends on the screen's shape,
+            // so its real top edge is used: the pet stands just above it, and a drag that starts at the pet counts.
+            var inRoom = at.y > rescue.TopScreenY && at.y / Mathf.Max(1, Screen.height) < 0.86f;
             var pressed = Input.GetMouseButtonDown(0) && inRoom;
             var held = Input.GetMouseButton(0);
             var released = Input.GetMouseButtonUp(0);
@@ -214,15 +215,36 @@ namespace BAIby.Presentation
             TryApproach(approach);
         }
 
-        // Screen fractions of the room above the rescue sheet: where a drag starts and where the pet sits.
-        private static readonly Vector2 HintLow = new Vector2(0.5f, 0.5f);
-        private static readonly Vector2 HintPet = new Vector2(0.5f, 0.66f);
+        // Screen fractions used until the pet is on screen: where a drag starts and where the pet sits.
+        private static readonly Vector2 HintLow = new Vector2(0.5f, 0.36f);
+        private static readonly Vector2 HintPet = new Vector2(0.5f, 0.48f);
 
-        private Vector2 HintPoint(Vector2 fraction)
+        private Vector2 HintPoint(Vector2 fraction) => HintLocal(new Vector2(fraction.x * Screen.width, fraction.y * Screen.height));
+
+        private Vector2 HintLocal(Vector2 screen)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(safeArea,
-                new Vector2(fraction.x * Screen.width, fraction.y * Screen.height), null, out var local);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(safeArea, screen, null, out var local);
             return local;
+        }
+
+        // Where the hint points: the pet's face (the upper middle of its pose) and, for the treat, a start point off to
+        // the side and below it, so the drag shown is the one that counts (upwards, towards the pet).
+        // The Back chevron points left (180 degrees); this turn makes it point along 0 degrees.
+        private const float ArrowTurn = -180;
+
+        private (Vector2 Low, Vector2 Pet) HintPoints()
+        {
+            if (petStage != null && petStage.TryGetScreenRect(out var rect))
+            {
+                var face = new Vector2(rect.center.x, rect.yMin + rect.height * 0.62f);
+                var start = new Vector2(Mathf.Min(rect.xMax + Screen.width * 0.04f, Screen.width * 0.86f),
+                    Mathf.Max(rect.yMin - Screen.height * 0.02f, face.y - Screen.height * 0.2f));
+                if (face.y - start.y < Screen.height * 0.13f)
+                    start.y = face.y - Screen.height * 0.13f;
+                return (HintLocal(start), HintLocal(face));
+            }
+
+            return (HintPoint(HintLow), HintPoint(HintPet));
         }
 
         private void BuildGestureHint()
@@ -281,8 +303,7 @@ namespace BAIby.Presentation
                 return;
             hintRoot.SetAsLastSibling();
             var t = Time.unscaledTime - armedAt;
-            var low = HintPoint(HintLow);
-            var pet = HintPoint(HintPet);
+            var (low, pet) = HintPoints();
             var dots = approach == Approach.Treat;
             for (var i = 0; i < hintDots.Count; i++)
             {
@@ -311,7 +332,12 @@ namespace BAIby.Presentation
                     var ease = 1 - (1 - k) * (1 - k);
                     hintGhost.anchoredPosition = Vector2.Lerp(low, pet, ease);
                     ghostAlpha = k < 0.8f ? 1 : 1 - (k - 0.8f) / 0.2f;
-                    hintArrow.anchoredPosition = Vector2.Lerp(low, pet, 0.5f) + new Vector2(70, Mathf.Sin(t * 5) * 8);
+                    // The arrow sits beside the trail's middle and points along it, towards the pet.
+                    var along = pet - low;
+                    var side = new Vector2(along.y, -along.x).normalized * 46;
+                    var bob = along.normalized * (Mathf.Sin(t * 5) * 8);
+                    hintArrow.anchoredPosition = Vector2.Lerp(low, pet, 0.5f) + side + bob;
+                    hintArrow.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg + ArrowTurn);
                     break;
                 }
                 case Approach.Stroke:

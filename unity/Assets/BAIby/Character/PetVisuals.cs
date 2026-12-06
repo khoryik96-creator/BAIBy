@@ -121,6 +121,22 @@ namespace BAIby.Character
             return visuals;
         }
 
+        // The pose on screen (pixels from the bottom left), for hints that point at the pet; false when none is shown.
+        public bool TryGetScreenRect(out Rect rect)
+        {
+            rect = default;
+            var shown = restBlend >= 0.5f ? rest : awake;
+            if (room == null || shown == null || shown.sprite == null || !gameObject.activeInHierarchy)
+                return false;
+            var bounds = shown.bounds;
+            var min = room.ToScreen(bounds.min);
+            var max = room.ToScreen(bounds.max);
+            if (!min.HasValue || !max.HasValue)
+                return false;
+            rect = Rect.MinMaxRect(min.Value.x, min.Value.y, max.Value.x, max.Value.y);
+            return rect.width > 1 && rect.height > 1;
+        }
+
         public void SetShown(bool shown)
         {
             if (gameObject.activeSelf != shown)

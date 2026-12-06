@@ -143,6 +143,10 @@ namespace BAIby.Character
 
         public void Boop() => boopStarted = Time.unscaledTime;
 
+        // A world point in screen pixels (from the bottom left); null before the room's camera exists.
+        public Vector3? ToScreen(Vector3 world) =>
+            nurseryCamera == null ? (Vector3?)null : nurseryCamera.WorldToScreenPoint(world);
+
         // The screen-space y (pixels from the bottom) of the pose ceiling at the current aspect.
         public float PoseCeilingScreenY =>
             nurseryCamera == null ? 0 : nurseryCamera.WorldToScreenPoint(transform.TransformPoint(new Vector3(0, PoseCeiling, 0))).y;
