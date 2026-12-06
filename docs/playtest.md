@@ -604,7 +604,7 @@ The included character is a prototype asset for checking animation and game feed
 | Step | Expected |
 | --- | --- |
 | Tap the baby in the nursery, or the pet in its room (the open room above the care sheet) | A happy squash, bounce and wiggle (a hop and a tilt for a pet), three hearts and a giggle or the pet's voice. Cosmetic: care still comes from the tiles. Buttons and sheets keep their taps. |
-| Watch a cat, dog, hamster or rabbit for half a minute while it is awake | It blinks every few seconds, now and then twice in a row; fish don't blink, and neither does the Domestic Shorthair yet. Stroke a cat: it answers with a slow blink. |
+| Watch a cat, dog, hamster or rabbit for half a minute while it is awake | It blinks every few seconds, now and then twice in a row; fish don't blink, and neither does the Domestic Shorthair yet. Stroke a cat a few times: it answers with a slow blink. |
 | Rescue → meet a pet → choose an approach | The button turns green and the line explains the gesture: **Sit quietly**, don't touch for 3 seconds (a countdown; a touch starts it again). **Offer a hand**, hold a finger on the room for a moment. **Give a treat**, drag the treat icon up to the pet. **Gentle stroke**, swipe back and forth 3 times. **Toy**, tap 4 times to wiggle it. An icon follows the finger and the pet reacts to each step. Tapping the green button again does it at once. |
 | Adoption certificate | The signing area is two and a half times taller. |
 | Android test APK → Grown-ups | The Developer mode button is there and works (test APKs build with BAIBY_PLAYTEST). |

@@ -353,6 +353,13 @@ namespace BAIby.Character
                 StartBlink(cueStarted + .45f, .75f, false);
         }
 
+        // A cat's slow blink ("I trust you"), for a few gentle strokes.
+        public void SlowBlink()
+        {
+            if (look != null && look.Species == Species.Cat && Time.unscaledTime - blinkStart > 2f)
+                StartBlink(Time.unscaledTime + .2f, .75f, false);
+        }
+
         private void StartBlink(float start, float length, bool twice)
         {
             blinkStart = start;

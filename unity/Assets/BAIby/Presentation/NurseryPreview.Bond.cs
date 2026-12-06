@@ -106,6 +106,8 @@ namespace BAIby.Presentation
             strokes++;
             if (strokes >= 2)
                 Learn(Gesture.Stroke);
+            if (strokes == 3)
+                petStage.SlowBlink();
             if (strokes < StrokesForCare)
                 return;
 
