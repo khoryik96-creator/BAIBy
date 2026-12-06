@@ -70,9 +70,23 @@ jobs:
   test-site:
     name: Build and publish the test site
     if: ${{ inputs.test_site }}
+    # After the regular web build, so the two never hold the Unity licence at once.
+    needs: web
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Check Unity license configuration
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [[ -z "$UNITY_EMAIL" || -z "$UNITY_PASSWORD" || ( -z "$UNITY_LICENSE" && -z "$UNITY_SERIAL" ) ]]; then
+            echo "::error::Configure GameCI Unity activation secrets before running this workflow."
+            exit 1
+          fi
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false

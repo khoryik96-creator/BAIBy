@@ -1085,8 +1085,8 @@ namespace BAIby.Character
             float stroked = strokeT >= 0 && strokeT < 1 ? Mathf.Sin(strokeT * Mathf.PI) : 0;
             purr += Mathf.Sin(now * 30f) * stroked;
             idleTilt += stroked * 1.5f * -roamDir;
-            // Leaning its head into the hand.
-            headTurn += stroked * 9f * -roamDir;
+            // Leaning its head into the hand (the bend is in the drawing's own space, mirrored when it faces left).
+            headTurn += stroked * 9f * -roamDir * (facing < 0 ? -1 : 1);
 
             float scale = pixelScale * (float)RuntimeScale();
             float squash = 1 - .05f * eat + .03f * Mathf.Sin(pop * Mathf.PI);

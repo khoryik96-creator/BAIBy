@@ -139,7 +139,7 @@ namespace BAIby.Presentation
             if (!presentSpot.HasValue || petStage == null || !petStage.TryGetScreenRect(out var pet))
                 return;
             var spot = presentSpot.Value;
-            var clear = pet.width * 0.42f + Px(44);
+            var clear = pet.width * 0.42f + ScreenPx(44);
             var gap = spot.x - pet.center.x;
             if (Mathf.Abs(gap) >= clear)
                 return;
@@ -147,7 +147,7 @@ namespace BAIby.Presentation
             var target = pet.center.x + side * clear;
             if (target < Screen.width * 0.1f || target > Screen.width * 0.9f)
                 target = pet.center.x - side * clear;
-            spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f), Px(240) * Time.unscaledDeltaTime);
+            spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f), ScreenPx(240) * Time.unscaledDeltaTime);
             presentSpot = spot;
         }
 
@@ -159,11 +159,11 @@ namespace BAIby.Presentation
             if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetScreenRect(out var pet))
             {
                 var x = pet.center.x < Screen.width * 0.5f ? Screen.width * 0.74f : Screen.width * 0.26f;
-                var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + Px(28), Screen.height * 0.34f, Screen.height * 0.78f);
+                var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + ScreenPx(28), Screen.height * 0.34f, Screen.height * 0.78f);
                 presentSpot = new Vector2(x, y);
                 // It trots up and stops beside the box, not on it.
                 var beside = x > pet.center.x ? -1 : 1;
-                petStage.WalkToward(new Vector2(x + beside * (pet.width * 0.5f + Px(34)), y));
+                petStage.WalkToward(new Vector2(x + beside * (pet.width * 0.5f + ScreenPx(34)), y));
             }
 
             var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);

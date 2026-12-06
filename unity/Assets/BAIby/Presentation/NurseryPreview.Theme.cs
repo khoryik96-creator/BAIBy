@@ -57,6 +57,10 @@ namespace BAIby.Presentation
 
         private static float Px(float pixels) => pixels * PxUnits;
 
+        // The same design pixels (a 390-point-wide phone) in screen pixels, for sums with screen positions such as the
+        // pet's rect on screen; Px is in canvas units, which differ from screen pixels on most phones.
+        private static float ScreenPx(float pixels) => pixels * Screen.width / 390f;
+
         private static Color Hex(int rgb) =>
             new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1);
 

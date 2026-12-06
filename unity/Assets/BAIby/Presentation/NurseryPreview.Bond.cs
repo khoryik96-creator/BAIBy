@@ -29,6 +29,9 @@ namespace BAIby.Presentation
         private RectTransform loveRing;
         private Image loveFill;
         private int strokes;
+        // Whose room the strokes were in; a pause or another pet starts the count again.
+        private int strokeSlot = -1;
+        private const float StrokePause = 8;
         private float lastStrokeShown = -100;
         private float strokeCareAt = -100;
 
@@ -100,6 +103,9 @@ namespace BAIby.Presentation
         private void PetStroked()
         {
             var now = Time.unscaledTime;
+            if (petSlot != strokeSlot || now - lastStrokeShown > StrokePause)
+                strokes = 0;
+            strokeSlot = petSlot;
             lastStrokeShown = now;
             if (now - strokeCareAt < StrokeCareRest)
                 return;

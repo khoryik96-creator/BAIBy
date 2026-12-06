@@ -63,6 +63,9 @@ namespace BAIby.Editor
             if (scenes.Length == 0)
                 throw new BuildFailedException("Enable the Nursery scene in Build Profiles before building.");
 
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+                throw new BuildFailedException("Install Web Build Support for this Unity editor.");
+
             var output = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "build", "WebTest"));
             var previousCompression = PlayerSettings.WebGL.compressionFormat;
             var previousFallback = PlayerSettings.WebGL.decompressionFallback;

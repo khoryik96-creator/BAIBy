@@ -97,11 +97,11 @@ namespace BAIby.Presentation
                     {
                         // Dropped in front of it with a little bounce, then it stays while the pet eats.
                         var drop = Mathf.Clamp01(t / 0.14f);
-                        var bounce = drop < 1 ? (1 - drop) * Px(90) : Mathf.Abs(Mathf.Sin((t - 0.14f) * 18)) * Px(6) * Mathf.Max(0, 1 - (t - 0.14f) * 6);
+                        var bounce = drop < 1 ? (1 - drop) * ScreenPx(90) : Mathf.Abs(Mathf.Sin((t - 0.14f) * 18)) * ScreenPx(6) * Mathf.Max(0, 1 - (t - 0.14f) * 6);
                         // Beside its front paws, on the side it faces the room from (kept on screen).
                         var side = pet.center.x > Screen.width * 0.5f ? -1 : 1;
-                        var x = Mathf.Clamp(pet.center.x + side * (pet.width * 0.5f + Px(30)), Px(40), Screen.width - Px(40));
-                        at = new Vector2(x, floor + Px(20) + bounce);
+                        var x = Mathf.Clamp(pet.center.x + side * (pet.width * 0.5f + ScreenPx(30)), ScreenPx(40), Screen.width - ScreenPx(40));
+                        at = new Vector2(x, floor + ScreenPx(20) + bounce);
                         break;
                     }
                     case PropMotion.Toy:
@@ -109,7 +109,7 @@ namespace BAIby.Presentation
                         // Bouncing about in front of it, side to side.
                         var k = t * Mathf.PI;
                         at = new Vector2(pet.center.x + Mathf.Sin(k * 3) * pet.width * 0.45f,
-                            floor + Mathf.Abs(Mathf.Sin(k * 6)) * Px(70));
+                            floor + Mathf.Abs(Mathf.Sin(k * 6)) * ScreenPx(70));
                         turn = Mathf.Sin(k * 6) * 25;
                         break;
                     }
@@ -122,7 +122,7 @@ namespace BAIby.Presentation
                         break;
                     }
                     default:
-                        at = new Vector2(pet.center.x, pet.yMax + Px(20) + t * Px(60));
+                        at = new Vector2(pet.center.x, pet.yMax + ScreenPx(20) + t * ScreenPx(60));
                         scale = Mathf.Sin(Mathf.Clamp01(t * 4) * Mathf.PI * 0.5f);
                         break;
                 }
