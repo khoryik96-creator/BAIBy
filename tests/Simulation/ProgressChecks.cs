@@ -109,6 +109,10 @@ static class ProgressChecks
             "a new day keeps the stars, resets the cap and the bonus");
         Ensure(tomorrow.Goals.All(g => g.Count == 0), "a new day brings fresh goals");
         Ensure(ProgressRules.On(tomorrow, Day + 1) == tomorrow, "the same day is unchanged");
+        Ensure(ProgressRules.On(tomorrow, Day) == tomorrow, "setting the clock back a day keeps today's record (no second allowance)");
+        var (back, _) = ProgressRules.Record(tomorrow, Day, new[] { Deed.Meal });
+        Ensure(back.Day == tomorrow.Day && back.CareStarsToday == tomorrow.CareStarsToday + ProgressRules.StarsFor(Deed.Meal),
+            "care on an earlier day counts against today's allowance");
     }
 
     private static void Saved()

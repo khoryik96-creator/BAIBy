@@ -182,8 +182,8 @@ A household holds babies and pets together, two for free (babies and pets combin
 | Open a fresh install (or a new `?key`) | "Who's joining your home?" offers **A baby** and **A pet** cards. |
 | Select **A pet** | The cat appears in the room. Every species can be chosen: Cat, Hamster, Dog, Fish and Rabbit (see [Hamsters (P2)](#hamsters-p2), [Dogs (P3)](#dogs-p3), [Fish (P4)](#fish-p4) and [Rabbits (P5)](#rabbits-p5)), each "Here now". **Back** returns to the choice. |
 | Select **Cat** and try the breeds | Every breed tap updates the cat in the room. Domestic shorthair is free. Tabby, Tuxedo, Siamese and Calico say **Locked** and how to earn them; Bengal, British shorthair and Russian blue say **Premium** and that nothing is sold in this build. A locked breed can be previewed but **Choose a name** stays disabled. Coats and the collar color update the preview. |
-| Name the cat and select **Welcome home** | The cat's room opens: the header card shows the name and "Day 1 · Kitten" with the **Home** button, the needs card shows the four cat rings (Fullness, Energy, Comfort, Clean), and the care sheet reads "Care for …" with the Bond tier under it and one tile per care verb. Slot 1 stays empty. |
-| Try **Feed**, **Pet**, **Wand play**, **Brush** and **Nap** | Each changes the meters and shows a warm cue line; petting and wand play grow warmer as Bond grows (purring, slow blinks, kneading, bringing the toy back). **Nap** curls the cat into its rest pose for a moment; a sleepy cat (Energy below 30) rests until it has napped. |
+| Name the cat and select **Welcome home** | The cat's room opens: the header card shows the name and "Day 1 · Kitten" with the **Home** button, the needs card shows the four cat rings (Fullness, Energy, Comfort, Clean), and the care sheet shows the cat's name with three bond hearts beside it (the first partly filled) and one tile per care verb. Slot 1 stays empty. |
+| Try **Feed**, **Pet**, **Wand play**, **Brush** and **Nap** | Each changes the meters and plays out without words: the cat reacts, the care's prop (a bowl, a toy, a brush) appears beside it and hearts float up. The bubble only speaks for news or a refusal. **Nap** curls the cat into its rest pose for a moment; a sleepy cat (Energy below 30) rests until it has napped. |
 | Give the cat 2 meals, petting or play, and a nap in one day | The cue line says it was a full day of care and announces **Tabby** as a new breed to adopt. Reaching Bond 40 (a few days of care: Bond gains are capped at 12 a day) unlocks the **Tuxedo**, raising a cat to Grown unlocks the **Siamese**, and a 7-day care rhythm unlocks the **Calico**. Unlocks survive a goodbye and a reload. |
 | Select **Next day** seven times | On the way the kitten pounces, climbs and makes its high jump (each announced once and kept in the journal), then grows up: the day line says "Grown cat", the Grown poses replace the kitten's, and the room says the cat is all grown up, once. |
 | Open **Home** | The cat's card shows its portrait on a peach disc, a paw badge for the species, its stage and day and a mood pill. **Adopt** still offers a baby or a pet while a room is free; a baby and a cat fill the two free rooms. |
@@ -202,7 +202,7 @@ Care slice 7 of [care and growth](care-and-growth.md): a cat keeps the baby's ca
 | On a later day, feed between 07:00 and 10:00 (or 18:00 and 20:30) | "crunches happily, right on time" and the strip's dot turns sage. After 10:00 it is "a little late"; a meal missed by 12:00 makes the cat **Restless** ("meowing for a missed meal. A meal will help.") and costs a little Bond. |
 | Feed twice in a row | The second is "too full and leaves most of it": Comfort and Clean drop a little and it is not a meal. |
 | Wand play between 15:00 and 18:00 | "Playtime!" and the Play dot is done. Petting is together time but not play; a play window missed by 19:00 lowers the CareScore (it is never owed). |
-| Select **Next day** twice without feeding, then tap **Pet** (or wait for the minute refresh) | Fullness falls below 35: "Bond: … · Restless" in the sheet and a restless line in the bubble. Left restless for 2 hours, or with a need below 15, the cat turns **Grumpy**: it swats the wand away. Two meals, then **Pet**, calm it. Answering within 30 minutes of it starting gives Bond +5. |
+| Select **Next day** twice without feeding, then tap **Pet** (or wait for the minute refresh) | Fullness falls below 35: the cat droops and moves slowly, and a restless line shows in the bubble. Left restless for 2 hours, or with a need below 15, the cat turns **Grumpy**: it swats the wand away. Two meals, then **Pet**, calm it. Answering within 30 minutes of it starting gives Bond +5. |
 | Miss the evening brush (real time past 21:30) | "scratched the rug. A good brush settles them and tidies up." Each scratched rug cuts comfort gains by 5%, at most three; **Brush** tidies it. |
 | Select **Next day** four times with no care | Once Health is below 50 the next tap makes the cat **Under the weather** (butter chip) with a sniffle bubble above its head, and a **Vet** (Free visit) tile joins the tiles. |
 | Stay 15 minutes with Health below 30 (keep tapping or keep the tab in front) | **Sick — needs the vet**: the cat rests in its rest pose with a thermometer bubble. **Wand play** and **Brush** are gently refused ("feels too poorly for that and stays curled up"); Feed, Pet and Nap still work. |
@@ -224,7 +224,7 @@ The hamster is the second species on the care profile mechanism, with placeholde
 | --- | --- |
 | **A pet** → **Hamster** | "Here now" on the tile; the species note says hamsters nap all day and wake up in the evening. The breed picker lists all seven: **Syrian golden** (free), **Winter white** and **Roborovski** (Locked: "a full care day for a hamster: dinner, and wheel time or a gentle hold", then Bond 40), **Teddy bear**, **Panda**, **Sapphire** and **Campbells** (Premium; with Developer mode every one is open). Each tap updates the hamster in its cage; coats recolour it (Panda patches, the dwarf breeds' dorsal stripe, the Roborovski's brow spots, the Teddy bear's long coat). |
 | Name it and **Welcome home** | "Day 1 · Hamster pup". The rings are Fullness, Energy, Bedding and Exercise; the strip shows **Day nap, Wheel, Dinner, Bedding**; the tiles are **Dinner** (the bowl), **Wheel**, **Fluff bedding**, **Gentle hold**, **Nap**, **Photo**. |
-| Between 07:00 and 16:00 | The hamster is curled up asleep: "Bond: … · Napping", the strip's **Day nap** reads "Napping", and Home says "Napping in the nest" with no care dot. **Wheel**: "Shh, … is fast asleep in the nest. Hamsters nap through the day; the wheel will be ready this evening." (nothing counts, nothing is lost). **Gentle hold**: "You peek in quietly…". **Dinner** stashes the food in the cheek pouches (not dinner yet). **Fluff bedding** works without waking it. A whole school day passes with nothing missed and no Bond lost; the nap brings Energy back to full. |
+| Between 07:00 and 16:00 | The hamster is curled up asleep with z's drifting up, the strip's **Day nap** reads "Napping", and Home says "Napping in the nest" with no care dot. **Wheel**: "Shh, … is fast asleep in the nest. Hamsters nap through the day; the wheel will be ready this evening." (nothing counts, nothing is lost). **Gentle hold**: "You peek in quietly…". **Dinner** stashes the food in the cheek pouches (not dinner yet). **Fluff bedding** works without waking it. A whole school day passes with nothing missed and no Bond lost; the nap brings Energy back to full. |
 | From 17:00 | **Dinner**: "Dinner time! … stuffs the cheek pouches full", on time; **Wheel**: "Wheel time! … runs and runs"; **Fluff bedding**: "Fresh, fluffy bedding!". Dinner and wheel time or a hold make a full care day and unlock the **Winter white**. A second dinner is overfeeding: the extra goes "into the cheek pouches and the bedding" (Exercise and Bedding dip a little). |
 | Miss dinner (real time past 21:30) | **Fidgety**: "sniffing the empty bowl after a missed dinner. Some food will help." Low Exercise also makes it fidgety ("scrabbling to run"): the wheel or a gentle hold settles it, even by day (a fidgety hamster is awake). Left fidgety, or with a need below 15, it turns **Grumpy** and turns away from the wheel; dinner, then a gentle hold, calms it. |
 | Miss the bedding tidy | "…bedding is a bit messy. Fluffing it up makes the nest cosy again." |
@@ -364,6 +364,10 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | A baby's room, between meals | The **Feed** tile has a small white badge with the time to the next meal ("2h 10m"). When a meal window opens it turns green **Now**; past its time it is a dark pink **Late**. Feeding early still works. |
 | **Play** tab | **Photo** shows "3 left", then "2 left"…; after the third photo a grey badge counts to midnight. |
+| A pet's room, watching for half a minute | The pet walks about: its feet swing out on each step and it leans into the walk, while its head stays steady. Standing still, its chest rises and falls; a head tilt turns only the head, and the paws stay on the floor. Lying down, its belly rises and falls. |
+| Stroke the pet, then tap it | Its eyes squint happily ("^ ^"), it leans its head into your hand and squishes a little under your finger; a tap gives a happy hop with the same squint. |
+| Let a pet's Energy fall below 45 (but not under 30) | Its lids hang heavy, and every few seconds its head drops as it nods off, then lifts. |
+| First visit of the day, with a pet | The drawn red present with a mint paw badge on its corner waits in the room before the everyday present. Tapping it pops "+4" (5, 6… up to 9), the pet perks up, and a white card of seven paws shows the new paw turning gold, then fades after about 3 seconds. It does not come back until tomorrow; the seventh paw is a gold star worth 25 and starts a fresh card. Skipping days costs nothing: the next visit stamps the next paw. |
 | Open a present, stay in the room | Where it was, a white chip reads **Present in 2h 40m** and counts down; the present replaces it when it arrives. |
 | Care until today's care stars are full (Goals shows "Care stars today: 120 of 120") | The next care says "Today's care stars are full! More in 6h 05m. Goals and presents still pay." once that day. |
 | A pet's room | Its meal verbs (Bowl, Hay, Sprinkle…) and **Photo** carry the same badges. |
@@ -406,7 +410,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. A British Shorthair in Cream or Silver still shows the older composed art. |
+| Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. |
 | **Nap** (or wait for night) | It lies down to sleep in its own drawn rest pose, crossfading from awake. |
 | Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
 | Room → **Style** → **Room**, step **Wears** and **Colour** | A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
@@ -461,9 +465,18 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Adopt a long-haired dog or cat (Golden, Poodle, Samoyed, Pomeranian, Border collie, Ragdoll, Maine Coon) and tap Next day 9 times | The coat is getting fluffy: little tufts round the head, back and tail (none under the paws), and a **Trim** tile in the care tray. Medium coats (Corgi, Shiba, Husky, Tabby, Calico, mixed breed) take about 13 days, short coats about 18; a Sphynx, rabbits, hamsters and fish never need a trim. |
+| Adopt a long-haired dog or cat (Golden, Poodle, Samoyed, Pomeranian, Border collie, Ragdoll, Maine Coon) and tap Next day 9 times | The coat is getting fluffy: the pet switches to its hand-drawn Fluffy coat (fuller cheeks, chest and tail), and a **Trim** tile appears in the care tray. Left longer it turns Overgrown: stray tufts at the cheeks, chest and ears. Medium coats (Corgi, Shiba, Husky, Tabby, Calico, mixed breed) take about 13 days, short coats about 18; a Sphynx, rabbits, hamsters and fish never need a trim. |
 | Keep going to day 14 | Grown out: longer tufts, the tile reads **Trim!**, and once a day the room opens with "Pip's fur has grown into their eyes. Time for a trim!". |
 | Tap **Trim** | "Snip, snip!", a brush wiggle and stars; the tufts are gone and the tile hides until the coat grows back. The trim day is saved with the household. |
+
+## Baby hair and haircuts
+
+| Step | Expected |
+| --- | --- |
+| Adopt a baby | Its hair is growing out: Coils, Smooth and Tuft look as they always have; Curls are a little shorter than the full curls. No Haircut tile yet. |
+| Tap Next day 6 times (about ten days after the starting point) | The hair is long and a little wild (for Curls, the full curls), and a **Haircut** tile joins the care tiles. |
+| Tap **Haircut** | A snip, a happy bounce and stars, no words: the hair is short and neat, and the tile hides. Three days later it is growing out again; about ten days after the cut the tile comes back. The haircut is saved with the household. |
+| Change the hairstyle in Style while the hair is short or long | The new style shows at the same length. Journal photos keep each style's everyday hair. |
 
 ## Wants and gifts
 
@@ -477,8 +490,8 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Open the nursery or a pet's room two to four hours after adopting (or after the last present) | A pink present with a ribbon bobs on the left of the room. Tap it: "Toffee left you a present: 3 stars!" (1 to 5) with floating stars; the star count goes up (outside the daily care cap). The next one comes two to four hours later. |
-| Keep every bar at 75% or more on seven days in a row (any visit that day counts) | About half the time the present turns golden: "A rare golden present from Toffee: 30 stars!". For a pet, about 1 in 20 rare presents is a colour palette instead (Bubblegum pink, Mint, Lavender, Sky blue or Sunset), never one you already have. |
+| Open the nursery or a pet's room two to four hours after adopting (or after the last present) | A drawn red present with a mint bow bobs on the left of the room. Tap it: "Toffee left you a present: 3 stars!" (1 to 5) with floating stars; the star count goes up (outside the daily care cap). The next one comes two to four hours later. |
+| Keep every bar at 75% or more on seven days in a row (any visit that day counts) | About half the time the present is the drawn golden one with a plum bow and a star: "A rare golden present from Toffee: 30 stars!". For a pet, about 1 in 20 rare presents is a colour palette instead (Bubblegum pink, Mint, Lavender, Sky blue or Sunset), never one you already have. |
 | Pet's room → **Decor** → **Coat** | Steps through the breed's own coats and then any palette coats won; the pet is recoloured at once and it is saved. With no palettes yet, the line explains that rare presents can hold one. |
 
 ## Moods and dreams
@@ -595,6 +608,7 @@ The included character is a prototype asset for checking animation and game feed
 | Step | Expected |
 | --- | --- |
 | Tap the baby in the nursery, or the pet in its room (the open room above the care sheet) | A happy squash, bounce and wiggle (a hop and a tilt for a pet), three hearts and a giggle or the pet's voice. Cosmetic: care still comes from the tiles. Buttons and sheets keep their taps. |
+| Watch a cat, dog, hamster or rabbit for half a minute while it is awake | It blinks every few seconds, now and then twice in a row; fish don't blink, and neither does the Domestic Shorthair yet. Stroke a cat a few times: it answers with a slow blink. |
 | Rescue → meet a pet → choose an approach | The button turns green and the line explains the gesture: **Sit quietly**, don't touch for 3 seconds (a countdown; a touch starts it again). **Offer a hand**, hold a finger on the room for a moment. **Give a treat**, drag the treat icon up to the pet. **Gentle stroke**, swipe back and forth 3 times. **Toy**, tap 4 times to wiggle it. An icon follows the finger and the pet reacts to each step. Tapping the green button again does it at once. |
 | Adoption certificate | The signing area is two and a half times taller. |
 | Android test APK → Grown-ups | The Developer mode button is there and works (test APKs build with BAIBY_PLAYTEST). |

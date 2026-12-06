@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BAIby.Simulation.Pets
 {
@@ -34,10 +35,10 @@ namespace BAIby.Simulation.Pets
         public LifeEvent(string id, Species[] species, MotorSkill needs, string text, params LifeChoice[] choices)
         {
             Id = id;
-            Species = species;
+            Species = Array.AsReadOnly(species == null ? Array.Empty<Species>() : (Species[])species.Clone());
             Needs = needs;
             Text = text;
-            Choices = choices;
+            Choices = Array.AsReadOnly(choices == null ? Array.Empty<LifeChoice>() : (LifeChoice[])choices.Clone());
         }
 
         // A baby's moment that needs a skill first (sitting up for the spoon, walking for a wobble); None for any age.
@@ -45,20 +46,22 @@ namespace BAIby.Simulation.Pets
 
         public string Id { get; }
         // The species it can happen to (empty: every pet).
-        public Species[] Species { get; }
+        public IReadOnlyList<Species> Species { get; }
         // The moment, with {0} for the name.
         public string Text { get; }
         public IReadOnlyList<LifeChoice> Choices { get; }
 
-        public bool HappensTo(Species species) => Species.Length == 0 || Array.IndexOf(Species, species) >= 0;
+        public bool HappensTo(Species species) => Species.Count == 0 || Species.Contains(species);
 
         // A playdate or a fall-out with a friend ({1} in the text is the friend's name); None otherwise.
         public SocialKind Social { get; private set; }
 
+        // The same moment as a playdate or fall-out: a new event, so a shared one is never changed.
         public LifeEvent With(SocialKind social)
         {
-            Social = social;
-            return this;
+            var copy = (LifeEvent)MemberwiseClone();
+            copy.Social = social;
+            return copy;
         }
     }
 

@@ -233,6 +233,10 @@ namespace BAIby.Application
                     new XAttribute("streak", journey.Streak), new XAttribute("best", journey.Best)));
             }
 
+            if (!manifest.Visits.IsEmpty)
+                root.Add(new XElement("visits", new XAttribute("day", manifest.Visits.LastDay),
+                    new XAttribute("stamps", manifest.Visits.Stamps), new XAttribute("cards", manifest.Visits.Cards)));
+
             if (!manifest.Upgrades.IsEmpty)
             {
                 var upgrades = manifest.Upgrades;
@@ -286,6 +290,15 @@ namespace BAIby.Application
 
         // Stars and the carer level are kept; a goal this build cannot read is dropped (today's goals then refresh
         // tomorrow as usual).
+        // An optional whole-number attribute: missing, or a value that does not read as an int, is null (the record using it
+        // is then dropped or defaulted, never the whole manifest).
+        private static int? OptionalInt(XElement element, string name)
+        {
+            var text = (string)element.Attribute(name);
+            return text != null && int.TryParse(text, System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : (int?)null;
+        }
+
         private static CarerProgress DecodeProgress(XElement element)
         {
             var goals = new List<DailyGoal>();
@@ -396,7 +409,7 @@ namespace BAIby.Application
                     var signatures = new Dictionary<int, string>();
                     foreach (var element in signed.Elements("signature"))
                     {
-                        var slot = (int?)element.Attribute("slot");
+                        var slot = OptionalInt(element, "slot");
                         var strokes = (string)element.Attribute("strokes");
                         if (slot.HasValue && HouseholdManifest.IsSignature(strokes))
                             signatures[slot.Value] = strokes;
@@ -411,7 +424,7 @@ namespace BAIby.Application
                     var journeys = new Dictionary<int, PetJourneyRecord>();
                     foreach (var element in journeysElement.Elements("petjourney"))
                     {
-                        var slot = (int?)element.Attribute("slot");
+                        var slot = OptionalInt(element, "slot");
                         bool adventure, show;
                         if (!slot.HasValue || !bool.TryParse((string)element.Attribute("adventure"), out adventure) ||
                             !bool.TryParse((string)element.Attribute("show"), out show))
@@ -431,8 +444,8 @@ namespace BAIby.Application
                     var paths = new Dictionary<int, LifePath>();
                     foreach (var element in pathsElement.Elements("path"))
                     {
-                        var slot = (int?)element.Attribute("slot");
-                        var kind = (int?)element.Attribute("kind");
+                        var slot = OptionalInt(element, "slot");
+                        var kind = OptionalInt(element, "kind");
                         if (slot.HasValue && kind.HasValue && Enum.IsDefined(typeof(LifePath), kind.Value))
                             paths[slot.Value] = (LifePath)kind.Value;
                     }
@@ -447,8 +460,8 @@ namespace BAIby.Application
                     var teens = new Dictionary<int, TeenRecord>();
                     foreach (var element in teensElement.Elements("teen"))
                     {
-                        var slot = (int?)element.Attribute("slot");
-                        var passion = (int?)element.Attribute("passion");
+                        var slot = OptionalInt(element, "slot");
+                        var passion = OptionalInt(element, "passion");
                         bool job, talked, dance;
                         if (!slot.HasValue || !passion.HasValue || !bool.TryParse((string)element.Attribute("job"), out job) ||
                             !bool.TryParse((string)element.Attribute("talked"), out talked) ||
@@ -470,8 +483,8 @@ namespace BAIby.Application
                     var school = new Dictionary<int, SchoolRecord>();
                     foreach (var element in schoolElement.Elements("schoolkid"))
                     {
-                        var slot = (int?)element.Attribute("slot");
-                        var homework = (int?)element.Attribute("homework");
+                        var slot = OptionalInt(element, "slot");
+                        var homework = OptionalInt(element, "homework");
                         bool bike, show, madeUp;
                         if (!slot.HasValue || !homework.HasValue || !bool.TryParse((string)element.Attribute("bike"), out bike) ||
                             !bool.TryParse((string)element.Attribute("show"), out show) ||
@@ -491,9 +504,9 @@ namespace BAIby.Application
                     var kids = new Dictionary<int, KidRecord>();
                     foreach (var element in kidsElement.Elements("kid"))
                     {
-                        var slot = (int?)element.Attribute("slot");
-                        var hobby = (int?)element.Attribute("hobby");
-                        var practice = (int?)element.Attribute("practice");
+                        var slot = OptionalInt(element, "slot");
+                        var hobby = OptionalInt(element, "hobby");
+                        var practice = OptionalInt(element, "practice");
                         bool school, best;
                         if (!slot.HasValue || !hobby.HasValue || !practice.HasValue ||
                             !bool.TryParse((string)element.Attribute("school"), out school) ||
@@ -514,10 +527,10 @@ namespace BAIby.Application
                     var friends = new List<SlotFriend>();
                     foreach (var element in friendsElement.Elements("friend"))
                     {
-                        var slot = (int?)element.Attribute("slot");
-                        var index = (int?)element.Attribute("index");
-                        var level = (int?)element.Attribute("level");
-                        var made = (int?)element.Attribute("made");
+                        var slot = OptionalInt(element, "slot");
+                        var index = OptionalInt(element, "index");
+                        var level = OptionalInt(element, "level");
+                        var made = OptionalInt(element, "made");
                         long day;
                         if (slot.HasValue && index.HasValue && index.Value >= 0 && index.Value < BAIby.Simulation.Pets.Friends.PerCompanion &&
                             level.HasValue && made.HasValue &&
@@ -536,7 +549,7 @@ namespace BAIby.Application
                     var toddlers = new Dictionary<int, ToddlerRecord>();
                     foreach (var element in toddlersElement.Elements("toddler"))
                     {
-                        var slot = (int?)element.Attribute("slot");
+                        var slot = OptionalInt(element, "slot");
                         int potty;
                         bool friend;
                         if (!slot.HasValue || !int.TryParse((string)element.Attribute("potty"), System.Globalization.NumberStyles.None,
@@ -558,7 +571,7 @@ namespace BAIby.Application
                     var traits = new Dictionary<int, TraitRecord>();
                     foreach (var element in traitsElement.Elements("trait"))
                     {
-                        var slot = (int?)element.Attribute("slot");
+                        var slot = OptionalInt(element, "slot");
                         long day;
                         if (!slot.HasValue || !long.TryParse((string)element.Attribute("day"), System.Globalization.NumberStyles.Integer,
                                 System.Globalization.CultureInfo.InvariantCulture, out day))
@@ -586,8 +599,8 @@ namespace BAIby.Application
                     var personalities = new Dictionary<int, Personality>();
                     foreach (var element in minds.Elements("personality"))
                     {
-                        var slot = (int?)element.Attribute("slot");
-                        var kind = (int?)element.Attribute("kind");
+                        var slot = OptionalInt(element, "slot");
+                        var kind = OptionalInt(element, "kind");
                         if (slot.HasValue && kind.HasValue && Enum.IsDefined(typeof(Personality), kind.Value))
                             personalities[slot.Value] = (Personality)kind.Value;
                     }
@@ -602,7 +615,7 @@ namespace BAIby.Application
                     var drops = new Dictionary<int, DropRecord>();
                     foreach (var element in dropped.Elements("drop"))
                     {
-                        var slot = (int?)element.Attribute("slot");
+                        var slot = OptionalInt(element, "slot");
                         long last, good;
                         int count, streak;
                         bool rare;
@@ -644,6 +657,17 @@ namespace BAIby.Application
                         travelled.Attribute("day") != null && lastDay != 0 ? lastDay : long.MinValue, streak, best));
                 }
 
+                // The hello-gift card: numbers that do not read count as a fresh card.
+                var visited = root.Element("visits");
+                if (visited != null)
+                {
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    var dayRead = long.TryParse((string)visited.Attribute("day"), System.Globalization.NumberStyles.Integer, inv, out var visitDay);
+                    int.TryParse((string)visited.Attribute("stamps"), System.Globalization.NumberStyles.None, inv, out var stamps);
+                    int.TryParse((string)visited.Attribute("cards"), System.Globalization.NumberStyles.None, inv, out var cards);
+                    manifest = manifest.WithVisits(new VisitCard(dayRead ? visitDay : long.MinValue, stamps, cards));
+                }
+
                 // Upgrades: levels this build does not know are ignored; a build that does not read is dropped.
                 var upgraded = root.Element("upgrades");
                 if (upgraded != null)
@@ -666,7 +690,7 @@ namespace BAIby.Application
                     var met = new Dictionary<int, long>();
                     foreach (var element in given.Elements("met"))
                     {
-                        var slot = (int?)element.Attribute("slot");
+                        var slot = OptionalInt(element, "slot");
                         long stretch;
                         if (slot.HasValue && long.TryParse((string)element.Attribute("stretch"), System.Globalization.NumberStyles.None,
                                 System.Globalization.CultureInfo.InvariantCulture, out stretch))
@@ -676,8 +700,8 @@ namespace BAIby.Application
                     var gifts = new List<GiftRecord>();
                     foreach (var element in given.Elements("gift"))
                     {
-                        var slot = (int?)element.Attribute("slot");
-                        var kind = (int?)element.Attribute("kind");
+                        var slot = OptionalInt(element, "slot");
+                        var kind = OptionalInt(element, "kind");
                         long at;
                         if (slot.HasValue && kind.HasValue && Enum.IsDefined(typeof(PetGift), kind.Value) &&
                             long.TryParse((string)element.Attribute("at"), System.Globalization.NumberStyles.None,
@@ -695,7 +719,7 @@ namespace BAIby.Application
                     var trims = new Dictionary<int, long>();
                     foreach (var element in trimmed.Elements("trim"))
                     {
-                        var slot = (int?)element.Attribute("slot");
+                        var slot = OptionalInt(element, "slot");
                         long at;
                         if (slot.HasValue && long.TryParse((string)element.Attribute("at"), System.Globalization.NumberStyles.None,
                                 System.Globalization.CultureInfo.InvariantCulture, out at))
@@ -738,9 +762,9 @@ namespace BAIby.Application
                 var off = new List<HelperKind>();
                 foreach (var part in ((string)Attribute(helpers, "off")).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
                 {
-                    var id = int.Parse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture);
-                    // A helper a newer build added is left out here; this build cannot switch it.
-                    if (Enum.IsDefined(typeof(HelperKind), id))
+                    // A helper a newer build added, or a value that does not read, is left out here; this build cannot switch it.
+                    if (int.TryParse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) &&
+                        Enum.IsDefined(typeof(HelperKind), id))
                         off.Add((HelperKind)id);
                 }
 

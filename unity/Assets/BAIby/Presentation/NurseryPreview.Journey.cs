@@ -52,7 +52,7 @@ namespace BAIby.Presentation
                 new JourneyPanel.Shelf { Title = "Medals", Have = medals, Total = Journey.Kinds.Count * Journey.Tiers },
                 new JourneyPanel.Shelf { Title = "Upgrade levels", Have = levels, Total = Upgrades.All.Count * Upgrades.MaxLevel },
                 new JourneyPanel.Shelf { Title = "Star Shop looks", Have = household.ShopOwned.Count, Total = StarShop.Items.Count },
-                new JourneyPanel.Shelf { Title = "Colour palettes", Have = household.Palettes.Count, Total = Drops.PaletteCoats.Length },
+                new JourneyPanel.Shelf { Title = "Colour palettes", Have = household.Palettes.Count, Total = Drops.PaletteCoats.Count },
                 new JourneyPanel.Shelf { Title = "Pet gifts", Have = gifts.Count, Total = Enum.GetValues(typeof(PetGift)).Length - 1 },
                 new JourneyPanel.Shelf { Title = "Keepsakes", Have = household.Keepsakes.Count, Total = 0 },
             };

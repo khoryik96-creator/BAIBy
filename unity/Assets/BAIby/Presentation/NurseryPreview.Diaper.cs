@@ -26,6 +26,7 @@ namespace BAIby.Presentation
             private int remaining;
             private bool submitting;
             private bool committed;
+            private SwipeHint hint;
 
             internal GameObject Root { get; }
             internal Button StartControl { get; }
@@ -63,6 +64,9 @@ namespace BAIby.Presentation
                 mat.gameObject.AddComponent<DiaperWipeInput>().Bind(mat, Wipe);
                 for (int i = 0; i < spots.Length; i++)
                     spots[i] = AddSpot(i);
+                // A hand sweeping across the spots until the first wipe.
+                hint = mat.gameObject.AddComponent<SwipeHint>();
+                hint.Bind(mat, Icon("Pet"), new Vector2(.18f, .45f), new Vector2(.82f, .55f));
 
                 Feedback = Label("Diaper feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
                     new Vector2(0, 98), Vector2.right, new Vector2(0, 126));
@@ -81,6 +85,7 @@ namespace BAIby.Presentation
                 committed = false;
                 foreach (var spot in spots)
                     spot.gameObject.SetActive(true);
+                hint?.Show();
 
                 StartControl.interactable = true;
                 finish.interactable = false;
@@ -124,6 +129,7 @@ namespace BAIby.Presentation
 
                 if (!cleaned)
                     return;
+                hint.Hide();
                 finish.interactable = remaining == 0;
                 ShowProgress();
             }

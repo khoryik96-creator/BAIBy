@@ -138,6 +138,9 @@ namespace BAIby.Presentation
                 new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
             starPillLevel = Label("Level", starPill.transform, "Lv 1", 20, ButterInk, TextAnchor.MiddleLeft,
                 new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
+            // The count's box is sized to its measured width, so it must never wrap ("26" broke into "2" over "6").
+            starPillCount.horizontalOverflow = HorizontalWrapMode.Overflow;
+            starPillLevel.horizontalOverflow = HorizontalWrapMode.Overflow;
             // A badge waiting to be claimed (the Journey) puts a small dot on the pill.
             var dot = Box("Claim Dot", starPill.transform, Vector2.one, Vector2.one, new Vector2(-18, -18), new Vector2(0, 0));
             starPillDot = Surface(dot, Amber);

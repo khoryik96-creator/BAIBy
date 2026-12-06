@@ -58,7 +58,23 @@ namespace BAIby.Character
         private readonly Dictionary<string, bool> drawnArt = new Dictionary<string, bool>();
         private Look look;
         private Sprite awakeSprite;
+        private Sprite blinkSprite;
+        // Faces from the same eyes: a happy squint ("^ ^") while it is stroked, booped or delighted, and heavy sleepy
+        // lids when it is tired or low.
+        private Sprite happySprite;
+        private Sprite sleepySprite;
+        private bool drowsy;
+        // The drawings on soft grids (PetBody), so the head, feet and chest can move on their own.
+        private PetBody awakeBody;
+        private PetBody restBody;
         private Sprite restSprite;
+        // Blinks: a drawn pet with known eyes (PetEyes) closes them for a moment every few seconds while awake; a cat
+        // stroked gives a slow blink back.
+        private static Dictionary<string, PetEyes.Box[]> eyes;
+        private float blinkStart = -100;
+        private float blinkLength;
+        private float blinkNext;
+        private bool blinkTwice;
         private bool awakeFailed;
         private bool restFailed;
         private bool wantsRest;
@@ -76,6 +92,30 @@ namespace BAIby.Character
         private float idleStarted = -100;
         private float idleNext = 3;
         private float idleSide = 1;
+        // Roaming: where the pet stands along the floor (a fraction of the visible width, 0 = its home spot), the walk
+        // it is on (from, to, how long), and which way it faces (eased, so a turn squeezes through the middle).
+        private float roamX;
+        private float roamFrom;
+        private float roamTo;
+        private float roamTime = 1;
+        private float facing = 1;
+        private float facingShown = 1;
+        // Which way the awake drawing looks (1 right or straight ahead, -1 left), so a walk never goes backwards.
+        private float artFacing = 1;
+        private float roamDir = 1;
+        // Following a finger along the floor (until followUntil), a perk when it notices a touch, a purr when stroked,
+        // and a happy hop owed at the end of a walk (a greeting).
+        private float followTo;
+        private float followUntil = -100;
+        private float perkStarted = -100;
+        private float purrStarted = -100;
+        private bool hopOnArrival;
+        // How much it trusts you (the bond tier: 0 acquainted, 1 trusting, 2 best friends). A new pet keeps a little
+        // distance: called, it comes part of the way, and follows slowly from further back. Best friends run to you.
+        private int trust = 1;
+        // How it feels (-1 low: needs going unmet; 1 happy: everything looked after). A low pet droops, moves slowly
+        // and sighs; a happy one sways, bounces in its steps and potters about more.
+        private float mood;
         private readonly System.Random idleRandom = new System.Random();
         private float reunionStarted = -100;
         private int reunionBounces;
@@ -121,6 +161,136 @@ namespace BAIby.Character
             return visuals;
         }
 
+        // The pose on screen (pixels from the bottom left), for hints that point at the pet; false when none is shown.
+        public bool TryGetScreenRect(out Rect rect)
+        {
+            rect = default;
+            var shown = restBlend >= 0.5f ? rest : awake;
+            if (room == null || shown == null || shown.sprite == null || !gameObject.activeInHierarchy)
+                return false;
+            var bounds = shown.bounds;
+            var min = room.ToScreen(bounds.min);
+            var max = room.ToScreen(bounds.max);
+            if (!min.HasValue || !max.HasValue)
+                return false;
+            rect = Rect.MinMaxRect(min.Value.x, min.Value.y, max.Value.x, max.Value.y);
+            return rect.width > 1 && rect.height > 1;
+        }
+
+        // Whether a screen point (pixels from the bottom left) is on the pet, with a little slack for small fingers.
+        public bool IsOnPet(Vector2 screen)
+        {
+            if (!TryGetScreenRect(out var rect))
+                return false;
+            var pad = Mathf.Max(rect.width, rect.height) * .08f;
+            return Rect.MinMaxRect(rect.xMin - pad, rect.yMin - pad, rect.xMax + pad, rect.yMax + pad).Contains(screen);
+        }
+
+        // A tap on the floor: an awake pet that walks about trots over to that spot. False when it can't (asleep, busy,
+        // swimming, or in a pen or cage).
+        public bool WalkToward(Vector2 screen)
+        {
+            var now = Time.unscaledTime;
+            if (look == null || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f ||
+                now - cueStarted < CueDuration || now - binkyStarted < 4f || now - reunionStarted < 2f ||
+                !TryGetScreenRect(out var rect) || Screen.width <= 0)
+                return false;
+            float half = rect.width * .5f / Screen.width;
+            float range = Mathf.Clamp(.5f - half - .03f, 0, .34f);
+            float to = Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range);
+            // A shy pet comes only part of the way.
+            if (trust == 0)
+                to = roamX + (to - roamX) * .55f;
+            if (Mathf.Abs(to - roamX) < .03f)
+                return false;
+            roamFrom = roamX;
+            roamTo = to;
+            roamDir = to > roamX ? 1 : -1;
+            facing = roamDir * artFacing;
+            // Called over, it hurries (a best friend most of all, with a happy hop when it gets there).
+            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / (Gait().Speed * Eagerness), .4f, 3.5f);
+            idleMove = IdleMove.Wander;
+            idleStarted = now;
+            hopOnArrival = trust == 2;
+            return true;
+        }
+
+        // It notices a touch: turns to look that way (when the touch is well to one side) and perks up.
+        public void LookToward(Vector2 screen)
+        {
+            if (look == null || restBlend > .05f || !TryGetScreenRect(out var rect))
+                return;
+            perkStarted = Time.unscaledTime;
+            if (swimHeight > 0 || Mathf.Abs(screen.x - rect.center.x) < rect.width * .3f)
+                return;
+            roamDir = screen.x > rect.center.x ? 1 : -1;
+            facing = roamDir * artFacing;
+        }
+
+        // Called each frame while a finger is held and dragged on the floor: it trots after it.
+        public void Follow(Vector2 screen)
+        {
+            if (look == null || !TryGetScreenRect(out var rect) || Screen.width <= 0)
+                return;
+            float half = rect.width * .5f / Screen.width;
+            float range = Mathf.Clamp(.5f - half - .03f, 0, .34f);
+            followTo = Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range);
+            followUntil = Time.unscaledTime + .25f;
+        }
+
+        // Awake and not in the middle of a care's little scene: free to be coached or called.
+        public bool IsFree => look != null && restBlend < .05f && Time.unscaledTime - cueStarted >= CueDuration;
+
+        // Being stroked: a contented purr (a soft shiver and a lean into the hand).
+        public void Purr() => purrStarted = Time.unscaledTime;
+
+        public int Trust => trust;
+
+        public void SetTrust(int tier) => trust = Mathf.Clamp(tier, 0, 2);
+
+        public void SetMood(float value) => mood = Mathf.Clamp(value, -1, 1);
+
+        // Tired but not yet asleep: heavy lids, and now and then the head nods as it dozes off.
+        public void SetDrowsy(bool value) => drowsy = value;
+
+        private float Low => Mathf.Max(0, -mood);
+        private float Glad => Mathf.Max(0, mood);
+
+        // Speed when called or following, by trust.
+        private float Eagerness => trust == 0 ? .85f : trust == 2 ? 2.2f : 1.6f;
+
+        // Opening its room: it comes over to its spot and gives a happy hop when it gets there.
+        public void Greet()
+        {
+            hopOnArrival = false;
+            // A shy pet only looks up; others come over, and a best friend bounces when it arrives.
+            if (trust == 0)
+            {
+                perkStarted = Time.unscaledTime;
+                return;
+            }
+
+            if (Mathf.Abs(roamX) > .06f && WalkTowardSpot(0))
+                hopOnArrival = true;
+            else
+                boopStarted = Time.unscaledTime;
+        }
+
+        private bool WalkTowardSpot(float spot)
+        {
+            var now = Time.unscaledTime;
+            if (look == null || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f)
+                return false;
+            roamFrom = roamX;
+            roamTo = spot;
+            roamDir = spot > roamX ? 1 : -1;
+            facing = roamDir * artFacing;
+            roamTime = Mathf.Clamp(Mathf.Abs(spot - roamX) / (Gait().Speed * Eagerness), .4f, 3.5f);
+            idleMove = IdleMove.Wander;
+            idleStarted = now;
+            return true;
+        }
+
         public void SetShown(bool shown)
         {
             if (gameObject.activeSelf != shown)
@@ -145,6 +315,11 @@ namespace BAIby.Character
             if (look == null || !look.Equals(next))
             {
                 var grewUp = look != null && look.SameLook(next) && look.Stage != next.Stage;
+                if (look == null || look.Species != next.Species || look.Breed != next.Breed || look.Coat != next.Coat)
+                {
+                    roamX = roamFrom = roamTo = 0;
+                    facing = facingShown = 1;
+                }
                 DiscardLook();
                 look = next;
                 if (grewUp)
@@ -154,6 +329,17 @@ namespace BAIby.Character
 
             wantsRest = resting;
             EnsureSprites();
+        }
+
+        // Clears what belongs to the pet in a room (its health bubble, mess, a cue or a celebration in progress), for
+        // the places that show a pet outside its room: the breed picker, rescue meetings and the certificate.
+        public void ResetState()
+        {
+            SetCondition(CareCondition.Well, false);
+            hazeTarget = hazeShown = 0;
+            cueStarted = reunionStarted = binkyStarted = helloStarted = -100;
+            binkies = 0;
+            reunionBounces = 0;
         }
 
         // The health condition's bubble, and whether the newest skill is shy (play shows a quiet rest).
@@ -173,6 +359,69 @@ namespace BAIby.Character
         {
             cue = verb;
             cueStarted = Time.unscaledTime;
+            // A stroked cat answers with a slow blink: a cat's "I trust you".
+            if (verb == PetVerb.Pet && look != null && look.Species == Species.Cat)
+                StartBlink(cueStarted + .45f, .75f, false);
+        }
+
+        // A cat's slow blink ("I trust you"), for a few gentle strokes.
+        public void SlowBlink()
+        {
+            if (look != null && look.Species == Species.Cat && Time.unscaledTime - blinkStart > 2f)
+                StartBlink(Time.unscaledTime + .2f, .75f, false);
+        }
+
+        private void StartBlink(float start, float length, bool twice)
+        {
+            blinkStart = start;
+            blinkLength = length;
+            blinkTwice = twice;
+            blinkNext = start + length + 2.2f + (float)idleRandom.NextDouble() * 3.8f;
+        }
+
+        // Swaps in the eyes-closed pose for a blink (or two in a row), only while the pet is awake; between blinks, the
+        // happy or sleepy face when it feels that way.
+        private void UpdateBlink(float now, float resting, bool glad)
+        {
+            if (awakeSprite == null)
+                return;
+            if (blinkSprite != null && now >= blinkNext && resting < .05f)
+                StartBlink(now, .13f, idleRandom.Next(4) == 0);
+            float t = now - blinkStart;
+            bool closedNow = blinkSprite != null && resting < .05f &&
+                ((t >= 0 && t < blinkLength) || (blinkTwice && t >= blinkLength + .12f && t < blinkLength * 2 + .12f));
+            bool sleepyNow = drowsy || Low > .5f;
+            var shown = closedNow ? blinkSprite
+                : glad && happySprite != null ? happySprite
+                : sleepyNow && sleepySprite != null ? sleepySprite
+                : awakeSprite;
+            if (awake.sprite != shown)
+                awake.sprite = shown;
+        }
+
+        // The eye boxes for a drawn pose, or null when its eyes are not known (it then never blinks).
+        private static PetEyes.Box[] EyesOf(Look key, string pose)
+        {
+            if (eyes == null)
+            {
+                var asset = Resources.Load<TextAsset>(PetEyes.Path);
+                try
+                {
+                    eyes = PetEyes.Parse(asset != null ? asset.text : null);
+                }
+                catch (System.FormatException exception)
+                {
+                    Debug.LogWarning("Pet eyes could not be read, so pets will not blink: " + exception.Message);
+                    eyes = new Dictionary<string, PetEyes.Box[]>();
+                }
+                finally
+                {
+                    if (asset != null)
+                        Resources.UnloadAsset(asset);
+                }
+            }
+
+            return eyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var box) ? box : null;
         }
 
         // A little "new arrival" pop, for adoption and the breed picker.
@@ -263,6 +512,8 @@ namespace BAIby.Character
             shade = AddLayer(transform, "Pet contact shade", SoftShape(true), new Color32(89, 68, 56, 56), -5);
             awake = AddLayer(rig, "Pet awake artwork", null, Color.white, 1);
             rest = AddLayer(rig, "Pet rest artwork", null, Color.white, 2);
+            awakeBody = new PetBody(awake);
+            restBody = new PetBody(rest);
             placeholder = SoftShape(false);
             habitatBack = AddLayer(transform, "Pet habitat back", null, Color.white, -6);
             habitatCastle = AddLayer(transform, "Pet habitat castle", null, Color.white, -5);
@@ -442,16 +693,40 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(key.Stage, resting);
             int width, height;
             byte[] pixels;
+            byte[] closed = null, happy = null, sleepy = null;
+            var blink = !resting && downsample == 1 && owner == lookAssets;
+            var drawnFur = false;
             if (HasDrawnArt(key))
             {
                 // Hand-drawn art (DrawnPetArt): the coat's own pose, with the breed's wear laid on in the accent colour.
                 if (!layout.TryGetPoseSize(layout.ShownPose(key.Breed, pose), out width, out height))
                     throw new System.InvalidOperationException("The " + key.Species + " layout has no " + pose + " canvas.");
                 artFolder = DrawnPetArt.Root;
-                pixels = LoadArt(DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
+                // A grown-out coat has its own drawing of the pose; the fur is then already grown (no fringe on top).
+                var groomed = key.Fur != CoatState.Neat &&
+                    Exists(DrawnPetArt.Root + DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose));
+                pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose)
+                    : DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
+                drawnFur = groomed;
+                // The same pose with its eyes closed, for blinking (only the room's own awake pet).
+                if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
+                {
+                    closed = (byte[])pixels.Clone();
+                    PetEyes.Close(closed, width, height, box, bottomUp: true);
+                    happy = (byte[])pixels.Clone();
+                    PetEyes.Paint(happy, width, height, box, true, PetEyes.Face.Happy);
+                    sleepy = (byte[])pixels.Clone();
+                    PetEyes.Paint(sleepy, width, height, box, true, PetEyes.Face.Sleepy);
+                }
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
-                    DrawnPetArt.Wear(pixels, LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height),
-                        AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3)));
+                {
+                    var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);
+                    var accent = AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3));
+                    DrawnPetArt.Wear(pixels, wear, accent);
+                    foreach (var face in new[] { closed, happy, sleepy })
+                        if (face != null)
+                            DrawnPetArt.Wear(face, wear, accent);
+                }
             }
             else
             {
@@ -462,16 +737,43 @@ namespace BAIby.Character
                     out width, out height);
             }
 
-            if (key.Fur != CoatState.Neat)
+            // The procedural fringe moves the canvas, so a fringed coat does not blink.
+            if (key.Fur != CoatState.Neat && !drawnFur)
+                closed = happy = sleepy = null;
+            if (key.Fur != CoatState.Neat && !drawnFur)
                 pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
                     out width, out height);
 
             if (downsample > 1)
                 pixels = Downsample(pixels, ref width, ref height, downsample);
+            // Transparent texels take their visible neighbours' colour (alpha stays 0), so filtering never darkens the
+            // edge: the drawn art stores them as black, and Downsample writes black for empty blocks.
+            AppearanceRecolor.BleedTransparentEdges(pixels, width, height);
+            if (!resting && owner == lookAssets)
+                artFacing = FacingOf(pixels, width, height);
+            if (blink)
+            {
+                Sprite Face(byte[] face, string name)
+                {
+                    if (face == null)
+                        return null;
+                    AppearanceRecolor.BleedTransparentEdges(face, width, height);
+                    return MakeSprite(face, width, height, downsample, key.Species + " " + pose + " " + name, owner);
+                }
 
+                blinkSprite = Face(closed, "blink");
+                happySprite = Face(happy, "happy");
+                sleepySprite = Face(sleepy, "sleepy");
+            }
+
+            return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
+        }
+
+        private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
+        {
             int length = width * height * AppearanceRecolor.Channels;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            texture.name = key.Species + " " + pose + " " + label;
+            texture.name = name;
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
             var data = texture.GetPixelData<byte>(0);
@@ -678,24 +980,86 @@ namespace BAIby.Character
             bool busy = sinceCue < CueDuration || resting > .05f || now - reunionStarted < 2f || now - binkyStarted < 4f;
             if (!busy && idleMove == IdleMove.None && now >= idleNext)
             {
-                idleMove = (IdleMove)(1 + idleRandom.Next(5));
+                // Walking about is the most common thing a pet does on its own; a fish drifts in its tank instead.
+                var roll = idleRandom.Next(10);
+                idleMove = !swims && roll < 5 ? IdleMove.Wander
+                    : Glad > .5f && roll < 7 ? IdleMove.Hop
+                    : (IdleMove)(1 + idleRandom.Next(4));
                 idleStarted = now;
                 idleSide = idleRandom.Next(2) == 0 ? -1 : 1;
+                if (idleMove == IdleMove.Wander && !StartWalk())
+                    idleMove = IdleMove.Tilt;
             }
 
-            float idleLength = idleMove == IdleMove.Look ? 2.6f : idleMove == IdleMove.Wander ? 3.2f : 1.3f;
+            float idleLength = idleMove == IdleMove.Look ? 2.6f : idleMove == IdleMove.Wander ? roamTime : 1.3f;
             float idleT = idleMove == IdleMove.None ? 0 : Mathf.Clamp01((now - idleStarted) / idleLength);
             float idleBell = Mathf.Sin(idleT * Mathf.PI);
-            if (idleMove != IdleMove.None && (idleT >= 1 || busy))
+            // The walk: eased along the floor, with steps (a trot, a scurry or hops) and a lean into the direction.
+            float stepHop = 0;
+            float stepLean = 0;
+            // The body's own bends (PetBody): the head turns about the neck, the feet swing, the top leans.
+            float headTurn = 0;
+            float feet = 0;
+            float lean = 0;
+            float moving = 0;
+            float stepClock = 0;
+            var gait = Gait();
+            bool penned = habitatBack != null && habitatBack.enabled;
+            if (now < followUntil && !busy && !swims && !penned)
             {
-                idleMove = IdleMove.None;
-                idleNext = now + 3.5f + (float)idleRandom.NextDouble() * 4f;
+                // Following a finger: straight after it at a hurry, no easing, until it stops.
+                if (idleMove != IdleMove.None)
+                    idleMove = IdleMove.None;
+                idleNext = now + 2f;
+                float delta = followTo - roamX;
+                // A shy pet keeps a little way back from your finger.
+                if (Mathf.Abs(delta) > (trust == 0 ? .1f : .008f))
+                {
+                    roamDir = delta > 0 ? 1 : -1;
+                    facing = roamDir * artFacing;
+                    roamX += roamDir * Mathf.Min(Mathf.Abs(delta), gait.Speed * (Eagerness + .3f) * Time.unscaledDeltaTime);
+                    moving = 1;
+                }
+
+                stepClock = now;
+            }
+            else if (idleMove == IdleMove.Wander)
+            {
+                float ease = idleT * idleT * (3 - 2 * idleT);
+                roamX = Mathf.Lerp(roamFrom, roamTo, ease);
+                moving = Mathf.Clamp01(Mathf.Min(idleT, 1 - idleT) * 8);
+                stepClock = now - idleStarted;
             }
 
-            float idleTilt = idleMove == IdleMove.Tilt ? 7f * idleSide * idleBell : 0;
+            if (moving > 0)
+            {
+                float step = stepClock * gait.Steps * Mathf.PI;
+                stepHop = Mathf.Abs(Mathf.Sin(step)) * gait.Bounce * moving * (1 - .5f * Low + .35f * Glad);
+                stepLean = (Mathf.Sin(step * 2) * gait.Rock - 4f * roamDir) * moving;
+                // A waddle: the feet swing out on each step under a steadier head, and the body leans forward.
+                feet = Mathf.Sin(step) * .035f * moving;
+                headTurn -= Mathf.Sin(step) * 3f * moving;
+                lean += .03f * artFacing * moving;
+            }
+
+            if (idleMove != IdleMove.None && (idleT >= 1 || busy))
+            {
+                if (idleMove == IdleMove.Wander && idleT >= 1 && hopOnArrival)
+                    boopStarted = now;
+                hopOnArrival = false;
+                idleMove = IdleMove.None;
+                idleNext = now + (2.5f + (float)idleRandom.NextDouble() * 3.5f) * (1 + Low) * (1 - .3f * Glad);
+            }
+
+            facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 10f);
+            // A turn is a quick flip, not a squash: the pose never gets thinner than about a third of its width.
+            float turnScale = (facingShown < 0 ? -1 : 1) * (.35f + .65f * Mathf.Abs(facingShown));
+
+            // A head tilt is mostly the head, turning on the neck.
+            float idleTilt = idleMove == IdleMove.Tilt ? 2f * idleSide * idleBell : 0;
+            headTurn += idleMove == IdleMove.Tilt ? 13f * idleSide * idleBell : 0;
             float idleHop = idleMove == IdleMove.Hop ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * .35f * idleBell : 0;
             float idleStretch = idleMove == IdleMove.Stretch ? idleBell : 0;
-            float idleShift = idleMove == IdleMove.Wander ? idleSide * idleBell * .06f : 0;
             // Looking the other way flips the pose for a moment, with a quick turn at each end.
             float idleFlip = idleMove == IdleMove.Look ? (idleT > .12f && idleT < .88f ? -1 : 1) : 1;
             // After any care: a happy little bounce at the end of the cue.
@@ -705,13 +1069,30 @@ namespace BAIby.Character
             float boopT = Mathf.Clamp01((now - boopStarted) / .7f);
             float boop = boopT < 1 ? Mathf.Sin(boopT * Mathf.PI) : 0;
             float boopHop = boop * Mathf.Abs(Mathf.Sin(boopT * Mathf.PI * 2)) * .3f;
-            idleTilt += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 6f;
-            hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(idleHop, happy), boopHop));
+            idleTilt += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 2f;
+            headTurn += boop * Mathf.Sin(boopT * Mathf.PI * 4) * 8f;
+            hop = Mathf.Max(hop, swims ? boopHop * .5f : Mathf.Max(Mathf.Max(Mathf.Max(idleHop, happy), boopHop), stepHop));
+            idleTilt += stepLean;
             float breath = Mathf.Sin(now * 2.1f) * Mathf.Lerp(.010f, .005f, resting);
+            // Mood in the body: a low pet sits lower and lets out a slow sigh now and then; a happy one sways gently.
+            float sigh = Mathf.Pow(Mathf.Max(0, Mathf.Sin(now * .9f)), 12) * .035f * Low * (1 - resting);
+            float droop = .035f * Low * (1 - resting);
+            idleTilt += Mathf.Sin(now * 1.7f) * 2f * Glad * (1 - resting);
+            // Noticing a touch: a quick stretch up (ears up). Being stroked: a soft shiver, leaning into the hand.
+            float perkT = (now - perkStarted) / .35f;
+            float perk = perkT >= 0 && perkT < 1 ? Mathf.Sin(perkT * Mathf.PI) : 0;
+            float strokeT = (now - purrStarted) / .6f;
+            float stroked = strokeT >= 0 && strokeT < 1 ? Mathf.Sin(strokeT * Mathf.PI) : 0;
+            purr += Mathf.Sin(now * 30f) * stroked;
+            idleTilt += stroked * 1.5f * -roamDir;
+            // Leaning its head into the hand (the bend is in the drawing's own space, mirrored when it faces left).
+            headTurn += stroked * 9f * -roamDir * (facing < 0 ? -1 : 1);
 
             float scale = pixelScale * (float)RuntimeScale();
             float squash = 1 - .05f * eat + .03f * Mathf.Sin(pop * Mathf.PI);
-            float x = visibleWidth * (-.02f + (swims ? 0 : idleShift));
+            float home = visibleWidth * -.02f;
+            float x = home + (swims ? 0 : roamX * visibleWidth);
+            float ground = x;
             float lift = 0;
             float wiggle = 0;
             float closer = 0;
@@ -761,12 +1142,40 @@ namespace BAIby.Character
             hazeShown = Mathf.MoveTowards(hazeShown, hazeTarget, Time.unscaledDeltaTime * .5f);
 
             rig.localPosition = new Vector3(x, floorY + lift + .32f * hop - .02f * eat, 0);
-            // Eating nods the head; a stretch rises tall and thin, then settles.
-            float nod = eat > 0 ? Mathf.Sin(sinceCue * 9f) * 3f * eat : 0;
-            rig.localRotation = Quaternion.Euler(0, 0, 3.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt) + nod);
+            // Eating: leaning in to the food with munching nods of the head. Grooming turns the head side to side.
+            headTurn -= artFacing * Mathf.Abs(Mathf.Sin(sinceCue * 9f)) * 8f * eat;
+            lean += .03f * artFacing * eat;
+            headTurn += 6f * groom;
+            // Drowsy: every few seconds the head drops as it nods off, then lifts again.
+            if (drowsy && !swims)
+                headTurn -= artFacing * Mathf.Pow(Mathf.Max(0, Mathf.Sin(now * .8f)), 10) * 10f * (1 - resting);
+            rig.localRotation = Quaternion.Euler(0, 0, 1.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt));
             rig.localScale = new Vector3(
-                idleFlip * scale * (1 + closer + breath * .5f + .02f * eat - .04f * idleStretch),
-                scale * (1 + closer) * (squash + breath + .07f * idleStretch), 1);
+                idleFlip * turnScale * scale * (1 + closer + .02f * eat - .04f * idleStretch),
+                scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh), 1);
+
+            // Happy face: stroked, booped, delighted by care, a welcome, binkies or a happy hop.
+            bool glad = !shy && (now - boopStarted < .9f || now - purrStarted < 1f ||
+                (sinceCue > .25f && sinceCue < CueDuration && (cue == PetVerb.Pet || cue == PetVerb.GentleHold ||
+                    cue == PetVerb.Wand || cue == PetVerb.Fetch || cue == PetVerb.Walk || cue == PetVerb.FloorTime)) ||
+                now - reunionStarted < reunionBounces * bounceTime || sinceBinky < circuit + binkies * BinkyTime ||
+                idleMove == IdleMove.Hop);
+            UpdateBlink(now, resting, glad);
+            var bend = new PetBody.Bend
+            {
+                Head = swims ? 0 : headTurn,
+                Lean = swims ? 0 : lean,
+                Feet = swims ? 0 : feet,
+                Breath = Mathf.Sin(now * 2.1f) * .022f,
+                Squish = stroked,
+                Ripple = swims ? .012f : 0,
+                RipplePhase = now * 5f,
+            };
+            awakeBody?.Draw(bend);
+            bend.Lying = true;
+            bend.Head = bend.Lean = bend.Feet = 0;
+            bend.Breath = (Mathf.Sin(now * 1.3f) * .5f + .5f) * .035f;
+            restBody?.Draw(bend);
 
             if (habitatBack.enabled)
             {
@@ -789,7 +1198,7 @@ namespace BAIby.Character
             // A swimming pet has no contact shade on the floor.
             shade.enabled = !swims;
             float shadeWidth = PoseWidth() * scale * Mathf.Lerp(.78f, .62f, hop);
-            shade.transform.localPosition = new Vector3(visibleWidth * -.02f, floorY - .03f, 0);
+            shade.transform.localPosition = new Vector3(ground, floorY - .03f, 0);
             shade.transform.localScale = new Vector3(Mathf.Max(.4f, shadeWidth), .34f, 1);
 
             // The health bubble floats above the pet's head, a little lower when it rests.
@@ -797,16 +1206,92 @@ namespace BAIby.Character
             {
                 var height = PoseHeight() * scale * Mathf.Lerp(1f, .78f, resting);
                 var width = PoseWidth() * scale;
-                badge.localPosition = new Vector3(visibleWidth * -.02f + width * .32f,
+                badge.localPosition = new Vector3(ground + width * .32f,
                     floorY + lift + height + .18f + Mathf.Sin(now * 1.8f) * .03f, 0);
             }
         }
 
-        // The unscaled height of the shown pose.
+        // Picks a new spot along the floor and starts walking there; false when there is no room to move. A pet in a
+        // pen or cage (rabbit, hamster) potters about inside it; others cross the room, staying on screen.
+        private bool StartWalk()
+        {
+            float half = PoseWidth() * pixelScale * (float)RuntimeScale() * .5f / Mathf.Max(.01f, visibleWidth);
+            float range = habitatBack != null && habitatBack.enabled ? .07f : Mathf.Clamp(.5f - half - .05f, 0, .3f);
+            if (range < .03f)
+                return false;
+            float to = roamX;
+            for (int i = 0; i < 6 && Mathf.Abs(to - roamX) < range * .45f; i++)
+                to = ((float)idleRandom.NextDouble() * 2 - 1) * range;
+            if (Mathf.Abs(to - roamX) < .02f)
+                return false;
+            roamFrom = roamX;
+            roamTo = to;
+            roamDir = to > roamX ? 1 : -1;
+            facing = roamDir * artFacing;
+            roamTime = Mathf.Clamp(Mathf.Abs(to - roamX) / (Gait().Speed * (1 - .4f * Low)), 1.2f, 6f);
+            return true;
+        }
+
+        // Where the head points: the top of the silhouette against the whole, in bottom-up RGBA rows. A head well to one
+        // side means a three-quarter view facing that way; anything near the middle counts as facing right.
+        private static float FacingOf(byte[] pixels, int width, int height)
+        {
+            int top = -1, bottom = height;
+            for (int y = height - 1; y >= 0 && top < 0; y--)
+                for (int x = 0; x < width; x++)
+                    if (pixels[(y * width + x) * 4 + 3] > 128) { top = y; break; }
+            for (int y = 0; y < height && bottom == height; y++)
+                for (int x = 0; x < width; x++)
+                    if (pixels[(y * width + x) * 4 + 3] > 128) { bottom = y; break; }
+            if (top < 0 || top <= bottom)
+                return 1;
+            double headSum = 0, bodySum = 0;
+            long headCount = 0, bodyCount = 0;
+            int headFrom = top - (top - bottom) * 2 / 5;
+            for (int y = bottom; y <= top; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[(y * width + x) * 4 + 3] <= 128)
+                        continue;
+                    bodySum += x;
+                    bodyCount++;
+                    if (y >= headFrom)
+                    {
+                        headSum += x;
+                        headCount++;
+                    }
+                }
+            }
+
+            if (headCount == 0 || bodyCount == 0)
+                return 1;
+            var lean = (headSum / headCount - bodySum / bodyCount) / width;
+            return lean < -.03 ? -1 : 1;
+        }
+
+        // How each kind of pet gets about: steps per second, bounce (in hops), side-to-side rock and speed (visible
+        // widths per second). Cats pad, dogs trot, hamsters scurry, rabbits hop.
+        private (float Steps, float Bounce, float Rock, float Speed) Gait()
+        {
+            switch (look?.Species ?? Species.Cat)
+            {
+                case Species.Dog: return (5.5f, .16f, 3f, .16f);
+                case Species.Hamster: return (9f, .07f, 2f, .1f);
+                case Species.Rabbit: return (2.2f, .55f, 1.5f, .12f);
+                default: return (4.5f, .1f, 3.5f, .12f);
+            }
+        }
+
+        // The awake pose's size; while only the rest pose is built (a pet shown resting), it is estimated from that
+        // rest pose rather than the invisible placeholder blob.
         private float PoseHeight()
         {
-            var sprite = awake.sprite;
-            return sprite == null ? 3f : sprite.bounds.size.y;
+            if (awakeSprite != null)
+                return awakeSprite.bounds.size.y;
+            if (restSprite != null)
+                return restSprite.bounds.size.y / .78f;
+            return awake.sprite == null ? 3f : awake.sprite.bounds.size.y;
         }
 
         // A soft disc one unit across, centered, for the health bubble.
@@ -846,7 +1331,7 @@ namespace BAIby.Character
         // The unscaled width of the shown pose (pose art is 100 pixels per unit).
         private float PoseWidth()
         {
-            var sprite = awake.sprite;
+            var sprite = awakeSprite != null ? awakeSprite : restSprite != null ? restSprite : awake.sprite;
             return sprite == null ? 4.2f : sprite.bounds.size.x;
         }
 
@@ -871,6 +1356,9 @@ namespace BAIby.Character
                 Destroy(asset);
             lookAssets.Clear();
             awakeSprite = null;
+            blinkSprite = null;
+            happySprite = null;
+            sleepySprite = null;
             restSprite = null;
             awakeFailed = false;
             restFailed = false;
@@ -941,6 +1429,8 @@ namespace BAIby.Character
 
         private void OnDestroy()
         {
+            awakeBody?.Destroy();
+            restBody?.Destroy();
             DiscardHabitat();
             DiscardLook();
             ReleasePortraits();

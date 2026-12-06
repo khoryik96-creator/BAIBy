@@ -33,6 +33,13 @@ static class ActionClockChecks
         Ensure(ActionClock.Photos(2, Now).Badge(Now) == "2 left", "photos left today");
         var noPhotos = ActionClock.Photos(0, Now);
         Ensure(noPhotos.Gate == ActionGate.DoneToday && noPhotos.Badge(Now) == "14h 30m", "no photos left counts to midnight");
+        // Photos are counted per day of age, which turns at the time of day the little one arrived (here 15:00).
+        var checkpoint = Now.AddHours(-1);
+        var age = TimeSpan.FromDays(2) + TimeSpan.FromHours(17.5);
+        var backAt = ActionClock.NextAgeDay(checkpoint, age, Now);
+        Ensure(backAt == Now.AddHours(5.5), "the next day of age starts 6.5 hours after the checkpoint age (got " + backAt + ")");
+        Ensure(ActionClock.Photos(0, Now, backAt).Until == backAt, "no photos left counts to the next day of age");
+        Ensure(ActionClock.Photos(0, Now, Now.AddHours(-1)).Until == ActionClock.NextDay(Now), "a stale instant falls back to midnight");
 
         Ensure(ActionClock.Present(true, Now.AddHours(1), Now).Gate == ActionGate.Ready, "a present on the floor is ready");
         var present = ActionClock.Present(false, Now.AddMinutes(75), Now);

@@ -50,6 +50,51 @@ namespace BAIby.Editor
             }
         }
 
+        // The test site (Vercel): the same game, gzipped, with the loader unzipping it itself when the host does not say the
+        // files are compressed, so any static host can serve it. The workflow shrinks the room backdrops in its own checkout
+        // first (tools/web/shrink_for_test.py); the store builds use the full-size art.
+        public static void BuildWebTest()
+        {
+            var scenes = EditorBuildSettings.scenes
+                .Where(scene => scene.enabled)
+                .Select(scene => scene.path)
+                .ToArray();
+
+            if (scenes.Length == 0)
+                throw new BuildFailedException("Enable the Nursery scene in Build Profiles before building.");
+
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+                throw new BuildFailedException("Install Web Build Support for this Unity editor.");
+
+            var output = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "build", "WebTest"));
+            var previousCompression = PlayerSettings.WebGL.compressionFormat;
+            var previousFallback = PlayerSettings.WebGL.decompressionFallback;
+            var previousTemplate = PlayerSettings.WebGL.template;
+            try
+            {
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
+                PlayerSettings.WebGL.template = "PROJECT:BAIby";
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = scenes,
+                    locationPathName = output,
+                    target = BuildTarget.WebGL,
+                });
+
+                if (report.summary.result != BuildResult.Succeeded || !File.Exists(Path.Combine(output, "index.html")))
+                    throw new BuildFailedException($"Test site build failed: {report.summary.result}.");
+
+                Debug.Log($"BAIby test site written to {output}");
+            }
+            finally
+            {
+                PlayerSettings.WebGL.compressionFormat = previousCompression;
+                PlayerSettings.WebGL.decompressionFallback = previousFallback;
+                PlayerSettings.WebGL.template = previousTemplate;
+            }
+        }
+
         // A test APK for phones: debug-signed (no keystore needed), portrait, IL2CPP ARM64 (64-bit only phones run it), with
         // the playtest tools (BAIBY_PLAYTEST: developer mode and test unlocks in Grown-ups).
         // The store build will add a release keystore, an app bundle and the icons (docs/store-release.md).

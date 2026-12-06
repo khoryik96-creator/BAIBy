@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BAIby.Application;
@@ -22,6 +23,7 @@ static class PetHouseholdChecks
         CheckBreedUnlocks(game, pets);
         CheckTimeAndGrowth(game, pets);
         CheckPetGoodbye(game, pets);
+        CheckFreshSlot(game, pets);
         CheckManifestKinds(game, pets);
         CheckUnreadablePets(game, pets);
         CheckRestingCat(game, pets);
@@ -461,6 +463,34 @@ static class PetHouseholdChecks
         }
 
         throw new InvalidOperationException($"{description}: expected {typeof(TException).Name}");
+    }
+
+    // A companion adopted into a slot freed by a goodbye starts clean: no signature, presents, journey or friends of
+    // the one before, in this session or after a relaunch.
+    private static void CheckFreshSlot(BabySimulation game, PetSimulation pets)
+    {
+        var now = Start;
+        var store = new MemoryHouseholdStore();
+        var household = new HouseholdSession(game, pets, store, () => now, null);
+        household.Adopt("Mia");
+        var first = household.AdoptPet("Biscuit", Ginger);
+        household.SetSignature(first.Slot, "1,2;3,4;5,6;7,8");
+        household.SetPersonality(first.Slot, Personality.Playful);
+        Equal(true, household.SignatureFor(first.Slot) != null, "the first pet signed its certificate");
+        household.SayGoodbye(first.Slot);
+        var second = household.AdoptPet("Pepper", Ginger);
+        Equal(first.Slot, second.Slot, "the new pet takes the freed slot");
+        Equal<string>(null, household.SignatureFor(second.Slot), "the new pet has no signature of the one before");
+        Equal(PetJourneyRecord.Empty, household.JourneyOf(second.Slot), "or its journey");
+        Equal(0, household.FriendsOf(second.Slot).Count, "or its friends");
+        var reopened = new HouseholdSession(game, pets, store, () => now, null);
+        Equal<string>(null, reopened.SignatureFor(second.Slot), "and none after a relaunch");
+
+        // A garbled number in one record drops that record, never the household's stars or keepsakes.
+        var manifest = HouseholdManifestCodec.Encode(HouseholdManifestCodec.Decode(store.ManifestPrimary)
+            .WithTraits(new Dictionary<int, TraitRecord> { [second.Slot] = TraitRecord.Empty }));
+        var garbled = System.Text.RegularExpressions.Regex.Replace(manifest, "<trait slot=\"[0-9]+\"", "<trait slot=\"two\"");
+        Equal(true, HouseholdManifestCodec.Decode(garbled) != null, "a garbled slot number does not fail the manifest");
     }
 
     private static void Equal<T>(T expected, T actual, string description)

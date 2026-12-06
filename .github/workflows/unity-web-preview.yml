@@ -2,6 +2,11 @@ name: Build Unity Web preview
 
 on:
   workflow_dispatch:
+    inputs:
+      test_site:
+        description: Also build the smaller test site (shrunk backdrops, gzipped) and publish it to Vercel when VERCEL_TOKEN is set
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,3 +66,86 @@ jobs:
           path: build/Web/
           if-no-files-found: error
           retention-days: 14
+
+  test-site:
+    name: Build and publish the test site
+    if: ${{ inputs.test_site }}
+    # After the regular web build, so the two never hold the Unity licence at once.
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check Unity license configuration
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [[ -z "$UNITY_EMAIL" || -z "$UNITY_PASSWORD" || ( -z "$UNITY_LICENSE" && -z "$UNITY_SERIAL" ) ]]; then
+            echo "::error::Configure GameCI Unity activation secrets before running this workflow."
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Make room for Unity Web tooling
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          df -h .
+
+      # Only in this checkout: the repository and the store builds keep the full-size backdrops.
+      - name: Shrink the room backdrops for the test site
+        run: python3 tools/web/shrink_for_test.py unity
+
+      - name: Export the test site
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          unityVersion: auto
+          targetPlatform: WebGL
+          buildMethod: BAIby.Editor.BuildPreview.BuildWebTest
+          versioning: None
+
+      # Vercel's free plan takes up to 100 MB per upload.
+      - name: Check the test site size
+        run: |
+          ls -la build/WebTest/Build
+          size=$(du -sm build/WebTest | cut -f1)
+          echo "Test site: ${size} MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          if (( size > 95 )); then
+            echo "::error::The test site is ${size} MB, over the 95 MB budget for Vercel's free plan."
+            exit 1
+          fi
+
+      - name: Upload the test site
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: baiby-test-site
+          path: build/WebTest/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [[ -z "$VERCEL_TOKEN" ]]; then
+            echo "::notice::Add a VERCEL_TOKEN repository secret to publish the test site to Vercel."
+            exit 0
+          fi
+          site="$RUNNER_TEMP/baiby-test"
+          cp -r build/WebTest "$site"
+          cd "$site"
+          url=$(npx --yes vercel@66.5.0 deploy --prod --yes --token "$VERCEL_TOKEN")
+          {
+            echo "Published: ${url}"
+            echo "With every premium breed unlocked for testing: ${url}/?ent=breedpack.all"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

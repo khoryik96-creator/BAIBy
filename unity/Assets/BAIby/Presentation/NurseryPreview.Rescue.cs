@@ -20,6 +20,9 @@ namespace BAIby.Presentation
         private RescueCandidate meeting;
         // The rescue pet taken home and its personality, kept for its adoption (only while that breed is the draft).
         private (PetBreed Breed, Personality Personality)? rescuedPersonality;
+        // A perfect first meeting with the pet being taken home: its bonus is paid when the adoption goes through, so
+        // meeting the same pet again and again pays nothing.
+        private bool rescuedPerfect;
         private MeetState meetState;
 
         private void BuildRescuePanel() =>
@@ -59,6 +62,7 @@ namespace BAIby.Presentation
         private void PreviewCandidate(RescueCandidate candidate, bool resting)
         {
             var look = new PetAppearance(candidate.Breed, candidate.Coat, null, PetAccessory.None, Outfit.Sage);
+            petStage.ResetState();
             petStage.Show(look, household.PetCatalog, PetStage.Young, resting);
         }
 
@@ -92,8 +96,6 @@ namespace BAIby.Presentation
                     line = next.Perfect
                         ? $"{meeting.Name} chooses you! A perfect first meeting."
                         : $"{meeting.Name} chooses you!";
-                    household.NoteRescueMeet(next.Perfect);
-                    ShowProgressNews();
                     break;
                 case MeetOutcome.Closer:
                     PreviewCandidate(meeting, false);
@@ -132,6 +134,7 @@ namespace BAIby.Presentation
             draftBreed = meeting.Breed;
             draftCoat = meeting.Coat;
             rescuedPersonality = (meeting.Breed, meeting.Personality);
+            rescuedPerfect = meetState.Perfect;
             petAdoption.NameField.text = meeting.Name;
             view = HouseholdView.PetAdoption;
             ShowPetAdoptionPage(2);
@@ -173,6 +176,17 @@ namespace BAIby.Presentation
 
             public GameObject Root { get; }
             public Button Back { get; }
+
+            // The sheet's top edge in screen pixels (from the bottom): the room above it is where gestures start.
+            public float TopScreenY
+            {
+                get
+                {
+                    var corners = new Vector3[4];
+                    ((RectTransform)Root.transform).GetWorldCorners(corners);
+                    return corners[1].y;
+                }
+            }
 
             public RescuePanel(RectTransform content, Action back, Action<int> meet, Action chooseBreed, Action<Approach> approach,
                 Action takeHome)

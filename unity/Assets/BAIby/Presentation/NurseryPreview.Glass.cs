@@ -52,6 +52,7 @@ namespace BAIby.Presentation
             private readonly Action wipe;
             private int remaining;
             private bool committed;
+            private SwipeHint hint;
 
             internal GameObject Root { get; }
             internal Button StartControl { get; }
@@ -83,6 +84,8 @@ namespace BAIby.Presentation
                 mat.gameObject.AddComponent<DiaperWipeInput>().Bind(mat, Wipe);
                 for (var i = 0; i < smudges.Length; i++)
                     smudges[i] = AddSmudge(i);
+                hint = mat.gameObject.AddComponent<SwipeHint>();
+                hint.Bind(mat, Icon("Pet"), new Vector2(.18f, .45f), new Vector2(.82f, .55f));
 
                 Feedback = Label("Glass feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
                     new Vector2(0, 98), Vector2.right, new Vector2(0, 126));
@@ -102,6 +105,7 @@ namespace BAIby.Presentation
                 committed = false;
                 foreach (var smudge in smudges)
                     smudge.gameObject.SetActive(true);
+                hint?.Show();
 
                 StartControl.interactable = true;
                 finish.interactable = false;
@@ -138,6 +142,7 @@ namespace BAIby.Presentation
                         continue;
 
                     smudges[index].gameObject.SetActive(false);
+                    hint.Hide();
                     remaining--;
                     cleaned = true;
                 }

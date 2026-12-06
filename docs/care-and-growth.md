@@ -231,6 +231,7 @@ Recommendation: build it behind a build flag, off. If shipped, only in a parent-
 - **Care rhythm:** a day counts with 2 meals, a Together action and a bedtime. One automatic grace day per 7. A missed day halves the rhythm; Covered and Away days freeze it. At 3 days points are x1.05, at 7 x1.10, and that bonus is what a broken rhythm loses. Stickers at 3, 7, 14 and every 7 days stay forever, as do "Total care days" and "Longest rhythm".
 - **Journal:** milestones, up to 3 photos a day, a weekly page, helper postcards, and "Hard days we got through."
 - **Celebrations:** a live scene and an outfit per milestone, and an "Ahead, On track, Taking her time" projection.
+- **Hello gifts:** the first visit of each local day finds a gift beside the pet (with any pet in the household). Opening it stamps a paw on a card of seven: 4, 5, 6, 7, 8 and 9 stars, and 25 for the seventh, which starts a fresh card. It sits outside the daily care-star cap. A missed day loses nothing; the card waits, so there is no streak to protect. The card is saved in the household manifest (`<visits>`).
 - **Earned collections:** outfits, toys and decor from care, never sold, with weekly items returning later.
 
 ## Notifications

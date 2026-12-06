@@ -343,7 +343,7 @@ namespace BAIby.Simulation
                 throw new ArgumentOutOfRangeException(nameof(feeling));
 
             state = Seeded(state);
-            var tier = TalkRules.TierOf(state.Age, state.Bond);
+            var tier = TalkRules.TierOf(state);
             var reading = TalkMatcher.Read(typed);
             if (reading.SafetyNet)
                 return (state.With(journal: JournalRules.BigTalk(state.Journal, state.TimeCheckpoint, state.Age)),

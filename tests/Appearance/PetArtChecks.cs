@@ -24,6 +24,7 @@ namespace BAIby.Tests.Appearance
         public static void Run(Action<bool, string> check)
         {
             DrawnArt(check);
+            Eyes(check);
             var layout = LoadLayout();
             LayoutCoversEveryCatBreed(layout, check);
             PaletteFollowsTheContract(layout, check);
@@ -36,8 +37,80 @@ namespace BAIby.Tests.Appearance
             Rabbit(LoadLayout(RabbitFolder), check);
         }
 
-        // Hand-drawn art (DrawnPetArt, docs/pet-art-spec.md): every catalog coat but two (the British shorthair's Cream
-        // and Silver keep composed art) is drawn in all four poses on its species' canvases; every breed with neck wear has
+        // Blinks (PetEyes): every listed breed and awake pose has drawings, its two eye boxes sit side by side inside the
+        // canvas, and closing the eyes changes only the pixels around them, in either row order.
+        private static void Eyes(Action<bool, string> check)
+        {
+            var root = Path.GetFullPath(Path.Combine(CatFolder, "..", "..", "PetArt"));
+            var eyes = PetEyes.Parse(File.ReadAllText(Path.Combine(root, "Eyes.txt")));
+            check(eyes.Count >= 70, "eyes are known for most drawn breeds (" + eyes.Count + ")");
+            check(eyes.Keys.All(k => !k.StartsWith("Fish/")), "fish have no eyelids, so they never blink");
+            var closedChecked = 0;
+            foreach (var pair in eyes)
+            {
+                var parts = pair.Key.Split('/');
+                var breedFolder = Path.Combine(root, parts[0], parts[1]);
+                var coats = Directory.Exists(breedFolder)
+                    ? Directory.GetDirectories(breedFolder).Where(d => Path.GetFileName(d) != "Wear").ToArray()
+                    : new string[0];
+                check(parts.Length == 3 && parts[2].EndsWith("Awake") && coats.Length > 0, pair.Key + " is a drawn awake pose");
+                if (coats.Length == 0)
+                    continue;
+                var file = Path.Combine(coats[0], parts[2] + ".bytes");
+                var size = Png.Size(file);
+                var (left, right) = (pair.Value[0], pair.Value[1]);
+                check(left.Right < right.Left && left.Left >= 0 && left.Top >= 0 && right.Right < size.Width &&
+                    Math.Max(left.Bottom, right.Bottom) < size.Height, pair.Key + " has a left and a right eye on the canvas");
+                if (closedChecked >= 12 && pair.Key != "Dog/Poodle/GrownAwake")
+                    continue;
+                var pixels = Png.Read(file, size.Width, size.Height);
+                foreach (var face in new[] { PetEyes.Face.Closed, PetEyes.Face.Happy, PetEyes.Face.Sleepy })
+                foreach (var bottomUp in new[] { false, true })
+                {
+                    var source = bottomUp ? Flip(pixels, size.Width, size.Height) : pixels;
+                    var closed = (byte[])source.Clone();
+                    PetEyes.Paint(closed, size.Width, size.Height, pair.Value, bottomUp, face);
+                    int inside = 0, outside = 0;
+                    for (var y = 0; y < size.Height; y++)
+                        for (var x = 0; x < size.Width; x++)
+                        {
+                            var i = ((bottomUp ? size.Height - 1 - y : y) * size.Width + x) * 4;
+                            if (closed[i] == source[i] && closed[i + 1] == source[i + 1] && closed[i + 2] == source[i + 2] &&
+                                closed[i + 3] == source[i + 3]) continue;
+                            if (Near(left, x, y) || Near(right, x, y)) inside++;
+                            else outside++;
+                        }
+                    check(inside > 0 && outside == 0, pair.Key + " paints a " + face + " face on its eyes and nothing else (" + inside + ", " + outside +
+                        (bottomUp ? ", bottom-up)" : ")"));
+                }
+
+                closedChecked++;
+            }
+
+            check(PetEyes.Parse("# none\n\n").Count == 0, "an empty eye list is fine");
+            var threw = false;
+            try { PetEyes.Parse("Cat/Tabby/GrownAwake 1 2 3"); }
+            catch (FormatException) { threw = true; }
+            check(threw, "a short eye line is rejected");
+        }
+
+        private static bool Near(PetEyes.Box box, int x, int y)
+        {
+            double cx = (box.Left + box.Right) / 2.0, cy = (box.Top + box.Bottom) / 2.0;
+            double rx = (box.Right - box.Left) / 2.0 * 1.4 + 4, ry = (box.Bottom - box.Top) / 2.0 * 1.4 + 4;
+            return Math.Abs(x - cx) <= rx && Math.Abs(y - cy) <= ry;
+        }
+
+        private static byte[] Flip(byte[] pixels, int width, int height)
+        {
+            var flipped = new byte[pixels.Length];
+            for (var y = 0; y < height; y++)
+                Array.Copy(pixels, y * width * 4, flipped, (height - 1 - y) * width * 4, width * 4);
+            return flipped;
+        }
+
+        // Hand-drawn art (DrawnPetArt, docs/pet-art-spec.md): every catalog coat is drawn in all four poses on its
+        // species' canvases; every breed with neck wear has
         // each piece drawn for every pose; laying wear on in an accent colour changes only where the wear is.
         private static void DrawnArt(Action<bool, string> check)
         {
@@ -45,6 +118,7 @@ namespace BAIby.Tests.Appearance
             var catalog = PetCatalog.Default;
             var drawn = 0;
             var wearChecked = 0;
+            var furDrawn = 0;
             foreach (var species in new[] { Species.Cat, Species.Dog, Species.Fish, Species.Rabbit, Species.Hamster })
             {
                 var layout = LoadLayout(Path.GetFullPath(Path.Combine(CatFolder, "..", species.ToString())));
@@ -54,8 +128,7 @@ namespace BAIby.Tests.Appearance
                     foreach (var coat in breed.Coats)
                     {
                         var folder = Path.Combine(root, species.ToString(), breed.Breed.ToString(), coat.ToString());
-                        var expectedMissing = breed.Breed == PetBreed.BritishShorthair && coat != PetCoat.Blue;
-                        check(Directory.Exists(folder) != expectedMissing, "drawn art for " + breed.Breed + " " + coat);
+                        check(Directory.Exists(folder), "drawn art for " + breed.Breed + " " + coat);
                         if (!Directory.Exists(folder))
                             continue;
                         foreach (var pose in new[] { "YoungAwake", "YoungRest", "GrownAwake", "GrownRest" })
@@ -67,6 +140,25 @@ namespace BAIby.Tests.Appearance
                                 if (pixels[k] > 127) visible++;
                             check(visible > w * h / 12, "a visible " + breed.Breed + " " + coat + " " + pose);
                             drawn++;
+                            // A coat that grows out may have Fluffy and Overgrown drawings of the pose on the same canvas.
+                            // The pet never looks smaller as its fur grows: each state's outline is at least as wide and tall
+                            // as the one before (within 4%; wispy fur can cover less area, so area is not compared).
+                            // They ship for every such coat or for none (the game then draws the procedural fringe).
+                            if ((species == Species.Cat || species == Species.Dog) && CoatCare.NeedsTrims(breed.Breed))
+                            {
+                                var before = Outline(pixels, w, h);
+                                foreach (var fur in new[] { CoatState.Fluffy, CoatState.Overgrown })
+                                {
+                                    var furPath = Path.Combine(folder, fur.ToString(), pose + ".bytes");
+                                    if (!File.Exists(furPath))
+                                        continue;
+                                    var size = Outline(Png.Read(furPath, w, h), w, h);
+                                    check(size.Width >= before.Width * 0.96 && size.Height >= before.Height * 0.96,
+                                        breed.Breed + " " + coat + " " + fur + " " + pose + " is no smaller (" + size + " after " + before + ")");
+                                    before = size;
+                                    furDrawn++;
+                                }
+                            }
                             if (coat != breed.Coats[0] && !(breed.Breed == PetBreed.DomesticShorthair))
                                 continue;
                             foreach (var accessory in offers)
@@ -96,7 +188,8 @@ namespace BAIby.Tests.Appearance
                 }
             }
 
-            check(drawn == 528, "528 drawn poses (" + drawn + ")");
+            check(drawn == 536, "536 drawn poses (" + drawn + ")");
+            check(furDrawn == 0 || furDrawn == 512, "all 512 grown-out fur poses or none (" + furDrawn + ")");
             check(wearChecked > 300, "wear laid on every drawn breed (" + wearChecked + ")");
         }
 
@@ -627,6 +720,16 @@ namespace BAIby.Tests.Appearance
         // top-down RGBA rows.
         private static class Png
         {
+            // The width and height in a PNG's header.
+            public static (int Width, int Height) Size(string path)
+            {
+                var head = new byte[24];
+                using (var stream = File.OpenRead(path))
+                    stream.Read(head, 0, head.Length);
+                int Int(int at) => (head[at] << 24) | (head[at + 1] << 16) | (head[at + 2] << 8) | head[at + 3];
+                return (Int(16), Int(20));
+            }
+
             public static byte[] Read(string path, int width, int height)
             {
                 var bytes = File.ReadAllBytes(path);
@@ -725,6 +828,22 @@ namespace BAIby.Tests.Appearance
                 int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
                 return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
             }
+        }
+
+        // The width and height of a drawing's opaque outline.
+        private static (int Width, int Height) Outline(byte[] pixels, int w, int h)
+        {
+            int left = w, right = -1, top = h, bottom = -1;
+            for (var y = 0; y < h; y++)
+                for (var x = 0; x < w; x++)
+                {
+                    if (pixels[(y * w + x) * 4 + 3] <= 127) continue;
+                    if (x < left) left = x;
+                    if (x > right) right = x;
+                    if (y < top) top = y;
+                    if (y > bottom) bottom = y;
+                }
+            return right < 0 ? (0, 0) : (right - left + 1, bottom - top + 1);
         }
     }
 }

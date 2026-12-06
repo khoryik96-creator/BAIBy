@@ -703,6 +703,518 @@
    "y": 3,
    "width": 284,
    "height": 234
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/Newborn",
+   "pose": "Newborn",
+   "x": 57,
+   "y": 44,
+   "width": 253,
+   "height": 213
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/Newborn",
+   "pose": "Newborn",
+   "x": 26,
+   "y": 24,
+   "width": 316,
+   "height": 270
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/Newborn",
+   "pose": "Newborn",
+   "x": 84,
+   "y": 50,
+   "width": 258,
+   "height": 175
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/Newborn",
+   "pose": "Newborn",
+   "x": 36,
+   "y": 10,
+   "width": 360,
+   "height": 270
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/Newborn",
+   "pose": "Newborn",
+   "x": 93,
+   "y": 61,
+   "width": 146,
+   "height": 134
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/Newborn",
+   "pose": "Newborn",
+   "x": 62,
+   "y": 28,
+   "width": 208,
+   "height": 216
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/Newborn",
+   "pose": "Newborn",
+   "x": 150,
+   "y": 38,
+   "width": 77,
+   "height": 76
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/Newborn",
+   "pose": "Newborn",
+   "x": 126,
+   "y": 17,
+   "width": 125,
+   "height": 129
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 60,
+   "y": 44,
+   "width": 260,
+   "height": 213
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 30,
+   "y": 24,
+   "width": 322,
+   "height": 269
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 83,
+   "y": 50,
+   "width": 263,
+   "height": 184
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 35,
+   "y": 8,
+   "width": 365,
+   "height": 284
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 97,
+   "y": 67,
+   "width": 143,
+   "height": 136
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 66,
+   "y": 35,
+   "width": 205,
+   "height": 218
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 152,
+   "y": 42,
+   "width": 74,
+   "height": 79
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/NewbornRest",
+   "pose": "NewbornRest",
+   "x": 129,
+   "y": 20,
+   "width": 121,
+   "height": 134
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/Sitter",
+   "pose": "Sitter",
+   "x": 61,
+   "y": 41,
+   "width": 268,
+   "height": 188
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/Sitter",
+   "pose": "Sitter",
+   "x": 28,
+   "y": 22,
+   "width": 334,
+   "height": 240
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/Sitter",
+   "pose": "Sitter",
+   "x": 73,
+   "y": 55,
+   "width": 275,
+   "height": 154
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/Sitter",
+   "pose": "Sitter",
+   "x": 22,
+   "y": 14,
+   "width": 379,
+   "height": 253
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/Sitter",
+   "pose": "Sitter",
+   "x": 92,
+   "y": 71,
+   "width": 209,
+   "height": 112
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/Sitter",
+   "pose": "Sitter",
+   "x": 46,
+   "y": 40,
+   "width": 303,
+   "height": 188
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/Sitter",
+   "pose": "Sitter",
+   "x": 167,
+   "y": 38,
+   "width": 86,
+   "height": 68
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/Sitter",
+   "pose": "Sitter",
+   "x": 140,
+   "y": 18,
+   "width": 139,
+   "height": 118
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/SitterRest",
+   "pose": "SitterRest",
+   "x": 63,
+   "y": 51,
+   "width": 270,
+   "height": 197
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/SitterRest",
+   "pose": "SitterRest",
+   "x": 31,
+   "y": 32,
+   "width": 335,
+   "height": 250
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/SitterRest",
+   "pose": "SitterRest",
+   "x": 65,
+   "y": 60,
+   "width": 288,
+   "height": 172
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/SitterRest",
+   "pose": "SitterRest",
+   "x": 10,
+   "y": 15,
+   "width": 398,
+   "height": 279
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/SitterRest",
+   "pose": "SitterRest",
+   "x": 92,
+   "y": 71,
+   "width": 202,
+   "height": 119
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/SitterRest",
+   "pose": "SitterRest",
+   "x": 48,
+   "y": 49,
+   "width": 293,
+   "height": 199
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/SitterRest",
+   "pose": "SitterRest",
+   "x": 159,
+   "y": 37,
+   "width": 83,
+   "height": 71
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/SitterRest",
+   "pose": "SitterRest",
+   "x": 133,
+   "y": 16,
+   "width": 135,
+   "height": 123
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/Crawler",
+   "pose": "Crawler",
+   "x": 178,
+   "y": 43,
+   "width": 263,
+   "height": 209
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/Crawler",
+   "pose": "Crawler",
+   "x": 146,
+   "y": 23,
+   "width": 328,
+   "height": 265
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/Crawler",
+   "pose": "Crawler",
+   "x": 228,
+   "y": 69,
+   "width": 242,
+   "height": 152
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/Crawler",
+   "pose": "Crawler",
+   "x": 170,
+   "y": 33,
+   "width": 336,
+   "height": 239
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/Crawler",
+   "pose": "Crawler",
+   "x": 241,
+   "y": 76,
+   "width": 192,
+   "height": 132
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/Crawler",
+   "pose": "Crawler",
+   "x": 199,
+   "y": 40,
+   "width": 279,
+   "height": 217
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/Crawler",
+   "pose": "Crawler",
+   "x": 291,
+   "y": 38,
+   "width": 75,
+   "height": 71
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/Crawler",
+   "pose": "Crawler",
+   "x": 268,
+   "y": 17,
+   "width": 122,
+   "height": 123
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 299,
+   "y": 45,
+   "width": 225,
+   "height": 218
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 272,
+   "y": 25,
+   "width": 279,
+   "height": 274
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 284,
+   "y": 35,
+   "width": 215,
+   "height": 187
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 240,
+   "y": 1,
+   "width": 300,
+   "height": 281
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 290,
+   "y": 31,
+   "width": 192,
+   "height": 87
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 240,
+   "y": 10,
+   "width": 287,
+   "height": 132
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 388,
+   "y": 57,
+   "width": 87,
+   "height": 46
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/CrawlerRest",
+   "pose": "CrawlerRest",
+   "x": 359,
+   "y": 45,
+   "width": 145,
+   "height": 77
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/Walker",
+   "pose": "Walker",
+   "x": 62,
+   "y": 41,
+   "width": 261,
+   "height": 196
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/Walker",
+   "pose": "Walker",
+   "x": 29,
+   "y": 22,
+   "width": 327,
+   "height": 248
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/Walker",
+   "pose": "Walker",
+   "x": 96,
+   "y": 43,
+   "width": 243,
+   "height": 144
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/Walker",
+   "pose": "Walker",
+   "x": 52,
+   "y": 15,
+   "width": 336,
+   "height": 225
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/Walker",
+   "pose": "Walker",
+   "x": 108,
+   "y": 43,
+   "width": 195,
+   "height": 135
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/Walker",
+   "pose": "Walker",
+   "x": 65,
+   "y": 19,
+   "width": 283,
+   "height": 220
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/Walker",
+   "pose": "Walker",
+   "x": 162,
+   "y": 36,
+   "width": 76,
+   "height": 68
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/Walker",
+   "pose": "Walker",
+   "x": 138,
+   "y": 17,
+   "width": 124,
+   "height": 115
+  },
+  {
+   "path": "HairGrowth/Curls/FreshTrim/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 336,
+   "y": 27,
+   "width": 227,
+   "height": 221
+  },
+  {
+   "path": "HairGrowth/Curls/GrowingOut/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 308,
+   "y": 24,
+   "width": 283,
+   "height": 278
+  },
+  {
+   "path": "HairGrowth/Coils/FreshTrim/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 352,
+   "y": 22,
+   "width": 205,
+   "height": 191
+  },
+  {
+   "path": "HairGrowth/Coils/ReadyForTrim/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 309,
+   "y": 1,
+   "width": 291,
+   "height": 284
+  },
+  {
+   "path": "HairGrowth/Smooth/FreshTrim/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 354,
+   "y": 25,
+   "width": 191,
+   "height": 124
+  },
+  {
+   "path": "HairGrowth/Smooth/ReadyForTrim/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 304,
+   "y": 6,
+   "width": 287,
+   "height": 190
+  },
+  {
+   "path": "HairGrowth/Tuft/FreshTrim/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 453,
+   "y": 43,
+   "width": 85,
+   "height": 48
+  },
+  {
+   "path": "HairGrowth/Tuft/ReadyForTrim/WalkerRest",
+   "pose": "WalkerRest",
+   "x": 425,
+   "y": 44,
+   "width": 140,
+   "height": 80
   }
  ]
 }

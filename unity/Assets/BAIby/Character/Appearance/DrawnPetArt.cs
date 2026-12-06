@@ -6,13 +6,18 @@ namespace BAIby.Character
     // Hand-drawn pet art (docs/pet-art-spec.md): every breed and coat as four transparent poses on the species' canvases,
     // and each breed's removable wear (collar, bow, bandana) as one flat-colour layer per pose on the same canvas.
     // Resources/BAIby/PetArt/{Species}/{Breed}/{Coat}/{Pose}.bytes and .../{Breed}/Wear/{Accessory}/{Pose}.bytes, PNG.
-    // A coat without drawings keeps the composed art (PetComposer).
+    // A coat without drawings keeps the composed art (PetComposer). Groomable coats also have Fluffy and Overgrown
+    // drawings of every pose (.../{Coat}/{Fur}/{Pose}.bytes); without them the fur grows procedurally (CoatFringe).
     public static class DrawnPetArt
     {
         public const string Root = "BAIby/PetArt/";
 
         public static string PosePath(Species species, PetBreed breed, PetCoat coat, string pose) =>
             species + "/" + breed + "/" + coat + "/" + pose;
+
+        // A grown-out coat (Fluffy or Overgrown) drawn as its own full pose on the same canvas: .../{Coat}/{Fur}/{Pose}.
+        public static string GroomPath(Species species, PetBreed breed, PetCoat coat, CoatState fur, string pose) =>
+            species + "/" + breed + "/" + coat + "/" + fur + "/" + pose;
 
         public static string WearPath(Species species, PetBreed breed, PetAccessory accessory, string pose) =>
             species + "/" + breed + "/Wear/" + accessory + "/" + pose;

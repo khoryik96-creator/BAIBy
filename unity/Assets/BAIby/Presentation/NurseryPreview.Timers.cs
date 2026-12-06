@@ -39,7 +39,7 @@ namespace BAIby.Presentation
             {
                 var state = session.State;
                 Badge(feedButton, state.Care != null ? ActionClock.Meal(BabySimulation.Routine(state), now) : ActionStatus.Free, now);
-                Badge(photoButton, ActionClock.Photos(session.PhotosLeft, now), now);
+                Badge(photoButton, ActionClock.Photos(session.PhotosLeft, now, ActionClock.NextAgeDay(state.TimeCheckpoint, state.Age, now)), now);
             }
             else if (view == HouseholdView.PetRoom)
             {
@@ -48,7 +48,8 @@ namespace BAIby.Presentation
                 foreach (var tile in petMealTiles)
                     Badge(tile, meal, now);
                 if (petPhotoButton != null && pet != null)
-                    Badge(petPhotoButton, ActionClock.Photos(pet.PhotosLeft, now), now);
+                    Badge(petPhotoButton, ActionClock.Photos(pet.PhotosLeft, now,
+                        pet.State != null ? ActionClock.NextAgeDay(pet.State.TimeCheckpoint, pet.State.Age, now) : (DateTimeOffset?)null), now);
             }
 
             UpdatePresentTimer(now);
@@ -146,7 +147,7 @@ namespace BAIby.Presentation
         {
             if (presentTimer.Pill != null)
                 return;
-            presentTimer = Pill("Present Timer", safeArea, "", new Color(1, 1, 1, 0.88f), Secondary, PresentBox, "Star");
+            presentTimer = Pill("Present Timer", safeArea, "", new Color(1, 1, 1, 0.88f), Secondary, PresentTint, "Star");
             var rect = (RectTransform)presentTimer.Pill.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.04f, 0.5f);
             rect.pivot = new Vector2(0, 0.5f);

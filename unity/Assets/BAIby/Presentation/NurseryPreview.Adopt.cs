@@ -182,6 +182,7 @@ namespace BAIby.Presentation
             // A breed still arriving has no art: the preview keeps the species' free breed in its colours.
             if (!catalog.Get(draftBreed).AvailableNow)
                 shown = PetAppearance.Default(catalog, FirstBreed(draftSpecies));
+            petStage.ResetState();
             petStage.Show(shown, catalog, PetStage.Young, false);
         }
 
@@ -240,6 +241,7 @@ namespace BAIby.Presentation
         {
             var name = petAdoption.NameField.text;
             var before = household.Companions.Count;
+            var paidPerfect = false;
             try
             {
                 var companion = household.AdoptPet(name, DraftLook());
@@ -253,11 +255,18 @@ namespace BAIby.Presentation
                     {
                         Debug.LogWarning("The rescue personality couldn't be saved: " + error.Message);
                     }
+
+                    paidPerfect = rescuedPerfect;
+                    if (paidPerfect)
+                        household.NoteRescueMeet(true);
                 }
 
                 rescuedPersonality = null;
+                rescuedPerfect = false;
                 petStage.PlayArrival();
                 ShowPetRoom(companion, $"Welcome home, {companion.Name}! Have a look around your new room.");
+                if (paidPerfect)
+                    ShowProgressNews();
                 return companion;
             }
             catch (Exception error)
@@ -289,8 +298,10 @@ namespace BAIby.Presentation
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom && meter.Shown);
 
             var active = household?.Active;
+            // The certificate always shows the pet it is for: the draft while it is signed, then the adopted pet (never the
+            // household's active pet, which may be another one).
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady || (view == HouseholdView.Certificate && active?.PetState == null);
+                view == HouseholdView.HomeReady || view == HouseholdView.Certificate;
             var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)
@@ -304,6 +315,14 @@ namespace BAIby.Presentation
             if (petBehindHome && !petInRoom)
                 petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
                     FurOf(active.Slot));
+            if (view == HouseholdView.Certificate)
+            {
+                petStage.ResetState();
+                if (certificateDraft)
+                    petStage.Show(DraftLook(), household.PetCatalog, PetStage.Young, false);
+                else if (FindCompanion(petSlot)?.PetState is PetState certified)
+                    petStage.Show(ShownPet(certified.Appearance), household.PetCatalog, certified.Stage, false, FurOf(petSlot));
+            }
             // Portraits stay while Home, the pet picker or a pet's journal (its photos) is on screen.
             if (view != HouseholdView.Home && view != HouseholdView.Journal && view != HouseholdView.PetAdoption &&
                 !(view == HouseholdView.PetRoom && petPanel == PetPanel.Journal))

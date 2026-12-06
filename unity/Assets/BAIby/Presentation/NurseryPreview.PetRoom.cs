@@ -16,6 +16,8 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         private const double SleepyEnergy = 30;
+        // Below this (and above SleepyEnergy) a pet is drowsy: heavy lids and a nodding head.
+        private const double DrowsyEnergy = 45;
 
         // A property, not a static field: the tints live in another part of this partial class, and static fields
         // across partial files may initialise in either order, which left every pet tile transparent.
@@ -58,6 +60,7 @@ namespace BAIby.Presentation
             petBond = Label("Pet Bond", petHead, "", 22, Secondary, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, Vector2.zero);
             FitText(petBond, 16, 22);
+            BuildBondHearts();
             petVerbArea = Box("Pet care buttons", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
             petNextDay = CareTile("Pet preview next day", petVerbArea, "Next day", "NextDay", Mist, PreviewPetNextDay);
             BuildPetCareControls(panel);
@@ -94,18 +97,118 @@ namespace BAIby.Presentation
             if (switchChip != null && switchChip.gameObject.activeSelf && switchChip.transform.parent == petHead)
                 right = PlacePill((RectTransform)switchChip.transform, switchLabel, right, metrics.Heading, 260, 0);
             LayoutTitleBlock(petTitle, petBond, right, metrics.Heading);
+            LayoutBondHearts(right, metrics.Heading);
             var sheet = (RectTransform)petCare.transform;
             sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + metrics.Heading + SheetBottomPad + SheetTopPad);
             LayoutBubble(petBubble, petBubbleRect, petStatus, sheet, FeederChipLift);
             petBubbleText = petStatus.text;
         }
 
+        // The words fade away once read (longer lines stay longer), so the room is the pet, not a page of text.
+        private string petBubbleSeen;
+        private float petBubbleSince;
+        private CanvasGroup petBubbleFade;
+
         private void UpdatePetBubble()
         {
-            if (petStatus == null || petStatus.text == petBubbleText)
+            if (petStatus == null)
                 return;
-            LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, FeederChipLift);
-            petBubbleText = petStatus.text;
+            UpdateBondHearts();
+            if (petStatus.text != petBubbleText)
+            {
+                LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, FeederChipLift);
+                petBubbleText = petStatus.text;
+            }
+
+            var now = Time.unscaledTime;
+            if (petStatus.text != petBubbleSeen)
+            {
+                petBubbleSeen = petStatus.text;
+                petBubbleSince = now;
+            }
+
+            if (petBubbleFade == null)
+            {
+                petBubbleFade = petBubbleRect.gameObject.AddComponent<CanvasGroup>();
+                petBubbleFade.blocksRaycasts = false;
+                petBubbleFade.interactable = false;
+            }
+
+            var stays = Mathf.Min(9f, 3f + (petBubbleSeen?.Length ?? 0) * 0.04f);
+            var age = now - petBubbleSince;
+            petBubbleFade.alpha = age < stays ? Mathf.Clamp01(age / 0.2f) : Mathf.Clamp01(1 - (age - stays) / 0.6f);
+        }
+
+        // Bond as three hearts beside the name: the first fills on the way to Trusting, the second on the way to Best
+        // friends, the third as best friends grow closer still. A rise in bond makes them pulse.
+        private readonly Image[] bondFills = new Image[3];
+        private RectTransform bondHearts;
+        private int bondHeartsSlot = -1;
+        private double bondHeartsShown;
+        private float bondPulseAt = -10;
+
+        private void BuildBondHearts()
+        {
+            bondHearts = Box("Bond hearts", petHead, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero);
+            bondHearts.pivot = new Vector2(0, 0.5f);
+            for (var i = 0; i < bondFills.Length; i++)
+            {
+                var slot = Box("Heart " + (i + 1), bondHearts, new Vector2(i / 3f, 0), new Vector2((i + 1) / 3f, 1),
+                    new Vector2(2, 0), new Vector2(-2, 0));
+                var back = Surface(slot, new Color(0.93f, 0.45f, 0.55f, 0.22f));
+                back.sprite = Icon("Heart");
+                back.preserveAspect = true;
+                back.raycastTarget = false;
+                var fillBox = Box("Fill", slot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var fill = Surface(fillBox, new Color(0.93f, 0.45f, 0.55f, 1));
+                fill.sprite = Icon("Heart");
+                fill.preserveAspect = true;
+                fill.type = Image.Type.Filled;
+                fill.fillMethod = Image.FillMethod.Vertical;
+                fill.fillOrigin = (int)Image.OriginVertical.Bottom;
+                fill.raycastTarget = false;
+                bondFills[i] = fill;
+            }
+        }
+
+        private void PaintBondHearts(int slot, double bond)
+        {
+            if (bondHearts == null)
+                return;
+            if (slot == bondHeartsSlot && bond > bondHeartsShown + 0.01)
+                bondPulseAt = Time.unscaledTime;
+            bondHeartsSlot = slot;
+            bondHeartsShown = bond;
+            var steps = new[] { 0.0, PetState.TrustingBond, PetState.BestFriendsBond, 100.0 };
+            for (var i = 0; i < bondFills.Length; i++)
+            {
+                // Any progress on a heart shows: the fill starts a third of the way up (a heart's tip alone is too small
+                // to see), then rises to the top as the bond grows towards the next tier.
+                var k = Mathf.Clamp01((float)((bond - steps[i]) / (steps[i + 1] - steps[i])));
+                bondFills[i].fillAmount = k <= 0 ? 0 : 0.3f + 0.7f * k;
+            }
+        }
+
+        private void LayoutBondHearts(float right, float height)
+        {
+            if (bondHearts == null || petHead.rect.width <= 0)
+                return;
+            var size = Px(26);
+            var width = size * 3 + Px(6);
+            var room = Mathf.Max(0, petHead.rect.width - right - width - Px(12));
+            var name = Mathf.Min(petTitle.preferredWidth, room);
+            petTitle.rectTransform.offsetMax = new Vector2(-(petHead.rect.width - name - Px(4)), 0);
+            bondHearts.sizeDelta = new Vector2(width, size);
+            bondHearts.anchoredPosition = new Vector2(name + Px(12), 0);
+        }
+
+        private void UpdateBondHearts()
+        {
+            if (bondHearts == null)
+                return;
+            var age = Time.unscaledTime - bondPulseAt;
+            var pulse = age < 0.6f ? 1 + 0.25f * Mathf.Sin(age / 0.6f * Mathf.PI) : 1;
+            bondHearts.localScale = Vector3.one * pulse;
         }
 
         private void ShowPetRoom(HouseholdCompanion companion) => ShowPetRoom(companion, null);
@@ -133,6 +236,9 @@ namespace BAIby.Presentation
             else if (message == null && celebration == null && TryRecall(companion, out var memory))
                 message = memory;
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
+            // It comes over to say hello when you open its room.
+            petStage.Greet();
+            thoughtQuietUntil = Time.unscaledTime + 1.5f;
             // The pet's journey (golden years, a best friend) is celebrated on arrival, after whatever the room said.
             var journeyLine = celebration == null ? NotePetJourney(companion) : null;
             if (journeyLine != null)
@@ -220,6 +326,7 @@ namespace BAIby.Presentation
 
         private void CarePet(PetVerb verb)
         {
+            NeedMeter.PopWindow = Time.unscaledTime + 1.5f;
             PetCareOutcome outcome;
             try
             {
@@ -239,6 +346,7 @@ namespace BAIby.Presentation
             if (!RefusedCue(outcome.Cue))
             {
                 petStage.PlayCue(verb);
+                ShowCareProp(verb);
                 FloatHearts();
                 PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
@@ -247,7 +355,11 @@ namespace BAIby.Presentation
             if (state == null)
                 return;
 
-            var text = CueText(state, verb, outcome.Cue);
+            // Everyday care that went well needs no words: the bowl, the toy, the hearts and the pet's own reaction say
+            // it. The bubble speaks only for news (a want met, binkies, a dream, a full day, a new breed, growing up) and
+            // to explain a care the pet turned down.
+            var routine = outcome.Cue == PetCue.Content && CareCueText(state, verb, outcome.Cue) == null;
+            var text = routine ? string.Empty : CueText(state, verb, outcome.Cue);
             // A rabbit's signature moment: floor time with a happy, well-cared rabbit ends in binkies (display only).
             if (verb == PetVerb.FloorTime && outcome.Cue == PetCue.Content)
             {
@@ -279,7 +391,7 @@ namespace BAIby.Presentation
             foreach (var breed in AnnouncedBreeds(outcome))
                 text += $" New breed to adopt: {BreedName(breed)}!";
             var grown = TakePetCelebrations(out _);
-            PaintPetRoom(grown != null ? grown + " " + text : text);
+            PaintPetRoom((grown != null ? grown + " " + text : text).Trim());
         }
 
         private static string DaysOld(int days) => days == 1 ? "1 day" : $"{days} days";
@@ -360,10 +472,11 @@ namespace BAIby.Presentation
             title.text = state.Name;
             age.text = DayLine(state.Age, PetLifeTitle(state));
             favorite.text = string.Empty;
-            petTitle.text = "Care for " + state.Name;
-            var mood = MoodWord(state);
-            petBond.text = "Bond: " + BondTierName(state.BondTier) + (mood.Length > 0 ? mood : EventMood(companion)) +
-                WantLine(petSlot);
+            // The name and three hearts that fill as the bond grows; how it feels and what it wants show in the pet itself
+            // (its walk, its thought bubble) rather than in words here.
+            petTitle.text = state.Name;
+            petBond.text = string.Empty;
+            PaintBondHearts(petSlot, state.Bond);
 
             var species = household.PetCatalog.Get(state.Species);
             var shownMeters = new List<NeedMeter>();
@@ -391,6 +504,9 @@ namespace BAIby.Presentation
             petStage.Show(decorPreview && petWearDraft != null ? petWearDraft : ShownPet(state.Appearance), household.PetCatalog,
                 state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
+            petStage.SetTrust((int)state.BondTier);
+            petStage.SetMood(PetMoodOf(state));
+            petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
             // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
             var helperLine = TakeHelperLine(petSlot, state.Name, true);
             if (helperLine != null)

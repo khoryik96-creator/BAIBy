@@ -210,6 +210,13 @@ static class TalkChecks
         Equal(TalkTier.FirstWords, TalkRules.TierOf(TimeSpan.FromDays(20.9), 59.9), "still before day 21 and Bond 60");
         Equal(TalkTier.Toddler, TalkRules.TierOf(TimeSpan.FromDays(21), 10), "short sentences from day 21");
         Equal(TalkTier.Toddler, TalkRules.TierOf(TimeSpan.FromDays(15), 60), "or from Bond 60");
+        var dipped = Talker(At(3, 10, 0), 15, bond: 58);
+        var reached = dipped.Bonding.ToBuilder();
+        reached.HighWater = 62;
+        dipped = dipped.With(bonding: reached.Build());
+        Equal(TalkTier.Toddler, TalkRules.TierOf(dipped), "a dip below Bond 60 after reaching it keeps the sentences");
+        Equal(true, ToddlerChapter.IsToddler(dipped), "and keeps the toddler a toddler");
+        Equal(TalkTier.FirstWords, TalkRules.TierOf(Talker(At(3, 10, 0), 15, bond: 58)), "Bond 58 never reached 60: still first words");
         var game = Game();
         var at = At(3, 10, 0);
         Equal(TalkTier.FirstWords, game.Talk(Talker(at, 17, bond: 30), Feeling.Sad).Reply.Tier, "a young talker's tier");

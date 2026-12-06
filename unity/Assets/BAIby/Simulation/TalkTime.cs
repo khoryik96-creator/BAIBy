@@ -77,6 +77,12 @@ namespace BAIby.Simulation
         public static TalkTier TierOf(TimeSpan age, double bond) =>
             age >= ToddlerAge || bond >= ToddlerBond ? TalkTier.Toddler : TalkTier.FirstWords;
 
+        // The tier for a little one: Bond counts at its high-water mark, so a dip after reaching sentences never
+        // takes them back to single words (or a toddler back to a walker).
+        public static TalkTier TierOf(BabyState state) =>
+            state == null ? TalkTier.FirstWords
+                : TierOf(state.Age, Math.Max(state.Bond, state.Bonding?.HighWater ?? state.Bond));
+
         public static TalkGesture GestureOf(Feeling feeling)
         {
             switch (feeling)

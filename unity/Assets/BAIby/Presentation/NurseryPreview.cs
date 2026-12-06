@@ -68,6 +68,8 @@ namespace BAIby.Presentation
             UpdateStarPillPop();
             UpdateTimers();
             UpdateArcade();
+            UpdateJuice();
+            UpdateThought();
             UpdateUpgrades();
             UpdateGesture();
             ExpireTopHint();
@@ -260,6 +262,7 @@ namespace BAIby.Presentation
 
         private bool Care(CareAction action, Toy toy = Toy.Rattle, Food food = Food.Milk)
         {
+            NeedMeter.PopWindow = Time.unscaledTime + 1.5f;
             (Reaction Reaction, bool UnlockedSitting, bool UnlockedCrawling, bool UnlockedWalking) result;
             try
             {
@@ -353,7 +356,9 @@ namespace BAIby.Presentation
                 canCrawl: state?.ShowsCrawling ?? false, food: food, canWalk: state?.ShowsWalking ?? false);
             nursery.SetCondition(state?.Care.Mood ?? CareMood.Content, state?.Care.Mess ?? 0,
                 state?.Care.Condition ?? CareCondition.Well);
-            // After Present, so the look is built first for the stage that is actually shown.
+            // After Present, so the look is built first for the stage that is actually shown; with the hair as grown
+            // out as it is today (HairCare).
+            PaintHair(state);
             ApplyBabyAppearance(state?.Appearance ?? BabyAppearance.Default);
 
             if (!adopted)
@@ -904,10 +909,89 @@ namespace BAIby.Presentation
                 floor.gameObject.SetActive(true);
             }
 
+            // Rings glide to a new value; within a moment of care (PopWindow) a rise also shows "+25" over the ring and
+            // gives it a little pulse.
+            private static readonly List<NeedMeter> Gliding = new List<NeedMeter>();
+            public static float PopWindow = -10;
+            private float shown = -1;
+            private float target;
+            private Text pop;
+            private float popAt = -10;
+
             public void Set(double amount)
             {
-                fill.fillAmount = Mathf.Clamp01((float)(amount / 100));
-                value.text = Mathf.RoundToInt((float)amount).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                target = Mathf.Clamp((float)amount, 0, 100);
+                if (shown < 0 || !Root.gameObject.activeInHierarchy)
+                {
+                    shown = target;
+                    Apply();
+                    return;
+                }
+
+                var rise = Mathf.RoundToInt(target - shown);
+                if (rise >= 3 && Time.unscaledTime < PopWindow)
+                    ShowPop("+" + rise);
+                if (!Gliding.Contains(this))
+                    Gliding.Add(this);
+            }
+
+            private void Apply()
+            {
+                fill.fillAmount = shown / 100;
+                value.text = Mathf.RoundToInt(shown).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            private void ShowPop(string text)
+            {
+                if (pop == null)
+                {
+                    pop = NurseryPreview.Label("Need pop", Root, "", 24, FernDeep, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1),
+                        new Vector2(0, -6), FontStyle.Bold);
+                    pop.rectTransform.offsetMin = new Vector2(-20, -6);
+                    pop.rectTransform.offsetMax = new Vector2(20, 26);
+                    pop.raycastTarget = false;
+                }
+
+                pop.text = text;
+                pop.gameObject.SetActive(true);
+                popAt = Time.unscaledTime;
+            }
+
+            public static void TickAll(float dt)
+            {
+                var now = Time.unscaledTime;
+                for (var i = Gliding.Count - 1; i >= 0; i--)
+                {
+                    var meter = Gliding[i];
+                    if (meter.Root == null)
+                    {
+                        Gliding.RemoveAt(i);
+                        continue;
+                    }
+
+                    var gap = meter.target - meter.shown;
+                    meter.shown = Mathf.Abs(gap) < 0.3f ? meter.target : meter.shown + gap * Mathf.Min(1, dt * 7);
+                    meter.Apply();
+                    var age = now - meter.popAt;
+                    var pulse = age < 0.35f ? 1 + 0.12f * Mathf.Sin(age / 0.35f * Mathf.PI) : 1;
+                    meter.bar.localScale = new Vector3(pulse, pulse, 1);
+                    if (meter.pop != null && meter.pop.gameObject.activeSelf)
+                    {
+                        if (age > 1.1f)
+                        {
+                            meter.pop.gameObject.SetActive(false);
+                        }
+                        else
+                        {
+                            meter.pop.rectTransform.anchoredPosition = new Vector2(0, age * 30);
+                            var c = meter.pop.color;
+                            meter.pop.color = new Color(c.r, c.g, c.b, Mathf.Clamp01((1.1f - age) / 0.4f));
+                        }
+                    }
+
+                    if (meter.shown == meter.target && age > 1.1f)
+                        Gliding.RemoveAt(i);
+                }
             }
 
             // Fills one column of the needs card: the ring at the top, the label under it.

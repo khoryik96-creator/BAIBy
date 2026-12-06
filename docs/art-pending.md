@@ -1,6 +1,6 @@
 # Art still to make
 
-**Update:** ChatGPT has delivered all of it. Every catalog coat except the British Shorthair's Cream and Silver is now drawn in the game (`Resources/BAIby/PetArt`, `DrawnPetArt`), with collar, bow and bandana for cats, dogs and rabbits and a bow for hamsters. The Sphynx and Dachshund are adoptable. Still to bring in: the baby ages, the extra cat looks (Toast, Socks, the neighbourhood cats) and the cat skin studies. The list below is kept as the record of what was asked for.
+**Update:** ChatGPT has delivered all of it. Every catalog coat is now drawn in the game (the British Shorthair's Cream and Silver arrived later) (`Resources/BAIby/PetArt`, `DrawnPetArt`), with collar, bow and bandana for cats, dogs and rabbits and a bow for hamsters. The Sphynx and Dachshund are adoptable. Still to bring in: the baby ages, the extra cat looks (Toast, Socks, the neighbourhood cats) and the cat skin studies. The list below is kept as the record of what was asked for.
 
 **What this is:** every piece of art the game still needs to match the new style. Give it to ChatGPT or an artist
 together with `docs/pet-art-spec.md`, which covers canvas sizes, poses, accessories and the hand-off.
