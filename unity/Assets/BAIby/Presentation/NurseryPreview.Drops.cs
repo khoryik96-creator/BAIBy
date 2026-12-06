@@ -18,6 +18,12 @@ namespace BAIby.Presentation
         private Image presentBox;
         private float presentCheckIn;
         private int presentSlot = -1;
+        // In a pet's room the present sits on the floor beside the pet (which trots over to it, as if it had just
+        // brought it); this is that spot on screen, or null for the old place at the side of the room.
+        private Vector2? presentSpot;
+        // "+5" and a star that spring up from an opened present and float away: the reward without a sentence.
+        private readonly System.Collections.Generic.List<(RectTransform Rect, Graphic[] Parts, float Born)> giftPops =
+            new System.Collections.Generic.List<(RectTransform, Graphic[], float)>();
 
         // The companion whose room is on screen (-1 when no room is).
         private int RoomSlot()
@@ -67,7 +73,11 @@ namespace BAIby.Presentation
             {
                 presentSlot = slot;
                 presentCheckIn = 0;
+                presentSpot = null;
+                present.gameObject.SetActive(false);
             }
+
+            UpdateGiftPops();
 
             if (presentCheckIn <= 0)
             {
@@ -88,7 +98,11 @@ namespace BAIby.Presentation
                 }
 
                 if (shown && !present.gameObject.activeSelf)
+                {
                     present.transform.SetAsLastSibling(); // above the room's own layers, so a tap reaches it
+                    PlacePresent();
+                }
+
                 present.gameObject.SetActive(shown);
                 presentBox.color = rare ? RareBox : PresentBox;
             }
@@ -97,8 +111,73 @@ namespace BAIby.Presentation
             {
                 var t = Time.unscaledTime;
                 var rect = (RectTransform)present.transform;
-                rect.anchoredPosition = new Vector2(0, Mathf.Abs(Mathf.Sin(t * 2.4f)) * Px(10));
+                var hop = new Vector2(0, Mathf.Abs(Mathf.Sin(t * 2.4f)) * Px(10));
+                rect.anchoredPosition = presentSpot.HasValue ? HintLocal(presentSpot.Value) + hop : hop;
                 rect.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.7f) * 6);
+            }
+        }
+
+        // Where a newly found present goes: in a pet's room, on the floor on the far side of the pet, and the pet trots
+        // over to it; anywhere else (and for a fish, whose present floats outside its tank) at the side of the room.
+        private void PlacePresent()
+        {
+            presentSpot = null;
+            var rect = (RectTransform)present.transform;
+            var state = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
+            if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetScreenRect(out var pet))
+            {
+                var x = pet.center.x < Screen.width * 0.5f ? Screen.width * 0.74f : Screen.width * 0.26f;
+                var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + Px(28), Screen.height * 0.34f, Screen.height * 0.78f);
+                presentSpot = new Vector2(x, y);
+                petStage.WalkToward(presentSpot.Value);
+            }
+
+            var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);
+            rect.anchorMin = rect.anchorMax = anchor;
+        }
+
+        private void ShowGiftPop(int stars)
+        {
+            var from = LocalOf((RectTransform)present.transform);
+            var rect = Box("Gift pop", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-70, -30),
+                new Vector2(70, 30));
+            rect.anchoredPosition = from + new Vector2(0, 40);
+            var star = IconAt("Star", rect, "Star", EnergyRing, new Vector2(0.5f, 0.5f), new Vector2(-34, 0), 44);
+            star.raycastTarget = false;
+            var amount = Label("Amount", rect, "+" + stars, 44, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                Vector2.zero, FontStyle.Bold);
+            amount.rectTransform.offsetMin = new Vector2(72, 0);
+            amount.raycastTarget = false;
+            giftPops.Add((rect, new Graphic[] { star, amount }, Time.unscaledTime));
+        }
+
+        private void UpdateGiftPops()
+        {
+            var now = Time.unscaledTime;
+            for (var i = giftPops.Count - 1; i >= 0; i--)
+            {
+                var (rect, parts, born) = giftPops[i];
+                var t = (now - born) / 1.6f;
+                if (rect == null || t >= 1)
+                {
+                    if (rect != null)
+                        Destroy(rect.gameObject);
+                    giftPops.RemoveAt(i);
+                    continue;
+                }
+
+                // Springs up with an overshoot, drifts upwards, and fades over the last third.
+                var k = Mathf.Clamp01(t / 0.25f) - 1;
+                rect.localScale = Vector3.one * Mathf.Max(0.01f, 1 + 2.7f * k * k * k + 1.7f * k * k);
+                rect.anchoredPosition += new Vector2(0, 46 * Time.unscaledDeltaTime);
+                var alpha = t < 0.66f ? 1 : 1 - (t - 0.66f) / 0.34f;
+                foreach (var part in parts)
+                {
+                    if (part != null)
+                        part.color = new Color(part.color.r, part.color.g, part.color.b, alpha);
+                }
+
+                rect.SetAsLastSibling();
             }
         }
 
@@ -119,24 +198,35 @@ namespace BAIby.Presentation
                 return;
             }
 
-            present.gameObject.SetActive(false);
-            presentCheckIn = 5;
             if (found.Kind != DropKind.None)
+            {
                 Sfx("present");
+                if (found.Stars > 0)
+                    ShowGiftPop(found.Stars);
+                // The pet is as pleased as you are: a happy hop and a heart.
+                if (view == HouseholdView.PetRoom && petStage != null)
+                {
+                    petStage.Boop();
+                    ShowEmote("Heart", null);
+                }
+            }
+
+            present.gameObject.SetActive(false);
+            presentSpot = null;
+            presentCheckIn = 5;
             switch (found.Kind)
             {
                 case DropKind.Stars:
                     FloatHearts(Math.Max(3, found.Stars), "Star");
-                    ShowTopHint($"{name} left you a present: {found.Stars} {(found.Stars == 1 ? "star" : "stars")}!", "Star", 4);
                     break;
                 case DropKind.RareStars:
                     FloatHearts(10, "Star");
-                    ShowTopHint($"A rare golden present from {name}: {found.Stars} stars! A whole week of great care.", "Star", 6);
+                    ShowTopHint($"A golden present from {name}: a whole week of great care!", "Star", 4);
                     break;
                 case DropKind.Palette:
                     FloatHearts(10, "Star");
-                    ShowTopHint($"A rare golden present from {name}: the {Drops.PaletteName(found.Palette)} colour palette! " +
-                        "Try it on in Style.", "Star", 7);
+                    ShowTopHint($"A golden present: the {Drops.PaletteName(found.Palette)} coat colours! Try them in Style.",
+                        "Star", 6);
                     break;
                 default:
                     return;
