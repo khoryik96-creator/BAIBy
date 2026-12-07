@@ -16,11 +16,16 @@ namespace BAIby.Character
     // - Sad: lids drooping toward the outer corners, and brows raised in the middle.
     // - Grumpy: lids slanting down toward the nose, and brows drawn down into a frown.
     // - Excited: eyes wide open with a big sparkle in each.
+    // - Shy: lids lowered as it looks down.
+    // - Hurt: eyes squeezed shut (">  <"), brows raised in the middle.
+    // - Angry: lids slanting hard toward the nose, brows drawn steeply down.
+    // - Scared: eyes wide and white with tiny pupils, brows raised.
+    // Blush, tears, sweat and the like are drawn stickers laid over the face (PetFeelings), not painted here.
     public static class PetEyes
     {
         public const string Path = "BAIby/PetArt/Eyes";
 
-        public enum Face { Closed, Happy, Sleepy, Sad, Grumpy, Excited }
+        public enum Face { Closed, Happy, Sleepy, Sad, Grumpy, Excited, Shy, Hurt, Angry, Scared }
 
         // How far out, in eye-box radii, an eye's outline and lid can reach (and so what a face may change).
         public const double Reach = 2.2;
@@ -298,6 +303,23 @@ namespace BAIby.Character
             double thick = Math.Max(2, Math.Min(rx, ry) * .3);
             double reachX = rx * 1.25;
 
+            if (face == Face.Scared)
+            {
+                Startled(pixels, width, height, bottomUp, eye);
+                Brow(pixels, width, height, bottomUp, eye, ry * .55, thick);
+                return;
+            }
+
+            if (face == Face.Hurt)
+            {
+                // Squeezed shut: the lid over the whole eye, and two lash strokes meeting toward the nose.
+                Fill(pixels, width, height, bottomUp, eye, null);
+                Stroke(pixels, width, height, bottomUp, eye, t => cy - ry * .5 * (t * outer + 1) / 2, reachX * .85, thick, false);
+                Stroke(pixels, width, height, bottomUp, eye, t => cy + ry * .5 * (t * outer + 1) / 2, reachX * .85, thick, false);
+                Brow(pixels, width, height, bottomUp, eye, ry * .5, thick);
+                return;
+            }
+
             if (face == Face.Excited)
             {
                 Sparkle(pixels, width, height, bottomUp, cx - outer * rx * .28, cy - ry * .32, Math.Max(3, ry * .62));
@@ -327,6 +349,16 @@ namespace BAIby.Character
                     lid = t => cy + ry * .25 - ry * .6 * (t * outer + 1) / 2;
                     line = lid;
                     break;
+                case Face.Angry:
+                    // As grumpy, but lower and steeper.
+                    lid = t => cy + ry * .45 - ry * .85 * (t * outer + 1) / 2;
+                    line = lid;
+                    break;
+                case Face.Shy:
+                    // Lowered, looking down, with a soft droop to the outer corner.
+                    lid = t => cy + ry * .05 + ry * .2 * (t * outer + 1) / 2 - ry * .12 * (1 - t * t);
+                    line = lid;
+                    break;
                 default:
                     line = t => cy + ry * .15 + ry * .38 * (1 - t * t);
                     break;
@@ -340,14 +372,47 @@ namespace BAIby.Character
             Stroke(pixels, width, height, bottomUp, eye, line, reachX * (lid == null ? .95 : 1), thick, lid != null);
 
             if (face == Face.Sad || face == Face.Grumpy)
+                Brow(pixels, width, height, bottomUp, eye, face == Face.Sad ? ry * .45 : -ry * .45, thick);
+            if (face == Face.Angry)
+                Brow(pixels, width, height, bottomUp, eye, -ry * .75, thick * 1.2);
+        }
+
+        // A short brow over the eye: `lift` above 0 raises its inner end (worried, sad), below 0 draws it down to the
+        // nose (a frown).
+        private static void Brow(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye, double lift, double thick)
+        {
+            double outer = eye.Side == 0 ? 1 : eye.Side;
+            double by = eye.Cy - eye.Ry * 1.75, half = eye.Rx * .7;
+            Func<double, double> brow = t => by - lift * (1 - (t * outer + 1) / 2) + lift * .5;
+            var browEye = new EyeShape { Cx = eye.Cx, Cy = eye.Cy, Rx = eye.Rx, Ry = eye.Ry, Ink = eye.Ink };
+            Stroke(pixels, width, height, bottomUp, browEye, brow, half, thick * .8, false);
+        }
+
+        // Wide, startled eyes: the inside of the eye goes white, inside its outline, with a tiny dark pupil and a shine.
+        private static void Startled(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye)
+        {
+            double pupil = Math.Max(1.6, Math.Min(eye.Rx, eye.Ry) * .42);
+            ForEachIn(eye, width, height, (x, y, cover) =>
             {
-                // A short brow over the eye: raised in the middle when sad, drawn down to the nose when grumpy.
-                double by = cy - ry * 1.75, half = rx * .7;
-                double lift = face == Face.Sad ? ry * .45 : -ry * .45;
-                Func<double, double> brow = t => by - lift * (1 - (t * outer + 1) / 2) + lift * .5;
-                var browEye = new EyeShape { Cx = cx, Cy = cy, Rx = rx, Ry = ry, Ink = eye.Ink };
-                Stroke(pixels, width, height, bottomUp, browEye, brow, half, thick * .8, false);
-            }
+                double dx = (x - eye.Cx) / eye.Rx, dy = (y - eye.Cy) / eye.Ry;
+                double r = Math.Sqrt(dx * dx + dy * dy);
+                double edge = EdgeAt(eye, Math.Atan2(dy, dx));
+                // Keep the outline: only the inner part of the eye turns white.
+                double white = Math.Max(0, Math.Min(1, (edge * .72 - r) * Math.Min(eye.Rx, eye.Ry) + .5));
+                if (white <= 0)
+                    return;
+                var i = Index(x, y, width, height, bottomUp);
+                if (pixels[i + 3] < 128)
+                    return;
+                double px = x - eye.Cx, py = y - eye.Cy;
+                double dot = Math.Max(0, Math.Min(1, pupil - Math.Sqrt(px * px + py * py) + .5));
+                double gleam = Math.Max(0, Math.Min(1, pupil * .38 - Math.Sqrt(Math.Pow(px + pupil * .35, 2) + Math.Pow(py + pupil * .35, 2)) + .5));
+                for (var c = 0; c < 3; c++)
+                {
+                    var ink = eye.Ink[c] * (1 - gleam) + 255 * gleam;
+                    pixels[i + c] = Mix(pixels[i + c], 250 * (1 - dot) + ink * dot, white);
+                }
+            });
         }
 
         // Covers the eye with the fur around it. Where `keep` is given, only pixels with keep(x, y) > 0 are covered (that

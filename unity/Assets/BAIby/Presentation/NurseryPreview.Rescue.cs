@@ -114,6 +114,8 @@ namespace BAIby.Presentation
                     petStage.SetMood(0.4f * next.Step);
                     petStage.PlayArrival();
                     FloatHearts(3);
+                    // Shy and pleased: a blush and little hearts.
+                    petStage.Feel(BAIby.Character.PetFeeling.Shy, 2.2f);
                     line = ApproachLine(meeting.Name, approach, true);
                     break;
                 default:
@@ -121,6 +123,9 @@ namespace BAIby.Presentation
                     PreviewCandidate(meeting, false);
                     petStage.SetTrust(0);
                     petStage.SetMood(-0.8f);
+                    // Not yet: a shy pet is startled, others just look unsure.
+                    petStage.Feel(meeting.Personality == Personality.Shy ? BAIby.Character.PetFeeling.Scared
+                        : BAIby.Character.PetFeeling.Unsure, 1.8f);
                     line = ApproachLine(meeting.Name, approach, false);
                     break;
             }

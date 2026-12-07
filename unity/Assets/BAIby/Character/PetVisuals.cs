@@ -69,9 +69,16 @@ namespace BAIby.Character
         private static readonly PetEyes.Face[] FaceOrder =
         {
             PetEyes.Face.Closed, PetEyes.Face.Happy, PetEyes.Face.Excited, PetEyes.Face.Grumpy, PetEyes.Face.Sleepy,
-            PetEyes.Face.Sad,
+            PetEyes.Face.Sad, PetEyes.Face.Shy, PetEyes.Face.Hurt, PetEyes.Face.Angry, PetEyes.Face.Scared,
         };
-        private readonly Sprite[] faceSprites = new Sprite[6];
+        private readonly Sprite[] faceSprites = new Sprite[10];
+        // Feelings that come and go (PetFeelings): the stickers on the face, where the face is on the awake pose (its eye
+        // boxes and canvas, when known), the health shown, and when a sick pet next winces.
+        private PetFeelings feelings;
+        private PetEyes.Box[] faceEyes;
+        private Vector2Int faceCanvas;
+        private CareCondition condition;
+        private float nextWince;
         private Sprite blinkSprite => faceSprites[0];
         private bool drowsy;
         private bool grumpy;
@@ -284,10 +291,11 @@ namespace BAIby.Character
         public void Greet()
         {
             hopOnArrival = false;
-            // A shy pet only looks up; others come over, and a best friend bounces when it arrives.
+            // A shy pet only looks up, blushing; others come over, and a best friend bounces when it arrives.
             if (trust == 0)
             {
                 perkStarted = Time.unscaledTime;
+                Feel(PetFeeling.Shy);
                 return;
             }
 
@@ -365,12 +373,27 @@ namespace BAIby.Character
             mood = 0;
             trust = 0;
             drowsy = grumpy = false;
+            feelings?.Clear();
         }
+
+        // A feeling for a moment: shy, hurt, sore, angry, scared or unsure (PetFeelings), on its face and in its body.
+        public void Feel(PetFeeling feeling, float seconds = 2.4f) => feelings?.Feel(feeling, Time.unscaledTime, seconds);
+
+        public PetFeeling Feeling => feelings == null || feelings.Age(Time.unscaledTime) < 0 ? PetFeeling.None : feelings.Feeling;
+
+        // The health condition shown (SetCondition).
+        public CareCondition Condition => condition;
+
+        // Lying down or asleep (a tap then startles it).
+        public bool Resting => restBlend > .5f;
 
         // The health condition's bubble, and whether the newest skill is shy (play shows a quiet rest).
         public void SetCondition(CareCondition health, bool shySkill)
         {
             shy = shySkill;
+            if (health != condition)
+                nextWince = Time.unscaledTime + 3;
+            condition = health;
             var shown = health != CareCondition.Well;
             if (badge.gameObject.activeSelf != shown)
                 badge.gameObject.SetActive(shown);
@@ -384,6 +407,9 @@ namespace BAIby.Character
         {
             cue = verb;
             cueStarted = Time.unscaledTime;
+            // A pet that doesn't know you yet is shy about a stroke or a cuddle, though it likes it.
+            if ((verb == PetVerb.Pet || verb == PetVerb.GentleHold) && trust == 0)
+                Feel(PetFeeling.Shy);
             // A stroked cat answers with a slow blink: a cat's "I trust you".
             if (verb == PetVerb.Pet && look != null && look.Species == Species.Cat)
                 StartBlink(cueStarted + .45f, .75f, false);
@@ -415,8 +441,12 @@ namespace BAIby.Character
             float t = now - blinkStart;
             bool closedNow = blinkSprite != null && resting < .05f &&
                 ((t >= 0 && t < blinkLength) || (blinkTwice && t >= blinkLength + .12f && t < blinkLength * 2 + .12f));
-            // The strongest feeling shows: a blink, then joy, then a frown, tiredness, and sadness.
-            var feel = closedNow ? PetEyes.Face.Closed
+            // A feeling of the moment shows first (hurt, scared and angry even over a blink), then a blink, then joy,
+            // a frown, tiredness, and sadness.
+            var moment = FeelingFace(Feeling);
+            var feel = moment.HasValue && moment != PetEyes.Face.Shy ? moment
+                : closedNow ? PetEyes.Face.Closed
+                : moment.HasValue ? moment
                 : content ? PetEyes.Face.Happy
                 : excited ? PetEyes.Face.Excited
                 : grumpy ? PetEyes.Face.Grumpy
@@ -427,6 +457,39 @@ namespace BAIby.Character
                 : awakeSprite;
             if (awake.sprite != shown)
                 awake.sprite = shown;
+        }
+
+        private static PetEyes.Face? FeelingFace(PetFeeling feeling)
+        {
+            switch (feeling)
+            {
+                case PetFeeling.Shy: return PetEyes.Face.Shy;
+                case PetFeeling.Hurt:
+                case PetFeeling.Sore: return PetEyes.Face.Hurt;
+                case PetFeeling.Angry: return PetEyes.Face.Angry;
+                case PetFeeling.Scared: return PetEyes.Face.Scared;
+                default: return null;
+            }
+        }
+
+        // Where the face is on the awake pose, in the artwork's own units from its bottom middle: the middle between the
+        // eyes and the span between them. Without known eyes, a guess from the pose's size.
+        private (Vector2 Face, float Span) FaceSpot()
+        {
+            var sprite = awakeSprite;
+            if (sprite == null)
+                return (new Vector2(0, 1.5f), .3f);
+            float width = sprite.rect.width, height = sprite.rect.height, ppu = sprite.pixelsPerUnit;
+            if (faceEyes != null && faceEyes.Length >= 2 && faceCanvas.x > 0)
+            {
+                var scale = width / faceCanvas.x;
+                float lx = (faceEyes[0].Left + faceEyes[0].Right) / 2f, rx = (faceEyes[1].Left + faceEyes[1].Right) / 2f;
+                float y = (faceEyes[0].Top + faceEyes[0].Bottom + faceEyes[1].Top + faceEyes[1].Bottom) / 4f;
+                var mid = new Vector2(((lx + rx) / 2f - faceCanvas.x / 2f) * scale, (faceCanvas.y - y) * scale) / ppu;
+                return (mid, Mathf.Max(8, Mathf.Abs(rx - lx)) * scale / ppu);
+            }
+
+            return (new Vector2(0, height * .7f / ppu), width * .16f / ppu);
         }
 
         // The eye boxes for a drawn pose, or null when its eyes are not known (it then never blinks).
@@ -460,7 +523,13 @@ namespace BAIby.Character
         // A tap on the pet: a happy hop with a little head tilt (cosmetic).
         private float boopStarted = -100;
 
-        public void Boop() => boopStarted = Time.unscaledTime;
+        public void Boop()
+        {
+            boopStarted = Time.unscaledTime;
+            // Woken by a tap: a startled jump.
+            if (restBlend > .6f && Feeling == PetFeeling.None)
+                Feel(PetFeeling.Scared, 1.8f);
+        }
 
         // How cloudy a fish's water looks, 0 (clear) to 1 (the haze layer at full strength). It eases in and out.
         public void SetWater(float cloudiness) => SetMess(cloudiness);
@@ -550,6 +619,7 @@ namespace BAIby.Character
             rest = AddLayer(rig, "Pet rest artwork", null, Color.white, 2);
             awakeBody = new PetBody(awake);
             restBody = new PetBody(rest);
+            feelings = new PetFeelings(rig);
             placeholder = SoftShape(false);
             habitatBack = AddLayer(transform, "Pet habitat back", null, Color.white, -6);
             habitatCastle = AddLayer(transform, "Pet habitat castle", null, Color.white, -5);
@@ -795,6 +865,9 @@ namespace BAIby.Character
 
                 for (var f = 0; f < FaceOrder.Length; f++)
                     faceSprites[f] = Face(faces?[f], FaceOrder[f].ToString());
+                // Where its face is, for the feeling stickers: the eyes as drawn, unless the canvas was grown.
+                faceCanvas = new Vector2Int(width * downsample, height * downsample);
+                faceEyes = faces != null ? EyesOf(key, pose) : null;
             }
 
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
@@ -1172,6 +1245,59 @@ namespace BAIby.Character
             // The habitat's haze layer (a fish's cloudy water, a rabbit's scattered hay) eases towards its strength.
             hazeShown = Mathf.MoveTowards(hazeShown, hazeTarget, Time.unscaledDeltaTime * .5f);
 
+            // A feeling in the body. Shy: tucked in, head down and turned away. Hurt or sore: a flinch, then trembling. Angry:
+            // puffed up, two stomps and a shake of the head. Scared: a jump, then a crouch and a shiver. Unsure: a head tilt.
+            if (condition == CareCondition.Sick && Feeling == PetFeeling.None && now > nextWince && resting < .05f)
+            {
+                Feel(PetFeeling.Sore, 1.8f);
+                nextWince = now + 9 + (float)idleRandom.NextDouble() * 7;
+            }
+
+            float feelAge = feelings.Age(now);
+            float feel = feelings.Strength(now);
+            float feelWide = 0, feelTall = 0;
+            if (feelAge >= 0 && !swims)
+            {
+                switch (feelings.Feeling)
+                {
+                    case PetFeeling.Shy:
+                        headTurn -= artFacing * 10f * feel;
+                        feelTall -= .04f * feel;
+                        idleTilt += Mathf.Sin(now * 2f) * 1.5f * feel;
+                        break;
+                    case PetFeeling.Hurt:
+                    case PetFeeling.Sore:
+                    {
+                        var flinch = feelAge < .35f ? Mathf.Sin(feelAge / .35f * Mathf.PI) : 0;
+                        feelTall -= .1f * flinch + .03f * feel;
+                        feelWide += .05f * flinch;
+                        idleTilt += Mathf.Sin(now * 42f) * feel;
+                        headTurn -= artFacing * 6f * feel;
+                        break;
+                    }
+                    case PetFeeling.Angry:
+                        feelWide += .05f * feel;
+                        feelTall += .03f * feel;
+                        if (feelAge < 1f)
+                            hop = Mathf.Max(hop, Mathf.Abs(Mathf.Sin(feelAge * Mathf.PI * 4)) * .12f);
+                        headTurn += Mathf.Sin(now * 18f) * 6f * feel;
+                        break;
+                    case PetFeeling.Scared:
+                        if (feelAge < .45f)
+                            hop = Mathf.Max(hop, Mathf.Sin(feelAge / .45f * Mathf.PI) * .4f);
+                        else
+                        {
+                            feelTall -= .06f * feel;
+                            idleTilt += Mathf.Sin(now * 48f) * 1.4f * feel;
+                        }
+
+                        break;
+                    case PetFeeling.Unsure:
+                        headTurn += artFacing * 14f * feel;
+                        break;
+                }
+            }
+
             rig.localPosition = new Vector3(x, floorY + lift + .32f * hop - .02f * eat, 0);
             // Eating: leaning in to the food with munching nods of the head. Grooming turns the head side to side.
             headTurn -= artFacing * Mathf.Abs(Mathf.Sin(sinceCue * 9f)) * 8f * eat;
@@ -1182,8 +1308,8 @@ namespace BAIby.Character
                 headTurn -= artFacing * Mathf.Pow(Mathf.Max(0, Mathf.Sin(now * .8f)), 10) * 10f * (1 - resting);
             rig.localRotation = Quaternion.Euler(0, 0, 1.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt));
             rig.localScale = new Vector3(
-                idleFlip * turnScale * scale * (1 + closer + .02f * eat - .04f * idleStretch),
-                scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh), 1);
+                idleFlip * turnScale * scale * (1 + closer + .02f * eat - .04f * idleStretch + feelWide),
+                scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh + feelTall), 1);
 
             // Content squint: stroked, booped, purring or held. Excited sparkle: playing, a welcome, binkies or a happy hop.
             bool cued = sinceCue > .25f && sinceCue < CueDuration;
@@ -1193,6 +1319,12 @@ namespace BAIby.Character
                     cue == PetVerb.FloorTime)) || now - reunionStarted < reunionBounces * bounceTime ||
                 sinceBinky < circuit + binkies * BinkyTime || idleMove == IdleMove.Hop);
             UpdateBlink(now, resting, content, excited);
+            var (faceAt, span) = FaceSpot();
+            var restTop = restSprite != null
+                ? new Vector2(restSprite.rect.width * .2f, restSprite.rect.height * .95f) / restSprite.pixelsPerUnit
+                : faceAt;
+            feelings.Show(now, faceAt, span, restTop, resting > .9f, excited && resting < .05f,
+                resting < .05f && (now - purrStarted < 1.2f || (cued && cue == PetVerb.Pet)));
             var bend = new PetBody.Bend
             {
                 Head = swims ? 0 : headTurn,
