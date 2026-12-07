@@ -90,6 +90,8 @@ namespace BAIby.Character
         // Blinks: a drawn pet with known eyes (PetEyes) closes them for a moment every few seconds while awake; a cat
         // stroked gives a slow blink back.
         private static Dictionary<string, PetEyes.Box[]> eyes;
+        // The drawn mouths and noses (PetMouths), read once.
+        private static Dictionary<string, PetMouths.Spot> mouths;
         private float blinkStart = -100;
         private float blinkLength;
         private float blinkNext;
@@ -547,6 +549,62 @@ namespace BAIby.Character
             return eyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var box) ? box : null;
         }
 
+        // The drawn mouth and nose for a pose (PetMouths), or null when they are not known (its faces then keep the
+        // drawn smile).
+        private static PetMouths.Spot? MouthOf(Look key, string pose)
+        {
+            if (mouths == null)
+            {
+                var asset = Resources.Load<TextAsset>(PetMouths.Path);
+                try
+                {
+                    mouths = PetMouths.Parse(asset != null ? asset.text : null);
+                }
+                catch (System.FormatException exception)
+                {
+                    Debug.LogWarning("Pet mouths could not be read, so faces keep the drawn smile: " + exception.Message);
+                    mouths = new Dictionary<string, PetMouths.Spot>();
+                }
+                finally
+                {
+                    if (asset != null)
+                        Resources.UnloadAsset(asset);
+                }
+            }
+
+            return mouths.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot)
+                ? spot : (PetMouths.Spot?)null;
+        }
+
+        // Covers the drawn smile on each face that shows a feeling of its own, and lays that feeling's mouth under the
+        // nose. The fur for the cover is read from the pose as drawn (pixels), before any face was painted.
+        private void PaintMouths(byte[] pixels, byte[][] faces, int width, int height, string species, PetMouths.Spot spot,
+            PetEyes.Box[] eyeBoxes)
+        {
+            try
+            {
+                var cover = PetMouths.Prepare(pixels, width, height, spot, true, eyeBoxes);
+                if (cover == null)
+                    return;
+                var size = PetMouths.StickerSize;
+                var sad = LoadArt(PetMouths.StickerPath(species, PetEyes.Face.Sad), size, size);
+                var sadWidth = PetMouths.InkWidth(sad);
+                if (sadWidth <= 0)
+                    return;
+                for (var f = 0; f < FaceOrder.Length; f++)
+                    if (PetMouths.Shows(FaceOrder[f]))
+                    {
+                        var sticker = FaceOrder[f] == PetEyes.Face.Sad ? sad
+                            : LoadArt(PetMouths.StickerPath(species, FaceOrder[f]), size, size);
+                        PetMouths.Paint(faces[f], width, height, spot, cover, sticker, sadWidth, true);
+                    }
+            }
+            catch (System.InvalidOperationException exception)
+            {
+                Debug.LogWarning("A pet mouth could not be drawn, so its faces keep the drawn smile: " + exception.Message);
+            }
+        }
+
         // A little "new arrival" pop, for adoption and the breed picker.
         public void PlayArrival() => arrived = Time.unscaledTime;
 
@@ -850,7 +908,12 @@ namespace BAIby.Character
                 drawnFur = groomed;
                 // The same pose with its eyes closed, for blinking (only the room's own awake pet).
                 if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
+                {
                     faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder);
+                    // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
+                    if (MouthOf(key, pose) is PetMouths.Spot mouth)
+                        PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, box);
+                }
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                 {
                     var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);

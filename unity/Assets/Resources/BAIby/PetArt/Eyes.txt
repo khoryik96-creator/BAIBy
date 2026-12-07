@@ -1,8 +1,8 @@
 # Eye boxes of the drawn awake poses, for blinking (PetEyes). One line per breed and pose (every coat of a breed shares
 # its drawing): Species/Breed/Pose, then left x0 y0 x1 y1 and right x0 y0 x1 y1 in image pixels, from the top-left.
 # Made by tools/pets/eyes (see docs/pet-art-spec.md). A breed and pose without a line does not blink.
-Cat/Bengal/GrownAwake 132 170 200 246 255 172 322 240
-Cat/Bengal/YoungAwake 127 175 196 255 254 175 325 258
+Cat/Bengal/GrownAwake 132 170 200 246 255 172 322 240 under
+Cat/Bengal/YoungAwake 127 175 196 255 254 175 325 258 under
 Cat/BritishShorthair/GrownAwake 121 246 195 302 240 246 313 303
 Cat/BritishShorthair/YoungAwake 119 252 192 309 234 252 306 309
 Cat/Calico/GrownAwake 111 160 192 234 251 160 331 233 most=1.15 split
@@ -23,8 +23,8 @@ Cat/Tabby/GrownAwake 118 122 184 186 228 126 290 186 most=1.15
 Cat/Tabby/YoungAwake 114 167 182 244 233 167 302 238
 Cat/Tuxedo/GrownAwake 132 144 198 204 254 144 318 202 most=1.15
 Cat/Tuxedo/YoungAwake 104 168 186 246 254 168 336 246 most=1.15
-Dog/Beagle/GrownAwake 99 112 148 166 204 127 262 184 most=1.3 brow=126,88,246,104
-Dog/Beagle/YoungAwake 138 261 205 326 267 235 324 296 most=1.3 lid=0.3,-1.6 brow=148,237,286,208
+Dog/Beagle/GrownAwake 99 112 148 166 204 127 262 184 most=1.3 split under brow=126,88,246,104
+Dog/Beagle/YoungAwake 138 261 205 326 267 235 324 296 most=1.3 split under brow=148,237,286,208
 Dog/BorderCollie/GrownAwake 88 199 136 250 183 193 234 246 most=1.3
 Dog/BorderCollie/YoungAwake 119 267 184 334 245 261 311 326 most=1.3
 Dog/Corgi/GrownAwake 135 232 168 268 210 207 241 239 most=1.3
@@ -37,26 +37,26 @@ Dog/Golden/GrownAwake 66 170 100 212 141 152 184 196 most=1.3
 Dog/Golden/YoungAwake 108 257 155 312 212 236 266 292 most=1.3
 Dog/Husky/GrownAwake 56 176 106 232 157 178 214 234 most=1.15 lid=1.4,0
 Dog/Husky/YoungAwake 83 248 148 320 206 253 285 328 most=1.15 lid=1.4,0
-Dog/MixedBreed/GrownAwake 92 170 140 220 190 148 242 200 most=1.1 split brow=111,146,198,127
-Dog/MixedBreed/YoungAwake 138 258 200 323 261 228 326 292 most=1.1 split brow=151,217,269,194
+Dog/MixedBreed/GrownAwake 92 170 140 220 190 148 242 200 most=1.1 split under brow=111,146,198,127
+Dog/MixedBreed/YoungAwake 138 258 200 323 261 228 326 292 most=1.1 split under brow=151,217,269,194
 Dog/Pomeranian/GrownAwake 100 174 149 224 198 174 248 224 most=1.3
 Dog/Pomeranian/YoungAwake 123 316 184 376 238 317 296 376 most=1.3
 Dog/Poodle/GrownAwake 132 157 186 214 235 153 294 214 most=1.3
 Dog/Poodle/YoungAwake 150 277 220 343 270 277 340 342 most=1.3
 Dog/Samoyed/GrownAwake 74 177 120 224 166 183 216 230 most=1.3
 Dog/Samoyed/YoungAwake 138 260 206 326 261 242 320 302 most=1.3
-Dog/Shiba/GrownAwake 55 150 100 202 151 140 202 189 most=1.1 lid=1.5,-0.6,0,-1.6
+Dog/Shiba/GrownAwake 55 150 100 202 151 140 202 189 most=1.1 lid=1.5,-0.6,0,-1.6 under
 Dog/Shiba/YoungAwake 130 268 188 325 244 240 294 291 most=1.1 lid=1.5,-0.6
-Hamster/Campbells/GrownAwake 79 117 124 178 182 131 249 206 most=1.3
-Hamster/Campbells/YoungAwake 102 129 148 194 207 147 277 222 most=1.3
+Hamster/Campbells/GrownAwake 79 117 124 178 182 131 249 206 most=1.3 under
+Hamster/Campbells/YoungAwake 102 129 148 194 207 147 277 222 most=1.3 under
 Hamster/Panda/GrownAwake 80 114 128 174 187 129 253 198 most=1.05
 Hamster/Panda/YoungAwake 105 121 153 183 214 139 281 210 most=1.05
 Hamster/Roborovski/GrownAwake 88 104 138 170 195 127 262 199 most=1.3
 Hamster/Roborovski/YoungAwake 113 112 167 182 228 133 303 212 most=1.3
 Hamster/Sapphire/GrownAwake 85 130 133 190 193 146 262 217 most=1.3
 Hamster/Sapphire/YoungAwake 119 124 173 192 236 143 309 218 most=1.3
-Hamster/SyrianGolden/GrownAwake 96 109 140 166 197 126 260 190 most=1.3
-Hamster/SyrianGolden/YoungAwake 120 121 167 184 225 137 294 208 most=1.3
+Hamster/SyrianGolden/GrownAwake 96 109 140 166 197 126 260 190 most=1.3 under
+Hamster/SyrianGolden/YoungAwake 120 121 167 184 225 137 294 208 most=1.3 under
 Hamster/TeddyBear/GrownAwake 113 110 158 168 208 123 266 186 most=1.3
 Hamster/TeddyBear/YoungAwake 104 124 158 194 216 141 284 215 most=1.3
 Hamster/WinterWhite/GrownAwake 87 115 136 176 192 135 263 206 most=1.3

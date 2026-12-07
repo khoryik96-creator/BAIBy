@@ -25,6 +25,7 @@ namespace BAIby.Tests.Appearance
         {
             DrawnArt(check);
             Eyes(check);
+            Mouths(check);
             var layout = LoadLayout();
             LayoutCoversEveryCatBreed(layout, check);
             PaletteFollowsTheContract(layout, check);
@@ -107,12 +108,110 @@ namespace BAIby.Tests.Appearance
                 "an eye line may say where its drawn brows are");
             var mirrored = PetEyes.Parse("Dog/Beagle/YoungAwake 1 2 3 4 5 6 7 8 lid=0.3,-1.6")["Dog/Beagle/YoungAwake"];
             check(mirrored[1].LidX == .3 && mirrored[1].LidY == -1.6 && !mirrored[0].Split, "one lid spot serves both eyes");
-            foreach (var bad in new[] { "lid=1", "lid=1,2,3", "lid=9,0", "brow=1,2", "brow=-1,2,3,4", "split split", "most=1.1 most=1.2", "what" })
+            check(!mirrored[0].Under && PetEyes.Parse("Dog/Beagle/YoungAwake 1 2 3 4 5 6 7 8 split under")["Dog/Beagle/YoungAwake"][1].Under,
+                "an eye line may say a closed eye's lower half takes the fur under it");
+            foreach (var bad in new[] { "lid=1", "lid=1,2,3", "lid=9,0", "brow=1,2", "brow=-1,2,3,4", "split split", "under under", "most=1.1 most=1.2", "what" })
             {
                 threw = false;
                 try { PetEyes.Parse("Dog/Shiba/GrownAwake 1 2 3 4 5 6 7 8 " + bad); }
                 catch (FormatException) { threw = true; }
                 check(threw, "a bad eye option is rejected: " + bad);
+            }
+        }
+
+        // Feeling mouths (PetMouths): every listed breed and awake pose has drawings and known eyes, its mouth and nose
+        // sit on the canvas under the eyes, every species with mouths has a drawn mouth for each feeling, and painting
+        // one changes only the muzzle, never the nose, in either row order.
+        private static void Mouths(Action<bool, string> check)
+        {
+            var root = Path.GetFullPath(Path.Combine(CatFolder, "..", "..", "PetArt"));
+            var mouths = PetMouths.Parse(File.ReadAllText(Path.Combine(root, "Mouths.txt")));
+            var eyes = PetEyes.Parse(File.ReadAllText(Path.Combine(root, "Eyes.txt")));
+            check(mouths.Count >= 70, "mouths are known for most drawn breeds (" + mouths.Count + ")");
+            var faces = ((PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face))).Where(PetMouths.Shows).ToArray();
+            check(faces.Length == 7 && !PetMouths.Shows(PetEyes.Face.Happy) && !PetMouths.Shows(PetEyes.Face.Excited) &&
+                !PetMouths.Shows(PetEyes.Face.Closed), "happy, excited and closed faces keep the drawn smile");
+            var stickers = new Dictionary<string, byte[]>();
+            foreach (var species in mouths.Keys.Select(k => k.Split('/')[0]).Distinct())
+                foreach (var face in faces)
+                {
+                    var file = Path.Combine(root, PetMouths.StickerPath(species, face) + ".bytes");
+                    var drawn = File.Exists(file) && Png.Size(file) == (PetMouths.StickerSize, PetMouths.StickerSize);
+                    check(drawn, species + " has a drawn " + face + " mouth");
+                    if (drawn)
+                        stickers[species + "_" + face] = Png.Read(file, PetMouths.StickerSize, PetMouths.StickerSize);
+                }
+
+            var painted = 0;
+            foreach (var pair in mouths)
+            {
+                var parts = pair.Key.Split('/');
+                var spot = pair.Value;
+                check(eyes.TryGetValue(pair.Key, out var box), pair.Key + " has known eyes");
+                var breedFolder = Path.Combine(root, parts[0], parts[1]);
+                var coats = Directory.Exists(breedFolder)
+                    ? Directory.GetDirectories(breedFolder).Where(d => Path.GetFileName(d) != "Wear").OrderBy(d => d).ToArray()
+                    : new string[0];
+                check(coats.Length > 0, pair.Key + " is a drawn pose");
+                if (coats.Length == 0 || box == null)
+                    continue;
+                var file = Path.Combine(coats[0], parts[2] + ".bytes");
+                var size = Png.Size(file);
+                check(spot.Right < size.Width && spot.Bottom < size.Height && spot.Top > Math.Max(box[0].Top, box[1].Top) &&
+                    spot.NoseLeft < spot.NoseRight && spot.NoseTop < spot.NoseBottom && spot.NoseLeft >= spot.Left - 20 &&
+                    spot.NoseRight <= spot.Right + 20, pair.Key + " has its mouth and nose on the canvas, under its eyes");
+                if (painted >= 10 && pair.Key != "Dog/Dalmatian/GrownAwake" && pair.Key != "Dog/Corgi/YoungAwake")
+                    continue;
+                var pixels = Png.Read(file, size.Width, size.Height);
+                foreach (var bottomUp in new[] { false, true })
+                {
+                    var source = bottomUp ? Flip(pixels, size.Width, size.Height) : pixels;
+                    var cover = PetMouths.Prepare(source, size.Width, size.Height, spot, bottomUp, box);
+                    check(cover != null, pair.Key + " has fur round its mouth to cover it with");
+                    if (cover == null || !stickers.TryGetValue(parts[0] + "_Sad", out var sad))
+                        continue;
+                    var sadWidth = PetMouths.InkWidth(sad);
+                    foreach (var face in new[] { PetEyes.Face.Sad, PetEyes.Face.Scared })
+                    {
+                        var sticker = stickers[parts[0] + "_" + face];
+                        if (bottomUp)
+                            sticker = Flip(sticker, PetMouths.StickerSize, PetMouths.StickerSize);
+                        var face2 = (byte[])source.Clone();
+                        PetMouths.Paint(face2, size.Width, size.Height, spot, cover, sticker, sadWidth, bottomUp);
+                        int inside = 0, outside = 0, nose = 0;
+                        int w = spot.Right - spot.Left, h = spot.Bottom - spot.Top;
+                        for (var y = 0; y < size.Height; y++)
+                            for (var x = 0; x < size.Width; x++)
+                            {
+                                var i = ((bottomUp ? size.Height - 1 - y : y) * size.Width + x) * 4;
+                                if (face2[i] == source[i] && face2[i + 1] == source[i + 1] && face2[i + 2] == source[i + 2] &&
+                                    face2[i + 3] == source[i + 3]) continue;
+                                if (x > spot.NoseLeft + 2 && x < spot.NoseRight - 2 && y > spot.NoseTop + 2 && y < spot.NoseBottom - 3)
+                                    nose++;
+                                if (x >= spot.Left - w / 2 && x <= spot.Right + w / 2 && y >= spot.NoseTop && y <= spot.Bottom + h)
+                                    inside++;
+                                else
+                                    outside++;
+                            }
+                        check(inside > 0 && outside == 0 && nose == 0, pair.Key + " paints a " + face + " mouth on its muzzle and leaves its nose (" +
+                            inside + ", " + outside + ", " + nose + (bottomUp ? ", bottom-up)" : ")"));
+                    }
+                }
+
+                painted++;
+            }
+
+            check(PetMouths.Parse("# none\n\n").Count == 0, "an empty mouth list is fine");
+            var good = PetMouths.Parse("Cat/Tabby/GrownAwake 10 40 50 60 nose=20,20,40,35")["Cat/Tabby/GrownAwake"];
+            check(good.Left == 10 && good.Top == 40 && good.Right == 50 && good.Bottom == 60 && good.NoseLeft == 20 && good.NoseTop == 20 &&
+                good.NoseRight == 40 && good.NoseBottom == 35, "a mouth line gives its mouth and nose");
+            foreach (var bad in new[] { "10 40 50", "10 40 50 60", "10 40 50 60 nose=1,2,3", "10 40 50 60 nose=20,20,40,70",
+                         "50 40 10 60 nose=20,20,40,35", "-1 40 50 60 nose=20,20,40,35", "10 40 50 60 nose=20,20,40,35 what" })
+            {
+                var threw = false;
+                try { PetMouths.Parse("Cat/Tabby/GrownAwake " + bad); }
+                catch (FormatException) { threw = true; }
+                check(threw, "a bad mouth line is rejected: " + bad);
             }
         }
 
