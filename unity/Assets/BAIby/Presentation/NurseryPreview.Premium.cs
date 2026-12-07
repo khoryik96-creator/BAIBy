@@ -30,7 +30,7 @@ namespace BAIby.Presentation
 
             view = HouseholdView.Premium;
             ApplyHouseholdView();
-            premiumPanel.Show(Owned, household.PetCatalog, playtest != null);
+            premiumPanel.Show(Owned, household.PetCatalog, playtest);
             premiumPanel.Close.Select();
         }
 
@@ -66,12 +66,6 @@ namespace BAIby.Presentation
         {
             if (offer == null || household == null)
                 return;
-            if (offer.ProductId == ProductIds.HomeRooms2 && playtest == null)
-            {
-                ShowMoreRooms();
-                return;
-            }
-
             var catalog = household.PetCatalog;
             var ownership = PremiumCatalog.Ownership(Owned, offer, catalog);
             if (playtest == null)
@@ -82,10 +76,17 @@ namespace BAIby.Presentation
                 return;
             }
 
-            // A test build: add or remove it for free. Something held by a bundle is changed through the bundle.
+            // A test build: add or remove a test grant for free. Something held by a bundle is changed through the bundle,
+            // and something really owned stays.
             if (ownership == ShopOwnership.Included)
             {
                 premiumPanel.Feedback.text = $"Already in your {PremiumCatalog.IncludedIn(Owned, offer, catalog)?.Title}.";
+                return;
+            }
+
+            if (ownership == ShopOwnership.Owned && !playtest.Owns(offer.ProductId))
+            {
+                premiumPanel.Feedback.text = $"{offer.Title} is already yours.";
                 return;
             }
 
@@ -101,7 +102,10 @@ namespace BAIby.Presentation
             }
 
             premiumPanel.Refresh(Owned);
-            premiumPanel.Feedback.text = adding ? $"{offer.Title} added for testing. No money involved." : $"{offer.Title} removed.";
+            premiumPanel.Feedback.text = adding ? $"{offer.Title} added for testing. No money involved."
+                : offer.ProductId == ProductIds.HomeRooms2 && household.HasResting
+                    ? "More rooms removed. Little ones beyond the free rooms are resting."
+                    : $"{offer.Title} removed.";
         }
 
         private void RestorePremium()
@@ -156,7 +160,7 @@ namespace BAIby.Presentation
             private IEntitlements owned;
             private PetCatalog catalog;
             private IReadOnlyList<Species> species = Array.Empty<Species>();
-            private bool testBuild;
+            private IPlaytestUnlocks playtest;
             private int shelf;
             private int speciesIndex;
             private IReadOnlyList<PremiumOffer> shown = Array.Empty<PremiumOffer>();
@@ -237,11 +241,11 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(IEntitlements owned, PetCatalog catalog, bool testBuild)
+            public void Show(IEntitlements owned, PetCatalog catalog, IPlaytestUnlocks playtest)
             {
                 this.owned = owned;
                 this.catalog = catalog;
-                this.testBuild = testBuild;
+                this.playtest = playtest;
                 species = PremiumCatalog.PetSpecies(catalog);
                 BuildChips();
                 page.Root.SetActive(false);
@@ -255,7 +259,7 @@ namespace BAIby.Presentation
                 this.owned = owned;
                 DrawShelf();
                 if (InDetail)
-                    page.Show(page.Offer, owned, catalog, testBuild, ShelfTints[(int)page.Offer.Shelf]);
+                    page.Show(page.Offer, owned, catalog, playtest, ShelfTints[(int)page.Offer.Shelf]);
             }
 
             public void CloseDetail()
@@ -273,7 +277,7 @@ namespace BAIby.Presentation
                 Feedback.text = string.Empty;
                 shelfPage.SetActive(false);
                 page.Root.SetActive(true);
-                page.Show(shown[index], owned, catalog, testBuild, ShelfTints[(int)shown[index].Shelf]);
+                page.Show(shown[index], owned, catalog, playtest, ShelfTints[(int)shown[index].Shelf]);
             }
 
             private void ShowShelf(int index, int speciesAt)
@@ -426,7 +430,7 @@ namespace BAIby.Presentation
         // An item's own page: a big picture, its name, what is inside, and one button.
         private sealed class OfferPage
         {
-            private const int MaxRows = 5;
+            private const int MaxRows = PremiumCatalog.MaxInside;
             private readonly Image ground;
             private readonly OfferArt art;
             private readonly Text title, line, tag, note, buttonLabel;
@@ -489,14 +493,17 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(PremiumOffer offer, IEntitlements owned, PetCatalog catalog, bool testBuild, Color tint)
+            public void Show(PremiumOffer offer, IEntitlements owned, PetCatalog catalog, IPlaytestUnlocks playtest, Color tint)
             {
                 Offer = offer;
+                var testBuild = playtest != null;
+                var ownership = PremiumCatalog.Ownership(owned, offer, catalog);
                 ground.color = tint;
                 art.Show(offer, true);
                 title.text = offer.Title;
                 line.text = offer.Line;
-                tagPill.gameObject.SetActive(offer.Tag != null);
+                // A saving matters only before it is bought, as on the card.
+                tagPill.gameObject.SetActive(offer.Tag != null && ownership == ShopOwnership.NotOwned);
                 tag.text = offer.Tag ?? string.Empty;
                 for (var i = 0; i < MaxRows; i++)
                 {
@@ -506,13 +513,12 @@ namespace BAIby.Presentation
                     rows[i].text = has ? offer.Inside[i] : string.Empty;
                 }
 
-                var ownership = PremiumCatalog.Ownership(owned, offer, catalog);
                 var monthly = offer.Billing == ShopBilling.Monthly;
                 var included = PremiumCatalog.IncludedIn(owned, offer, catalog);
                 switch (ownership)
                 {
                     case ShopOwnership.Owned:
-                        buttonLabel.text = testBuild ? "Remove (test)" : monthly ? "Active" : "Owned";
+                        buttonLabel.text = testBuild && playtest.Owns(offer.ProductId) ? "Remove (test)" : monthly ? "Active" : "Owned";
                         break;
                     case ShopOwnership.Included:
                         buttonLabel.text = "In your " + included?.Title;

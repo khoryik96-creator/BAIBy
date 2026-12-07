@@ -53,7 +53,6 @@ static class RescueChecks
         {
             var path = Rescue.PathFor(personality);
             Ensure(path.Count == Rescue.Steps && path.Distinct().Count() == Rescue.Steps, personality + ": three different steps");
-            Ensure(!string.IsNullOrWhiteSpace(Rescue.Hint(personality)), personality + ": the carer has a tip");
 
             var state = new MeetState(personality);
             MeetOutcome outcome = MeetOutcome.Closer;

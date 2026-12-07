@@ -70,6 +70,8 @@ namespace BAIby.Application
         public const int BreedCents = 199;
         public const int SpeciesPackCents = 499;
         public const int AllBreedsCents = 1499;
+        // An item page shows at most this many lines of what is inside.
+        public const int MaxInside = 5;
 
         private static readonly Species[] PetShelfOrder = { Species.Cat, Species.Dog, Species.Rabbit, Species.Hamster, Species.Fish };
 
@@ -205,8 +207,8 @@ namespace BAIby.Application
                     problems.Add($"{item.ProductId} is not a product this build grants.");
                 if (item.Cents <= 0)
                     problems.Add($"{item.ProductId} has no price.");
-                if (string.IsNullOrWhiteSpace(item.Title) || item.Inside.Count == 0)
-                    problems.Add($"{item.ProductId} needs a title and what is inside.");
+                if (string.IsNullOrWhiteSpace(item.Title) || item.Inside.Count == 0 || item.Inside.Count > MaxInside)
+                    problems.Add($"{item.ProductId} needs a title and one to {MaxInside} lines of what is inside.");
                 if ((item.Billing == ShopBilling.Monthly) != item.ProductId.StartsWith("helper.", StringComparison.Ordinal))
                     problems.Add($"{item.ProductId}: only helpers are monthly plans.");
             }

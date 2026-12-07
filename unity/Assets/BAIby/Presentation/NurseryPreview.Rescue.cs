@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // Little Paws Rescue (adoption story, Rescue): after choosing a species, Robin from the rescue introduces three pets
-    // looking for a home, each with a personality and a short story. Meeting one is a small game at the pet's pace:
+    // looking for a home, each shown by name, breed and personality. Meeting one is a small game at the pet's pace:
     // pick how to say hello; a green outline marks what it wants next, the right one brings it closer with hearts, and a
     // slip only makes it look unsure. Lines stay a few words long: the pet's face, the hearts and the hints show the rest.
     // Three steps and the pet chooses you; then it is named and welcomed home as before. "Choose a breed yourself"
