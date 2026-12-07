@@ -1091,7 +1091,10 @@ namespace BAIby.Presentation
             image.raycastTarget = true;
             if (background == Paper)
                 SoftShapes.Outline(Surface(Box("Border", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Outline));
-            SoftShapes.Radius(image, Px(16));
+            SoftShapes.Radius(image, Px(20));
+            // A chunky edge under every solid button; a neutral shade, so it suits whatever tint the button takes later.
+            if (background.a > 0.5f)
+                Chunky(root.gameObject, WithAlpha(ShadowInk, 0.16f), 6);
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.colors = Pressable();

@@ -301,7 +301,8 @@ namespace BAIby.Presentation
                 {
                     var open = i == shelf;
                     tabGrounds[i].color = open ? ShelfBright[i] : Paper;
-                    tabIcons[i].color = open ? Paper : Ink;
+                    // The present is drawn in full colour; the other icons take a tint.
+                    tabIcons[i].color = (ShopShelf)i == ShopShelf.Bundles ? Color.white : open ? Paper : Ink;
                     Chunky(tabGrounds[i].gameObject, open ? ShelfEdge[i] : WithAlpha(ShadowInk, 0.14f), 9);
                 }
 
