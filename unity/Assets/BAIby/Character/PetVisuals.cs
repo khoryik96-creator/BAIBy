@@ -492,6 +492,18 @@ namespace BAIby.Character
             return (new Vector2(0, height * .7f / ppu), width * .16f / ppu);
         }
 
+        // Where the Domestic Shorthair's eyes are, for the feeling stickers only: its drawings have no line in Eyes.txt and
+        // never blink (docs/pet-art-spec.md), but a sticker still needs to find its face. Measured on the Neat drawings;
+        // its grown-out drawings share their canvas and floor.
+        private static readonly Dictionary<string, PetEyes.Box[]> StickerEyes = new Dictionary<string, PetEyes.Box[]>
+        {
+            ["Cat/DomesticShorthair/YoungAwake"] = new[] { new PetEyes.Box(168, 254, 204, 290), new PetEyes.Box(266, 238, 302, 274) },
+            ["Cat/DomesticShorthair/GrownAwake"] = new[] { new PetEyes.Box(198, 133, 230, 165), new PetEyes.Box(284, 125, 316, 157) },
+        };
+
+        private static PetEyes.Box[] StickerEyesOf(Look key, string pose) =>
+            StickerEyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var box) ? box : null;
+
         // The eye boxes for a drawn pose, or null when its eyes are not known (it then never blinks).
         private static PetEyes.Box[] EyesOf(Look key, string pose)
         {
@@ -805,7 +817,8 @@ namespace BAIby.Character
             byte[][] faces = null;
             var blink = !resting && downsample == 1 && owner == lookAssets;
             var drawnFur = false;
-            if (HasDrawnArt(key))
+            var drawn = HasDrawnArt(key);
+            if (drawn)
             {
                 // Hand-drawn art (DrawnPetArt): the coat's own pose, with the breed's wear laid on in the accent colour.
                 if (!layout.TryGetPoseSize(layout.ShownPose(key.Breed, pose), out width, out height))
@@ -852,7 +865,15 @@ namespace BAIby.Character
             // edge: the drawn art stores them as black, and Downsample writes black for empty blocks.
             AppearanceRecolor.BleedTransparentEdges(pixels, width, height);
             if (!resting && owner == lookAssets)
+            {
                 artFacing = FacingOf(pixels, width, height);
+                // Where its face is, for the feeling stickers: the drawn eyes (Eyes.txt, or StickerEyes for a breed that
+                // doesn't blink), unless the procedural fringe grew the canvas. Set for every room pose, blinking or not,
+                // so a pet never borrows the last pet's face.
+                faceCanvas = new Vector2Int(width * downsample, height * downsample);
+                faceEyes = drawn && (key.Fur == CoatState.Neat || drawnFur) ? EyesOf(key, pose) ?? StickerEyesOf(key, pose) : null;
+            }
+
             if (blink)
             {
                 Sprite Face(byte[] face, string name)
@@ -865,9 +886,6 @@ namespace BAIby.Character
 
                 for (var f = 0; f < FaceOrder.Length; f++)
                     faceSprites[f] = Face(faces?[f], FaceOrder[f].ToString());
-                // Where its face is, for the feeling stickers: the eyes as drawn, unless the canvas was grown.
-                faceCanvas = new Vector2Int(width * downsample, height * downsample);
-                faceEyes = faces != null ? EyesOf(key, pose) : null;
             }
 
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
