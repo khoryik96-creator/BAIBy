@@ -74,7 +74,7 @@ namespace BAIby.Character
             {
                 new Sticker("RedFlush", 0, .55f, 1.7f, Move.Bob, alpha: .6f),
                 new Sticker("AngerMark", 1.05f, -.95f, 1f, Move.Pulse),
-                new Sticker("SteamPuffs", 0, .35f, 2.4f, Move.Puff, .15f),
+                new Sticker("SteamPuffs", 0, .6f, 2.4f, Move.Puff, .15f),
                 new Sticker("StormCloud", 0, -1.85f, 1.7f, Move.Bob, 1.1f),
             },
             [PetFeeling.Scared] = new[]
