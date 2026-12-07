@@ -54,7 +54,7 @@ namespace BAIby.Presentation
             gestureCount = 0;
             gestureDown = false;
             strokeDirection = 0;
-            rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState, GestureLine(approach, meeting.Name) + " (Or tap it again.)");
+            rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState, GestureLine(approach, meeting.Name));
             rescue.Highlight(approach);
         }
 
@@ -67,15 +67,16 @@ namespace BAIby.Presentation
                 hintRoot.gameObject.SetActive(false);
         }
 
+        // A few words; the moving hint on the pet shows how.
         private static string GestureLine(Approach approach, string name)
         {
             switch (approach)
             {
-                case Approach.SitQuietly: return $"Sit quietly: don't touch anything and let {name} come to you...";
-                case Approach.OfferHand: return $"Hold your finger out to {name}: press and keep it on the room.";
-                case Approach.Treat: return $"Drag the treat up to {name}.";
-                case Approach.Stroke: return $"Stroke {name} gently: swipe back and forth on the room 3 times.";
-                default: return $"Wiggle the toy for {name}: tap the room 4 times.";
+                case Approach.SitQuietly: return "Shh... stay still!";
+                case Approach.OfferHand: return $"Hold your finger on {name}!";
+                case Approach.Treat: return $"Drag the treat to {name}!";
+                case Approach.Stroke: return "Swipe back and forth!";
+                default: return "Tap 4 times!";
             }
         }
 
@@ -107,7 +108,7 @@ namespace BAIby.Presentation
                 if (Input.GetMouseButtonDown(0) && Time.unscaledTime - armedAt > 0.3f)
                 {
                     armedAt = Time.unscaledTime; // a touch starts the wait again
-                    rescue.SetLine($"Shh... stay still and let {meeting.Name} come to you.");
+                    rescue.SetLine("Shh... stay still!");
                 }
 
                 var waited = Time.unscaledTime - armedAt;
@@ -122,7 +123,7 @@ namespace BAIby.Presentation
                 {
                     gestureCount = left;
                     if (waited > 0.3f)
-                        rescue.SetLine($"Sitting quietly... {left}");
+                        rescue.SetLine($"Shh... {left}");
                 }
 
                 return;
@@ -179,7 +180,7 @@ namespace BAIby.Presentation
                             return;
                         }
 
-                        rescue.SetLine($"Drag the treat further up, all the way to {meeting.Name}.");
+                        rescue.SetLine("Higher!");
                     }
 
                     break;

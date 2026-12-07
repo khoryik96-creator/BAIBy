@@ -10,7 +10,8 @@ namespace BAIby.Presentation
 {
     // Little Paws Rescue (adoption story, Rescue): after choosing a species, Robin from the rescue introduces three pets
     // looking for a home, each with a personality and a short story. Meeting one is a small game at the pet's pace:
-    // pick how to say hello; the right one brings it closer, a slip makes it back off a little and Robin gives a tip.
+    // pick how to say hello; a green outline marks what it wants next, the right one brings it closer with hearts, and a
+    // slip only makes it look unsure. Lines stay a few words long: the pet's face, the hearts and the hints show the rest.
     // Three steps and the pet chooses you; then it is named and welcomed home as before. "Choose a breed yourself"
     // opens the breed picker, so every breed, earned and premium, stays one tap away.
     public sealed partial class NurseryPreview
@@ -24,8 +25,6 @@ namespace BAIby.Presentation
         // meeting the same pet again and again pays nothing.
         private bool rescuedPerfect;
         private MeetState meetState;
-        // Misses at the current step: after two, Robin names the approach that works and its button lights up.
-        private int missesThisStep;
 
         private void BuildRescuePanel() =>
             rescue = new RescuePanel(Tray("Rescue Panel", false, RescuePanel.Height), RescueBack, MeetCandidate,
@@ -77,15 +76,13 @@ namespace BAIby.Presentation
 
             meeting = rescueCandidates[index];
             meetState = new MeetState(meeting.Personality);
-            missesThisStep = 0;
             DisarmGesture();
             // Awake from the start: a shy pet keeps its distance and looks a little worried, but never naps.
             PreviewCandidate(meeting, false);
             petStage.SetTrust(0);
             petStage.SetMood(meeting.Personality == Personality.Shy ? -0.5f : 0);
             petStage.PlayArrival();
-            rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState,
-                $"{meeting.Name} is a little unsure of you. How will you say hello?");
+            rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState, $"Say hello to {meeting.Name}!");
         }
 
         private void TryApproach(Approach approach)
@@ -96,7 +93,6 @@ namespace BAIby.Presentation
             var (next, outcome) = Rescue.Try(meetState, approach);
             meetState = next;
             string line;
-            Approach? suggest = null;
             switch (outcome)
             {
                 case MeetOutcome.Chosen:
@@ -104,63 +100,49 @@ namespace BAIby.Presentation
                     petStage.SetTrust(2);
                     petStage.SetMood(1);
                     petStage.PlayReunion(3, 0.22f);
-                    line = volunteering
-                        ? $"{meeting.Name} is so happy you came!"
-                        : next.Perfect
-                            ? $"{meeting.Name} chooses you! A perfect first meeting."
-                            : $"{meeting.Name} chooses you!";
+                    FloatHearts(6);
+                    line = volunteering ? $"{meeting.Name} is so happy you came!"
+                        : next.Perfect ? $"{meeting.Name} chooses you! Perfect!" : $"{meeting.Name} chooses you!";
                     break;
                 case MeetOutcome.Closer:
-                    missesThisStep = 0;
                     PreviewCandidate(meeting, false);
                     petStage.SetTrust(Math.Min(2, next.Step));
                     petStage.SetMood(0.4f * next.Step);
                     petStage.PlayArrival();
+                    FloatHearts(3);
                     line = ApproachLine(meeting.Name, approach, true);
                     break;
                 default:
-                    // Not yet: it stays awake and looks unsure, and each miss says what happened, so every try shows.
-                    missesThisStep++;
+                    // Not yet: it stays awake and looks unsure. The green outline already shows what it wants.
                     PreviewCandidate(meeting, false);
                     petStage.SetTrust(0);
                     petStage.SetMood(-0.8f);
                     line = ApproachLine(meeting.Name, approach, false);
-                    if (missesThisStep >= 2)
-                    {
-                        suggest = Rescue.PathFor(meeting.Personality)[next.Step];
-                        line += $" Robin whispers: try \"{RescuePanel.ApproachName(suggest.Value)}\".";
-                    }
-                    else
-                    {
-                        line += " Robin whispers: " + Rescue.Hint(meeting.Personality);
-                    }
-
                     break;
             }
 
             rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState, line);
-            if (suggest.HasValue)
-                rescue.Suggest(suggest.Value);
         }
 
+        // A few words only: the pet's face and the hearts say the rest.
         private static string ApproachLine(string name, Approach approach, bool liked)
         {
             if (!liked)
                 switch (approach)
                 {
-                    case Approach.SitQuietly: return $"{name} peeks at you, then looks away. Not yet.";
-                    case Approach.OfferHand: return $"{name} isn't ready to sniff your hand yet.";
-                    case Approach.Treat: return $"{name} sniffs the treat but won't take it yet.";
-                    case Approach.Stroke: return $"{name} ducks away from your hand. Not yet.";
-                    default: return $"{name} isn't in the mood to play yet.";
+                    case Approach.SitQuietly: return "Not quiet time yet!";
+                    case Approach.OfferHand: return "Not your hand yet!";
+                    case Approach.Treat: return "No treat yet!";
+                    case Approach.Stroke: return "No stroking yet!";
+                    default: return "No toy yet!";
                 }
             switch (approach)
             {
-                case Approach.SitQuietly: return $"You sit quietly. {name} creeps a little closer.";
-                case Approach.OfferHand: return $"{name} sniffs your hand and leans in.";
-                case Approach.Treat: return $"{name} takes the treat gently. Yum!";
-                case Approach.Stroke: return $"A slow stroke. {name} closes their eyes happily.";
-                default: return $"{name} pounces on the toy and looks back at you, delighted.";
+                case Approach.SitQuietly: return $"{name} creeps closer!";
+                case Approach.OfferHand: return $"{name} sniffs your hand!";
+                case Approach.Treat: return "Yum!";
+                case Approach.Stroke: return $"{name} loves that!";
+                default: return $"{name} pounces!";
             }
         }
 
@@ -220,6 +202,8 @@ namespace BAIby.Presentation
             private readonly Text[] candidateLabels = new Text[Rescue.Candidates];
             private readonly Button breedYourself;
             private readonly Button[] approaches = new Button[5];
+            // A green outline around the approach the pet wants next.
+            private readonly Image[] wanted = new Image[5];
             private readonly Text trust;
             private readonly Button takeHome;
             private readonly Text takeHomeLabel;
@@ -289,6 +273,10 @@ namespace BAIby.Presentation
                     PlaceFromTop((RectTransform)button.transform, left, right, top, top + 72, 3, 3);
                     SoftShapes.Round(button.image, 1f);
                     SoftShapes.Lift(button.gameObject);
+                    var ring = Box("Wanted", button.transform, Vector2.zero, Vector2.one, new Vector2(-5, -5), new Vector2(5, 5));
+                    wanted[i] = Surface(ring, Fern);
+                    SoftShapes.Outline(wanted[i], 60);
+                    ring.gameObject.SetActive(false);
                     approaches[i] = button;
                 }
 
@@ -304,7 +292,7 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public static string ApproachName(Approach approach)
+            private static string ApproachName(Approach approach)
             {
                 switch (approach)
                 {
@@ -319,14 +307,13 @@ namespace BAIby.Presentation
             public void ShowList(string species, IReadOnlyList<RescueCandidate> pets, Func<PetBreed, string> breedName)
             {
                 heading.text = "Little Paws Rescue";
-                line.text = $"Hi, I'm Robin! These {species.ToLowerInvariant()}s are looking for a home. Who would you like to meet?";
+                line.text = "Who would you like to meet?";
                 for (var i = 0; i < candidates.Length; i++)
                 {
                     var has = i < pets.Count;
                     candidates[i].gameObject.SetActive(has);
                     if (has)
-                        candidateLabels[i].text = $"{pets[i].Name} · {breedName(pets[i].Breed)} · {Rescue.Describe(pets[i].Personality)}\n" +
-                            pets[i].Story;
+                        candidateLabels[i].text = $"{pets[i].Name} · {breedName(pets[i].Breed)} · {Rescue.Describe(pets[i].Personality)}";
                 }
 
                 breedYourself.gameObject.SetActive(true);
@@ -343,11 +330,14 @@ namespace BAIby.Presentation
                 foreach (var button in candidates)
                     button.gameObject.SetActive(false);
                 breedYourself.gameObject.SetActive(false);
-                foreach (var button in approaches)
+                var next = state.Chosen ? (Approach?)null : Rescue.PathFor(state.Personality)[state.Step];
+                for (var i = 0; i < approaches.Length; i++)
                 {
+                    var button = approaches[i];
                     button.image.color = Mist;
                     button.gameObject.SetActive(!state.Chosen);
                     button.interactable = !state.Chosen;
+                    wanted[i].gameObject.SetActive(Approaches[i] == next);
                 }
 
                 trust.gameObject.SetActive(true);
@@ -367,13 +357,6 @@ namespace BAIby.Presentation
             {
                 for (var i = 0; i < approaches.Length; i++)
                     approaches[i].image.color = Approaches[i] == armed ? FernSoft : Mist;
-            }
-
-            // The approach Robin suggests after two misses, in butter until something is chosen.
-            public void Suggest(Approach approach)
-            {
-                for (var i = 0; i < approaches.Length; i++)
-                    approaches[i].image.color = Approaches[i] == approach ? Butter : Mist;
             }
 
             // The guide line while a gesture is in progress.

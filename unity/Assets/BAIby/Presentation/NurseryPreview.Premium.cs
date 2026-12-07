@@ -34,7 +34,9 @@ namespace BAIby.Presentation
             premiumPanel.Close.Select();
         }
 
+#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD
         private static bool previewShopDone;
+#endif
 
         // Web and development builds only: "?shop=1" in the address opens the shop once, the first time Home shows, so
         // automated screenshots can reach it without the gate's random number. Store builds never read the address.

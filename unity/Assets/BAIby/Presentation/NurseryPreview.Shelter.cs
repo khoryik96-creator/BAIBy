@@ -70,7 +70,6 @@ namespace BAIby.Presentation
             volunteering = true;
             meeting = guest;
             meetState = new MeetState(guest.Personality);
-            missesThisStep = 0;
             view = HouseholdView.Rescue;
             ApplyHouseholdView();
             title.text = "Little Paws Rescue";
@@ -86,8 +85,7 @@ namespace BAIby.Presentation
             var visit = household.Shelter.Visits + 1;
             rescue.Done = "Say goodbye for today";
             rescue.ShowMeet(guest, BreedLabel(guest.Breed), meetState,
-                visit == 1 ? $"Robin: {guest.Name} is new here and a little unsure. Say hello gently."
-                    : $"Robin: {guest.Name} remembers you! Visit {visit} of {Shelter.VisitsToHome}.");
+                visit == 1 ? $"Say hello to {guest.Name}!" : $"{guest.Name} remembers you! Visit {visit} of {Shelter.VisitsToHome}");
         }
 
         // The visit's end: counted, and on the third a family takes the pet home.
