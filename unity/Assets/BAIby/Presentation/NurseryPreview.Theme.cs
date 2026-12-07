@@ -38,6 +38,9 @@ namespace BAIby.Presentation
         private static readonly Color StarGold = Hex(0xFFC93C);
         private static readonly Color StarEdge = Hex(0xC9921A);
         private static readonly Color PanelGlass = new Color(1, 1, 1, 0.86f);
+        // The candy buy button: a deep coral that keeps white text readable, with a darker edge under it.
+        private static readonly Color Candy = Hex(0xC93A2A);
+        private static readonly Color CandyEdge = Hex(0x8F2519);
         // Text on the warm chips: butter, blush and the sage chip.
         private static readonly Color ButterInk = Hex(0x7A5A14);
         private static readonly Color BlushInk = Hex(0x8E2F3E);
@@ -200,15 +203,18 @@ namespace BAIby.Presentation
         // A floating card: a soft shadow under a rounded surface. Returns the surface; its parent is the card's root.
         private static Image Card(RectTransform root, Color color, float radius, float shadow = 0.10f, float lift = 11)
         {
+            // The toy-box look: a faint soft shadow for depth and a firm, chunky edge right under the card.
             if (shadow > 0)
             {
                 var below = Box("Shadow", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var shade = Surface(below, WithAlpha(ShadowInk, shadow));
+                var shade = Surface(below, WithAlpha(ShadowInk, shadow * 0.6f));
                 SoftShapes.Shadow(shade, radius, below, lift);
             }
 
             var surface = Surface(Box("Surface", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), color);
             SoftShapes.Radius(surface, radius);
+            if (shadow > 0)
+                Chunky(surface.gameObject, WithAlpha(ShadowInk, Mathf.Min(0.16f, shadow + 0.04f)), Mathf.Clamp(lift * 0.7f, 5, 9));
             return surface;
         }
 

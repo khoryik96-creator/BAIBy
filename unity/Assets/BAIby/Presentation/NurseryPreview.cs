@@ -1102,19 +1102,22 @@ namespace BAIby.Presentation
             return button;
         }
 
-        // A square icon button on the soft neutral ground, 44 px on the phone target, as in the header.
+        // A round icon button on the given ground, 44 px on the phone target, as in the header.
         private static Button IconButton(string objectName, Transform parent, string icon, Action action,
             Color background)
         {
             var root = Box(objectName, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             var image = Surface(root, background);
             image.raycastTarget = true;
-            SoftShapes.Radius(image, Px(16));
+            // Round, with a chunky edge, like the rest of the toy-box controls.
+            SoftShapes.Disc(image);
+            Chunky(image.gameObject, WithAlpha(ShadowInk, 0.14f), 6);
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.colors = Pressable();
             button.onClick.AddListener(() => action());
             button.onClick.AddListener(Clicked);
+            root.gameObject.AddComponent<PressBounce>();
             IconAt(objectName + " Icon", root, icon, Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(22));
             return button;
         }
