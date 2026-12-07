@@ -888,7 +888,7 @@ namespace BAIby.Character
                         for (var ch = 0; ch < 3; ch++)
                         {
                             var off = field[ch][g] - (lidMain[ch] + t * axis[ch]);
-                            field[ch][g] = lidMain[ch] + u * axis[ch] + off * .3;
+                            field[ch][g] = lidMain[ch] + u * axis[ch] + off * .1;
                         }
                     }
             }
