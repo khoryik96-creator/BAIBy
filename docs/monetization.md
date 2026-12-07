@@ -79,6 +79,25 @@ The first premium cosmetics, made from the existing art with the offline tools (
 - **Art.** `tools/appearance/headwear.py` draws the two hats (`build.py --only-hats` adds hats without touching the rest); `tools/pets` draws the bandana and bow overlays; `tools/rooms/build.py` recolours the Sage backdrop's wall and rug (masked by where the artist's Peach version differs) into ~0.3 MB JPEGs. About 1.4 MB of new art in all.
 - **Not built.** A store, a furniture set (`furniture.<set>`), special coats, and look packs for other species.
 
+### The Premium shop: built
+
+Grown-ups → **Premium shop** (behind the parental gate) is one place for everything sold. The catalogue lives in
+`PremiumCatalog` (Application, engine-free and checked), and the screen in `NurseryPreview.Premium`.
+
+- **Five shelves** under a segmented control: **Helpers** (auto feeder, ball launcher, tidy robot, cosy bed, each
+  $2.99 a month), **Pets** (a species chip row; each species' pack first, then every premium breed at $1.99), **Looks**
+  (Cozy knits, Garden party, cat bandanas & bows), **Rooms** (Cloud nursery, Starlight, Storybook rooms, More rooms)
+  and **Bundles** (Helper set, Every breed, Founder pack).
+- **Cards show the game's own art:** the helper's machine, the breed's portrait, the outfit colours as swatches, a cat
+  in its bandana, and the room's painting. A bundle shows its saving ("Save $2.98"); an owned item a tick and
+  **Owned**, **Active** (a plan) or **Included** (held by a bundle or pack).
+- **An item's page:** a big picture, what is inside (one short line each), and one button: "Get it · $1.99" or
+  "Start plan · $2.99/mo". There is **no payment yet**: a store build says checkout opens with the app store release
+  and charges nothing; a test build adds or removes the item for free. **Restore purchases** sits under the shelves.
+- Prices are the planned US prices; the store will show the real local one. The checks fail if a product the game
+  grants is missing from the shop, sold twice, unpriced, or a monthly plan that is not a helper.
+- Web and development builds open the shop straight away with `?shop=1` in the address, for automated screenshots.
+
 ## Automation, care and consequences
 
 Helpers are a safety net, not a carer.

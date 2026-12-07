@@ -107,8 +107,10 @@ namespace BAIby.Presentation
                 case HouseholdView.Helpers:
                 case HouseholdView.Looks:
                 case HouseholdView.Reminders:
-                case HouseholdView.Premium:
                     ShowSettings();
+                    break;
+                case HouseholdView.Premium:
+                    BackFromPremium();
                     break;
                 case HouseholdView.Gate:
                     CancelGate();
