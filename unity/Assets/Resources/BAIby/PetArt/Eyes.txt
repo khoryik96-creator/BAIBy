@@ -47,8 +47,8 @@ Dog/Shiba/GrownAwake 55 152 111 200 140 142 199 192
 Dog/Shiba/YoungAwake 134 269 197 323 229 239 292 295
 Hamster/Campbells/GrownAwake 79 117 128 177 182 132 240 194
 Hamster/Campbells/YoungAwake 102 129 148 202 207 147 277 222
-Hamster/Panda/GrownAwake 57 90 146 192 167 103 284 218
-Hamster/Panda/YoungAwake 83 94 170 199 195 115 311 225
+Hamster/Panda/GrownAwake 80 114 128 174 187 129 253 198 most=1.05
+Hamster/Panda/YoungAwake 105 121 153 183 214 139 281 210 most=1.05
 Hamster/Roborovski/GrownAwake 90 104 137 180 195 127 262 199
 Hamster/Roborovski/YoungAwake 113 112 167 191 228 133 303 212
 Hamster/Sapphire/GrownAwake 87 130 132 201 193 146 262 217

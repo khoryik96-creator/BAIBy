@@ -289,15 +289,12 @@ namespace BAIby.Presentation
                     ? $"{state.Name} is settled. Greens twice, floor time, hay, a groom and the litter keep the routine."
                     : $"{state.Name} is settled. Two meals, playtime, a brush and the evening nap keep the routine."));
             if (session.HasHelpers)
-                UpdateRoutineHelpers(state.Name, true, session.FeederStock, session.FeederCapacity);
+                UpdateRoutineHelpers(state.Name, true);
             else
                 routine.HideHelpers();
             var meals = Math.Min(GrowthTunables.Default.RecoveryMeals, RoutineCalendar.MealWindows(care.Routine));
-            var personality = household.PersonalityOf(companion.Slot);
-            var ageLine = personality.HasValue ? age.text + " · " + Rescue.Describe(personality.Value) : age.text;
-            development.UpdatePet(state, ageLine, petStatus.text, session.Growth, session.Bonding, session.Trust, meals,
-                TraitLine(companion.Slot) + PetJourneyLine(companion) + FriendsLine(companion.Slot) +
-                GiftShelfLine(companion.Slot, state.Name).Trim());
+            development.UpdatePet(state, age.text, session.Growth, session.Bonding, session.Trust, meals,
+                GrowthChips(companion.Slot, null, companion));
             doctor.UpdateFor(state.Name, care, session.CanVisitVet, petVetText, session.MedicineCourse, true);
             petStage.SetCondition(care.Condition, state.ShySkill != MotorSkill.None);
         }

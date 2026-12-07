@@ -157,6 +157,10 @@ python3 tools/pets/check.py     # self-check of the shipped files (exit code 1 o
 python3 tools/pets/preview.py   # contact sheets (default: the session scratchpad; --out DIR)
 ```
 
+The hand-drawn Domestic shorthair (ChatGPT art) came with grey blobs on a cheek and around one eye in the Black,
+Cream, Ginger and White coats; `python3 -I tools/pets/unblob.py unity/Assets/Resources/BAIby/PetArt/Cat/DomesticShorthair`
+unmixed them back to the fur once (see its docstring). Run it again on new drawings of that breed only.
+
 The build is deterministic (fixed geometry and seeds, fixed PNG encoder
 settings) and keeps existing `.meta` GUIDs, so rerunning it without changes
 produces no diff.

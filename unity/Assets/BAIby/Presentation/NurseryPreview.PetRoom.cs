@@ -100,7 +100,7 @@ namespace BAIby.Presentation
             LayoutBondHearts(right, metrics.Heading);
             var sheet = (RectTransform)petCare.transform;
             sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + metrics.Heading + SheetBottomPad + SheetTopPad);
-            LayoutBubble(petBubble, petBubbleRect, petStatus, sheet, FeederChipLift);
+            LayoutBubble(petBubble, petBubbleRect, petStatus, sheet, 0);
             petBubbleText = petStatus.text;
         }
 
@@ -116,7 +116,7 @@ namespace BAIby.Presentation
             UpdateBondHearts();
             if (petStatus.text != petBubbleText)
             {
-                LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, FeederChipLift);
+                LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, 0);
                 petBubbleText = petStatus.text;
             }
 
@@ -507,6 +507,8 @@ namespace BAIby.Presentation
             petStage.SetTrust((int)state.BondTier);
             petStage.SetMood(PetMoodOf(state));
             petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
+            // A fussy pet (a need running low and not yet answered) frowns until it is seen to.
+            petStage.SetGrumpy(state.Care?.Mood == BAIby.Simulation.CareMood.Fussy && !IsPoorly(state));
             // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
             var helperLine = TakeHelperLine(petSlot, state.Name, true);
             if (helperLine != null)
@@ -515,7 +517,7 @@ namespace BAIby.Presentation
                 petStatus.text = message;
             else if (!keepStatus || string.IsNullOrEmpty(petStatus.text))
                 petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? DescribePetNeeds(state);
-            UpdateFeederChip(state);
+            UpdateHelperMachines(state);
             PaintPetCare(companion);
             LayoutTopStack();
             LayoutPetSheet();

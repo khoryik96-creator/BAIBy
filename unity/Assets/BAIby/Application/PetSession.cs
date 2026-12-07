@@ -203,7 +203,11 @@ namespace BAIby.Application
 
         private PetStep Step(PetState state)
         {
-            var step = simulation.Step(state, now(), CurrentHelpers, helperEvents);
+            // The feeder is a monthly plan that keeps itself filled: it is topped up before every catch-up.
+            var helpers = CurrentHelpers;
+            if (helpers.Feeder && state != null && PetSimulation.HasHelpers(state))
+                state = simulation.StockFeeder(state);
+            var step = simulation.Step(state, now(), helpers, helperEvents);
             Trim();
             return step;
         }

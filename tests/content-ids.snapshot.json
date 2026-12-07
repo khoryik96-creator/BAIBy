@@ -298,6 +298,14 @@
     "Drawing": 2,
     "Swimming": 3
   },
+  "HomeArea": {
+    "Garden": 0,
+    "Playroom": 1,
+    "Kitchen": 2,
+    "Bedroom": 3,
+    "Pool": 4,
+    "Treehouse": 5
+  },
   "JournalKind": {
     "Arrival": 0,
     "Milestone": 1,

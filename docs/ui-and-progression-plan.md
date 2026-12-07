@@ -119,6 +119,17 @@ A **Journey** screen, reached from the level ring:
 5. **Claim to collect:** finished goals and badges wait with a "Claim" button, so the reward is a deliberate tap with a little burst.
 6. A **7-day streak calendar**, with a bigger present on day 7. Missing a day never resets anything already earned.
 
+### F. Long-term goals
+
+Weeks-long goals that only grow, never lapse:
+
+1. **Dream home** (built): the Journey's **Home** page is a little house of six rooms under a roof: Garden, Playroom, Kitchen, Bedroom, Pool and Treehouse, built in that order. Each opens when enough daily goals have been met over the household's whole life (3, 9, 18, 30, 45 and 63; at most three a day, so the last is about three weeks of steady play away), and a tap on it builds it, free. A built room fills with colour and brings a drawn gift to every pet's room (`HomeProps`): a flower pot, a toy chest, a treat jar, a night lamp, a paddling pool and a climbing tree. A quiet week only means the next room waits; nothing built is ever lost. Rules in `Simulation/Care/DreamHome.cs`, saved as `<dreamhome built="n">`.
+2. **Rescue center** (built): the Journey's **Rescue** page. Volunteer at Little Paws once a day: the meet-and-greet game with the pet staying there. After three visits (any three days) a family adopts it, its photo goes on the wall (the newest six show; twelve are kept) and the next pet arrives: cats, dogs, rabbits and hamsters in turn, from the breeds the household can adopt. Titles at 1, 3, 6 and 10 pets helped (Kind helper, Foster friend, Rescue hero, Shelter of the year) pay 15, 25, 40 and 60 stars once. No room or purchase is needed, and nothing lapses. Rules in `Simulation/Pets/Shelter.cs`, saved as `<shelter>` with its photos.
+3. **Journey map** (built): the Journey's **Path** page is a winding trail of each companion's life, stop by stop (a baby's nine stages; a pet's Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years), with name pills to switch companions.
+4. **Collection album** (built): the Journey's **Album** page counts stickers across eight pages (pets met, medals, home rooms, rescued, looks, palettes, pet gifts, upgrades) with a total on top.
+
+The Journey's tabs read Badges, Album, Path, Home and Rescue.
+
 ## Order of work
 
 1. **Slice 1: the shell** (header, tab bar, tile states, star counter, level ring, Home and picker clean-up).

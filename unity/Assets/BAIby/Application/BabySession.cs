@@ -250,7 +250,11 @@ namespace BAIby.Application
 
         private (BabyState State, bool UnlockedSitting, bool UnlockedCrawling, bool UnlockedWalking) Advance(BabyState state)
         {
-            var update = simulation.Advance(state, now(), CurrentHelpers, helperEvents);
+            // The Sitter's bottles are a monthly plan that keeps itself stocked: topped up before every catch-up.
+            var helpers = CurrentHelpers;
+            if (helpers.Feeder)
+                state = simulation.StockFeeder(state);
+            var update = simulation.Advance(state, now(), helpers, helperEvents);
             Trim();
             NoteFirstWords(state, update.State);
             return update;

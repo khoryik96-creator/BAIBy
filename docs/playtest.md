@@ -41,9 +41,9 @@ The quickest way to see faster and slower milestones is a Web, Editor or Develop
 
 | Step | Expected result |
 | --- | --- |
-| Adopt a baby, open **Growth** | A mint card under the day line reads "Likely to sit up in about 3 days" with an **On track** pill and a hint ("Meals on time, play and cuddles keep it coming."). |
+| Adopt a baby, open **Growth** | Few words: a mint path of four nodes (**Sit**, **Crawl**, **Walk**, **Words**): a tick on each one reached, the next one white with a green ring that fills as it nears and "~3 days" under it, a lock on the rest. Below it three pastel cards with icons (a sun for **Rhythm**, a heart for **Bond** with a pink bar, blocks for **Towers**), a row of small chips (the chapter such as **Toddler 2/4**, traits, friends) and the tiles. No hint line while all is well. |
 | Before each **Next day**: feed (twice if hungry), change, soothe, play with the rattle and the plush (or read a story), and rest | The baby sits on the third preview day, crawls on about the seventh and walks on about the fourteenth. After play the card shows a shorter wait and, when it is short of the nominal day, **Ahead**. |
-| Adopt another baby and select **Next day** with no care at all | Needs fall and the card turns to **Taking their time** ("Mia is taking their time with sitting up. Play and cuddles help."). The baby sits on the fourth preview day, crawls on about the ninth and walks on about the seventeenth. |
+| Adopt another baby and select **Next day** with no care at all | Needs fall and a short hint appears under the path ("Play and cuddles help."). The baby sits on the fourth preview day, crawls on about the ninth and walks on about the seventeenth. |
 | Play with the same toy, or read, four times in a row | The fourth time the baby gives a small head shake: "looks a little bored of that. Try something different!" Repeats within six hours count for less; another kind of play is fresh. A preview day passes no real time, so repeating the same play before every **Next day** soon looks bored too. |
 | Feed, change, soothe and read on the same care day | The fourth kind of care adds 2 to Bond, once a day. |
 | Open **Growth → Baby report** | A Growth section lists Moving, Learning, Bonding and Growing as Flourishing, Steady, or what helps ("Stories help"), and the growth chart band: Thriving, Steady or "Needs regular meals". The next milestone reads "Likely in about N days"; reached ones read **Unlocked**. |
@@ -64,7 +64,7 @@ the guarantee on day 23 (the baby is poorly on the way, which pauses readiness).
 
 | Step | Expected result |
 | --- | --- |
-| Walk, then open **Growth** | The projection card reads "Likely to say first words in about N days". |
+| Walk, then open **Growth** | **Walk** has its tick and **Words** is the next node, with "~N days" under it. |
 | Keep caring and selecting **Next day** | "Mia said their first words, and it's in the journal! Talk time is open: tap Talk to share how you feel." A lilac **Talk** tile joins the care sheet and the journal has **First words!** |
 | Tap **Talk**, then **Proud** | The sheet shows "Mia says" and one or two words ("Yay you!"); the bubble repeats them and Mia bounces. Sad or Lonely gets a cuddle, Worried, Angry or Tired a calm sit. There is no text field: typing is off by default. |
 | Tap more feelings the same day | Mia answers each time with a different line; Bond and the needs do not move after the first talk of the day. The journal keeps one line a day: "You told Mia you felt proud. Mia did a happy dance." |
@@ -207,7 +207,7 @@ Care slice 7 of [care and growth](care-and-growth.md): a cat keeps the baby's ca
 | Select **Next day** four times with no care | Once Health is below 50 the next tap makes the cat **Under the weather** (butter chip) with a sniffle bubble above its head, and a **Vet** (Free visit) tile joins the tiles. |
 | Stay 15 minutes with Health below 30 (keep tapping or keep the tab in front) | **Sick — needs the vet**: the cat rests in its rest pose with a thermometer bubble. **Wand play** and **Brush** are gently refused ("feels too poorly for that and stays curled up"); Feed, Pet and Nap still work. |
 | Tap **Vet**, then **Visit Dr. Rosa** | "Dr. Rosa, the vet" sheet: "Dr. Rosa listens, checks a temperature and says Pip needs rest and medicine." Health +15, **Recovering · medicine 0 of 2** and a capsule bubble. The **Medicine** tile works in a meal window (breakfast or dinner), once per meal; two doses in two meals say "Well again!". |
-| Select **Next day** with care before each tap (two feeds that were not too full, wand play, petting, a brush and a nap) | The kitten pounces around day 2 or 3, climbs around day 4 and makes its high jump around day 5 or 6 (always by day 7, when it grows up); each is announced once. With no care it is later, never past 1.4x. **Growth** shows "Likely to pounce in about 2 days" with **Ahead**, **On track** or **Taking their time**, the care rhythm, Bond and **Trust**, and the **Journal** tile. |
+| Select **Next day** with care before each tap (two feeds that were not too full, wand play, petting, a brush and a nap) | The kitten pounces around day 2 or 3, climbs around day 4 and makes its high jump around day 5 or 6 (always by day 7, when it grows up); each is announced once. With no care it is later, never past 1.4x. **Growth** shows the path **Pounce**, **Climb**, **High jump** (the next with "~2 days"), the Rhythm, Bond and **Trust** cards (a paw; "New", "Growing", "Settled" or "Wary"), the chips and the **Journal** tile. |
 | Keep the care going for three **Next day** taps | The rhythm reads 3 days: "3 cared-for days in a row! Pip's journal has a new sticker." **Stickers** in the journal shows it (pets earn stickers, not outfits). |
 | Tap **Photo** after a care action | "Click! A photo of Pip playing is in the journal." Three a day; the journal draws each photo from the cat's pose (the rest pose for a nap or a poorly day, the Grown pose from day 8). |
 | Miss three meals in a row while in the room (real time) | The newest skill goes shy: "feels a little shy about pouncing and naps instead of playing", and **Wand play** shows a quiet rest instead of the pounce. Two on-time meals and two pets in one day bring it back: "pouncing again!" and a hard day in the journal. |
@@ -228,10 +228,10 @@ The hamster is the second species on the care profile mechanism, with placeholde
 | From 17:00 | **Dinner**: "Dinner time! … stuffs the cheek pouches full", on time; **Wheel**: "Wheel time! … runs and runs"; **Fluff bedding**: "Fresh, fluffy bedding!". Dinner and wheel time or a hold make a full care day and unlock the **Winter white**. A second dinner is overfeeding: the extra goes "into the cheek pouches and the bedding" (Exercise and Bedding dip a little). |
 | Miss dinner (real time past 21:30) | **Fidgety**: "sniffing the empty bowl after a missed dinner. Some food will help." Low Exercise also makes it fidgety ("scrabbling to run"): the wheel or a gentle hold settles it, even by day (a fidgety hamster is awake). Left fidgety, or with a need below 15, it turns **Grumpy** and turns away from the wheel; dinner, then a gentle hold, calms it. |
 | Miss the bedding tidy | "…bedding is a bit messy. Fluffing it up makes the nest cosy again." |
-| **Next day** with care before each tap | Its first spin on the wheel around day 2 (always by 2.8), the tunnel around day 4, and hand-tame around day 6 (after it grows up on day 5; always by 8.4), each announced once and kept in the journal ("First spin on the wheel", "Through the tunnel", "Hand-tame"). **Growth** shows "Likely to run a whole spin on the wheel…". |
+| **Next day** with care before each tap | Its first spin on the wheel around day 2 (always by 2.8), the tunnel around day 4, and hand-tame around day 6 (after it grows up on day 5; always by 8.4), each announced once and kept in the journal ("First spin on the wheel", "Through the tunnel", "Hand-tame"). **Growth** shows the path **Wheel**, **Tunnel**, **Hand-tame**. |
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it rests "curled up in the nest"; **Vet** → Dr. Rosa "listens with a tiny stethoscope"; **Medicine** goes with dinner, one dose on two evenings. |
 | **Routine** → Away, or leave it 36 hours | As for the cat: covered windows and a neighbour who pops in. |
-| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | A seed dispenser (stock it in **Routine**), a spare wheel and a self-cleaning litter corner hold Fullness, Exercise and Bedding at their floors; they never count as care. |
+| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | A seed dispenser (it keeps itself filled), a spare wheel and a self-cleaning litter corner hold Fullness, Exercise and Bedding at their floors; they never count as care. |
 | **Decor** in its room | A tiny bow between the ears, in any open colour. |
 
 ## Dogs (P3)
@@ -244,14 +244,14 @@ The dog is the third species on the care profile mechanism, with placeholder art
 | Name it and **Welcome home** | "Day 1 · Puppy". The rings are Fullness, Energy, Exercise and Clean; the strip shows **Walk, Breakfast, Walk, Dinner, Bed, Brush**; the tiles are **Feed**, **Walk**, **Fetch**, **Brush**, **Rest**, **Photo**. |
 | On a later day, **Walk** between 07:00 and 09:00, then **Feed** | "A morning walk! … sniffs every lamppost and trots home happy" and "crunches happily, right on time". Without a morning walk the slot reads **Free** after 10:00: the evening walk keeps the day. |
 | **Walk** between 15:30 and 19:00 | "Walkies! …" and the second Walk dot is done. **Fetch** is a game, never a walk: it doesn't answer a walk window. An evening walk missed by 20:00 lowers the CareScore (never owed). No walks at all: within about a day the dog is **Restless**, "nose at the door. A walk will help."; a walk settles it (Bond +5 when answered within 30 minutes). Grumpy, it turns away from the ball; a meal, then a walk, calms it. |
-| **Fetch** a few times | "races after the ball and brings it back! … more games and a new trick clicks"; the second game teaches **Sit**, then **Paw** (5), **Spin** (9), **Roll over** (14) and **High five** (20) ("learned a new trick: Sit! Games of fetch taught it."). A fourth game in 6 hours is one too many ("a little bored") and teaches nothing. **Growth** lists "Tricks: Sit (3 more games of fetch to the next)". |
+| **Fetch** a few times | "races after the ball and brings it back! … more games and a new trick clicks"; the second game teaches **Sit**, then **Paw** (5), **Spin** (9), **Roll over** (14) and **High five** (20) ("learned a new trick: Sit! Games of fetch taught it."). A fourth game in 6 hours is one too many ("a little bored") and teaches nothing. **Growth** has a tricks chip ("Sit · Paw", or "No tricks yet"). |
 | Feed twice in a row | The second is overfeeding: "flops down for a sleepy belly-up rest" (Exercise and Clean dip a little). |
 | Miss the brush (real time past 21:30) | "…has been chewing a slipper. A good brush settles them, and the slipper goes back in the cupboard." |
 | Leave the dog (Home, then reopen its card, or reload) | The welcome grows with the time since your last care: after 2 hours "…'s tail is wagging so fast! Welcome home." with a small bounce; after 16 hours "Zoomies! … races round the room, so happy you're here."; after two days or more "The biggest welcome ever! … wiggles, bounces and leans in for a cuddle." with three or four big bounces. It plays once per return; any care ends it. It never says how long you were gone. |
 | **Routine** → Away for 3 days, then come back | "A neighbour pops in to walk …": both walks and both meals are covered, needs stay steady, nothing costs Bond. On return the biggest welcome adds "The neighbour says … was a very good dog on every walk." |
-| **Next day** with care before each tap | Its first fetch around day 3 ("Fetch!", always by 4.2), walking nicely on the lead around day 6 and agility around day 9 (always by 12.6), each announced once and kept in the journal ("First fetch", "Walking nicely on the lead", "Agility star"); it grows up on day 10 ("Grown dog"). **Growth** shows "Likely to bring the ball back…". |
+| **Next day** with care before each tap | Its first fetch around day 3 ("Fetch!", always by 4.2), walking nicely on the lead around day 6 and agility around day 9 (always by 12.6), each announced once and kept in the journal ("First fetch", "Walking nicely on the lead", "Agility star"); it grows up on day 10 ("Grown dog"). **Growth** shows the path **Fetch**, **Lead walk**, **Agility**. |
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it rests in the basket; **Fetch** and **Brush** are gently refused, but a **Walk** is "a slow sniff round the garden". **Vet** → Dr. Rosa; **Medicine** goes with breakfast and dinner, two doses in two meals. |
-| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | An auto-feeder (stock it in **Routine**), a ball launcher and a doggy door with a paw mat hold Fullness, Exercise and Clean at their floors; they never count as care, and nothing ever walks the dog: "Walks still need you." |
+| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | An auto-feeder (it keeps itself filled), a ball launcher and a doggy door with a paw mat hold Fullness, Exercise and Clean at their floors; they never count as care, and nothing ever walks the dog: "Walks still need you." |
 | **Decor** in its room | A collar, a bandana or a bow, in any open colour (dog wear is free). |
 
 ## Fish (P4)
@@ -269,10 +269,10 @@ The fish is the fourth species on the care profile mechanism, with procedural pl
 | Miss the wipe (real time past 21:30) | "The water is a little cloudy. A wipe of the glass clears it…": a milky haze over the tank, a little more for each missed wipe (at most three); a wipe or a water change clears it. |
 | Skip water changes for a week or more (several real days, or **Next day** with care) | The **Water** ring drifts down and the haze grows as it falls below 60; after more than a week the fish is **Skittish**: "The water is getting cloudy: a water change will help." One **Water change** settles it. |
 | Miss the sprinkle (real time past 21:30) | **Skittish**: "nosing at the surface after a missed sprinkle. Some food will help." Left skittish, or with a need below 15, it turns **Sulky**, hiding behind the plant and not following a finger; a sprinkle, then a water change, settles it. |
-| **Next day** with care before each tap | Its first dart to the glass around day 1.5 (always by 2.1), following your finger around day 3 and swimming through the hoop around day 4.5 (always by 6.3), each announced once and kept in the journal ("Darted to the glass", "Followed your finger", "Through the hoop"); it grows up on day 5 ("Grown fish"). **Growth** shows "Likely to dart to the glass to say hello…". |
+| **Next day** with care before each tap | Its first dart to the glass around day 1.5 (always by 2.1), following your finger around day 3 and swimming through the hoop around day 4.5 (always by 6.3), each announced once and kept in the journal ("Darted to the glass", "Followed your finger", "Through the hoop"); it grows up on day 5 ("Grown fish"). **Growth** shows the path **Hello**, **Follow**, **Hoop**. |
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it rests "quietly by the plants"; **Follow finger** and **Wipe glass** are gently refused, but food, a **Water change** ("rests a little easier") and **Lights off** are always fine. **Vet** → Dr. Rosa, "who knows all about fish"; **Medicine** goes with the day's food, one dose on two days. |
 | **Routine** → Away, or leave it 36 hours | A neighbour pops in to sprinkle the food: windows are covered and needs stay steady; on return the fish swims to the glass. |
-| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | An auto feeder (stock it in **Routine**), a bubbler and a filter hold Fullness, Calm and Water at their floors; they never count as care, nothing is glass time ("Glass time still needs you."), and the filter stops at 70, so a water change stays hands-on. |
+| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | An auto feeder (it keeps itself filled), a bubbler and a filter hold Fullness, Calm and Water at their floors; they never count as care, nothing is glass time ("Glass time still needs you."), and the filter stops at 70, so a water change stays hands-on. |
 | **Decor** in its room | A little pastel **Tank castle** on the pebbles behind the fish (free), or none. |
 
 ## Rabbits (P5)
@@ -293,7 +293,7 @@ The rabbit is the fifth species on the care profile mechanism, with procedural p
 | Miss greens (real time past 21:30) | **Twitchy** after missed greens; left twitchy, or with a need below 15, it turns **Thumping**: it thumps a back foot and stays in the hutch instead of coming out for floor time; greens, then a gentle **Groom**, settle it. |
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it stays "tucked in the hutch"; **Floor time** and **Groom** are gently refused, but **Hay**, **Greens** and **Litter** are always fine. **Vet** → Dr. Rosa checks its teeth and tummy; **Medicine** goes with breakfast and dinner greens. |
 | **Routine** → Away, or leave it 36 hours | A neighbour pops in with greens and hay: windows are covered and needs stay steady. |
-| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | A pellet feeder (stock it in **Routine**), a willow tunnel and a tray liner hold Fullness, Comfort and Litter at their floors; they never count as care, nothing is floor time and nothing fills the hay rack ("Floor time and hay still need you."). |
+| Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | A pellet feeder (it keeps itself filled), a willow tunnel and a tray liner hold Fullness, Comfort and Litter at their floors; they never count as care, nothing is floor time and nothing fills the hay rack ("Floor time and hay still need you."). |
 | **Decor** in its room | A collar, a bandana or a bow, in any open colour (rabbit wear is free). |
 
 ## Helpers (monetization M4)
@@ -306,14 +306,14 @@ This build has no shop. To own them in a Web, Editor or Development build, use a
 | --- | --- |
 | Before owning helpers, open the Routine sheet and look at the rings | Nothing about helpers anywhere: no marker, no row, no link. |
 | Own the helpers, then open **Grown-ups → Helpers** (behind the parental gate) | "Helpers keep things steady while you're busy. Only you can help Mia grow." and three switches, **Feeding · On**, **Play · On**, **Tidy · On**. Tapping one turns it off for the whole household (saved in the manifest); a helper you don't own reads **Not owned** and can't be tapped. In a build without the playtest toggle the panel says helpers are coming to the app stores later; it never shows a price or a buy button. |
-| Back in the nursery, look at the needs card | Comfort and Clean show a small dark dot on the ring at the helper's floor. Fullness gets one once the feeder is stocked. |
-| Open the Routine sheet | Under Away mode: the helpers line and "The Sitter's bottles: 0 of 6." with **Leave bottles**. Tapping it fills the six bottles (free, hands-on, not care: no Bond, no credit) and the button reads **Bottles ready**. A cat's sheet says "Auto-feeder: 0 of 6 portions." with **Fill the feeder**, and the cat's room shows a small bowl chip with the stock (**6/6**) at the top-left of the care sheet. |
+| Back in the nursery, look at the needs card | Comfort and Clean show a small dark dot on the ring at the helper's floor. Fullness gets one while the feeder is on. |
+| Open the Routine sheet | Under Away mode: the helpers line and one short line, such as "The Sitter pops in when you're busy." or, for a cat, "Helpers keep things steady while you're busy." Nothing to fill or stock: the plan keeps the feeder (or the Sitter's bottles) topped up to 6 before every catch-up. |
 | Select **Next day** (within a day of your last care) | The bubble reads, for example, "While you were busy, the Sitter gave Mia 2 bottles and freshened them up. Mia missed you; a cuddle or story will help." What the helpers did always comes first and the attention line last; it stays until you care. Fullness ends held near the floor instead of falling, the stock drops by the bottles given, and **Growth → Journal** shows a muted "Day N · The Sitter popped in · 2 bottles · freshened up once" (a gear and "The helpers kept things steady" for a cat). The rhythm, Bond and the milestones move exactly as they would with no helpers. Each preview day starts the day's play and tidy count again. |
 | Real time: feed breakfast, then leave the tab open (or come back) after lunch without feeding | When Fullness reaches 45 the Sitter gives a bottle (Fullness 70). The Snack chip reads **Helper** instead of **Late**, the baby does not fuss for the meal, and when the window closes it is **Helped**: it stays out of the meal ring and isn't owed, but Bond takes the missed meal's -2 and the rhythm counts the day as one with a missed meal. A hands-on meal in the same window still counts on time. |
 | Real time: let Comfort or Clean run down for a whole day | Play tops Comfort up to 58 and tidy restores Clean to 70, each at most three times a care day (counted from 04:00 local); after the third a need falls again until the next care day. Tidy never reaches 100 and never clears the scratched rug or the floor spots a missed wash leaves. |
 | Real time: no hands-on care for more than 24 hours | The helpers stop at 24 hours after the last care, stock or not, and the needs fall as without them (the usual 8-hour cap still applies to an absence). The next care starts the window again. |
 | Switch a helper off, or remove the test helpers | It stops at once; what it already did (needs, stock, journal days) stays. Removing them is the refund path. |
-| Reopen a save from before this build | It opens with helpers off: no stock, nothing counted. Its records stay byte for byte (care v3, journal v1) until a helper is stocked or acts; then the care record becomes v4 and the journal v2, which an older build leaves alone. |
+| Reopen a save from before this build | It opens with helpers off: no stock, nothing counted. Its records stay byte for byte (care v3, journal v1) until a helper acts; then the care record becomes v4 and the journal v2, which an older build leaves alone. |
 
 The developer read-out (`BabySession.CareSummary`) adds "helpers stock N today feeds/plays/tidies" once a helper has been used.
 
@@ -367,6 +367,12 @@ The included character is a prototype asset for checking animation and game feed
 | A pet's room, watching for half a minute | The pet walks about: its feet swing out on each step and it leans into the walk, while its head stays steady. Standing still, its chest rises and falls; a head tilt turns only the head, and the paws stay on the floor. Lying down, its belly rises and falls. |
 | Stroke the pet, then tap it | Its eyes squint happily ("^ ^"), it leans its head into your hand and squishes a little under your finger; a tap gives a happy hop with the same squint. |
 | Let a pet's Energy fall below 45 (but not under 30) | Its lids hang heavy, and every few seconds its head drops as it nods off, then lifts. |
+| Play **Wand** or **Fetch** with a pet, or come back after a while away | Its eyes go wide with a big white sparkle in each while it plays or bounces to greet you. |
+| Let a need run low until the pet is fussy (a thought bubble asks for it) | It frowns: lids slanting down toward the nose, brows drawn down. Answering the need clears it. |
+| Let the pet's lowest bar fall under about 30, or leave it upset | Its lids droop toward the outer corners and its brows lift in the middle (sad). Care brings its eyes back. |
+| Watch any drawn pet blink (Tabby, Hamster, Dutch rabbit, Panda hamster) | The closed lid is the fur around the eye carried across it, with a soft curved lash line; no ring of the eye's outline or a patch of iris colour is left, and a panda hamster keeps its dark eye patches. |
+| Grown-ups → Helpers with the helper set (`?ent=helper.set`), then a cat or dog room | A mint auto feeder stands on the right, its window full of kibble, and wobbles when it fills the bowl; a yellow ball launcher on the left puffs now and then; a little blue tidy robot trundles to and fro along the front of the floor. With `helper.rest` too, a lilac bed with a moon night light sits at the back. Switching a helper off takes its machine away. Nothing asks you to fill the feeder. |
+| The same with a hamster or rabbit | The machines stand in front of the cage or pen's corners, the bed smaller. A fish tank has none. |
 | First visit of the day, with a pet | The drawn red present with a mint paw badge on its corner waits in the room before the everyday present. Tapping it pops "+4" (5, 6… up to 9), the pet perks up, and a white card of seven paws shows the new paw turning gold, then fades after about 3 seconds. It does not come back until tomorrow; the seventh paw is a gold star worth 25 and starts a fresh card. Skipping days costs nothing: the next visit stamps the next paw. |
 | Open a present, stay in the room | Where it was, a white chip reads **Present in 2h 40m** and counts down; the present replaces it when it arrives. |
 | Care until today's care stars are full (Goals shows "Care stars today: 120 of 120") | The next care says "Today's care stars are full! More in 6h 05m. Goals and presents still pay." once that day. |
@@ -403,8 +409,14 @@ The included character is a prototype asset for checking animation and game feed
 | Give 10 meals in all | **Little chef** shows a faint bronze medal and a green **Claim +10**; the star pill has a small amber dot. Claim: "+10 stars!", a solid bronze medal, the count now aims at 100, and the dot goes. |
 | Care on seven days in a row (playtest: **Next day** with care each day) | Each day fills a dot; on day 7 the toast reads "7 days in a row! +30 bonus stars". Missing a day starts the run at 1 again; the best run and every badge stay. |
 | Play Bubble pop rounds, open presents, buy upgrade levels | **Bubble popper**, **Present finder** and **Home builder** count up. |
-| Journey → **Collection** | Six shelves in two columns: **Medals** (of 21), **Upgrade levels** (of 20), **Star Shop looks**, **Colour palettes** (of 5), **Pet gifts** (of 14) and **Keepsakes** (a count), each with "N of M" and a green bar; a full shelf turns soft green. |
-| Journey → **Life path** | A row per companion (up to four): "Mia · Newborn", nine dots for Newborn to Grown up (done ones green, the current one larger and yellow) and what comes next ("Next: sitting up", "Next: little kid from day 35"). A pet has three dots: Young, Grown, Golden years. |
+| Journey → **Album** | A butter card with a star: "12 / 101 stickers" (numbers vary) and a gold bar; then eight tiles in two columns, each in its own colour with an icon, a name, "n / m" and a green bar: **Pets met** (breeds you have adopted or helped at the rescue), **Medals**, **Home rooms**, **Rescued** (of 10), **Looks**, **Palettes**, **Pet gifts** and **Upgrades**. A full page turns soft green with a tick. |
+| Journey → **Path** | A winding trail of stops (left, middle, right and back), joined by little dots: done stops green with a tick, the one ahead larger and yellow with its icon, later ones grey with a lock; each has its name beside it. A baby walks Newborn to Grown up; a pet walks Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years. With more than one companion, a row of name pills on top switches trails. |
+| Journey → **Home** (before 3 goals) | A little house: a pink roof and chimney over six rooms, all grey with a lock; under it "Garden: 0 / 3 goals" and an empty bar. |
+| Meet 3 daily goals, then Journey | The star pill has its amber dot, and the Journey opens on **Home** (unless a badge waits): the Garden room is soft green with a sun and a green **Build** pill; the line reads "Tap Garden to build it!". Tap it: hearts with a house icon, "Garden built! A flower pot for the pets.", the room turns green with its name, and the line moves on to "Playroom: 3 / 9 goals". |
+| A pet's room after building | A flower pot stands where the wall meets the floor, on the left. Each room built adds its gift: toy chest, treat jar, night lamp, paddling pool (front left, on the floor) and climbing tree. A pen keeps them behind it; a fish tank has none. Web preview: `?home=6` shows all six in the room without saving anything. |
+| Journey → **Rescue** | A pink card: a paw, "0 pets helped" and "Kind helper at 1"; a grey card with the pet staying at Little Paws ("Pip · Tabby"), three grey visit dots and a green **Visit Pip**; under it "Pets you help find a family hang here." |
+| Visit Pip | The rescue sheet opens on Pip: "Robin: Pip is new here and a little unsure. Say hello gently." The usual meet-and-greet; once Pip trusts you: "Pip is so happy you came!" and **Say goodbye for today**. Tap it: back on the Rescue page, one green dot, "Pip loved your visit. See you tomorrow!", and the button reads **Back tomorrow** (greyed). **Back** during a visit counts nothing. |
+| Visit on two more days (playtest: **Next day**) | The third visit: hearts, "Pip found a family! You're a Kind helper: +15 stars.", "1 pet helped", "Kind helper · Foster friend at 3", Pip's photo on the wall, and a dog arrives. Titles: Kind helper (1), Foster friend (3), Rescue hero (6), Shelter of the year (10). Missing days takes nothing away. |
 
 ## Hand-drawn pets
 
@@ -484,7 +496,7 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Open a pet's room between 07:00 and 21:00 | In most four-hour stretches the care sheet says "· Wants a walk" (or a game with the wand, a cuddle, floor time...), that tile glows pink, and the room opens with "Toffee would love a walk!" once a stretch. None at night. |
 | Do the wanted care | "That's just what Toffee wanted!" with a shower of hearts; about half the time "Toffee brought you a present: the perfect stick. It's on the gift shelf." The glow goes until the next stretch. |
-| Open **Growth** | "Gift shelf (3): an acorn, the perfect stick, a crunchy leaf." (newest first). The shelf is saved with the household. |
+| Open **Growth** | A present chip reads "3 gifts". The shelf is saved with the household. |
 
 ## Presents
 
@@ -534,7 +546,7 @@ The included character is a prototype asset for checking animation and game feed
 | Feed milk, banana and oats | Each food counts once; with all three: "Pip has tried every food!" (+25 stars). |
 | Change the nappy (Wash → nappy) five times | "Potty time! Pip is learning: 3 of 5.", then "Potty trained!" (+25 stars). |
 | Answer the neighbour's baby or the park playdate moment | "Pip made a first friend!" (+25 stars). |
-| Open **Growth** | "Toddler chapter 2 of 4: foods 2 of 3, potty 3 of 5." until "Toddler chapter complete!". |
+| Open **Growth** | A chip reads "Toddler 2/4", and the line under the path says what is left ("Next: foods 2/3 · potty 3/5"). |
 
 ## Friends
 
@@ -552,7 +564,7 @@ The included character is a prototype asset for checking animation and game feed
 | Raise a toddler to day 35 | The age line and Home card say "Little kid". The next nursery visit opens the first school day moment ("It's Pip's first day of school!"); any choice: "First school day done!" (+25 stars). |
 | The next day | "Pip wants to try something new after school": Music lessons, A drawing class or Swimming lessons; the choice is the hobby (+25 stars). |
 | Play with the rattle or plush | Playtime is practice: "Pip practises drawing: 3 of 5."; the fifth brings a recital, a drawing on the fridge or a swimming badge (+25 stars). |
-| Become best friends with a playmate | "Pip has a best friend!" (+25 stars). Growth shows "Little kid chapter 2 of 4: drawing practice 3 of 5, a best friend to make." |
+| Become best friends with a playmate | "Pip has a best friend!" (+25 stars). Growth has a "Little kid 2/4" chip |
 
 ## School kid chapter
 
@@ -561,7 +573,7 @@ The included character is a prototype asset for checking animation and game feed
 | Raise a little kid to day 60 | The age line and Home card say "School kid". The next visit opens "Today Pip learns to ride a bike!"; any choice: "Pip can ride a bike!" (+25 stars). |
 | Read a story | Story time is homework: "Homework time! Pip works on spelling and sums: 2 of 5."; the fifth: "Report card day! \"Pip tries so hard and is kind to everyone.\"" (+25 stars). The report card praises effort, never cleverness. |
 | After two homework sessions, the next visit | The talent show moment; any choice: "Pip was a star at the talent show!" (+25 stars). |
-| Make up after a fall-out with a friend | "Pip made up after a fall-out, kindly and bravely." (+25 stars). Growth shows "School kid chapter 1 of 4: homework 2 of 5, the talent show, making up after a fall-out." |
+| Make up after a fall-out with a friend | "Pip made up after a fall-out, kindly and bravely." (+25 stars). Growth has a "School 1/4" chip |
 
 ## Teen chapter
 
@@ -571,7 +583,7 @@ The included character is a prototype asset for checking animation and game feed
 | Grown-ups (behind the gate) | Two half-width switches: "Talk time typing: off" and "Teen first crush: off". The crush storyline is off by default. |
 | With "Teen first crush: off" | The dance moment: "It's the school dance! Pip is going with a group of friends." |
 | With it on | Instead: "Pip keeps mentioning someone from art class, and goes a bit pink." Choices to listen kindly, say the feelings are normal, or go with the whole group; at most one shared dance. Nothing beyond that. |
-| Open **Growth** | "Teen chapter 2 of 4: a talk to have, the school dance." |
+| Open **Growth** | A chip reads "Teen 2/4". |
 
 ## Moving on and the life album
 
@@ -589,7 +601,7 @@ The included character is a prototype asset for checking animation and game feed
 | The next visit | The local pet show: a blue ribbon, Friendliest Pet or Best Behaved (+25 stars). |
 | Best friends with a neighbourhood pet | "Toffee has a best friend in the neighbourhood!" (+25 stars). |
 | Day 150 | "Senior dog", "Wise old cat", "Senior bunny", "Old timer" (hamster) or "Wise old fish" on the age line and Home card, and "Toffee is in their golden years: a little slower, a lot cosier, and loved just the same." (+25 stars). Pets never die. |
-| Growth | "Journey 2 of 4: a best friend, golden years ahead." |
+| Growth | A chip reads "Journey 2/4" (then "Journey done"). |
 
 ## Sound
 

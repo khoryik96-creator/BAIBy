@@ -53,27 +53,5 @@ namespace BAIby.Presentation
             }
         }
 
-        // Growth's chapter line, for a school kid.
-        private string SchoolLine(BabyState state)
-        {
-            var slot = household?.Active?.Slot ?? -1;
-            if (slot < 0 || !SchoolChapter.IsSchoolKid(state))
-                return string.Empty;
-            var record = household.SchoolOf(slot);
-            var done = SchoolChapter.DoneCount(record);
-            var total = System.Enum.GetValues(typeof(SchoolGoal)).Length;
-            if (done == total)
-                return "School kid chapter complete! ";
-            var left = new List<string>();
-            if (record.Homework < SchoolChapter.HomeworkTimes)
-                left.Add($"homework {record.Homework} of {SchoolChapter.HomeworkTimes}");
-            if (!record.Bike)
-                left.Add("a bike to learn");
-            if (!record.TalentShow)
-                left.Add("the talent show");
-            if (!record.MadeUp)
-                left.Add("making up after a fall-out");
-            return $"School kid chapter {done} of {total}: " + string.Join(", ", left) + ". ";
-        }
     }
 }

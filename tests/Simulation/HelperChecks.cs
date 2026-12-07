@@ -605,6 +605,11 @@ static class HelperChecks
         Equal(true, session.FeederStock < 6, "the stock is saved");
         Equal(session.FeederStock, new HouseholdSession(game, new PetSimulation(), store, () => now, owned).Active.Session.FeederStock,
             "and reloads");
+        // The feeder is a monthly plan that keeps itself filled: the next catch-up tops it up before it serves again.
+        now = At(3, 19, 0);
+        reopened.AdvanceAll();
+        Equal(true, reopened.TakeHelperEvents(baby.Slot).Any(e => e.Kind == HelperKind.Feeder) || session.FeederStock == 6,
+            "the feeder keeps serving without being filled by hand");
 
         // A refund stops the helpers; what they did stays.
         var before = session.State;

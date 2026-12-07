@@ -245,6 +245,18 @@ namespace BAIby.Application
                     upgrades.Building.HasValue ? new XAttribute("ready", upgrades.ReadyTicks) : null));
             }
 
+            if (manifest.HomeBuilt > 0)
+                root.Add(new XElement("dreamhome", new XAttribute("built", manifest.HomeBuilt)));
+
+            if (!manifest.Shelter.IsEmpty)
+            {
+                var shelter = manifest.Shelter;
+                root.Add(new XElement("shelter", new XAttribute("helped", shelter.Helped), new XAttribute("visits", shelter.Visits),
+                    new XAttribute("day", shelter.LastDay), new XAttribute("titles", shelter.Titles),
+                    shelter.Wall.Select(photo => new XElement("photo", new XAttribute("breed", (int)photo.Breed),
+                        new XAttribute("coat", (int)photo.Coat), new XAttribute("name", photo.Name)))));
+            }
+
             if (manifest.Drops.Count > 0 || manifest.Palettes.Count > 0)
             {
                 var drops = new XElement("drops", new XAttribute("palettes", string.Join(" ", manifest.Palettes.Select(c => (int)c))));
@@ -681,6 +693,30 @@ namespace BAIby.Application
                         long.TryParse((string)upgraded.Attribute("ready"), out ready) && ready > 0)
                         building = (UpgradeItem)item;
                     manifest = manifest.WithUpgrades(new UpgradeRecord(levels, building, ready));
+                }
+
+                // The dream home: a count that does not read is none; areas a newer build added are kept to these.
+                if (int.TryParse((string)root.Element("dreamhome")?.Attribute("built"), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var homeBuilt))
+                    manifest = manifest.WithHomeBuilt(homeBuilt);
+
+                // Volunteering: numbers that do not read count as none; a photo of a breed this build does not know is dropped.
+                var sheltered = root.Element("shelter");
+                if (sheltered != null)
+                {
+                    int Number(string name) => int.TryParse((string)sheltered.Attribute(name), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : 0;
+                    var photos = new List<ShelterPhoto>();
+                    foreach (var photo in sheltered.Elements("photo"))
+                    {
+                        if (int.TryParse((string)photo.Attribute("breed"), out var breed) && Enum.IsDefined(typeof(PetBreed), breed) &&
+                            int.TryParse((string)photo.Attribute("coat"), out var coat) && Enum.IsDefined(typeof(PetCoat), coat))
+                            photos.Add(new ShelterPhoto((PetBreed)breed, (PetCoat)coat, (string)photo.Attribute("name")));
+                    }
+
+                    var day = long.TryParse((string)sheltered.Attribute("day"), System.Globalization.NumberStyles.AllowLeadingSign,
+                        System.Globalization.CultureInfo.InvariantCulture, out var visitDay) ? visitDay : long.MinValue;
+                    manifest = manifest.WithShelter(new ShelterRecord(Number("helped"), Number("visits"), day, photos, Number("titles")));
                 }
 
                 var given = root.Element("gifts");

@@ -37,12 +37,17 @@ namespace BAIby.Character
     {
         private const string Art = "BAIby/Pets/";
         private const float PixelsPerUnit = 100;
-        private const int CachedPortraits = 8;
+        private const int CachedPortraits = 12;
         private const float CueDuration = 2.2f;
         private const float NapDuration = 3.6f;
 
         private readonly List<Object> lookAssets = new List<Object>();
         private readonly List<Object> generatedAssets = new List<Object>();
+
+        // The helpers' machines in the room (HelperMachines).
+        private HelperMachines machines;
+        // The dream home's gifts in the room (HomeProps).
+        private HomeProps homeProps;
         private readonly List<Portrait> portraits = new List<Portrait>();
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
@@ -58,12 +63,18 @@ namespace BAIby.Character
         private readonly Dictionary<string, bool> drawnArt = new Dictionary<string, bool>();
         private Look look;
         private Sprite awakeSprite;
-        private Sprite blinkSprite;
-        // Faces from the same eyes: a happy squint ("^ ^") while it is stroked, booped or delighted, and heavy sleepy
-        // lids when it is tired or low.
-        private Sprite happySprite;
-        private Sprite sleepySprite;
+        // Faces from the same eyes (PetEyes), in FaceOrder: closed for a blink, a content squint ("^ ^") while it is
+        // stroked or booped, sparkling eyes when it is excited (playing, welcoming you, hopping for joy), a frown when it
+        // is grumpy, heavy lids when it is tired, and drooping ones when it is sad.
+        private static readonly PetEyes.Face[] FaceOrder =
+        {
+            PetEyes.Face.Closed, PetEyes.Face.Happy, PetEyes.Face.Excited, PetEyes.Face.Grumpy, PetEyes.Face.Sleepy,
+            PetEyes.Face.Sad,
+        };
+        private readonly Sprite[] faceSprites = new Sprite[6];
+        private Sprite blinkSprite => faceSprites[0];
         private bool drowsy;
+        private bool grumpy;
         // The drawings on soft grids (PetBody), so the head, feet and chest can move on their own.
         private PetBody awakeBody;
         private PetBody restBody;
@@ -253,6 +264,16 @@ namespace BAIby.Character
         // Tired but not yet asleep: heavy lids, and now and then the head nods as it dozes off.
         public void SetDrowsy(bool value) => drowsy = value;
 
+        // Cross (fussy, or put out): a frown, with brows drawn down.
+        public void SetGrumpy(bool value) => grumpy = value;
+
+        // Shows the helpers' machines in the room (those switched on), with the feeder's stock of capacity portions.
+        public void SetHelpers(bool feeder, bool play, bool tidy, bool rest, int stock, int capacity) =>
+            machines?.Set(feeder, play, tidy, rest, stock, capacity);
+
+        // Shows a prop for each of the dream home's areas built (the first `built` in building order).
+        public void SetHomeProps(int built) => homeProps?.Set(built);
+
         private float Low => Mathf.Max(0, -mood);
         private float Glad => Mathf.Max(0, mood);
 
@@ -340,6 +361,10 @@ namespace BAIby.Character
             cueStarted = reunionStarted = binkyStarted = helloStarted = -100;
             binkies = 0;
             reunionBounces = 0;
+            // Another pet's feelings never carry over to a pet being met or signed for.
+            mood = 0;
+            trust = 0;
+            drowsy = grumpy = false;
         }
 
         // The health condition's bubble, and whether the newest skill is shy (play shows a quiet rest).
@@ -381,7 +406,7 @@ namespace BAIby.Character
 
         // Swaps in the eyes-closed pose for a blink (or two in a row), only while the pet is awake; between blinks, the
         // happy or sleepy face when it feels that way.
-        private void UpdateBlink(float now, float resting, bool glad)
+        private void UpdateBlink(float now, float resting, bool content, bool excited)
         {
             if (awakeSprite == null)
                 return;
@@ -390,10 +415,15 @@ namespace BAIby.Character
             float t = now - blinkStart;
             bool closedNow = blinkSprite != null && resting < .05f &&
                 ((t >= 0 && t < blinkLength) || (blinkTwice && t >= blinkLength + .12f && t < blinkLength * 2 + .12f));
-            bool sleepyNow = drowsy || Low > .5f;
-            var shown = closedNow ? blinkSprite
-                : glad && happySprite != null ? happySprite
-                : sleepyNow && sleepySprite != null ? sleepySprite
+            // The strongest feeling shows: a blink, then joy, then a frown, tiredness, and sadness.
+            var feel = closedNow ? PetEyes.Face.Closed
+                : content ? PetEyes.Face.Happy
+                : excited ? PetEyes.Face.Excited
+                : grumpy ? PetEyes.Face.Grumpy
+                : drowsy ? PetEyes.Face.Sleepy
+                : Low > .45f ? PetEyes.Face.Sad
+                : (PetEyes.Face?)null;
+            var shown = feel is PetEyes.Face face && faceSprites[System.Array.IndexOf(FaceOrder, face)] is Sprite drawn ? drawn
                 : awakeSprite;
             if (awake.sprite != shown)
                 awake.sprite = shown;
@@ -470,7 +500,13 @@ namespace BAIby.Character
             for (int i = 0; i < portraits.Count; i++)
             {
                 if (portraits[i].Key.Equals(key) && portraits[i].Resting == resting)
-                    return portraits[i].Sprite;
+                {
+                    // The newest use goes to the front, so the oldest unused portrait is the one let go.
+                    var hit = portraits[i];
+                    portraits.RemoveAt(i);
+                    portraits.Insert(0, hit);
+                    return hit.Sprite;
+                }
             }
 
             Sprite sprite = null;
@@ -520,6 +556,8 @@ namespace BAIby.Character
             habitatHaze = AddLayer(transform, "Pet habitat haze", null, new Color(1, 1, 1, 0), 3);
             habitatFront = AddLayer(transform, "Pet habitat front", null, Color.white, 4);
             habitatBack.enabled = habitatFront.enabled = habitatHaze.enabled = habitatCastle.enabled = false;
+            machines = new HelperMachines(transform, generatedAssets);
+            homeProps = new HomeProps(transform, generatedAssets);
             BuildBadge();
         }
 
@@ -693,7 +731,8 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(key.Stage, resting);
             int width, height;
             byte[] pixels;
-            byte[] closed = null, happy = null, sleepy = null;
+            // The pose's faces, in FaceOrder (the eyes closed for a blink first), or null when it has none.
+            byte[][] faces = null;
             var blink = !resting && downsample == 1 && owner == lookAssets;
             var drawnFur = false;
             if (HasDrawnArt(key))
@@ -710,21 +749,14 @@ namespace BAIby.Character
                 drawnFur = groomed;
                 // The same pose with its eyes closed, for blinking (only the room's own awake pet).
                 if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
-                {
-                    closed = (byte[])pixels.Clone();
-                    PetEyes.Close(closed, width, height, box, bottomUp: true);
-                    happy = (byte[])pixels.Clone();
-                    PetEyes.Paint(happy, width, height, box, true, PetEyes.Face.Happy);
-                    sleepy = (byte[])pixels.Clone();
-                    PetEyes.Paint(sleepy, width, height, box, true, PetEyes.Face.Sleepy);
-                }
+                    faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder);
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                 {
                     var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);
                     var accent = AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3));
                     DrawnPetArt.Wear(pixels, wear, accent);
-                    foreach (var face in new[] { closed, happy, sleepy })
-                        if (face != null)
+                    if (faces != null)
+                        foreach (var face in faces)
                             DrawnPetArt.Wear(face, wear, accent);
                 }
             }
@@ -739,7 +771,7 @@ namespace BAIby.Character
 
             // The procedural fringe moves the canvas, so a fringed coat does not blink.
             if (key.Fur != CoatState.Neat && !drawnFur)
-                closed = happy = sleepy = null;
+                faces = null;
             if (key.Fur != CoatState.Neat && !drawnFur)
                 pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
                     out width, out height);
@@ -761,9 +793,8 @@ namespace BAIby.Character
                     return MakeSprite(face, width, height, downsample, key.Species + " " + pose + " " + name, owner);
                 }
 
-                blinkSprite = Face(closed, "blink");
-                happySprite = Face(happy, "happy");
-                sleepySprite = Face(sleepy, "sleepy");
+                for (var f = 0; f < FaceOrder.Length; f++)
+                    faceSprites[f] = Face(faces?[f], FaceOrder[f].ToString());
             }
 
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
@@ -1154,13 +1185,14 @@ namespace BAIby.Character
                 idleFlip * turnScale * scale * (1 + closer + .02f * eat - .04f * idleStretch),
                 scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh), 1);
 
-            // Happy face: stroked, booped, delighted by care, a welcome, binkies or a happy hop.
-            bool glad = !shy && (now - boopStarted < .9f || now - purrStarted < 1f ||
-                (sinceCue > .25f && sinceCue < CueDuration && (cue == PetVerb.Pet || cue == PetVerb.GentleHold ||
-                    cue == PetVerb.Wand || cue == PetVerb.Fetch || cue == PetVerb.Walk || cue == PetVerb.FloorTime)) ||
-                now - reunionStarted < reunionBounces * bounceTime || sinceBinky < circuit + binkies * BinkyTime ||
-                idleMove == IdleMove.Hop);
-            UpdateBlink(now, resting, glad);
+            // Content squint: stroked, booped, purring or held. Excited sparkle: playing, a welcome, binkies or a happy hop.
+            bool cued = sinceCue > .25f && sinceCue < CueDuration;
+            bool content = !shy && (now - boopStarted < .9f || now - purrStarted < 1f ||
+                (cued && (cue == PetVerb.Pet || cue == PetVerb.GentleHold)));
+            bool excited = !shy && ((cued && (cue == PetVerb.Wand || cue == PetVerb.Fetch || cue == PetVerb.Walk ||
+                    cue == PetVerb.FloorTime)) || now - reunionStarted < reunionBounces * bounceTime ||
+                sinceBinky < circuit + binkies * BinkyTime || idleMove == IdleMove.Hop);
+            UpdateBlink(now, resting, content, excited);
             var bend = new PetBody.Bend
             {
                 Head = swims ? 0 : headTurn,
@@ -1194,6 +1226,9 @@ namespace BAIby.Character
                 habitatHaze.enabled = habitatHaze.sprite != null && hazeShown > .01f;
                 habitatHaze.color = new Color(1, 1, 1, hazeShown);
             }
+
+            machines?.Place(now, visibleWidth, floorY, habitatBack.enabled, swims);
+            homeProps?.Place(visibleWidth, floorY, habitatBack.enabled, swims);
 
             // A swimming pet has no contact shade on the floor.
             shade.enabled = !swims;
@@ -1356,9 +1391,7 @@ namespace BAIby.Character
                 Destroy(asset);
             lookAssets.Clear();
             awakeSprite = null;
-            blinkSprite = null;
-            happySprite = null;
-            sleepySprite = null;
+            System.Array.Clear(faceSprites, 0, faceSprites.Length);
             restSprite = null;
             awakeFailed = false;
             restFailed = false;

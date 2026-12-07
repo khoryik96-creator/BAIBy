@@ -103,20 +103,101 @@ namespace BAIby.Presentation
         }
 
         // "Friends: Biscuit (good friend), Pepper (new friend)." for Growth (empty before the first playdate).
-        private string FriendsLine(int slot)
+        // The Growth sheet's chips: a few words each, with an icon. Empty ones are skipped.
+        private List<(string Icon, string Text)> GrowthChips(int slot, BabyState baby, HouseholdCompanion companion)
         {
-            var mine = household.FriendsOf(slot);
-            if (mine.Count == 0)
-                return string.Empty;
-            var day = PetCareDays.DayNumber(household.PetNow(slot));
-            var parts = new List<string>();
-            for (var i = 0; i < Friends.PerCompanion; i++)
+            var chips = new List<(string Icon, string Text)>();
+            if (household == null || slot < 0)
+                return chips;
+            var pet = companion?.PetState;
+            if (pet != null && DevelopmentPanel.TricksChip(pet) is (string, string) tricks)
+                chips.Add(tricks);
+            if (baby != null && ChapterChip(baby, slot) is string chapter)
+                chips.Add(("Star", chapter));
+            if (pet != null && household.PersonalityOf(slot) is Personality personality)
+                chips.Add(("Paw", Rescue.Describe(personality)));
+            var leading = LifeEvents.Leading(household.TraitsOf(slot).Points);
+            if (leading.Count > 0)
             {
-                if (mine.TryGetValue(i, out var friend))
-                    parts.Add($"{Friends.ShortName(household.FriendName(slot, i))} ({Friends.Closeness(Friends.LevelOn(friend, day))})");
+                var words = new List<string>();
+                foreach (var trait in leading)
+                    words.Add(TraitWord(trait));
+                var line = string.Join(" · ", words);
+                chips.Add(("Sun", char.ToUpperInvariant(line[0]) + line.Substring(1)));
             }
 
-            return "Friends: " + string.Join(", ", parts) + ". ";
+            if (pet != null && pet.IsGrown)
+            {
+                var done = household.JourneyOf(slot).Celebrated.Count;
+                chips.Add(("Explore", done >= 4 ? "Journey done" : $"Journey {done}/4"));
+            }
+
+            var friends = household.FriendsOf(slot).Count;
+            if (friends > 0)
+                chips.Add(("Heart", friends == 1 ? "1 friend" : $"{friends} friends"));
+            if (pet != null)
+            {
+                var gifts = household.GiftsFrom(slot).Count;
+                if (gifts > 0)
+                    chips.Add(("PresentEveryday", gifts == 1 ? "1 gift" : $"{gifts} gifts"));
+            }
+
+            return chips;
+        }
+
+        // What is left in a child's chapter, in a few words: "Next: foods 2/3 · potty 3/5 · a first friend".
+        private string ChapterNext(BabyState state, int slot)
+        {
+            if (household == null || slot < 0)
+                return string.Empty;
+            var left = new List<string>();
+            if (TeenChapter.IsTeen(state))
+            {
+                var teen = household.TeenOf(slot);
+                if (teen.Passion == Passion.None) left.Add("a passion");
+                if (!teen.Job) left.Add("a first job");
+                if (!teen.Talked) left.Add("a talk");
+                if (!teen.Dance) left.Add("the dance");
+            }
+            else if (SchoolChapter.IsSchoolKid(state))
+            {
+                var school = household.SchoolOf(slot);
+                if (school.Homework < SchoolChapter.HomeworkTimes) left.Add($"homework {school.Homework}/{SchoolChapter.HomeworkTimes}");
+                if (!school.Bike) left.Add("the bike");
+                if (!school.TalentShow) left.Add("the talent show");
+                if (!school.MadeUp) left.Add("making up");
+            }
+            else if (KidChapter.IsLittleKid(state))
+            {
+                var kid = household.KidOf(slot);
+                if (!kid.SchoolDay) left.Add("first school day");
+                else if (kid.Hobby == Hobby.None) left.Add("a hobby");
+                else if (kid.Practice < KidChapter.PracticeTimes) left.Add($"{HobbyWord(kid.Hobby)} {kid.Practice}/{KidChapter.PracticeTimes}");
+                if (!kid.BestFriend) left.Add("a best friend");
+            }
+            else if (ToddlerChapter.IsToddler(state))
+            {
+                var toddler = household.ToddlerOf(slot);
+                if (!ToddlerChapter.Done(ToddlerGoal.NewFoods, toddler)) left.Add($"foods {toddler.Foods.Count}/{ToddlerChapter.FoodCount}");
+                if (!ToddlerChapter.Done(ToddlerGoal.PottyTrained, toddler)) left.Add($"potty {toddler.Potty}/{ToddlerChapter.PottyTimes}");
+                if (!ToddlerChapter.Done(ToddlerGoal.FirstFriend, toddler)) left.Add("a first friend");
+            }
+
+            return left.Count == 0 ? string.Empty : "Next: " + string.Join(" · ", left);
+        }
+
+        // The chapter a child is in and its goals done: "Toddler 2/4".
+        private string ChapterChip(BabyState state, int slot)
+        {
+            if (TeenChapter.IsTeen(state))
+                return $"Teen {TeenChapter.DoneCount(household.TeenOf(slot))}/{Enum.GetValues(typeof(TeenGoal)).Length}";
+            if (SchoolChapter.IsSchoolKid(state))
+                return $"School {SchoolChapter.DoneCount(household.SchoolOf(slot))}/{Enum.GetValues(typeof(SchoolGoal)).Length}";
+            if (KidChapter.IsLittleKid(state))
+                return $"Little kid {KidChapter.DoneCount(household.KidOf(slot))}/{Enum.GetValues(typeof(KidGoal)).Length}";
+            if (ToddlerChapter.IsToddler(state))
+                return $"Toddler {ToddlerChapter.DoneCount(household.ToddlerOf(slot))}/{Enum.GetValues(typeof(ToddlerGoal)).Length}";
+            return null;
         }
 
         // "Brave and gentle so far." for Growth (empty before the first choice).

@@ -58,26 +58,58 @@ namespace BAIby.Presentation
             }
         }
 
-        // "Likely to crawl in about 2 days", or for a kitten "Likely to pounce in about 2 days".
-        private static string ProjectionLine(string name, GrowthReport growth, bool pet = false)
+        // A milestone's name on the growth path: one or two words.
+        private static string SkillShort(MotorSkill skill)
+        {
+            switch (skill)
+            {
+                case MotorSkill.Sitting: return "Sit";
+                case MotorSkill.Crawling: return "Crawl";
+                case MotorSkill.Pounce: return "Pounce";
+                case MotorSkill.Climb: return "Climb";
+                case MotorSkill.HighJump: return "High jump";
+                case MotorSkill.Wheel: return "Wheel";
+                case MotorSkill.Tunnel: return "Tunnel";
+                case MotorSkill.HandTame: return "Hand-tame";
+                case MotorSkill.Fetch: return "Fetch";
+                case MotorSkill.LeashWalk: return "Lead walk";
+                case MotorSkill.Agility: return "Agility";
+                case MotorSkill.DartsToGlass: return "Hello";
+                case MotorSkill.FollowsFinger: return "Follow";
+                case MotorSkill.HoopSwim: return "Hoop";
+                case MotorSkill.FirstBinky: return "Binky";
+                case MotorSkill.HopCircuit: return "Hop lap";
+                case MotorSkill.FlopOfTrust: return "Flop";
+                default: return "Walk";
+            }
+        }
+
+        // When the next milestone is likely, in a word or two: "Today", "~1 day", "~3 days".
+        private static string SoonShort(TimeSpan expected)
+        {
+            var days = expected.TotalDays;
+            if (days < 1)
+                return "Today";
+            return days < 1.5 ? "~1 day" : $"~{Math.Round(days):0} days";
+        }
+
+        // The one short line under the growth path, only when something helps; otherwise nothing.
+        private static string GrowthHint(GrowthReport growth, bool pet, int meals)
         {
             if (growth == null)
                 return string.Empty;
-            if (growth.Next == MotorSkill.None && !pet && growth.Words != null)
-                return growth.Words.Reached ? "Sitting, crawling, first steps and first words reached"
-                    : growth.Paused ? "Growing waits while " + name + " is poorly"
-                    : "Likely to say first words " + Soon(growth.Words.ExpectedIn);
-            if (growth.Next == MotorSkill.None)
-                return !pet ? "Sitting, crawling and first steps reached"
-                    : HamsterShown ? "Wheel, tunnel and hand-tame reached"
-                    : DogShown ? "Fetch, lead walking and agility reached"
-                    : FishShown ? "Darting to the glass, following a finger and the hoop reached"
-                    : RabbitShown ? "Binkies, hop circuits and the flop of trust reached"
-                    : "Pouncing, climbing and high jumps reached";
+            var cuddles = !pet ? "cuddles" : HamsterShown ? "holds" : DogShown ? "walks" : FishShown ? "calm times"
+                : RabbitShown ? "grooms" : "pets";
+            if (growth.Shy != MotorSkill.None)
+                return $"A good day helps: meals {Math.Min(meals, growth.RecoveryMeals)}/{meals} · " +
+                    $"{cuddles} {Math.Min(2, growth.RecoverySoothes)}/2";
             if (growth.Paused)
-                return "Growing waits while " + name + " is poorly";
-
-            return "Likely to " + SkillVerb(growth.Next) + " " + Soon(growth.ExpectedIn);
+                return pet ? $"Rest and {VetName} the vet will help." : "Rest and Dr. Lee will help.";
+            if (growth.Next == MotorSkill.None && !pet && growth.Words != null)
+                return growth.Words.Reached ? "Talk time is open." : "Stories and new sounds help.";
+            if (growth.Next != MotorSkill.None && growth.Pace == GrowthPace.TakingTime)
+                return Helps(growth.Next);
+            return string.Empty;
         }
 
         private static string Soon(TimeSpan expected)
@@ -89,40 +121,6 @@ namespace BAIby.Presentation
                 return "in about a day";
 
             return $"in about {Math.Round(days):0} days";
-        }
-
-        // `meals` is how many on-time meals a good day asks for (three, two for a cat, or a hamster's one dinner).
-        private static string ProjectionHint(string name, GrowthReport growth, bool pet = false, int meals = 3)
-        {
-            if (growth == null)
-                return string.Empty;
-            var cuddles = !pet ? "cuddles" : HamsterShown ? "holds" : DogShown ? "walks" : FishShown ? "calm moments"
-                : RabbitShown ? "grooms or floor time" : "pets";
-            if (growth.Shy != MotorSkill.None)
-                return $"A bit shy about {SkillGerund(growth.Shy)}. A good day helps: meals on time " +
-                    $"{Math.Min(meals, growth.RecoveryMeals)} of {meals}, {cuddles} {Math.Min(2, growth.RecoverySoothes)} of 2.";
-            if (growth.Paused)
-                return pet ? $"Meals, {Comforting} and {VetName} the vet will help." : "Feeds, cuddles and Dr. Lee will help.";
-            if (growth.Next == MotorSkill.None && !pet && growth.Words != null)
-                return growth.Words.Reached ? $"Talk time is open: tap Talk to tell {name} how you feel."
-                    : "Stories and new sounds help with first words.";
-            if (growth.Next == MotorSkill.None)
-                return !pet ? "Play, stories and cuddles keep every track growing."
-                    : HamsterShown ? "Wheel time, gentle holds and fresh bedding keep every track growing."
-                    : DogShown ? "Walks, games of fetch and brushing keep every track growing."
-                    : FishShown ? "Glass time, a clean glass and fresh water keep every track growing."
-                    : RabbitShown ? "Floor time, grooming and a full hay rack keep every track growing."
-                    : "Wand play, petting and brushing keep every track growing.";
-
-            switch (growth.Pace)
-            {
-                case GrowthPace.TakingTime:
-                    return $"{name} is taking their time with {SkillGerund(growth.Next)}. {Helps(growth.Next)}";
-                case GrowthPace.Ahead:
-                    return "Lots of play and on-time meals are paying off.";
-                default:
-                    return "Meals on time, play and cuddles keep it coming.";
-            }
         }
 
         private static string Helps(MotorSkill skill)
@@ -147,16 +145,6 @@ namespace BAIby.Presentation
                 case MotorSkill.HopCircuit: return "Floor time at dawn and after school helps.";
                 case MotorSkill.FlopOfTrust: return "Sitting on the floor together and greens on time help.";
                 default: return "Play and regular meals help.";
-            }
-        }
-
-        private static string PaceName(GrowthPace pace)
-        {
-            switch (pace)
-            {
-                case GrowthPace.Ahead: return "Ahead";
-                case GrowthPace.TakingTime: return "Taking their time";
-                default: return "On track";
             }
         }
 

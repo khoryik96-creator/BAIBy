@@ -373,6 +373,26 @@ namespace BAIby.Application
             return copy;
         }
 
+        // How many of the dream home's areas are built (DreamHome), in building order. Saved while any are.
+        public int HomeBuilt { get; private set; }
+
+        public HouseholdManifest WithHomeBuilt(int built)
+        {
+            var copy = Copy();
+            copy.HomeBuilt = DreamHome.Clamp(built);
+            return copy;
+        }
+
+        // The household's volunteering at Little Paws Rescue (Shelter). Saved once it starts.
+        public ShelterRecord Shelter { get; private set; } = ShelterRecord.Empty;
+
+        public HouseholdManifest WithShelter(ShelterRecord shelter)
+        {
+            var copy = Copy();
+            copy.Shelter = shelter ?? throw new ArgumentNullException(nameof(shelter));
+            return copy;
+        }
+
         // Each companion's presents (Drops), by slot, and the palette coats the household has. Saved while there are any.
         public IReadOnlyDictionary<int, DropRecord> Drops { get; private set; } = new Dictionary<int, DropRecord>();
         public IReadOnlyList<PetCoat> Palettes { get; private set; } = Array.Empty<PetCoat>();
@@ -487,6 +507,8 @@ namespace BAIby.Application
                 Drops = Drops,
                 Palettes = Palettes,
                 Upgrades = Upgrades,
+                HomeBuilt = HomeBuilt,
+                Shelter = Shelter,
                 Journey = Journey,
                 Personalities = Personalities,
                 Traits = Traits,

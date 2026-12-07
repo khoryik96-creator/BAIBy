@@ -12,4 +12,5 @@ Needs Python with Pillow, NumPy and SciPy. Run with `python3 -I`; each script ta
   square around each, merged over the automatic boxes into `eyes_final.json`.
 
 Then write `Eyes.txt` from the merged boxes (one line per `Species/Breed/Pose`: left x0 y0 x1 y1, right x0 y0 x1 y1) and run
-`tests/Appearance` (PetArtChecks.Eyes).
+`tests/Appearance` (PetArtChecks.Eyes). The panda hamster's boxes were measured by hand (the largest warm dark blob inside each
+patch, so not the patch itself) and end in `most=1.05`, which keeps the lid off the dark patch round the eye.

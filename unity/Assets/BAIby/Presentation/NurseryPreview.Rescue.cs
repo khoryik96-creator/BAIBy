@@ -48,6 +48,8 @@ namespace BAIby.Presentation
 
             meeting = null;
             meetState = null;
+            volunteering = false;
+            rescue.Done = null;
             view = HouseholdView.Rescue;
             ApplyHouseholdView();
             title.text = "Little Paws Rescue";
@@ -93,9 +95,11 @@ namespace BAIby.Presentation
                 case MeetOutcome.Chosen:
                     PreviewCandidate(meeting, false);
                     petStage.PlayReunion(3, 0.22f);
-                    line = next.Perfect
-                        ? $"{meeting.Name} chooses you! A perfect first meeting."
-                        : $"{meeting.Name} chooses you!";
+                    line = volunteering
+                        ? $"{meeting.Name} is so happy you came!"
+                        : next.Perfect
+                            ? $"{meeting.Name} chooses you! A perfect first meeting."
+                            : $"{meeting.Name} chooses you!";
                     break;
                 case MeetOutcome.Closer:
                     PreviewCandidate(meeting, false);
@@ -129,6 +133,11 @@ namespace BAIby.Presentation
         {
             if (meeting == null || meetState == null || !meetState.Chosen)
                 return;
+            if (volunteering)
+            {
+                FinishShelterVisit();
+                return;
+            }
 
             draftSpecies = PetIds.SpeciesOf(meeting.Breed);
             draftBreed = meeting.Breed;
@@ -144,6 +153,12 @@ namespace BAIby.Presentation
 
         private void RescueBack()
         {
+            if (volunteering)
+            {
+                LeaveShelterVisit();
+                return;
+            }
+
             if (meeting != null)
             {
                 meeting = null;
@@ -173,6 +188,9 @@ namespace BAIby.Presentation
             private readonly Text trust;
             private readonly Button takeHome;
             private readonly Text takeHomeLabel;
+
+            // The end button's words for a volunteer visit (null while adopting).
+            public string Done { get; set; }
 
             public GameObject Root { get; }
             public Button Back { get; }
@@ -302,7 +320,7 @@ namespace BAIby.Presentation
                     ? $"{Rescue.Describe(pet.Personality)} {breed} · best friends"
                     : $"{Rescue.Describe(pet.Personality)} {breed} · trust {state.Step} of {Rescue.Steps}";
                 takeHome.gameObject.SetActive(state.Chosen);
-                takeHomeLabel.text = $"Take {pet.Name} home";
+                takeHomeLabel.text = Done ?? $"Take {pet.Name} home";
                 if (state.Chosen)
                     takeHome.Select();
             }
