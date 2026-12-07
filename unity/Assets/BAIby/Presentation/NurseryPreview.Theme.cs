@@ -57,12 +57,12 @@ namespace BAIby.Presentation
         // Canvas units per mockup pixel at the 390 px phone target.
         private const float PxUnits = 720f / 390f;
         private const float SideMargin = 30;
-        private const float SheetChrome = 64;
+        private const float SheetChrome = 74;
         private const float SheetTopPad = 30;
-        private const float SheetBottomPad = 34;
+        private const float SheetBottomPad = 44;
         // The glass panel floats this far in from the screen's sides and bottom; its contents sit PanelPad further in.
         private const float PanelInset = 18;
-        private const float PanelPad = 14;
+        private const float PanelPad = 24;
 
         private static float Px(float pixels) => pixels * PxUnits;
 

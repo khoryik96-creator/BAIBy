@@ -817,7 +817,7 @@ namespace BAIby.Presentation
             SoftShapes.Radius(Surface(Box("Sheet Surface", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
                 PanelGlass), Px(36));
             var rim = Surface(Box("Sheet Rim", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-                WithAlpha(Paper, 0.9f));
+                WithAlpha(Paper, 0.6f));
             SoftShapes.Outline(rim, Px(36));
         }
 
