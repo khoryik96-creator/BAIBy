@@ -57,43 +57,43 @@ namespace BAIby.Character
             [PetFeeling.Shy] = new[]
             {
                 new Sticker("BlushCheeks", 0, .62f, 1.9f, Move.Bob, alpha: .9f),
-                new Sticker("TinyHearts", 1, -.95f, .9f, Move.Rise, .3f),
+                new Sticker("TinyHearts", 1.05f, -1f, 1.3f, Move.Rise, .3f),
             },
             [PetFeeling.Hurt] = new[]
             {
-                new Sticker("SoreBump", .15f, -1.05f, .6f, Move.Pop),
-                new Sticker("PainStars", .1f, -1.3f, 1.2f, Move.Spin),
-                new Sticker("TearDrop", -.62f, .5f, .42f, Move.Fall, .25f),
+                new Sticker("SoreBump", .15f, -1.1f, .9f, Move.Pop),
+                new Sticker("PainStars", .1f, -1.45f, 1.6f, Move.Spin),
+                new Sticker("TearDrop", -.62f, .55f, .6f, Move.Fall, .25f),
             },
             [PetFeeling.Sore] = new[]
             {
-                new Sticker("Bandage", .95f, -.8f, .6f, Move.Pop),
-                new Sticker("TearStream", -.5f, .8f, .55f, Move.Bob, .2f),
+                new Sticker("Bandage", .95f, -.85f, .9f, Move.Pop),
+                new Sticker("TearStream", -.5f, .9f, .8f, Move.Bob, .2f),
             },
             [PetFeeling.Angry] = new[]
             {
                 new Sticker("RedFlush", 0, .55f, 1.7f, Move.Bob, alpha: .6f),
-                new Sticker("AngerMark", 1, -.85f, .65f, Move.Pulse),
+                new Sticker("AngerMark", 1.05f, -.95f, 1f, Move.Pulse),
                 new Sticker("SteamPuffs", 0, .35f, 2.4f, Move.Puff, .15f),
-                new Sticker("StormCloud", 0, -1.6f, 1.3f, Move.Bob, 1.1f),
+                new Sticker("StormCloud", 0, -1.85f, 1.7f, Move.Bob, 1.1f),
             },
             [PetFeeling.Scared] = new[]
             {
-                new Sticker("SurpriseBurst", .8f, -1.35f, 1.1f, Move.Pop, 0, .7f),
-                new Sticker("Exclamation", .8f, -1.35f, .8f, Move.Pop, 0, 1.1f, readable: true),
+                new Sticker("SurpriseBurst", .95f, -1.5f, 1.6f, Move.Pop, 0, .7f),
+                new Sticker("Exclamation", .95f, -1.5f, 1.3f, Move.Pop, 0, 1.1f, readable: true),
                 new Sticker("GloomLines", 0, -.75f, 1.3f, Move.Bob, .5f, alpha: .75f),
-                new Sticker("BigSweat", 1, -.5f, .62f, Move.Fall, .5f),
+                new Sticker("BigSweat", 1.05f, -.5f, .9f, Move.Fall, .5f),
                 new Sticker("ShiverLines", 0, 1.5f, 3.4f, Move.Shiver, .5f, alpha: .9f),
             },
             [PetFeeling.Unsure] = new[]
             {
-                new Sticker("QuestionMark", .85f, -1.3f, .8f, Move.Pop, readable: true),
+                new Sticker("QuestionMark", 1f, -1.5f, 1.3f, Move.Pop, readable: true),
             },
         };
 
-        private static readonly Sticker Sleep = new Sticker("SleepZs", .3f, -.2f, 1.1f, Move.Rise, readable: true);
-        private static readonly Sticker Sparkle = new Sticker("Sparkles", 1.05f, -.95f, .85f, Move.Pulse);
-        private static readonly Sticker Music = new Sticker("MusicNote", -1.05f, -.9f, .7f, Move.Rise, readable: true);
+        private static readonly Sticker Sleep = new Sticker("SleepZs", .3f, -.3f, 1.5f, Move.Rise, readable: true);
+        private static readonly Sticker Sparkle = new Sticker("Sparkles", 1.1f, -1f, 1.2f, Move.Pulse);
+        private static readonly Sticker Music = new Sticker("MusicNote", -1.1f, -1f, 1f, Move.Rise, readable: true);
 
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
 
