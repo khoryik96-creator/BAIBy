@@ -650,7 +650,7 @@ namespace BAIby.Presentation
                     Fit(portrait(picked[0], PetAccessory.None, Outfit.Sage), 0.2f, 0.02f, 0.8f, 0.98f);
             }
 
-            // Round colour swatches: each outfit's main colour with its trim.
+            // Round colour swatches: each outfit's trim colour inside a ring of its main colour.
             private void DrawSwatches(IReadOnlyList<Outfit> outfits, float left, float right, bool big, bool column = false)
             {
                 var count = outfits.Count;
@@ -672,8 +672,8 @@ namespace BAIby.Presentation
                         y = count > 3 ? (row == 0 ? 0.72f : 0.28f) : 0.5f;
                     }
 
-                    Disc(ToColor(AppearancePalette.OutfitAccent(outfits[i], SageAccent)), x, y, size + 10);
-                    Disc(ToColor(AppearancePalette.OutfitMain(outfits[i], SageMain)), x, y, size);
+                    Disc(ToColor(AppearancePalette.OutfitMain(outfits[i], SageMain)), x, y, size + 14);
+                    Disc(ToColor(AppearancePalette.OutfitAccent(outfits[i], SageAccent)), x, y, size);
                 }
             }
 
