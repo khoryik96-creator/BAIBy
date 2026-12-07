@@ -419,12 +419,13 @@ namespace BAIby.Presentation
                 PlaceFromTop(title.rectTransform, 0, 1, 192, 226, 12, 12);
                 line = Label("Line", Root, "", 18, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 line.gameObject.SetActive(false);
-                var pill = Box("Price", Root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-92, -274), new Vector2(92, -232));
+                var pill = Box("Price", Root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-96, -278), new Vector2(96, -230));
                 pricePill = Surface(pill, Candy);
                 SoftShapes.Pill(pricePill);
-                price = Label("Text", pill, "", 22, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                price = Label("Text", pill, "", 28, Color.white, TextAnchor.MiddleCenter, new Vector2(10, 0), Vector2.one, new Vector2(-10, 0),
+                    FontStyle.Bold);
                 SetRole(price, TextRole.Heading);
-                FitText(price, 14, 22);
+                FitText(price, 18, 28);
             }
 
             public void Show(PremiumOffer offer, ShopOwnership ownership, Color tint)
