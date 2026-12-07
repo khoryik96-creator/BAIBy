@@ -109,6 +109,9 @@ namespace BAIby.Presentation
             float bottom, float tile, float gap)
         {
             var rows = tiles.Count > 5 ? 2 : 1;
+            // Two rows of round buttons would fill the screen; they get a little smaller.
+            if (rows == 2)
+                tile *= 0.8f;
             var height = rows * tile + (rows - 1) * gap;
             grid.offsetMin = new Vector2(0, bottom);
             grid.offsetMax = new Vector2(0, bottom + height);
@@ -129,14 +132,15 @@ namespace BAIby.Presentation
         // The header's star pill: a star, the stars to spend and the carer level. Tapping it opens today's goals.
         private void BuildStarPill()
         {
-            starPill = ActionButton("Stars and level", headerCard, 0, 1, 0, 0, ShowGoalsFromRoom, Butter, ButterInk);
+            starPill = ActionButton("Stars and level", headerCard, 0, 1, 0, 0, ShowGoalsFromRoom, StarGold, Ink);
             SoftShapes.Pill(starPill.image);
+            Chunky(starPill.gameObject, StarEdge, 7);
             var label = starPill.GetComponentInChildren<Text>();
             label.gameObject.SetActive(false);
-            IconAt("Star Icon", starPill.transform, "Star", ButterInk, new Vector2(0, 0.5f), new Vector2(34, 0), 30);
+            IconAt("Star Icon", starPill.transform, "Star", Paper, new Vector2(0, 0.5f), new Vector2(34, 0), 34);
             starPillCount = Label("Star Count", starPill.transform, "0", 30, Ink, TextAnchor.MiddleLeft,
                 new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
-            starPillLevel = Label("Level", starPill.transform, "Lv 1", 20, ButterInk, TextAnchor.MiddleLeft,
+            starPillLevel = Label("Level", starPill.transform, "Lv 1", 20, Hex(0x6B4A00), TextAnchor.MiddleLeft,
                 new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
             // The count's box is sized to its measured width, so it must never wrap ("26" broke into "2" over "6").
             starPillCount.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -206,7 +210,7 @@ namespace BAIby.Presentation
             ReturnTo(back);
         }
 
-        // The tab bar at the bottom of a room's sheet: four segments on a soft track, the open one on white.
+        // The tab bar at the bottom of a room's panel: four icons on a soft pill track, the open one on a white pill.
         private sealed class TabBar
         {
             private readonly Image[] grounds = new Image[4];
@@ -219,7 +223,7 @@ namespace BAIby.Presentation
             public TabBar(string objectName, Transform parent, Action<RoomTab> pick)
             {
                 Root = Box(objectName, parent, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
-                SoftShapes.Radius(Surface(Root, Mist), Px(18));
+                SoftShapes.Pill(Surface(Root, WithAlpha(Ink, 0.07f)));
                 for (var i = 0; i < 4; i++)
                 {
                     var tab = (RoomTab)i;
@@ -228,17 +232,18 @@ namespace BAIby.Presentation
                     grounds[i] = Surface(cell, Paper);
                     // Surfaces ignore taps by default; a tab must take them even while its ground is clear.
                     grounds[i].raycastTarget = true;
-                    SoftShapes.Radius(grounds[i], Px(14));
+                    SoftShapes.Pill(grounds[i]);
                     SoftShapes.Lift(grounds[i].gameObject);
                     var button = cell.gameObject.AddComponent<Button>();
                     button.targetGraphic = grounds[i];
                     button.colors = Pressable();
                     button.onClick.AddListener(() => pick(tab));
                     Buttons[i] = button;
-                    icons[i] = IconAt("Icon", cell, TabIcons[i], Secondary, new Vector2(0.5f, 1), new Vector2(0, -27), 34);
+                    // Icons only: nothing to read.
+                    icons[i] = IconAt("Icon", cell, TabIcons[i], Secondary, new Vector2(0.5f, 0.5f), Vector2.zero, 44);
                     labels[i] = Label("Label", cell, TabTitles[i], 23, Secondary, TextAnchor.MiddleCenter,
                         Vector2.zero, new Vector2(1, 0), new Vector2(0, 36), FontStyle.Bold);
-                    FitText(labels[i], 16, 23);
+                    labels[i].gameObject.SetActive(false);
                 }
             }
 
@@ -249,7 +254,7 @@ namespace BAIby.Presentation
                     var on = i == (int)open;
                     grounds[i].color = on ? Paper : new Color(1, 1, 1, 0);
                     labels[i].color = on ? FernDeep : Secondary;
-                    icons[i].color = on ? Fern : Secondary;
+                    icons[i].color = on ? Hex(0xE2523F) : WithAlpha(Ink, 0.8f);
                     var shade = grounds[i].GetComponent<UnityEngine.UI.Shadow>();
                     if (shade != null)
                         shade.enabled = on;

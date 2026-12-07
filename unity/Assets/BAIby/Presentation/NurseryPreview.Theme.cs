@@ -26,12 +26,21 @@ namespace BAIby.Presentation
         private static readonly Color FernDeep = Hex(0x3B5F4C);
         private static readonly Color FernSoft = Hex(0xE2EEE6);
         // Pastel tiles.
-        private static readonly Color Peach = Hex(0xFBE3D6);
-        private static readonly Color Lilac = Hex(0xECE5F7);
-        private static readonly Color Sky = Hex(0xE1ECF6);
-        private static readonly Color Mint = Hex(0xDDF0EE);
-        private static readonly Color Butter = Hex(0xFBF0CF);
-        private static readonly Color Blush = Hex(0xF9E1E4);
+        private static readonly Color Peach = Hex(0xFFE4DE);
+        private static readonly Color Lilac = Hex(0xECE6FF);
+        private static readonly Color Sky = Hex(0xDFF0FC);
+        private static readonly Color Mint = Hex(0xDCF4EC);
+        private static readonly Color Butter = Hex(0xFFF1C7);
+        private static readonly Color Blush = Hex(0xFFE3EA);
+        // The toy-box accents: a coral alert for a low need, the star pill's gold and its darker edge, and the
+        // floating glass panel's surface.
+        private static readonly Color Coral = Hex(0xFF6B5B);
+        private static readonly Color StarGold = Hex(0xFFC93C);
+        private static readonly Color StarEdge = Hex(0xC9921A);
+        private static readonly Color PanelGlass = new Color(1, 1, 1, 0.86f);
+        // The candy buy button: a deep coral that keeps white text readable, with a darker edge under it.
+        private static readonly Color Candy = Hex(0xC93A2A);
+        private static readonly Color CandyEdge = Hex(0x8F2519);
         // Text on the warm chips: butter, blush and the sage chip.
         private static readonly Color ButterInk = Hex(0x7A5A14);
         private static readonly Color BlushInk = Hex(0x8E2F3E);
@@ -51,9 +60,12 @@ namespace BAIby.Presentation
         // Canvas units per mockup pixel at the 390 px phone target.
         private const float PxUnits = 720f / 390f;
         private const float SideMargin = 30;
-        private const float SheetChrome = 47;
+        private const float SheetChrome = 74;
         private const float SheetTopPad = 30;
-        private const float SheetBottomPad = 17;
+        private const float SheetBottomPad = 44;
+        // The glass panel floats this far in from the screen's sides and bottom; its contents sit PanelPad further in.
+        private const float PanelInset = 18;
+        private const float PanelPad = 24;
 
         private static float Px(float pixels) => pixels * PxUnits;
 
@@ -65,6 +77,36 @@ namespace BAIby.Presentation
             new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1);
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
+
+        // The icon colour on a pastel action disc: a deep shade of the disc's own hue.
+        private static Color TileInk(Color tint)
+        {
+            if (tint == Peach)
+                return Hex(0xC7402E);
+            if (tint == Sky)
+                return Hex(0x1F6FA8);
+            if (tint == Lilac)
+                return Hex(0x5A3FC0);
+            if (tint == Mint)
+                return Hex(0x1F7A62);
+            if (tint == Butter)
+                return Hex(0x8A5F00);
+            if (tint == Blush)
+                return Hex(0xB23A55);
+            if (tint == FernSoft)
+                return FernDeep;
+            return Ink;
+        }
+
+        // A hard, toy-like edge under a control: a solid copy of its shape, dropped a little in a darker colour.
+        private static void Chunky(GameObject target, Color edge, float drop = 9)
+        {
+            var shade = target.GetComponent<UnityEngine.UI.Shadow>();
+            if (shade == null)
+                shade = target.AddComponent<UnityEngine.UI.Shadow>();
+            shade.effectColor = edge;
+            shade.effectDistance = new Vector2(0, -drop);
+        }
 
         // Headings, names and numbers use Fredoka; body text Nunito Bold; buttons and labels Nunito ExtraBold.
         private enum TextRole { Body, Strong, Heading }
@@ -161,15 +203,18 @@ namespace BAIby.Presentation
         // A floating card: a soft shadow under a rounded surface. Returns the surface; its parent is the card's root.
         private static Image Card(RectTransform root, Color color, float radius, float shadow = 0.10f, float lift = 11)
         {
+            // The toy-box look: a faint soft shadow for depth and a firm, chunky edge right under the card.
             if (shadow > 0)
             {
                 var below = Box("Shadow", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var shade = Surface(below, WithAlpha(ShadowInk, shadow));
+                var shade = Surface(below, WithAlpha(ShadowInk, shadow * 0.6f));
                 SoftShapes.Shadow(shade, radius, below, lift);
             }
 
             var surface = Surface(Box("Surface", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), color);
             SoftShapes.Radius(surface, radius);
+            if (shadow > 0)
+                Chunky(surface.gameObject, WithAlpha(ShadowInk, Mathf.Min(0.16f, shadow + 0.04f)), Mathf.Clamp(lift * 0.7f, 5, 9));
             return surface;
         }
 

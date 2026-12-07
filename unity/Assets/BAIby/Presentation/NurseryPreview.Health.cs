@@ -48,12 +48,8 @@ namespace BAIby.Presentation
             healthButtonTitle.rectTransform.offsetMin = new Vector2(6, 27);
             healthButtonTitle.rectTransform.offsetMax = new Vector2(-6, 54);
             FitText(healthButtonTitle, 17, 24);
-            var badge = (RectTransform)healthButton.transform.Find("Badge");
-            badge.anchorMin = new Vector2(0.5f, 1);
-            badge.anchorMax = new Vector2(0.5f, 1);
-            badge.offsetMin = new Vector2(-20, -44);
-            badge.offsetMax = new Vector2(20, -4);
-            healthIcon.rectTransform.sizeDelta = new Vector2(28, 28);
+            // Two lines of caption under a smaller disc.
+            healthButton.GetComponent<TileDisc>().Reserve = 58;
             healthButtonCaption = Label("Health Action Caption", healthButton.transform, "", 19, Muted, TextAnchor.MiddleCenter,
                 new Vector2(6, 2), Vector2.right, new Vector2(-6, 28));
             FitText(healthButtonCaption, 14, 19);

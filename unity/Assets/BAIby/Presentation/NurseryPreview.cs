@@ -759,8 +759,8 @@ namespace BAIby.Presentation
                 new Vector2(-360, 0), new Vector2(360, height + SheetChrome));
             sheets.Add(root);
             Sheet(root);
-            return Box("Content", root, Vector2.zero, Vector2.one, new Vector2(SideMargin, SheetBottomPad),
-                new Vector2(-SideMargin, -SheetTopPad));
+            return Box("Content", root, Vector2.zero, Vector2.one, new Vector2(PanelInset + PanelPad, SheetBottomPad),
+                new Vector2(-(PanelInset + PanelPad), -SheetTopPad));
         }
 
         // Every bottom sheet, so the stage can keep the baby or pet above whichever one is open.
@@ -806,17 +806,19 @@ namespace BAIby.Presentation
             nursery.SetOpenBand(bottom / Screen.height, top / Screen.height);
         }
 
+        // A floating glass panel: inset from the screen's sides and bottom, fully rounded, with a soft shadow, so the
+        // room shows around it.
         private static void Sheet(RectTransform root)
         {
-            var below = Box("Sheet Shadow", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            SoftShapes.Shadow(Surface(below, WithAlpha(ShadowInk, 0.14f)), Px(28), below, -Px(8));
-            // Fills the space under the safe area, such as a phone's home indicator, in the sheet's white.
-            Surface(Box("Sheet Bleed", root, Vector2.zero, Vector2.right, new Vector2(0, -600), new Vector2(0, 60)), Paper);
-            SoftShapes.TopRadius(Surface(Box("Sheet Surface", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-                Paper), Px(28));
-            var grabber = Box("Grabber", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                new Vector2(-Px(20), -Px(10) - Px(5)), new Vector2(Px(20), -Px(10)));
-            SoftShapes.Pill(Surface(grabber, Divider));
+            var panel = Box("Sheet Panel", root, Vector2.zero, Vector2.one, new Vector2(PanelInset, PanelInset),
+                new Vector2(-PanelInset, 0));
+            var below = Box("Sheet Shadow", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            SoftShapes.Shadow(Surface(below, WithAlpha(ShadowInk, 0.16f)), Px(36), below, Px(4));
+            SoftShapes.Radius(Surface(Box("Sheet Surface", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                PanelGlass), Px(36));
+            var rim = Surface(Box("Sheet Rim", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                WithAlpha(Paper, 0.6f));
+            SoftShapes.Outline(rim, Px(36));
         }
 
         // A rounded entry field on the soft neutral ground.
@@ -840,22 +842,68 @@ namespace BAIby.Presentation
             previousScreen = screen;
         }
 
-        // A ring meter: the value in the middle, the label below. Bar is the track and Bar/Fill sweeps clockwise
-        // from the top. The root is named for the need; label is what it reads.
+        // A need bubble: a white disc that fills from the bottom like a jar, with the need's icon in the middle and no
+        // number to read. A low need turns the rim coral and shows a "!". The label is kept (hidden) for the need's
+        // name; the root is named for the need.
+        private const float LowNeed = 30;
+
         private static NeedMeter Meter(string objectName, Transform parent, string label, Color color)
         {
             var root = Box(objectName, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             var bar = Box("Bar", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
-            SoftShapes.Ring(Surface(bar, RingTrack), false);
-            var fill = Surface(Box("Fill", bar, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), color);
-            SoftShapes.Ring(fill, true);
+            var ground = Surface(bar, Paper);
+            SoftShapes.Disc(ground);
+            Chunky(ground.gameObject, WithAlpha(ShadowInk, 0.16f), 7);
+            var fill = Surface(Box("Fill", bar, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -6)),
+                WithAlpha(color, 0.5f));
+            SoftShapes.Disc(fill);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Vertical;
+            fill.fillOrigin = (int)Image.OriginVertical.Bottom;
+            var rim = Surface(Box("Rim", bar, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Paper);
+            SoftShapes.Edge(rim);
+            var icon = Surface(Box("Icon", bar, new Vector2(0.24f, 0.24f), new Vector2(0.76f, 0.76f), Vector2.zero,
+                Vector2.zero), Ink);
+            icon.preserveAspect = true;
             var value = Label("Value", bar, "", 24, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
                 FontStyle.Bold);
             SetRole(value, TextRole.Heading);
+            value.gameObject.SetActive(false);
+            var alert = Box("Low", bar, new Vector2(0.12f, 0.88f), new Vector2(0.12f, 0.88f), new Vector2(-20, -20),
+                new Vector2(20, 20));
+            SoftShapes.Disc(Surface(alert, Paper));
+            SoftShapes.Disc(Surface(Box("Dot", alert, Vector2.zero, Vector2.one, new Vector2(4, 4), new Vector2(-4, -4)),
+                Coral));
+            Label("Mark", alert, "!", 24, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                FontStyle.Bold);
+            alert.gameObject.SetActive(false);
             var name = Label("Label", root, label, 20, Muted, TextAnchor.MiddleCenter, Vector2.zero, Vector2.right,
                 Vector2.zero, FontStyle.Bold);
             FitText(name, 15, 20);
-            return new NeedMeter(root, bar, fill, value, name);
+            name.gameObject.SetActive(false);
+            var meter = new NeedMeter(root, bar, fill, value, name, rim, icon, alert.gameObject);
+            meter.SetIcon(NeedIcon(label));
+            return meter;
+        }
+
+        // The icon for a need, by the name it reads.
+        private static string NeedIcon(string need)
+        {
+            switch (need)
+            {
+                case "Fullness": return "Bowl";
+                case "Energy": return "Rest";
+                case "Comfort": return "Heart";
+                case "Clean": return "Wash";
+                case "Health": return "Doctor";
+                case "Exercise": return "Paw";
+                case "Bedding": return "Home";
+                case "Water": return "Bath";
+                case "Calm": return "Soothe";
+                case "Hay": return "Feed";
+                case "Litter": return "Wash";
+                default: return "Heart";
+            }
         }
 
         private sealed class NeedMeter
@@ -864,19 +912,36 @@ namespace BAIby.Presentation
             private readonly RectTransform bar;
             private readonly Image fill;
             private readonly Text value;
+            private readonly Image rim;
+            private readonly Image icon;
+            private readonly GameObject alert;
+            private string iconName;
 
-            public NeedMeter(RectTransform root, RectTransform bar, Image fill, Text value, Text label)
+            public NeedMeter(RectTransform root, RectTransform bar, Image fill, Text value, Text label, Image rim, Image icon,
+                GameObject alert)
             {
                 Root = root;
                 this.bar = bar;
                 this.fill = fill;
                 this.value = value;
+                this.rim = rim;
+                this.icon = icon;
+                this.alert = alert;
                 Label = label;
             }
 
             public Text Label { get; }
 
-            public void Tint(Color color) => fill.color = color;
+            public void Tint(Color color) => fill.color = WithAlpha(color, 0.5f);
+
+            public void SetIcon(string name)
+            {
+                if (name == iconName)
+                    return;
+                iconName = name;
+                icon.sprite = NurseryPreview.Icon(name);
+                icon.enabled = icon.sprite != null;
+            }
 
             private Image floor;
 
@@ -893,20 +958,19 @@ namespace BAIby.Presentation
                 if (floor == null)
                 {
                     floor = Surface(Box("Helper floor", bar, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero),
-                        WithAlpha(Ink, 0.55f));
-                    SoftShapes.Disc(floor);
+                        WithAlpha(Ink, 0.45f));
+                    SoftShapes.Pill(floor);
                     floor.raycastTarget = false;
+                    floor.transform.SetSiblingIndex(rim.transform.GetSiblingIndex());
                 }
 
-                // The ring sweeps clockwise from the top; the dot sits on the middle of its stroke.
-                const float stroke = 0.86f;
-                var angle = Mathf.Clamp01((float)(value.Value / 100)) * 2 * Mathf.PI;
-                var at = new Vector2(0.5f + 0.5f * stroke * Mathf.Sin(angle), 0.5f + 0.5f * stroke * Mathf.Cos(angle));
+                // The bubble fills from the bottom; the floor is a short line at its level.
+                var level = Mathf.Lerp(0.06f, 0.94f, Mathf.Clamp01((float)(value.Value / 100)));
                 var rect = floor.rectTransform;
-                rect.anchorMin = at;
-                rect.anchorMax = at;
-                rect.offsetMin = new Vector2(-5, -5);
-                rect.offsetMax = new Vector2(5, 5);
+                rect.anchorMin = new Vector2(0.3f, level);
+                rect.anchorMax = new Vector2(0.7f, level);
+                rect.offsetMin = new Vector2(0, -2);
+                rect.offsetMax = new Vector2(0, 2);
                 floor.gameObject.SetActive(true);
             }
 
@@ -938,8 +1002,13 @@ namespace BAIby.Presentation
 
             private void Apply()
             {
-                fill.fillAmount = shown / 100;
+                // A sliver always shows, so an empty jar still reads as a jar.
+                fill.fillAmount = Mathf.Lerp(0.06f, 1, shown / 100);
                 value.text = Mathf.RoundToInt(shown).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var low = shown < LowNeed;
+                rim.color = low ? Coral : Paper;
+                if (alert.activeSelf != low)
+                    alert.SetActive(low);
             }
 
             private void ShowPop(string text)
@@ -1022,7 +1091,10 @@ namespace BAIby.Presentation
             image.raycastTarget = true;
             if (background == Paper)
                 SoftShapes.Outline(Surface(Box("Border", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Outline));
-            SoftShapes.Radius(image, Px(16));
+            SoftShapes.Radius(image, Px(20));
+            // A chunky edge under every solid button; a neutral shade, so it suits whatever tint the button takes later.
+            if (background.a > 0.5f)
+                Chunky(root.gameObject, WithAlpha(ShadowInk, 0.16f), 6);
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.colors = Pressable();
@@ -1033,19 +1105,22 @@ namespace BAIby.Presentation
             return button;
         }
 
-        // A square icon button on the soft neutral ground, 44 px on the phone target, as in the header.
+        // A round icon button on the given ground, 44 px on the phone target, as in the header.
         private static Button IconButton(string objectName, Transform parent, string icon, Action action,
             Color background)
         {
             var root = Box(objectName, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             var image = Surface(root, background);
             image.raycastTarget = true;
-            SoftShapes.Radius(image, Px(16));
+            // Round, with a chunky edge, like the rest of the toy-box controls.
+            SoftShapes.Disc(image);
+            Chunky(image.gameObject, WithAlpha(ShadowInk, 0.14f), 6);
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.colors = Pressable();
             button.onClick.AddListener(() => action());
             button.onClick.AddListener(Clicked);
+            root.gameObject.AddComponent<PressBounce>();
             IconAt(objectName + " Icon", root, icon, Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(22));
             return button;
         }

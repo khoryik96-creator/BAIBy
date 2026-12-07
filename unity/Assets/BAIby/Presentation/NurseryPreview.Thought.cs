@@ -87,6 +87,7 @@ namespace BAIby.Presentation
             thought.gameObject.SetActive(show);
             foreach (var dot in thoughtDots)
                 dot.gameObject.SetActive(show);
+            MarkWantedTile(show ? thoughtVerb : null);
             if (!show)
                 return;
 
@@ -193,6 +194,50 @@ namespace BAIby.Presentation
                 box.localRotation = Quaternion.Euler(0, 0, -12 + Mathf.Sin(t * 6) * 8);
                 text.color = new Color(text.color.r, text.color.g, text.color.b, t < 0.2f ? t / 0.2f : 1 - (t - 0.2f) / 0.8f);
             }
+        }
+
+        // The button for what the pet wants wears a green ring, so the bubble and the button point the same way.
+        private Button wantedTile;
+
+        private void MarkWantedTile(PetVerb? verb)
+        {
+            Button tile = null;
+            var state = verb.HasValue ? FindCompanion(petSlot)?.PetState : null;
+            if (state != null)
+            {
+                var verbs = household.PetCatalog.Get(state.Species).Verbs;
+                for (var i = 0; i < verbs.Count && i < petVerbButtons.Count; i++)
+                {
+                    if (verbs[i].Verb == verb.Value)
+                        tile = petVerbButtons[i];
+                }
+            }
+
+            if (tile == wantedTile)
+                return;
+            SetWantedRing(wantedTile, false);
+            SetWantedRing(tile, true);
+            wantedTile = tile;
+        }
+
+        private static void SetWantedRing(Button tile, bool on)
+        {
+            if (tile == null)
+                return;
+            var badge = tile.transform.Find("Badge");
+            if (badge == null)
+                return;
+            var ring = badge.Find("Wanted");
+            if (ring == null)
+            {
+                if (!on)
+                    return;
+                var rect = Box("Wanted", badge, Vector2.zero, Vector2.one, new Vector2(-11, -11), new Vector2(11, 11));
+                SoftShapes.Halo(Surface(rect, Hex(0x4CC38A)));
+                ring = rect;
+            }
+
+            ring.gameObject.SetActive(on);
         }
 
         private void ThoughtTapped()

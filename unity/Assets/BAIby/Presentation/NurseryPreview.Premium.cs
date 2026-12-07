@@ -139,18 +139,23 @@ namespace BAIby.Presentation
         private sealed class PremiumPanel
         {
             public const float Height = 1010;
-            private const float TabsTop = 82;
-            private const float ChipsTop = 152;
+            private const float TabsTop = 84;
+            private const float TabsHeight = 104;
+            private const float ChipsTop = 210;
             private const float CardHeight = 286;
             private const float CardGap = 16;
             private const float ShelfBottom = Height - 112;
             private static readonly string[] ShelfNames = { "Helpers", "Pets", "Looks", "Rooms", "Bundles" };
             private static readonly Color[] ShelfTints = { Mint, Peach, Lilac, Sky, Butter };
+            // The shelf buttons are icons: bright when open (white icon, darker edge), white otherwise.
+            private static readonly string[] ShelfIcons = { "Gear", "Paw", "Style", "Home", "PresentRare" };
+            private static readonly Color[] ShelfBright = { Hex(0x2F8FD6), Hex(0xE2523F), Hex(0x7A5AF0), Hex(0x2EA56C), Hex(0xE0A81E) };
+            private static readonly Color[] ShelfEdge = { Hex(0x1F6AA3), Hex(0xA93526), Hex(0x5A3FC0), Hex(0x1F7A4E), Hex(0xA87A0E) };
 
             private readonly Action<PremiumOffer> buy;
             private readonly Func<PetBreed, PetAccessory, Outfit, Sprite> portrait;
             private readonly Image[] tabGrounds = new Image[ShelfNames.Length];
-            private readonly Text[] tabLabels = new Text[ShelfNames.Length];
+            private readonly Image[] tabIcons = new Image[ShelfNames.Length];
             private readonly List<(Button Button, Image Ground, Text Label)> chips = new List<(Button, Image, Text)>();
             private readonly RectTransform shelfRoot, shelfContent;
             private readonly ScrollRect scroll;
@@ -176,35 +181,42 @@ namespace BAIby.Presentation
                 Root = content.parent.gameObject;
                 this.buy = buy;
                 this.portrait = portrait;
-                var heading = Label("Premium Heading", content, "Premium shop", 38, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                var heading = Label("Premium Heading", content, "Shop", 44, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 10, 70);
-                Close = ActionButton("Close premium", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0.73f, 1, 12, 70, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
+                PlaceFromTop(heading.rectTransform, 0, 0.72f, 6, 70, 6, 0);
+                // A round close button with a chunky edge, top right.
+                Close = ActionButton("Close premium", content, 1, 1, 0, 0, close, Paper, Ink);
+                Close.GetComponentInChildren<Text>().text = string.Empty;
+                var closeRect = (RectTransform)Close.transform;
+                closeRect.anchorMin = closeRect.anchorMax = new Vector2(1, 1);
+                closeRect.offsetMin = new Vector2(-72, -72);
+                closeRect.offsetMax = new Vector2(-4, -4);
+                SoftShapes.Disc(Close.image);
+                Chunky(Close.gameObject, WithAlpha(ShadowInk, 0.16f), 6);
+                var border = Close.transform.Find("Border");
+                if (border != null)
+                    border.gameObject.SetActive(false);
+                IconAt("Close Icon", Close.transform, "Close", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 30);
 
                 // The shelves: a segmented control, a row of species chips on Pets, and two columns of cards that scroll.
                 shelfPage = Box("Premium Shelves", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
                 var tabs = Box("Premium Tabs", shelfPage.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(tabs, 0, 1, TabsTop, TabsTop + 58, 3, 3);
-                SoftShapes.Radius(Surface(tabs, Mist), Px(16));
+                PlaceFromTop(tabs, 0, 1, TabsTop, TabsTop + TabsHeight, 3, 3);
                 for (var i = 0; i < ShelfNames.Length; i++)
                 {
                     var index = i;
                     var cell = Box(ShelfNames[i] + " Shelf Tab", tabs, new Vector2(i / (float)ShelfNames.Length, 0),
-                        new Vector2((i + 1) / (float)ShelfNames.Length, 1), new Vector2(5, 5), new Vector2(-5, -5));
+                        new Vector2((i + 1) / (float)ShelfNames.Length, 1), new Vector2(8, 12), new Vector2(-8, 0));
                     tabGrounds[i] = Surface(cell, Paper);
                     tabGrounds[i].raycastTarget = true;
-                    SoftShapes.Radius(tabGrounds[i], Px(12));
+                    SoftShapes.Radius(tabGrounds[i], Px(22));
                     var button = cell.gameObject.AddComponent<Button>();
                     button.targetGraphic = tabGrounds[i];
                     button.colors = Pressable();
                     button.onClick.AddListener(Clicked);
                     button.onClick.AddListener(() => ShowShelf(index, 0));
-                    tabLabels[i] = Label("Label", cell, ShelfNames[i], 21, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
-                        Vector2.zero, FontStyle.Bold);
-                    FitText(tabLabels[i], 15, 21);
+                    button.gameObject.AddComponent<PressBounce>();
+                    tabIcons[i] = IconAt("Icon", cell, ShelfIcons[i], Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 50);
                 }
 
                 shelfRoot = Box("Premium Shelf", shelfPage.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -287,8 +299,11 @@ namespace BAIby.Presentation
                 Feedback.text = string.Empty;
                 for (var i = 0; i < ShelfNames.Length; i++)
                 {
-                    tabGrounds[i].color = i == shelf ? Paper : new Color(1, 1, 1, 0);
-                    tabLabels[i].color = i == shelf ? FernDeep : Secondary;
+                    var open = i == shelf;
+                    tabGrounds[i].color = open ? ShelfBright[i] : Paper;
+                    // The present is drawn in full colour; the other icons take a tint.
+                    tabIcons[i].color = (ShopShelf)i == ShopShelf.Bundles ? Color.white : open ? Paper : Ink;
+                    Chunky(tabGrounds[i].gameObject, open ? ShelfEdge[i] : WithAlpha(ShadowInk, 0.14f), 9);
                 }
 
                 var pets = (ShopShelf)shelf == ShopShelf.Pets && species.Count > 0;
@@ -373,7 +388,8 @@ namespace BAIby.Presentation
             public OfferCard(RectTransform parent, Action open, Func<PetBreed, PetAccessory, Outfit, Sprite> portrait)
             {
                 Root = Box("Offer", parent, new Vector2(0, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
-                var surface = Card(Root, Paper, Px(20), 0.08f, 8);
+                var surface = Card(Root, Paper, Px(28), 0);
+                Chunky(surface.gameObject, WithAlpha(ShadowInk, 0.1f), 10);
                 surface.raycastTarget = true;
                 var button = Root.gameObject.AddComponent<Button>();
                 button.targetGraphic = surface;
@@ -382,9 +398,9 @@ namespace BAIby.Presentation
                 button.onClick.AddListener(() => open());
 
                 var holder = Box("Art", Root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(holder, 0, 1, 10, 168, 10, 10);
+                PlaceFromTop(holder, 0, 1, 10, 186, 10, 10);
                 ground = Surface(holder, Mint);
-                SoftShapes.Radius(ground, Px(16));
+                SoftShapes.Radius(ground, Px(22));
                 art = new OfferArt(holder, portrait);
 
                 tagPill = Surface(Box("Tag", holder, new Vector2(0, 1), new Vector2(0, 1), new Vector2(8, -40), new Vector2(150, -8)), Paper);
@@ -396,18 +412,20 @@ namespace BAIby.Presentation
                 SoftShapes.Disc(ownedMark);
                 IconAt("Check", ownedMark.transform, "Check", Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, 22);
 
-                title = Label("Title", Root, "", 24, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(title, 16, 24);
-                PlaceFromTop(title.rectTransform, 0, 1, 176, 208, 16, 12);
+                // The name, centred, and a candy price button under it; the line is on the item's page.
+                title = Label("Title", Root, "", 26, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                SetRole(title, TextRole.Heading);
+                FitText(title, 17, 26);
+                PlaceFromTop(title.rectTransform, 0, 1, 192, 226, 12, 12);
                 line = Label("Line", Root, "", 18, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(line, 13, 18);
-                PlaceFromTop(line.rectTransform, 0, 1, 208, 234, 16, 12);
-                var pill = Box("Price", Root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(pill, 0, 0.62f, 240, 276, 12, 0);
-                pricePill = Surface(pill, Butter);
+                line.gameObject.SetActive(false);
+                var pill = Box("Price", Root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-96, -278), new Vector2(96, -230));
+                pricePill = Surface(pill, Candy);
                 SoftShapes.Pill(pricePill);
-                price = Label("Text", pill, "", 19, ButterInk, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(price, 13, 19);
+                price = Label("Text", pill, "", 28, Color.white, TextAnchor.MiddleCenter, new Vector2(10, 0), Vector2.one, new Vector2(-10, 0),
+                    FontStyle.Bold);
+                SetRole(price, TextRole.Heading);
+                FitText(price, 18, 28);
             }
 
             public void Show(PremiumOffer offer, ShopOwnership ownership, Color tint)
@@ -422,8 +440,9 @@ namespace BAIby.Presentation
                 var mine = ownership != ShopOwnership.NotOwned;
                 price.text = ownership == ShopOwnership.Included ? "Included" : mine ? offer.Billing == ShopBilling.Monthly ? "Active" : "Owned"
                     : offer.PriceLine;
-                pricePill.color = mine ? FernSoft : Butter;
-                price.color = mine ? FernDeep : ButterInk;
+                pricePill.color = mine ? FernSoft : Candy;
+                price.color = mine ? FernDeep : Color.white;
+                Chunky(pricePill.gameObject, mine ? WithAlpha(FernDeep, 0.25f) : CandyEdge, 6);
             }
         }
 
@@ -481,10 +500,9 @@ namespace BAIby.Presentation
                     PlaceFromTop(rows[i].rectTransform, 0, 1, top, top + 48, 56, 6);
                 }
 
-                action = ActionButton("Get it", root, 0, 1, 0, 0, buy, Fern, Color.white);
+                action = ActionButton("Get it", root, 0, 1, 0, 0, buy, Candy, Color.white);
                 PlaceFromTop((RectTransform)action.transform, 0, 1, 822, 898, 3, 3);
                 SoftShapes.Pill(action.image);
-                SoftShapes.Lift(action.gameObject);
                 buttonLabel = action.GetComponentInChildren<Text>();
                 FitText(buttonLabel, 18, 27);
                 note = Label("Note", root, "", 17, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
@@ -529,7 +547,8 @@ namespace BAIby.Presentation
                 }
 
                 var mine = ownership != ShopOwnership.NotOwned;
-                action.image.color = mine ? FernSoft : Fern;
+                action.image.color = mine ? FernSoft : Candy;
+                Chunky(action.gameObject, mine ? WithAlpha(FernDeep, 0.25f) : CandyEdge, 8);
                 buttonLabel.color = mine ? FernDeep : Color.white;
                 note.text = mine
                     ? monthly ? "Manage or cancel the plan in the app store." : "Yours to keep, on this account."

@@ -503,7 +503,6 @@ namespace BAIby.Presentation
 
                 close = IconButton("Close home", content, "Back", closeHome, Paper);
                 PlaceFromTop((RectTransform)close.transform, 0, 0, TopPad, TopPad + 82, 0, -82);
-                SoftShapes.Lift(close.gameObject);
                 headingArea = Box("Home Heading Area", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 Label("Home Heading", headingArea, "Your home", 55, Ink, TextAnchor.MiddleLeft,
                     new Vector2(0, 34), Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -513,13 +512,11 @@ namespace BAIby.Presentation
                 // Sound on or off: no gate, anyone may quieten the game.
                 sound = IconButton("Home sound", content, "Sound", toggleSound, Paper);
                 PlaceFromTop((RectTransform)sound.transform, 1, 1, TopPad, TopPad + 82, -2 * 82 - Gap, 82 + Gap);
-                SoftShapes.Lift(sound.gameObject);
                 soundIcon = sound.transform.Find("Home sound Icon")?.GetComponent<Image>();
 
                 // Household settings sit behind the parental gate; they hold Restore Purchases.
                 var grownUps = IconButton("Household settings", content, "Gear", settings, Paper);
                 PlaceFromTop((RectTransform)grownUps.transform, 1, 1, TopPad, TopPad + 82, -82, 0);
-                SoftShapes.Lift(grownUps.gameObject);
 
                 // The carer level and stars; tapping opens today's goals (no gate: it is the player's own progress).
                 progressChip = Pill("Home progress", content, "", Butter, ButterInk, ButterInk, "Star");
