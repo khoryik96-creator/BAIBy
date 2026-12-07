@@ -30,6 +30,7 @@ namespace BAIby.Presentation
                     FloatHearts(8, "Home");
                     Sfx("levelup", 0.8f);
                     dreamHomePage.Feedback.text = $"{DreamHome.Name(built)} built! {DreamHome.Gift(built)} for the pets.";
+                    ShowUnlock(built);
                 }
             }
             catch (Exception error)
@@ -200,7 +201,7 @@ namespace BAIby.Presentation
                 }
             }
 
-            private static Color Tint(HomeArea area)
+            internal static Color Tint(HomeArea area)
             {
                 switch (area)
                 {

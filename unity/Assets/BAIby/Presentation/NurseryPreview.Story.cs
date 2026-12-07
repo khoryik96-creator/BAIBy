@@ -96,6 +96,7 @@ namespace BAIby.Presentation
 
             ShowCertificate(companion, true);
             FloatHearts(6, "Star");
+            roadAfterArrival = true;
         }
 
         private void ShowCertificate(HouseholdCompanion companion, bool arrival)
@@ -128,6 +129,10 @@ namespace BAIby.Presentation
                 ShowPetRoom(companion, $"Welcome home, {companion.Name}! Have a look around your new room.");
             else
                 ShowHome();
+            // Straight after the first adoption: the road ahead, once, so the long goals are clear from day one.
+            if (roadAfterArrival && companion?.PetState != null && !RoadSeen)
+                ShowRoad();
+            roadAfterArrival = false;
         }
 
         // The room's opening line on the first seven days (once a day per pet), or a gotcha day's certificate.
