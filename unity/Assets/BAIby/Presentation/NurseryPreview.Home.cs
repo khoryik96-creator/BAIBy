@@ -164,6 +164,7 @@ namespace BAIby.Presentation
             home.ShowSound(SoundOff);
             if (first != null)
                 first.Select();
+            OpenPreviewShop();
         }
 
         private void ShowActiveCompanion()

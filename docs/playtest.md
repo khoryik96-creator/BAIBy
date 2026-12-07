@@ -452,7 +452,7 @@ The included character is a prototype asset for checking animation and game feed
 | Step | Expected |
 | --- | --- |
 | + Adopt → A pet → a species | "Little Paws Rescue": Robin introduces three pets, each with a name, breed, personality (Shy, Playful, Calm or Curious) and a short story. "Or choose a breed yourself" opens the breed picker (every breed, earned and premium, as before). |
-| Tap a pet | "Meet Pip": five ways to say hello. The right one for its personality brings it closer ("trust 1 of 3"); a slip makes it back off and Robin gives a tip. |
+| Tap a pet | "Meet Pip": five ways to say hello, and a green outline marks the one it wants next. The right one brings it closer with floating hearts ("trust 1 of 3"); a miss keeps it awake but unsure (a worried face) with a few words ("No treat yet!"). Every line is a few words; the moving hint on the pet shows how to do each gesture. The pet list shows name, breed and personality only. |
 | Three steps | "Pip chooses you!" (a perfect meeting adds 25 stars), then **Take Pip home** opens the name page with its rescue name, which can be changed. |
 
 ## Premium shop
@@ -624,3 +624,4 @@ The included character is a prototype asset for checking animation and game feed
 | Rescue → meet a pet → choose an approach | The button turns green and the line explains the gesture: **Sit quietly**, don't touch for 3 seconds (a countdown; a touch starts it again). **Offer a hand**, hold a finger on the room for a moment. **Give a treat**, drag the treat icon up to the pet. **Gentle stroke**, swipe back and forth 3 times. **Toy**, tap 4 times to wiggle it. An icon follows the finger and the pet reacts to each step. Tapping the green button again does it at once. |
 | Adoption certificate | The signing area is two and a half times taller. |
 | Android test APK → Grown-ups | The Developer mode button is there and works (test APKs build with BAIBY_PLAYTEST). |
+| Grown-ups → Premium shop | Five shelves: Helpers, Pets, Looks, Rooms, Bundles. Cards show the machine, breed portrait, outfit colours or room painting, with a price, or a tick and Owned, Active or Included. Pets has a chip per species. Tapping a card opens its page with what is inside; the button adds or removes it in a test build and says checkout comes with the store release otherwise. Back returns to the shelf. |

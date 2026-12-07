@@ -295,7 +295,7 @@ namespace BAIby.Character
             return art;
         }
 
-        private static string ThemeArtName(NurseryTheme theme)
+        public static string ThemeArtName(NurseryTheme theme)
         {
             switch (theme)
             {

@@ -80,18 +80,6 @@ namespace BAIby.Simulation.Pets
             return (next, next.Chosen ? MeetOutcome.Chosen : MeetOutcome.Closer);
         }
 
-        // The carer's tip after a slip: what this personality likes first.
-        public static string Hint(Personality personality)
-        {
-            switch (personality)
-            {
-                case Personality.Shy: return "Shy ones like you to sit quietly first and let them come to you.";
-                case Personality.Playful: return "Playful ones love a toy first. A treat after a game goes down well.";
-                case Personality.Calm: return "Calm ones like to sniff your hand first, then a slow, gentle stroke.";
-                default: return "Curious ones want to sniff your hand first, then see what you've brought.";
-            }
-        }
-
         public static string Describe(Personality personality)
         {
             switch (personality)

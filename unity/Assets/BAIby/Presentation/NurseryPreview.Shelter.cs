@@ -78,13 +78,14 @@ namespace BAIby.Presentation
             // Little Paws, not the pet's own room: no helper machines or home things around the guest.
             petStage.SetHelpers(false, false, false, false, 0, 0);
             petStage.SetHomeProps(0);
-            PreviewCandidate(guest, guest.Personality == Personality.Shy);
+            PreviewCandidate(guest, false);
+            petStage.SetTrust(0);
+            petStage.SetMood(guest.Personality == Personality.Shy ? -0.5f : 0);
             petStage.PlayArrival();
             var visit = household.Shelter.Visits + 1;
             rescue.Done = "Say goodbye for today";
             rescue.ShowMeet(guest, BreedLabel(guest.Breed), meetState,
-                visit == 1 ? $"Robin: {guest.Name} is new here and a little unsure. Say hello gently."
-                    : $"Robin: {guest.Name} remembers you! Visit {visit} of {Shelter.VisitsToHome}.");
+                visit == 1 ? $"Say hello to {guest.Name}!" : $"{guest.Name} remembers you! Visit {visit} of {Shelter.VisitsToHome}");
         }
 
         // The visit's end: counted, and on the third a family takes the pet home.
