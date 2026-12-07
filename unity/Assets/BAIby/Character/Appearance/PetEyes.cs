@@ -30,15 +30,27 @@ namespace BAIby.Character
         // How far out, in eye-box radii, an eye's outline and lid can reach (and so what a face may change).
         public const double Reach = 2.2;
 
+        // How far past its box a drawn eye's outline goes, at most, in box radii, for placing brows and the startled eye.
+        // The rays that find the eye can run on through a dark patch round it (a Siamese mask), which would put brows
+        // and a startled eye far too big and high.
+        private const double DrawnReach = 1.45;
+
         public readonly struct Box
         {
-            public Box(int left, int top, int right, int bottom, double most = 0)
+            public Box(int left, int top, int right, int bottom, double most = 0, double lidX = 0, double lidY = 0,
+                bool lidSpot = false, int browX = -1, int browY = -1, bool split = false)
             {
+                Split = split;
+                BrowX = browX;
+                BrowY = browY;
                 Left = left;
                 Top = top;
                 Right = right;
                 Bottom = bottom;
                 Most = most;
+                LidX = lidX;
+                LidY = lidY;
+                LidSpot = lidSpot;
             }
 
             // Image pixels from the top-left, inclusive.
@@ -49,11 +61,25 @@ namespace BAIby.Character
             // How far out, in box radii, the eye may reach (0: as far as it is found to). For a breed whose eyes sit in
             // a dark patch of fur (a panda hamster), so the patch is not taken for more eye.
             public double Most { get; }
+            // Where on the fur the closed lid takes its colour from (LidSpot), from the eye's centre in box radii: LidX
+            // out toward its outer corner, LidY down. For a breed whose eye sits where the usual pick goes wrong (a
+            // beagle's darker ear right by it); unset, it is the fur that rings the eye.
+            public double LidX { get; }
+            public double LidY { get; }
+            public bool LidSpot { get; }
+            // The eye sits on the edge between two patches of fur (dark fur and a pale blaze): the closed lid carries that
+            // edge across, in both colours, rather than covering the pale side in the dark.
+            public bool Split { get; }
+            // Where the drawing has its own brow over this eye (image pixels; -1 none): a face with brows of its own
+            // takes it off and draws its brow there instead, so there are never two.
+            public int BrowX { get; }
+            public int BrowY { get; }
         }
 
         public static string Key(string species, string breed, string pose) => species + "/" + breed + "/" + pose;
 
-        // "Species/Breed/Pose x0 y0 x1 y1 x0 y0 x1 y1 [most=R]" per line; blank lines and # comments are skipped.
+        // "Species/Breed/Pose x0 y0 x1 y1 x0 y0 x1 y1 [most=R] [lid=X,Y[,X,Y]] [split] [brow=x0,y0,x1,y1]" per line; blank lines and #
+        // comments are skipped.
         public static Dictionary<string, Box[]> Parse(string text)
         {
             var eyes = new Dictionary<string, Box[]>(StringComparer.Ordinal);
@@ -65,20 +91,51 @@ namespace BAIby.Character
                 if (line.Length == 0 || line[0] == '#')
                     continue;
                 var parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                double most = 0;
-                if (parts.Length == 10 && parts[9].StartsWith("most=", StringComparison.Ordinal))
-                {
-                    most = double.Parse(parts[9].Substring(5), NumberStyles.Float, CultureInfo.InvariantCulture);
-                    if (most < MinEdge || most > MaxEdge)
-                        throw new FormatException("An eye's most reach is between " + MinEdge + " and " + MaxEdge + ": " + line);
-                }
-                else if (parts.Length != 9)
+                if (parts.Length < 9)
                     throw new FormatException("An eye line needs a key and eight numbers: " + line);
+                double most = 0, lidX = 0, lidY = 0, lidX2 = 0, lidY2 = 0;
+                bool lidSpot = false, split = false;
+                int[] brow = null;
+                for (var i = 9; i < parts.Length; i++)
+                    if (parts[i].StartsWith("most=", StringComparison.Ordinal) && most == 0)
+                    {
+                        most = double.Parse(parts[i].Substring(5), NumberStyles.Float, CultureInfo.InvariantCulture);
+                        if (most < MinEdge || most > MaxEdge)
+                            throw new FormatException("An eye's most reach is between " + MinEdge + " and " + MaxEdge + ": " + line);
+                    }
+                    else if (parts[i].StartsWith("lid=", StringComparison.Ordinal) && !lidSpot)
+                    {
+                        // One spot for both eyes (mirrored), or a second for the right eye where the fur differs.
+                        var xy = parts[i].Substring(4).Split(',');
+                        if (xy.Length != 2 && xy.Length != 4)
+                            throw new FormatException("A lid spot is lid=X,Y or lid=X,Y,X,Y: " + line);
+                        var spot = Array.ConvertAll(xy, v => double.Parse(v, NumberStyles.Float, CultureInfo.InvariantCulture));
+                        if (Array.Exists(spot, v => Math.Abs(v) > Reach))
+                            throw new FormatException("A lid spot is within " + Reach + " eye radii: " + line);
+                        lidX = spot[0];
+                        lidY = spot[1];
+                        lidX2 = spot[spot.Length - 2];
+                        lidY2 = spot[spot.Length - 1];
+                        lidSpot = true;
+                    }
+                    else if (parts[i] == "split" && !split)
+                        split = true;
+                    else if (parts[i].StartsWith("brow=", StringComparison.Ordinal) && brow == null)
+                    {
+                        var xy = parts[i].Substring(5).Split(',');
+                        if (xy.Length != 4)
+                            throw new FormatException("Drawn brows are brow=x0,y0,x1,y1: " + line);
+                        brow = Array.ConvertAll(xy, v => int.Parse(v, NumberStyles.Integer, CultureInfo.InvariantCulture));
+                        if (Array.Exists(brow, v => v < 0))
+                            throw new FormatException("Drawn brows are in image pixels: " + line);
+                    }
+                    else
+                        throw new FormatException("An eye line has eight numbers, then most=R, lid=X,Y[,X,Y], split and brow=x0,y0,x1,y1 at most once each: " + line);
                 var n = new int[8];
                 for (var i = 0; i < 8; i++)
                     n[i] = int.Parse(parts[i + 1], NumberStyles.Integer, CultureInfo.InvariantCulture);
-                var left = new Box(n[0], n[1], n[2], n[3], most);
-                var right = new Box(n[4], n[5], n[6], n[7], most);
+                var left = new Box(n[0], n[1], n[2], n[3], most, lidX, lidY, lidSpot, brow?[0] ?? -1, brow?[1] ?? -1, split);
+                var right = new Box(n[4], n[5], n[6], n[7], most, lidX2, lidY2, lidSpot, brow?[2] ?? -1, brow?[3] ?? -1, split);
                 if (left.Right <= left.Left || left.Bottom <= left.Top || right.Right <= right.Left || right.Bottom <= right.Top)
                     throw new FormatException("An eye box is empty: " + line);
                 eyes[parts[0]] = new[] { left, right };
@@ -116,7 +173,14 @@ namespace BAIby.Character
                 throw new ArgumentException("The pixels must be width x height RGBA.", nameof(pixels));
             var found = eyes == null ? new List<EyeShape>() : FindAll(pixels, width, height, eyes, bottomUp);
             foreach (var shape in found)
+            {
                 PrepareLid(pixels, width, height, bottomUp, shape);
+                shape.Startle = Size(pixels, width, height, bottomUp, shape);
+            }
+
+            // Both startled eyes come out the same size (each measured eye can be thrown off a little differently).
+            if (found.Count == 2)
+                found[0].Startle = found[1].Startle = (found[0].Startle + found[1].Startle) / 2;
             var painted = new byte[faces.Count][];
             for (var f = 0; f < faces.Count; f++)
             {
@@ -162,6 +226,18 @@ namespace BAIby.Character
             // as drawn.
             public List<(int X, int Y, double Cover)> Region;
             public double[][] Lid;
+            // The lid's one colour (the fur just above the eye), also what a brow is drawn against.
+            public double[] LidColour;
+            // The colour lash lines are drawn in: the outline's, or on fur too dark for that to show, a lighter shade
+            // of the fur.
+            public double[] Line;
+            // The startled eye's size, in box radii.
+            public double Startle;
+            // The box's lid spot, if it has one, and its drawn brow (-1 none).
+            public double LidX, LidY;
+            public bool LidSpot;
+            public bool Split;
+            public int BrowX = -1, BrowY = -1;
         }
 
         private static EyeShape Find(byte[] pixels, int width, int height, Box eye, bool bottomUp, int side)
@@ -170,6 +246,7 @@ namespace BAIby.Character
             {
                 Cx = (eye.Left + eye.Right) / 2.0, Cy = (eye.Top + eye.Bottom) / 2.0,
                 Rx = (eye.Right - eye.Left) / 2.0 + .5, Ry = (eye.Bottom - eye.Top) / 2.0 + .5, Side = side,
+                LidX = eye.LidX, LidY = eye.LidY, LidSpot = eye.LidSpot, Split = eye.Split, BrowX = eye.BrowX, BrowY = eye.BrowY,
             };
             // The fur outside the eye along each ray, then, for each ray, the middle one (by brightness) of it and its
             // neighbours, so a stripe or a brow crossing one ray does not count as the fur there.
@@ -295,6 +372,19 @@ namespace BAIby.Character
             return shape;
         }
 
+        // The eye's size in box radii, from how far it was found to reach in the four directions: the middle two of
+        // them, so one direction thrown off (a blaze beside the eye) doesn't skew it.
+        private static double Size(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye)
+        {
+            var reach = new[] { Reached(eye, 0), Reached(eye, Math.PI / 2), Reached(eye, Math.PI), Reached(eye, -Math.PI / 2) };
+            Array.Sort(reach);
+            return (reach[1] + reach[2]) / 2;
+        }
+
+        // How far the eye reaches in one direction, in box radii: as found (less the soft rim), at most as far as a drawn
+        // eye goes past its box.
+        private static double Reached(EyeShape eye, double angle) => Math.Min(DrawnReach, EdgeAt(eye, angle) - .08);
+
         private static void PaintOne(byte[] pixels, int width, int height, EyeShape eye, bool bottomUp, Face face)
         {
             double cx = eye.Cx, cy = eye.Cy, rx = eye.Rx, ry = eye.Ry;
@@ -305,8 +395,8 @@ namespace BAIby.Character
 
             if (face == Face.Scared)
             {
-                Startled(pixels, width, height, bottomUp, eye);
-                Brow(pixels, width, height, bottomUp, eye, ry * .55, thick);
+                Startled(pixels, width, height, bottomUp, eye, thick);
+                Brow(pixels, width, height, bottomUp, eye, .4, thick);
                 return;
             }
 
@@ -316,7 +406,7 @@ namespace BAIby.Character
                 Fill(pixels, width, height, bottomUp, eye, null);
                 Stroke(pixels, width, height, bottomUp, eye, t => cy - ry * .5 * (t * outer + 1) / 2, reachX * .85, thick, false);
                 Stroke(pixels, width, height, bottomUp, eye, t => cy + ry * .5 * (t * outer + 1) / 2, reachX * .85, thick, false);
-                Brow(pixels, width, height, bottomUp, eye, ry * .5, thick);
+                Brow(pixels, width, height, bottomUp, eye, .35, thick);
                 return;
             }
 
@@ -372,47 +462,157 @@ namespace BAIby.Character
             Stroke(pixels, width, height, bottomUp, eye, line, reachX * (lid == null ? .95 : 1), thick, lid != null);
 
             if (face == Face.Sad || face == Face.Grumpy)
-                Brow(pixels, width, height, bottomUp, eye, face == Face.Sad ? ry * .45 : -ry * .45, thick);
+                Brow(pixels, width, height, bottomUp, eye, face == Face.Sad ? .4 : -.35, thick);
             if (face == Face.Angry)
-                Brow(pixels, width, height, bottomUp, eye, -ry * .75, thick * 1.2);
+                Brow(pixels, width, height, bottomUp, eye, -.55, thick * 1.2);
         }
 
-        // A short brow over the eye: `lift` above 0 raises its inner end (worried, sad), below 0 draws it down to the
-        // nose (a frown).
+        // A short brow just above the eye as drawn (its outline's top, not the box): `lift` above 0 raises its inner end
+        // (worried, sad), below 0 draws it down to the nose (a frown), as a share of the eye's height. It is drawn in the
+        // outline colour, or on fur too dark for that to show, in a lighter shade of the fur.
         private static void Brow(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye, double lift, double thick)
         {
+            if (eye.Region == null)
+                PrepareLid(pixels, width, height, bottomUp, eye);
             double outer = eye.Side == 0 ? 1 : eye.Side;
-            double by = eye.Cy - eye.Ry * 1.75, half = eye.Rx * .7;
+            double top = eye.Ry * Reached(eye, -Math.PI / 2);
+            double side = eye.Rx * (Reached(eye, Math.PI) + Reached(eye, 0)) / 2;
+            double bx = eye.Cx, by = eye.Cy - top - Math.Max(thick * 1.6, top * .32), half = side * .78;
+            if (eye.BrowX >= 0)
+            {
+                // The drawing's own brow comes off (painted over in the fur round it), and this one goes where it was.
+                bx = eye.BrowX;
+                by = eye.BrowY;
+                var drawn = Unbrow(pixels, width, height, bottomUp, eye, Math.Max(16, side * 1.3), Math.Max(9, top * .7));
+                if (drawn > 0)
+                    half = Math.Max(side * .45, Math.Min(side * .9, drawn * 1.05));
+            }
+
+            lift *= top;
+            // A face stays within its reach of the eye: a steep brow over a small eye box is brought down and in to it.
+            by = Math.Max(by, eye.Cy - Reach * eye.Ry + Math.Abs(lift) * .5 + thick + 1);
+            half = Math.Min(half, Reach * eye.Rx - Math.Abs(bx - eye.Cx) - thick - 1);
             Func<double, double> brow = t => by - lift * (1 - (t * outer + 1) / 2) + lift * .5;
-            var browEye = new EyeShape { Cx = eye.Cx, Cy = eye.Cy, Rx = eye.Rx, Ry = eye.Ry, Ink = eye.Ink };
-            Stroke(pixels, width, height, bottomUp, browEye, brow, half, thick * .8, false);
+            var ink = eye.Line ?? eye.Ink;
+            var browEye = new EyeShape { Cx = bx, Cy = eye.Cy, Rx = eye.Rx, Ry = eye.Ry, Ink = ink };
+            Stroke(pixels, width, height, bottomUp, browEye, brow, half, thick * .85, false);
         }
 
-        // Wide, startled eyes: the inside of the eye goes white, inside its outline, with a tiny dark pupil and a shine.
-        private static void Startled(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye)
+        // Paints out the drawing's own brow: the dark mark joined to its spot (within a window round it, so another
+        // line nearby, an ear's edge, is left alone) and a pixel round it, faded to the fur's colour there (the commonest
+        // colour of the window's lighter half) by how much darker than the fur each pixel is.
+        // Gives the drawn brow's half-length (0 when there was none to take off).
+        private static double Unbrow(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye, double rx, double ry)
         {
-            double pupil = Math.Max(1.6, Math.Min(eye.Rx, eye.Ry) * .42);
-            ForEachIn(eye, width, height, (x, y, cover) =>
-            {
-                double dx = (x - eye.Cx) / eye.Rx, dy = (y - eye.Cy) / eye.Ry;
-                double r = Math.Sqrt(dx * dx + dy * dy);
-                double edge = EdgeAt(eye, Math.Atan2(dy, dx));
-                // Keep the outline: only the inner part of the eye turns white.
-                double white = Math.Max(0, Math.Min(1, (edge * .72 - r) * Math.Min(eye.Rx, eye.Ry) + .5));
-                if (white <= 0)
-                    return;
-                var i = Index(x, y, width, height, bottomUp);
-                if (pixels[i + 3] < 128)
-                    return;
-                double px = x - eye.Cx, py = y - eye.Cy;
-                double dot = Math.Max(0, Math.Min(1, pupil - Math.Sqrt(px * px + py * py) + .5));
-                double gleam = Math.Max(0, Math.Min(1, pupil * .38 - Math.Sqrt(Math.Pow(px + pupil * .35, 2) + Math.Pow(py + pupil * .35, 2)) + .5));
-                for (var c = 0; c < 3; c++)
+            int x0 = (int)Math.Floor(eye.BrowX - rx), x1 = (int)Math.Ceiling(eye.BrowX + rx);
+            int y0 = (int)Math.Floor(eye.BrowY - ry), y1 = (int)Math.Ceiling(eye.BrowY + ry);
+            int gw = x1 - x0 + 1, gh = y1 - y0 + 1;
+            var luma = new double[gw * gh];
+            var around = new List<double[]>();
+            for (var y = y0; y <= y1; y++)
+                for (var x = x0; x <= x1; x++)
                 {
-                    var ink = eye.Ink[c] * (1 - gleam) + 255 * gleam;
-                    pixels[i + c] = Mix(pixels[i + c], 250 * (1 - dot) + ink * dot, white);
+                    var g = (y - y0) * gw + (x - x0);
+                    luma[g] = double.NaN;
+                    if (Sample(pixels, width, height, bottomUp, x, y, out var c))
+                    {
+                        luma[g] = Luma(c);
+                        around.Add(c);
+                    }
                 }
-            });
+
+            around.Sort((p, q) => Luma(q).CompareTo(Luma(p)));
+            var fur = Mode(around.GetRange(0, around.Count / 2));
+            if (fur == null)
+                return 0;
+            var furLuma = Luma(fur);
+            // The brow: from its darkest pixel near the spot, every pixel joined to it that is darker than the fur.
+            int seed = -1;
+            for (var y = eye.BrowY - 4; y <= eye.BrowY + 4; y++)
+                for (var x = eye.BrowX - 4; x <= eye.BrowX + 4; x++)
+                {
+                    if (x < x0 || x > x1 || y < y0 || y > y1)
+                        continue;
+                    var g = (y - y0) * gw + (x - x0);
+                    if (!double.IsNaN(luma[g]) && (seed < 0 || luma[g] < luma[seed]))
+                        seed = g;
+                }
+
+            if (seed < 0 || luma[seed] > furLuma - 30)
+                return 0;
+            var mark = new bool[gw * gh];
+            var queue = new Queue<int>();
+            mark[seed] = true;
+            queue.Enqueue(seed);
+            while (queue.Count > 0)
+            {
+                var g = queue.Dequeue();
+                int gx = g % gw, gy = g / gw;
+                foreach (var n in new[] { gx > 0 ? g - 1 : -1, gx < gw - 1 ? g + 1 : -1, gy > 0 ? g - gw : -1, gy < gh - 1 ? g + gw : -1 })
+                    if (n >= 0 && !mark[n] && !double.IsNaN(luma[n]) && luma[n] < furLuma - 12)
+                    {
+                        mark[n] = true;
+                        queue.Enqueue(n);
+                    }
+            }
+
+            int left = gw, right = -1;
+            for (var g = 0; g < mark.Length; g++)
+                if (mark[g])
+                {
+                    left = Math.Min(left, g % gw);
+                    right = Math.Max(right, g % gw);
+                }
+
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var g = gy * gw + gx;
+                    var near = mark[g] || (gx > 0 && mark[g - 1]) || (gx < gw - 1 && mark[g + 1]) || (gy > 0 && mark[g - gw]) ||
+                        (gy < gh - 1 && mark[g + gw]);
+                    if (!near || double.IsNaN(luma[g]))
+                        continue;
+                    var t = Math.Max(0, Math.Min(1, (furLuma - luma[g] - 4) / 24));
+                    if (t <= 0)
+                        continue;
+                    var i = Index(gx + x0, gy + y0, width, height, bottomUp);
+                    for (var ch = 0; ch < 3; ch++)
+                        pixels[i + ch] = (byte)Math.Round(pixels[i + ch] + (fur[ch] - pixels[i + ch]) * t);
+                }
+
+            return (right - left + 1) / 2.0;
+        }
+
+        private static void Startled(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye, double thick)
+        {
+            var size = (eye.Startle > 0 ? eye.Startle : Size(pixels, width, height, bottomUp, eye)) * .97;
+            double ex = eye.Rx * size, ey = eye.Ry * size;
+            Fill(pixels, width, height, bottomUp, eye, null);
+            double small = Math.Min(ex, ey), line = Math.Max(1.2, thick * .75), pupil = Math.Max(1.6, small * .36);
+            int x0 = Math.Max(0, (int)(eye.Cx - ex - line - 2)), x1 = Math.Min(width - 1, (int)(eye.Cx + ex + line + 2));
+            int y0 = Math.Max(0, (int)(eye.Cy - ey - line - 2)), y1 = Math.Min(height - 1, (int)(eye.Cy + ey + line + 2));
+            for (var y = y0; y <= y1; y++)
+                for (var x = x0; x <= x1; x++)
+                {
+                    var i = Index(x, y, width, height, bottomUp);
+                    if (pixels[i + 3] < 128)
+                        continue;
+                    double dx = (x - eye.Cx) / ex, dy = (y - eye.Cy) / ey;
+                    // Distance from the ellipse's edge, roughly in pixels.
+                    double r = (Math.Sqrt(dx * dx + dy * dy) - 1) * small;
+                    double white = Math.Max(0, Math.Min(1, .5 - r));
+                    double outline = Math.Max(0, Math.Min(1, line / 2 + .5 - Math.Abs(r + line / 2)));
+                    double px = x - eye.Cx, py = y - eye.Cy;
+                    double dot = Math.Max(0, Math.Min(1, pupil - Math.Sqrt(px * px + py * py) + .5));
+                    double gleam = Math.Max(0, Math.Min(1, pupil * .38 - Math.Sqrt(Math.Pow(px + pupil * .35, 2) + Math.Pow(py + pupil * .35, 2)) + .5));
+                    for (var c = 0; c < 3; c++)
+                    {
+                        double v = Mix(pixels[i + c], 252, white);
+                        v = v * (1 - outline) + eye.Ink[c] * outline;
+                        var inkDot = eye.Ink[c] * (1 - gleam) + 255 * gleam;
+                        pixels[i + c] = Mix((byte)Math.Max(0, Math.Min(255, v)), inkDot, dot * white);
+                    }
+                }
         }
 
         // Covers the eye with the fur around it. Where `keep` is given, only pixels with keep(x, y) > 0 are covered (that
@@ -459,10 +659,10 @@ namespace BAIby.Character
                 y1 = Math.Max(y1, y);
             }
 
-            x0 = Math.Max(0, x0 - 3);
-            y0 = Math.Max(0, y0 - 3);
-            x1 = Math.Min(width - 1, x1 + 3);
-            y1 = Math.Min(height - 1, y1 + 3);
+            x0 = Math.Max(0, x0 - 6);
+            y0 = Math.Max(0, y0 - 6);
+            x1 = Math.Min(width - 1, x1 + 6);
+            y1 = Math.Min(height - 1, y1 + 6);
             int gw = x1 - x0 + 1, gh = y1 - y0 + 1;
             var inside = new bool[gw * gh];
             foreach (var (x, y, _) in region)
@@ -491,10 +691,49 @@ namespace BAIby.Character
                 model = refit;
             }
 
+            // The main fur colour above the eye, where a lid comes from (two-means over the upper rim, the larger group):
+            // what the lid is painted from and a brow drawn against.
+            var fur = new List<double[]>();
+            foreach (var p in ring)
+                if (p.Y < -.2 && Distance(p.C, Plane(model, p.X, p.Y)) <= limit)
+                    fur.Add(p.C);
+            if (fur.Count < 6)
+                foreach (var p in ring)
+                    if (Distance(p.C, Plane(model, p.X, p.Y)) <= limit)
+                        fur.Add(p.C);
+            var main = Dominant(fur) ?? Plane(model, 0, 0);
+            eye.LidColour = main;
+            var outlineShows = Math.Abs(Luma(main) - Luma(eye.Ink)) > 60;
+            if (!outlineShows)
+                eye.Line = Lighter(main);
+
             var field = new double[3][];
             for (var ch = 0; ch < 3; ch++)
                 field[ch] = new double[gw * gh];
-            var rim = new List<(int G, int X, int Y)>();
+            // How far each pixel is from the eye (steps), to seed from fur a few pixels out: right at the eye's edge
+            // the drawing has its outline's soft edge and the shadow around it.
+            var steps = new int[gw * gh];
+            var queue = new Queue<int>();
+            for (var g = 0; g < steps.Length; g++)
+            {
+                steps[g] = inside[g] ? 0 : int.MaxValue;
+                if (inside[g])
+                    queue.Enqueue(g);
+            }
+
+            while (queue.Count > 0)
+            {
+                var g = queue.Dequeue();
+                int gx = g % gw, gy = g / gw;
+                foreach (var n in new[] { gx > 0 ? g - 1 : -1, gx < gw - 1 ? g + 1 : -1, gy > 0 ? g - gw : -1, gy < gh - 1 ? g + gw : -1 })
+                    if (n >= 0 && steps[n] == int.MaxValue)
+                    {
+                        steps[n] = steps[g] + 1;
+                        queue.Enqueue(n);
+                    }
+            }
+
+            var touching = new List<(int G, int X, int Y, double[] C)>();
             for (var gy = 0; gy < gh; gy++)
                 for (var gx = 0; gx < gw; gx++)
                 {
@@ -503,43 +742,117 @@ namespace BAIby.Character
                         continue;
                     var plane = Plane(model, (x - eye.Cx) / eye.Rx, (y - eye.Cy) / eye.Ry);
                     var c = plane;
-                    if (Sample(pixels, width, height, bottomUp, x, y, out var actual) && Distance(actual, plane) <= limit * 1.5)
+                    var drawn = Sample(pixels, width, height, bottomUp, x, y, out var actual) && Distance(actual, plane) <= limit * 1.5;
+                    if (drawn)
                         c = actual;
                     for (var ch = 0; ch < 3; ch++)
                         field[ch][g] = c[ch];
-                    // Rim pixels touching the eye seed it.
-                    if ((gx > 0 && inside[g - 1]) || (gx < gw - 1 && inside[g + 1]) || (gy > 0 && inside[g - gw]) ||
-                        (gy < gh - 1 && inside[g + gw]))
-                        rim.Add((g, gx, gy));
+                    // Only fur as drawn seeds the lid, not the shading guessed where the drawing strays from it.
+                    if (!drawn)
+                        continue;
+                    // Rim pixels a few steps out seed it, except the eye's own outline (on fur lighter than it), which
+                    // would streak dark spikes across the lid.
+                    if (outlineShows && Distance(c, eye.Ink) < 50)
+                        continue;
+                    if (steps[g] >= 3 && steps[g] <= 5)
+                        touching.Add((g, gx, gy, c));
                 }
 
-            // Each covered pixel starts as the fur nearest it on the rim, so a patch of colour carries on across the
-            // eye the way the drawing would (a dark patch over the brow stays dark, a white blaze stays white)...
+            // The lid is painted in the fur that rings the eye: where it rings in two colours, the darker of them if it
+            // takes a fair share of the ring (the eye sits in a mask, a patch, dark fur by a blaze or the chest), else the
+            // larger. Fur of the other colour touching it (a blaze's edge, the chest, the pale forehead above a mask) is
+            // left out, as it would smear across the lid. A breed may name the spot to take it from instead.
+            var colours = touching.ConvertAll(t => t.C);
+            var lidMain = main;
+            var near = 60.0;
+            double[] other = null;
+            if (eye.LidSpot)
+            {
+                var spot = new List<double[]>();
+                int sx = (int)Math.Round(eye.Cx + eye.LidX * eye.Rx * (eye.Side == 0 ? 1 : eye.Side)),
+                    sy = (int)Math.Round(eye.Cy + eye.LidY * eye.Ry);
+                for (var y = sy - 3; y <= sy + 3; y++)
+                    for (var x = sx - 3; x <= sx + 3; x++)
+                        if (Sample(pixels, width, height, bottomUp, x, y, out var c))
+                            spot.Add(c);
+                lidMain = Mode(spot) ?? main;
+                near = 45;
+                var groups = eye.Split ? TwoMeans(colours) : null;
+                if (groups != null)
+                {
+                    var (a, _, b, _) = groups.Value;
+                    var far = Distance(a, lidMain) > Distance(b, lidMain) ? a : b;
+                    if (Distance(far, lidMain) >= 24)
+                        other = Mode(colours.FindAll(c => Distance(c, far) < Distance(c, lidMain)));
+                }
+            }
+            else
+            {
+                var groups = TwoMeans(colours);
+                if (groups != null)
+                {
+                    var (a, na, b, nb) = groups.Value;
+                    var pick = Distance(a, b) < 24 ? null : Luma(a) <= Luma(b) ? (na >= (na + nb) * .25 ? a : b) : (nb >= (na + nb) * .25 ? b : a);
+                    // The group's commonest colour: the fur's own flat colour, where its average would be pulled toward
+                    // the other colour by the soft edge between them.
+                    var members = new List<double[]>();
+                    foreach (var c in colours)
+                        if (pick == null || Distance(c, pick) <= Distance(c, pick == a ? b : a))
+                            members.Add(c);
+                    lidMain = Mode(members) ?? lidMain;
+                    if (eye.Split && pick != null)
+                    {
+                        var rest = colours.FindAll(c => !members.Contains(c));
+                        other = Mode(rest);
+                    }
+                }
+            }
+
+            eye.LidColour = lidMain;
+            // Lash lines in the outline's colour, or on fur too dark for that to show, a lighter shade of the fur. On
+            // an eye between two patches, the outline's colour if either is light enough for it to show.
+            eye.Line = Math.Abs(Luma(lidMain) - Luma(eye.Ink)) > 60 || (other != null && Math.Abs(Luma(other) - Luma(eye.Ink)) > 60)
+                ? null : Lighter(lidMain);
+            // Seeded from fur close to that colour (not a lighter glow drawn round the eye), or if too little is, from
+            // its wider run.
+            var rim = new List<(int G, int X, int Y)>();
+            foreach (var limitTo in eye.LidSpot ? new[] { 20.0, 35.0, near } : new[] { 35.0, near })
+            {
+                rim.Clear();
+                foreach (var t in touching)
+                    if (Distance(t.C, lidMain) <= limitTo || (other != null && Distance(t.C, other) <= limitTo))
+                        rim.Add((t.G, t.X, t.Y));
+                if (rim.Count >= touching.Count / 4)
+                    break;
+            }
+
+            // Each covered pixel is a blend of the rim fur, the nearer the more (inverse square distance), so the fur's
+            // own shading carries on across the eye smoothly, with no streaks from single rim pixels...
             for (var gy = 0; gy < gh; gy++)
                 for (var gx = 0; gx < gw; gx++)
                 {
                     var g = gy * gw + gx;
-                    if (!inside[g])
+                    if (!inside[g] || rim.Count == 0)
                         continue;
-                    int best = -1;
-                    var bestDistance = double.MaxValue;
+                    double total = 0, r = 0, gg = 0, b = 0;
                     foreach (var (rg, rx, ry) in rim)
                     {
                         double d = (rx - gx) * (rx - gx) + (ry - gy) * (ry - gy);
-                        if (d < bestDistance)
-                        {
-                            bestDistance = d;
-                            best = rg;
-                        }
+                        var weight = 1 / (d * d + 1);
+                        total += weight;
+                        r += weight * field[0][rg];
+                        gg += weight * field[1][rg];
+                        b += weight * field[2][rg];
                     }
 
-                    if (best >= 0)
-                        for (var ch = 0; ch < 3; ch++)
-                            field[ch][g] = field[ch][best];
+                    field[0][g] = r / total;
+                    field[1][g] = gg / total;
+                    field[2][g] = b / total;
                 }
 
-            // ...then over-relaxed sweeps soften the seams between them into a gentle blend.
-            var sweeps = Math.Max(8, (int)(Math.Min(eye.Rx, eye.Ry) * .6));
+            // ...then a few light sweeps soften the seams between them just enough to take off the jaggies: a patch's
+            // edge carries on across the closed eye as a clean line, as an artist would draw it, not a smudge of both.
+            var sweeps = 6;
             for (var sweep = 0; sweep < sweeps; sweep++)
                 for (var gy = 1; gy < gh - 1; gy++)
                     for (var gx = 1; gx < gw - 1; gx++)
@@ -551,20 +864,169 @@ namespace BAIby.Character
                         {
                             var f = field[ch];
                             var mean = (f[g - 1] + f[g + 1] + f[g - gw] + f[g + gw]) / 4;
-                            f[g] += 1.85 * (mean - f[g]);
+                            f[g] += .9 * (mean - f[g]);
                         }
                     }
+
+            // On an eye between two patches the blend of the two is pulled apart into a clean edge across the lid, as an
+            // artist would draw it, not a soft smudge of both.
+            if (other != null)
+            {
+                double[] axis = { other[0] - lidMain[0], other[1] - lidMain[1], other[2] - lidMain[2] };
+                var span = axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2];
+                for (var g = 0; g < gw * gh; g++)
+                    if (inside[g] && span > 0)
+                    {
+                        var t = 0.0;
+                        for (var ch = 0; ch < 3; ch++)
+                            t += (field[ch][g] - lidMain[ch]) * axis[ch];
+                        t = Math.Max(0, Math.Min(1, t / span));
+                        var u = Math.Max(0, Math.Min(1, (t - .4) / .2));
+                        u = u * u * (3 - 2 * u);
+                        // Off the line between the two (a blush's pink) is mostly dropped too: a cheek's blush does
+                        // not run up over a closed eye.
+                        for (var ch = 0; ch < 3; ch++)
+                        {
+                            var off = field[ch][g] - (lidMain[ch] + t * axis[ch]);
+                            field[ch][g] = lidMain[ch] + u * axis[ch] + off * .3;
+                        }
+                    }
+            }
+
+            // Where the breed names the fur to take the lid from, the lid leans to it: the rim right round such an eye
+            // is often a lighter glow drawn there, which would show as a pale disc.
+            if (eye.LidSpot)
+                for (var g = 0; g < gw * gh; g++)
+                    if (inside[g])
+                    {
+                        var here = new[] { field[0][g], field[1][g], field[2][g] };
+                        var to = other != null && Distance(here, other) < Distance(here, lidMain) ? other : lidMain;
+                        for (var ch = 0; ch < 3; ch++)
+                            field[ch][g] = field[ch][g] * .4 + to[ch] * .6;
+                    }
+
+            // The fur's grain, so a lid on speckled or brushed fur is not a flat smooth patch: each covered pixel takes
+            // the fine detail (the pixel less its neighbours' average) of a rim pixel picked by its position. On smooth
+            // fur that detail is nothing. Detail far beyond the usual (a patch's edge) is left out.
+            var grain = new List<double[]>();
+            foreach (var (rg, rx, ry) in rim)
+            {
+                int x = rx + x0, y = ry + y0;
+                if (!Sample(pixels, width, height, bottomUp, x, y, out var c))
+                    continue;
+                double[] sum = { 0, 0, 0 };
+                var n = 0;
+                for (var dy = -1; dy <= 1; dy++)
+                    for (var dx = -1; dx <= 1; dx++)
+                        if ((dx != 0 || dy != 0) && Sample(pixels, width, height, bottomUp, x + dx, y + dy, out var nc))
+                        {
+                            for (var ch = 0; ch < 3; ch++)
+                                sum[ch] += nc[ch];
+                            n++;
+                        }
+                if (n == 8)
+                    grain.Add(new[] { c[0] - sum[0] / 8, c[1] - sum[1] / 8, c[2] - sum[2] / 8 });
+            }
+
+            if (grain.Count >= 8)
+            {
+                var sizes = grain.ConvertAll(d => Math.Abs(Luma(d)));
+                sizes.Sort();
+                var cap = sizes[sizes.Count / 2] * 3 + 4;
+                grain.RemoveAll(d => Math.Abs(Luma(d)) > cap);
+            }
 
             for (var k = 0; k < region.Count; k++)
             {
                 var g = (region[k].Y - y0) * gw + (region[k].X - x0);
-                eye.Lid[k] = new[]
-                {
-                    Math.Max(0, Math.Min(255, field[0][g])), Math.Max(0, Math.Min(255, field[1][g])),
-                    Math.Max(0, Math.Min(255, field[2][g])),
-                };
+                var detail = grain.Count >= 8 ? grain[(int)((uint)(region[k].X * 73856093 ^ region[k].Y * 19349663) % (uint)grain.Count)] : null;
+                eye.Lid[k] = new double[3];
+                for (var ch = 0; ch < 3; ch++)
+                    eye.Lid[k][ch] = Math.Max(0, Math.Min(255, field[ch][g] + (detail == null ? 0 : detail[ch])));
             }
         }
+
+        // The main colour of a set of fur samples: split in two by colour (two-means from the darkest and lightest),
+        // and the larger group's average.
+        private static double[] Dominant(List<double[]> samples)
+        {
+            var groups = TwoMeans(samples);
+            if (groups == null)
+                return null;
+            var (a, na, b, nb) = groups.Value;
+            // Two near-equal groups of nearly the same colour are one: their average.
+            if (Distance(a, b) < 24)
+                return new[] { (a[0] * na + b[0] * nb) / (na + nb), (a[1] * na + b[1] * nb) / (na + nb), (a[2] * na + b[2] * nb) / (na + nb) };
+            return na >= nb ? a : b;
+        }
+
+        // Fur samples split in two by colour (two-means from the darkest and lightest): each group's average and size.
+        private static (double[] A, int NA, double[] B, int NB)? TwoMeans(List<double[]> samples)
+        {
+            if (samples.Count == 0)
+                return null;
+            double[] a = samples[0], b = samples[0];
+            foreach (var c in samples)
+            {
+                if (Luma(c) < Luma(a))
+                    a = c;
+                if (Luma(c) > Luma(b))
+                    b = c;
+            }
+
+            a = (double[])a.Clone();
+            b = (double[])b.Clone();
+            int na = 0, nb = 0;
+            for (var pass = 0; pass < 8; pass++)
+            {
+                var sa = new double[3];
+                var sb = new double[3];
+                na = nb = 0;
+                foreach (var c in samples)
+                {
+                    var toA = Distance(c, a) <= Distance(c, b);
+                    var sum = toA ? sa : sb;
+                    for (var ch = 0; ch < 3; ch++)
+                        sum[ch] += c[ch];
+                    if (toA)
+                        na++;
+                    else
+                        nb++;
+                }
+
+                for (var ch = 0; ch < 3; ch++)
+                {
+                    if (na > 0)
+                        a[ch] = sa[ch] / na;
+                    if (nb > 0)
+                        b[ch] = sb[ch] / nb;
+                }
+            }
+
+            return (a, na, b, nb);
+        }
+
+        // The commonest colour among samples (binned, then that bin's average): the fur's own flat colour, where an
+        // average would be pulled toward an ear, a blush or the shadow next to it.
+        private static double[] Mode(List<double[]> samples)
+        {
+            var bins = new Dictionary<int, (int N, double R, double G, double B)>();
+            foreach (var c in samples)
+            {
+                var key = ((int)c[0] >> 4) << 8 | ((int)c[1] >> 4) << 4 | ((int)c[2] >> 4);
+                bins.TryGetValue(key, out var bin);
+                bins[key] = (bin.N + 1, bin.R + c[0], bin.G + c[1], bin.B + c[2]);
+            }
+
+            var best = (N: 0, R: 0.0, G: 0.0, B: 0.0);
+            foreach (var bin in bins.Values)
+                if (bin.N > best.N)
+                    best = bin;
+            return best.N == 0 ? null : new[] { best.R / best.N, best.G / best.N, best.B / best.N };
+        }
+
+        private static double[] Lighter(double[] c) =>
+            new[] { c[0] + (255 - c[0]) * .32, c[1] + (255 - c[1]) * .32, c[2] + (255 - c[2]) * .32 };
 
         private static double Luma(double[] c) => .299 * c[0] + .587 * c[1] + .114 * c[2];
 
@@ -606,7 +1068,7 @@ namespace BAIby.Character
                     if (pixels[i + 3] < 128)
                         continue;
                     for (var c = 0; c < 3; c++)
-                        pixels[i + c] = Mix(pixels[i + c], eye.Ink[c], ink);
+                        pixels[i + c] = Mix(pixels[i + c], (eye.Line ?? eye.Ink)[c], ink);
                 }
         }
 

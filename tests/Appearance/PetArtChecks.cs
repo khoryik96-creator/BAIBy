@@ -99,6 +99,21 @@ namespace BAIby.Tests.Appearance
             try { PetEyes.Parse("Hamster/Panda/GrownAwake 1 2 3 4 5 6 7 8 most=3"); }
             catch (FormatException) { threw = true; }
             check(threw, "an eye's reach stays near the eye");
+            var options = PetEyes.Parse("Dog/Shiba/GrownAwake 1 2 3 4 5 6 7 8 lid=1.5,-0.6,0,-1.6 split brow=10,11,12,13")["Dog/Shiba/GrownAwake"];
+            check(options[0].LidSpot && options[0].LidX == 1.5 && options[0].LidY == -.6 && options[1].LidX == 0 && options[1].LidY == -1.6,
+                "a lid spot may differ for the right eye");
+            check(options[0].Split && options[1].Split, "an eye line may say its eyes sit between two patches");
+            check(options[0].BrowX == 10 && options[0].BrowY == 11 && options[1].BrowX == 12 && options[1].BrowY == 13,
+                "an eye line may say where its drawn brows are");
+            var mirrored = PetEyes.Parse("Dog/Beagle/YoungAwake 1 2 3 4 5 6 7 8 lid=0.3,-1.6")["Dog/Beagle/YoungAwake"];
+            check(mirrored[1].LidX == .3 && mirrored[1].LidY == -1.6 && !mirrored[0].Split, "one lid spot serves both eyes");
+            foreach (var bad in new[] { "lid=1", "lid=1,2,3", "lid=9,0", "brow=1,2", "brow=-1,2,3,4", "split split", "most=1.1 most=1.2", "what" })
+            {
+                threw = false;
+                try { PetEyes.Parse("Dog/Shiba/GrownAwake 1 2 3 4 5 6 7 8 " + bad); }
+                catch (FormatException) { threw = true; }
+                check(threw, "a bad eye option is rejected: " + bad);
+            }
         }
 
         private static bool Near(PetEyes.Box box, int x, int y)
