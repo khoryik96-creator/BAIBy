@@ -15,6 +15,10 @@ namespace BAIby.Character
         public static string PosePath(Species species, PetBreed breed, PetCoat coat, string pose) =>
             species + "/" + breed + "/" + coat + "/" + pose;
 
+        // The same pose drawn with its eyes closed, where there is one (PetEyes takes the lids from it): .../{Pose}Closed.
+        public static string ClosedPath(Species species, PetBreed breed, PetCoat coat, string pose) =>
+            PosePath(species, breed, coat, pose) + "Closed";
+
         // A grown-out coat (Fluffy or Overgrown) drawn as its own full pose on the same canvas: .../{Coat}/{Fur}/{Pose}.
         public static string GroomPath(Species species, PetBreed breed, PetCoat coat, CoatState fur, string pose) =>
             species + "/" + breed + "/" + coat + "/" + fur + "/" + pose;

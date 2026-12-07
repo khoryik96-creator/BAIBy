@@ -909,7 +909,11 @@ namespace BAIby.Character
                 // The same pose with its eyes closed, for blinking (only the room's own awake pet).
                 if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
                 {
-                    faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder);
+                    // The coat's own drawing of this pose with its eyes closed, if it has one (not for a grown-out coat,
+                    // drawn apart).
+                    var closedPath = DrawnPetArt.ClosedPath(key.Species, key.Breed, key.Coat, pose);
+                    var closed = !groomed && Exists(DrawnPetArt.Root + closedPath) ? LoadArt(closedPath, width, height) : null;
+                    faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder, closed);
                     // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
                     if (MouthOf(key, pose) is PetMouths.Spot mouth)
                         PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, box);

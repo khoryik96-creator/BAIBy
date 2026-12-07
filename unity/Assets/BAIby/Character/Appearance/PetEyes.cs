@@ -33,6 +33,9 @@ namespace BAIby.Character
         // How far apart (in luma) an eye's fur and its outline must be for a pale-lashed eye to take its partner's dark lashes.
         private const double PairedLine = 35;
 
+        // How far from an eye's middle, in eye radii, a drawn closed eye's lash line is looked for.
+        private const double LineReach = 1.35;
+
         // How far past its box a drawn eye's outline goes, at most, in box radii, for placing brows.
         // The rays that find the eye can run on through a dark patch round it (a Siamese mask), which would put brows
         // far too high.
@@ -173,16 +176,24 @@ namespace BAIby.Character
 
         // Several faces of one pose at once, each on its own copy of the pixels (which are left as they are): the eyes
         // are found, and their lids worked out, only once for them all.
+        // Where there is a drawing of the same pose with its eyes closed (closed: same size and row order), the lids
+        // come from it instead of the fur round each eye: a blink shows it as drawn, and the other faces lay their
+        // lines and brows over its lids with the lash line rubbed out.
         public static byte[][] PaintFaces(byte[] pixels, int width, int height, IReadOnlyList<Box> eyes, bool bottomUp,
-            IReadOnlyList<Face> faces)
+            IReadOnlyList<Face> faces, byte[] closed = null)
         {
             if (pixels == null)
                 throw new ArgumentNullException(nameof(pixels));
             if (pixels.Length != width * height * 4)
                 throw new ArgumentException("The pixels must be width x height RGBA.", nameof(pixels));
+            if (closed != null && closed.Length != pixels.Length)
+                throw new ArgumentException("The closed-eyes drawing must be the pose's size.", nameof(closed));
             var found = eyes == null ? new List<EyeShape>() : FindAll(pixels, width, height, eyes, bottomUp);
             foreach (var shape in found)
                 PrepareLid(pixels, width, height, bottomUp, shape);
+            if (closed != null)
+                foreach (var shape in found)
+                    ReadClosedArt(pixels, closed, width, height, bottomUp, shape, found);
 
             // A pair's lash lines and brows match: where one eye's fur only just missed showing the outline's colour
             // (a little darker round one eye, a shadow), it takes that colour too, not a pale line beside a dark one.
@@ -251,6 +262,10 @@ namespace BAIby.Character
             public bool Split;
             public bool Under;
             public int BrowX = -1, BrowY = -1;
+            // A drawing of the pose with its eyes closed, where there is one: each pixel it changes round this eye (at
+            // X, Y), as drawn and bare (its lash line rubbed out, the lid's fur filled across it), and its lash colour.
+            public List<(int X, int Y, int I, byte[] Closed, double[] Bare)> Art;
+            public double[] ArtLine;
         }
 
         private static EyeShape Find(byte[] pixels, int width, int height, Box eye, bool bottomUp, int side)
@@ -396,6 +411,15 @@ namespace BAIby.Character
             double outer = eye.Side == 0 ? 1 : eye.Side;
             double thick = Math.Max(2, Math.Min(rx, ry) * .3);
             double reachX = rx * 1.25;
+
+            // A blink with a drawing of the eyes closed: the drawing, as it is.
+            if (face == Face.Closed && eye.Art != null)
+            {
+                foreach (var a in eye.Art)
+                    for (var ch = 0; ch < 4; ch++)
+                        pixels[a.I + ch] = a.Closed[ch];
+                return;
+            }
 
             if (face == Face.Scared)
             {
@@ -587,10 +611,276 @@ namespace BAIby.Character
             return (right - left + 1) / 2.0;
         }
 
+        // Reads a drawing of the pose with its eyes closed round one eye: the pixels it changes (nearer this eye than
+        // the other), each as drawn and bare, and the colour of its lash line. The line is what stands out from the
+        // fur round it (lighter or darker than the middle of its neighbourhood); it is rubbed out by filling it across
+        // from the lid's fur on both sides.
+        private static void ReadClosedArt(byte[] pixels, byte[] closed, int width, int height, bool bottomUp, EyeShape eye,
+            List<EyeShape> all)
+        {
+            int x0 = Math.Max(0, (int)(eye.Cx - eye.Rx * Reach)), x1 = Math.Min(width - 1, (int)(eye.Cx + eye.Rx * Reach));
+            int y0 = Math.Max(0, (int)(eye.Cy - eye.Ry * Reach)), y1 = Math.Min(height - 1, (int)(eye.Cy + eye.Ry * Reach));
+            int gw = x1 - x0 + 1, gh = y1 - y0 + 1;
+            if (gw < 3 || gh < 3)
+                return;
+            var changed = new bool[gw * gh];
+            var luma = new double[gw * gh];
+            var count = 0;
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    int x = x0 + gx, y = y0 + gy, i = Index(x, y, width, height, bottomUp), g = gy * gw + gx;
+                    luma[g] = .299 * closed[i] + .587 * closed[i + 1] + .114 * closed[i + 2];
+                    if (closed[i + 3] < 128 || pixels[i + 3] < 128)
+                        continue;
+                    var diff = Math.Abs(closed[i] - pixels[i]) + Math.Abs(closed[i + 1] - pixels[i + 1]) +
+                        Math.Abs(closed[i + 2] - pixels[i + 2]);
+                    if (diff <= 18)
+                        continue;
+                    // A pixel between the two eyes belongs to the nearer.
+                    if (!Nearest(eye, all, x, y))
+                        continue;
+                    changed[g] = true;
+                    count++;
+                }
+
+            if (count < 8)
+                return;
+
+            // Where the drawing happens to match the open eye (its dark outline under the closed lash line) it counts as
+            // changed too: the gaps in what it changes are closed (three pixels), and all of the eye as found is in.
+            var grown = new bool[gw * gh];
+            const int Gap = 3;
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                    if (changed[gy * gw + gx])
+                        for (var dy = -Gap; dy <= Gap; dy++)
+                            for (var dx = -Gap; dx <= Gap; dx++)
+                            {
+                                int nx = gx + dx, ny = gy + dy;
+                                if (nx >= 0 && ny >= 0 && nx < gw && ny < gh)
+                                    grown[ny * gw + nx] = true;
+                            }
+            var closedGaps = new bool[gw * gh];
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var all4 = true;
+                    for (var dy = -Gap; dy <= Gap && all4; dy++)
+                        for (var dx = -Gap; dx <= Gap && all4; dx++)
+                        {
+                            int nx = gx + dx, ny = gy + dy;
+                            if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && !grown[ny * gw + nx])
+                                all4 = false;
+                        }
+                    closedGaps[gy * gw + gx] = all4;
+                }
+            foreach (var (x, y, _) in eye.Region)
+                if (x >= x0 && x <= x1 && y >= y0 && y <= y1)
+                    closedGaps[(y - y0) * gw + x - x0] = true;
+            count = 0;
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var g = gy * gw + gx;
+                    var i = Index(x0 + gx, y0 + gy, width, height, bottomUp);
+                    changed[g] = closedGaps[g] && closed[i + 3] >= 128 && pixels[i + 3] >= 128 &&
+                        Nearest(eye, all, x0 + gx, y0 + gy);
+                    if (changed[g])
+                        count++;
+                }
+
+            // The lash line: changed pixels well off the middle brightness of the 13 x 13 round them, and three pixels more
+            // (a drawn line is soft at its edges).
+            const int R = 6;
+            var line = new bool[gw * gh];
+            var off = new double[gw * gh];
+            var window = new List<double>((2 * R + 1) * (2 * R + 1));
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var g = gy * gw + gx;
+                    if (!changed[g])
+                        continue;
+                    window.Clear();
+                    for (var dy = -R; dy <= R; dy++)
+                        for (var dx = -R; dx <= R; dx++)
+                        {
+                            int nx = gx + dx, ny = gy + dy;
+                            if (nx >= 0 && ny >= 0 && nx < gw && ny < gh)
+                                window.Add(luma[ny * gw + nx]);
+                        }
+                    window.Sort();
+                    off[g] = luma[g] - window[window.Count / 2];
+                }
+
+            // The line is darker than the lid (or, on dark fur, lighter): whichever way the strongest pixels go. Its soft
+            // edge is caught too, but not fur grain the other way.
+            double darker = 0, lighter = 0;
+            for (var g = 0; g < gw * gh; g++)
+                if (changed[g] && Math.Abs(off[g]) > 20)
+                {
+                    if (off[g] < 0)
+                        darker += -off[g];
+                    else
+                        lighter += off[g];
+                }
+            var sign = lighter > darker ? 1 : -1;
+            // It lies across the eye, never out by the nose or a cheek.
+            for (var g = 0; g < gw * gh; g++)
+                line[g] = changed[g] && off[g] * sign > 7 && Near(eye, x0 + g % gw, y0 + g / gw) <= LineReach * LineReach;
+
+            // Its colour: the stronger half of it, as drawn.
+            var strokes = new List<int>();
+            for (var g = 0; g < gw * gh; g++)
+                if (line[g])
+                    strokes.Add(g);
+            if (strokes.Count >= 12)
+            {
+                strokes.Sort((a, b) => Math.Abs(off[b]).CompareTo(Math.Abs(off[a])));
+                double r = 0, gg = 0, b2 = 0;
+                var n = Math.Max(1, strokes.Count / 2);
+                for (var k = 0; k < n; k++)
+                {
+                    var g = strokes[k];
+                    var i = Index(x0 + g % gw, y0 + g / gw, width, height, bottomUp);
+                    r += closed[i];
+                    gg += closed[i + 1];
+                    b2 += closed[i + 2];
+                }
+
+                // Only on fur too dark for the outline's colour: elsewhere the lashes stay in the outline's colour.
+                if (eye.Line != null)
+                    eye.ArtLine = new[] { r / n, gg / n, b2 / n };
+            }
+
+            var wide = (bool[])line.Clone();
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                    if (line[gy * gw + gx])
+                        for (var dy = -3; dy <= 3; dy++)
+                            for (var dx = -3; dx <= 3; dx++)
+                            {
+                                int nx = gx + dx, ny = gy + dy;
+                                if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && changed[ny * gw + nx])
+                                    wide[ny * gw + nx] = true;
+                            }
+
+            // Rub it out: each line pixel starts as the average of the fur in its window, then settles between its
+            // neighbours.
+            var bare = new double[3][];
+            for (var ch = 0; ch < 3; ch++)
+                bare[ch] = new double[gw * gh];
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var g = gy * gw + gx;
+                    var i = Index(x0 + gx, y0 + gy, width, height, bottomUp);
+                    for (var ch = 0; ch < 3; ch++)
+                        bare[ch][g] = closed[i + ch];
+                }
+
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var g = gy * gw + gx;
+                    if (!wide[g])
+                        continue;
+                    double r = 0, gg = 0, b2 = 0, n = 0;
+                    for (var dy = -R; dy <= R; dy++)
+                        for (var dx = -R; dx <= R; dx++)
+                        {
+                            int nx = gx + dx, ny = gy + dy;
+                            if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || wide[ny * gw + nx] || !changed[ny * gw + nx])
+                                continue;
+                            var k = ny * gw + nx;
+                            r += bare[0][k];
+                            gg += bare[1][k];
+                            b2 += bare[2][k];
+                            n++;
+                        }
+                    if (n > 0)
+                    {
+                        bare[0][g] = r / n;
+                        bare[1][g] = gg / n;
+                        bare[2][g] = b2 / n;
+                    }
+                }
+
+            for (var pass = 0; pass < 60; pass++)
+                for (var gy = 1; gy < gh - 1; gy++)
+                    for (var gx = 1; gx < gw - 1; gx++)
+                    {
+                        var g = gy * gw + gx;
+                        if (!wide[g])
+                            continue;
+                        // Only from the drawing's own lid (not the nose or fur it left as it was).
+                        var n = 0;
+                        double r = 0, gg = 0, b2 = 0;
+                        foreach (var k in new[] { g - 1, g + 1, g - gw, g + gw })
+                            if (changed[k])
+                            {
+                                r += bare[0][k];
+                                gg += bare[1][k];
+                                b2 += bare[2][k];
+                                n++;
+                            }
+                        if (n == 0)
+                            continue;
+                        bare[0][g] = r / n;
+                        bare[1][g] = gg / n;
+                        bare[2][g] = b2 / n;
+                    }
+
+            eye.Art = new List<(int X, int Y, int I, byte[] Closed, double[] Bare)>(count);
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var g = gy * gw + gx;
+                    if (!changed[g])
+                        continue;
+                    int x = x0 + gx, y = y0 + gy, i = Index(x, y, width, height, bottomUp);
+                    eye.Art.Add((x, y, i, new[] { closed[i], closed[i + 1], closed[i + 2], closed[i + 3] },
+                        new[] { bare[0][g], bare[1][g], bare[2][g] }));
+                }
+        }
+
+        // Whether a point is no nearer any other eye than this one.
+        private static bool Nearest(EyeShape eye, List<EyeShape> all, int x, int y)
+        {
+            var mine = Near(eye, x, y);
+            foreach (var other in all)
+                if (other != eye && Near(other, x, y) < mine)
+                    return false;
+            return true;
+        }
+
+        // How far a point is from an eye's middle, in eye radii.
+        private static double Near(EyeShape eye, int x, int y)
+        {
+            double dx = (x - eye.Cx) / eye.Rx, dy = (y - eye.Cy) / eye.Ry;
+            return dx * dx + dy * dy;
+        }
+
         // Covers the eye with the fur around it. Where `keep` is given, only pixels with keep(x, y) > 0 are covered (that
         // much, up to 1), so a lowered lid leaves the lower eye showing.
         private static void Fill(byte[] pixels, int width, int height, bool bottomUp, EyeShape eye, Func<int, int, double> keep)
         {
+            if (eye.Art != null)
+            {
+                // The drawn closed eye's bare lid, down to the lid's line.
+                foreach (var a in eye.Art)
+                {
+                    var cover = keep == null ? 1 : Math.Max(0, Math.Min(1, keep(a.X, a.Y)));
+                    if (cover <= 0)
+                        continue;
+                    for (var ch = 0; ch < 3; ch++)
+                        pixels[a.I + ch] = Mix(pixels[a.I + ch], a.Bare[ch], cover);
+                }
+
+                return;
+            }
+
             if (eye.Region == null)
                 PrepareLid(pixels, width, height, bottomUp, eye);
             for (var k = 0; k < eye.Region.Count; k++)
@@ -1122,7 +1412,7 @@ namespace BAIby.Character
                     if (pixels[i + 3] < 128)
                         continue;
                     for (var c = 0; c < 3; c++)
-                        pixels[i + c] = Mix(pixels[i + c], (eye.Line ?? eye.Ink)[c], ink);
+                        pixels[i + c] = Mix(pixels[i + c], (eye.ArtLine ?? eye.Line ?? eye.Ink)[c], ink);
                 }
         }
 

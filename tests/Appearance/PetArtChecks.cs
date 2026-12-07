@@ -88,6 +88,67 @@ namespace BAIby.Tests.Appearance
                 closedChecked++;
             }
 
+            // Drawings of a pose with its eyes closed: each belongs to a pose with known eyes, is its size, matches it
+            // everywhere but round the eyes, and faces painted from it change only the eyes, in either row order.
+            var closedArt = Directory.GetFiles(root, "*AwakeClosed.bytes", SearchOption.AllDirectories);
+            check(closedArt.Length >= 26, "some breeds have their eyes drawn closed (" + closedArt.Length + ")");
+            foreach (var file in closedArt)
+            {
+                var coatFolder = Path.GetDirectoryName(file);
+                var pose = Path.GetFileName(file).Replace("Closed.bytes", "");
+                var breedFolder = Path.GetDirectoryName(coatFolder);
+                var key = PetEyes.Key(Path.GetFileName(Path.GetDirectoryName(breedFolder)), Path.GetFileName(breedFolder), pose);
+                var poseFile = Path.Combine(coatFolder, pose + ".bytes");
+                check(eyes.ContainsKey(key) && File.Exists(poseFile) && File.Exists(file + ".meta"),
+                    file.Substring(root.Length) + " belongs to a pose with known eyes");
+                if (!eyes.TryGetValue(key, out var boxes) || !File.Exists(poseFile))
+                    continue;
+                var size = Png.Size(poseFile);
+                check(Png.Size(file) == size, file.Substring(root.Length) + " is its pose's size");
+                if (Png.Size(file) != size)
+                    continue;
+                var pose0 = Png.Read(poseFile, size.Width, size.Height);
+                var shut = Png.Read(file, size.Width, size.Height);
+                var (left, right) = (boxes[0], boxes[1]);
+                var stray = 0;
+                for (var y = 0; y < size.Height; y++)
+                    for (var x = 0; x < size.Width; x++)
+                    {
+                        var i = (y * size.Width + x) * 4;
+                        if (shut[i + 3] >= 128 && Math.Abs(shut[i] - pose0[i]) + Math.Abs(shut[i + 1] - pose0[i + 1]) +
+                            Math.Abs(shut[i + 2] - pose0[i + 2]) > 18 && !Near(left, x, y) && !Near(right, x, y))
+                            stray++;
+                    }
+                check(stray == 0, file.Substring(root.Length) + " changes only the eyes (" + stray + ")");
+                foreach (var bottomUp in new[] { false, true })
+                {
+                    var source = bottomUp ? Flip(pose0, size.Width, size.Height) : pose0;
+                    var art = bottomUp ? Flip(shut, size.Width, size.Height) : shut;
+                    var all = (PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face));
+                    var painted = PetEyes.PaintFaces(source, size.Width, size.Height, boxes, bottomUp, all, art);
+                    for (var f = 0; f < all.Length; f++)
+                    {
+                        int inside = 0, outside = 0;
+                        for (var y = 0; y < size.Height; y++)
+                            for (var x = 0; x < size.Width; x++)
+                            {
+                                var i = ((bottomUp ? size.Height - 1 - y : y) * size.Width + x) * 4;
+                                if (painted[f][i] == source[i] && painted[f][i + 1] == source[i + 1] &&
+                                    painted[f][i + 2] == source[i + 2] && painted[f][i + 3] == source[i + 3]) continue;
+                                if (Near(left, x, y) || Near(right, x, y)) inside++;
+                                else outside++;
+                            }
+                        check(inside > 0 && outside == 0, file.Substring(root.Length) + " paints a " + all[f] +
+                            " face on its eyes and nothing else (" + inside + ", " + outside + (bottomUp ? ", bottom-up)" : ")"));
+                    }
+                }
+            }
+
+            var wrongSize = false;
+            try { PetEyes.PaintFaces(new byte[16], 2, 2, null, false, new[] { PetEyes.Face.Closed }, new byte[4]); }
+            catch (ArgumentException) { wrongSize = true; }
+            check(wrongSize, "a closed-eyes drawing of another size is rejected");
+
             check(PetEyes.Parse("# none\n\n").Count == 0, "an empty eye list is fine");
             var threw = false;
             try { PetEyes.Parse("Cat/Tabby/GrownAwake 1 2 3"); }
