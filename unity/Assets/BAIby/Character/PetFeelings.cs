@@ -9,7 +9,7 @@ namespace BAIby.Character
     // Feelings on the pet's face (docs/pet-art-spec.md, feelings): drawn stickers (Resources/BAIby/Pets/Stickers, from
     // art/emotion-stickers) laid over the pose where its face is, found from the breed's known eyes. Shy: blush and
     // little hearts. Hurt: a sore bump, pain stars and a tear. Sore (a sick pet's wince): a plaster and a tear stream.
-    // Angry: an anger mark, steam and a red flush, then a storm cloud. Scared: a surprise burst and "!", then a big sweat
+    // Angry: an anger mark beside the head, steam puffing out at both sides of the head, then a storm cloud. Scared: a surprise burst and "!", then a big sweat
     // drop, gloom lines and shivers. Unsure: a question mark. And while it lasts: "Z"s asleep, sparkles when excited, a
     // music note while it purrs. Each sticker sits on the rig, so it moves, flips and scales with the pet; symbols that
     // read one way round are turned back when the pet faces left.
@@ -23,13 +23,17 @@ namespace BAIby.Character
         private enum Move { Bob, Pop, Fall, Rise, Spin, Pulse, Puff, Shiver }
 
         // A sticker's place, from the middle between the eyes in eye spans (right and down are positive), its width in
-        // eye spans, how it moves, when it shows (seconds into the feeling, and until; 0 = to the end), how strong, and
-        // whether it is a symbol that must not be mirrored.
+        // eye spans, how it moves, when it shows (seconds into the feeling, and until; 0 = to the end), how strong,
+        // whether it is a symbol that must not be mirrored, and whether it belongs on a face seen from the front (blush,
+        // tears, steam), which a fish, drawn side on, never shows. A drawing of a pair (two cheeks, two puffs) can be
+        // split: each half then goes Gap eye spans out to its own side, and the width is one half's.
         private readonly struct Sticker
         {
             public Sticker(string name, float x, float y, float size, Move move, float from = 0, float until = 0, float alpha = 1,
-                bool readable = false)
+                bool readable = false, bool face = false, float gap = 0)
             {
+                Face = face;
+                Gap = gap;
                 Name = name;
                 X = x;
                 Y = y;
@@ -50,40 +54,41 @@ namespace BAIby.Character
             public float Until { get; }
             public float Alpha { get; }
             public bool Readable { get; }
+            public bool Face { get; }
+            public float Gap { get; }
         }
 
         private static readonly Dictionary<PetFeeling, Sticker[]> Sets = new Dictionary<PetFeeling, Sticker[]>
         {
             [PetFeeling.Shy] = new[]
             {
-                new Sticker("BlushCheeks", 0, .62f, 1.9f, Move.Bob, alpha: .9f),
+                new Sticker("BlushCheeks", 0, .5f, .62f, Move.Bob, alpha: .9f, face: true, gap: .8f),
                 new Sticker("TinyHearts", 1.05f, -1f, 1.3f, Move.Rise, .3f),
             },
             [PetFeeling.Hurt] = new[]
             {
-                new Sticker("SoreBump", .15f, -1.1f, .9f, Move.Pop),
-                new Sticker("PainStars", .1f, -1.45f, 1.6f, Move.Spin),
-                new Sticker("TearDrop", -.62f, .55f, .6f, Move.Fall, .25f),
+                new Sticker("SoreBump", .15f, -1.1f, .9f, Move.Pop, face: true),
+                new Sticker("PainStars", 0, -1.85f, 1.7f, Move.Spin),
+                new Sticker("TearDrop", -.62f, .55f, .6f, Move.Fall, .25f, face: true),
             },
             [PetFeeling.Sore] = new[]
             {
-                new Sticker("Bandage", .95f, -.85f, .9f, Move.Pop),
-                new Sticker("TearStream", -.5f, .9f, .8f, Move.Bob, .2f),
+                new Sticker("Bandage", .95f, -.85f, .9f, Move.Pop, face: true),
+                new Sticker("TearStream", -.5f, .9f, .8f, Move.Bob, .2f, face: true),
             },
             [PetFeeling.Angry] = new[]
             {
-                new Sticker("RedFlush", 0, .55f, 1.7f, Move.Bob, alpha: .6f),
-                new Sticker("AngerMark", 1.05f, -.95f, 1f, Move.Pulse),
-                new Sticker("SteamPuffs", 0, .6f, 2.4f, Move.Puff, .15f),
-                new Sticker("StormCloud", 0, -1.85f, 1.7f, Move.Bob, 1.1f),
+                new Sticker("AngerMark", 1.5f, -1.2f, .85f, Move.Pulse),
+                new Sticker("SteamPuffs", 0, -.15f, .95f, Move.Puff, .15f, face: true, gap: 1.65f),
+                new Sticker("StormCloud", 0, -2.35f, 2f, Move.Bob, 1.1f),
             },
             [PetFeeling.Scared] = new[]
             {
                 new Sticker("SurpriseBurst", .95f, -1.5f, 1.6f, Move.Pop, 0, .7f),
                 new Sticker("Exclamation", .95f, -1.5f, 1.3f, Move.Pop, 0, 1.1f, readable: true),
-                new Sticker("GloomLines", 0, -.75f, 1.3f, Move.Bob, .5f, alpha: .75f),
+                new Sticker("GloomLines", 0, -1.15f, 1f, Move.Bob, .5f, alpha: .7f, face: true),
                 new Sticker("BigSweat", 1.05f, -.5f, .9f, Move.Fall, .5f),
-                new Sticker("ShiverLines", 0, 1.5f, 3.4f, Move.Shiver, .5f, alpha: .9f),
+                new Sticker("ShiverLines", 0, 1.3f, .9f, Move.Shiver, .5f, alpha: .9f, face: true, gap: 1.85f),
             },
             [PetFeeling.Unsure] = new[]
             {
@@ -139,7 +144,8 @@ namespace BAIby.Character
 
         // Lays the stickers for this frame. The face: the eyes' middle in the awake artwork's own units (from the pose's
         // bottom middle), the span between the eyes, and, for "Z"s, the top of the resting pose.
-        public void Show(float now, Vector2 face, float span, Vector2 restTop, bool asleep, bool excited, bool purring)
+        public void Show(float now, Vector2 face, float span, Vector2 restTop, bool asleep, bool excited, bool purring,
+            bool sideOn)
         {
             used.Clear();
             var age = Age(now);
@@ -148,7 +154,7 @@ namespace BAIby.Character
                 var fade = Strength(now);
                 foreach (var sticker in set)
                 {
-                    if (age < sticker.From || (sticker.Until > 0 && age > sticker.Until))
+                    if (age < sticker.From || (sticker.Until > 0 && age > sticker.Until) || (sideOn && sticker.Face))
                         continue;
                     var local = sticker.Until > 0 ? Mathf.Clamp01((sticker.Until - age) / .2f) : 1;
                     Place(sticker, face, span, age - sticker.From, now, fade * local);
@@ -176,11 +182,25 @@ namespace BAIby.Character
 
         private void Place(Sticker sticker, Vector2 anchor, float span, float t, float now, float alpha)
         {
-            var renderer = Renderer(sticker.Name);
+            if (sticker.Gap <= 0)
+            {
+                Place(sticker, 0, sticker.X, anchor, span, t, now, alpha);
+                return;
+            }
+
+            Place(sticker, -1, sticker.X - sticker.Gap, anchor, span, t, now, alpha);
+            Place(sticker, 1, sticker.X + sticker.Gap, anchor, span, t, now, alpha);
+        }
+
+        // One sticker, or one half of a split one (half -1 is the drawing's left half, 1 its right).
+        private void Place(Sticker sticker, int half, float x, Vector2 anchor, float span, float t, float now, float alpha)
+        {
+            var key = half == 0 ? sticker.Name : sticker.Name + (half < 0 ? " left" : " right");
+            var renderer = Renderer(key, sticker.Name, half);
             if (renderer == null || alpha <= .01f)
                 return;
-            used.Add(sticker.Name);
-            var at = anchor + new Vector2(sticker.X * span, -sticker.Y * span);
+            used.Add(key);
+            var at = anchor + new Vector2(x * span, -sticker.Y * span);
             var width = sticker.Size * span;
             var scale = 1f;
             var angle = 0f;
@@ -245,24 +265,41 @@ namespace BAIby.Character
                 renderer.enabled = true;
         }
 
-        private SpriteRenderer Renderer(string name)
+        private SpriteRenderer Renderer(string key, string name, int half)
         {
-            if (shown.TryGetValue(name, out var renderer))
+            if (shown.TryGetValue(key, out var renderer))
                 return renderer;
             var sprite = Load(name);
+            if (sprite != null && half != 0)
+                sprite = Half(name, sprite, half);
             if (sprite == null)
             {
-                shown[name] = null;
+                shown[key] = null;
                 return null;
             }
 
-            renderer = new GameObject("Feeling " + name).AddComponent<SpriteRenderer>();
+            renderer = new GameObject("Feeling " + key).AddComponent<SpriteRenderer>();
             renderer.transform.SetParent(rig, false);
             renderer.sprite = sprite;
             renderer.sortingOrder = Order;
             renderer.enabled = false;
-            shown[name] = renderer;
+            shown[key] = renderer;
             return renderer;
+        }
+
+        // The left or right half of a pair drawing, centred on its own middle.
+        private static Sprite Half(string name, Sprite whole, int half)
+        {
+            var key = name + (half < 0 ? " left" : " right");
+            if (Sprites.TryGetValue(key, out var sprite))
+                return sprite;
+            var rect = whole.textureRect;
+            var width = rect.width / 2;
+            sprite = Sprite.Create(whole.texture, new Rect(rect.x + (half < 0 ? 0 : width), rect.y, width, rect.height),
+                new Vector2(.5f, .5f), whole.pixelsPerUnit);
+            sprite.name = key;
+            Sprites[key] = sprite;
+            return sprite;
         }
 
         private static Sprite Load(string name)

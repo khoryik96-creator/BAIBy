@@ -77,6 +77,7 @@ namespace BAIby.Character
         private PetFeelings feelings;
         private PetEyes.Box[] faceEyes;
         private Vector2Int faceCanvas;
+        private Vector3 faceSpot;
         private CareCondition condition;
         private float nextWince;
         private Sprite blinkSprite => faceSprites[0];
@@ -489,20 +490,41 @@ namespace BAIby.Character
                 return (mid, Mathf.Max(8, Mathf.Abs(rx - lx)) * scale / ppu);
             }
 
+            if (faceSpot.z > 0 && faceCanvas.x > 0)
+            {
+                var scale = width / faceCanvas.x;
+                return (new Vector2((faceSpot.x - faceCanvas.x / 2f) * scale, (faceCanvas.y - faceSpot.y) * scale) / ppu,
+                    faceSpot.z * scale / ppu);
+            }
+
             return (new Vector2(0, height * .7f / ppu), width * .16f / ppu);
         }
 
-        // Where the Domestic Shorthair's eyes are, for the feeling stickers only: its drawings have no line in Eyes.txt and
-        // never blink (docs/pet-art-spec.md), but a sticker still needs to find its face. Measured on the Neat drawings;
-        // its grown-out drawings share their canvas and floor.
-        private static readonly Dictionary<string, PetEyes.Box[]> StickerEyes = new Dictionary<string, PetEyes.Box[]>
+        // Where the face is on drawn poses with no line in Eyes.txt, for the feeling stickers only: the middle between the
+        // eyes and the span between them, in image pixels from the top-left. The Domestic Shorthair's drawings don't blink
+        // (docs/pet-art-spec.md) and a fish, drawn side on, shows one eye, so for a fish this is that eye and a span to
+        // suit its symbols. Grown-out drawings share their canvas and floor with Neat.
+        private static readonly Dictionary<string, Vector3> StickerFaces = new Dictionary<string, Vector3>
         {
-            ["Cat/DomesticShorthair/YoungAwake"] = new[] { new PetEyes.Box(168, 254, 204, 290), new PetEyes.Box(266, 238, 302, 274) },
-            ["Cat/DomesticShorthair/GrownAwake"] = new[] { new PetEyes.Box(198, 133, 230, 165), new PetEyes.Box(284, 125, 316, 157) },
+            ["Cat/DomesticShorthair/YoungAwake"] = new Vector3(235, 264, 98),
+            ["Cat/DomesticShorthair/GrownAwake"] = new Vector3(257, 145, 86),
+            ["Fish/Angelfish/YoungAwake"] = new Vector3(334, 182, 77),
+            ["Fish/Angelfish/GrownAwake"] = new Vector3(398, 189, 55),
+            ["Fish/Betta/YoungAwake"] = new Vector3(364, 244, 77),
+            ["Fish/Betta/GrownAwake"] = new Vector3(478, 191, 72),
+            ["Fish/Clownfish/YoungAwake"] = new Vector3(352, 272, 77),
+            ["Fish/Clownfish/GrownAwake"] = new Vector3(473, 247, 72),
+            ["Fish/Discus/YoungAwake"] = new Vector3(351, 227, 80),
+            ["Fish/Discus/GrownAwake"] = new Vector3(449, 207, 80),
+            ["Fish/Goldfish/YoungAwake"] = new Vector3(353, 259, 77),
+            ["Fish/Goldfish/GrownAwake"] = new Vector3(477, 244, 72),
+            ["Fish/Guppy/YoungAwake"] = new Vector3(354, 272, 72),
+            ["Fish/Guppy/GrownAwake"] = new Vector3(478, 258, 60),
+            ["Fish/Koi/YoungAwake"] = new Vector3(350, 271, 75),
+            ["Fish/Koi/GrownAwake"] = new Vector3(468, 251, 72),
+            ["Fish/NeonTetraSchool/YoungAwake"] = new Vector3(447, 167, 48),
+            ["Fish/NeonTetraSchool/GrownAwake"] = new Vector3(493, 175, 48),
         };
-
-        private static PetEyes.Box[] StickerEyesOf(Look key, string pose) =>
-            StickerEyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var box) ? box : null;
 
         // The eye boxes for a drawn pose, or null when its eyes are not known (it then never blinks).
         private static PetEyes.Box[] EyesOf(Look key, string pose)
@@ -867,11 +889,15 @@ namespace BAIby.Character
             if (!resting && owner == lookAssets)
             {
                 artFacing = FacingOf(pixels, width, height);
-                // Where its face is, for the feeling stickers: the drawn eyes (Eyes.txt, or StickerEyes for a breed that
-                // doesn't blink), unless the procedural fringe grew the canvas. Set for every room pose, blinking or not,
+                // Where its face is, for the feeling stickers: the drawn eyes (Eyes.txt, or StickerFaces for a pose with
+                // no eye line), unless the procedural fringe grew the canvas. Set for every room pose, blinking or not,
                 // so a pet never borrows the last pet's face.
                 faceCanvas = new Vector2Int(width * downsample, height * downsample);
-                faceEyes = drawn && (key.Fur == CoatState.Neat || drawnFur) ? EyesOf(key, pose) ?? StickerEyesOf(key, pose) : null;
+                var known = drawn && (key.Fur == CoatState.Neat || drawnFur);
+                faceEyes = known ? EyesOf(key, pose) : null;
+                faceSpot = known && faceEyes == null &&
+                    StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot)
+                        ? spot : Vector3.zero;
             }
 
             if (blink)
@@ -1342,7 +1368,7 @@ namespace BAIby.Character
                 ? new Vector2(restSprite.rect.width * .2f, restSprite.rect.height * .95f) / restSprite.pixelsPerUnit
                 : faceAt;
             feelings.Show(now, faceAt, span, restTop, resting > .9f, excited && resting < .05f,
-                resting < .05f && (now - purrStarted < 1.2f || (cued && cue == PetVerb.Pet)));
+                resting < .05f && (now - purrStarted < 1.2f || (cued && cue == PetVerb.Pet)), swims);
             var bend = new PetBody.Bend
             {
                 Head = swims ? 0 : headTurn,
