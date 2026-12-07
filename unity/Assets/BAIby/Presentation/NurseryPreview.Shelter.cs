@@ -29,6 +29,13 @@ namespace BAIby.Presentation
                     adoptable.Add(breed);
             }
 
+            // A visit adopts nothing, so with no breed of this species open yet any breed on offer can stay at the rescue
+            // (otherwise the rescue would stay empty for good).
+            if (adoptable.Count == 0)
+                foreach (var breed in household.PetCatalog.BreedsOf(species))
+                    if (breed.AvailableNow)
+                        adoptable.Add(breed);
+
             // Never a name one of the household's own companions has.
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var companion in household.Companions)
@@ -113,6 +120,7 @@ namespace BAIby.Presentation
 
             view = HouseholdView.Badges;
             ShowJourney(4);
+            RestoreRoomAfterVisit();
             shelterPage.Feedback.text = news;
             ShowProgressNews();
             UpdateStarPill();
@@ -126,7 +134,11 @@ namespace BAIby.Presentation
             meetState = null;
             view = HouseholdView.Badges;
             ShowJourney(4);
+            RestoreRoomAfterVisit();
         }
+
+        // Back from Little Paws: the household's own pet behind the Journey gets its machines and home things again.
+        private void RestoreRoomAfterVisit() => UpdateHelperMachines(household?.Active?.PetState);
 
         private sealed class ShelterPage
         {

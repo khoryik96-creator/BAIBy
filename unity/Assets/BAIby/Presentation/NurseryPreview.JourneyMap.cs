@@ -184,7 +184,7 @@ namespace BAIby.Presentation
                 var stops = trails.Count > 0 ? trails[shown].Stops : new List<Stop>();
                 var width = root.rect.width > 0 ? root.rect.width : 690;
                 var top = trails.Count > 1 ? Top + 100 : Top + 40;
-                stride = Mathf.Min(110, (860 - top) / Mathf.Max(1, stops.Count));
+                stride = Mathf.Min(110, (JourneyPanel.Height - 50 - top) / Mathf.Max(1, stops.Count));
                 // The stop ahead: the first not yet done.
                 var ahead = stops.FindIndex(stop => !stop.Done);
                 for (var i = 0; i < MaxStops; i++)

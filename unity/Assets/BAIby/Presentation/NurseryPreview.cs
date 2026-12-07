@@ -429,7 +429,7 @@ namespace BAIby.Presentation
             UpdateRoutineSlots(session.Routine, state.Care.Preset);
             routine.UpdateDetails(state, DescribeCondition(state) ??
                 $"{state.Name} is settled. Meals, play, bed and a wash each day keep the routine.");
-            UpdateRoutineHelpers(state.Name, false, session.FeederStock, session.FeederCapacity);
+            UpdateRoutineHelpers(state.Name, false);
             var growth = session.Growth;
             var babySlot = household?.Active?.Slot ?? -1;
             development.UpdateDetails(state, age.text, growth, session.Bonding, GrowthChips(babySlot, state, null),

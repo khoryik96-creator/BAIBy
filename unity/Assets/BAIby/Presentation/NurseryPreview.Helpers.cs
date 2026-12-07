@@ -265,7 +265,7 @@ namespace BAIby.Presentation
         }
 
         // The Routine sheet's helper row for the companion on screen; hidden without an owned, switched-on helper.
-        private void UpdateRoutineHelpers(string name, bool pet, int stock, int capacity)
+        private void UpdateRoutineHelpers(string name, bool pet)
         {
             var settings = household?.Helpers ?? HelperSettings.None;
             if (!settings.Any)
@@ -280,49 +280,7 @@ namespace BAIby.Presentation
                 : DogShown ? "Helpers keep things steady. Walks always need you."
                 : RabbitShown ? "Helpers keep things steady. Floor time and hay need you."
                 : "Helpers keep things steady while you're busy.";
-            routine.ShowHelpers(HelperCopyFor(name), line, false, "", false);
-        }
-
-        // Hands-on and free: the player leaves the Sitter a full set of bottles, or fills the cat's feeder.
-        private void StockFeeder()
-        {
-            if (view == HouseholdView.PetRoom)
-            {
-                try
-                {
-                    household.StockPetFeeder(petSlot);
-                }
-                catch (Exception error)
-                {
-                    PaintPetRoom(null, keepStatus: true);
-                    ReportFailure(error, "The feeder couldn't be saved. Please try again.");
-                    return;
-                }
-
-                var pet = FindCompanion(petSlot)?.PetState;
-                PaintPetRoom(pet == null ? null : $"The feeder is full: {pet.Care?.Helpers.Stock ?? 0} portions for {pet.Name}.");
-                routine.Summary.text = HamsterShown
-                    ? "The seed dispenser serves a portion only when the bowl runs low."
-                    : FishShown ? "The auto feeder sprinkles a little food only when the fish is peckish."
-                    : RabbitShown ? "The pellet feeder serves a portion only when the greens run low."
-                    : "The auto-feeder serves a portion only when the bowl runs low.";
-                return;
-            }
-
-            if (session?.State == null)
-                return;
-
-            try
-            {
-                Paint(Reaction.None, session.StockFeeder());
-            }
-            catch (Exception error)
-            {
-                ReportFailure(error, "The bottles couldn't be saved. Please try again.");
-                return;
-            }
-
-            routine.Summary.text = $"The Sitter has {session.FeederStock} bottles ready, for when {session.State.Name} gets hungry.";
+            routine.ShowHelpers(HelperCopyFor(name), line);
         }
 
         // The room shows each helper that is on as its machine (PetVisuals.SetHelpers): the feeder with its food level,

@@ -37,7 +37,7 @@ namespace BAIby.Character
     {
         private const string Art = "BAIby/Pets/";
         private const float PixelsPerUnit = 100;
-        private const int CachedPortraits = 8;
+        private const int CachedPortraits = 12;
         private const float CueDuration = 2.2f;
         private const float NapDuration = 3.6f;
 
@@ -361,6 +361,10 @@ namespace BAIby.Character
             cueStarted = reunionStarted = binkyStarted = helloStarted = -100;
             binkies = 0;
             reunionBounces = 0;
+            // Another pet's feelings never carry over to a pet being met or signed for.
+            mood = 0;
+            trust = 0;
+            drowsy = grumpy = false;
         }
 
         // The health condition's bubble, and whether the newest skill is shy (play shows a quiet rest).
@@ -496,7 +500,13 @@ namespace BAIby.Character
             for (int i = 0; i < portraits.Count; i++)
             {
                 if (portraits[i].Key.Equals(key) && portraits[i].Resting == resting)
-                    return portraits[i].Sprite;
+                {
+                    // The newest use goes to the front, so the oldest unused portrait is the one let go.
+                    var hit = portraits[i];
+                    portraits.RemoveAt(i);
+                    portraits.Insert(0, hit);
+                    return hit.Sprite;
+                }
             }
 
             Sprite sprite = null;

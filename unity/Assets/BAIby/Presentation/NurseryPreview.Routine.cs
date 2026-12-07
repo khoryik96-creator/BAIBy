@@ -44,7 +44,7 @@ namespace BAIby.Presentation
             careTiles.Insert(careTiles.IndexOf(developmentButton) + 1, routineButton);
             Tab(routineButton, RoomTab.Grow);
             routine = new RoutinePanel(Tray("Routine Panel", false, 378), CloseRoutine,
-                ChooseCareStyle, StartAway, EndAway, StockFeeder);
+                ChooseCareStyle, StartAway, EndAway);
         }
 
         // The strip and the panel serve the baby in the nursery and the pet in its room.
@@ -373,7 +373,6 @@ namespace BAIby.Presentation
             public Button EndAwayButton { get; }
             public Button GentleButton { get; }
             public Button StandardButton { get; }
-            public Button StockButton { get; }
             private readonly GameObject awayChoices;
             private readonly Text awayLabel;
             // The sheet's own content sits in `main`; the helpers' row, when shown, lifts it and grows the sheet.
@@ -384,10 +383,9 @@ namespace BAIby.Presentation
             private readonly GameObject helpersRow;
             private readonly Text helpersCopy;
             private readonly Text helpersStock;
-            private readonly Text stockLabel;
 
             public RoutinePanel(RectTransform outer, Action close, Action<CareStyle> chooseStyle,
-                Action<TimeSpan> startAway, Action endAway, Action stock)
+                Action<TimeSpan> startAway, Action endAway)
             {
                 tray = (RectTransform)outer.parent;
                 Root = tray.gameObject;
@@ -438,30 +436,24 @@ namespace BAIby.Presentation
                 EndAwayButton = ActionButton("We're back", content, 0, 1, 8, 90, endAway, Fern, Color.white);
                 EndAwayButton.name = "End away";
 
-                // Helpers: a quiet line of copy, the feeder's stock and the hands-on stock control. No shop link.
+                // Helpers: a quiet line of copy and what the plan looks after. No shop link.
                 var row = Box("Routine Helpers", outer, Vector2.zero, Vector2.right, Vector2.zero, new Vector2(0, HelpersHeight));
                 helpersRow = row.gameObject;
                 helpersCopy = Label("Routine Helpers Copy", row, "", 19, Muted, TextAnchor.MiddleLeft,
                     new Vector2(0, 90), Vector2.right, new Vector2(0, HelpersHeight - 2));
                 FitText(helpersCopy, 14, 19);
                 helpersStock = Label("Routine Helpers Stock", row, "", 22, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 8), new Vector2(0.56f, 0), new Vector2(0, 90), FontStyle.Bold);
+                    new Vector2(0, 8), Vector2.right, new Vector2(0, 90), FontStyle.Bold);
                 FitText(helpersStock, 15, 22);
-                StockButton = ActionButton("Stock feeder", row, 0.56f, 1, 8, 90, stock, Paper, Ink);
-                stockLabel = StockButton.GetComponentInChildren<Text>();
-                FitText(stockLabel, 15, 23);
                 helpersRow.SetActive(false);
                 Root.SetActive(false);
             }
 
-            public void ShowHelpers(string copy, string stock, bool feeder, string action, bool canStock)
+            public void ShowHelpers(string copy, string line)
             {
                 helpersRow.SetActive(true);
                 helpersCopy.text = copy;
-                helpersStock.text = stock;
-                StockButton.gameObject.SetActive(feeder);
-                StockButton.interactable = canStock;
-                stockLabel.text = action;
+                helpersStock.text = line;
                 Resize(true);
             }
 

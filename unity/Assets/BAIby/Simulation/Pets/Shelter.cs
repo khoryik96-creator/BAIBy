@@ -89,13 +89,20 @@ namespace BAIby.Simulation.Pets
         public static (int Helped, string Name, int Stars)? TitleWaiting(ShelterRecord record) =>
             record.Titles < Titles.Count && record.Helped >= Titles[record.Titles].Helped ? Titles[record.Titles] : ((int, string, int)?)null;
 
-        // Celebrates the next title reached: its stars (0 when none waits) and the record after.
-        public static (ShelterRecord Record, int Stars) Celebrate(ShelterRecord record)
+        // Celebrates every title reached and not yet celebrated: their stars together (0 when none waits), the newest
+        // title's name, and the record after.
+        public static (ShelterRecord Record, int Stars, string Title) Celebrate(ShelterRecord record)
         {
-            var title = TitleWaiting(record);
-            return title.HasValue
-                ? (new ShelterRecord(record.Helped, record.Visits, record.LastDay, record.Wall, record.Titles + 1), title.Value.Stars)
-                : (record, 0);
+            var stars = 0;
+            string name = null;
+            while (TitleWaiting(record) is (int, string, int) title)
+            {
+                record = new ShelterRecord(record.Helped, record.Visits, record.LastDay, record.Wall, record.Titles + 1);
+                stars += title.Item3;
+                name = title.Item2;
+            }
+
+            return (record, stars, name);
         }
 
         // The title held now (the last celebrated), or null before the first.

@@ -714,7 +714,8 @@ namespace BAIby.Application
                             photos.Add(new ShelterPhoto((PetBreed)breed, (PetCoat)coat, (string)photo.Attribute("name")));
                     }
 
-                    var day = long.TryParse((string)sheltered.Attribute("day"), out var visitDay) ? visitDay : long.MinValue;
+                    var day = long.TryParse((string)sheltered.Attribute("day"), System.Globalization.NumberStyles.AllowLeadingSign,
+                        System.Globalization.CultureInfo.InvariantCulture, out var visitDay) ? visitDay : long.MinValue;
                     manifest = manifest.WithShelter(new ShelterRecord(Number("helped"), Number("visits"), day, photos, Number("titles")));
                 }
 

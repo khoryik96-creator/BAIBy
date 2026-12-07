@@ -23,9 +23,12 @@ static class ShelterChecks
         Ensure(r3 == VisitResult.FoundFamily && home.Helped == 1 && home.Visits == 0 && home.Wall.Count == 1 && home.Wall[0].Name == "Pip",
             "the third visit finds a family and a photo for the wall");
         Ensure(Shelter.TitleWaiting(home)?.Name == "Kind helper" && Shelter.TitleNow(home) == null, "the first title waits");
-        var (titled, stars) = Shelter.Celebrate(home);
-        Ensure(stars == 15 && Shelter.TitleNow(titled) == "Kind helper" && Shelter.Celebrate(titled).Stars == 0 &&
+        var (titled, stars, name) = Shelter.Celebrate(home);
+        Ensure(stars == 15 && name == "Kind helper" && Shelter.TitleNow(titled) == "Kind helper" && Shelter.Celebrate(titled).Stars == 0 &&
                Shelter.NextTitle(titled)?.Name == "Foster friend", "a title pays once");
+        var behind = Shelter.Celebrate(new ShelterRecord(6, 0, 20, null, 1));
+        Ensure(behind.Stars == 25 + 40 && behind.Title == "Rescue hero" && behind.Record.Titles == 3,
+            "titles reached but not yet celebrated are all paid together");
         var many = new ShelterRecord(20, 9, 3, Enumerable.Repeat(guest, 30), 9);
         Ensure(many.Visits == Shelter.VisitsToHome - 1 && many.Wall.Count == Shelter.WallSize && many.Titles == Shelter.Titles.Count &&
                Shelter.NextTitle(many) == null, "the record keeps to its limits");

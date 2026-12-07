@@ -909,8 +909,7 @@ namespace BAIby.Application
             var (visited, result) = Simulation.Pets.Shelter.Visit(shelter, PetCareDays.DayNumber(now()), guest);
             if (result == VisitResult.AlreadyToday)
                 return (result, null, 0);
-            var title = Simulation.Pets.Shelter.TitleWaiting(visited);
-            var (celebrated, stars) = Simulation.Pets.Shelter.Celebrate(visited);
+            var (celebrated, stars, title) = Simulation.Pets.Shelter.Celebrate(visited);
             var shelterBefore = shelter;
             var progressBefore = progress;
             var newsBefore = pendingNews;
@@ -936,7 +935,7 @@ namespace BAIby.Application
                 throw;
             }
 
-            return (result, title?.Name, stars);
+            return (result, title, stars);
         }
 
         // Buys an upgrade's next level with stars: ready at once, or building with a countdown (levels 3 to 5).

@@ -289,7 +289,7 @@ namespace BAIby.Presentation
                     ? $"{state.Name} is settled. Greens twice, floor time, hay, a groom and the litter keep the routine."
                     : $"{state.Name} is settled. Two meals, playtime, a brush and the evening nap keep the routine."));
             if (session.HasHelpers)
-                UpdateRoutineHelpers(state.Name, true, session.FeederStock, session.FeederCapacity);
+                UpdateRoutineHelpers(state.Name, true);
             else
                 routine.HideHelpers();
             var meals = Math.Min(GrowthTunables.Default.RecoveryMeals, RoutineCalendar.MealWindows(care.Routine));
