@@ -490,6 +490,7 @@ namespace BAIby.Presentation
 
                 var meter = species.Meters[i].Meter;
                 petMeters[i].Label.text = MeterName(meter);
+                petMeters[i].Meter.SetIcon(NeedIcon(MeterName(meter)));
                 petMeters[i].Meter.Tint(MeterColor(meter));
                 petMeters[i].Set(state.Meter(meter));
                 petMeters[i].Meter.SetFloor(PetFloor(state, meter));

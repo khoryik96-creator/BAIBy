@@ -26,12 +26,18 @@ namespace BAIby.Presentation
         private static readonly Color FernDeep = Hex(0x3B5F4C);
         private static readonly Color FernSoft = Hex(0xE2EEE6);
         // Pastel tiles.
-        private static readonly Color Peach = Hex(0xFBE3D6);
-        private static readonly Color Lilac = Hex(0xECE5F7);
-        private static readonly Color Sky = Hex(0xE1ECF6);
-        private static readonly Color Mint = Hex(0xDDF0EE);
-        private static readonly Color Butter = Hex(0xFBF0CF);
-        private static readonly Color Blush = Hex(0xF9E1E4);
+        private static readonly Color Peach = Hex(0xFFE4DE);
+        private static readonly Color Lilac = Hex(0xECE6FF);
+        private static readonly Color Sky = Hex(0xDFF0FC);
+        private static readonly Color Mint = Hex(0xDCF4EC);
+        private static readonly Color Butter = Hex(0xFFF1C7);
+        private static readonly Color Blush = Hex(0xFFE3EA);
+        // The toy-box accents: a coral alert for a low need, the star pill's gold and its darker edge, and the
+        // floating glass panel's surface.
+        private static readonly Color Coral = Hex(0xFF6B5B);
+        private static readonly Color StarGold = Hex(0xFFC93C);
+        private static readonly Color StarEdge = Hex(0xC9921A);
+        private static readonly Color PanelGlass = new Color(1, 1, 1, 0.86f);
         // Text on the warm chips: butter, blush and the sage chip.
         private static readonly Color ButterInk = Hex(0x7A5A14);
         private static readonly Color BlushInk = Hex(0x8E2F3E);
@@ -51,9 +57,12 @@ namespace BAIby.Presentation
         // Canvas units per mockup pixel at the 390 px phone target.
         private const float PxUnits = 720f / 390f;
         private const float SideMargin = 30;
-        private const float SheetChrome = 47;
+        private const float SheetChrome = 64;
         private const float SheetTopPad = 30;
-        private const float SheetBottomPad = 17;
+        private const float SheetBottomPad = 34;
+        // The glass panel floats this far in from the screen's sides and bottom; its contents sit PanelPad further in.
+        private const float PanelInset = 18;
+        private const float PanelPad = 14;
 
         private static float Px(float pixels) => pixels * PxUnits;
 
@@ -65,6 +74,36 @@ namespace BAIby.Presentation
             new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1);
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
+
+        // The icon colour on a pastel action disc: a deep shade of the disc's own hue.
+        private static Color TileInk(Color tint)
+        {
+            if (tint == Peach)
+                return Hex(0xC7402E);
+            if (tint == Sky)
+                return Hex(0x1F6FA8);
+            if (tint == Lilac)
+                return Hex(0x5A3FC0);
+            if (tint == Mint)
+                return Hex(0x1F7A62);
+            if (tint == Butter)
+                return Hex(0x8A5F00);
+            if (tint == Blush)
+                return Hex(0xB23A55);
+            if (tint == FernSoft)
+                return FernDeep;
+            return Ink;
+        }
+
+        // A hard, toy-like edge under a control: a solid copy of its shape, dropped a little in a darker colour.
+        private static void Chunky(GameObject target, Color edge, float drop = 9)
+        {
+            var shade = target.GetComponent<UnityEngine.UI.Shadow>();
+            if (shade == null)
+                shade = target.AddComponent<UnityEngine.UI.Shadow>();
+            shade.effectColor = edge;
+            shade.effectDistance = new Vector2(0, -drop);
+        }
 
         // Headings, names and numbers use Fredoka; body text Nunito Bold; buttons and labels Nunito ExtraBold.
         private enum TextRole { Body, Strong, Heading }

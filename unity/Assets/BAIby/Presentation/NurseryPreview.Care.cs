@@ -46,9 +46,10 @@ namespace BAIby.Presentation
                 new Vector2(-StackWidth / 2, -HeaderTop - HeaderRow), new Vector2(StackWidth / 2, -HeaderTop));
             header = top.gameObject;
             headerCard = Box("Header Card", top, new Vector2(0, 1), Vector2.one, new Vector2(0, -HeaderRow), Vector2.zero);
-            Card(headerCard, Glass, Px(24));
+            // A solid white card with a chunky edge, like a toy.
+            Chunky(Card(headerCard, Paper, Px(28), 0).gameObject, WithAlpha(ShadowInk, 0.14f), 9);
+            // The need bubbles float on the room, no card behind them.
             needsCard = Box("Needs Card", top, new Vector2(0, 1), Vector2.one, Vector2.zero, Vector2.zero);
-            Card(needsCard, Glass, Px(22));
 
             homeChip = IconButton("Home", headerCard, "Home", ShowHome, Mist);
             var dot = Box("Home Attention", homeChip.transform, Vector2.one, Vector2.one,
@@ -76,11 +77,11 @@ namespace BAIby.Presentation
             PlaceMeters(new[] { satiety, comfort, energy, cleanliness, health });
         }
 
-        // Rings share the needs card's width evenly.
+        // Need bubbles share the needs row's width evenly.
         private static void PlaceMeters(IReadOnlyList<NeedMeter> meters)
         {
             for (var i = 0; i < meters.Count; i++)
-                meters[i].Place(i / (float)meters.Count, (i + 1) / (float)meters.Count, 64, 10, 28);
+                meters[i].Place(i / (float)meters.Count, (i + 1) / (float)meters.Count, 88, 8, 0);
         }
 
         private void BuildCareSheet(RectTransform panel)
@@ -147,23 +148,39 @@ namespace BAIby.Presentation
             status.rectTransform.offsetMax = new Vector2(-Px(12), -Px(8));
         }
 
-        // A pastel action tile: an icon on a soft badge above its label.
+        // A round action button: a pastel disc (the Badge) with a deep-coloured icon, and a short caption under it. The
+        // tile itself stays clear and takes the taps over its whole slot; the disc is the drawn button, so tinting
+        // button.image tints the disc. PlaceTileRow sizes the disc to the tile (TileDisc).
         private static Button CareTile(string objectName, Transform parent, string label, string icon, Color tint, Action action)
         {
             var button = ActionButton(objectName, parent, 0, 1, 0, 0, action, tint, Ink);
-            SoftShapes.Radius(button.image, Px(20));
+            var slot = button.image;
+            slot.sprite = null;
+            slot.color = new Color(1, 1, 1, 0);
             button.gameObject.AddComponent<PressBounce>();
             var text = button.GetComponentInChildren<Text>();
             text.text = label;
-            FitText(text, 18, 26);
+            SetRole(text, TextRole.Heading);
+            FitText(text, 18, 24);
             text.rectTransform.anchorMin = Vector2.zero;
-            text.rectTransform.anchorMax = new Vector2(1, 0.38f);
-            text.rectTransform.offsetMin = new Vector2(6, 4);
-            text.rectTransform.offsetMax = new Vector2(-6, 0);
-            var badge = Box("Badge", button.transform, new Vector2(0.5f, 0.66f), new Vector2(0.5f, 0.66f),
-                new Vector2(-28, -28), new Vector2(28, 28));
-            SoftShapes.Radius(Surface(badge, new Color(1, 1, 1, 0.75f)), Px(12));
-            IconAt("Icon", badge, icon, Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(20));
+            text.rectTransform.anchorMax = Vector2.right;
+            text.rectTransform.offsetMin = new Vector2(0, 0);
+            text.rectTransform.offsetMax = new Vector2(0, 30);
+            var badge = Box("Badge", button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+            badge.pivot = new Vector2(0.5f, 1);
+            badge.sizeDelta = new Vector2(Px(64), Px(64));
+            var disc = Surface(badge, tint);
+            SoftShapes.Disc(disc);
+            SoftShapes.Lift(disc.gameObject);
+            disc.GetComponent<UnityEngine.UI.Shadow>().effectColor = WithAlpha(ShadowInk, 0.14f);
+            button.targetGraphic = disc;
+            var mark = Surface(Box("Icon", badge, new Vector2(0.25f, 0.25f), new Vector2(0.75f, 0.75f), Vector2.zero,
+                Vector2.zero), TileInk(tint));
+            mark.sprite = Icon(icon);
+            mark.preserveAspect = true;
+            mark.enabled = mark.sprite != null;
+            var fit = button.gameObject.AddComponent<TileDisc>();
+            fit.Disc = badge;
             return button;
         }
 
@@ -326,7 +343,7 @@ namespace BAIby.Presentation
             var t = Mathf.Clamp01((safeArea.rect.height - 1120f) / 440f);
             return new SheetMetrics
             {
-                Tile = Mathf.Lerp(96, 128, t),
+                Tile = Mathf.Lerp(140, 176, t),
                 Row = Mathf.Lerp(80, 88, t),
                 Gap = Mathf.Lerp(14, 18, t),
                 Bottom = Mathf.Lerp(6, 10, t),
@@ -368,6 +385,13 @@ namespace BAIby.Presentation
                 rect.anchorMax = new Vector2(end / total, 0);
                 rect.offsetMin = new Vector2(i == from ? 0 : gap / 2, bottom);
                 rect.offsetMax = new Vector2(i == to - 1 ? 0 : -gap / 2, bottom + height);
+                var disc = rect.GetComponent<TileDisc>();
+                if (disc != null)
+                {
+                    var row = ((RectTransform)rect.parent).rect.width;
+                    disc.Fit(row * tiles[i].Weight / total - gap, height);
+                }
+
                 start = end;
             }
         }
