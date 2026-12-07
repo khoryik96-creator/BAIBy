@@ -568,6 +568,8 @@ namespace BAIby.Presentation
             {
                 if (!Shown)
                     return;
+                // Above the present and the hand hints, which lift themselves to the top every frame.
+                root.SetAsLastSibling();
                 var size = path.rect.size;
                 if (!Mathf.Approximately(size.y, laidOut))
                     Layout(size);
@@ -756,6 +758,7 @@ namespace BAIby.Presentation
             {
                 if (!Shown)
                     return;
+                root.SetAsLastSibling();
                 // The card springs in, then the confetti keeps falling and wraps back to the top.
                 var k = Mathf.Clamp01((now - shownAt) / 0.35f) - 1;
                 card.localScale = Vector3.one * Mathf.Max(0.01f, 1 + 2.7f * k * k * k + 1.7f * k * k);
