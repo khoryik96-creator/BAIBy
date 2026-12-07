@@ -70,6 +70,7 @@ namespace BAIby.Presentation
             volunteering = true;
             meeting = guest;
             meetState = new MeetState(guest.Personality);
+            missesThisStep = 0;
             view = HouseholdView.Rescue;
             ApplyHouseholdView();
             title.text = "Little Paws Rescue";
@@ -78,7 +79,9 @@ namespace BAIby.Presentation
             // Little Paws, not the pet's own room: no helper machines or home things around the guest.
             petStage.SetHelpers(false, false, false, false, 0, 0);
             petStage.SetHomeProps(0);
-            PreviewCandidate(guest, guest.Personality == Personality.Shy);
+            PreviewCandidate(guest, false);
+            petStage.SetTrust(0);
+            petStage.SetMood(guest.Personality == Personality.Shy ? -0.5f : 0);
             petStage.PlayArrival();
             var visit = household.Shelter.Visits + 1;
             rescue.Done = "Say goodbye for today";

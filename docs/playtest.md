@@ -452,7 +452,7 @@ The included character is a prototype asset for checking animation and game feed
 | Step | Expected |
 | --- | --- |
 | + Adopt → A pet → a species | "Little Paws Rescue": Robin introduces three pets, each with a name, breed, personality (Shy, Playful, Calm or Curious) and a short story. "Or choose a breed yourself" opens the breed picker (every breed, earned and premium, as before). |
-| Tap a pet | "Meet Pip": five ways to say hello. The right one for its personality brings it closer ("trust 1 of 3"); a slip makes it back off and Robin gives a tip. |
+| Tap a pet | "Meet Pip": five ways to say hello. The right one for its personality brings it closer ("trust 1 of 3"); a miss keeps it awake but unsure (a droopy, worried face), says what it did ("sniffs the treat but won't take it yet") and Robin gives a tip; after two misses at the same step Robin names the approach that works and its button turns butter. |
 | Three steps | "Pip chooses you!" (a perfect meeting adds 25 stars), then **Take Pip home** opens the name page with its rescue name, which can be changed. |
 
 ## Premium shop

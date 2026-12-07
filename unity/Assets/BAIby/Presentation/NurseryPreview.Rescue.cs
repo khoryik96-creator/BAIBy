@@ -24,6 +24,8 @@ namespace BAIby.Presentation
         // meeting the same pet again and again pays nothing.
         private bool rescuedPerfect;
         private MeetState meetState;
+        // Misses at the current step: after two, Robin names the approach that works and its button lights up.
+        private int missesThisStep;
 
         private void BuildRescuePanel() =>
             rescue = new RescuePanel(Tray("Rescue Panel", false, RescuePanel.Height), RescueBack, MeetCandidate,
@@ -75,8 +77,12 @@ namespace BAIby.Presentation
 
             meeting = rescueCandidates[index];
             meetState = new MeetState(meeting.Personality);
+            missesThisStep = 0;
             DisarmGesture();
-            PreviewCandidate(meeting, meeting.Personality == Personality.Shy);
+            // Awake from the start: a shy pet keeps its distance and looks a little worried, but never naps.
+            PreviewCandidate(meeting, false);
+            petStage.SetTrust(0);
+            petStage.SetMood(meeting.Personality == Personality.Shy ? -0.5f : 0);
             petStage.PlayArrival();
             rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState,
                 $"{meeting.Name} is a little unsure of you. How will you say hello?");
@@ -90,10 +96,13 @@ namespace BAIby.Presentation
             var (next, outcome) = Rescue.Try(meetState, approach);
             meetState = next;
             string line;
+            Approach? suggest = null;
             switch (outcome)
             {
                 case MeetOutcome.Chosen:
                     PreviewCandidate(meeting, false);
+                    petStage.SetTrust(2);
+                    petStage.SetMood(1);
                     petStage.PlayReunion(3, 0.22f);
                     line = volunteering
                         ? $"{meeting.Name} is so happy you came!"
@@ -102,23 +111,49 @@ namespace BAIby.Presentation
                             : $"{meeting.Name} chooses you!";
                     break;
                 case MeetOutcome.Closer:
+                    missesThisStep = 0;
                     PreviewCandidate(meeting, false);
+                    petStage.SetTrust(Math.Min(2, next.Step));
+                    petStage.SetMood(0.4f * next.Step);
                     petStage.PlayArrival();
                     line = ApproachLine(meeting.Name, approach, true);
                     break;
                 default:
-                    PreviewCandidate(meeting, true);
-                    line = ApproachLine(meeting.Name, approach, false) + " Robin whispers: " + Rescue.Hint(meeting.Personality);
+                    // Not yet: it stays awake and looks unsure, and each miss says what happened, so every try shows.
+                    missesThisStep++;
+                    PreviewCandidate(meeting, false);
+                    petStage.SetTrust(0);
+                    petStage.SetMood(-0.8f);
+                    line = ApproachLine(meeting.Name, approach, false);
+                    if (missesThisStep >= 2)
+                    {
+                        suggest = Rescue.PathFor(meeting.Personality)[next.Step];
+                        line += $" Robin whispers: try \"{RescuePanel.ApproachName(suggest.Value)}\".";
+                    }
+                    else
+                    {
+                        line += " Robin whispers: " + Rescue.Hint(meeting.Personality);
+                    }
+
                     break;
             }
 
             rescue.ShowMeet(meeting, BreedLabel(meeting.Breed), meetState, line);
+            if (suggest.HasValue)
+                rescue.Suggest(suggest.Value);
         }
 
         private static string ApproachLine(string name, Approach approach, bool liked)
         {
             if (!liked)
-                return $"{name} backs away a little. Not yet.";
+                switch (approach)
+                {
+                    case Approach.SitQuietly: return $"{name} peeks at you, then looks away. Not yet.";
+                    case Approach.OfferHand: return $"{name} isn't ready to sniff your hand yet.";
+                    case Approach.Treat: return $"{name} sniffs the treat but won't take it yet.";
+                    case Approach.Stroke: return $"{name} ducks away from your hand. Not yet.";
+                    default: return $"{name} isn't in the mood to play yet.";
+                }
             switch (approach)
             {
                 case Approach.SitQuietly: return $"You sit quietly. {name} creeps a little closer.";
@@ -269,7 +304,7 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            private static string ApproachName(Approach approach)
+            public static string ApproachName(Approach approach)
             {
                 switch (approach)
                 {
@@ -332,6 +367,13 @@ namespace BAIby.Presentation
             {
                 for (var i = 0; i < approaches.Length; i++)
                     approaches[i].image.color = Approaches[i] == armed ? FernSoft : Mist;
+            }
+
+            // The approach Robin suggests after two misses, in butter until something is chosen.
+            public void Suggest(Approach approach)
+            {
+                for (var i = 0; i < approaches.Length; i++)
+                    approaches[i].image.color = Approaches[i] == approach ? Butter : Mist;
             }
 
             // The guide line while a gesture is in progress.
