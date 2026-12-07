@@ -7,6 +7,8 @@ Cat/BritishShorthair/GrownAwake 121 246 195 302 240 246 313 303
 Cat/BritishShorthair/YoungAwake 119 252 192 309 234 252 306 309
 Cat/Calico/GrownAwake 134 154 201 219 243 156 309 219
 Cat/Calico/YoungAwake 91 176 201 251 252 175 362 251
+Cat/DomesticShorthair/GrownAwake 198 133 230 165 284 125 316 157
+Cat/DomesticShorthair/YoungAwake 168 254 204 290 266 238 302 274
 Cat/MaineCoon/GrownAwake 161 161 201 195 229 150 269 189
 Cat/MaineCoon/YoungAwake 113 232 166 295 201 232 256 287
 Cat/Ragdoll/GrownAwake 137 167 195 220 246 158 307 220

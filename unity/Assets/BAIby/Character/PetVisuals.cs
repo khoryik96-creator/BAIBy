@@ -500,14 +500,10 @@ namespace BAIby.Character
             return (new Vector2(0, height * .7f / ppu), width * .16f / ppu);
         }
 
-        // Where the face is on drawn poses with no line in Eyes.txt, for the feeling stickers only: the middle between the
-        // eyes and the span between them, in image pixels from the top-left. The Domestic Shorthair's drawings don't blink
-        // (docs/pet-art-spec.md) and a fish, drawn side on, shows one eye, so for a fish this is that eye and a span to
-        // suit its symbols. Grown-out drawings share their canvas and floor with Neat.
+        // Where a fish's face is, for the feeling stickers only: fish have no line in Eyes.txt (no eyelids) and, drawn
+        // side on, show one eye, so this is that eye in image pixels from the top-left and a span to suit its symbols.
         private static readonly Dictionary<string, Vector3> StickerFaces = new Dictionary<string, Vector3>
         {
-            ["Cat/DomesticShorthair/YoungAwake"] = new Vector3(235, 264, 98),
-            ["Cat/DomesticShorthair/GrownAwake"] = new Vector3(257, 145, 86),
             ["Fish/Angelfish/YoungAwake"] = new Vector3(334, 182, 77),
             ["Fish/Angelfish/GrownAwake"] = new Vector3(398, 189, 55),
             ["Fish/Betta/YoungAwake"] = new Vector3(364, 244, 77),
