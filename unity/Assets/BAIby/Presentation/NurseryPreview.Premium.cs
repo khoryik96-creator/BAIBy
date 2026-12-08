@@ -711,7 +711,7 @@ namespace BAIby.Presentation
             }
 
             // A helper machine's picture, loaded once.
-            private static Sprite Load(string name)
+            internal static Sprite Load(string name)
             {
                 if (Machines.TryGetValue(name, out var cached) && cached != null)
                     return cached;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BAIby.Simulation;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -22,6 +23,11 @@ namespace BAIby.Presentation
         private bool petTouchDragging;
         private float lastStroke = -1;
         private Vector2 lastStrokeAt;
+
+        // Recent boops on the pet: a few are fun, but tapping on and on makes it cross (be gentle!).
+        private readonly Queue<float> boopTimes = new Queue<float>();
+        private const int BoopsTooMany = 6;
+        private const float BoopWindow = 3.5f;
 
         private const float DragPixels = 18;
         private const float StrokeEvery = 0.28f;
@@ -129,6 +135,20 @@ namespace BAIby.Presentation
             lastBoop = now;
             if (petTouchOnPet)
             {
+                boopTimes.Enqueue(now);
+                while (boopTimes.Count > 0 && now - boopTimes.Peek() > BoopWindow)
+                    boopTimes.Dequeue();
+                if (boopTimes.Count >= BoopsTooMany && petStage.Feeling == BAIby.Character.PetFeeling.None)
+                {
+                    boopTimes.Clear();
+                    petStage.Boop();
+                    petStage.Feel(BAIby.Character.PetFeeling.Angry, 2.6f);
+                    return;
+                }
+
+                // A sick pet winces at a poke.
+                if (petStage.Condition == CareCondition.Sick && petStage.Feeling == BAIby.Character.PetFeeling.None)
+                    petStage.Feel(BAIby.Character.PetFeeling.Hurt, 1.8f);
                 petStage.Boop();
                 FloatHearts(3);
                 PetVoice(FindCompanion(petSlot).PetState.Species);

@@ -72,8 +72,9 @@ namespace BAIby.Presentation
             UpdateThought();
             UpdateUpgrades();
             UpdateGesture();
+            UpdateGoalGuide();
             ExpireTopHint();
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (Input.GetKeyDown(KeyCode.Escape) && !CloseGoalOverlays())
                 GoBack();
 
             refreshIn -= Time.unscaledDeltaTime;

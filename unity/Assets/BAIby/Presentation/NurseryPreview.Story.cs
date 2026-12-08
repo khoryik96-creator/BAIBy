@@ -96,6 +96,7 @@ namespace BAIby.Presentation
 
             ShowCertificate(companion, true);
             FloatHearts(6, "Star");
+            roadAfterArrival = true;
         }
 
         private void ShowCertificate(HouseholdCompanion companion, bool arrival)
@@ -128,6 +129,10 @@ namespace BAIby.Presentation
                 ShowPetRoom(companion, $"Welcome home, {companion.Name}! Have a look around your new room.");
             else
                 ShowHome();
+            // Straight after the first adoption: the road ahead, once, so the long goals are clear from day one.
+            if (roadAfterArrival && companion?.PetState != null && !RoadSeen)
+                ShowRoad();
+            roadAfterArrival = false;
         }
 
         // The room's opening line on the first seven days (once a day per pet), or a gotcha day's certificate.
@@ -178,6 +183,8 @@ namespace BAIby.Presentation
             }
         }
 
+        // Getting the home ready, picture first: three big round buttons (a bed, a bowl, a toy, or what the species needs),
+        // a green glow on the next one, a tick on each one set out, and Bring home once all three are ready.
         private sealed class HomeReadyPanel
         {
             public const float Height = 470;
@@ -185,11 +192,14 @@ namespace BAIby.Presentation
             private readonly Text heading;
             private readonly Text line;
             private readonly Button[] items = new Button[3];
+            private readonly Image[] discs = new Image[3];
+            private readonly Image[] marks = new Image[3];
             private readonly Text[] labels = new Text[3];
+            private readonly GameObject[] ticks = new GameObject[3];
             private readonly bool[] done = new bool[3];
             private readonly Button bring;
             private readonly Text bringLabel;
-            private string[] names = new string[3];
+            private (string Label, string Icon, Color Tint)[] things = new (string, string, Color)[3];
             private string pet;
 
             public GameObject Root { get; }
@@ -197,50 +207,61 @@ namespace BAIby.Presentation
             public HomeReadyPanel(RectTransform content, Action back, Action bringHome)
             {
                 Root = content.parent.gameObject;
-                heading = Label("Home Ready Heading", content, "Get the home ready", 34, Ink, TextAnchor.MiddleLeft,
+                heading = Label("Home Ready Heading", content, "Get the home ready", 38, Ink, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(heading, 24, 34);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 10, 66);
+                FitText(heading, 26, 38);
+                PlaceFromTop(heading.rectTransform, 0, 0.72f, 8, 66);
                 var backButton = ActionButton("Home ready back", content, 0.73f, 1, 0, 0, back, Mist, Ink);
                 backButton.GetComponentInChildren<Text>().text = "Back";
                 PlaceFromTop((RectTransform)backButton.transform, 0.73f, 1, 12, 66, 3, 3);
-                SoftShapes.Round(backButton.image, 1f);
+                SoftShapes.Pill(backButton.image);
 
-                line = Label("Home Ready Line", content, "", 22, Ink, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(line, 15, 22);
-                PlaceFromTop(line.rectTransform, 0, 1, 72, 136);
+                line = Label("Home Ready Line", content, "", 26, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero, FontStyle.Bold);
+                FitText(line, 18, 26);
+                PlaceFromTop(line.rectTransform, 0, 1, 70, 116);
 
                 for (var i = 0; i < items.Length; i++)
                 {
                     var index = i;
-                    var top = 142 + i * 80;
-                    var button = ActionButton("Home ready item " + i, content, 0, 1, 0, 0, () => Tick(index), Mist, Ink);
-                    PlaceFromTop((RectTransform)button.transform, 0, 1, top, top + 72, 3, 3);
-                    var label = button.GetComponentInChildren<Text>();
-                    FitText(label, 15, 23);
-                    SoftShapes.Radius(button.image, Px(18));
-                    SoftShapes.Lift(button.gameObject);
+                    var button = CareTile("Home ready item " + i, content, "", "Rest", Lilac, () => Tick(index));
                     items[i] = button;
-                    labels[i] = label;
+                    var badge = button.transform.Find("Badge");
+                    discs[i] = badge.GetComponent<Image>();
+                    marks[i] = badge.Find("Icon").GetComponent<Image>();
+                    labels[i] = button.GetComponentInChildren<Text>();
+                    // A green tick on the corner once it is set out.
+                    var tick = Box("Done", badge, Vector2.one, Vector2.one, new Vector2(-40, -40), new Vector2(4, 4));
+                    SoftShapes.Disc(Surface(tick, Color.white));
+                    SoftShapes.Disc(Surface(Box("Ground", tick, Vector2.zero, Vector2.one, new Vector2(4, 4), new Vector2(-4, -4)),
+                        Hex(0x2EA56C)));
+                    IconAt("Check", tick, "Check", Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, 24);
+                    ticks[i] = tick.gameObject;
                 }
 
-                bring = ActionButton("Bring pet home", content, 0, 1, 0, 0, bringHome, Fern, Color.white);
+                bring = ActionButton("Bring pet home", content, 0, 1, 0, 0, bringHome, Coral, Color.white);
                 bringLabel = bring.GetComponentInChildren<Text>();
-                FitText(bringLabel, 16, 24);
-                PlaceFromTop((RectTransform)bring.transform, 0, 1, 386, 458, 3, 3);
-                SoftShapes.Round(bring.image, 1f);
-                SoftShapes.Lift(bring.gameObject);
+                SetRole(bringLabel, TextRole.Heading);
+                FitText(bringLabel, 22, 34);
+                PlaceFromTop((RectTransform)bring.transform, 0, 1, 362, 452, 3, 3);
+                SoftShapes.Pill(bring.image);
+                Chunky(bring.gameObject, Hex(0xC9463A), 9);
+                bring.gameObject.AddComponent<PressBounce>();
                 Root.SetActive(false);
             }
 
             public void Show(Species species, string name)
             {
                 pet = name;
-                names = species == Species.Fish ? new[] { "Fill the tank with fresh water", "Plant the water plants", "Sprinkle a few flakes" }
-                    : species == Species.Rabbit ? new[] { "Set up the hutch", "Fill the hay rack", "Lay out the litter tray" }
-                    : species == Species.Hamster ? new[] { "Fluff the bedding", "Fill the seed bowl", "Set up the wheel" }
-                    : species == Species.Dog ? new[] { "Lay out a cosy bed", "Fill the water bowl", "Find a squeaky toy" }
-                    : new[] { "Lay out a cosy bed", "Fill the food bowl", "Find a feather toy" };
+                things = species == Species.Fish
+                    ? new[] { ("Water", "Bath", Sky), ("Plants", "Growth", Mint), ("Flakes", "Feed", Butter) }
+                    : species == Species.Rabbit
+                    ? new[] { ("Hutch", "Home", Peach), ("Hay", "Feed", Butter), ("Litter", "Wash", Sky) }
+                    : species == Species.Hamster
+                    ? new[] { ("Bedding", "Rest", Lilac), ("Seeds", "Bowl", Butter), ("Wheel", "Play", Sky) }
+                    : species == Species.Dog
+                    ? new[] { ("Bed", "Rest", Lilac), ("Water", "Bowl", Sky), ("Toy", "Plush", Peach) }
+                    : new[] { ("Bed", "Rest", Lilac), ("Food", "Bowl", Butter), ("Toy", "Plush", Peach) };
                 for (var i = 0; i < done.Length; i++)
                     done[i] = false;
                 Refresh();
@@ -250,7 +271,12 @@ namespace BAIby.Presentation
 
             private void Tick(int index)
             {
-                done[index] = true;
+                if (!done[index])
+                {
+                    done[index] = true;
+                    Sfx("pop", 0.7f);
+                }
+
                 Refresh();
                 if (Array.TrueForAll(done, d => d))
                     bring.Select();
@@ -258,19 +284,42 @@ namespace BAIby.Presentation
 
             private void Refresh()
             {
+                // Lay the three in a row once the sheet has its width.
+                var row = new List<(Button, float)>();
+                foreach (var item in items)
+                    row.Add((item, 1f));
+                PlaceTileRow(row, 0, row.Count, 0, 220, 16);
+                foreach (var item in items)
+                {
+                    var rect = (RectTransform)item.transform;
+                    rect.anchorMin = new Vector2(rect.anchorMin.x, 1);
+                    rect.anchorMax = new Vector2(rect.anchorMax.x, 1);
+                    rect.offsetMin = new Vector2(rect.offsetMin.x, -350);
+                    rect.offsetMax = new Vector2(rect.offsetMax.x, -126);
+                }
+
                 var count = 0;
+                var next = -1;
                 for (var i = 0; i < items.Length; i++)
                 {
                     if (done[i])
                         count++;
-                    labels[i].text = (done[i] ? "Done · " : string.Empty) + names[i];
-                    items[i].image.color = done[i] ? FernSoft : Mist;
-                    labels[i].color = done[i] ? FernDeep : Ink;
+                    else if (next < 0)
+                        next = i;
+                    var (label, icon, tint) = things[i];
+                    labels[i].text = label;
+                    marks[i].sprite = Icon(icon);
+                    marks[i].color = TileInk(tint);
+                    discs[i].color = done[i] ? FernSoft : tint;
+                    ticks[i].SetActive(done[i]);
                 }
 
+                for (var i = 0; i < items.Length; i++)
+                    SetWantedRing(items[i], i == next);
                 var all = count == items.Length;
-                line.text = all ? $"Everything is ready for {pet}!" : $"Before {pet} comes home, set out a few things. {count} of 3 ready.";
+                line.text = all ? $"All ready for {pet}!" : $"Set out {3 - count} {(3 - count == 1 ? "thing" : "things")} for {pet}";
                 bring.interactable = all;
+                bring.image.color = all ? Coral : WithAlpha(Coral, 0.45f);
                 bringLabel.text = $"Bring {pet} home";
             }
         }
