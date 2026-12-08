@@ -88,14 +88,20 @@ namespace BAIby.Tests.Appearance
                 closedChecked++;
             }
 
-            // Drawings of a pose with its eyes closed: each belongs to a pose with known eyes, is its size, matches it
-            // everywhere but round the eyes, and faces painted from it change only the eyes, in either row order.
-            var closedArt = Directory.GetFiles(root, "*AwakeClosed.bytes", SearchOption.AllDirectories);
-            check(closedArt.Length >= 26, "some breeds have their eyes drawn closed (" + closedArt.Length + ")");
-            foreach (var file in closedArt)
+            // Drawings of a pose's eyes closed or for a feeling: each belongs to a pose with known eyes, is its size,
+            // matches it everywhere but round the eyes, and faces painted with it change only the eyes, in either row
+            // order.
+            var faceNames = ((PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face))).ToDictionary(f => f.ToString());
+            var drawnFaces = Directory.GetFiles(root, "*Awake*.bytes", SearchOption.AllDirectories)
+                .Where(f => !Path.GetFileName(f).EndsWith("Awake.bytes")).ToArray();
+            check(drawnFaces.Count(f => f.EndsWith("Closed.bytes")) >= 26, "some breeds have their eyes drawn closed");
+            foreach (var file in drawnFaces)
             {
                 var coatFolder = Path.GetDirectoryName(file);
-                var pose = Path.GetFileName(file).Replace("Closed.bytes", "");
+                var name = Path.GetFileNameWithoutExtension(file);
+                var at = name.IndexOf("Awake", StringComparison.Ordinal) + "Awake".Length;
+                var pose = name.Substring(0, at);
+                check(faceNames.TryGetValue(name.Substring(at), out var drawnFace), file.Substring(root.Length) + " is drawn for a face");
                 var breedFolder = Path.GetDirectoryName(coatFolder);
                 var key = PetEyes.Key(Path.GetFileName(Path.GetDirectoryName(breedFolder)), Path.GetFileName(breedFolder), pose);
                 var poseFile = Path.Combine(coatFolder, pose + ".bytes");
@@ -125,7 +131,10 @@ namespace BAIby.Tests.Appearance
                     var source = bottomUp ? Flip(pose0, size.Width, size.Height) : pose0;
                     var art = bottomUp ? Flip(shut, size.Width, size.Height) : shut;
                     var all = (PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face));
-                    var painted = PetEyes.PaintFaces(source, size.Width, size.Height, boxes, bottomUp, all, art);
+                    var painted = drawnFace == PetEyes.Face.Closed
+                        ? PetEyes.PaintFaces(source, size.Width, size.Height, boxes, bottomUp, all, art)
+                        : PetEyes.PaintFaces(source, size.Width, size.Height, boxes, bottomUp, all, null,
+                            new Dictionary<PetEyes.Face, byte[]> { [drawnFace] = art });
                     for (var f = 0; f < all.Length; f++)
                     {
                         int inside = 0, outside = 0;

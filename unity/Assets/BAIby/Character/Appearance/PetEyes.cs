@@ -178,9 +178,10 @@ namespace BAIby.Character
         // are found, and their lids worked out, only once for them all.
         // Where there is a drawing of the same pose with its eyes closed (closed: same size and row order), the lids
         // come from it instead of the fur round each eye: a blink shows it as drawn, and the other faces lay their
-        // lines and brows over its lids with the lash line rubbed out.
+        // lines and brows over its lids with the lash line rubbed out. A face drawn for the pose (drawn: the pose's
+        // size and row order, clear away from the eyes) is laid on as drawn instead of painted.
         public static byte[][] PaintFaces(byte[] pixels, int width, int height, IReadOnlyList<Box> eyes, bool bottomUp,
-            IReadOnlyList<Face> faces, byte[] closed = null)
+            IReadOnlyList<Face> faces, byte[] closed = null, IReadOnlyDictionary<Face, byte[]> drawn = null)
         {
             if (pixels == null)
                 throw new ArgumentNullException(nameof(pixels));
@@ -188,6 +189,10 @@ namespace BAIby.Character
                 throw new ArgumentException("The pixels must be width x height RGBA.", nameof(pixels));
             if (closed != null && closed.Length != pixels.Length)
                 throw new ArgumentException("The closed-eyes drawing must be the pose's size.", nameof(closed));
+            if (drawn != null)
+                foreach (var face in drawn)
+                    if (face.Value == null || face.Value.Length != pixels.Length)
+                        throw new ArgumentException("A drawn face must be the pose's size.", nameof(drawn));
             var found = eyes == null ? new List<EyeShape>() : FindAll(pixels, width, height, eyes, bottomUp);
             foreach (var shape in found)
                 PrepareLid(pixels, width, height, bottomUp, shape);
@@ -208,6 +213,16 @@ namespace BAIby.Character
             for (var f = 0; f < faces.Count; f++)
             {
                 painted[f] = (byte[])pixels.Clone();
+                // A face drawn for this pose (its eyes and brows; clear everywhere else) is laid on as it is.
+                if (drawn != null && drawn.TryGetValue(faces[f], out var art))
+                {
+                    for (var i = 0; i < art.Length; i += 4)
+                        if (art[i + 3] > 0)
+                            for (var ch = 0; ch < 4; ch++)
+                                painted[f][i + ch] = art[i + ch];
+                    continue;
+                }
+
                 foreach (var shape in found)
                     PaintOne(painted[f], width, height, shape, bottomUp, faces[f]);
             }

@@ -913,7 +913,19 @@ namespace BAIby.Character
                     // drawn apart).
                     var closedPath = DrawnPetArt.ClosedPath(key.Species, key.Breed, key.Coat, pose);
                     var closed = !groomed && Exists(DrawnPetArt.Root + closedPath) ? LoadArt(closedPath, width, height) : null;
-                    faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder, closed);
+                    // And its eyes drawn for any feeling (a breed whose painted lids can't follow its face).
+                    Dictionary<PetEyes.Face, byte[]> drawnFaces = null;
+                    if (!groomed)
+                        foreach (var face in FaceOrder)
+                        {
+                            var facePath = DrawnPetArt.FacePath(key.Species, key.Breed, key.Coat, pose, face.ToString());
+                            if (face == PetEyes.Face.Closed || !Exists(DrawnPetArt.Root + facePath))
+                                continue;
+                            if (drawnFaces == null)
+                                drawnFaces = new Dictionary<PetEyes.Face, byte[]>();
+                            drawnFaces[face] = LoadArt(facePath, width, height);
+                        }
+                    faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder, closed, drawnFaces);
                     // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
                     if (MouthOf(key, pose) is PetMouths.Spot mouth)
                         PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, box);
