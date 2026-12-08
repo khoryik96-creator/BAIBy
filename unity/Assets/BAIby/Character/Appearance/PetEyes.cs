@@ -33,6 +33,11 @@ namespace BAIby.Character
         // How far apart (in luma) an eye's fur and its outline must be for a pale-lashed eye to take its partner's dark lashes.
         private const double PairedLine = 35;
 
+        // Fur at least this light (luma), or brown fur (at least this far between its strongest and weakest channel),
+        // takes a darker lash line where the outline's colour would not show; grey and black fur a lighter one.
+        private const double DarkLineFrom = 90;
+        private const double BrownFrom = 35;
+
         // How far from an eye's middle, in eye radii, a drawn closed eye's lash line is looked for.
         private const double LineReach = 1.35;
 
@@ -764,9 +769,12 @@ namespace BAIby.Character
                     b2 += closed[i + 2];
                 }
 
-                // Only on fur too dark for the outline's colour: elsewhere the lashes stay in the outline's colour.
-                if (eye.Line != null)
-                    eye.ArtLine = new[] { r / n, gg / n, b2 / n };
+                // Only on fur too close to the outline's colour (elsewhere the lashes stay in the outline's colour), and
+                // only a line on the same side of the fur as the painted one: a pale drawn line on mid-tone fur is not used.
+                var drawnLine = new[] { r / n, gg / n, b2 / n };
+                if (eye.Line != null && eye.LidColour != null &&
+                    Luma(drawnLine) < Luma(eye.LidColour) == Luma(eye.Line) < Luma(eye.LidColour))
+                    eye.ArtLine = drawnLine;
             }
 
             var wide = (bool[])line.Clone();
@@ -986,7 +994,7 @@ namespace BAIby.Character
             eye.LidColour = main;
             var outlineShows = Math.Abs(Luma(main) - Luma(eye.Ink)) > 60;
             if (!outlineShows)
-                eye.Line = Lighter(main);
+                eye.Line = LineOn(main);
 
             var field = new double[3][];
             for (var ch = 0; ch < 3; ch++)
@@ -1090,10 +1098,11 @@ namespace BAIby.Character
             }
 
             eye.LidColour = lidMain;
-            // Lash lines in the outline's colour, or on fur too dark for that to show, a lighter shade of the fur. On
-            // an eye between two patches, the outline's colour if either is light enough for it to show.
+            // Lash lines in the outline's colour, or on fur too close to it for that to show, a shade of the fur (darker
+            // on mid-tone and brown fur, lighter on grey and black fur). On an eye between two patches, the outline's colour if either
+            // is light enough for it to show.
             eye.Line = Math.Abs(Luma(lidMain) - Luma(eye.Ink)) > 60 || (other != null && Math.Abs(Luma(other) - Luma(eye.Ink)) > 60)
-                ? null : Lighter(lidMain);
+                ? null : LineOn(lidMain);
             // Seeded from fur close to that colour (not a lighter glow drawn round the eye), or if too little is, from
             // its wider run.
             var rim = new List<(int G, int X, int Y)>();
@@ -1383,6 +1392,14 @@ namespace BAIby.Character
                     best = bin;
             return best.N == 0 ? null : new[] { best.R / best.N, best.G / best.N, best.B / best.N };
         }
+
+        // A lash line on fur too close to the outline's colour for that to show: a darker shade on mid-tone or brown
+        // fur (a pale line there reads as a smudge, a Seal point), a lighter one on grey and black fur.
+        private static double[] LineOn(double[] fur) =>
+            Luma(fur) >= DarkLineFrom || Math.Max(fur[0], Math.Max(fur[1], fur[2])) - Math.Min(fur[0], Math.Min(fur[1], fur[2])) >= BrownFrom
+                ? Darker(fur) : Lighter(fur);
+
+        private static double[] Darker(double[] c) => new[] { c[0] * .4, c[1] * .4, c[2] * .4 };
 
         private static double[] Lighter(double[] c) =>
             new[] { c[0] + (255 - c[0]) * .32, c[1] + (255 - c[1]) * .32, c[2] + (255 - c[2]) * .32 };
