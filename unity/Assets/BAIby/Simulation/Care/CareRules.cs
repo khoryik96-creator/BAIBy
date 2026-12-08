@@ -327,8 +327,11 @@ namespace BAIby.Simulation
             return first.HasValue ? WindowKey(record.CareDay + 1, first.Value) : (long?)null;
         }
 
-        // Whether the companion is in its day nap at the record's checkpoint (a hamster through school hours). Care then
-        // stays gentle: the presentation peeks quietly, and the wheel waits for the evening.
+        // How long a pet woken from its day nap by hands-on care stays up.
+        public static readonly TimeSpan WokenFor = TimeSpan.FromMinutes(45);
+
+        // Whether the companion is in its day nap at the record's checkpoint (a hamster through school hours), and was
+        // not woken by hands-on care in the last WokenFor: any care during the nap wakes it gently.
         public static bool IsNapping(CareRecord record)
         {
             if (record == null)
@@ -338,7 +341,8 @@ namespace BAIby.Simulation
 
             var local = record.Checkpoint.UtcTicks + record.Offset.Ticks;
             var timeOfDay = TimeSpan.FromTicks(((local % TimeSpan.TicksPerDay) + TimeSpan.TicksPerDay) % TimeSpan.TicksPerDay);
-            return RoutineCalendar.IsNapTime(record.Routine, record.Preset, record.WakeTime, timeOfDay);
+            return RoutineCalendar.IsNapTime(record.Routine, record.Preset, record.WakeTime, timeOfDay) &&
+                record.Checkpoint.UtcTicks - record.LastCareAt.UtcTicks >= WokenFor.Ticks;
         }
 
         // A stable key for one meal window of one care day; never 0. Meals sit in the first four moments (a dog's Dawn

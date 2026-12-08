@@ -7,7 +7,7 @@ namespace BAIby.Presentation
 {
     // The rescue meet and greet, hands-on: choosing an approach arms it, and you do it on the pet in the room above
     // the sheet. Sit quietly: don't touch for a few seconds. Offer a hand: hold a finger on the room. Give a treat:
-    // drag the treat up to the pet. Gentle stroke: swipe back and forth three times. Toy: tap four times to wiggle it.
+    // drag the treat up to the pet (from the room, or from the Treat button on the sheet). Gentle stroke: swipe back and forth three times. Toy: tap four times to wiggle it.
     // An icon follows the finger and the pet reacts to each step. Tapping the same approach again does it at once,
     // for anyone who finds the gesture hard.
     public sealed partial class NurseryPreview
@@ -74,7 +74,7 @@ namespace BAIby.Presentation
             {
                 case Approach.SitQuietly: return "Shh... stay still!";
                 case Approach.OfferHand: return $"Hold your finger on {name}!";
-                case Approach.Treat: return $"Drag the treat to {name}!";
+                case Approach.Treat: return $"Drag the treat up to {name}!";
                 case Approach.Stroke: return "Swipe back and forth!";
                 default: return "Tap 4 times!";
             }
@@ -98,7 +98,10 @@ namespace BAIby.Presentation
             // The room above the rescue sheet and below the title card. The sheet's height depends on the screen's shape,
             // so its real top edge is used: the pet stands just above it, and a drag that starts at the pet counts.
             var inRoom = at.y > rescue.TopScreenY && at.y / Mathf.Max(1, Screen.height) < 0.86f;
-            var pressed = Input.GetMouseButtonDown(0) && inRoom;
+            // A treat is dragged up to the pet, and the natural place to pick it up is the Treat button on the sheet: a
+            // drag may start anywhere below the title card.
+            var pressed = Input.GetMouseButtonDown(0) &&
+                (inRoom || (approach == Approach.Treat && at.y / Mathf.Max(1, Screen.height) < 0.86f));
             var held = Input.GetMouseButton(0);
             var released = Input.GetMouseButtonUp(0);
 
@@ -174,7 +177,9 @@ namespace BAIby.Presentation
                 case Approach.Treat:
                     if (released)
                     {
-                        if (at.y - gestureStart.y > Screen.height * 0.12f)
+                        // Up far enough, or from the sheet into the room where the pet is.
+                        if (at.y - gestureStart.y > Screen.height * 0.12f ||
+                            (gestureStart.y <= rescue.TopScreenY && at.y > rescue.TopScreenY + Screen.height * 0.03f))
                         {
                             Complete(approach);
                             return;

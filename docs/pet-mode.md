@@ -236,7 +236,7 @@ One unit is roughly one baby pose. The total is about 33 to 42 units, against 8 
 - **Art cost and consistency.** Commission in layers, run the style check, and add one species at a time.
 - **Untested code.** If the test globs are not widened, pet code goes untested.
 - **Scope dilution.** The baby loop still has parity gaps.
-- **Realism that reads as punishment** (hamster sleep, the cat hopping off). Playtest each. As built, the hamster's day nap asks nothing and closes excused, its Energy comes back through the nap whatever the player does, and only the wheel waits for the evening (no Bond, rhythm or score is lost for school hours).
+- **Realism that reads as punishment** (hamster sleep, the cat hopping off). Playtest each. As built, the hamster's day nap asks nothing and closes excused, its Energy comes back through the nap whatever the player does, and any care during the nap wakes it gently for 45 minutes, so a player who visits by day can always play (no Bond, rhythm or score is lost for school hours). Playtest showed a hamster that could not be woken read as stuck.
 - **Branch conflict.** Generalize the recolor only after the appearance branch merges.
 
 ## Decisions

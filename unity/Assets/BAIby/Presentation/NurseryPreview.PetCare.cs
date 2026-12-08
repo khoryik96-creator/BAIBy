@@ -831,6 +831,10 @@ namespace BAIby.Presentation
                         : $"{name} is too grumpy to play and swats the wand away. Gentle petting will help.";
                 case PetCue.NewTrick:
                     return $"{name} learned a new trick: {DogTricks.Newest(state.Tricks)}! Games of fetch taught it.";
+                case PetCue.WokeUp:
+                    return rabbit
+                        ? $"{name} wakes from a doze with a big stretch and hops over, ready for you!"
+                        : $"{name} wakes with a big yawn and a stretch, blinks at you and is ready to play!";
                 case PetCue.Napping:
                     return rabbit
                         ? $"Shh, {name} is dozing in the hutch. Rabbits rest through the middle of the day; floor time is after school."

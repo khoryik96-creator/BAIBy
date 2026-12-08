@@ -447,7 +447,7 @@ namespace BAIby.Character
             // A feeling of the moment shows first (hurt, scared and angry even over a blink), then a blink, then joy,
             // a frown, tiredness, and sadness.
             var moment = FeelingFace(Feeling);
-            var feel = moment.HasValue && moment != PetEyes.Face.Shy ? moment
+            var feel = moment.HasValue && Feeling != PetFeeling.Shy ? moment
                 : closedNow ? PetEyes.Face.Closed
                 : moment.HasValue ? moment
                 : content ? PetEyes.Face.Happy
@@ -466,7 +466,9 @@ namespace BAIby.Character
         {
             switch (feeling)
             {
-                case PetFeeling.Shy: return PetEyes.Face.Shy;
+                // Shy and pleased (a liked hello, a first stroke): a happy squint under the blush. The lowered shy lids
+                // read as unimpressed on most breeds.
+                case PetFeeling.Shy: return PetEyes.Face.Happy;
                 case PetFeeling.Hurt:
                 case PetFeeling.Sore: return PetEyes.Face.Hurt;
                 case PetFeeling.Angry: return PetEyes.Face.Angry;

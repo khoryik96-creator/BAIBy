@@ -781,7 +781,7 @@ namespace BAIby.Presentation
             if (state.Species == Species.Hamster)
             {
                 if (PetSimulation.IsNapping(state))
-                    return $"{name} is napping in the nest, as hamsters do all day. Peek quietly; the fun starts in the evening.";
+                    return $"{name} is napping in the nest, as hamsters do by day. Tap any care to wake them gently.";
                 if (IsSleepy(state))
                     return $"{name} is yawning. A little snooze would help.";
                 if (state.Meter(PetMeter.Fullness) < low)
@@ -807,7 +807,7 @@ namespace BAIby.Presentation
             if (state.Species == Species.Rabbit)
             {
                 if (PetSimulation.IsNapping(state))
-                    return $"{name} is dozing in the hutch, as rabbits do through the middle of the day. Floor time is after school.";
+                    return $"{name} is dozing in the hutch, as rabbits do through the middle of the day. Tap any care to wake them gently.";
                 if (state.Meter(PetMeter.Hay) < low)
                     return $"{name} is nosing at the hay rack. It's nearly empty.";
                 if (state.Meter(PetMeter.Fullness) < low)
@@ -858,7 +858,7 @@ namespace BAIby.Presentation
             {
                 needsCare = false;
                 if (PetSimulation.IsNapping(state))
-                    return "Napping in the nest";
+                    return "Napping · tap to wake";
                 needsCare = true;
                 if (IsSleepy(state))
                     return "Ready for a snooze";
@@ -890,7 +890,7 @@ namespace BAIby.Presentation
             {
                 needsCare = false;
                 if (PetSimulation.IsNapping(state))
-                    return "Dozing in the hutch";
+                    return "Dozing · tap to wake";
                 needsCare = true;
                 if (state.Meter(PetMeter.Hay) < low)
                     return "Hay rack nearly empty";
