@@ -199,10 +199,10 @@ namespace BAIby.Presentation
                     return $"{name} is ready! Tap it to build {gift} for your pets.";
                 var left = Math.Max(1, aim.Value.Need - goals);
                 var next = NextGoalHint();
-                var more = $"{name}: {left} more {(left == 1 ? "goal" : "goals")} to build {gift}.";
+                var more = $"{left} more {(left == 1 ? "goal" : "goals")} opens the {name}.";
                 return next == null
-                    ? $"{more} Today's goals are all done. New ones come tomorrow!"
-                    : $"{more} Finish today's goals in your pets' rooms. Next up: {next}.";
+                    ? $"{more} Today's goals are done. More tomorrow!"
+                    : $"{more} Next goal: {next}.";
             }
 
             var index = (int)area;
@@ -391,7 +391,7 @@ namespace BAIby.Presentation
         private sealed class GoalRoad
         {
             private const float PathTop = 252;
-            private const float PathBottom = 412;
+            private const float PathBottom = 452;
             private const float Node = 124;
             private const int DotsPerLeg = 4;
 
@@ -532,18 +532,18 @@ namespace BAIby.Presentation
                 avatarPaw = IconAt("Paw", face, "Paw", Hex(0xA87A0E), new Vector2(0.5f, 0.5f), Vector2.zero, 56);
 
                 // What to do next, in words, and the way to today's goals.
-                var card = Box("Road Tip", root, Vector2.zero, new Vector2(1, 0), new Vector2(30, 266), new Vector2(-30, 400));
+                var card = Box("Road Tip", root, Vector2.zero, new Vector2(1, 0), new Vector2(24, 262), new Vector2(-24, 440));
                 SoftShapes.Radius(Surface(card, Color.white), Px(26));
                 Chunky(card.gameObject, WithAlpha(ShadowInk, 0.12f), 6);
-                tip = Label("Tip", card, "", 27, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(tip, 19, 27);
-                tip.rectTransform.offsetMin = new Vector2(26, 8);
-                tip.rectTransform.offsetMax = new Vector2(-232, -8);
+                tip = Label("Tip", card, "", 30, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(tip, 23, 30);
+                tip.rectTransform.offsetMin = new Vector2(24, 10);
+                tip.rectTransform.offsetMax = new Vector2(-206, -10);
                 var today = ActionButton("Today's goals", card, 0, 1, 0, 0, goals, GoalGreenDeep, Color.white);
                 var todayRect = (RectTransform)today.transform;
                 todayRect.anchorMin = todayRect.anchorMax = new Vector2(1, 0.5f);
-                todayRect.offsetMin = new Vector2(-214, -42);
-                todayRect.offsetMax = new Vector2(-18, 42);
+                todayRect.offsetMin = new Vector2(-196, -48);
+                todayRect.offsetMax = new Vector2(-16, 48);
                 SoftShapes.Pill(today.image);
                 FitText(today.GetComponentInChildren<Text>(), 18, 26);
 
