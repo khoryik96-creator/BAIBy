@@ -275,13 +275,6 @@ namespace BAIby.Simulation.Pets
                 refused = true;
                 cue = PetCue.PushesToyAway;
             }
-            else if ((tags & CareTags.Play) != 0 && state.Care.Mood == CareMood.Content && CareRules.IsNapping(state.Care))
-            {
-                // A content hamster sleeps on through its day nap: the wheel waits for the evening. Never a failure, and
-                // a fidgety one is awake anyway, so it may run.
-                refused = true;
-                cue = PetCue.Napping;
-            }
             else
             {
                 var overfed = (tags & CareTags.Meal) != 0 && IsFull(state);
@@ -314,6 +307,11 @@ namespace BAIby.Simulation.Pets
                     boldness = Personality(boldness + definition.Bold);
                 }
             }
+
+            // Care during a hamster's or rabbit's day nap wakes it gently, and the care goes ahead: it stays up a while
+            // after (CareRules.IsNapping), so a player who visits by day can always play.
+            if (!refused && cue == PetCue.Content && CareRules.IsNapping(state.Care))
+                cue = PetCue.WokeUp;
 
             if (refused)
                 tags = CareTags.None;

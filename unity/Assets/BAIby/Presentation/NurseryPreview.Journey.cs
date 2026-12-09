@@ -40,7 +40,9 @@ namespace BAIby.Presentation
             // Straight to what is waiting: a badge to claim first, else a room to build.
             journeyPanel.ShowPage(page >= 0 ? page : Journey.Claimable(household.Journey) == 0 && household.HomeBuildable.HasValue ? 3 : 0);
             journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now));
-            dreamHomePage.Feedback.text = "";
+            // The Home page opens on what to do next for the room being worked toward.
+            var aim = GoalTarget(household.HomeBuilt, household.GoalsMet);
+            dreamHomePage.Feedback.text = aim.HasValue ? AreaTip(aim.Value.Area, household.HomeBuilt, household.GoalsMet) : "";
             shelterPage.Feedback.text = "";
             ShowDreamHome();
             ShowShelter();

@@ -179,11 +179,12 @@ static class RabbitCareChecks
         Equal(CareMood.Content, noon.Care.Mood, "the rabbit is content");
         Equal(true, noon.Bond >= morning.Bond, "and it costs no Bond");
         var dozing = sim.Care(noon, PetVerb.FloorTime);
-        Equal(PetCue.Napping, dozing.Cue, "before lunch a content rabbit dozes on");
-        Equal(noon.Meter(PetMeter.Comfort), dozing.State.Meter(PetMeter.Comfort), "floor time waits for the afternoon");
-        Equal(false, dozing.State.Care.TogetherToday, "and is not counted");
+        Equal(PetCue.WokeUp, dozing.Cue, "floor time wakes a dozing rabbit");
+        Equal(true, dozing.State.Meter(PetMeter.Comfort) > noon.Meter(PetMeter.Comfort), "and the floor time goes ahead");
+        Equal(MomentStatus.Pending, dozing.State.Care.StatusOf(CareMoment.Afternoon), "after-school floor time still waits");
         var hay = sim.Care(noon, PetVerb.Hay);
-        Equal(PetCue.Content, hay.Cue, "the hay rack can be filled round a dozing rabbit");
+        Equal(PetCue.WokeUp, hay.Cue, "filling the hay rack wakes a dozing rabbit too");
+        Equal(true, hay.State.Meter(PetMeter.Hay) > noon.Meter(PetMeter.Hay), "and fills it");
 
         var after = sim.Care(sim.Step(noon, At(3, 16, 0)).State, PetVerb.FloorTime).State;
         Equal(CareReason.PlayOnTime, after.Care.LastReason, "floor time at 16:00 is on time");

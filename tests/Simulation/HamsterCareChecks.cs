@@ -145,13 +145,18 @@ static class HamsterCareChecks
         Near(morning.Meter(PetMeter.Fullness) - 2.4 - 9 * 0.8 - 0.75 * 2.4, afternoon.Meter(PetMeter.Fullness),
             "needs fall slowly while it naps (0.8/h) and at the awake rate either side (2.4/h)");
 
+        // Care during the nap wakes it gently, and the care goes ahead; it stays up a while, then naps on.
         var wheel = sim.Care(napping, PetVerb.Wheel);
-        Equal(PetCue.Napping, wheel.Cue, "the wheel waits for the evening while it naps");
-        Equal(napping.Meter(PetMeter.Exercise), wheel.State.Meter(PetMeter.Exercise), "and gives nothing");
-        Equal(MomentStatus.Pending, wheel.State.Care.StatusOf(CareMoment.Afternoon), "a napping hamster misses no wheel time");
-        Equal(napping.Bond, wheel.State.Bond, "and costs no Bond");
+        Equal(PetCue.WokeUp, wheel.Cue, "the wheel wakes a napping hamster");
+        Equal(true, wheel.State.Meter(PetMeter.Exercise) > napping.Meter(PetMeter.Exercise), "and it runs");
+        Equal(MomentStatus.Pending, wheel.State.Care.StatusOf(CareMoment.Afternoon), "evening wheel time still waits");
+        Equal(true, wheel.State.Bond >= napping.Bond, "and it costs no Bond");
+        Equal(false, PetSimulation.IsNapping(wheel.State), "woken, it is awake");
+        Equal(false, PetSimulation.IsNapping(sim.Step(wheel.State, At(3, 10, 40)).State), "and stays up for a while");
+        Equal(true, PetSimulation.IsNapping(sim.Step(wheel.State, At(3, 11, 0)).State), "then naps on");
+        Equal(PetCue.Content, sim.Care(wheel.State, PetVerb.Wheel).Cue, "awake, more care is ordinary care");
         var peek = sim.Care(napping, PetVerb.GentleHold);
-        Equal(PetCue.Content, peek.Cue, "a gentle peek is welcome");
+        Equal(PetCue.WokeUp, peek.Cue, "a gentle hold wakes it too, and is welcome");
         Equal(true, peek.State.Bond > napping.Bond, "and builds Bond");
         var snack = sim.Care(napping, PetVerb.Bowl);
         Equal(CareReason.MealOutsideWindow, snack.State.Care.LastReason, "food in the day is stashed, not dinner");
@@ -674,8 +679,8 @@ static class HamsterCareChecks
         now = At(5, 10, 0);
         household.AdvanceAll();
         var napping = household.ApplyPetCare(2, PetVerb.Wheel);
-        Equal(PetCue.Napping, napping.Cue, "the household lets a napping hamster sleep");
-        Equal(false, napping.CompletedCareDay, "a wheel it slept through counts for nothing");
+        Equal(PetCue.WokeUp, napping.Cue, "in the household the wheel wakes a napping hamster");
+        Equal(false, napping.CompletedCareDay, "a day-time run is not a full care day");
         Equal(PetCue.VetAllClear, household.VisitPetVet(2).Cue, "the vet is there for a hamster too");
 
         // A young hamster's milestones wait as celebrations in their own manifest element.
