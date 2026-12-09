@@ -504,7 +504,8 @@
     "VetAllClear": 10,
     "SkillBack": 11,
     "Napping": 12,
-    "NewTrick": 13
+    "NewTrick": 13,
+    "WokeUp": 14
   },
   "PetGift": {
     "None": 0,

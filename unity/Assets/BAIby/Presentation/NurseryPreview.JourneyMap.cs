@@ -35,18 +35,25 @@ namespace BAIby.Presentation
                     var friend = false;
                     foreach (var goal in record.Celebrated)
                         friend |= goal == PetJourneyGoal.BestFriend;
+                    var name = companion.Name;
                     trails.Add(new TrailMap.Trail
                     {
-                        Name = companion.Name,
+                        Name = name,
                         Stops = new List<TrailMap.Stop>
                         {
-                            new TrailMap.Stop("Arrival", "Home", true),
-                            new TrailMap.Stop("First trick", "Play", trick),
-                            new TrailMap.Stop("Grown", "Growth", pet.IsGrown),
-                            new TrailMap.Stop("Adventure", "Explore", record.Adventure),
-                            new TrailMap.Stop("Pet show", "Star", record.Show),
-                            new TrailMap.Stop("Best friend", "Heart", friend),
-                            new TrailMap.Stop("Golden years", "Sun", PetJourney.IsSenior(pet)),
+                            new TrailMap.Stop("Arrival", "Home", true, $"{name} came home. The journey starts here!"),
+                            new TrailMap.Stop("First trick", "Play", trick,
+                                $"Care for and play with {name} every day. Their first skill on the Grow tab comes with time."),
+                            new TrailMap.Stop("Grown", "Growth", pet.IsGrown,
+                                $"{name} grows up with steady daily care. The Grow tab shows how close they are."),
+                            new TrailMap.Stop("Adventure", "Explore", record.Adventure,
+                                $"Once {name} is grown, an adventure pops up in their room. Say yes!"),
+                            new TrailMap.Stop("Pet show", "Star", record.Show,
+                                $"After the adventure, a pet show invite pops up in {name}'s room."),
+                            new TrailMap.Stop("Best friend", "Heart", friend,
+                                $"When neighbourhood pets come to play, say yes. One becomes {name}'s best friend."),
+                            new TrailMap.Stop("Golden years", "Sun", PetJourney.IsSenior(pet),
+                                $"From day 150, a grown {name} enjoys cosy golden years."),
                         },
                     });
                 }
@@ -56,7 +63,8 @@ namespace BAIby.Presentation
                     var icons = new[] { "Rattle", "Plush", "Blocks", "Explore", "Talk", "Story", "Report", "Journal", "Star" };
                     var stops = new List<TrailMap.Stop>();
                     for (var i = 0; i < LifeStages.Baby.Count; i++)
-                        stops.Add(new TrailMap.Stop(LifeStages.Baby[i], icons[Math.Min(i, icons.Length - 1)], i <= index));
+                        stops.Add(new TrailMap.Stop(LifeStages.Baby[i], icons[Math.Min(i, icons.Length - 1)], i <= index,
+                            $"{companion.Name} reaches {LifeStages.Baby[i]} with daily care and the chapter goals on the Grow tab."));
                     trails.Add(new TrailMap.Trail { Name = companion.Name, Stops = stops });
                 }
             }
@@ -71,6 +79,7 @@ namespace BAIby.Presentation
             private const float Top = 150;
             private const float NodeSize = 64;
             private const int Steps = 4;
+            private const float HintSpace = 118;
             // The trail winds left, middle, right, middle and back.
             private static readonly float[] Lanes = { 0.2f, 0.5f, 0.8f, 0.5f };
 
@@ -83,6 +92,7 @@ namespace BAIby.Presentation
             private readonly Text[] labels = new Text[MaxStops];
             private readonly Image[][] steps = new Image[MaxStops - 1][];
             private readonly Text empty;
+            private readonly Text hint;
             private List<Trail> trails = new List<Trail>();
             private int shown;
             private float stride;
@@ -92,12 +102,14 @@ namespace BAIby.Presentation
                 public string Name;
                 public string Icon;
                 public bool Done;
+                public string How;
 
-                public Stop(string name, string icon, bool done)
+                public Stop(string name, string icon, bool done, string how)
                 {
                     Name = name;
                     Icon = icon;
                     Done = done;
+                    How = how;
                 }
             }
 
@@ -140,6 +152,14 @@ namespace BAIby.Presentation
                         new Vector2(NodeSize / 2, NodeSize / 2));
                     discs[i] = Surface(nodes[i], Divider);
                     SoftShapes.Disc(discs[i]);
+                    // A tap on a stop says how to get there.
+                    var index = i;
+                    discs[i].raycastTarget = true;
+                    var tap = nodes[i].gameObject.AddComponent<Button>();
+                    tap.targetGraphic = discs[i];
+                    tap.colors = Pressable();
+                    tap.onClick.AddListener(Clicked);
+                    tap.onClick.AddListener(() => Explain(index));
                     icons[i] = IconAt("Icon", nodes[i], "Lock", Secondary, new Vector2(0.5f, 0.5f), Vector2.zero, 34);
                     labels[i] = Label("Name", nodes[i], "", 21, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                     labels[i].rectTransform.anchorMin = new Vector2(1, 0);
@@ -152,6 +172,24 @@ namespace BAIby.Presentation
                 empty = Label("No trails", root, "Adopt someone to start a journey.", 22, Secondary, TextAnchor.MiddleCenter, Vector2.zero,
                     Vector2.one, Vector2.zero);
                 PlaceFromTop(empty.rectTransform, 0, 1, Top + 80, Top + 140, 3, 3);
+                hint = Label("Stop hint", root, "", 23, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                FitText(hint, 16, 23);
+                PlaceFromTop(hint.rectTransform, 0.02f, 0.98f, JourneyPanel.Height - HintSpace, JourneyPanel.Height - 30, 3, 3);
+            }
+
+            // The hint under the trail: the tapped stop, else the one ahead.
+            private void Explain(int index)
+            {
+                var stops = trails.Count > 0 ? trails[shown].Stops : null;
+                if (stops == null || index < 0 || index >= stops.Count)
+                {
+                    hint.text = "";
+                    return;
+                }
+
+                var stop = stops[index];
+                hint.text = stop.Done && index > 0 ? $"{stop.Name}: done!" : $"{stop.Name}: {stop.How}";
             }
 
             public void Show(List<Trail> trails)
@@ -184,9 +222,10 @@ namespace BAIby.Presentation
                 var stops = trails.Count > 0 ? trails[shown].Stops : new List<Stop>();
                 var width = root.rect.width > 0 ? root.rect.width : 690;
                 var top = trails.Count > 1 ? Top + 100 : Top + 40;
-                stride = Mathf.Min(110, (JourneyPanel.Height - 50 - top) / Mathf.Max(1, stops.Count));
+                stride = Mathf.Min(110, (JourneyPanel.Height - HintSpace - 20 - top) / Mathf.Max(1, stops.Count));
                 // The stop ahead: the first not yet done.
                 var ahead = stops.FindIndex(stop => !stop.Done);
+                Explain(ahead);
                 for (var i = 0; i < MaxStops; i++)
                 {
                     var has = i < stops.Count;

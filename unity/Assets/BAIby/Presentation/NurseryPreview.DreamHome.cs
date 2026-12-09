@@ -17,9 +17,7 @@ namespace BAIby.Presentation
         {
             if (household.HomeBuildable != area)
             {
-                dreamHomePage.Feedback.text = DreamHome.IsBuilt(household.HomeBuilt, area)
-                    ? $"{DreamHome.Name(area)}: {DreamHome.Gift(area).ToLowerInvariant()} in the pets' rooms."
-                    : $"{DreamHome.Name(area)} opens at {DreamHome.GoalsFor(area)} goals.";
+                dreamHomePage.Feedback.text = AreaTip(area, household.HomeBuilt, household.GoalsMet);
                 return;
             }
 
@@ -152,9 +150,9 @@ namespace BAIby.Presentation
                 SoftShapes.Pill(Surface(track, Divider));
                 fill = Box("Fill", track, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
                 SoftShapes.Pill(Surface(fill, Fern));
-                Feedback = Label("Home feedback", root, "", 22, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                Feedback = Label("Home feedback", root, "", 22, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(Feedback, 15, 22);
-                PlaceFromTop(Feedback.rectTransform, 0.04f, 0.96f, under + 70, under + 112, 4, 4);
+                PlaceFromTop(Feedback.rectTransform, 0.04f, 0.96f, under + 70, under + 134, 4, 4);
             }
 
             public void Show(int built, long goals)

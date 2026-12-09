@@ -153,10 +153,73 @@ namespace BAIby.Presentation
             if (household == null || safeArea == null)
                 return;
             if (road == null)
-                road = new GoalRoad(safeArea, CloseRoad, OpenJourneyFromRoad);
+                road = new GoalRoad(safeArea, CloseRoad, OpenJourneyFromRoad, TapRoadArea, GoalsFromRoad);
             var pet = FindCompanion(petSlot)?.PetState;
-            road.Show(GuideBuilt, GuideGoals, view == HouseholdView.PetRoom ? PetPortrait(pet) : null);
+            var built = GuideBuilt;
+            var goals = GuideGoals;
+            var aim = GoalTarget(built, goals);
+            road.Show(built, goals, view == HouseholdView.PetRoom ? PetPortrait(pet) : null,
+                aim.HasValue ? AreaTip(aim.Value.Area, built, goals) : "Your dream home is all built! Well done.");
             RoadSeen = true;
+        }
+
+        // A tap on a stop of the road: builds the one that is ready, otherwise says what it brings and how to get there.
+        private void TapRoadArea(HomeArea area)
+        {
+            var built = GuideBuilt;
+            var goals = GuideGoals;
+            var aim = GoalTarget(built, goals);
+            if (aim.HasValue && aim.Value.Area == area && aim.Value.Ready)
+            {
+                CloseRoad();
+                BuildFromGuide(area);
+                return;
+            }
+
+            road?.SetTip(AreaTip(area, built, goals));
+        }
+
+        private void GoalsFromRoad()
+        {
+            CloseRoad();
+            ShowGoals();
+        }
+
+        // How to move forward toward an area, in one or two short sentences.
+        private string AreaTip(HomeArea area, int built, long goals)
+        {
+            var name = DreamHome.Name(area);
+            var gift = DreamHome.Gift(area).ToLowerInvariant();
+            if (DreamHome.IsBuilt(built, area))
+                return $"{name} is built! {DreamHome.Gift(area)} now sits in your pets' rooms.";
+            var aim = GoalTarget(built, goals);
+            if (aim.HasValue && aim.Value.Area == area)
+            {
+                if (aim.Value.Ready)
+                    return $"{name} is ready! Tap it to build {gift} for your pets.";
+                var left = Math.Max(1, aim.Value.Need - goals);
+                var next = NextGoalHint();
+                var more = $"{name}: {left} more {(left == 1 ? "goal" : "goals")} to build {gift}.";
+                return next == null
+                    ? $"{more} Today's goals are all done. New ones come tomorrow!"
+                    : $"{more} Finish today's goals in your pets' rooms. Next up: {next}.";
+            }
+
+            var index = (int)area;
+            var before = index > 0 ? $", after the {DreamHome.Name(DreamHome.Areas[index - 1])}" : string.Empty;
+            return $"{name} opens at {DreamHome.GoalsFor(area)} goals{before}. It brings {gift}.";
+        }
+
+        // Today's first goal still to do, as a short line ("Play 2 times"), or null once all are done.
+        private string NextGoalHint()
+        {
+            var progress = household?.Progress;
+            if (progress == null)
+                return null;
+            foreach (var goal in progress.Goals)
+                if (!goal.Done)
+                    return GoalText(goal.Kind, Math.Max(1, goal.Target - goal.Count)).ToLowerInvariant();
+            return null;
         }
 
         private void CloseRoad() => road?.Hide();
@@ -328,7 +391,7 @@ namespace BAIby.Presentation
         private sealed class GoalRoad
         {
             private const float PathTop = 252;
-            private const float PathBottom = 352;
+            private const float PathBottom = 412;
             private const float Node = 124;
             private const int DotsPerLeg = 4;
 
@@ -350,11 +413,12 @@ namespace BAIby.Presentation
             private readonly List<RectTransform> legs = new List<RectTransform>();
             private readonly List<RectTransform> dots = new List<RectTransform>();
             private float laidOut = -1;
+            private readonly Text tip;
             private int target = -1;
 
             public bool Shown => root.gameObject.activeSelf;
 
-            public GoalRoad(RectTransform safeArea, Action close, Action<int> openJourney)
+            public GoalRoad(RectTransform safeArea, Action close, Action<int> openJourney, Action<HomeArea> tapArea, Action goals)
             {
                 root = Box("Dream Home Road", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 Surface(root, Hex(0xD3ECFB)).raycastTarget = true;
@@ -405,6 +469,13 @@ namespace BAIby.Presentation
                 arrowIcon.rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
                 Sized(go, 34);
                 RuleText(rule, "walk the path");
+                // The rule opens today's goals: the ticks it shows.
+                var ruleGround = rule.GetComponent<Image>();
+                ruleGround.raycastTarget = true;
+                var ruleButton = rule.gameObject.AddComponent<Button>();
+                ruleButton.targetGraphic = ruleGround;
+                ruleButton.colors = Pressable();
+                ruleButton.onClick.AddListener(() => goals());
 
                 path = Box("Path", root, Vector2.zero, Vector2.one, new Vector2(0, PathBottom), new Vector2(0, -PathTop));
                 for (var i = 0; i < DreamHome.Count; i++)
@@ -434,6 +505,13 @@ namespace BAIby.Presentation
                     (locks[i], dones[i]) = CornerBadges(nodes[i], 42);
                     tags[i] = Box("Count", nodes[i], new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-52, -52), new Vector2(52, -10));
                     counts[i] = GoalTag(tags[i], out tagGrounds[i], out _);
+                    // A tap on a stop says how to get there, or builds it once ready.
+                    grounds[i].raycastTarget = true;
+                    var stop = nodes[i].gameObject.AddComponent<Button>();
+                    stop.targetGraphic = grounds[i];
+                    stop.colors = Pressable();
+                    stop.onClick.AddListener(Clicked);
+                    stop.onClick.AddListener(() => tapArea(area));
                 }
 
                 arrow = Box("Next Arrow", path, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-26, -26), new Vector2(26, 26));
@@ -452,6 +530,22 @@ namespace BAIby.Presentation
                 avatar = Surface(Box("Pet", face, Vector2.zero, Vector2.one, new Vector2(-6, -26), new Vector2(6, 6)), Color.white);
                 avatar.preserveAspect = true;
                 avatarPaw = IconAt("Paw", face, "Paw", Hex(0xA87A0E), new Vector2(0.5f, 0.5f), Vector2.zero, 56);
+
+                // What to do next, in words, and the way to today's goals.
+                var card = Box("Road Tip", root, Vector2.zero, new Vector2(1, 0), new Vector2(30, 266), new Vector2(-30, 400));
+                SoftShapes.Radius(Surface(card, Color.white), Px(26));
+                Chunky(card.gameObject, WithAlpha(ShadowInk, 0.12f), 6);
+                tip = Label("Tip", card, "", 27, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(tip, 19, 27);
+                tip.rectTransform.offsetMin = new Vector2(26, 8);
+                tip.rectTransform.offsetMax = new Vector2(-232, -8);
+                var today = ActionButton("Today's goals", card, 0, 1, 0, 0, goals, GoalGreenDeep, Color.white);
+                var todayRect = (RectTransform)today.transform;
+                todayRect.anchorMin = todayRect.anchorMax = new Vector2(1, 0.5f);
+                todayRect.offsetMin = new Vector2(-214, -42);
+                todayRect.offsetMax = new Vector2(-18, 42);
+                SoftShapes.Pill(today.image);
+                FitText(today.GetComponentInChildren<Text>(), 18, 26);
 
                 // The other journeys, as chips that open them.
                 var chips = Box("Other Journeys", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-330, 170), new Vector2(330, 250));
@@ -521,8 +615,11 @@ namespace BAIby.Presentation
                 chip.gameObject.AddComponent<PressBounce>();
             }
 
-            public void Show(int built, long goals, Sprite pet)
+            public void SetTip(string text) => tip.text = text;
+
+            public void Show(int built, long goals, Sprite pet, string tipText)
             {
+                tip.text = tipText;
                 var aim = GoalTarget(built, goals);
                 target = aim.HasValue ? (int)aim.Value.Area : -1;
                 for (var i = 0; i < DreamHome.Count; i++)
