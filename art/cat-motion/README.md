@@ -1,18 +1,18 @@
 # BAIby cat motion collection
 
-Graphics and an optional playback helper for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
+Graphics and optional playback helpers for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
 ## Five new street cats
 
-**Portraits/Street** contains the original YoungAwake, YoungRest, GrownAwake and GrownRest PNGs for Oyen, OyenLean, Biskut, Susu and Bara. Each folder matches the corresponding Street ID in catalog.json. Use the portraits for the original static poses and the matching **Sheets/Street** and **Actions/Street** folders for movement and activities. The portraits are separate from the animation frame counts.
+**Portraits/Street** contains the original YoungAwake, YoungRest, GrownAwake and GrownRest PNGs for Oyen, OyenLean, Biskut, Susu and Bara. Each folder matches the corresponding Street ID in catalog.json. Use the portraits for the original static poses and the matching **Sheets/Street**, **Actions/Street** and **Moments/Street** folders for movement and activities. The portraits are separate from the animation frame counts.
 
 ## Review the art
 
-Download the complete folder and open **Review.html** in a browser, keeping **Actions**, **Sheets** and **Yarn.png** beside it. The viewer works offline. Switch between light and dark backgrounds to spot alpha edges. Tap the stage to play with the yarn ball. Routine shows a complete day, including a wash, a stretch and a nap. The action buttons repeat each sequence for inspection. Drag the slider or use −1 and +1 to inspect individual frames. The viewer samples the five new actions from CatActivity.cs at 100 Hz and uses a separate timeline for the overall routine. The C# helper uses the game's movement distance.
+Download the complete folder. Start with **Moments.html** for the eight new behaviours. Open **Review.html** for the previous motion and yarn play. The viewer works offline. Switch between light and dark backgrounds to spot alpha edges. Tap the stage to play with the yarn ball. Routine shows a complete day, including a wash, a stretch and a nap. The action buttons repeat each sequence for inspection. Drag the slider or use −1 and +1 to inspect individual frames. The viewer samples the five new actions from CatActivity.cs at 100 Hz and uses a separate timeline for the overall routine. The C# helper uses the game's movement distance.
 
-**Lineup.png** shows the 44 adult designs. Each has a kitten as well. The 200 original atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 10,600 frames include derived variants and walk-cycle frames.
+**Lineup.png** shows the 44 adult designs. Each has a kitten as well. The 200 original atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 13,800 frames include derived variants and walk-cycle frames.
 
-| Group | Designs | Fur stages | Pairs of sheets |
+| Group | Designs | Fur stages | Sets of three sheets |
 |---|---:|---|---:|
 | Ten furred breeds from the game catalog | 28 | Neat, Fluffy, Overgrown | 168 |
 | Sphynx | 3 | Neat | 6 |
@@ -22,6 +22,49 @@ Download the complete folder and open **Review.html** in a browser, keeping **Ac
 Street includes Oyen, OyenLean, Biskut, Susu and Bara. Neighborhood includes Bean, Kopi, Marble, Noodle, Pipit, Socks, Soot and Toast. These 13 are extra art IDs that need mapping or registration in the game.
 
 Each sheet is a complete rendered cat. The collection uses 18 sets of illustrated key poses, with related designs sharing some anatomy. The walk uses moving leg, head and tail regions. Coat shades, kitten proportions and coat volume are derived variants. Treat these as side-view interpretations of the portraits. Markings can shift slightly across illustrated poses. Left-facing playback mirrors markings. There is no separate turn animation or set of fitted accessories.
+
+## Eight more behaviours in version 3
+
+Open **Moments.html** to try these actions. Choose a cat, age and fur stage, then tap the stage to replay. Use the link at the top of the page to switch to **Review.html** for the earlier actions. Both viewers run from the extracted folder. Each viewer needs its sibling files.
+
+| Behaviour | When to offer it | New poses |
+|---|---|---|
+| Stalk and pounce | The player puts down a toy mouse | 53–56 |
+| Belly roll | Relaxed and comfortable | 61–62 |
+| Knead the quilt | Winding down on a blanket | 63–64 |
+| Chase tail | A playful pause, including a bobtail check for Susu | 59–60 |
+| Cheek rub | Beside a suitable piece of furniture | 65 |
+| Zoomies | High energy with a clear path | 57–58 |
+| Watch butterfly | A butterfly visits the room | 66–67 |
+| Nap by baby | Baby is resting and there is space beside the bassinet | 68 |
+
+**Moments** holds a matching transparent 1360 × 960 PNG for each of the 200 entries. Read momentFile, momentSha256, landingX, cheekX and curlEdge from the current catalog entry. Slice four columns by four rows from top left at 340 × 240 with the floor pivot below. Combined pose numbers 53–68 index this sheet after subtracting 53. Other poses come from the existing Sheets atlas. The separate Actions atlas is only needed for the earlier activities.
+
+### Playing a moment
+
+**CatMoment.cs** is a standalone C# sampler. It takes elapsed seconds since one action began. Use one timer per cat, reset when you start a new behaviour, and stop when Finished becomes true. The preview loops to make review easier. For gameplay, choose occasionally on arrival, allow quiet pauses and avoid repeating the same activity back to back. These suggestions leave scheduling, energy levels and saved state to the game.
+
+```csharp
+var pose = CatMoment.Sample(kind, elapsedSeconds, entry.stage == "Young",
+    entry.landingX, entry.cheekX, entry.curlEdge);
+catRenderer.sprite = pose.Frame >= 53 ? momentSprites[pose.Frame - 53] : sprites[pose.Frame];
+catRenderer.flipX = facingLeft ^ pose.Left;
+float sign = facingLeft ? -1f : 1f;
+catRenderer.transform.localPosition = origin +
+    new Vector3(sign * pose.X, pose.Y, 0f) / pixelsPerUnit;
+catRenderer.transform.localRotation = Quaternion.Euler(0, 0, sign * pose.TiltDegrees);
+catRenderer.transform.localScale = new Vector3(1f, pose.Height, 1f);
+```
+
+Put the positive display scale on a shared parent. Cat and prop offsets are absolute source pixels relative to a fixed scene origin on the floor. Up is positive. Avoid accumulating offsets each update. Parent scale and pixels per unit must be identical for the pet and its props. The kitten scale is already baked in.
+
+Use matching PNGs from **Props** with a bottom-centre pivot and the supplied PropWidth, preserving aspect ratio. Hide the prop for Item.None. Place it behind the cat at (sign × PropX, PropY) in source pixels and mirror it when facing left. Open and Folded are the two butterfly wing phases. The stool, blanket and bassinet are preview stand-ins. Use matching room anchors and the existing baby when present. Never spawn a second baby.
+
+In PetVisuals.cs, pause the roaming timer, following and simulated steps while the sampler owns movement. Use the room floor at runtime. The demo uses 660 × 344 units with the origin at (330, 289) from the upper left. To avoid a visible jump, approach the starting mark first. For a fixed target set the origin from its anchor and the initial prop offset. On exit, transfer the cat's final horizontal position to roamX using visibleWidth before handing back to the normal renderer. Cancel on a new player command. Keep the curled pose while resting or transition into sleep. Skip a behaviour when space is blocked. The demo has no knowledge of live room collisions or furniture dimensions.
+
+### Checks and limits
+
+All 600 sheet hashes were checked. The C# action samples cover all 1,600 combinations of the eight new behaviours and 200 entries. The browser preview uses the same samples at 60 Hz. The poses are discrete illustrations with timed movement, including mirrored turns. Some markings and proportions vary between drawings. No game scenes, saves or shop registrations are changed. Verify screen edges, tap interruption, target alignment and memory on device after integration.
 
 ## New actions in version 2
 
