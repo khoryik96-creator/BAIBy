@@ -2,15 +2,21 @@
 
 Graphics and optional playback helpers for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
-## Version 6 • Illustrated cat motion
+## Version 7 • Breed silhouettes and softer fur
 
-Open **AllCats.html** from the extracted folder. Choose **Compare original** to check the original neat-coat portrait of the same age. By default, each selection shows the seated pose beside the moving cat, with an individual button for every frame. The first 64 frames show the walk in playback order. The remaining 37 frames show poses. The numbers in this art viewer are display positions. Use the atlas IDs below for integration. **Review.html** and **Moments.html** show playback with props and timing.
+Open **AllCats.html** from the extracted folder. Each selection shows the seated reference beside the moving cat, with an individual button for every frame. The first 64 frames show the walk in playback order. The remaining 37 frames show poses. The numbers in this art viewer are display positions. Use the atlas IDs below for integration. **Review.html** and **Moments.html** show playback with props and timing.
 
-This revision replaces the art for the other 41 designs across 182 age and fur combinations. The 18 British Shorthair sets retain their version 4 art. The combined library has 44 designs, 200 sets, 800 transparent atlases and 20,200 populated frames. The viewer and atlas files use relative paths and run offline.
+The collection has 44 designs, 200 age and coat sets, 800 transparent atlases and 20,200 populated frames. The 41 non-British designs return to the earlier side-view animation with smoother fur shading, quieter highlights and clearer outlines. The 18 British Shorthair sets use the illustrated Olive poses with a slightly fuller chest and belly. This change supersedes the common kitten shape in version 6.
 
-The 41 revised designs use the compact cream kitten pose sheet as their common illustrated base, including the seated, resting and paw-wash poses. Colour layers follow landmarks in each pose. Kitten size, ear shape, cheek volume and body width are derived variations. The designs share a silhouette and choreography. Coat patterns, tails, eye colours and fur detail are stylised and can differ from the inventory portraits. Susu and Pipit have a shorter curl in this set. Their tail shapes differ from the original bobtails. No new runtime renderer is needed.
+Choose **Compare original** to see the original neat-coat portrait of the selected cat and age. The default left panel shows the seated animation frame. The side profiles still differ from the front-facing portraits. Some related designs share pose art, including several striped shorthairs. Individual fur strokes, eyes and spots can vary between the profiles and the original portraits.
 
-**Replace the four matching atlases and the catalog together.** Use stridePx, pawX, pawY, landingX, cheekX and curlEdge from the same version. In the room, hold Sheets frame 34 while seated and frame 37 while asleep. Keep portrait art for menus. Swapping to an older portrait on stopping can visibly change the cat. Use zero-based frame numbers. Use the same full-cell scale for the whole animation. Retain the old installed assets until the new set loads. This art branch leaves the live game unchanged.
+**Replace the four matching atlases and the catalog together.** Use stridePx, pawX, pawY, landingX, cheekX and curlEdge from the same version. Keep the original portrait for the profile screen. To avoid a change of angle or illustration style when the cat stops moving, hold Sheets frame 34 while seated and frame 37 while asleep. Use zero-based atlas indexes. Use the same full-cell scale for the whole animation. Retain the old installed assets until the new set loads. This art branch leaves the live game unchanged.
+
+### Matching room stills
+
+**RoomStill** contains 400 transparent PNGs for rooms that use a separate static image. The catalog gives seatedFile and sleepFile for each design, age and fur state. They are pixel-identical to cells 34 and 37 from that set. Match the 340 × 240 canvas, pivot and facing direction used for animation. The game can hold the cells directly if they are already loaded. The viewer defaults to the same seated frame. Use **Compare original** to see the older front-facing artwork.
+
+Keep the original portrait files for the collection and naming screens. If a room has been displaying an older portrait when a walk ends, switching to these stills prevents an abrupt change in face, coat or proportion. Existing face and accessory overlays fitted to the original portraits need separate placement for a side view.
 
 ### Smoother playback
 
@@ -37,7 +43,7 @@ Download the complete folder. Start with **Moments.html** for the eight new beha
 
 Street includes Oyen, OyenLean, Biskut, Susu and Bara. Neighborhood includes Bean, Kopi, Marble, Noodle, Pipit, Socks, Soot and Toast. These 13 are extra art IDs that need mapping or registration in the game.
 
-Each sheet is a complete rendered cat. The collection uses shared illustrated key poses, with related designs sharing some anatomy. The walk uses moving leg, head and tail regions. Coat shades, kitten proportions and coat volume are derived variants. These are three-quarter interpretations of the portraits. Markings can shift slightly across illustrated poses. Left-facing playback mirrors markings. There is no separate turn animation or set of fitted accessories.
+Each sheet is a complete rendered cat. The collection uses shared illustrated key poses, with related designs sharing some anatomy. The walk uses moving leg, head and tail regions. Coat shades, kitten proportions and coat volume are derived variants. Treat these as side-view interpretations of the portraits. Markings can shift slightly across illustrated poses. Left-facing playback mirrors markings. There is no separate turn animation or set of fitted accessories.
 
 ## Eight more behaviours in version 3
 
@@ -173,4 +179,4 @@ The helper was exercised outside Unity. In the game, check motion on slopes and 
 
 ## Review scope
 
-The export check covers PNG integrity, transparency, image dimensions, empty padding cells, nonempty frames, visible contact with the frame edges, within-set duplicates and the walking floor line. Visual review samples poses from each catalog entry. It does not cover every individual cell by eye. These checks do not replace testing on device. Review any accessory overlays, changes between seated and moving poses, the toy contacts, and memory use on the target phones.
+The export check covers PNG integrity, transparency, image dimensions, empty padding cells, nonempty frames, visible contact with the frame edges, within-set duplicates and the walking floor line. Visual review samples representative poses. Automated frame checks cover every set. These checks do not replace testing on device. Review any accessory overlays, changes between seated and moving poses, the toy contacts, and memory use on the target phones.
