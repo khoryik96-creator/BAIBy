@@ -9,8 +9,10 @@ using UnityEngine.Networking;
 namespace BAIby.Character
 {
     // Side-view motion for a drawn cat (the cat motion collection, art/cat-motion): the shown cat's walk sheet (a walk
-    // cycle, stand, sit, lie down, sleep and a wash) and its action sheet (an ear scratch, a stretch, a yawn and a loaf),
-    // sliced into sprites at the pose art's 100 pixels per unit, on the cell's floor line.
+    // cycle, stand, sit, lie down, sleep and a wash), its action sheet (an ear scratch, batting a toy, a stretch, a yawn
+    // and a loaf) and its moments sheet (a pounce, a belly roll, kneading, chasing its tail, zoomies, watching a
+    // butterfly), sliced into sprites at the pose art's 100 pixels per unit, on the cell's floor line. Also the small
+    // props the moments use (a toy mouse, a quilt, a butterfly) and the yarn ball, shipped in Resources.
     //
     // The sheets are large (two of them are about 19 MB decoded), so only the shown cat's are loaded, on demand, and a
     // new look frees the old. They are not in the build: the Editor reads them from the repository's art folder, and a
@@ -26,13 +28,16 @@ namespace BAIby.Character
         private const int Floor = 27;
         private const int BaseFrames = 44;
         private const int ActionFrames = 9;
+        private const int MomentFrames = 16;
+        public const int FirstMoment = BaseFrames + ActionFrames;
         public const float PixelsPerUnit = 100;
 
         private static Dictionary<string, Entry> catalog;
 
         private readonly MonoBehaviour host;
-        private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames];
+        private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames + MomentFrames];
         private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
+        private static readonly Dictionary<string, Sprite> props = new Dictionary<string, Sprite>();
         private string key;
         private Coroutine loading;
 
@@ -43,9 +48,78 @@ namespace BAIby.Character
             Renderer.transform.SetParent(parent, false);
             Renderer.sortingOrder = order;
             Renderer.enabled = false;
+            Prop = Sibling("Cat moment prop", parent, order - 1);
+            Cord = Sibling("Yarn cord", parent, order + 1);
+            Stick = Sibling("Yarn wand cord", parent, order + 1);
+            Toy = Sibling("Yarn ball", parent, order + 2);
         }
 
         public SpriteRenderer Renderer { get; }
+
+        // A moment's prop (behind the cat), and the yarn ball on its cord (in front).
+        public SpriteRenderer Prop { get; }
+        public SpriteRenderer Toy { get; }
+        public SpriteRenderer Cord { get; }
+        public SpriteRenderer Stick { get; }
+
+        // The moments sheet arrived too (a cat without one keeps to the walk and the actions).
+        public bool HasMoments { get; private set; }
+
+        private static SpriteRenderer Sibling(string name, Transform parent, int order)
+        {
+            var renderer = new GameObject(name).AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(parent, false);
+            renderer.sortingOrder = order;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        // A prop drawing (Mouse, Quilt, Open, Folded or Yarn) at 100 pixels per unit, pivoted at its bottom centre (the
+        // yarn ball at its centre); null when it is missing. Loaded once and kept: they are small.
+        public static Sprite PropSprite(string name)
+        {
+            if (props.TryGetValue(name, out var known))
+                return known;
+            Sprite sprite = null;
+            var asset = Resources.Load<TextAsset>("BAIby/CatMotion/Props/" + name);
+            if (asset != null)
+            {
+                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "Cat prop " + name };
+                if (texture.LoadImage(asset.bytes, true))
+                {
+                    texture.wrapMode = TextureWrapMode.Clamp;
+                    texture.filterMode = FilterMode.Bilinear;
+                    sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                        name == "Yarn" ? new Vector2(.5f, .5f) : new Vector2(.5f, 0), PixelsPerUnit, 0, SpriteMeshType.FullRect);
+                    sprite.name = "Cat prop " + name;
+                }
+                else
+                {
+                    UnityEngine.Object.Destroy(texture);
+                }
+
+                Resources.UnloadAsset(asset);
+            }
+
+            props[name] = sprite;
+            return sprite;
+        }
+
+        // One white texel, one unit across, pivoted at its bottom centre: a line stretched along its local up.
+        public static Sprite Line
+        {
+            get
+            {
+                if (props.TryGetValue("", out var known) && known != null)
+                    return known;
+                var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "Cat line" };
+                texture.SetPixel(0, 0, Color.white);
+                texture.Apply(false, true);
+                var sprite = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(.5f, 0), 1);
+                props[""] = sprite;
+                return sprite;
+            }
+        }
 
         // Both sheets are sliced and ready to show.
         public bool Ready { get; private set; }
@@ -94,6 +168,8 @@ namespace BAIby.Character
             Shown = null;
             Renderer.sprite = null;
             Renderer.enabled = false;
+            Prop.enabled = Toy.enabled = Cord.enabled = Stick.enabled = false;
+            HasMoments = false;
             Array.Clear(frames, 0, frames.Length);
             foreach (var asset in assets)
                 UnityEngine.Object.Destroy(asset);
@@ -102,10 +178,12 @@ namespace BAIby.Character
 
         private IEnumerator Load(Entry entry, string wanted)
         {
-            byte[] sheet = null, actions = null;
+            byte[] sheet = null, actions = null, moments = null;
             yield return Fetch(entry.file, bytes => sheet = bytes);
             if (sheet != null && !string.IsNullOrEmpty(entry.actionFile))
                 yield return Fetch(entry.actionFile, bytes => actions = bytes);
+            if (actions != null && !string.IsNullOrEmpty(entry.momentFile))
+                yield return Fetch(entry.momentFile, bytes => moments = bytes);
             loading = null;
             if (key != wanted || sheet == null || actions == null)
                 yield break;
@@ -118,6 +196,15 @@ namespace BAIby.Character
                 Slice(actionTexture, 3, ActionFrames, BaseFrames);
                 baseTexture.Apply(false, true);
                 actionTexture.Apply(false, true);
+                HasMoments = false;
+                if (moments != null)
+                {
+                    var momentTexture = Decode(moments, entry.momentFile);
+                    Slice(momentTexture, 4, MomentFrames, FirstMoment);
+                    momentTexture.Apply(false, true);
+                    HasMoments = true;
+                }
+
                 Shown = entry;
                 Ready = true;
             }

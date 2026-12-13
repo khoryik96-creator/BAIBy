@@ -1,6 +1,7 @@
 using System;
 
-// Playback helper from the cat motion collection (art/cat-motion/CatMotion.cs), unchanged apart from the namespace.
+// Playback helper from the cat motion collection (art/cat-motion/CatMotion.cs), unchanged apart from the namespace and
+// Hold, which the game adds to pick up a posture a moment ended in.
 namespace BAIby.Character
 {
     // One instance per cat. No frame allocations. Positive horizontal travel faces right.
@@ -32,6 +33,18 @@ namespace BAIby.Character
         public bool ReadyToWalk => posture == 0 && washing < 0;
         public bool GroomComplete => washed;
         public float HeightScale { get; private set; } = 1f;
+
+        // Takes up a posture another drawing ended in (frames 32 to 37: standing, sitting, lying, asleep), so the next goal
+        // carries on from it rather than jumping back to standing.
+        public void Hold(int frame)
+        {
+            if (frame < 32 || frame > 37)
+                return;
+            posture = frame - 32;
+            washing = -1;
+            elapsed = 0;
+            Frame = frame;
+        }
 
         // Call once per update. Pass zero travel until ReadyToWalk, then the actual
         // signed displacement this tick. Use identical units for travel and width.

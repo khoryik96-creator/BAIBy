@@ -168,10 +168,16 @@ namespace BAIby.Character
         private bool binkyCircuit;
         private const float CircuitTime = 1.5f;
         private const float BinkyTime = .55f;
-        // A drawn cat's side view (CatWalk, the cat motion collection): shown while it walks about and for the little
-        // routines it does on its own when it stops (a wash, an ear scratch, a stretch, a yawn, a loaf), crossfaded with
-        // the front-facing drawing, which comes back for care, a tap, a stroke or a feeling.
-        private enum Routine { None, Groom, Scratch, Stretch, Yawn, Loaf }
+        // A drawn cat's side view (CatWalk, the cat motion collection): its everyday look while awake and left to itself.
+        // It walks about, and when it stops it does the little things cats do (a wash, an ear scratch, a stretch, a yawn,
+        // a loaf, a belly roll, chasing its tail, zoomies, pouncing on a toy mouse, watching a butterfly, kneading a quilt
+        // and napping on it) or just sits a while; the wand brings out the yarn ball. Crossfaded with the front-facing
+        // drawing, which comes back for care, a tap, a stroke or a feeling, and now and then to look at you.
+        private enum Routine
+        {
+            None, Groom, Scratch, Stretch, Yawn, Loaf, Play, Nap,
+            Pounce, Roll, Knead, TailChase, Zoomies, Butterfly,
+        }
         private CatWalk catWalk;
         private CatMotion catMotion;
         private CatActivity catActivity;
@@ -182,6 +188,21 @@ namespace BAIby.Character
         private float sideX;
         private float sideHoldUntil = -100;
         private bool sideLeft;
+        private Routine lastRoutine;
+        private float routineTime;
+        private float napUntil;
+        // A moment moves the cat about on its own: from an origin on the floor, facing one way (momentLeft).
+        private float momentOrigin;
+        private bool momentLeft;
+        private float sideHome;
+        private float sideShownX;
+        private float playedCue = -100;
+        // The prop on the floor (the mouse, the quilt, the butterfly) fades in and out with its moment.
+        private string propName;
+        private Vector2 propAt;
+        private float propWidth;
+        private bool propLeft;
+        private float propAlpha;
         // How tall the standing side view is against the front drawing's height.
         private const float SideHeight = .82f;
 
@@ -1231,7 +1252,31 @@ namespace BAIby.Character
 
             // Idle life, only while awake and nothing else is playing.
             bool busy = sinceCue < CueDuration || resting > .05f || now - reunionStarted < 2f || now - binkyStarted < 4f;
-            if (!busy && idleMove == IdleMove.None && routine == Routine.None && now >= idleNext)
+            // A cat with its side view is on the go: it walks about more, does its own things where it is, and now and
+            // then turns to look at you; it never bounces about on the spot like the front drawing does.
+            bool sideCat = SideReady && !swims && !(habitatBack != null && habitatBack.enabled);
+            if (!busy && idleMove == IdleMove.None && routine == Routine.None && now >= idleNext && sideCat)
+            {
+                var roll = idleRandom.Next(20);
+                idleStarted = now;
+                idleSide = idleRandom.Next(2) == 0 ? -1 : 1;
+                if (roll < 11 && StartWalk())
+                {
+                    idleMove = IdleMove.Wander;
+                }
+                else if (roll < 17)
+                {
+                    StartRoutine(now);
+                    idleNext = now + 2f;
+                }
+                else
+                {
+                    // It turns round to you, with a tilt of the head, for a few seconds.
+                    sideHoldUntil = -100;
+                    idleMove = IdleMove.Tilt;
+                }
+            }
+            else if (!busy && idleMove == IdleMove.None && routine == Routine.None && now >= idleNext)
             {
                 // Walking about is the most common thing a pet does on its own; a fish drifts in its tank instead.
                 var roll = idleRandom.Next(10);
@@ -1303,7 +1348,8 @@ namespace BAIby.Character
                     StartRoutine(now);
                 hopOnArrival = false;
                 idleMove = IdleMove.None;
-                idleNext = now + (2.5f + (float)idleRandom.NextDouble() * 3.5f) * (1 + Low) * (1 - .3f * Glad);
+                idleNext = now + (sideCat ? 1.2f + (float)idleRandom.NextDouble() * 2.5f : 2.5f + (float)idleRandom.NextDouble() * 3.5f) *
+                    (1 + Low) * (1 - .3f * Glad);
             }
 
             facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 10f);
@@ -1450,7 +1496,11 @@ namespace BAIby.Character
             }
 
             // A cat on the move or busy with a routine shows its side view instead of the front drawing.
-            float sideShown = UpdateSideView(now, x, moving, busy, swims, penned);
+            // The wand brings out the yarn ball for a cat in side view; anything else busy turns it to face you.
+            bool wand = cue == PetVerb.Wand && sinceCue < CueDuration && !shy;
+            bool sideBusy = (sinceCue < CueDuration && !wand) || resting > .05f || now - reunionStarted < 2f ||
+                now - binkyStarted < 4f;
+            float sideShown = UpdateSideView(now, x, x - roamX * visibleWidth, moving, sideBusy, wand, swims, penned);
             if (sideShown > 0)
             {
                 SetAlpha(awake, (1 - resting) * (1 - sideShown));
@@ -1537,15 +1587,19 @@ namespace BAIby.Character
             }
         }
 
-        // The side view (CatWalk): walks with the steps the distance asks for, does a routine when it stops, and fades back
-        // to the front drawing a moment after, or straight away for care, a tap, a stroke or a feeling. Returns how much of
-        // it shows (0 when the front drawing is the whole pet).
-        private float UpdateSideView(float now, float x, float moving, bool busy, bool swims, bool penned)
+        // The side view's sheets are in and the pet is a cat (CatWalk).
+        private bool SideReady => catWalk != null && catWalk.Ready && look != null && look.Species == Species.Cat;
+
+        // The side view (CatWalk): walks with the steps the distance asks for, does its own things when it stops, and
+        // sits a while before turning back to the front drawing, or straight away for care, a tap, a stroke or a feeling.
+        // home is the floor's middle (where roamX is 0). Returns how much of it shows (0 when the front drawing is the
+        // whole pet).
+        private float UpdateSideView(float now, float x, float home, float moving, bool busy, bool wand, bool swims, bool penned)
         {
             var renderer = catWalk?.Renderer;
             if (renderer == null)
                 return 0;
-            bool can = catWalk.Ready && look != null && look.Species == Species.Cat && !swims && !penned;
+            bool can = SideReady && !swims && !penned;
             if (can && motionFor != catWalk.Shown)
             {
                 motionFor = catWalk.Shown;
@@ -1554,12 +1608,20 @@ namespace BAIby.Character
                 routine = Routine.None;
             }
 
+            sideHome = home;
             bool interrupted = busy || Feeling != PetFeeling.None || now - perkStarted < .35f || now - purrStarted < 1f ||
                 now - boopStarted < .7f || reunionBounces > 0 && now - reunionStarted < 2f;
             if (!can || interrupted)
             {
                 EndRoutine();
                 sideHoldUntil = -100;
+            }
+            else if (wand && playedCue != cueStarted && catActivity != null)
+            {
+                // The wand: it sits and bats at the yarn ball.
+                playedCue = cueStarted;
+                EndRoutine();
+                Begin(Routine.Play, now);
             }
 
             bool walking = can && !interrupted && moving > 0;
@@ -1568,23 +1630,26 @@ namespace BAIby.Character
             side = Mathf.MoveTowards(side, wanted ? 1 : 0, dt * 7f);
             if (side <= 0 || catMotion == null)
             {
-                renderer.enabled = false;
-                sideX = x;
+                HideSideView();
+                sideX = sideShownX = x;
                 // Shown again, it starts standing, ready to step off.
                 if (catMotion != null && motionFor != null && !wanted)
                     catMotion = new CatMotion(Mathf.Max(1, motionFor.stridePx));
                 return 0;
             }
 
-            float size = SideHeight * PoseHeight() * pixelScale * (float)RuntimeScale() /
-                Mathf.Max(1f, catWalk.StandHeight / CatWalk.PixelsPerUnit);
-            float cellWidth = CatWalk.Cell / CatWalk.PixelsPerUnit * size;
+            float size = SideSize();
+            float unit = size / CatWalk.PixelsPerUnit;
+            float cellWidth = CatWalk.Cell * unit;
             float travel = x - sideX;
             sideX = x;
             if (walking && Mathf.Abs(travel) > 1e-5f)
                 sideLeft = travel < 0;
             int frame;
-            float height = 1;
+            float height = 1, drawX = x, drawY = floorY, tilt = 0;
+            bool flip = sideLeft;
+            bool toy = false;
+            bool propWanted = false;
             switch (routine)
             {
                 case Routine.Groom:
@@ -1593,6 +1658,67 @@ namespace BAIby.Character
                     if (catMotion.GroomComplete)
                         FinishRoutine(now);
                     break;
+                case Routine.Nap:
+                    // Lies down and dozes, then gets up and sits.
+                    catMotion.Tick(CatMotion.Goal.Sleep, dt, 0, cellWidth);
+                    frame = catMotion.Frame;
+                    height = catMotion.HeightScale;
+                    propWanted = propName == "Quilt";
+                    if (now >= napUntil)
+                        FinishRoutine(now);
+                    break;
+                case Routine.Pounce:
+                case Routine.Roll:
+                case Routine.Knead:
+                case Routine.TailChase:
+                case Routine.Zoomies:
+                case Routine.Butterfly:
+                {
+                    routineTime += dt;
+                    var pose = SampleMoment(routine, routineTime);
+                    float sign = momentLeft ? -1 : 1;
+                    frame = pose.Frame;
+                    height = pose.Height;
+                    drawX = momentOrigin + sign * pose.X * unit;
+                    drawY = floorY + pose.Y * unit;
+                    tilt = sign * pose.TiltDegrees;
+                    flip = momentLeft ^ pose.Left;
+                    if (pose.Prop != CatMoment.Item.None)
+                    {
+                        propName = pose.Prop.ToString();
+                        propAt = new Vector2(momentOrigin + sign * pose.PropX * unit, floorY + pose.PropY * unit);
+                        propWidth = pose.PropWidth * unit;
+                        propLeft = momentLeft;
+                        propWanted = true;
+                    }
+
+                    if (pose.Finished)
+                    {
+                        // It carries on from where the moment left it: there on the floor, facing the way it ended.
+                        sideShownX = drawX;
+                        sideLeft = flip;
+                        var ended = routine;
+                        routine = Routine.None;
+                        PlaceAfterMoment(drawX);
+                        catMotion = new CatMotion(Mathf.Max(1, motionFor.stridePx));
+                        catMotion.Hold(frame);
+                        if (ended == Routine.Knead)
+                        {
+                            // Kneaded the quilt, it settles down on it for a nap.
+                            Begin(Routine.Nap, now);
+                            napUntil = now + 8f + (float)idleRandom.NextDouble() * 8f;
+                        }
+                        else
+                        {
+                            FinishRoutine(now);
+                        }
+
+                        drawX = sideShownX;
+                        tilt = 0;
+                    }
+
+                    break;
+                }
                 case Routine.None:
                     // Stopped, it sits down: the front drawing it turns back into is sitting too.
                     catMotion.Tick(walking ? CatMotion.Goal.Walk : CatMotion.Goal.Sit, dt, walking ? travel : 0, cellWidth);
@@ -1607,7 +1733,8 @@ namespace BAIby.Character
                         frame = catMotion.Frame;
                         if (frame == 34)
                         {
-                            catActivity.Begin(routine == Routine.Scratch ? CatActivity.Kind.Scratch
+                            catActivity.Begin(routine == Routine.Play ? CatActivity.Kind.Play
+                                : routine == Routine.Scratch ? CatActivity.Kind.Scratch
                                 : routine == Routine.Stretch ? CatActivity.Kind.Stretch
                                 : routine == Routine.Yawn ? CatActivity.Kind.Yawn : CatActivity.Kind.Loaf);
                             routineBegun = true;
@@ -1618,6 +1745,7 @@ namespace BAIby.Character
                         catActivity.Tick(dt);
                         frame = catActivity.Frame;
                         height = catActivity.HeightScale;
+                        toy = routine == Routine.Play && catActivity.ToyVisible;
                         if (!catActivity.Active)
                             FinishRoutine(now);
                     }
@@ -1625,42 +1753,213 @@ namespace BAIby.Character
                     break;
             }
 
+            sideShownX = drawX;
             renderer.sprite = catWalk.Frame(frame) ?? catWalk.Frame(32);
-            renderer.flipX = sideLeft;
-            renderer.transform.localPosition = new Vector3(x, floorY, 0);
+            renderer.flipX = flip;
+            renderer.transform.localPosition = new Vector3(drawX, drawY, 0);
+            renderer.transform.localRotation = Quaternion.Euler(0, 0, tilt);
             renderer.transform.localScale = new Vector3(size, size * height, 1);
             SetAlpha(renderer, side);
+            ShowProp(propWanted, dt);
+            ShowYarn(toy, drawX, unit);
             return side;
         }
 
-        // On arriving after a walk about: now and then a routine (a wash most often; a yawn or a loaf when tired), or just a
-        // moment standing before it turns to face you.
-        private void StartRoutine(float now)
+        private static CatMoment.Kind MomentOf(Routine routine) =>
+            routine == Routine.Pounce ? CatMoment.Kind.Pounce
+            : routine == Routine.Roll ? CatMoment.Kind.Roll
+            : routine == Routine.Knead ? CatMoment.Kind.Knead
+            : routine == Routine.TailChase ? CatMoment.Kind.TailChase
+            : routine == Routine.Zoomies ? CatMoment.Kind.Zoomies
+            : CatMoment.Kind.Butterfly;
+
+        private static bool IsMoment(Routine routine) => routine >= Routine.Pounce;
+
+        private CatMoment.Pose SampleMoment(Routine kind, float t) =>
+            CatMoment.Sample(MomentOf(kind), t, motionFor.stage == "Young", motionFor.landingX, motionFor.cheekX, motionFor.curlEdge);
+
+        // The side view's scale: the standing cat SideHeight of the front drawing's height.
+        private float SideSize() => SideHeight * PoseHeight() * pixelScale * (float)RuntimeScale() /
+            Mathf.Max(1f, catWalk.StandHeight / CatWalk.PixelsPerUnit);
+
+        // Where the cat may stand in side view: its middle stays half its length and a margin inside the screen.
+        private float SideReach() =>
+            Mathf.Max(0, visibleWidth * .45f - catWalk.StandLength * .5f * SideSize() / CatWalk.PixelsPerUnit);
+
+        // A moment fits if the whole of it stays on screen, starting where the cat is now: facing the way it faces, or
+        // else turned round. Sets the moment's origin and facing; false when neither way fits.
+        private bool FitMoment(Routine kind)
         {
-            var roll = idleRandom.NextDouble();
-            routine = drowsy
-                ? roll < .35 ? Routine.Yawn : roll < .7 ? Routine.Loaf : Routine.None
-                : roll < .22 ? Routine.Groom : roll < .32 ? Routine.Scratch : roll < .42 ? Routine.Loaf
-                : roll < .5 ? Routine.Stretch : roll < .56 ? Routine.Yawn : Routine.None;
+            float duration = CatMoment.Duration(MomentOf(kind));
+            float min = float.MaxValue, max = float.MinValue;
+            for (float t = 0; t <= duration + .001f; t += .1f)
+            {
+                var pose = SampleMoment(kind, t);
+                min = Mathf.Min(min, pose.X);
+                max = Mathf.Max(max, pose.X);
+            }
+
+            float start = SampleMoment(kind, 0).X;
+            float unit = SideSize() / CatWalk.PixelsPerUnit;
+            float reach = SideReach();
+            foreach (var left in new[] { sideLeft, !sideLeft })
+            {
+                float sign = left ? -1 : 1;
+                float origin = sideShownX - sign * start * unit;
+                float a = origin + sign * min * unit, b = origin + sign * max * unit;
+                if (Mathf.Min(a, b) >= sideHome - reach && Mathf.Max(a, b) <= sideHome + reach)
+                {
+                    momentOrigin = origin;
+                    momentLeft = left;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Hands the cat's place back to the walk about (roamX) after a moment moved it.
+        private void PlaceAfterMoment(float at)
+        {
+            if (visibleWidth <= 0)
+                return;
+            roamX = roamFrom = roamTo = (at - sideHome) / visibleWidth;
+            sideX = at;
+        }
+
+        private void HideSideView()
+        {
+            catWalk.Renderer.enabled = false;
+            catWalk.Toy.enabled = catWalk.Cord.enabled = catWalk.Stick.enabled = false;
+            catWalk.Prop.enabled = false;
+            propAlpha = 0;
+            if (routine != Routine.Nap && !IsMoment(routine))
+                propName = null;
+        }
+
+        // The moment's prop, behind the cat at its own size, fading in and out (the butterfly flaps its wings).
+        private void ShowProp(bool wanted, float dt)
+        {
+            var prop = catWalk.Prop;
+            propAlpha = Mathf.MoveTowards(propAlpha, wanted ? 1 : 0, dt * 4f);
+            var sprite = propName == null ? null : CatWalk.PropSprite(propName);
+            if (propAlpha <= 0 || sprite == null)
+            {
+                prop.enabled = false;
+                if (propAlpha <= 0)
+                    propName = null;
+                return;
+            }
+
+            prop.sprite = sprite;
+            prop.flipX = propLeft;
+            float scale = propWidth / Mathf.Max(.01f, sprite.bounds.size.x);
+            prop.transform.localPosition = new Vector3(propAt.x, propAt.y, 0);
+            prop.transform.localScale = new Vector3(scale, scale, 1);
+            SetAlpha(prop, propAlpha * side);
+        }
+
+        // The yarn ball on its cord, swinging from a wand above, while the cat bats at it (CatActivity's toy).
+        private void ShowYarn(bool shown, float catX, float unit)
+        {
+            var ball = catWalk.Toy;
+            var sprite = shown ? CatWalk.PropSprite("Yarn") : null;
+            if (sprite == null)
+            {
+                ball.enabled = catWalk.Cord.enabled = catWalk.Stick.enabled = false;
+                return;
+            }
+
+            float sign = sideLeft ? -1 : 1;
+            const float floorFromTop = CatWalk.CellHeight - 27f;
+            var at = new Vector3(catX + sign * (catActivity.ToyX - CatWalk.Cell / 2f) * unit,
+                floorY + (floorFromTop - catActivity.ToyY) * unit, 0);
+            var anchor = new Vector3(catX + sign * (catActivity.StringX - CatWalk.Cell / 2f) * unit,
+                floorY + (floorFromTop - catActivity.StringY) * unit, 0);
+            ball.sprite = sprite;
+            float diameter = catActivity.ToyDiameter * unit / Mathf.Max(.01f, sprite.bounds.size.x);
+            ball.transform.localPosition = at;
+            ball.transform.localScale = new Vector3(diameter, diameter, 1);
+            ball.transform.localRotation = Quaternion.Euler(0, 0, sign * catActivity.ToyAngleRadians * Mathf.Rad2Deg);
+            SetAlpha(ball, side);
+            float thickness = Mathf.Max(.012f, 2.2f * unit);
+            Segment(catWalk.Cord, at, anchor, thickness);
+            Segment(catWalk.Stick, anchor, anchor + new Vector3(0, 6f, 0), thickness);
+        }
+
+        private void Segment(SpriteRenderer line, Vector3 from, Vector3 to, float thickness)
+        {
+            var along = to - from;
+            line.sprite = CatWalk.Line;
+            line.color = new Color(.42f, .27f, .2f, side);
+            line.enabled = true;
+            line.transform.localPosition = from;
+            line.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg - 90f);
+            line.transform.localScale = new Vector3(thickness, along.magnitude, 1);
+        }
+
+        private void Begin(Routine kind, float now)
+        {
+            routine = kind;
             routineBegun = false;
+            routineTime = 0;
+            lastRoutine = kind;
             sideHoldUntil = now + .7f;
         }
 
-        // A routine done: it stays a moment, then turns back to the front drawing.
+        // When it stops after a walk about, or now and then where it is: one of the things cats do, picked for how it
+        // feels (sleepy, happy or neither) and never the same twice running, or just a sit.
+        private void StartRoutine(float now)
+        {
+            var roll = idleRandom.NextDouble();
+            var pick = drowsy
+                ? roll < .22 ? Routine.Yawn : roll < .42 ? Routine.Loaf : roll < .64 ? Routine.Knead : roll < .86 ? Routine.Nap : Routine.None
+                : Glad > .5f
+                    ? roll < .14 ? Routine.Zoomies : roll < .28 ? Routine.TailChase : roll < .4 ? Routine.Pounce
+                    : roll < .5 ? Routine.Roll : roll < .58 ? Routine.Butterfly : roll < .7 ? Routine.Groom
+                    : roll < .78 ? Routine.Scratch : roll < .86 ? Routine.Stretch : Routine.None
+                    : roll < .18 ? Routine.Groom : roll < .27 ? Routine.Scratch : roll < .36 ? Routine.Stretch
+                    : roll < .46 ? Routine.Roll : roll < .53 ? Routine.TailChase : roll < .6 ? Routine.Pounce
+                    : roll < .65 ? Routine.Zoomies : roll < .71 ? Routine.Butterfly : roll < .78 ? Routine.Loaf
+                    : roll < .82 ? Routine.Yawn : roll < .86 ? Routine.Knead : Routine.None;
+            if (pick != Routine.None && pick == lastRoutine)
+                pick = pick == Routine.Groom ? Routine.Stretch : Routine.Groom;
+            if (IsMoment(pick) && (!catWalk.HasMoments || motionFor == null || !FitMoment(pick)))
+                pick = drowsy ? Routine.Loaf : Routine.Groom;
+            if (pick == Routine.None)
+            {
+                // Just sits a while, looking about.
+                lastRoutine = Routine.None;
+                sideHoldUntil = now + 2.5f + (float)idleRandom.NextDouble() * 3f;
+                return;
+            }
+
+            Begin(pick, now);
+            if (pick == Routine.Nap)
+                napUntil = now + 6f + (float)idleRandom.NextDouble() * 8f;
+        }
+
+        // A routine done: it sits on a while in side view, then turns back to the front drawing unless it has found
+        // something else to do by then.
         private void FinishRoutine(float now)
         {
             routine = Routine.None;
             routineBegun = false;
-            sideHoldUntil = now + .5f;
-            idleNext = Mathf.Max(idleNext, now + 1.5f);
+            sideHoldUntil = now + 2.5f + (float)idleRandom.NextDouble() * 3f;
+            idleNext = Mathf.Max(idleNext, now + 1.2f);
         }
 
+        // Stopped short (care, a tap, a new look): an action is cancelled, and a moment that moved the cat leaves it where
+        // it was showing.
         private void EndRoutine()
         {
             if (routine != Routine.None)
                 catActivity?.Cancel();
+            if (IsMoment(routine))
+                PlaceAfterMoment(sideShownX);
             routine = Routine.None;
             routineBegun = false;
+            routineTime = 0;
         }
 
         // Picks a new spot along the floor and starts walking there; false when there is no room to move. A pet in a

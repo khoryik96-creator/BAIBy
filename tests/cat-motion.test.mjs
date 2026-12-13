@@ -27,3 +27,19 @@ test('every breed cat has neat motion sheets for both stages', () => {
     assert.ok([...ids].some(id => id.startsWith(breed + '/') && id.endsWith('|Young|Neat')) &&
       [...ids].some(id => id.startsWith(breed + '/') && id.endsWith('|Grown|Neat')), breed);
 });
+
+test('every street cat has motion sheets with moments for both stages', () => {
+  const catalog = JSON.parse(readFileSync(shipped, 'utf8'));
+  for (const name of ['Oyen', 'OyenLean', 'Biskut', 'Susu', 'Bara'])
+    for (const stage of ['Young', 'Grown'])
+      assert.ok(catalog.entries.some(e => e.id === `Street/${name}` && e.stage === stage && e.fur === 'Neat' && e.momentFile),
+        `${name} ${stage}`);
+});
+
+test('the props the cat moments and the yarn play use ship in Resources', () => {
+  for (const name of ['Mouse', 'Quilt', 'Open', 'Folded', 'Yarn']) {
+    const file = new URL(`../unity/Assets/Resources/BAIby/CatMotion/Props/${name}.bytes`, import.meta.url);
+    assert.ok(existsSync(file) && existsSync(new URL(`${name}.bytes.meta`, file)), name);
+    assert.equal(readFileSync(file).subarray(1, 4).toString(), 'PNG', name);
+  }
+});
