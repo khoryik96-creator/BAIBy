@@ -1,0 +1,370 @@
+{
+  "type": "pose studies",
+  "size": [
+    512,
+    512
+  ],
+  "baseline": 480,
+  "entries": [
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Walk.png",
+      "bounds": [
+        47,
+        121,
+        464,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_PawWash.png",
+      "bounds": [
+        104,
+        102,
+        408,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Rest.png",
+      "bounds": [
+        62,
+        193,
+        450,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Walk.png",
+      "bounds": [
+        29,
+        93,
+        482,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_PawWash.png",
+      "bounds": [
+        83,
+        77,
+        428,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Rest.png",
+      "bounds": [
+        48,
+        162,
+        463,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Walk.png",
+      "bounds": [
+        44,
+        92,
+        468,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_PawWash.png",
+      "bounds": [
+        97,
+        72,
+        415,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Rest.png",
+      "bounds": [
+        52,
+        169,
+        459,
+        480
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-Biskut/Street_Biskut_Walk.png",
+      "bounds": [
+        46,
+        95,
+        465,
+        480
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-Biskut/Street_Biskut_PawWash.png",
+      "bounds": [
+        100,
+        87,
+        412,
+        480
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-Biskut/Street_Biskut_Rest.png",
+      "bounds": [
+        61,
+        153,
+        451,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-Susu/Street_Susu_Walk.png",
+      "bounds": [
+        70,
+        81,
+        441,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-Susu/Street_Susu_PawWash.png",
+      "bounds": [
+        122,
+        86,
+        389,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-Susu/Street_Susu_Rest.png",
+      "bounds": [
+        96,
+        153,
+        416,
+        480
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-Bara/Street_Bara_Walk.png",
+      "bounds": [
+        31,
+        90,
+        481,
+        480
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-Bara/Street_Bara_PawWash.png",
+      "bounds": [
+        93,
+        86,
+        418,
+        480
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-Bara/Street_Bara_Rest.png",
+      "bounds": [
+        52,
+        165,
+        459,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Walk.png",
+      "bounds": [
+        81,
+        161,
+        431,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_PawWash.png",
+      "bounds": [
+        148,
+        149,
+        363,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Rest.png",
+      "bounds": [
+        84,
+        254,
+        427,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Walk.png",
+      "bounds": [
+        53,
+        138,
+        459,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_PawWash.png",
+      "bounds": [
+        126,
+        146,
+        386,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Rest.png",
+      "bounds": [
+        71,
+        225,
+        441,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Walk.png",
+      "bounds": [
+        64,
+        122,
+        447,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_PawWash.png",
+      "bounds": [
+        123,
+        117,
+        388,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Rest.png",
+      "bounds": [
+        72,
+        198,
+        439,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Walk.png",
+      "bounds": [
+        89,
+        179,
+        422,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_PawWash.png",
+      "bounds": [
+        126,
+        156,
+        385,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Rest.png",
+      "bounds": [
+        109,
+        244,
+        402,
+        480
+      ]
+    }
+  ]
+}
