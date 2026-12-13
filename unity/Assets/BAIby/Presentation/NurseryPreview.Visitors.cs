@@ -76,22 +76,27 @@ namespace BAIby.Presentation
             if (now < nextVisitAt || IsSleepy(pet) || IsPoorly(pet))
                 return;
             nextVisitAt = now + (QuickVisits ? 30 : VisitEvery + (float)visitRandom.NextDouble() * 120);
-            petStage.Invite(PickVisitor(), visitRandom.Next());
+            var visitor = PickVisitor();
+            if (visitor != null)
+                petStage.Invite(visitor, visitRandom.Next());
         }
 
-        // Mostly one not met yet, while there are any; otherwise any of them.
+        // Mostly one not met yet, while there are any; otherwise any of them. Never one with the name of a pet of the
+        // household's own (a neighbour called Socks doesn't visit your Socks).
         private string PickVisitor()
         {
-            var names = NeighbourCats.Names;
-            if (NeighbourCats.Count(household.NeighboursMet) < names.Count && visitRandom.NextDouble() < .75)
-            {
-                var unmet = new System.Collections.Generic.List<string>();
-                foreach (var name in names)
-                    if (!NeighbourCats.Met(household.NeighboursMet, name))
-                        unmet.Add(name);
+            var taken = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            foreach (var companion in household.Companions)
+                taken.Add(companion.Name ?? string.Empty);
+            var names = new System.Collections.Generic.List<string>();
+            foreach (var name in NeighbourCats.Names)
+                if (!taken.Contains(name))
+                    names.Add(name);
+            if (names.Count == 0)
+                return null;
+            var unmet = names.FindAll(name => !NeighbourCats.Met(household.NeighboursMet, name));
+            if (unmet.Count > 0 && visitRandom.NextDouble() < .75)
                 return unmet[visitRandom.Next(unmet.Count)];
-            }
-
             return names[visitRandom.Next(names.Count)];
         }
 
