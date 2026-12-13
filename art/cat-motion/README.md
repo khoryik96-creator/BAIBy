@@ -2,11 +2,15 @@
 
 Graphics and optional playback helpers for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
-## Version 4 • Olive and smoother walking
+## Version 5 • Portraits and motion
 
-Open **Review.html** and choose **Scratch** to compare Olive with the seated portrait. **BritishShorthair/Cream**, **Blue** and **Silver** use the new illustrated poses in all four atlases. Frame 34 uses the game portrait. Frame 37 uses the matching rest portrait mirrored to face right. The other 41 designs retain their earlier artwork. They still need a separate art review, especially the Domestic Shorthair's chest markings, Tabby's pale bib and Soot's long coat. The new British Shorthairs share pose drawings with age, fur volume and coat variations. Their action poses are drawn approximations of the portraits.
+Open **AllCats.html** from the extracted folder. Each selection shows the seated reference beside the moving cat, with an individual button for every frame. The first 64 frames show the walk in playback order. The remaining 37 frames show poses. The numbers in this art viewer are display positions. Use the atlas IDs below for integration. **Review.html** and **Moments.html** show playback with props and timing.
 
-**Replace all matching assets together.** The British Shorthair has a shorter stride and new contact positions. Import the matching catalog, base sheets, actions and moments even if you skip the optional Steps folder. Keep the original game portraits for static mode. Match the displayed height and floor of the seated cat to frame 34 before switching renderers. Do not fit each animation frame independently to its visible bounds.
+This revision replaces the art for the other 41 designs across 182 age and fur combinations. The 18 British Shorthair sets retain their version 4 art. The combined library has 44 designs, 200 sets, 800 transparent atlases and 20,200 populated frames. The viewer and atlas files use relative paths and run offline.
+
+For the revised cats, the seated and sleeping poses use the supplied portrait art. A moving head uses the original illustrated face with separate closed-eye poses. A shared 2D rig draws the body, legs, markings and tail. It varies by design, age and coat. The cats look toward the player while moving sideways. Body patterns and fur detail are simplified for motion, and a change between poses can still be visible. The sleep portrait can be mirrored to face the direction of travel. These are rendered frames, with no extra layers to attach at runtime.
+
+**Replace the four matching atlases and the catalog together.** Use stridePx, pawX, pawY, landingX, cheekX and curlEdge from the same version. Keep the original portrait for static mode and match its on-screen height and floor to frame 34. Use the same full-cell scale for the whole animation. Retain the old installed assets until the new set loads. This art branch leaves the live game unchanged.
 
 ### Smoother playback
 
@@ -22,7 +26,7 @@ Cache the 32 stepSprites for the active cat when memory permits. They add about 
 
 Download the complete folder. Start with **Moments.html** for the eight new behaviours. Open **Review.html** for the previous motion and yarn play. The viewer works offline. Switch between light and dark backgrounds to spot alpha edges. Tap the stage to play with the yarn ball. Routine shows a complete day, including a wash, a stretch and a nap. The action buttons repeat each sequence for inspection. Drag the slider or use −1 and +1 to inspect individual frames. The viewer samples the five new actions from CatActivity.cs at 100 Hz and uses a separate timeline for the overall routine. The C# helper uses the game's movement distance.
 
-**Lineup.png** shows the previous lineup before the British Shorthair redraw. Each has a kitten as well. The 200 original atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 6,400 additional walking phases bring the total to 20,200 cells including derived variants.
+**Lineup.png** shows the current seated and walking poses for the 44 adult designs. Each has a kitten as well. The 200 base atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 6,400 additional walking phases bring the total to 20,200 cells including derived variants.
 
 | Group | Designs | Fur stages | Sets of four sheets |
 |---|---:|---|---:|
@@ -169,4 +173,4 @@ The helper was exercised outside Unity. In the game, check motion on slopes and 
 
 ## Review scope
 
-The original motion export check covered every base sheet and frame. It verified the catalog hashes, sheet dimensions, 44 distinct populated frames per sheet, four empty cells and no visible contact with the canvas edges. The last visible pixel row was between 210 and 214 across the set. The walking sequence was checked for detached areas, jumps in visible area and paw contact. Visual review sampled each sheet and compared key actions across all 44 designs. It did not include a manual inspection of every frame at full resolution or device testing.
+The export check covers PNG integrity, transparency, image dimensions, empty padding cells, nonempty frames, visible contact with the frame edges, within-set duplicates and the walking floor line. Visual checks compare representative poses from each catalog entry to the portrait. These checks do not replace testing on device. Review any accessory overlays, changes between seated and moving poses, the toy contacts, and memory use on the target phones.
