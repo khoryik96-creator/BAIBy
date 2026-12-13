@@ -78,6 +78,13 @@ namespace BAIby.Presentation
                 petTouch = InOpenRoom(at);
                 if (!petTouch)
                     return;
+                // A visiting neighbourhood cat answers its own taps.
+                if (TryGreetVisitor(at))
+                {
+                    petTouch = false;
+                    return;
+                }
+
                 petTouchFrom = at;
                 petTouchAt = now;
                 petTouchOnPet = petStage.IsOnPet(at);

@@ -383,6 +383,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The neighbourhood cats the household has said hello to (NeighbourCats), a bit each. Saved once it has met one.
+        public int NeighboursMet { get; private set; }
+
+        public HouseholdManifest WithNeighboursMet(int met)
+        {
+            var copy = Copy();
+            copy.NeighboursMet = met & NeighbourCats.All;
+            return copy;
+        }
+
         // The household's volunteering at Little Paws Rescue (Shelter). Saved once it starts.
         public ShelterRecord Shelter { get; private set; } = ShelterRecord.Empty;
 
@@ -508,6 +518,7 @@ namespace BAIby.Application
                 Palettes = Palettes,
                 Upgrades = Upgrades,
                 HomeBuilt = HomeBuilt,
+                NeighboursMet = NeighboursMet,
                 Shelter = Shelter,
                 Journey = Journey,
                 Personalities = Personalities,

@@ -235,6 +235,53 @@ namespace BAIby.Character
             return rect.width > 1 && rect.height > 1;
         }
 
+        // A neighbourhood cat visiting (CatVisitor), or null.
+        private CatVisitor visitor;
+
+        // The visiting neighbourhood cat's name while it is here (still loading included), or null.
+        public string Visitor => visitor != null && !visitor.Gone ? visitor.Name : null;
+
+        // The visitor has arrived on screen (its sheets are in and it is walking in).
+        public bool VisitorShown => visitor != null && visitor.Shown;
+
+        // Asks a neighbourhood cat over to a cat's room: it walks in from the side away from the pet. False when it
+        // can't come (not a cat, in a pen, another visitor here, or the pet is not shown).
+        public bool Invite(string name, int seed)
+        {
+            if (visitor != null || look == null || look.Species != Species.Cat || swimHeight > 0 ||
+                (habitatBack != null && habitatBack.enabled) || !isActiveAndEnabled)
+                return false;
+            visitor = new CatVisitor(this, transform, name, roamX > 0, Time.unscaledTime, seed);
+            return true;
+        }
+
+        // The visitor heads home now (it walks off if it is in, or never arrives if still on its way).
+        public void SendVisitorAway() => visitor?.Leave();
+
+        private void SendVisitorHome()
+        {
+            visitor?.Clear();
+            visitor = null;
+        }
+
+        // Whether a screen point is on the visiting cat, with the pet's slack for small fingers.
+        public bool IsOnVisitor(Vector2 screen)
+        {
+            if (visitor == null || !visitor.Shown || room == null || visitor.Renderer.sprite == null)
+                return false;
+            var bounds = visitor.Renderer.bounds;
+            var min = room.ToScreen(bounds.min);
+            var max = room.ToScreen(bounds.max);
+            if (!min.HasValue || !max.HasValue)
+                return false;
+            var rect = Rect.MinMaxRect(min.Value.x, min.Value.y, max.Value.x, max.Value.y);
+            var pad = Mathf.Max(rect.width, rect.height) * .08f;
+            return Rect.MinMaxRect(rect.xMin - pad, rect.yMin - pad, rect.xMax + pad, rect.yMax + pad).Contains(screen);
+        }
+
+        // Says hello to the visitor: it answers (a roll, or it stays a little longer).
+        public void GreetVisitor() => visitor?.Greet(Time.unscaledTime);
+
         // Whether a screen point (pixels from the bottom left) is on the pet, with a little slack for small fingers.
         public bool IsOnPet(Vector2 screen)
         {
@@ -388,6 +435,8 @@ namespace BAIby.Character
                 {
                     roamX = roamFrom = roamTo = 0;
                     facing = facingShown = 1;
+                    // A visiting cat came to see the last pet.
+                    SendVisitorHome();
                 }
                 DiscardLook();
                 look = next;
@@ -1501,6 +1550,13 @@ namespace BAIby.Character
             bool sideBusy = (sinceCue < CueDuration && !wand) || resting > .05f || now - reunionStarted < 2f ||
                 now - binkyStarted < 4f;
             float sideShown = UpdateSideView(now, x, x - roamX * visibleWidth, moving, sideBusy, wand, swims, penned);
+            if (visitor != null)
+            {
+                visitor.Tick(now, Time.unscaledDeltaTime, floorY, x - roamX * visibleWidth, visibleWidth,
+                    SideHeight * PoseHeight() * pixelScale * (float)RuntimeScale());
+                if (visitor.Gone)
+                    visitor = null;
+            }
             if (sideShown > 0)
             {
                 SetAlpha(awake, (1 - resting) * (1 - sideShown));
@@ -2176,9 +2232,12 @@ namespace BAIby.Character
             return layer;
         }
 
+        private void OnDisable() => SendVisitorHome();
+
         private void OnDestroy()
         {
             catWalk?.Clear();
+            SendVisitorHome();
             awakeBody?.Destroy();
             restBody?.Destroy();
             DiscardHabitat();

@@ -603,6 +603,17 @@ The included character is a prototype asset for checking animation and game feed
 | Day 150 | "Senior dog", "Wise old cat", "Senior bunny", "Old timer" (hamster) or "Wise old fish" on the age line and Home card, and "Toffee is in their golden years: a little slower, a lot cosier, and loved just the same." (+25 stars). Pets never die. |
 | Growth | A chip reads "Journey 2/4" (then "Journey done"). |
 
+## Cats on the move
+
+| Step | Expected |
+| --- | --- |
+| Open a cat's room and leave it alone for a minute | The cat turns side-on and walks about (its legs step with the distance), then stops to do something: a wash, an ear scratch, a stretch, a yawn, a loaf, a belly roll, chasing its tail, zoomies, pouncing on a toy mouse or watching a butterfly. Sleepy, it kneads a quilt and naps on it. Now and then it turns round to you with a head tilt. |
+| Tap or stroke it, or give care | It turns to face you straight away, with its face and feelings as before. |
+| Play with the wand | It sits side-on and bats at a yarn ball swinging on a cord. |
+| Adopt a cat and pick **Street cat** | Five cats, each with its own name: Oyen, Oyen Lean, Biskut, Susu and Bara. The Style tab keeps its coat ("one of a kind") and has nothing to wear yet. |
+| Stay in an awake cat's room about a minute | A neighbourhood cat walks in from the side: "A neighbourhood cat has come to see Toffee! Tap it to say hi." It settles, does something and walks back out. |
+| Tap the visitor | Hearts and "You met Bean! ... Cat friends: 1 of 8 neighbours." It rolls over or stays a little longer. Journey > Album shows a **Cat friends** page (street cats you have and neighbours met, out of 13). |
+
 ## Sound
 
 | Step | Expected |

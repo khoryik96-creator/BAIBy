@@ -1,0 +1,111 @@
+using BAIby.Simulation;
+using BAIby.Simulation.Pets;
+using UnityEngine;
+
+namespace BAIby.Presentation
+{
+    // Neighbourhood cats (NeighbourCats): now and then, while you are in an awake cat's room, one of the eight cats from
+    // down the street wanders in to see it, mostly ones the household has not met yet. A tap on the visitor says hello:
+    // the first time, it joins the album's Cat friends; it walks back out after a while either way.
+    public sealed partial class NurseryPreview
+    {
+        private float nextVisitAt = -1;
+        private string visitorHinted;
+        private readonly System.Random visitRandom = new System.Random();
+
+        // The first visit comes a little while after you sit with your cat; then one every few minutes.
+        private const float FirstVisit = 40;
+        private const float VisitEvery = 150;
+
+        private void UpdateVisitors()
+        {
+            if (petStage == null || household == null)
+                return;
+            var now = Time.unscaledTime;
+            var pet = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
+            var catHere = pet != null && pet.Species == Species.Cat && petPanel == PetPanel.Care;
+            if (!catHere)
+            {
+                // Out of the room (or busy with a sheet) for good: the visitor heads home and the clock starts again.
+                if (view != HouseholdView.PetRoom || pet == null || pet.Species != Species.Cat)
+                {
+                    petStage.SendVisitorAway();
+                    nextVisitAt = -1;
+                }
+
+                return;
+            }
+
+            if (nextVisitAt < 0)
+                nextVisitAt = now + FirstVisit + (float)visitRandom.NextDouble() * 20;
+            if (petStage.Visitor != null)
+            {
+                if (petStage.VisitorShown && visitorHinted != petStage.Visitor)
+                {
+                    visitorHinted = petStage.Visitor;
+                    ShowTopHint(NeighbourCats.Met(household.NeighboursMet, visitorHinted)
+                        ? $"{visitorHinted} from down the street is back to see {pet.Name}."
+                        : $"A neighbourhood cat has come to see {pet.Name}! Tap it to say hi.", "Paw", 4);
+                }
+
+                nextVisitAt = now + VisitEvery + (float)visitRandom.NextDouble() * 120;
+                return;
+            }
+
+            visitorHinted = null;
+            if (now < nextVisitAt || IsSleepy(pet) || IsPoorly(pet))
+                return;
+            nextVisitAt = now + VisitEvery + (float)visitRandom.NextDouble() * 120;
+            petStage.Invite(PickVisitor(), visitRandom.Next());
+        }
+
+        // Mostly one not met yet, while there are any; otherwise any of them.
+        private string PickVisitor()
+        {
+            var names = NeighbourCats.Names;
+            if (NeighbourCats.Count(household.NeighboursMet) < names.Count && visitRandom.NextDouble() < .75)
+            {
+                var unmet = new System.Collections.Generic.List<string>();
+                foreach (var name in names)
+                    if (!NeighbourCats.Met(household.NeighboursMet, name))
+                        unmet.Add(name);
+                return unmet[visitRandom.Next(unmet.Count)];
+            }
+
+            return names[visitRandom.Next(names.Count)];
+        }
+
+        // A tap on the visitor: hello, hearts, and the first time, a new cat friend for the album.
+        private bool TryGreetVisitor(Vector2 at)
+        {
+            var name = petStage?.Visitor;
+            if (name == null || !petStage.IsOnVisitor(at))
+                return false;
+            petStage.GreetVisitor();
+            FloatHearts(2);
+            bool first;
+            try
+            {
+                first = household.MeetNeighbour(name);
+            }
+            catch (System.Exception error)
+            {
+                ReportFailure(error, "That couldn't be saved. Please try again.");
+                return true;
+            }
+
+            if (first)
+            {
+                Sfx("chime", 0.8f);
+                ShowTopHint($"You met {name}! {NeighbourCats.Line(name)} Cat friends: " +
+                    $"{NeighbourCats.Count(household.NeighboursMet)} of {NeighbourCats.Names.Count} neighbours.", "Paw", 5);
+            }
+            else
+            {
+                ShowTopHint($"{name} blinks back at you. Hello again!", "Paw", 3);
+            }
+
+            return true;
+        }
+    }
+}

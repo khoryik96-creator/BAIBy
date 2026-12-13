@@ -139,6 +139,14 @@ namespace BAIby.Character
             // Each street cat is its own design (Street/Oyen and so on); other breeds are listed as Breed/Coat.
             var id = breed == PetBreed.StreetCat ? StreetCats.MotionId(coat) : breed + "/" + coat;
             var next = species == Species.Cat ? Lookup(id, stage, fur) : null;
+            Request(next);
+        }
+
+        // Asks for a grown cat's neat sheets by its design id (a neighbourhood cat: Neighborhood/Bean and so on).
+        public void WantDesign(string id) => Request(Lookup(id, PetStage.Grown, CoatState.Neat));
+
+        private void Request(Entry next)
+        {
             var nextKey = next == null ? null : next.file;
             if (nextKey == key)
                 return;
@@ -146,6 +154,15 @@ namespace BAIby.Character
             key = nextKey;
             if (next != null && host != null && host.isActiveAndEnabled)
                 loading = host.StartCoroutine(Load(next, nextKey));
+        }
+
+        // Frees the sheets and the renderers too (a visitor that has gone).
+        public void Dispose()
+        {
+            Clear();
+            foreach (var renderer in new[] { Renderer, Prop, Toy, Cord, Stick })
+                if (renderer != null)
+                    UnityEngine.Object.Destroy(renderer.gameObject);
         }
 
         // A look that was asked for while the pet was hidden starts loading when it shows.
