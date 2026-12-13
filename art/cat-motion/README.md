@@ -2,6 +2,10 @@
 
 Graphics and an optional playback helper for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
+## Five new street cats
+
+**Portraits/Street** contains the original YoungAwake, YoungRest, GrownAwake and GrownRest PNGs for Oyen, OyenLean, Biskut, Susu and Bara. Each folder matches the corresponding Street ID in catalog.json. Use the portraits for the original static poses and the matching **Sheets/Street** and **Actions/Street** folders for movement and activities. The portraits are separate from the animation frame counts.
+
 ## Review the art
 
 Download the complete folder and open **Review.html** in a browser, keeping **Actions**, **Sheets** and **Yarn.png** beside it. The viewer works offline. Switch between light and dark backgrounds to spot alpha edges. Tap the stage to play with the yarn ball. Routine shows a complete day, including a wash, a stretch and a nap. The action buttons repeat each sequence for inspection. Drag the slider or use −1 and +1 to inspect individual frames. The viewer samples the five new actions from CatActivity.cs at 100 Hz and uses a separate timeline for the overall routine. The C# helper uses the game's movement distance.
