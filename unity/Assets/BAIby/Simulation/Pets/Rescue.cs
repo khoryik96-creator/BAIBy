@@ -107,11 +107,17 @@ namespace BAIby.Simulation.Pets
             return Personality.Curious;
         }
 
-        public static IReadOnlyList<RescueCandidate> CandidatesFor(Species species, IReadOnlyList<BreedDefinition> adoptable, long seed)
+        // taken: names the household's pets already have; a street cat whose own name is one of them is not offered again
+        // (the next street cat comes instead).
+        public static IReadOnlyList<RescueCandidate> CandidatesFor(Species species, IReadOnlyList<BreedDefinition> adoptable, long seed,
+            IEnumerable<string> taken = null)
         {
             if (adoptable == null)
                 throw new ArgumentNullException(nameof(adoptable));
-            var breeds = adoptable.Where(b => b.Species == species && b.AvailableNow).ToList();
+            var here = taken == null ? new HashSet<string>() : new HashSet<string>(taken.Where(n => n != null), StringComparer.OrdinalIgnoreCase);
+            // Every street cat already home: none is left to rescue.
+            var streetLeft = StreetCats.Coats.Any(c => !here.Contains(StreetCats.Name(c) ?? string.Empty));
+            var breeds = adoptable.Where(b => b.Species == species && b.AvailableNow && (streetLeft || b.Breed != PetBreed.StreetCat)).ToList();
             if (breeds.Count == 0)
                 return Array.Empty<RescueCandidate>();
 
@@ -127,10 +133,11 @@ namespace BAIby.Simulation.Pets
                 var salt = Mix(seed, 100 + i);
                 var coat = breed.Coats.Count == 0 ? breed.DefaultCoat : breed.Coats[(int)(salt % (ulong)breed.Coats.Count)];
                 // A street cat comes with its own name (and the next street cat when that one is already here).
+                bool Free(PetCoat c) => !usedNames.Contains(StreetCats.Name(c) ?? string.Empty) && !here.Contains(StreetCats.Name(c) ?? string.Empty);
                 if (breed.Breed == PetBreed.StreetCat)
-                    for (var k = 0; k < breed.Coats.Count && usedNames.Contains(StreetCats.Name(coat) ?? string.Empty); k++)
+                    for (var k = 0; k < breed.Coats.Count && !Free(coat); k++)
                         coat = breed.Coats[(int)((salt + (ulong)k + 1) % (ulong)breed.Coats.Count)];
-                var own = breed.Breed == PetBreed.StreetCat ? StreetCats.Name(coat) : null;
+                var own = breed.Breed == PetBreed.StreetCat && Free(coat) ? StreetCats.Name(coat) : null;
                 string name;
                 var n = (int)(Mix(seed, 200 + i) % (ulong)names.Length);
                 if (own != null && usedNames.Add(own))

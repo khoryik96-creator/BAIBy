@@ -42,6 +42,20 @@ static class RescueChecks
             Ensure(Rescue.CandidatesFor(species, Array.Empty<BreedDefinition>(), 1).Count == 0, "no breeds, no candidates");
         }
 
+        // A street cat already home is not offered again: another street cat comes instead, and none once all are home.
+        var cats = catalog.BreedsOf(Species.Cat).Where(b => b.AvailableNow).ToList();
+        var oyen = StreetCats.Name(PetCoat.Ginger);
+        var allStreet = StreetCats.Coats.Select(StreetCats.Name).ToList();
+        for (long seed = 1; seed < 200; seed++)
+        {
+            var visit = Rescue.CandidatesFor(Species.Cat, cats, seed, new[] { oyen, "Milo" });
+            Ensure(visit.All(c => c.Name != oyen), "no second Oyen while Oyen is home");
+            Ensure(visit.Where(c => c.Breed == PetBreed.StreetCat).All(c => c.Coat != PetCoat.Ginger && c.Name == StreetCats.Name(c.Coat)),
+                "another street cat, with its own name");
+            Ensure(Rescue.CandidatesFor(Species.Cat, cats, seed, allStreet).All(c => c.Breed != PetBreed.StreetCat),
+                "every street cat home: none offered");
+        }
+
         var personalities = Enumerable.Range(0, 200)
             .Select(seed => Rescue.PersonalityOf(PetCatalog.Default.BreedsOf(Species.Cat)[0], seed)).Distinct().Count();
         Ensure(personalities >= 3, "personalities vary (" + personalities + ")");

@@ -40,7 +40,10 @@ namespace BAIby.Presentation
             }
 
             var seed = PetCareDays.DayNumber(household.Now) * 31L + household.Companions.Count * 7L + (int)species;
-            rescueCandidates = Rescue.CandidatesFor(species, adoptable, seed);
+            var taken = new List<string>();
+            foreach (var companion in household.Companions)
+                taken.Add(companion.Name);
+            rescueCandidates = Rescue.CandidatesFor(species, adoptable, seed, taken);
             if (rescueCandidates.Count == 0)
             {
                 ShowPetAdoptionPage(1);

@@ -431,6 +431,8 @@ namespace BAIby.Character
             if (look == null || !look.Equals(next))
             {
                 var grewUp = look != null && look.SameLook(next) && look.Stage != next.Stage;
+                // Ends the last look's routine first: a moment leaves the cat where it showed, unless a new pet resets it.
+                EndRoutine();
                 if (look == null || look.Species != next.Species || look.Breed != next.Breed || look.Coat != next.Coat)
                 {
                     roamX = roamFrom = roamTo = 0;
@@ -444,7 +446,6 @@ namespace BAIby.Character
                     arrived = Time.unscaledTime;
                 restBlend = resting ? 1 : 0;
                 catWalk?.Want(next.Species, next.Breed, next.Coat, next.Stage, next.Fur);
-                EndRoutine();
                 side = 0;
             }
 
@@ -1552,8 +1553,9 @@ namespace BAIby.Character
             float sideShown = UpdateSideView(now, x, x - roamX * visibleWidth, moving, sideBusy, wand, swims, penned);
             if (visitor != null)
             {
+                // A visitor is a grown cat: it is drawn at the grown scale beside a kitten too.
                 visitor.Tick(now, Time.unscaledDeltaTime, floorY, x - roamX * visibleWidth, visibleWidth,
-                    SideHeight * PoseHeight() * pixelScale * (float)RuntimeScale());
+                    SideHeight * PoseHeight() * pixelScale * (float)RuntimeScale(PetStage.Grown));
                 if (visitor.Gone)
                     visitor = null;
             }
@@ -1856,14 +1858,19 @@ namespace BAIby.Character
             }
 
             float start = SampleMoment(kind, 0).X;
+            float end = SampleMoment(kind, duration).X;
             float unit = SideSize() / CatWalk.PixelsPerUnit;
             float reach = SideReach();
+            // Where it ends, the front drawing takes over (a tap, care): that spot stays within the walk about's range.
+            float walk = WalkRange() * visibleWidth;
             foreach (var left in new[] { sideLeft, !sideLeft })
             {
                 float sign = left ? -1 : 1;
                 float origin = sideShownX - sign * start * unit;
                 float a = origin + sign * min * unit, b = origin + sign * max * unit;
-                if (Mathf.Min(a, b) >= sideHome - reach && Mathf.Max(a, b) <= sideHome + reach)
+                float stop = origin + sign * end * unit;
+                if (Mathf.Min(a, b) >= sideHome - reach && Mathf.Max(a, b) <= sideHome + reach &&
+                    Mathf.Abs(stop - sideHome) <= walk)
                 {
                     momentOrigin = origin;
                     momentLeft = left;
@@ -2018,12 +2025,18 @@ namespace BAIby.Character
             routineTime = 0;
         }
 
+        // How far from the middle (a share of the visible width) the pet may roam with its front drawing on screen.
+        private float WalkRange()
+        {
+            float half = PoseWidth() * pixelScale * (float)RuntimeScale() * .5f / Mathf.Max(.01f, visibleWidth);
+            return habitatBack != null && habitatBack.enabled ? .07f : Mathf.Clamp(.5f - half - .05f, 0, .3f);
+        }
+
         // Picks a new spot along the floor and starts walking there; false when there is no room to move. A pet in a
         // pen or cage (rabbit, hamster) potters about inside it; others cross the room, staying on screen.
         private bool StartWalk()
         {
-            float half = PoseWidth() * pixelScale * (float)RuntimeScale() * .5f / Mathf.Max(.01f, visibleWidth);
-            float range = habitatBack != null && habitatBack.enabled ? .07f : Mathf.Clamp(.5f - half - .05f, 0, .3f);
+            float range = WalkRange();
             if (range < .03f)
                 return false;
             float to = roamX;
@@ -2128,11 +2141,13 @@ namespace BAIby.Character
             return sprite;
         }
 
-        private double RuntimeScale()
+        private double RuntimeScale() => RuntimeScale(look?.Stage ?? PetStage.Young);
+
+        private double RuntimeScale(PetStage stage)
         {
             if (look != null && layouts.TryGetValue(look.Species, out var layout))
-                return layout.RuntimeScale(look.Stage);
-            return look != null && look.Stage == PetStage.Grown ? .7 : .55;
+                return layout.RuntimeScale(stage);
+            return stage == PetStage.Grown ? .7 : .55;
         }
 
         // The unscaled width of the shown pose (pose art is 100 pixels per unit).
