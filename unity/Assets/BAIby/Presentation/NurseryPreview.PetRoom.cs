@@ -965,7 +965,9 @@ namespace BAIby.Presentation
                 var stage = PetStageTitle(pet.Species, pet.Stage);
                 age.text = days == 1 ? $"1 day old · {stage}" : $"{days} days old · {stage}";
                 sitting.text = "All grown up · " + (pet.IsGrown ? "Yes" : "Not yet");
-                crawling.text = "Breed · " + BreedName(pet.Breed) + ", " + pet.Appearance.Coat.ToString().ToLowerInvariant() + " coat";
+                crawling.text = pet.Breed == PetBreed.StreetCat && StreetCats.Name(pet.Appearance.Coat) != null
+                    ? "Breed · street cat, like " + StreetCats.Name(pet.Appearance.Coat)
+                    : "Breed · " + BreedName(pet.Breed) + ", " + pet.Appearance.Coat.ToString().ToLowerInvariant() + " coat";
                 walking.text = "Bond · " + BondTierName(pet.BondTier);
                 favoriteToy.text = "Temperament · " + Temperament(pet);
                 stories.text = pet.Species == Species.Fish

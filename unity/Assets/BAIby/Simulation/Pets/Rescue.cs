@@ -126,13 +126,21 @@ namespace BAIby.Simulation.Pets
                 var breed = order[i % order.Count];
                 var salt = Mix(seed, 100 + i);
                 var coat = breed.Coats.Count == 0 ? breed.DefaultCoat : breed.Coats[(int)(salt % (ulong)breed.Coats.Count)];
+                // A street cat comes with its own name (and the next street cat when that one is already here).
+                if (breed.Breed == PetBreed.StreetCat)
+                    for (var k = 0; k < breed.Coats.Count && usedNames.Contains(StreetCats.Name(coat) ?? string.Empty); k++)
+                        coat = breed.Coats[(int)((salt + (ulong)k + 1) % (ulong)breed.Coats.Count)];
+                var own = breed.Breed == PetBreed.StreetCat ? StreetCats.Name(coat) : null;
                 string name;
                 var n = (int)(Mix(seed, 200 + i) % (ulong)names.Length);
-                do
-                {
-                    name = names[n % names.Length];
-                    n++;
-                } while (!usedNames.Add(name));
+                if (own != null && usedNames.Add(own))
+                    name = own;
+                else
+                    do
+                    {
+                        name = names[n % names.Length];
+                        n++;
+                    } while (!usedNames.Add(name));
                 var personality = PersonalityOf(breed, (long)Mix(seed, 300 + i));
                 // Two pets never share a backstory: the other line of the same personality, then the next personality.
                 var line = (int)(Mix(seed, 400 + i) % 2);
@@ -143,7 +151,7 @@ namespace BAIby.Simulation.Pets
                         personality = (Personality)(((int)personality + 1) % 4);
                 }
 
-                var story = StoryFor(species, personality, name, (ulong)line);
+                var story = own != null && name == own ? StreetCats.Story(coat) : StoryFor(species, personality, name, (ulong)line);
                 picked.Add(new RescueCandidate(breed.Breed, coat, name, personality, story));
             }
 

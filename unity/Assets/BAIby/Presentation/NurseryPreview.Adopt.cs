@@ -420,6 +420,10 @@ namespace BAIby.Presentation
         }
 
         // "DomesticShorthair" reads as "Domestic shorthair".
+        // A coat's name; a street cat's coat is the cat itself (Oyen, Susu, ...).
+        private static string CoatName(PetBreed breed, PetCoat coat) =>
+            breed == PetBreed.StreetCat && StreetCats.Name(coat) != null ? StreetCats.Name(coat) : coat.ToString();
+
         private static string BreedName(PetBreed breed)
         {
             var raw = breed.ToString();
@@ -799,7 +803,7 @@ namespace BAIby.Presentation
                     for (var i = 0; i < coats.Count; i++)
                     {
                         var coat = coats[i];
-                        var tile = new PickerTile("Coat " + coat, coat.ToString(), coatRow,
+                        var tile = new PickerTile("Coat " + coat, CoatName(forBreed.HasValue ? (PetBreed)forBreed.Value : default, coat), coatRow,
                             new Vector2(i / (float)count, 0), new Vector2((i + 1) / (float)count, 1), () => chooseCoat(coat),
                             ToColor(PetPalette.FallbackCoat(coat)));
                         tile.Value = (int)coat;

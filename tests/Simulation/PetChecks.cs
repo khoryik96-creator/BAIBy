@@ -60,11 +60,11 @@ static class PetChecks
         ExpectProblem(ReplaceBreed(Clone(tabby, tendencies: Trade(PetMeter.Energy, PetMeter.Fullness, 10)
             .Concat(new[] { new BreedTendency(PetMeter.Comfort, 10) }).ToArray())), "more than 2 tendencies", "three tendencies");
         ExpectProblem(ReplaceBreed(Clone(bengal, tendencies: Trade(PetMeter.Energy, PetMeter.Comfort, 20))), "stronger tendencies", "premium stronger than free");
-        ExpectProblem(ReplaceBreed(Clone(tabby, art: BreedArtTier.NewSilhouette)), "must ship with the species", "earned breed blocked on new art");
+        ExpectProblem(ReplaceBreed(Clone(tabby, available: false)), "must ship with the species", "earned breed blocked on new art");
         ExpectProblem(ReplaceBreed(Clone(bengal, available: false)), "Premium recolor breed Bengal ships with its species", "recolor premium ships with species");
         ExpectProblem(ReplaceBreed(Clone(tabby, coats: new PetCoat[0])), "needs at least one coat", "breed without coats");
         ExpectProblem(WithBreeds(Catalog.AllBreeds.Where(breed => breed.Breed != PetBreed.Sphynx)), "Sphynx has no definition", "missing breed");
-        ExpectProblem(WithBreeds(Catalog.AllBreeds.Where(breed => breed.Breed != PetBreed.DomesticShorthair)), "exactly one free starter", "species without starter");
+        ExpectProblem(WithBreeds(Catalog.AllBreeds.Where(breed => breed.Unlock != BreedUnlock.Free || breed.Species != Species.Cat)), "its free starter breed first", "species without starter");
         ExpectProblem(new PetCatalog(Catalog.AllSpecies.Concat(new[] { Catalog.Get(Species.Cat) }), Catalog.AllBreeds),
             "Species Cat is defined twice", "duplicate species");
 
@@ -145,7 +145,8 @@ static class PetChecks
 
     private static void BreedTable()
     {
-        var free = new[] { PetBreed.DomesticShorthair, PetBreed.MixedBreed, PetBreed.SyrianGolden, PetBreed.Goldfish, PetBreed.Dutch };
+        // The free starters, and the cats' free street cats (hand-drawn, each coat a cat of its own).
+        var free = new[] { PetBreed.DomesticShorthair, PetBreed.MixedBreed, PetBreed.SyrianGolden, PetBreed.Goldfish, PetBreed.Dutch, PetBreed.StreetCat };
         var earned = new Dictionary<PetBreed, EarnedGoal>
         {
             [PetBreed.Tabby] = EarnedGoal.FirstFullCareDay, [PetBreed.Tuxedo] = EarnedGoal.Bond40,
@@ -194,7 +195,7 @@ static class PetChecks
             Equal(PetIds.SpeciesOf(breed.Breed), breed.Species, $"{name} species follows its ID block");
             if (free.Contains(breed.Breed))
             {
-                Equal(BreedUnlock.Free, breed.Unlock, $"{name} is the free starter");
+                Equal(BreedUnlock.Free, breed.Unlock, $"{name} is free");
                 Equal<string>(null, breed.ProductId, $"{name} has no product");
                 Equal(true, breed.AvailableNow, $"{name} ships with its species");
             }
@@ -284,12 +285,12 @@ static class PetChecks
         Equal(false, PetUnlocks.IsGoalMet(EarnedGoal.SevenOnTimeCareDays, new SpeciesGoalProgress(9, 0, false, 6)), "seven on-time days needed");
         Equal(false, PetUnlocks.IsGoalMet(EarnedGoal.FirstFullCareDay, SpeciesGoalProgress.None), "no care day yet");
 
-        Equal("DomesticShorthair", string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat, SpeciesGoalProgress.None, null)),
-            "a new household adopts the starter cat");
-        Equal("DomesticShorthair,Tabby,Ragdoll,Bengal", string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat,
+        Equal("DomesticShorthair,StreetCat", string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat, SpeciesGoalProgress.None, null)),
+            "a new household adopts the starter cat and the street cats");
+        Equal("DomesticShorthair,StreetCat,Tabby,Ragdoll,Bengal", string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat,
             ProgressFor(EarnedGoal.FirstFullCareDay), new[] { "breed.cat.bengal", "breed.cat.ragdoll", "breed.dog.husky" })),
             "earned and owned shipped breeds are adoptable");
-        Equal("DomesticShorthair,Tabby,Tuxedo,Siamese,Calico,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx",
+        Equal("DomesticShorthair,StreetCat,Tabby,Tuxedo,Siamese,Calico,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx",
             string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat, full, everything)), "everything shipped is adoptable");
 
         var merged = new SpeciesGoalProgress(1, 45, false, 2).Merge(new SpeciesGoalProgress(0, 20, true, 7));
@@ -367,7 +368,7 @@ static class PetChecks
         Equal(true, PetUnlocks.CanAdopt(Catalog, PetBreed.Koi, SpeciesGoalProgress.None, new[] { "breedpack.all" }), "every-breed pack adopts a Koi");
         Equal(true, PetUnlocks.CanAdopt(Catalog, PetBreed.Sphynx, SpeciesGoalProgress.None, new[] { "breedpack.cat" }),
             "the Sphynx arrived with its drawn art");
-        Equal("DomesticShorthair,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx",
+        Equal("DomesticShorthair,StreetCat,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx",
             string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat, SpeciesGoalProgress.None, new[] { "breedpack.cat" })),
             "a new household with the cat pack adopts the starter and shipped premium cats");
         Equal(false, Catalog.GrantsBreed("breedpack.dog", PetBreed.Bengal), "the dog pack grants no cat");
@@ -476,7 +477,7 @@ static class PetChecks
         foreach (var species in Catalog.AllSpecies)
         {
             var from = PetCareProfile.For(species.Species)?.NapsByDay == true ? PetChecks.Start.AddHours(16) : Start;
-            var starter = Catalog.BreedsOf(species.Species).Single(breed => breed.Unlock == BreedUnlock.Free);
+            var starter = Catalog.BreedsOf(species.Species).First(breed => breed.Unlock == BreedUnlock.Free);
             var pet = sim.Adopt("Pip", PetAppearance.Default(Catalog, starter.Breed), from);
             var name = species.Species.ToString();
             Equal(species.Meters.Count + 1, pet.Meters.Count, $"{name} has its meters plus Health");
@@ -581,7 +582,7 @@ static class PetChecks
         var sim = new PetSimulation();
         foreach (var species in Catalog.AllSpecies)
         {
-            var starter = Catalog.BreedsOf(species.Species).Single(breed => breed.Unlock == BreedUnlock.Free);
+            var starter = Catalog.BreedsOf(species.Species).First(breed => breed.Unlock == BreedUnlock.Free);
             var middle = PetState.Restore(Catalog, "Pip", PetAppearance.Default(Catalog, starter.Breed), Start, TimeSpan.FromDays(1),
                 Meters(species.Species, 50, 80), 10, 10, 0, 0, false);
             var seen = new HashSet<string>();

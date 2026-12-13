@@ -62,7 +62,9 @@ namespace BAIby.Character
         // Asks for the sheets of a look: a cat breed's coat at a stage and fur. Anything else clears them.
         public void Want(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
         {
-            var next = species == Species.Cat ? Lookup(breed + "/" + coat, stage, fur) : null;
+            // Each street cat is its own design (Street/Oyen and so on); other breeds are listed as Breed/Coat.
+            var id = breed == PetBreed.StreetCat ? StreetCats.MotionId(coat) : breed + "/" + coat;
+            var next = species == Species.Cat ? Lookup(id, stage, fur) : null;
             var nextKey = next == null ? null : next.file;
             if (nextKey == key)
                 return;

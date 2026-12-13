@@ -567,7 +567,8 @@ namespace BAIby.Character
                 }
             }
 
-            return eyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var box) ? box : null;
+            return eyes.TryGetValue(FaceKey(key, pose), out var box) ||
+                eyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out box) ? box : null;
         }
 
         // The drawn mouth and nose for a pose (PetMouths), or null when they are not known (its faces then keep the
@@ -593,9 +594,14 @@ namespace BAIby.Character
                 }
             }
 
-            return mouths.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot)
+            return mouths.TryGetValue(FaceKey(key, pose), out var spot) ||
+                mouths.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out spot)
                 ? spot : (PetMouths.Spot?)null;
         }
+
+        // A face measured for one coat: "Species/Breed/Coat/Pose". Breeds whose coats are each drawn as a different cat (the
+        // street cats) list their eyes and mouths per coat; other breeds share one line for every coat.
+        private static string FaceKey(Look key, string pose) => PetEyes.Key(key.Species.ToString(), key.Breed + "/" + key.Coat, pose);
 
         // Covers the drawn smile on each face that shows a feeling of its own, and lays that feeling's mouth under the
         // nose. The fur for the cover is read from the pose as drawn (pixels), before any face was painted.

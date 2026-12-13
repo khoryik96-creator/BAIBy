@@ -22,6 +22,8 @@ namespace BAIby.Simulation.Pets
         BritishShorthair = 108,
         RussianBlue = 109,
         Sphynx = 110,
+        // Five street cats from the neighbourhood, each its own drawing, told apart by coat (StreetCats).
+        StreetCat = 111,
 
         MixedBreed = 200,
         Golden = 201,
