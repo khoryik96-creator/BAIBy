@@ -1,6 +1,8 @@
-# BAIby · A dog’s day
+# BAIby · A dog’s day, detailed edition
 
-[Watch the 16 activities](Preview.mp4) or [compare all 36 coats](Lineup.png).
+[Compare the original and revised drawings](Comparison.png) · [See all 36 coats](Lineup.png) · [Watch the 16 activities](Preview.mp4)
+
+Version 2 adds layered fur, clearer eyes, and deeper shading around the ears, muzzle and paws. The poses, activity timing, sheet paths and cell dimensions use the original format. Update **Sheets**, **catalog.json** and **Review.html** together. The new silhouettes change the positions used for ball pickup and the nap. The first edition remains on the [original branch](https://github.com/khoryik96-creator/BAIBy/tree/art/cat-motion-collection/art/dog-motion).
 
 Download this folder and open **Review.html** locally. It works offline with the **Sheets** and **Props** folders beside it. Pick a coat, age, grooming stage and action. Tap the scene to replay or drag the slider to inspect each pose. Use **Face left** to mirror the entire scene.
 

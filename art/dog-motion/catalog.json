@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "columns": 4,
   "rows": 8,
   "width": 340,
@@ -48,386 +48,386 @@
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Beagle/Tan/Grown_Neat.png",
-      "sha256": "9381f046b8ed543c511edb03cbc70f6398c030af0a34d4333f2e256c5d1b0a6e",
+      "sha256": "711afaa2a76bf2efa9c630512e2b6bd09a01dd32b05e8e75552269f3e7c51f35",
       "sniffEdge": 261,
-      "sleepEdge": 269
+      "sleepEdge": 266
     },
     {
       "id": "Beagle/Tan",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Beagle/Tan/Grown_Fluffy.png",
-      "sha256": "a4e3e254660e30e02c06362da58378579ac2fde32b5d139a0c947fc9483ffda7",
+      "sha256": "bd116abcb7b7f4ebf07ccc94ec31ff34bd29ae229eab81b68600f93b63c7483b",
       "sniffEdge": 261,
-      "sleepEdge": 269
+      "sleepEdge": 266
     },
     {
       "id": "Beagle/Tan",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Beagle/Tan/Grown_Overgrown.png",
-      "sha256": "2dd5fb374303c1ac148df18526a2a3e77944416bfc9e490cbb37ea2f480d5392",
+      "sha256": "8febc7a7527e4e661bca9cbf7eaaed1a487011a92324da89ce4ac4ca3bbe1939",
       "sniffEdge": 261,
-      "sleepEdge": 269
+      "sleepEdge": 266
     },
     {
       "id": "Beagle/Tan",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Beagle/Tan/Young_Neat.png",
-      "sha256": "f7e12d27e41ae41883924d3cb0fbe4d73cf09a3177b6f26fa950dfc12e7b4e73",
-      "sniffEdge": 243,
-      "sleepEdge": 248
+      "sha256": "adab7ea1aa9b42dc46456ff34fcdd432177ebc7792d0fdc4fea5a2ee01085c15",
+      "sniffEdge": 242,
+      "sleepEdge": 245
     },
     {
       "id": "Beagle/Tan",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Beagle/Tan/Young_Fluffy.png",
-      "sha256": "ca22cfb497ef456e4bbf0b745041189806f30e90823218a9959cc13a3e11948b",
-      "sniffEdge": 243,
-      "sleepEdge": 248
+      "sha256": "cf683aae61227c97d978da21d2101f42cc61865dd731a3f588eef3c38959bb45",
+      "sniffEdge": 242,
+      "sleepEdge": 245
     },
     {
       "id": "Beagle/Tan",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Beagle/Tan/Young_Overgrown.png",
-      "sha256": "04dad6e3ba4763f80b89bdb8ec84932583dcc9d5e7fa7352bf432c04a6a5ca4c",
-      "sniffEdge": 243,
-      "sleepEdge": 248
+      "sha256": "96c81cc4644bacabdeb31f641865f1f1de27b28acc741327086c86b5b32c9de2",
+      "sniffEdge": 242,
+      "sleepEdge": 245
     },
     {
       "id": "Beagle/Tricolor",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Beagle/Tricolor/Grown_Neat.png",
-      "sha256": "a6b7b96088c8375a1b35cd3990a8138422683c5edcce9effc416fc5c73c39822",
+      "sha256": "8c70aacb03529f7cf6f0f9c6c374f8dfb396ba75a65a2294fe46923ca118008a",
       "sniffEdge": 261,
-      "sleepEdge": 269
+      "sleepEdge": 266
     },
     {
       "id": "Beagle/Tricolor",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Beagle/Tricolor/Grown_Fluffy.png",
-      "sha256": "0c165cb7c6ca4a166b56ef8ada817b65a9c0b3baac587e8fca4805abd2fd100a",
+      "sha256": "ddaa0c829f37e60b36332fa02a058951830b9aaf18f1da8044e3d79f15f2838d",
       "sniffEdge": 261,
-      "sleepEdge": 269
+      "sleepEdge": 266
     },
     {
       "id": "Beagle/Tricolor",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Beagle/Tricolor/Grown_Overgrown.png",
-      "sha256": "90bc44c736f169dc15e98c801af478c058e5a2ed654e9105f9f902cd31b9b884",
+      "sha256": "f5ab93fa49e0355a88ba4e4efdbde390194542540b431e0edc8851dbeb588737",
       "sniffEdge": 261,
-      "sleepEdge": 269
+      "sleepEdge": 266
     },
     {
       "id": "Beagle/Tricolor",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Beagle/Tricolor/Young_Neat.png",
-      "sha256": "43a2e2c8423568c2f378c7e4d3e1e96619d1280af6b856fd3e8307778276b3b5",
-      "sniffEdge": 243,
-      "sleepEdge": 248
+      "sha256": "f6452677aa157a3333908270f96a3b7af09d5ddc0dae883f43ceeb07d5b169b4",
+      "sniffEdge": 242,
+      "sleepEdge": 245
     },
     {
       "id": "Beagle/Tricolor",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Beagle/Tricolor/Young_Fluffy.png",
-      "sha256": "d73e1454008371ccee93eb7e60250c219bd38a788d40cd2a7fcab100226295db",
-      "sniffEdge": 243,
-      "sleepEdge": 248
+      "sha256": "ea5bed8618a686b8a7ca4963c249aaee6d84ecc2845d2ceae544cd2fff9773cf",
+      "sniffEdge": 242,
+      "sleepEdge": 245
     },
     {
       "id": "Beagle/Tricolor",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Beagle/Tricolor/Young_Overgrown.png",
-      "sha256": "b6ef4eb427bfa67bd37abbfba4333ff1cc4814457faed63063646a552124e970",
-      "sniffEdge": 243,
-      "sleepEdge": 248
+      "sha256": "8eb6bee42e012dc28c22fdffc70ba345df82bc60ddd4d8d8330c6b667bdce82c",
+      "sniffEdge": 242,
+      "sleepEdge": 245
     },
     {
       "id": "BorderCollie/Black",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/BorderCollie/Black/Grown_Neat.png",
-      "sha256": "270d3fbcf82e37a776c1fe718a3e716bd2f43ca052ed1bbb133f0c6accde5baf",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "4b510e3c63192e7462bcde52148dd5df7d9fd8f2c363c4a55640837f828f2095",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Black",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/BorderCollie/Black/Grown_Fluffy.png",
-      "sha256": "d2a50e04a28c47e0abfffe9759d2df56c729554d9a1c1149f298a198641c8695",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "d8b87e7ca56a350d200d069afa3386eaa0be21eb437cc47fbeb3c0c9f59f3a4f",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Black",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/BorderCollie/Black/Grown_Overgrown.png",
-      "sha256": "1c2be457080b908082757cd4764d45e944491da1aee03c374e19b09edfd79a2a",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "7c2978436612dec4c4911ccf638304a88904891e012bb1a817c57018771cd974",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Black",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/BorderCollie/Black/Young_Neat.png",
-      "sha256": "683a1460d7ef40ad4d80aa9013ae9f4506688eeb0ab3dd2e5b57d35753c8f0b8",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "4bce1f6a575c4f696468adf1977cc5d76593201add30ad6eae3ec6fe9a8a1af5",
+      "sniffEdge": 257,
+      "sleepEdge": 251
     },
     {
       "id": "BorderCollie/Black",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/BorderCollie/Black/Young_Fluffy.png",
-      "sha256": "e1f9d4cc2e4e2c00e3a8555b91bb4aece04187b46195898f8e47eb60d4facc2a",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "23eb6ce04bfc7f1b41eb3e218bed8bc09e3f3956add686ef3b99829be4da5a86",
+      "sniffEdge": 258,
+      "sleepEdge": 252
     },
     {
       "id": "BorderCollie/Black",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/BorderCollie/Black/Young_Overgrown.png",
-      "sha256": "1fe1659bed71d4e9077a68323f30953d31411f138a80cdb688fcbf3adc720f2c",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "152f3192db636d5653429e943e9983947cacdb898a33a3996f7b75962e443ef4",
+      "sniffEdge": 257,
+      "sleepEdge": 252
     },
     {
       "id": "BorderCollie/Blue",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/BorderCollie/Blue/Grown_Neat.png",
-      "sha256": "939a852d6f9552a42a63b8d2290374a9bec8396638c0e3bc2afd6dd03a4b6591",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "9eee7679daeeb937d71f82de8fa9b0cbde25e948e4a0bd4787131f79b5b6fc03",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Blue",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/BorderCollie/Blue/Grown_Fluffy.png",
-      "sha256": "c4fda2ef84b47cfa8255c7b0f22bcc0e41cfde0d39f4e06f32e35fdfa53413c0",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "248085d63a38f6a8983a9e34dec6202ea671dfd533cbee69a603135928a42442",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Blue",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/BorderCollie/Blue/Grown_Overgrown.png",
-      "sha256": "9f49070149168103214371f1dc152eed01a540aee705ae459015a577d947d5f7",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "70a687177b403805607652f11b4c24e69944a0784d19fc18f292e3970c78eee2",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Blue",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/BorderCollie/Blue/Young_Neat.png",
-      "sha256": "2be68b70411fcd816f38cf682e8758edcf0bc5069d8eafd56991d2850b4fd32f",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "14cb56041963afea7e48ef71386acd82c5300d1f0d8439cfb2dd9a564c5bda27",
+      "sniffEdge": 258,
+      "sleepEdge": 252
     },
     {
       "id": "BorderCollie/Blue",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/BorderCollie/Blue/Young_Fluffy.png",
-      "sha256": "f1149b8974becba76dcd2330b7e3364abae74dd104890b44232e0e8169dee94e",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "d4508d0aaade7dab56628f510d066356036ba17b8a93bdcde266dceb7962cbb3",
+      "sniffEdge": 257,
+      "sleepEdge": 252
     },
     {
       "id": "BorderCollie/Blue",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/BorderCollie/Blue/Young_Overgrown.png",
-      "sha256": "20efc9b5239aa23dddeda580a8aeeff034a456e6d0a8ce8272c83854ffd336a8",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "f036957668aedc7fc8cd288e95029b541754aa631484bcee6d9930b1fa07d6ad",
+      "sniffEdge": 258,
+      "sleepEdge": 252
     },
     {
       "id": "BorderCollie/Red",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/BorderCollie/Red/Grown_Neat.png",
-      "sha256": "bf002741fe82d9aa441511b44776396ee36332ad2966e3a9c0fbe93a5ce69f30",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "c568176ba5223448075e861935309e6c6cfeb808ddcc319e4e3517a73d484658",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Red",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/BorderCollie/Red/Grown_Fluffy.png",
-      "sha256": "a368743a237d9e6e3ff37c4dca0af6f17cafeb8f24044eb5685871697c264b0a",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "d06233a90c987f654d9402b50ffba2308fb6ab97dc02bf0ceec9f20f83dcbeb3",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Red",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/BorderCollie/Red/Grown_Overgrown.png",
-      "sha256": "5f322f6875f867f5291c3b847a8d829397bcabebc86d222da5b47cc1d0013b4e",
-      "sniffEdge": 283,
-      "sleepEdge": 282
+      "sha256": "31aaaa5d3d0ff8bc739e9e6d6a415fce4ac37c3f090a33bfbc656da8958dcbea",
+      "sniffEdge": 278,
+      "sleepEdge": 276
     },
     {
       "id": "BorderCollie/Red",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/BorderCollie/Red/Young_Neat.png",
-      "sha256": "e9f00550e42ea8301ddeb796329d8b906763691ea94d97c83c7be810251f54b1",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "ca3d100c4ded54928a34f1384d680b7c9b20859a6c504c2dfaf3e172a654e513",
+      "sniffEdge": 258,
+      "sleepEdge": 252
     },
     {
       "id": "BorderCollie/Red",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/BorderCollie/Red/Young_Fluffy.png",
-      "sha256": "9ccc02c97a768b0a3c0d4bd11a0cf0ea6383eeba6f7091997037727849021337",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "0e97c72b8d391a1beb1c6d8ca3b538e74f4b56ef99dff20cb313339f1465c2b2",
+      "sniffEdge": 257,
+      "sleepEdge": 251
     },
     {
       "id": "BorderCollie/Red",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/BorderCollie/Red/Young_Overgrown.png",
-      "sha256": "aa425e8527f1b56ad910ad570e4dcacb5106fa119adb090a909446df5925d2ea",
-      "sniffEdge": 262,
-      "sleepEdge": 256
+      "sha256": "1a8f4dbdb7a0043e20754a9e3acc6a515f06fdb0fd93f5585cbcec83b6792e5d",
+      "sniffEdge": 257,
+      "sleepEdge": 252
     },
     {
       "id": "Corgi/Red",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Corgi/Red/Grown_Neat.png",
-      "sha256": "7005a8e01c24d8f5bf7fab372ac9b7299eca9bceab072f4cb32036b4aeec584f",
-      "sniffEdge": 265,
-      "sleepEdge": 255
+      "sha256": "e2157bd0fc9c464fc9e1aa69fbed3bf83900fdf9161f16021aa2b04b1850e19f",
+      "sniffEdge": 261,
+      "sleepEdge": 252
     },
     {
       "id": "Corgi/Red",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Corgi/Red/Grown_Fluffy.png",
-      "sha256": "87f1ae228f78e3f6d4742dbd1bcc7522d23d2f1d89a1059d641356213ffb4e82",
-      "sniffEdge": 265,
-      "sleepEdge": 255
+      "sha256": "d5a5a4cdf78b636834bd368ad13a92331579bd19213ee7c6c33b36c0fb4c74dd",
+      "sniffEdge": 261,
+      "sleepEdge": 252
     },
     {
       "id": "Corgi/Red",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Corgi/Red/Grown_Overgrown.png",
-      "sha256": "7ccd376468485d237e3ed91e4d1f21130824812e341847a217ab96b203e9a739",
-      "sniffEdge": 265,
-      "sleepEdge": 255
+      "sha256": "65bd923edbb164b1ad14fce617d91fc2e2da217650ee3b1ace42e65fa5d23b54",
+      "sniffEdge": 261,
+      "sleepEdge": 252
     },
     {
       "id": "Corgi/Red",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Corgi/Red/Young_Neat.png",
-      "sha256": "880dea21be380981d1a1cf5022e2fd78948e4566fac252c99b75abb322aef567",
-      "sniffEdge": 246,
-      "sleepEdge": 235
+      "sha256": "a9c479df08c369da42c5aa2f5fe00c0e7e7dbab1febbffa34785e0fb0587f093",
+      "sniffEdge": 243,
+      "sleepEdge": 232
     },
     {
       "id": "Corgi/Red",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Corgi/Red/Young_Fluffy.png",
-      "sha256": "e65a71c3dd99329d99a4c16ce218f20c0c4437a66a8e0cb3c04e2c3536fbaef1",
-      "sniffEdge": 246,
-      "sleepEdge": 235
+      "sha256": "17be81d82b193b7bc7e6822dd63f9eccc0fa8d94b79345a0514445b4043b2ec8",
+      "sniffEdge": 243,
+      "sleepEdge": 232
     },
     {
       "id": "Corgi/Red",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Corgi/Red/Young_Overgrown.png",
-      "sha256": "3dcb58799f947bc572d24c0407afb64447c503aafcaf7bb6c5c9c26ba64495de",
-      "sniffEdge": 246,
-      "sleepEdge": 235
+      "sha256": "7ceb97b3401aa6442a9705d9ef212de3be3db94b1177deb9982c256985479ec5",
+      "sniffEdge": 243,
+      "sleepEdge": 232
     },
     {
       "id": "Corgi/Sable",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Corgi/Sable/Grown_Neat.png",
-      "sha256": "7e2d05c7d985d62f3ccd24dbadc4021a5b78b96fcd72a97c169d6e65d631df2d",
-      "sniffEdge": 261,
-      "sleepEdge": 254
+      "sha256": "8964180749faae1ce19e600f291e157b61f73e734b3fd630fe407ec3d8982b1c",
+      "sniffEdge": 255,
+      "sleepEdge": 251
     },
     {
       "id": "Corgi/Sable",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Corgi/Sable/Grown_Fluffy.png",
-      "sha256": "1244421965e4febae9d9519f6bbdf953a38c6c04e867c86d17455cb6ad7a039d",
-      "sniffEdge": 261,
-      "sleepEdge": 254
+      "sha256": "161aa74faaa6d89a2494a50499a0f2cd5e58ae534535a143bb2a0baa24d8991b",
+      "sniffEdge": 255,
+      "sleepEdge": 251
     },
     {
       "id": "Corgi/Sable",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Corgi/Sable/Grown_Overgrown.png",
-      "sha256": "3bcf32663f933273886e498b6e417de502281be0645952f55275db0ca3ace808",
-      "sniffEdge": 261,
-      "sleepEdge": 254
+      "sha256": "a4966f33f046e3e6a40fd16058735b0bd017ab5977dfdd82c7e72e5dd46b0fa5",
+      "sniffEdge": 255,
+      "sleepEdge": 251
     },
     {
       "id": "Corgi/Sable",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Corgi/Sable/Young_Neat.png",
-      "sha256": "720422037d180f9c7a07aecca369bcaa162560a7828063a733502a81a98b11b2",
-      "sniffEdge": 243,
-      "sleepEdge": 234
+      "sha256": "3d0e0d69cac4c5136c20fb9b060002052361b7d1d3958a99631865429df78e77",
+      "sniffEdge": 238,
+      "sleepEdge": 232
     },
     {
       "id": "Corgi/Sable",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Corgi/Sable/Young_Fluffy.png",
-      "sha256": "a5360210a03445dfe99e45a0019b5f58bce5ad07bd412287426b02c29ebf562b",
-      "sniffEdge": 243,
-      "sleepEdge": 234
+      "sha256": "81e0d94be5c9fb674611be582f9fd53c3f0cc6b0acaf4623eef66ee1398694ab",
+      "sniffEdge": 238,
+      "sleepEdge": 232
     },
     {
       "id": "Corgi/Sable",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Corgi/Sable/Young_Overgrown.png",
-      "sha256": "cde0578dc5cb620ee8ee5a91c281ef88b25e01abc8763e0978897649a6bfcfff",
-      "sniffEdge": 243,
-      "sleepEdge": 234
+      "sha256": "e68cacb65a9f4041300a80176c4ef4a2e687347937509cb99d8e62e9a67922ee",
+      "sniffEdge": 238,
+      "sleepEdge": 232
     },
     {
       "id": "Corgi/Tricolor",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Corgi/Tricolor/Grown_Neat.png",
-      "sha256": "1afeb45526dc6e3f0c9f4258dd9da32983b979065187f274413d4233d534c4ff",
-      "sniffEdge": 265,
+      "sha256": "4e4a3104b9d5a4ab6f00bacfffd9a0add4513fb95597bcfcd0bb94e60d702ca0",
+      "sniffEdge": 264,
       "sleepEdge": 255
     },
     {
@@ -435,8 +435,8 @@
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Corgi/Tricolor/Grown_Fluffy.png",
-      "sha256": "df7f214f26a8bde0d10ae7809cd8f8e9078b5736eeb667620f1f1a38a26931e0",
-      "sniffEdge": 265,
+      "sha256": "ecaf026c3ae8a96dfa1e10fe420cb6caf3be83b9484ee392a7d9ee17db96445f",
+      "sniffEdge": 264,
       "sleepEdge": 255
     },
     {
@@ -444,8 +444,8 @@
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Corgi/Tricolor/Grown_Overgrown.png",
-      "sha256": "82539778ba4c445f4de6f45c1358cbcff610edd649d94dde5f4e2d7d619051e2",
-      "sniffEdge": 265,
+      "sha256": "fe7f2440ce725553211de6ee18ebd7c02004044ed3e37b24707be702cd94cd9c",
+      "sniffEdge": 264,
       "sleepEdge": 255
     },
     {
@@ -453,7 +453,7 @@
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Corgi/Tricolor/Young_Neat.png",
-      "sha256": "dd67e948d898159b6f50881628057d14d566ccc30ee7b817293329ebcd909ec7",
+      "sha256": "6789ae24c30125b94aa08a6cde9e6cad104eb920f95a9a2a92454d2b7a24479a",
       "sniffEdge": 246,
       "sleepEdge": 235
     },
@@ -462,7 +462,7 @@
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Corgi/Tricolor/Young_Fluffy.png",
-      "sha256": "1463c060073159311260f8fc3411e0726ea65ddce892b027d9f1d05d733b2094",
+      "sha256": "b5420251fad4fa91f286c392183e906e1fd73cae8d00e8c765622d87278a2ee9",
       "sniffEdge": 246,
       "sleepEdge": 235
     },
@@ -471,7 +471,7 @@
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Corgi/Tricolor/Young_Overgrown.png",
-      "sha256": "204eca8bc96026a7525fa46405f4133c2419ce7c58ca515b338a6ba395d4401f",
+      "sha256": "b609baf7d4b5e1eeaae871166fc799b393ab14805079dcf02c111a39033e4770",
       "sniffEdge": 246,
       "sleepEdge": 235
     },
@@ -480,98 +480,98 @@
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Dachshund/Black/Grown_Neat.png",
-      "sha256": "f7f3be963ac5073c58d934105a4a0e441ee0f009b27f37019e2dc75ecf3786cb",
-      "sniffEdge": 252,
-      "sleepEdge": 252
+      "sha256": "beb08d2b8c518c6c00215636cc138958d3f7ee07f397b3eab1c9a16fbf007540",
+      "sniffEdge": 257,
+      "sleepEdge": 259
     },
     {
       "id": "Dachshund/Black",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Dachshund/Black/Grown_Fluffy.png",
-      "sha256": "d3975aaa3af97c91e819f98293cdd014d20e1fc0ac0ae8d942b86079b3a4d02f",
-      "sniffEdge": 252,
-      "sleepEdge": 252
+      "sha256": "e367311c254c91357b3e7f6540591f1fa7a532ad0c0449293d51a2030ec79c45",
+      "sniffEdge": 257,
+      "sleepEdge": 259
     },
     {
       "id": "Dachshund/Black",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Dachshund/Black/Grown_Overgrown.png",
-      "sha256": "49c22665d3b32270e8682edd9d307cddb846d894d5621c981fb27f76a8c8c81b",
-      "sniffEdge": 252,
-      "sleepEdge": 252
+      "sha256": "2c3c34a146c121cc701ed067e08d3f01973048c20b769af729fb5f3c83d368d7",
+      "sniffEdge": 257,
+      "sleepEdge": 259
     },
     {
       "id": "Dachshund/Black",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Dachshund/Black/Young_Neat.png",
-      "sha256": "b807c132c26dfd46f285edb8733f406202b0c8ec94c785baadbcca48dc8822b0",
-      "sniffEdge": 234,
-      "sleepEdge": 233
+      "sha256": "91a0b0cfb2e95ee842ddaf6796ec7a5246e909fc6ea5d58630df98097a2dd707",
+      "sniffEdge": 237,
+      "sleepEdge": 238
     },
     {
       "id": "Dachshund/Black",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Dachshund/Black/Young_Fluffy.png",
-      "sha256": "5b890391607e25e96237f38780863beecaa346033c02d87acaa4aa4f9863b1fc",
-      "sniffEdge": 234,
-      "sleepEdge": 233
+      "sha256": "d66a55801ecb84169cd46e6fe8314fef6c237f0f17847e0466532ee42236b173",
+      "sniffEdge": 237,
+      "sleepEdge": 238
     },
     {
       "id": "Dachshund/Black",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Dachshund/Black/Young_Overgrown.png",
-      "sha256": "917a7676ba80a9e2794394d77a5d22b880e562116922eb3d40cc1fb322953bda",
-      "sniffEdge": 234,
-      "sleepEdge": 233
+      "sha256": "fe6bf4a5bd5a4dc7fe59a1af44e03a31decb8fc4069855cbbd01ef18693dbbc5",
+      "sniffEdge": 237,
+      "sleepEdge": 238
     },
     {
       "id": "Dachshund/Chocolate",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Dachshund/Chocolate/Grown_Neat.png",
-      "sha256": "2887d405e53de2a08ebab8f4a93a3ac6f4876c04cc8ffa934da6022f8b10feef",
-      "sniffEdge": 257,
-      "sleepEdge": 260
+      "sha256": "3dba9841c44539e824522c524ae49c8ff87c29f471966b02c027b5f32b2b65e0",
+      "sniffEdge": 258,
+      "sleepEdge": 261
     },
     {
       "id": "Dachshund/Chocolate",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Dachshund/Chocolate/Grown_Fluffy.png",
-      "sha256": "5f08955261ded69f41974875b5ec4dba0c147b2df9ed6634a976f334c1127a05",
-      "sniffEdge": 257,
-      "sleepEdge": 260
+      "sha256": "d8a623255b3bd9c27beb48a172f3bc765742ceb3a551689372e1975b174c169a",
+      "sniffEdge": 258,
+      "sleepEdge": 261
     },
     {
       "id": "Dachshund/Chocolate",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Dachshund/Chocolate/Grown_Overgrown.png",
-      "sha256": "7d7d4e6bec509d23c9153a9c633e1efc685d64ca85b636f38c7c120b6445fb9e",
-      "sniffEdge": 257,
-      "sleepEdge": 260
+      "sha256": "3109439b69690e5e241cd90558d6a471c84ff3b1d74c58ba3bcd93c4183f8088",
+      "sniffEdge": 258,
+      "sleepEdge": 261
     },
     {
       "id": "Dachshund/Chocolate",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Dachshund/Chocolate/Young_Neat.png",
-      "sha256": "7b231aefed8c35f6a975300819511021704445968034366b768258d1c5ca8f41",
-      "sniffEdge": 237,
-      "sleepEdge": 240
+      "sha256": "ff3cb29c42e31167ae41c87634a8f43ee0edd3857982899eefe255099398c32a",
+      "sniffEdge": 238,
+      "sleepEdge": 241
     },
     {
       "id": "Dachshund/Chocolate",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Dachshund/Chocolate/Young_Fluffy.png",
-      "sha256": "b06ef788f1e421944304d7b5fbb1f88482f9fa1e562a8079c42b52e73bd6391d",
-      "sniffEdge": 237,
+      "sha256": "52c710f3fba35bc4a9c3585f8c45b8869b985290dfb209fe1575992cc268e081",
+      "sniffEdge": 238,
       "sleepEdge": 241
     },
     {
@@ -579,44 +579,44 @@
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Dachshund/Chocolate/Young_Overgrown.png",
-      "sha256": "9b3ed9040740ed431b141701eb79c3a534e8c92ce2c0580ee225c82953f8675d",
-      "sniffEdge": 237,
-      "sleepEdge": 240
+      "sha256": "040c8d58b1f2a51abfa52722fab207d3d91912de893763879406f76586bb15bb",
+      "sniffEdge": 238,
+      "sleepEdge": 241
     },
     {
       "id": "Dachshund/Red",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Dachshund/Red/Grown_Neat.png",
-      "sha256": "b0d3e27befbe5bd597e088a278818e0f33c26e754e124da3c853caa1b618da34",
-      "sniffEdge": 257,
-      "sleepEdge": 260
+      "sha256": "5ae3a05d9dbca1204c67689e7fe5739ee2ef502e035e5b0069817355b714e10c",
+      "sniffEdge": 258,
+      "sleepEdge": 261
     },
     {
       "id": "Dachshund/Red",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Dachshund/Red/Grown_Fluffy.png",
-      "sha256": "96b929924902eb9416ee98bb1976a531ea2ba88ee188197b4ff9296ea48e388c",
-      "sniffEdge": 257,
-      "sleepEdge": 260
+      "sha256": "bf9dade67643da821e249bd5a2fa711d4eceaaba4f68ba70f2c0e3658ba302f2",
+      "sniffEdge": 258,
+      "sleepEdge": 261
     },
     {
       "id": "Dachshund/Red",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Dachshund/Red/Grown_Overgrown.png",
-      "sha256": "fa4e9b7ca80b4bcebba97820a3583ea3f00becfaab42c1efe024f9b53a8153d5",
-      "sniffEdge": 257,
-      "sleepEdge": 260
+      "sha256": "d1bd71afd8bb007abb80dfb676aee73fe444fffb474a20d7ed7a8ec8003b83f7",
+      "sniffEdge": 258,
+      "sleepEdge": 261
     },
     {
       "id": "Dachshund/Red",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Dachshund/Red/Young_Neat.png",
-      "sha256": "7f3c3d90b2a07c8d57788f2a300c6db2565f0eeff66d2450a49b285b2e31a04d",
-      "sniffEdge": 237,
+      "sha256": "ca4bbe8d972875443e600288e6de24749f58e5f367a9535a90b0571f2b62aac9",
+      "sniffEdge": 238,
       "sleepEdge": 241
     },
     {
@@ -624,8 +624,8 @@
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Dachshund/Red/Young_Fluffy.png",
-      "sha256": "c20ae59e144e1f611efa7b2e0f11ae36f5624536c7008ee259238b3a2b9be23a",
-      "sniffEdge": 237,
+      "sha256": "82cbc6c198e98de669d0c8838d976e7498ebc7986f6a2342c3617c963ad09362",
+      "sniffEdge": 238,
       "sleepEdge": 241
     },
     {
@@ -633,8 +633,8 @@
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Dachshund/Red/Young_Overgrown.png",
-      "sha256": "8743170a4aa2d2abbcd3dfabb4138771375efceb3e240782089d4d01ca5d0694",
-      "sniffEdge": 237,
+      "sha256": "ee5fe6181f362377399b49a279ecbf7f32363853f0ee33560754d349e6783a38",
+      "sniffEdge": 238,
       "sleepEdge": 241
     },
     {
@@ -642,7 +642,7 @@
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Dalmatian/White/Grown_Neat.png",
-      "sha256": "615b298a7f5065b536ab2b0c1112e268ab53a46338e8ffa56171dc95a969257c",
+      "sha256": "489aa68911a68e97361b879420de67145141d995d23c14c9a9304661d692c7bb",
       "sniffEdge": 269,
       "sleepEdge": 278
     },
@@ -651,7 +651,7 @@
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Dalmatian/White/Grown_Fluffy.png",
-      "sha256": "321d3c23cffdd6c82026e7bdbf7a8a9d510144ef746714b8a4e6872fb4c6bd72",
+      "sha256": "f33e143e421215d251aaabdbc6553fbb2c0bcd1672bd47fe68f94e715d5eacdd",
       "sniffEdge": 269,
       "sleepEdge": 278
     },
@@ -660,7 +660,7 @@
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Dalmatian/White/Grown_Overgrown.png",
-      "sha256": "3bc6c41acf2b83244782a2e52a1ede8422b3b4b95b5f3d7a8888d10a4ef08594",
+      "sha256": "0543d3b940798aa979853d102e05f5f4746f54d87a643335ac2e83ec1d24cc9f",
       "sniffEdge": 269,
       "sleepEdge": 278
     },
@@ -669,385 +669,385 @@
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Dalmatian/White/Young_Neat.png",
-      "sha256": "2490b84c5fdeb070437641e76c70e33420821b230da4326a2e638d6fbe283269",
+      "sha256": "a318d3fc8735030e2b8bb31fdd6f0d9e70de1ed2315a6fb174ea178b1d913894",
       "sniffEdge": 250,
-      "sleepEdge": 257
+      "sleepEdge": 258
     },
     {
       "id": "Dalmatian/White",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Dalmatian/White/Young_Fluffy.png",
-      "sha256": "7ae68be134403b6878b4bc750c136f30216c02a603403566cc3402535043143d",
+      "sha256": "3e9bce5d8294960e8c6f15c8917e8c32ce87f8e2b5e1be7e8d79dc3f9289140e",
       "sniffEdge": 250,
-      "sleepEdge": 257
+      "sleepEdge": 258
     },
     {
       "id": "Dalmatian/White",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Dalmatian/White/Young_Overgrown.png",
-      "sha256": "32e3883badb88944ed1ee13177a30441ba306b6567666c94a14a74cfe4ed2152",
+      "sha256": "15a585c013c55e202eb628120946960052b71b7610888651ae812951bf27b978",
       "sniffEdge": 250,
-      "sleepEdge": 257
+      "sleepEdge": 258
     },
     {
       "id": "Golden/Cream",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Golden/Cream/Grown_Neat.png",
-      "sha256": "499c75e51b4441547c750872a39cc35d6ff7f2e8180c2932547aad947de5758f",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "094b92b2079e2b08ae296b0e9e54ca61c6c687df8845ba2f3d81a0049a6741f0",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Cream",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Golden/Cream/Grown_Fluffy.png",
-      "sha256": "097facfed6b59901bcdf0a6ee45c951412051d01ce1964bfca6f2e7b910bdbd7",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "1f6533d447356dd7d3eda7e50453b6389f1c34a15b33f6bac681b32bb57f9fb5",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Cream",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Golden/Cream/Grown_Overgrown.png",
-      "sha256": "acb6faa62167548b9ce8ef6242f71393dbc9e7e6f9aea2413456cc8bdddfa6ab",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "b45eba0e45d426c51359858752e0fa7ff3b2ce4e3db07ec947e3f44d9438be5d",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Cream",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Golden/Cream/Young_Neat.png",
-      "sha256": "1d3bd2b0d80cdcaf103f2d57ab1c4b40e2deedf2864c882ee411213b6689a96c",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "ac1834c6e840f348f4231b0ad8beed3c3c076fbfbf9caa61bfe6dae7e0319307",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Cream",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Golden/Cream/Young_Fluffy.png",
-      "sha256": "54a7302894cf7b81dea8ca6629ceabf7f95ff2a8b38f2809df0193750afe1bb2",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "ab86528110dc31a43a5800abdbc0ff6cc58045d409c6262fcd306a767b273449",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Cream",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Golden/Cream/Young_Overgrown.png",
-      "sha256": "588ae3d5bc2446ed9dd51da00eb766f6752c8f13fb622b4383d3037786a4a4d5",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "a8fbdebb64b70fd835187335e08e41c250881c92631b5cf42ae5cca18b024154",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Golden",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Golden/Golden/Grown_Neat.png",
-      "sha256": "57965f143309d5a4893e80a925da7ca5f99a83ea5c9f607d92c19119683c5d9a",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "4f779c10f8980fa48247da2a2b87850664cddd98f41fd3223bfc944b829ff2e1",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Golden",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Golden/Golden/Grown_Fluffy.png",
-      "sha256": "0d68ce325ca6add80b905f74eb0bf7c0e9dadca8d64e4d05acf6fbc05f9d4a3d",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "c14d82b0e16e661efdb1a92ae9c6d7f0677abc535d53b06baa2bf5032568a70d",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Golden",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Golden/Golden/Grown_Overgrown.png",
-      "sha256": "ff9de06f56b1a721b6be4fb463c4b333d8df62de5492d772626df9a16e588713",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "6803b1bb5d20c825146b89976a382efa1771163e715a39dca22f8b54568beac4",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Golden",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Golden/Golden/Young_Neat.png",
-      "sha256": "e71a912c6d4d50c16b4b332b4a7ca8936a9dadc5abd94b432f29bef79321541c",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "e7cc5b302866bff4058ce9d1a40f9d9dafbd2e154149d12f8db73eab93cfed9a",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Golden",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Golden/Golden/Young_Fluffy.png",
-      "sha256": "af2f153c7fe962e6dadaecdb44056beb299d25454eb58c62fe6173c5c7095951",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "5fc37441a046f14ce29342bf478517a38eb8a0715534f92dcfe454eb88e3f86e",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Golden",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Golden/Golden/Young_Overgrown.png",
-      "sha256": "50fb7828a6871449861ba333468f1ac1112c3148560919fe6ff036bffce439c6",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "a10935f1252d5e4aa2e4a026c76e8e142064b70d055e084cb1db6dc74359a2a8",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Red",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Golden/Red/Grown_Neat.png",
-      "sha256": "1e2872de11e4465d2632e2e3b1d3b5735026078cca0b9ccf678a40cdafd71c4c",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "c209a10534ee974d7857b8650cb902228602e3935a35e7907de859598c7a875c",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Red",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Golden/Red/Grown_Fluffy.png",
-      "sha256": "b9a314bbbbb3a30142fbf9bc734e736ca23f35832f6ebc910463b062377403da",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "1537b226b604daf6e018dd31c37acd2c94f28e78f00faa9c6f939c46674e4d0f",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Red",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Golden/Red/Grown_Overgrown.png",
-      "sha256": "ea9c0b8bc62f55a95a2c925f8fe9e5b0298dac1212846749af29a737f48ef932",
-      "sniffEdge": 283,
-      "sleepEdge": 280
+      "sha256": "753aa6dbff3712d9f8dd885fdd64398fb59ce369c66fe0676f3f49f77ab6502c",
+      "sniffEdge": 289,
+      "sleepEdge": 287
     },
     {
       "id": "Golden/Red",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Golden/Red/Young_Neat.png",
-      "sha256": "91280791729f0aed7182c926ff7dffc1296720c6f249c68667504f925bacc151",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "f62a501323fe4f202f479726457592961ae5950f63980b61749fdc82e8c25e67",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Red",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Golden/Red/Young_Fluffy.png",
-      "sha256": "82d9222697605819702ce97d84230879cb4ca0ce79c1ae38f7a275e0ff6420f0",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "4266b822002fd07d27fe5a8dba24bd5dc309f7ac6313522ec9c801d8129c3ab3",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Golden/Red",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Golden/Red/Young_Overgrown.png",
-      "sha256": "31e0edeef72d5760034af76cfb363bc109d94eba7794647ba71a8a2e687a2d4c",
-      "sniffEdge": 262,
-      "sleepEdge": 259
+      "sha256": "0ef4bc34f768f353a58816abc855740ee1598dedbe7aa57be25d827ad5c35453",
+      "sniffEdge": 267,
+      "sleepEdge": 264
     },
     {
       "id": "Husky/Black",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Husky/Black/Grown_Neat.png",
-      "sha256": "6e7defca3643fe0aecc6e03af96bf3598a96a9e733188ec7ed1ae70b5823f2a6",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "59dd6b7bd9f50ff6506e9579a92dff23c13bbd1877d261df9607d4933e12a714",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Black",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Husky/Black/Grown_Fluffy.png",
-      "sha256": "567f60fd2a0eff8d4d7e6b099e81a7d680cda3682c828d3001c8a0b796fbd6b1",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "fdbfee7cf84a798abf9097642cfd292de6e1f08624b57a5fb192be0eaf26f450",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Black",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Husky/Black/Grown_Overgrown.png",
-      "sha256": "30386ee800e21b0aaf0bd313d737913832ea123ef89fce251f8589bbe3b78860",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "ae7d7ba0c69e83c7b98554116f4a40ca5d358878070f976e83cf97cb5b848bd8",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Black",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Husky/Black/Young_Neat.png",
-      "sha256": "42d2b14340bce5518d05a5d0d762d113b6edda4e503d714379b727bedf6baefb",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "ccf22c73826d17cb6331836f30430cb7f4fa7c98cb892a1bcfeba8728847f58e",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Black",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Husky/Black/Young_Fluffy.png",
-      "sha256": "68dec76501bf8719cf406b8589de8d94e183966b8f007b172b9f51b2280f749a",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "12c00d76e6adefcf271c775aff77b552b931a7144ed7d1d827f0cef520e08ad2",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Black",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Husky/Black/Young_Overgrown.png",
-      "sha256": "bbe73d03138b21eba03cbeed2ade7aaa0fd0df124fe0569896f69b69a4813f37",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "9b2deca9e5411afc4ee52a36f115f3e935b1d5d76ca420dc5dfd6fab16501240",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Gray",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Husky/Gray/Grown_Neat.png",
-      "sha256": "2b23c46d21076e459076db749ac8846f402596db82d482028d11d86ea3d8a4ac",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "5e71610030c4d1f63293a4b18b225f45c18520df8dabcfa9d9c247b42bbfd4c4",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Gray",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Husky/Gray/Grown_Fluffy.png",
-      "sha256": "71acf672e8e07273c5c45782074aba6d6d9d3d4f6f0241e525cb19b3fc8160fa",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "0405d715026d06c761361b455f194e525d46c57c950309e3a51beade451400d3",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Gray",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Husky/Gray/Grown_Overgrown.png",
-      "sha256": "50d772d984dd946bb4d45c131a2c8fedf045ca8dc0a1e2ac8dcde94578aa8d45",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "ad67315483edbe29f83ee4c5257818b09fbe0a31fd43596c0b8f086110372d11",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Gray",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Husky/Gray/Young_Neat.png",
-      "sha256": "bade4d8214d1408dc0d5de9a874b46b5cb3d4e4e99bbb1976ab9befa742d3a7e",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "9bbc840bdbb59362527019d3c07f4384ee7a31b417d1eef7c6a1e798c9ba7c22",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Gray",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Husky/Gray/Young_Fluffy.png",
-      "sha256": "e9b6ec00de70affe28d814ffb577ca88f387718fb1d576b7623f7520654cba5c",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "3c33536758cf988593c9a107d4aa545dfa7cb481d079ec8a899135a23bc40e8f",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Gray",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Husky/Gray/Young_Overgrown.png",
-      "sha256": "2859001f68e042550544c90eb41057a80767e6df59d957247702f092f182b91e",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "d163b007b922667c69cdc73909e116156b7a0964c12df5336a7a5ae727995f12",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Red",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Husky/Red/Grown_Neat.png",
-      "sha256": "11ae03ffeb4899ece74d1703d7b60d57d42dbeb0c523cb826a571d29361d87d5",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "59cf138f958631f992db2f04b091e94d293e6a3e840d36670a8e585578424440",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Red",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Husky/Red/Grown_Fluffy.png",
-      "sha256": "d16159bf4ac50391422e20255a637c7f385c7a4da9150fb796470d934616b8b3",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "1637ac5da390198dcb028bd7550f686d6f09d5fde818d6ecd5a2c38bf5e3af0a",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Red",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Husky/Red/Grown_Overgrown.png",
-      "sha256": "12694b992ee93a7a63f80fbaecba4929a5662fae2966d9338e58f80908674a7d",
-      "sniffEdge": 269,
-      "sleepEdge": 271
+      "sha256": "77dcd0cdb09ad678d45ca986068943277ca60a84937e36ef78def4b09dba0b2c",
+      "sniffEdge": 272,
+      "sleepEdge": 277
     },
     {
       "id": "Husky/Red",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Husky/Red/Young_Neat.png",
-      "sha256": "4a1c6df53aebc7145d110d76c3bd2ab1ac1b2545e3a1ef803f3efb85deefdba2",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "aadb0b821b8427c4b3b0a98e5fc12ae465813e861b776232c74d764c7e3600e6",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Red",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Husky/Red/Young_Fluffy.png",
-      "sha256": "c4dc069d23df414f38a3b00e77f8abf5e1dd2fbc72f98457e1866792fe3a9449",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "e4c80645c5438afdbd66f761cbf3a3dfcdedfa99ef2a5ecef205de1d30369bb8",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "Husky/Red",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Husky/Red/Young_Overgrown.png",
-      "sha256": "f1af0c5debe7906d82a8cfb3a0eef87971b07a9d0684b032137d13e84886dc82",
-      "sniffEdge": 250,
-      "sleepEdge": 248
+      "sha256": "452b351732c51f02ae583c39d8b65175fff9de1dd29094eb6cbc99d34f41a97e",
+      "sniffEdge": 252,
+      "sleepEdge": 253
     },
     {
       "id": "MixedBreed/Black",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Black/Grown_Neat.png",
-      "sha256": "bffb2932c91d82e6b87908a74a7842caeb0893c1d5fc107592f38f72abac0c57",
-      "sniffEdge": 264,
-      "sleepEdge": 266
+      "sha256": "afa39b6eb7c8ae467a2bcd3c1350afe9caa99ad2e0f36332948c4105367dc439",
+      "sniffEdge": 265,
+      "sleepEdge": 267
     },
     {
       "id": "MixedBreed/Black",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Black/Grown_Fluffy.png",
-      "sha256": "91ccbb844faea8f4e7465dbdf2577ff717996eab4f97761f29023aa5597611af",
-      "sniffEdge": 264,
-      "sleepEdge": 266
+      "sha256": "92715531f68886bd6a5b08091818d4ea34e9e96c2389b9988ba6eb67dec4de79",
+      "sniffEdge": 265,
+      "sleepEdge": 267
     },
     {
       "id": "MixedBreed/Black",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Black/Grown_Overgrown.png",
-      "sha256": "ec1d2dcc5a2d088aff18c0a30fb0662142c9aaffeb55866a1308ab96e3731ea4",
-      "sniffEdge": 264,
-      "sleepEdge": 266
+      "sha256": "0675526aeb05f1b662578f202044dab8197762b10debfb3f782cad1588b8b564",
+      "sniffEdge": 265,
+      "sleepEdge": 267
     },
     {
       "id": "MixedBreed/Black",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Black/Young_Neat.png",
-      "sha256": "946e41cfc7cabaa2b7e3d6bfe1afb6c05db291ff8eb014908789cd5db38b430d",
+      "sha256": "76960942a3f3f8b6df836cb74eae5f79f1f6079912d96e57b141524f516a827e",
       "sniffEdge": 246,
       "sleepEdge": 244
     },
@@ -1056,268 +1056,268 @@
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Black/Young_Fluffy.png",
-      "sha256": "63e980c61e14c50a749e48a35c5d2c5aed3406a81b2d5d33cea18b5bebed69ad",
+      "sha256": "9f568d5304c8f701a3b37d6cd4e15377e94c994712a7a1031a14f1c3ff06cec2",
       "sniffEdge": 246,
-      "sleepEdge": 244
+      "sleepEdge": 245
     },
     {
       "id": "MixedBreed/Black",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Black/Young_Overgrown.png",
-      "sha256": "e4282f5f4a971c0586344671bca907d9b6921e2a97e798d6b5daa527d93cbd19",
+      "sha256": "959e38204b8cc4a5387f887b53e3d91b284ecb5fa0af52351e16207d32ab2780",
       "sniffEdge": 246,
-      "sleepEdge": 244
+      "sleepEdge": 245
     },
     {
       "id": "MixedBreed/Brown",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Brown/Grown_Neat.png",
-      "sha256": "57ee971730df5fc241b36d8358007e7634b0e799026d6dcd39406969ad41ccec",
-      "sniffEdge": 261,
-      "sleepEdge": 260
+      "sha256": "627a30a16427669a87f397c469bc4d9145ee587e47b8492341edb434cbf4a6cc",
+      "sniffEdge": 260,
+      "sleepEdge": 262
     },
     {
       "id": "MixedBreed/Brown",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Brown/Grown_Fluffy.png",
-      "sha256": "c0c89ae72ebdaeac5a33d0683e5b083e873c7955d07302e87f06f23791301ca3",
-      "sniffEdge": 261,
-      "sleepEdge": 260
+      "sha256": "855021f46033674e976cd412323e155737c49224e61fcb9fe01751f11e15c4c0",
+      "sniffEdge": 260,
+      "sleepEdge": 262
     },
     {
       "id": "MixedBreed/Brown",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Brown/Grown_Overgrown.png",
-      "sha256": "83311f44f78aa70b81ae7fca0ed0f54d12ab9521696c7070baf1c30f42dc4f47",
-      "sniffEdge": 261,
-      "sleepEdge": 260
+      "sha256": "8f23022a53bcb964056b2c45a3fe6b7c1a20fc6e4c05e587cc58699eaecc1eb1",
+      "sniffEdge": 260,
+      "sleepEdge": 262
     },
     {
       "id": "MixedBreed/Brown",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Brown/Young_Neat.png",
-      "sha256": "2dc763174a5668246155047223696b62d4bd899e582acca2416d270377356d06",
-      "sniffEdge": 243,
-      "sleepEdge": 239
+      "sha256": "e3f5b3827e3fac105f36773df80243f7b2e734f49e4c8840f3a03e1e6fcfc302",
+      "sniffEdge": 242,
+      "sleepEdge": 240
     },
     {
       "id": "MixedBreed/Brown",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Brown/Young_Fluffy.png",
-      "sha256": "40be58800bfeee92a9832dc040e24aaea26f07adaf04b8ae342d7ea832b97082",
-      "sniffEdge": 243,
-      "sleepEdge": 239
+      "sha256": "a7fe41fad0c70bd5e65625c1f052192f32102e69a6b8baf952095a220780e5db",
+      "sniffEdge": 242,
+      "sleepEdge": 240
     },
     {
       "id": "MixedBreed/Brown",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Brown/Young_Overgrown.png",
-      "sha256": "a0649e4d8b164dbb621101aea7084d350a803d0394e7d0c6619939a9f1beedb2",
-      "sniffEdge": 243,
-      "sleepEdge": 239
+      "sha256": "bf5db496e8fe35b6cbdbe47d62819f964038641a63f7f89e071ad593c69a2edf",
+      "sniffEdge": 242,
+      "sleepEdge": 240
     },
     {
       "id": "MixedBreed/Cream",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Cream/Grown_Neat.png",
-      "sha256": "48b3ce993d510eddc0ca348a1dba480dc7b3947b10431d9012721b26b185a814",
-      "sniffEdge": 257,
-      "sleepEdge": 264
+      "sha256": "d72d1ff6f9dbb6c7b89560a6f4aa5658f41e1aa02edff50f412a990d3882bd36",
+      "sniffEdge": 259,
+      "sleepEdge": 265
     },
     {
       "id": "MixedBreed/Cream",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Cream/Grown_Fluffy.png",
-      "sha256": "9edd71c8d13b4bea34c5358c812c02dfc902385be2548ee2f41f3e967c5dd452",
-      "sniffEdge": 257,
-      "sleepEdge": 264
+      "sha256": "1bb4129fd952328f289077fd9853968a523c9bedc301f41f531e4d2e7bc187e2",
+      "sniffEdge": 259,
+      "sleepEdge": 265
     },
     {
       "id": "MixedBreed/Cream",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Cream/Grown_Overgrown.png",
-      "sha256": "0f3d40277ce27323324704242348b4fe41f1996cbf6fd99f290e9013b9e4b86f",
-      "sniffEdge": 257,
-      "sleepEdge": 264
+      "sha256": "6fcd3d7cbd3bfd68f55d87b0a855dd0fdcc7ce739cc59b1e0bf0b5ee3b5dff08",
+      "sniffEdge": 259,
+      "sleepEdge": 265
     },
     {
       "id": "MixedBreed/Cream",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Cream/Young_Neat.png",
-      "sha256": "3664620703163f02bf6b69846280269d6caad316a8808783e10063de0d38d192",
-      "sniffEdge": 240,
-      "sleepEdge": 242
+      "sha256": "15ac9100cbe99031bb131c3cdc9ad0b1cbd13d1974da9f31c8cae3efa9f480af",
+      "sniffEdge": 241,
+      "sleepEdge": 243
     },
     {
       "id": "MixedBreed/Cream",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Cream/Young_Fluffy.png",
-      "sha256": "2574933afef0516258b21e3068cb8e3ea4abe224a4ec67fcf4ecabcefd361a41",
-      "sniffEdge": 240,
-      "sleepEdge": 242
+      "sha256": "7ab6e549815812520b4b55aa6e7078c25f5248b0a84eedaa9f7ddb8458d349ac",
+      "sniffEdge": 241,
+      "sleepEdge": 243
     },
     {
       "id": "MixedBreed/Cream",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Cream/Young_Overgrown.png",
-      "sha256": "1663ed2fda23443950f576d543b954485ebd92a29275d852062b463079c7db08",
-      "sniffEdge": 239,
-      "sleepEdge": 242
+      "sha256": "48925b58618a12d59407332b0181d6396d82cc11b53b05e665ed09fa18584377",
+      "sniffEdge": 241,
+      "sleepEdge": 243
     },
     {
       "id": "MixedBreed/Tan",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Tan/Grown_Neat.png",
-      "sha256": "1fd028f313d8568480f4eafba81fc351acfa61eec1b185433086e404e30b96fb",
-      "sniffEdge": 261,
-      "sleepEdge": 260
+      "sha256": "72da101a78a569fed061b15fcd130a7c96184383daf4cd9ba1db9061aa6d432f",
+      "sniffEdge": 260,
+      "sleepEdge": 262
     },
     {
       "id": "MixedBreed/Tan",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Tan/Grown_Fluffy.png",
-      "sha256": "3cb482b75ca45c5bb9a23b0d6319d0b371644e63cac37928bc5b28d4eed7127c",
-      "sniffEdge": 261,
-      "sleepEdge": 260
+      "sha256": "ec1813f377564ee5892040110feeba3287d4968a34753df6b216cc2a1d33c36e",
+      "sniffEdge": 260,
+      "sleepEdge": 262
     },
     {
       "id": "MixedBreed/Tan",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Tan/Grown_Overgrown.png",
-      "sha256": "c0836949f15fa2af721e60435cc5917835ee96ffe50167c18dd50913b23caeb4",
-      "sniffEdge": 261,
-      "sleepEdge": 260
+      "sha256": "d7647be283fc4c5e7200b4f4c6656fa96e09a6ed048691ad36f82cfe4918efee",
+      "sniffEdge": 260,
+      "sleepEdge": 262
     },
     {
       "id": "MixedBreed/Tan",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/Tan/Young_Neat.png",
-      "sha256": "f8da85e32114cebf811df5788d82533459552ae108050746815f25d7e15116f2",
-      "sniffEdge": 243,
-      "sleepEdge": 239
+      "sha256": "82ed19e14057040f74ecae48eadaa0329b873b92390071018202908cc4fa083b",
+      "sniffEdge": 242,
+      "sleepEdge": 240
     },
     {
       "id": "MixedBreed/Tan",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/Tan/Young_Fluffy.png",
-      "sha256": "666d7379f7ca043d5486ffe907fa84cf172fc954ee4d710c66f5c0958e03a10d",
-      "sniffEdge": 243,
-      "sleepEdge": 239
+      "sha256": "cad445956d7b0a263da71ee14385ff58cd366835f05a52f3b771418640952bf3",
+      "sniffEdge": 242,
+      "sleepEdge": 240
     },
     {
       "id": "MixedBreed/Tan",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/Tan/Young_Overgrown.png",
-      "sha256": "2616e270db8accd3b3843f3359d2809e666a5496ce2a3038bc99eb61a6b682b6",
-      "sniffEdge": 243,
-      "sleepEdge": 239
+      "sha256": "ccc8d6ff3d0f8a0062d5d2b11a0e4762e8f5b31eab6b9b6334490cb320ddd548",
+      "sniffEdge": 242,
+      "sleepEdge": 240
     },
     {
       "id": "MixedBreed/White",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/White/Grown_Neat.png",
-      "sha256": "31aeff86d4a6434024030837948d1cf2f3cacedd0289d6c09785e5b017b32eb9",
-      "sniffEdge": 257,
-      "sleepEdge": 264
+      "sha256": "a0fb10bbefcbee08c33f435c7e85c34e58f11c901ac794c1fe1d1596b9c503c4",
+      "sniffEdge": 259,
+      "sleepEdge": 265
     },
     {
       "id": "MixedBreed/White",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/White/Grown_Fluffy.png",
-      "sha256": "1bbb089a56bfefb275ba61bcbd2832ad2a218bbc39f8533274a1c83b544140b0",
-      "sniffEdge": 257,
-      "sleepEdge": 264
+      "sha256": "eb41fda57abca7a208a007a4c8da534d7ac87aaeed55bc7a0a3a21e57570b0e2",
+      "sniffEdge": 259,
+      "sleepEdge": 265
     },
     {
       "id": "MixedBreed/White",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/White/Grown_Overgrown.png",
-      "sha256": "9ed76fa9737d9e74746698632ff104009c4ae34dba3657bb95cc6fd11037c5db",
-      "sniffEdge": 257,
-      "sleepEdge": 264
+      "sha256": "87e0fa0babb7fa0544e63eef063b3a6106633c1d3c783e8fbfc672c75200d725",
+      "sniffEdge": 259,
+      "sleepEdge": 265
     },
     {
       "id": "MixedBreed/White",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/MixedBreed/White/Young_Neat.png",
-      "sha256": "a3898d2606f827640bcc4a003e26c41f12960a1be829b2810d6cd7b804e89025",
-      "sniffEdge": 239,
-      "sleepEdge": 242
+      "sha256": "77965ab06ee1cfbd1378c35d1f6454d6fb6ce186ae7fe7bee777ab26ae0fe666",
+      "sniffEdge": 241,
+      "sleepEdge": 243
     },
     {
       "id": "MixedBreed/White",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/MixedBreed/White/Young_Fluffy.png",
-      "sha256": "42d4e161c267032941da70c2561adc0f9f3d54ee004f9198df4ff53407d81664",
-      "sniffEdge": 240,
-      "sleepEdge": 242
+      "sha256": "b0ff8dde604d0592e0b65e2fe8205d9c3716224cfc21f705516877def53a0699",
+      "sniffEdge": 241,
+      "sleepEdge": 243
     },
     {
       "id": "MixedBreed/White",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/MixedBreed/White/Young_Overgrown.png",
-      "sha256": "9fc6ed1716e282888878ec4a4d0811a465e9fcd0c64f1893dc6bfa10800c52be",
-      "sniffEdge": 239,
-      "sleepEdge": 242
+      "sha256": "2d9fe7f2d1439de9950008223991f687251073ebf0a2335d0dd92e4043be8930",
+      "sniffEdge": 241,
+      "sleepEdge": 243
     },
     {
       "id": "Pomeranian/Black",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Pomeranian/Black/Grown_Neat.png",
-      "sha256": "30f68d8f0cc0b0094de00b61737cb4e297966ccb9e8d6645e7ae10a093c3ebc5",
+      "sha256": "2581ef55b24762a3a32a2d92f2ab0f17a269ec09ac0fc4b01c8414347215f062",
       "sniffEdge": 252,
-      "sleepEdge": 257
+      "sleepEdge": 256
     },
     {
       "id": "Pomeranian/Black",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Pomeranian/Black/Grown_Fluffy.png",
-      "sha256": "406e47a7b6f1fc505dddda27ed3f745857089bc43ffdbd8867d071bbb91803d8",
+      "sha256": "3df102c379144b70558f9d6b08d5ca9bffd7d97ef9f2bc71862a7e5ab8e8ba81",
       "sniffEdge": 252,
-      "sleepEdge": 257
+      "sleepEdge": 256
     },
     {
       "id": "Pomeranian/Black",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Pomeranian/Black/Grown_Overgrown.png",
-      "sha256": "256020a3a020dd1497ab459b9a250d01c928575d81c194a897f6fec331dd28f0",
-      "sniffEdge": 253,
-      "sleepEdge": 257
+      "sha256": "b921cb04289cdfb664e71b4f5c017f35094373f9b62b0e3412581a08237a27bc",
+      "sniffEdge": 252,
+      "sleepEdge": 256
     },
     {
       "id": "Pomeranian/Black",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Pomeranian/Black/Young_Neat.png",
-      "sha256": "cdc4b314e7bccf54d4283a092220b505b997b2fe7ecaaa06252e9ef45331f65b",
+      "sha256": "5979675b8e8d9755387096ad6a229131ab5d725a82034ab6a1c0415447a9b36c",
       "sniffEdge": 235,
       "sleepEdge": 236
     },
@@ -1326,7 +1326,7 @@
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Pomeranian/Black/Young_Fluffy.png",
-      "sha256": "baee6c7745f3cd83a2b970fd7d1b077c6327feb5f4197cb3de08177e4cbd55a2",
+      "sha256": "9918cfbfc586eb3a19350e9ec81cd6cbd6f723a56513ab52270c2d391a8ab859",
       "sniffEdge": 235,
       "sleepEdge": 236
     },
@@ -1335,7 +1335,7 @@
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Pomeranian/Black/Young_Overgrown.png",
-      "sha256": "8bcc688e57ec22be3f414e1169717e67f02a6af4f327bb267bf619097d03d43b",
+      "sha256": "1e583858b944b0339b36377beb291c7bc1950021a72ab4750dbc8d3a1ba025c5",
       "sniffEdge": 235,
       "sleepEdge": 236
     },
@@ -1344,116 +1344,116 @@
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Pomeranian/Cream/Grown_Neat.png",
-      "sha256": "c5949bc6cb30a74ea733a75819f6970fe36e0ac1f5541475d633229a7151d0d1",
-      "sniffEdge": 249,
-      "sleepEdge": 250
+      "sha256": "c0d68a8c58005d0fb24800441f80c5ba33dac4b942d0ea18a44cf84caaa982b6",
+      "sniffEdge": 247,
+      "sleepEdge": 249
     },
     {
       "id": "Pomeranian/Cream",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Pomeranian/Cream/Grown_Fluffy.png",
-      "sha256": "d54c8cfadfb11999f490b6bb01b8864049b2e3336529668fb6481ffdd54d4d1f",
-      "sniffEdge": 249,
-      "sleepEdge": 250
+      "sha256": "f89b0ae450e367e7868955198c56473b89411043a14395bb45e2a02c9adafdd5",
+      "sniffEdge": 248,
+      "sleepEdge": 249
     },
     {
       "id": "Pomeranian/Cream",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Pomeranian/Cream/Grown_Overgrown.png",
-      "sha256": "731e0082b441434e95406cd5193e957ed1261f227133672dbfa8d4f65657ea9f",
-      "sniffEdge": 250,
-      "sleepEdge": 250
+      "sha256": "cbf04a5650af6adba62a5c4139929c388a15cea34adcfe37382cb352b31465d4",
+      "sniffEdge": 248,
+      "sleepEdge": 249
     },
     {
       "id": "Pomeranian/Cream",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Pomeranian/Cream/Young_Neat.png",
-      "sha256": "08a98ff861104bd190b0469a2c31494e1f494737522f133a2b123206f0f36e4e",
-      "sniffEdge": 232,
-      "sleepEdge": 231
+      "sha256": "2c22964c7a99081903fb36b5288c4e7622d650fbcd7413296aaf008a6b4f627e",
+      "sniffEdge": 230,
+      "sleepEdge": 230
     },
     {
       "id": "Pomeranian/Cream",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Pomeranian/Cream/Young_Fluffy.png",
-      "sha256": "3d4a03c6890c41e41f200f122e810e440a4cc2ca5913374b3b2f31311bdfa590",
-      "sniffEdge": 233,
-      "sleepEdge": 231
+      "sha256": "424c2623d321bbd96ee36c5d55574eb4906c67ff5e84c46461c34d2c0245048f",
+      "sniffEdge": 231,
+      "sleepEdge": 230
     },
     {
       "id": "Pomeranian/Cream",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Pomeranian/Cream/Young_Overgrown.png",
-      "sha256": "170bb30824d348b22112b74c560fe658332e21292c2838a2d7806f322b44e620",
-      "sniffEdge": 233,
-      "sleepEdge": 231
+      "sha256": "6fc394a3dd7f801a6184e530b2949f7e80121bac03b9f6acff6fa3274c195a51",
+      "sniffEdge": 231,
+      "sleepEdge": 230
     },
     {
       "id": "Pomeranian/Orange",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Pomeranian/Orange/Grown_Neat.png",
-      "sha256": "1966d52cb2bc3b57f604f80f6bbf92e7fff8088cca67688c1f0cb45f201003c6",
-      "sniffEdge": 249,
-      "sleepEdge": 250
+      "sha256": "0c8234465632d961675bacfce29cfe4e785af3ba648d5be08b2546f1bc24d6eb",
+      "sniffEdge": 247,
+      "sleepEdge": 249
     },
     {
       "id": "Pomeranian/Orange",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Pomeranian/Orange/Grown_Fluffy.png",
-      "sha256": "a860a0f278e1ca93221185178f23533006690856b572590f03e4e2463919b8fb",
-      "sniffEdge": 249,
-      "sleepEdge": 250
+      "sha256": "d6ed9011c06ce848db42c11b091c4928ee6190a19909635d2f3e35ade10f2721",
+      "sniffEdge": 248,
+      "sleepEdge": 249
     },
     {
       "id": "Pomeranian/Orange",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Pomeranian/Orange/Grown_Overgrown.png",
-      "sha256": "2709e3320137c5b7373210ea04c0d066a79666071c9a7cf59c6958fe2588cdaa",
-      "sniffEdge": 250,
-      "sleepEdge": 250
+      "sha256": "6eb39f673323e379bef1c8c847e4667ae719340d4cec5efa3e3ba9a595280d22",
+      "sniffEdge": 248,
+      "sleepEdge": 249
     },
     {
       "id": "Pomeranian/Orange",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Pomeranian/Orange/Young_Neat.png",
-      "sha256": "0459f6c4bca0ff4873db064662571219305b053ab491ef87e3537a91ad61fea2",
-      "sniffEdge": 232,
-      "sleepEdge": 231
+      "sha256": "5e22409faa8eae4da6b8b96ac8c399ade3152fd95cec48441faa7066712b9be1",
+      "sniffEdge": 230,
+      "sleepEdge": 230
     },
     {
       "id": "Pomeranian/Orange",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Pomeranian/Orange/Young_Fluffy.png",
-      "sha256": "461609729efd81c860273fd33b28655f172198b730f6ce01afcb40ac8dcfb9f6",
-      "sniffEdge": 233,
-      "sleepEdge": 231
+      "sha256": "80470e35644d219cd3a9b43c26a1ed0c5f1be60311529b9dec14f26b1c2990f2",
+      "sniffEdge": 231,
+      "sleepEdge": 230
     },
     {
       "id": "Pomeranian/Orange",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Pomeranian/Orange/Young_Overgrown.png",
-      "sha256": "72aae03bd36f2e493dbb295099dfd53a4d3058af8fe9578a8dc956ddc2ed3d0f",
-      "sniffEdge": 233,
-      "sleepEdge": 231
+      "sha256": "27f1de44b6c3ff646f59a7cc6b49dc06a67c1d5489e1082c41af495c9ba29259",
+      "sniffEdge": 231,
+      "sleepEdge": 230
     },
     {
       "id": "Poodle/Black",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Poodle/Black/Grown_Neat.png",
-      "sha256": "d51ccd54232419845310cfa622423a834a71636b071d621ee12cbd54dea1fec7",
-      "sniffEdge": 273,
+      "sha256": "5fd0af8124b4af5cf7e0301b35c55eadbc0e71f5ad3d79e39b3b24b689308718",
+      "sniffEdge": 270,
       "sleepEdge": 268
     },
     {
@@ -1461,8 +1461,8 @@
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/Black/Grown_Fluffy.png",
-      "sha256": "0cbdc33b33e1a9d8e6a32d5657d23304c2c80a2e07a72ab8b563f08c134a86f5",
-      "sniffEdge": 273,
+      "sha256": "91ba2a3fc660b89845d84814a2eb6c16c76ee110d637260f25e6119c666fa5db",
+      "sniffEdge": 270,
       "sleepEdge": 268
     },
     {
@@ -1470,8 +1470,8 @@
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/Black/Grown_Overgrown.png",
-      "sha256": "dba89e6c8f1b0778fca03552b90eb25af6f232c65965c8a635668ea5c021676b",
-      "sniffEdge": 273,
+      "sha256": "3304de9b8507a93f43d42179212ed7560a8203d1558a7e7042642a6f50ed282c",
+      "sniffEdge": 270,
       "sleepEdge": 268
     },
     {
@@ -1479,8 +1479,8 @@
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Poodle/Black/Young_Neat.png",
-      "sha256": "c746cad49fc1b3514a32fc560e0373175f3074c91d6112a03b9b85c20026c36f",
-      "sniffEdge": 252,
+      "sha256": "b456acdf36f149d8fe284092c6895f93b27572886e45eab7d47c2ed17d7f6ec5",
+      "sniffEdge": 249,
       "sleepEdge": 247
     },
     {
@@ -1488,8 +1488,8 @@
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/Black/Young_Fluffy.png",
-      "sha256": "81081b0bc10ddf5cfd2c88ef586febcda5d2d695a233190cfadcfebae6ea1eb8",
-      "sniffEdge": 252,
+      "sha256": "4bfb81cab30f6ea1671cb5f9c15445f073540a5df9aeae2912b862e46a3e9a0b",
+      "sniffEdge": 249,
       "sleepEdge": 247
     },
     {
@@ -1497,8 +1497,8 @@
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/Black/Young_Overgrown.png",
-      "sha256": "6ece8a1b3ee2a02da8f848101ae7ee93a89f28ce4a9185576b6cbdf3fe22bbd7",
-      "sniffEdge": 252,
+      "sha256": "00b58810259e721d8d52d6efb9ded595d3783acf9dd5091a6ffdb7baf449c12d",
+      "sniffEdge": 249,
       "sleepEdge": 247
     },
     {
@@ -1506,305 +1506,305 @@
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Poodle/Chocolate/Grown_Neat.png",
-      "sha256": "71b2541d761d0058c1d068683cbe727ab8a0a4c3c201a4468c2854fc8a801136",
+      "sha256": "11943875a60bf5a0e6070959f1f701b536d4a30a30ae5e4f241f7185d27b9e04",
       "sniffEdge": 265,
-      "sleepEdge": 262
+      "sleepEdge": 264
     },
     {
       "id": "Poodle/Chocolate",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/Chocolate/Grown_Fluffy.png",
-      "sha256": "b7c34a2e8e59b66198bec80c9f0614bedbe2f35036aaa6820bb2e82787a5a054",
+      "sha256": "e4fa7bc4229a7d34be2a56fe701e7416c95984fb1efcd6c9f145263ff87d4d96",
       "sniffEdge": 265,
-      "sleepEdge": 262
+      "sleepEdge": 264
     },
     {
       "id": "Poodle/Chocolate",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/Chocolate/Grown_Overgrown.png",
-      "sha256": "1195e1bcbd44fe806a254d5eed72795d3e99c4ae30afdedb97d85ec6eda71071",
+      "sha256": "f718f8a9a445534199831eacafb1c8e1f9e8d318df2042dd8eb4cab0a33dca0f",
       "sniffEdge": 265,
-      "sleepEdge": 262
+      "sleepEdge": 264
     },
     {
       "id": "Poodle/Chocolate",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Poodle/Chocolate/Young_Neat.png",
-      "sha256": "b56ddf201d44d1434370890da625ca0e8a2e92365805c1071d344cbad401d8be",
+      "sha256": "a6b11273f5c5281aae08869105a215467835cb8c9236f352315f7f3056fceff3",
       "sniffEdge": 246,
-      "sleepEdge": 242
+      "sleepEdge": 244
     },
     {
       "id": "Poodle/Chocolate",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/Chocolate/Young_Fluffy.png",
-      "sha256": "42d75e2a28085deb0cac508b462b2933565a5f1116715785ed05dccba24be015",
+      "sha256": "03cfbdc4d274ab6ce2609813217ccfa32c96d2f9bf1ad64568d44b0e662e9c34",
       "sniffEdge": 246,
-      "sleepEdge": 242
+      "sleepEdge": 244
     },
     {
       "id": "Poodle/Chocolate",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/Chocolate/Young_Overgrown.png",
-      "sha256": "8c634621bdeb2c58f2942ddf5cd2a3c14934ef586e902cbe1e96c40be1c78133",
+      "sha256": "38ae4eb2d39bafea8955f8798d6751ffb2d9bf1d99c5bbe983de3dfa18fb1a16",
       "sniffEdge": 246,
-      "sleepEdge": 242
+      "sleepEdge": 244
     },
     {
       "id": "Poodle/Cream",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Poodle/Cream/Grown_Neat.png",
-      "sha256": "8353671d36c949648525088a124f2d7b1f838582cf14b612840d27dd9072f528",
-      "sniffEdge": 266,
-      "sleepEdge": 267
+      "sha256": "2bea6389ae06db81380c5c0ad203091acdcce6992f6e73babae3108c82687fe9",
+      "sniffEdge": 267,
+      "sleepEdge": 269
     },
     {
       "id": "Poodle/Cream",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/Cream/Grown_Fluffy.png",
-      "sha256": "cc17fef83250d023089ef3b14a0942a9ff2c99440b9b18ab2f58594c59e736d9",
-      "sniffEdge": 266,
-      "sleepEdge": 267
+      "sha256": "db8424dbd1f39dfeacf7ce81cecfbccb53e8e4e94ca986c2bb4ad0ccb694c2b4",
+      "sniffEdge": 267,
+      "sleepEdge": 269
     },
     {
       "id": "Poodle/Cream",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/Cream/Grown_Overgrown.png",
-      "sha256": "031838bcf04b40836663f10e24d1938d2dc3e2b9b4da3e3ff02bf5ad47ef9986",
-      "sniffEdge": 266,
-      "sleepEdge": 267
+      "sha256": "2d9ca3d1187d23b38ef02529a2ea7017e433f9081165ae5d9826d65c5920eabd",
+      "sniffEdge": 267,
+      "sleepEdge": 269
     },
     {
       "id": "Poodle/Cream",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Poodle/Cream/Young_Neat.png",
-      "sha256": "d8191d0e4f8b9e12b19b2f027bca7aa270c88a1c3ac8d90b6ea2cc9a7794483a",
+      "sha256": "8865cefa4fb231952b453037d6fc8d345dbf7d7a8a7df99cd9afdd5c77a2f1b6",
       "sniffEdge": 246,
-      "sleepEdge": 248
+      "sleepEdge": 249
     },
     {
       "id": "Poodle/Cream",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/Cream/Young_Fluffy.png",
-      "sha256": "c964382fafe187bbb846f8bea8eb59bfcddd07ee9b8ff4edc55a6778bdf49eee",
-      "sniffEdge": 246,
-      "sleepEdge": 248
+      "sha256": "2e01d13a0f78781b326162b1cff2891e859910c234fb9904ff8710db8f0ec5fd",
+      "sniffEdge": 247,
+      "sleepEdge": 249
     },
     {
       "id": "Poodle/Cream",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/Cream/Young_Overgrown.png",
-      "sha256": "30aa91277d3019d3781853fcc9e29bbc5fcf23b8be8bcc0c0573cbd4c77e7576",
-      "sniffEdge": 246,
-      "sleepEdge": 248
+      "sha256": "6a156e86f6039d2c36d6241379f5fec2ff158b340dbee57a5afcb55174cb8d94",
+      "sniffEdge": 247,
+      "sleepEdge": 249
     },
     {
       "id": "Poodle/White",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Poodle/White/Grown_Neat.png",
-      "sha256": "e494a3ca41975fd65a6cbb525752b13c132eac1b2cbad0ec0d319174911e3b3f",
-      "sniffEdge": 266,
-      "sleepEdge": 267
+      "sha256": "941355af4f6262c33e86fa4f91817b1d77d504916a9a583f2a3483b55642412f",
+      "sniffEdge": 267,
+      "sleepEdge": 269
     },
     {
       "id": "Poodle/White",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/White/Grown_Fluffy.png",
-      "sha256": "ab094658dcc5a80f0731d79d2d9a6d26dd4cfb157360300aedca1de9b0f21312",
-      "sniffEdge": 266,
-      "sleepEdge": 267
+      "sha256": "696bd793052f9ead82b86e1f8552d1bd326f4a33d78716f5a49949a757a0767e",
+      "sniffEdge": 267,
+      "sleepEdge": 269
     },
     {
       "id": "Poodle/White",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/White/Grown_Overgrown.png",
-      "sha256": "71b7a819b97c8543b594a55ec7f005aa3cbdbeff785c5d8de7af4dbfbe80b7c9",
-      "sniffEdge": 266,
-      "sleepEdge": 267
+      "sha256": "1683a11657128e10d91c2db45e785abfc962dbdfc2cd62228363ed726dbfd17d",
+      "sniffEdge": 267,
+      "sleepEdge": 269
     },
     {
       "id": "Poodle/White",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Poodle/White/Young_Neat.png",
-      "sha256": "a6d7e2b9ad7a49d66c2790e100d4d2120e5c925bfaeb64c03fbd51f6189b0ce3",
+      "sha256": "cf31055e62dfd2751f3b5f8112e7a275f315919f03343df44cca3ef6e0a6e57e",
       "sniffEdge": 246,
-      "sleepEdge": 248
+      "sleepEdge": 249
     },
     {
       "id": "Poodle/White",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Poodle/White/Young_Fluffy.png",
-      "sha256": "f64310fb7f8ba7bd763d8e8e1dd91a5195f39220fcaadc40e2e5ae05f9d7dca3",
-      "sniffEdge": 246,
-      "sleepEdge": 248
+      "sha256": "84e9470b19385c0d1ffe3ddf3d35a48dad80ad56cb5c453e1b1e6240bc86c462",
+      "sniffEdge": 247,
+      "sleepEdge": 249
     },
     {
       "id": "Poodle/White",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Poodle/White/Young_Overgrown.png",
-      "sha256": "0c66c76a8e088042a01df54109f771c1518456ce79ea687a4d447949be480396",
-      "sniffEdge": 246,
-      "sleepEdge": 248
+      "sha256": "ec5747c003e2b34e376127249d5b1394e02254c3eda0387509393120ec1d69bb",
+      "sniffEdge": 247,
+      "sleepEdge": 249
     },
     {
       "id": "Samoyed/Cream",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Samoyed/Cream/Grown_Neat.png",
-      "sha256": "a7772a1d080c01e52aedf67711ba79c8ccbad05c638764e4d141d97d25584e75",
-      "sniffEdge": 262,
-      "sleepEdge": 271
+      "sha256": "fa0e94a95b671c571ee9e55908ff7b9d3c5f6d34a926f2ccb6480dec3b17393a",
+      "sniffEdge": 264,
+      "sleepEdge": 273
     },
     {
       "id": "Samoyed/Cream",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Samoyed/Cream/Grown_Fluffy.png",
-      "sha256": "54037678b3623938b26ca6ed964ba05151663f7b90d9a5422f3d19b21adb802e",
-      "sniffEdge": 262,
-      "sleepEdge": 271
+      "sha256": "1084879468af50ac55c9a54312347a80509a11e80703fa34ecc7d9fe987a3ff9",
+      "sniffEdge": 264,
+      "sleepEdge": 273
     },
     {
       "id": "Samoyed/Cream",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Samoyed/Cream/Grown_Overgrown.png",
-      "sha256": "c5303efe9c4d6515dcdbb676f305f9b343156bb4d59aef9757c3ba4a1871e6d8",
-      "sniffEdge": 262,
-      "sleepEdge": 271
+      "sha256": "2d608d3e230260fa7848a28708d06c74b485db714235954da4716899d1f1d007",
+      "sniffEdge": 264,
+      "sleepEdge": 273
     },
     {
       "id": "Samoyed/Cream",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Samoyed/Cream/Young_Neat.png",
-      "sha256": "9bc747d7c875dc540cdfa0d1d23b27fd6686d2cd67cd8082d1313fae3ddc1f2b",
-      "sniffEdge": 244,
-      "sleepEdge": 248
+      "sha256": "d04430f1ac0d24c9d2314b9296fdb3b4c9180340847c82eb26aeb662aa28c08d",
+      "sniffEdge": 246,
+      "sleepEdge": 249
     },
     {
       "id": "Samoyed/Cream",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Samoyed/Cream/Young_Fluffy.png",
-      "sha256": "185499825b4ce1505be185cab042757e1389ca4a3ed78d1c39a679b0addab1c0",
-      "sniffEdge": 244,
-      "sleepEdge": 248
+      "sha256": "2c615bd5adc934ba9a9589402f2d54eaea86a15379912b52f8e8182cb895880a",
+      "sniffEdge": 246,
+      "sleepEdge": 249
     },
     {
       "id": "Samoyed/Cream",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Samoyed/Cream/Young_Overgrown.png",
-      "sha256": "bdf4602f9af4138e63fedd82e34ffee0a9b1ed013a3a6c9e173150946e72a622",
-      "sniffEdge": 244,
-      "sleepEdge": 248
+      "sha256": "342c87cdec7d79a2ca46637e69b2d76a33d05968089526079a725eeccf73c081",
+      "sniffEdge": 246,
+      "sleepEdge": 249
     },
     {
       "id": "Samoyed/White",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Samoyed/White/Grown_Neat.png",
-      "sha256": "f88e3575f2d958afd95fc4549e0018ee0648ded8d653b886238217d615595471",
-      "sniffEdge": 262,
-      "sleepEdge": 271
+      "sha256": "c2dd4082e5d8d5fa04892b8e5e051999050dc6fe39a668cd459d2eb83ae2e5a6",
+      "sniffEdge": 264,
+      "sleepEdge": 273
     },
     {
       "id": "Samoyed/White",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Samoyed/White/Grown_Fluffy.png",
-      "sha256": "6cde1009285696ce717c88740490ae06918d524b7ddf45d40a7bc59d1821efea",
-      "sniffEdge": 262,
-      "sleepEdge": 271
+      "sha256": "9258b244db1e10f04e7131e74ec4041b77d625b6faabcbb3195e131173271a29",
+      "sniffEdge": 264,
+      "sleepEdge": 273
     },
     {
       "id": "Samoyed/White",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Samoyed/White/Grown_Overgrown.png",
-      "sha256": "d1780bcc883b4f013e7c88e9be8bfa6feb363aa4eb4e0b0a54b7a5b82c0524ed",
-      "sniffEdge": 262,
-      "sleepEdge": 271
+      "sha256": "2af218cda4f9f6a70de41ce2042233565224718e55d900af2e475d3b3dc7a78c",
+      "sniffEdge": 264,
+      "sleepEdge": 273
     },
     {
       "id": "Samoyed/White",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Samoyed/White/Young_Neat.png",
-      "sha256": "68094a3064dfa3f365263ede0af07d2d469c43cd71a11f85beaaca48bef3feb5",
-      "sniffEdge": 244,
-      "sleepEdge": 248
+      "sha256": "ebcaa3427802cab62b229465c729b8654b20217fce076633c756df4fee9f8d06",
+      "sniffEdge": 246,
+      "sleepEdge": 249
     },
     {
       "id": "Samoyed/White",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Samoyed/White/Young_Fluffy.png",
-      "sha256": "ca2e1f84b76b3c886eaa5732b024f818d5ca0e83deefa956654203b6ffd8fa5d",
-      "sniffEdge": 244,
-      "sleepEdge": 248
+      "sha256": "af794b8c49e6c4c645475a0b4f3ee2ebfb5667fc4eadba59133f42bf078df7b9",
+      "sniffEdge": 246,
+      "sleepEdge": 249
     },
     {
       "id": "Samoyed/White",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Samoyed/White/Young_Overgrown.png",
-      "sha256": "ed41b57d5839c38c3cbd26db8e93fd749d68b0f81e4968ab0d3bf8d1bd7cb161",
-      "sniffEdge": 244,
-      "sleepEdge": 248
+      "sha256": "52c867c4bc3e440a27e8e46b8e574f0f9a2ae97576d0186aec96a4871604f7b5",
+      "sniffEdge": 245,
+      "sleepEdge": 249
     },
     {
       "id": "Shiba/Black",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Shiba/Black/Grown_Neat.png",
-      "sha256": "160f37c5e2728325613384f32fa7a1705f3260084cda9b77112f47894461d9ea",
-      "sniffEdge": 259,
-      "sleepEdge": 263
+      "sha256": "bbf392b841fc1819027e40ac446c95ae6565f6c375296181b3bd9cca33bc8955",
+      "sniffEdge": 258,
+      "sleepEdge": 262
     },
     {
       "id": "Shiba/Black",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Black/Grown_Fluffy.png",
-      "sha256": "715cf307eed8be4143505495e121909c640ac250fd8ae7f855f7d925b1597102",
-      "sniffEdge": 259,
-      "sleepEdge": 263
+      "sha256": "ff63056e28759da8378cd67487aeaf34ea8cb4b6941e63052eea4d292f8adef2",
+      "sniffEdge": 258,
+      "sleepEdge": 262
     },
     {
       "id": "Shiba/Black",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Black/Grown_Overgrown.png",
-      "sha256": "631568a1a077eb91c330179371148185794e5693f2ebb109b82126cbeec6c137",
-      "sniffEdge": 259,
-      "sleepEdge": 263
+      "sha256": "3e76e79d977013a20595d4d4dba04d9878e4f0b1599cf4281d61ecce8d8024bd",
+      "sniffEdge": 258,
+      "sleepEdge": 262
     },
     {
       "id": "Shiba/Black",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Shiba/Black/Young_Neat.png",
-      "sha256": "1b83927f1e52cfb5c9e59a0ffeca43794f861547767f866a4cd35512443c9fa8",
-      "sniffEdge": 241,
+      "sha256": "9ecbfc5a668cc637b3bb81a0c6966c688ed8a1d2f053639c2ee68e74f04cd670",
+      "sniffEdge": 240,
       "sleepEdge": 241
     },
     {
@@ -1812,8 +1812,8 @@
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Black/Young_Fluffy.png",
-      "sha256": "8d866555f85f8d9b7726f1c38689cbedd45d5d17b8c86ae67113f6aee091b028",
-      "sniffEdge": 241,
+      "sha256": "ea3a660301417f23cf2fac36ad66c489dd405571bb8119c89f4995ffad072c55",
+      "sniffEdge": 240,
       "sleepEdge": 241
     },
     {
@@ -1821,8 +1821,8 @@
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Black/Young_Overgrown.png",
-      "sha256": "56d073673be7216c363a0faa724c41fdfc1ef797dc1d841dc02bdb1ab28ef9de",
-      "sniffEdge": 241,
+      "sha256": "6168a7b5db4c768335d84840d99cf25f80548f0773adbfc839431b4ad0991890",
+      "sniffEdge": 240,
       "sleepEdge": 241
     },
     {
@@ -1830,115 +1830,115 @@
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Shiba/Cream/Grown_Neat.png",
-      "sha256": "974a8915e6b2c1c54cef7e83e896931bc3e26c53c0e9da58e1295fd87b4d031d",
-      "sniffEdge": 257,
-      "sleepEdge": 259
+      "sha256": "a4cb9b608a608494e4bf020e58548fd3430f194d17d6c6661d496b1b20de0ace",
+      "sniffEdge": 256,
+      "sleepEdge": 258
     },
     {
       "id": "Shiba/Cream",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Cream/Grown_Fluffy.png",
-      "sha256": "38f847f8e549131b0fac61b88d3655abcd205cbed41255c8e4e3ef64974e926f",
-      "sniffEdge": 257,
-      "sleepEdge": 259
+      "sha256": "36c535159fc04b0978b0a15b03dd9bc3b71af866b4c3ec0f18471f42357f31f7",
+      "sniffEdge": 256,
+      "sleepEdge": 258
     },
     {
       "id": "Shiba/Cream",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Cream/Grown_Overgrown.png",
-      "sha256": "ad6a2f992b00b0339aff5e12f60d8d71ede941cd1e08fee268990ff86950c55e",
-      "sniffEdge": 257,
-      "sleepEdge": 259
+      "sha256": "30b25d5a55778c37f6905e628c2b8b13665bb418e6f052c4d58d34bab67a580a",
+      "sniffEdge": 256,
+      "sleepEdge": 258
     },
     {
       "id": "Shiba/Cream",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Shiba/Cream/Young_Neat.png",
-      "sha256": "98dcc39cc2cb758f8e614b393e4d5db80f95d8852fb5e2d515097ef1e994a612",
+      "sha256": "b1640b415d4bcccfbc65dd80782adef53c5fc1b922d8234ecc8ec0c549256c75",
       "sniffEdge": 239,
-      "sleepEdge": 238
+      "sleepEdge": 237
     },
     {
       "id": "Shiba/Cream",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Cream/Young_Fluffy.png",
-      "sha256": "dba4195a1a3efff6f64920ca4277149ed46b6b45d6828eae81bc0b3d5f579bec",
+      "sha256": "556d1e0ae2ad94a7fce2e032b5668449c9b141c4f647b9316eac6711693f57e1",
       "sniffEdge": 239,
-      "sleepEdge": 238
+      "sleepEdge": 237
     },
     {
       "id": "Shiba/Cream",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Cream/Young_Overgrown.png",
-      "sha256": "19aaad375b6ca045dce5962aeed6ed2f9bf602144115bac47e6b5ca999ca85e8",
+      "sha256": "7947ff0b90d772009b19b7698d4277badbb28caa5f39c812cda115181f5cc187",
       "sniffEdge": 239,
-      "sleepEdge": 238
+      "sleepEdge": 237
     },
     {
       "id": "Shiba/Red",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Shiba/Red/Grown_Neat.png",
-      "sha256": "7865c0a63ce9a41747466bbd0d19ff06497bbe7b77af62e16d7484c4cd69fbd0",
-      "sniffEdge": 257,
-      "sleepEdge": 259
+      "sha256": "63c80e2a4d06ea2d305a3a080cead5f83e0b6352e31c48a4f3ee8dab60000362",
+      "sniffEdge": 256,
+      "sleepEdge": 258
     },
     {
       "id": "Shiba/Red",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Red/Grown_Fluffy.png",
-      "sha256": "5cc668486f1ebd54ae693712c664107e70990af93805fecbb4a8b76fcefc3797",
-      "sniffEdge": 257,
-      "sleepEdge": 259
+      "sha256": "dbca1374f97577048536349a2b1075fbba292e1a4e17a0a8f54193f66862aa9b",
+      "sniffEdge": 256,
+      "sleepEdge": 258
     },
     {
       "id": "Shiba/Red",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Red/Grown_Overgrown.png",
-      "sha256": "84b6842e57b04541c1ad8098ddaef558a82c2793d8e251047aeb63153053b5b4",
-      "sniffEdge": 257,
-      "sleepEdge": 259
+      "sha256": "3855c254d5ac85a4851e511e3755e9427602d7bce5093f092a872ad00c3a9cfc",
+      "sniffEdge": 256,
+      "sleepEdge": 258
     },
     {
       "id": "Shiba/Red",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Shiba/Red/Young_Neat.png",
-      "sha256": "602040c910f48105b7458010064452604c02e6ea3d1135a21961cfcbfd56bd5a",
+      "sha256": "f5441013d61dc1f7d9e34bde19cac718fe1290e77e6e046d9e3b79964688b505",
       "sniffEdge": 239,
-      "sleepEdge": 238
+      "sleepEdge": 237
     },
     {
       "id": "Shiba/Red",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Red/Young_Fluffy.png",
-      "sha256": "0b658897a3193541cbe7f72d28d274fc2f2599437af97b1af3507203cb30770d",
+      "sha256": "b2bfd96a078514ec30f958ebafe235eb1e07b1d21d10116d3e3a73ace9ffdefb",
       "sniffEdge": 239,
-      "sleepEdge": 238
+      "sleepEdge": 237
     },
     {
       "id": "Shiba/Red",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Red/Young_Overgrown.png",
-      "sha256": "1b829fa0fc0336fae856cf531413e8bd977715a131d2490063bbe96acc0fde36",
+      "sha256": "473f6601c98a510dc048d0bec62e57c6817144793f2d28d2a7c303c62c5a3547",
       "sniffEdge": 239,
-      "sleepEdge": 238
+      "sleepEdge": 237
     },
     {
       "id": "Shiba/Sable",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/Shiba/Sable/Grown_Neat.png",
-      "sha256": "3289d1424ef0f486f800197fdbfd3bf7719b9e2a35d59c81968ad76d296c4570",
+      "sha256": "126bcdabf206e4e74334809f554dc7a83776a8522d839f166547ffae30918d99",
       "sniffEdge": 255,
       "sleepEdge": 260
     },
@@ -1947,7 +1947,7 @@
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Sable/Grown_Fluffy.png",
-      "sha256": "99b374c83166b88d6da001a0f75b5db86274ca7977c35cafc0db379ff5f083f9",
+      "sha256": "31e3c33d1a35e20e5683fd246ec0059696f96372f6282224814e27d8ddb99ef0",
       "sniffEdge": 255,
       "sleepEdge": 260
     },
@@ -1956,7 +1956,7 @@
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Sable/Grown_Overgrown.png",
-      "sha256": "0b76dc754d1249482f1c747b30dd5f9f2c83100177f9f969259e4ab258666d11",
+      "sha256": "def7cbcae767a8a6395fc132067865bca0c0c0d58a30ab23a9a9121e90ec4984",
       "sniffEdge": 255,
       "sleepEdge": 260
     },
@@ -1965,7 +1965,7 @@
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/Shiba/Sable/Young_Neat.png",
-      "sha256": "9d461cd8ea0443276156b3748efe7eb792ed69b5fc37d2152fb497acd530220e",
+      "sha256": "e65a3c3f4b92b618b19dcdc468186cdb88aff9248bbc77b93a5beb04440ec46e",
       "sniffEdge": 238,
       "sleepEdge": 239
     },
@@ -1974,8 +1974,8 @@
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/Shiba/Sable/Young_Fluffy.png",
-      "sha256": "779fb2cd6aa11477da06fb5ac3efd36cd70152ab2d5be0d60d01ac5c260d2ae3",
-      "sniffEdge": 238,
+      "sha256": "30c73f8bb153d2b163d1527d47b3aa1c8ff42da6c8a5e17ceacbba5a088c2a1e",
+      "sniffEdge": 237,
       "sleepEdge": 239
     },
     {
@@ -1983,7 +1983,7 @@
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/Shiba/Sable/Young_Overgrown.png",
-      "sha256": "e1b50388507942b223307ae57cb1ac77e480487107e93a17f7e285a645d847c9",
+      "sha256": "fa9336738615f736161003c108dab07c1281f8fecd67966f53f086d8da712fd5",
       "sniffEdge": 238,
       "sleepEdge": 239
     }
