@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "frameWidth": 340,
   "frameHeight": 240,
   "columns": 6,
@@ -22,7 +22,9 @@
       "momentSha256": "655cd0601d908fa283a894cb97e5ac6b18c85621e1ad87a31f3c15c1cb71e6b4",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Ginger/Neat/Grown.png",
+      "stepSha256": "451f4dffdc2b0928cae8be192cbc26f805db7fc18094c28b088c32d5750e08ff"
     },
     {
       "id": "DomesticShorthair/Ginger",
@@ -39,7 +41,9 @@
       "momentSha256": "3ddf9754a70c0ce49db908c13974f353a8ef401764298046f6860451568cd18e",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Ginger/Neat/Young.png",
+      "stepSha256": "9a9ffb1942cadde695ea466cf44e60c261a01c0318fcd7fab482ce74ac3df151"
     },
     {
       "id": "DomesticShorthair/Ginger",
@@ -56,7 +60,9 @@
       "momentSha256": "eb95dd92e0f34c04cdd3bdc9a2774736388f1c29ac02f627edf3def5d8bf24ea",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Ginger/Fluffy/Grown.png",
+      "stepSha256": "6c1bd93dcc233ecf55a942b13333f96a506aef5b64f11964571e1553106d8594"
     },
     {
       "id": "DomesticShorthair/Ginger",
@@ -73,7 +79,9 @@
       "momentSha256": "6fb5fee3aa72a321d090131a75215a77c2281e5e0f85b3da78f0938cffaee5e3",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Ginger/Fluffy/Young.png",
+      "stepSha256": "86a4e55c0be22b4ba3230b7c24d654bda5bdcf3f541931972c358e79ecfe7c78"
     },
     {
       "id": "DomesticShorthair/Ginger",
@@ -90,7 +98,9 @@
       "momentSha256": "0d7a02223e705c937e1bfc1d2e7081ab916aba8b4dc4f2d3161c315069d2fdcb",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Ginger/Overgrown/Grown.png",
+      "stepSha256": "a4b52c9c0a40d559826dfe3cf2c8234a39f07eb29041367ff838b33d10584487"
     },
     {
       "id": "DomesticShorthair/Ginger",
@@ -107,7 +117,9 @@
       "momentSha256": "c2207ebf961d9111b8d4720a2afcf46cd9331a58d5453fcdc28e30d3174856ec",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Ginger/Overgrown/Young.png",
+      "stepSha256": "9854ca03e9eff3c5026b91326e45f5e07d66a80999d8341ede0afbe9db190c27"
     },
     {
       "id": "DomesticShorthair/Gray",
@@ -124,7 +136,9 @@
       "momentSha256": "d0d8e45d900c9ebd0991de55c14c9aa0b1e70fcddd91b733be40c4e7abb5fe20",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Gray/Neat/Grown.png",
+      "stepSha256": "4925592ed0d13886f5e5af80998490331736c1a8e582c4bc6b812c96094b04f2"
     },
     {
       "id": "DomesticShorthair/Gray",
@@ -141,7 +155,9 @@
       "momentSha256": "ba4f93e7944d87788dbb45cdcb33f68dad6599fa366468d3b96e09ab9156beb4",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Gray/Neat/Young.png",
+      "stepSha256": "e9a92726ed316c7ea2e309941028213fd799edc4ffbe9bbfd37a5f82a331276f"
     },
     {
       "id": "DomesticShorthair/Gray",
@@ -158,7 +174,9 @@
       "momentSha256": "489d2ff285b041ce2a731190a04e9bb45a7a6e3130c337e75f5c8cd3d9e2da9d",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Gray/Fluffy/Grown.png",
+      "stepSha256": "ef5138813ea6aad763e047dccbd65e7e97f8ef9f0ffa19d2118f824c185f8296"
     },
     {
       "id": "DomesticShorthair/Gray",
@@ -175,7 +193,9 @@
       "momentSha256": "60a9573194d353aef5b17ba0e6deb3a604ef2ce1fb0f5f9e03796d308c51b152",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Gray/Fluffy/Young.png",
+      "stepSha256": "2e590f6769dd0cd40cfed7acc2fcf89f2c90c8b8a281714d02cf662d475af542"
     },
     {
       "id": "DomesticShorthair/Gray",
@@ -192,7 +212,9 @@
       "momentSha256": "2d373b8381a23ea490a0a7aa2efebc35f62b6b57e91b17a4579b658afe0f2acb",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Gray/Overgrown/Grown.png",
+      "stepSha256": "049e8f114f98ef70511a8fb68d28982719ba203264c7db838a7425c6ce045ca5"
     },
     {
       "id": "DomesticShorthair/Gray",
@@ -209,7 +231,9 @@
       "momentSha256": "7572394dcb589608a8698f8a63acdba418e1187d5e8b15de241cc53806df0b54",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Gray/Overgrown/Young.png",
+      "stepSha256": "e913d1b160a7d91fdef7e3dd13b5701d86f837eda086cea739cf9f4b53a40a61"
     },
     {
       "id": "DomesticShorthair/Black",
@@ -226,7 +250,9 @@
       "momentSha256": "e56d3d1b20e6241a87140597c9b69c017038272c2ed4cbf1b0e2ff0ea594adb7",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Black/Neat/Grown.png",
+      "stepSha256": "67a4e3a85f77c5886ef0e3314df9bffb02a74f42febaad758b3a8c9054fa85b5"
     },
     {
       "id": "DomesticShorthair/Black",
@@ -243,7 +269,9 @@
       "momentSha256": "6c560a2e1d3cc291c67e76688b35d2cdacbd4627e3cb4d69b27e1c864d60ac8f",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Black/Neat/Young.png",
+      "stepSha256": "4863a933ef23714f6d5f9eba6b02f8afcd552dcd7cef0d4ef3cbbd0f4ce075c6"
     },
     {
       "id": "DomesticShorthair/Black",
@@ -260,7 +288,9 @@
       "momentSha256": "8e0f15b93b7d32320967f2c2a21072532a936c9c5eff78d4b15d328037a4a9c4",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Black/Fluffy/Grown.png",
+      "stepSha256": "1166a47067d329bccd5e05406108fae1e42afc0a00b35299e2d6f68f7635bb2e"
     },
     {
       "id": "DomesticShorthair/Black",
@@ -277,7 +307,9 @@
       "momentSha256": "86c5930d7697d42272076c70bdc70f1617a02a6ff6169c879aba68da431961fd",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Black/Fluffy/Young.png",
+      "stepSha256": "f2dc344aa61d4c2a357a293b3a0b324ca258efdccfc81400df915aef3c355a02"
     },
     {
       "id": "DomesticShorthair/Black",
@@ -294,7 +326,9 @@
       "momentSha256": "24bb9387ad7c76d3cf62ef5bbcb834d412f8c61f14d082617ddd691f2300241a",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Black/Overgrown/Grown.png",
+      "stepSha256": "fd94934c2439d84b38bc2e8639192c598ac686a7a8bf9aca548800031b48d0e1"
     },
     {
       "id": "DomesticShorthair/Black",
@@ -311,7 +345,9 @@
       "momentSha256": "1f7e3bce1c361a795fe1cac2db7d7965bcc6a1169be6b6802ed85b23ce56facc",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Black/Overgrown/Young.png",
+      "stepSha256": "e7546cb6100e6f5b5a7d013d49f88733faa798ada320f288253991adc10e40a0"
     },
     {
       "id": "DomesticShorthair/Cream",
@@ -328,7 +364,9 @@
       "momentSha256": "dad4cb65a7384a2a86d04cc3acacfc864f90b735c80373575e1b8b370fdf73c5",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Cream/Neat/Grown.png",
+      "stepSha256": "15965858315a5c7d4fd9765b8168601c927a5d27451035edfa7e987cd7ab44c3"
     },
     {
       "id": "DomesticShorthair/Cream",
@@ -345,7 +383,9 @@
       "momentSha256": "61791633aa4a3bb4b25541a66f58d5f8e5705de01e0c2ed6fc8dd3bb59971d94",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Cream/Neat/Young.png",
+      "stepSha256": "4aafcbdd9a842454c69f810ca5903af269cd1bcf24545fa8f33483c96b5fbe39"
     },
     {
       "id": "DomesticShorthair/Cream",
@@ -362,7 +402,9 @@
       "momentSha256": "0ea1fcc8e8e40b51d32b0d5ea10c839a9e088abf0e9dec9c1b3494e8896f4c9d",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Cream/Fluffy/Grown.png",
+      "stepSha256": "d247a4aeb871c753ed9160c3541c1718d6ed085d5ac85597da21296f420645db"
     },
     {
       "id": "DomesticShorthair/Cream",
@@ -379,7 +421,9 @@
       "momentSha256": "e00419e2250759bd61cb28b6ecc37e9688cb02931c8f92317b32910f9aff5fcb",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Cream/Fluffy/Young.png",
+      "stepSha256": "f62aed34256b0d015afdd3067b17a51f185a35337368090cdb140087b99622cc"
     },
     {
       "id": "DomesticShorthair/Cream",
@@ -396,7 +440,9 @@
       "momentSha256": "6456cd1fb13091dd81a1577799d1ad5c2aeb56f2e3ab68ef93f6fccc00e7dbb7",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/Cream/Overgrown/Grown.png",
+      "stepSha256": "0ca7c8e013315f1388d7194bc7d39e241fffae8bb897c71b36c910f6f76ce7e3"
     },
     {
       "id": "DomesticShorthair/Cream",
@@ -413,7 +459,9 @@
       "momentSha256": "e651d236757ad77cda315234b4b7b894a68e6f0d016cc46029ce78432e80d2c5",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/Cream/Overgrown/Young.png",
+      "stepSha256": "00c6df444ce60f6260928062f502107f17abc0b2968c9e35dc91bd725e54c8e5"
     },
     {
       "id": "DomesticShorthair/White",
@@ -430,7 +478,9 @@
       "momentSha256": "c91e7c3417e0ddd69aa6d871ee1c5c91168c3210f3aac91dfcde3c8b00376512",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/White/Neat/Grown.png",
+      "stepSha256": "ddd0afed28f52876d12c92136b2a05e799e10737b8048e45441e6f7191618fb4"
     },
     {
       "id": "DomesticShorthair/White",
@@ -447,7 +497,9 @@
       "momentSha256": "1c51dd21c9ded5867a77e0d3623b350cfa430adcb8dc5265271553e0bfb77ba9",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/White/Neat/Young.png",
+      "stepSha256": "b279c5e98cb5be7c715908ec6633b3baf076ea811ffb0bc75e33ed1cb1b804f5"
     },
     {
       "id": "DomesticShorthair/White",
@@ -464,7 +516,9 @@
       "momentSha256": "38dc4468397ab00e9d07bbe816b22c91a4e8da26ce5ec12a29f59aad496daf60",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/White/Fluffy/Grown.png",
+      "stepSha256": "d6910255a5661a736554b7d530584128741f925aee9b80c59be096b72817a951"
     },
     {
       "id": "DomesticShorthair/White",
@@ -481,7 +535,9 @@
       "momentSha256": "7df87ba3f314f0338229c152f9853d828679b52a8f7fbe425b1344556162da75",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/White/Fluffy/Young.png",
+      "stepSha256": "031ee3caf2be0a64768cfc5a70f543d9375b67f6843e06328567e64df7bd1a63"
     },
     {
       "id": "DomesticShorthair/White",
@@ -498,7 +554,9 @@
       "momentSha256": "0c0359b718dee21c34d37e28088b712369e178526c03ddbade4e053f0ffba813",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/DomesticShorthair/White/Overgrown/Grown.png",
+      "stepSha256": "5f950ea1d84c825611e4e95b71d430c0b8f8acd8e9c221976f3aa70ab89459d9"
     },
     {
       "id": "DomesticShorthair/White",
@@ -515,7 +573,9 @@
       "momentSha256": "4551645b77d982dabe3b6aa072060d64fa72d5651b2ef995623f5d8b27b5f084",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/DomesticShorthair/White/Overgrown/Young.png",
+      "stepSha256": "0c2794ba87cd7f5c84a94ace377284476b8ac2957d4e4af783841a42b095ebca"
     },
     {
       "id": "Tabby/Brown",
@@ -532,7 +592,9 @@
       "momentSha256": "b3ff3bc6494762859fba08e0ce7b5cecddec15d4aa6654c9662a3b4ee912e49c",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Brown/Neat/Grown.png",
+      "stepSha256": "617fb02a78cd532c37277b10916b82495ed9c226fe0d65508d4c8427ee4eb2f9"
     },
     {
       "id": "Tabby/Brown",
@@ -549,7 +611,9 @@
       "momentSha256": "14f185d67b75ffa645ef336f59564130fe2815b8aa2aac7f6f20ecd612b6ed57",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Brown/Neat/Young.png",
+      "stepSha256": "cf9ce1ebcf9aa14bb5fcf7969b71f608fb0fac869a891437d0f7c98b151acfb9"
     },
     {
       "id": "Tabby/Brown",
@@ -566,7 +630,9 @@
       "momentSha256": "07c563830b5213745ba567108d79859609347bbf883a3dcfd706aeeca1ef267a",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Brown/Fluffy/Grown.png",
+      "stepSha256": "800489615ad37da1c2081c2369b798f465f90347e6cd881f1a4430ab2f5a8128"
     },
     {
       "id": "Tabby/Brown",
@@ -583,7 +649,9 @@
       "momentSha256": "29477f27b01066fcf0c53ac34f8dde9b48dc631e59c762ff4cabbf81343fb2b5",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Brown/Fluffy/Young.png",
+      "stepSha256": "aedd9bbe07eed68000471f68fa456c51f43d74e079154842e3f6cde78a995b31"
     },
     {
       "id": "Tabby/Brown",
@@ -600,7 +668,9 @@
       "momentSha256": "5d2ca1b7b188b26a6e1aff0d9b35c001123ab644ddec07d0e1ed7fa9374b7cc8",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Brown/Overgrown/Grown.png",
+      "stepSha256": "935bb7eaf4096ecfb5667b9005b0c9c8766f6733672bbb3fd3fba633c5175514"
     },
     {
       "id": "Tabby/Brown",
@@ -617,7 +687,9 @@
       "momentSha256": "d74dd2fe3a0029f81b4e697afd119213fea6a2faad1d2207b4970e311d65e1c2",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Brown/Overgrown/Young.png",
+      "stepSha256": "fe18b3845216e4371de415d6b119f0f0562b0b63e9e8016ab2141d6dd978b45a"
     },
     {
       "id": "Tabby/Ginger",
@@ -634,7 +706,9 @@
       "momentSha256": "bccb2ae28cd8cab6420f18a288260d204cadd8203afdb8bf8ce5982e8441bd65",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Ginger/Neat/Grown.png",
+      "stepSha256": "e035088ce9c43d7ddf21433338d8c39182ac4d706d8ba86b8936fde4afe01c2e"
     },
     {
       "id": "Tabby/Ginger",
@@ -651,7 +725,9 @@
       "momentSha256": "e431a3fcbe0f421cfba46b4bcafde958790b3c4337c03c6cd80375fd9b2e11ec",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Ginger/Neat/Young.png",
+      "stepSha256": "9325f5d0b1ca04d018e60ab7fe5e22250d3f6721b4a3a1263bb1abbe0a7ff51d"
     },
     {
       "id": "Tabby/Ginger",
@@ -668,7 +744,9 @@
       "momentSha256": "ac2500e5c36ccc975bd4985490d328f17f81dbbb5c3880755edb9def2e15ac8b",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Ginger/Fluffy/Grown.png",
+      "stepSha256": "3b46f031140092c7ed68cdb24124dd8f9c6dd1a72f37e6ae33e9907eaa89dd20"
     },
     {
       "id": "Tabby/Ginger",
@@ -685,7 +763,9 @@
       "momentSha256": "695c8974bc7a702724254f8e5d7d676ac5e1afd2758beedac4be595f0ae5d530",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Ginger/Fluffy/Young.png",
+      "stepSha256": "9944eb5a0a5b5291ab5daea92ba61c26fb11a56eaa1a92bc1e028f6d12468701"
     },
     {
       "id": "Tabby/Ginger",
@@ -702,7 +782,9 @@
       "momentSha256": "2a5209bdd8bdec89ffa3d23112939001fe759c5e13022870ef7863fcd4f1bd38",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Ginger/Overgrown/Grown.png",
+      "stepSha256": "109cd89eb8708ea5b09af42e8200f48344fabb1e44a6a056248990189491d60c"
     },
     {
       "id": "Tabby/Ginger",
@@ -719,7 +801,9 @@
       "momentSha256": "9a007b76e9c741c2561e748c8b90242e3712c206b46c5597f792d741663c0595",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Ginger/Overgrown/Young.png",
+      "stepSha256": "e4f7d74ea633633c79a3f11220a97f69920d01c1c4a183875c8b87b1087d180b"
     },
     {
       "id": "Tabby/Silver",
@@ -736,7 +820,9 @@
       "momentSha256": "8725eb722330a6c95c06dea2201b06f914f7f8a79a9548bc41f16c803528774e",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Silver/Neat/Grown.png",
+      "stepSha256": "194847ee121f844271abf02fe5ba77999a7d798a08a0e9d035b02b47e06a11a3"
     },
     {
       "id": "Tabby/Silver",
@@ -753,7 +839,9 @@
       "momentSha256": "2ec07c5c85af546126064961972ab7e67f228698ec6f72965b415cbc1006cee8",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Silver/Neat/Young.png",
+      "stepSha256": "ae69cc08e9e0c053b32adcb08dcf5dc5310736bebdfa2b7262c053ae191d9ea7"
     },
     {
       "id": "Tabby/Silver",
@@ -770,7 +858,9 @@
       "momentSha256": "c737c66693715bc7844d7e9a41c4ce97894e96613015f69b38bf931ef19cd460",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Silver/Fluffy/Grown.png",
+      "stepSha256": "a6964e26b1cc5511eb8ce3cd90611f01025a0781b518ac77888313e17eb38afb"
     },
     {
       "id": "Tabby/Silver",
@@ -787,7 +877,9 @@
       "momentSha256": "a4d57dcc4bbbcc425b16c65ba70b2b0e55193e715649880127f1aa82218d33f9",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Silver/Fluffy/Young.png",
+      "stepSha256": "0e19f8913e10f1ba7aea5ac1657f82e62261a287d4b9f09bc8afd564d9c46fd4"
     },
     {
       "id": "Tabby/Silver",
@@ -804,7 +896,9 @@
       "momentSha256": "e8c00c73938b46fd40075c50ae2dbd64537a5ae4265f575154fcf29f6c01fe2a",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tabby/Silver/Overgrown/Grown.png",
+      "stepSha256": "a9eda80363de52d256f5da6a8a534ddd6bc3626fd23973a6573afc7c7a87fcd2"
     },
     {
       "id": "Tabby/Silver",
@@ -821,7 +915,9 @@
       "momentSha256": "89914a50230f23fff5850f09853ab703b3ff1e3022e88c91bdb2c710d1c99cee",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tabby/Silver/Overgrown/Young.png",
+      "stepSha256": "b61c18fa1e07eb5950fc56e6c0f8f800897028865285e1e9cf2210af456cf256"
     },
     {
       "id": "Tuxedo/Black",
@@ -838,7 +934,9 @@
       "momentSha256": "8985a41790f71b62c48d8423c1369701e35c60b458f57134a5c3404c719666e3",
       "landingX": 291,
       "cheekX": 282,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tuxedo/Black/Neat/Grown.png",
+      "stepSha256": "f46d57ac82fa5198fb87d3f86e1461ee02996fdb7a2f12982e1034810872e692"
     },
     {
       "id": "Tuxedo/Black",
@@ -855,7 +953,9 @@
       "momentSha256": "79f610030114d27342d7d30a890adbd15c39854ca98a6bc3edff8a29904da15a",
       "landingX": 260,
       "cheekX": 260,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tuxedo/Black/Neat/Young.png",
+      "stepSha256": "fa7a0df9184dc6e054c3f3703f0518b90f32c2e28b5b7e19ce3e5ce55c4dda2a"
     },
     {
       "id": "Tuxedo/Black",
@@ -872,7 +972,9 @@
       "momentSha256": "aca0bc98a571339d6bf4243d4122fef988806855ce921aed7f5b8683c04a352d",
       "landingX": 291,
       "cheekX": 282,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tuxedo/Black/Fluffy/Grown.png",
+      "stepSha256": "3b833d6f69e32f12cba370930781e8dc9844bc9420d82bd7cf55f75236df8431"
     },
     {
       "id": "Tuxedo/Black",
@@ -889,7 +991,9 @@
       "momentSha256": "9d33b9973d076a2baa39cbe9828b6c90f9214e6d35a703401b51de85011b1d87",
       "landingX": 260,
       "cheekX": 260,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tuxedo/Black/Fluffy/Young.png",
+      "stepSha256": "7d9f5480258fbb643b9cdc669d7e81c0ffa9dcb4e646c9ea1f3f876954b9c89a"
     },
     {
       "id": "Tuxedo/Black",
@@ -906,7 +1010,9 @@
       "momentSha256": "2b78403da54c19104b66b956a8220493418a685cf30cdf8c83a7f4b8e641e4e0",
       "landingX": 291,
       "cheekX": 282,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tuxedo/Black/Overgrown/Grown.png",
+      "stepSha256": "b8ca53d907ab63944a710e8584b77dc25b2efc714c5a2b188335fc11e46e4b64"
     },
     {
       "id": "Tuxedo/Black",
@@ -923,7 +1029,9 @@
       "momentSha256": "9b21e57733a495f226fa8d8d40c4de57879b424627c55574ef0bc2b7048bb409",
       "landingX": 260,
       "cheekX": 260,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tuxedo/Black/Overgrown/Young.png",
+      "stepSha256": "c14b70f1853f94baf2bd0f5a6d78dc333ce9101a63e572df90d1d60ac6e4994c"
     },
     {
       "id": "Tuxedo/Gray",
@@ -940,7 +1048,9 @@
       "momentSha256": "26def6bb03407864f7ac2638729ad04e7b66fe16386074259845668a75f42223",
       "landingX": 291,
       "cheekX": 282,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tuxedo/Gray/Neat/Grown.png",
+      "stepSha256": "47ba5e03571a03e1827a62dbe53c226c473067ca7a288cf73a3a1f17012044ed"
     },
     {
       "id": "Tuxedo/Gray",
@@ -957,7 +1067,9 @@
       "momentSha256": "83cd4a382211aeb14ed4248d8b153834151f6febae5bb88bf901befcf6ad7b4c",
       "landingX": 260,
       "cheekX": 260,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tuxedo/Gray/Neat/Young.png",
+      "stepSha256": "12fc09f66ccdca7965be86b5becd8710ceb03e7849cf18f7258d1b1a2dd0ad9d"
     },
     {
       "id": "Tuxedo/Gray",
@@ -974,7 +1086,9 @@
       "momentSha256": "4064e3f8fd85205bbd23ff67efb2e6aaa6fbfb7a874154765596e32983a90620",
       "landingX": 291,
       "cheekX": 282,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tuxedo/Gray/Fluffy/Grown.png",
+      "stepSha256": "528538b051dd65d4ef3859fd1e5b835cab7586b64226003c8cf7b1c3ca846d3d"
     },
     {
       "id": "Tuxedo/Gray",
@@ -991,7 +1105,9 @@
       "momentSha256": "ec39690f66c1bc18762d984686b32558f0faa1db22e915bd85d94a99385a5a37",
       "landingX": 260,
       "cheekX": 260,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tuxedo/Gray/Fluffy/Young.png",
+      "stepSha256": "52d9d30eea9d8f31ccb4c3b866223bac84d61a1f87c997ea97901a00dcb41337"
     },
     {
       "id": "Tuxedo/Gray",
@@ -1008,7 +1124,9 @@
       "momentSha256": "2960b700de97630c2bdf2b1634bf4404723c0984558c9777c09a4bed9384005d",
       "landingX": 291,
       "cheekX": 282,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Tuxedo/Gray/Overgrown/Grown.png",
+      "stepSha256": "42b0b4ce4a37d4991e3f0f937f5db95831dfef7cb9ff8953532183eabb66adb6"
     },
     {
       "id": "Tuxedo/Gray",
@@ -1025,7 +1143,9 @@
       "momentSha256": "fc8c73ddff9aeed06404c7263c82d28393fcfa30cc07a11c7be77c39dbc54cb4",
       "landingX": 260,
       "cheekX": 260,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Tuxedo/Gray/Overgrown/Young.png",
+      "stepSha256": "3e31e8f409a4c57fe702d1a41ff88d6974b46b04be6652cfb92f759578e6eb4f"
     },
     {
       "id": "Siamese/Seal",
@@ -1042,7 +1162,9 @@
       "momentSha256": "040d787fe8f87be6ab5565ce70ecded4f5148bbdf32e4ece0f0943193f23af5e",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Seal/Neat/Grown.png",
+      "stepSha256": "bddf3017fca48217035e890a0d21bea7509c6207da6b1e7334936e2e47a12dc6"
     },
     {
       "id": "Siamese/Seal",
@@ -1059,7 +1181,9 @@
       "momentSha256": "bd068d9406fdaca43d56725e2184cf555f8e2577c99b5b4922bb6742db66598a",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Seal/Neat/Young.png",
+      "stepSha256": "8be4333f4a7b1fe56c6c6275d4823d3f00987190a66468fa480e301f8220b8f2"
     },
     {
       "id": "Siamese/Seal",
@@ -1076,7 +1200,9 @@
       "momentSha256": "2360ab33226b4e2a250b3e478f0ae9580be34ac2817eca792183c610e2ec67cd",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Seal/Fluffy/Grown.png",
+      "stepSha256": "177a7cca44acdc0e3fc241ce5e7e6c0a56b6e720b0326fad139295a25297eb34"
     },
     {
       "id": "Siamese/Seal",
@@ -1093,7 +1219,9 @@
       "momentSha256": "2873f35ec2c71943d9906f8dcb03b889c0c60a01e74cd8cf3aa3f4583bde52c6",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Seal/Fluffy/Young.png",
+      "stepSha256": "8ca087117ac93d3b56b67518001aacf9d714f4b3d7516fc5072cb902dde12d1c"
     },
     {
       "id": "Siamese/Seal",
@@ -1110,7 +1238,9 @@
       "momentSha256": "ff503636b7b69e85bfbdf5f8a7abdfadfb8181ae933bd1674141c2664317001d",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Seal/Overgrown/Grown.png",
+      "stepSha256": "0b04cf3231b4a574e0d9b58624786ec2adf23c861c1854b1a327fe559b280dea"
     },
     {
       "id": "Siamese/Seal",
@@ -1127,7 +1257,9 @@
       "momentSha256": "4e5db0553b2c0fbe8dc298f5abc3a654f3cdc6a11640abb3165588f3bab38ef9",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Seal/Overgrown/Young.png",
+      "stepSha256": "6a712bea62eac3fd23d9ecf2111678ebe0ed850a9c14edace9e176a02589c41b"
     },
     {
       "id": "Siamese/Blue",
@@ -1144,7 +1276,9 @@
       "momentSha256": "7351932b976799b33c80db3160f38e3f30c22b52fbba545916a111b0d17591b8",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Blue/Neat/Grown.png",
+      "stepSha256": "29f936ad42ed827fa416dd80dfb236d060cd4f3518d4e639c53718f86dbe2e5a"
     },
     {
       "id": "Siamese/Blue",
@@ -1161,7 +1295,9 @@
       "momentSha256": "57860d8cf94bb87dbbcd8905da9f71927a12d7b90126cfb5043d6e30756d7f71",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Blue/Neat/Young.png",
+      "stepSha256": "c82b7b315238b30139ab4e9204c6727871fdfee90cc362a58206a62eabe77f1e"
     },
     {
       "id": "Siamese/Blue",
@@ -1178,7 +1314,9 @@
       "momentSha256": "e194aad205d6117e56a3231e306c2f3dfb0a71956dcb5a4e868ba44a11f3d966",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Blue/Fluffy/Grown.png",
+      "stepSha256": "383d2b2e62f44167087416ca15f91ee04bd6c971748cb0d45e2a57d42188dfa9"
     },
     {
       "id": "Siamese/Blue",
@@ -1195,7 +1333,9 @@
       "momentSha256": "ec1455f3363d889ef3f3e71d64618e431c4e228ade6499a56251acace7fe87b4",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Blue/Fluffy/Young.png",
+      "stepSha256": "60747b01841c7a48efa3c6fc9b04073686aab0fcb6099d2a362ced16334e4102"
     },
     {
       "id": "Siamese/Blue",
@@ -1212,7 +1352,9 @@
       "momentSha256": "e524e78f447e1558f0f5cce383496438d5ead717446246ddc4fc617f5ca9b819",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Blue/Overgrown/Grown.png",
+      "stepSha256": "ff9d7352a42c350a021f83b3f6a2d82be97ccc0b86bd82482ed129ce283e5415"
     },
     {
       "id": "Siamese/Blue",
@@ -1229,7 +1371,9 @@
       "momentSha256": "5f92a624af9621a8fc50aef31ed5aa2655c3f329e662a7f8ceaef3ae087d4794",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Blue/Overgrown/Young.png",
+      "stepSha256": "27cf2d9417797e65e4dd54caf42acebdafa67b27123f8f602bb5dc9713dbda45"
     },
     {
       "id": "Siamese/Lilac",
@@ -1246,7 +1390,9 @@
       "momentSha256": "4c78daf71eec06fe9a02b2efa6851443e5e3ea323ac14f4d162f18b9eb56aeba",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Lilac/Neat/Grown.png",
+      "stepSha256": "743db4b2bf6850d43db5cddfadabef8dae71b9e363bc0ff5c4ece5b59b7ad42a"
     },
     {
       "id": "Siamese/Lilac",
@@ -1263,7 +1409,9 @@
       "momentSha256": "ab0a2239e6236b9fc908b2ab49a3ef104198b02a5be47003412d83368667d303",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Lilac/Neat/Young.png",
+      "stepSha256": "f42f089ed61e2e08f4743ca2b69c67be101bd213b89a5c9e81de7f8adc352ee8"
     },
     {
       "id": "Siamese/Lilac",
@@ -1280,7 +1428,9 @@
       "momentSha256": "4cd7eddc185ca8bde17c36bb8e727c14bef99e624bacbb279c53890e104f438c",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Lilac/Fluffy/Grown.png",
+      "stepSha256": "1160b1569d339a9435eedf535b2f6a682417b74a2c0dea9e7eb9bf76a9bec3fe"
     },
     {
       "id": "Siamese/Lilac",
@@ -1297,7 +1447,9 @@
       "momentSha256": "879cf41e659cc746d7e6ab0808a51c2cdab19617aa82dd4ca1e3c95b8c71e2e9",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Lilac/Fluffy/Young.png",
+      "stepSha256": "3451cbcbad8d7dd5aab9225e42cd73b440baa61e82aea6774b4f90be75b11ed3"
     },
     {
       "id": "Siamese/Lilac",
@@ -1314,7 +1466,9 @@
       "momentSha256": "5bb0895c4ef751ed6c4fceda6e7d519a0641b91ca261bb561a7f3c2ef49638a4",
       "landingX": 291,
       "cheekX": 276,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Siamese/Lilac/Overgrown/Grown.png",
+      "stepSha256": "0a11a0be184955f83e9b684fe74ac6e23166d5b53bae606e5d87fa19126e5a7d"
     },
     {
       "id": "Siamese/Lilac",
@@ -1331,7 +1485,9 @@
       "momentSha256": "9fd4c515655454e65091df54823315c6bb89dd8d2b8067cab9a40663402cbb49",
       "landingX": 260,
       "cheekX": 255,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Siamese/Lilac/Overgrown/Young.png",
+      "stepSha256": "4d620d5a8d32043484ba1d6734183ec16e08647d4bb24449cc192089e3249d1b"
     },
     {
       "id": "Calico/Tricolor",
@@ -1348,7 +1504,9 @@
       "momentSha256": "ade38f6d1365e3540e40b8634c1831e525890915942a0969a61cc8fab59cf2c8",
       "landingX": 291,
       "cheekX": 284,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Calico/Tricolor/Neat/Grown.png",
+      "stepSha256": "7917f2979b4c0fb1311582370a9b5ac51948de506401116f6b030b8d22050d29"
     },
     {
       "id": "Calico/Tricolor",
@@ -1365,7 +1523,9 @@
       "momentSha256": "a4eaa515647ef26f518f8b171d8a7b66c21a06a510fe01587f37af31a10822cd",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Calico/Tricolor/Neat/Young.png",
+      "stepSha256": "c7f7f405fdb911d8e1414ef9129e24368d8f07facb112db3a4f619015abcfff7"
     },
     {
       "id": "Calico/Tricolor",
@@ -1382,7 +1542,9 @@
       "momentSha256": "928fcc3f338dca49033d8e9f373c40724cb690b812c70b9f2eaf51a8add250b6",
       "landingX": 291,
       "cheekX": 284,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Calico/Tricolor/Fluffy/Grown.png",
+      "stepSha256": "09b97b755afdc6f9e5e891a4e79b926becaf08d5928609af5cab523be54685fe"
     },
     {
       "id": "Calico/Tricolor",
@@ -1399,7 +1561,9 @@
       "momentSha256": "c9dc4c9b4dd7528f2cd7e7c0de9e31a0f58055c579dded215e7ac7d878cecac6",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Calico/Tricolor/Fluffy/Young.png",
+      "stepSha256": "21d894f42173c042aa1ef1d7d75e91bae0190fcf00ff84b46218b24bdd17477b"
     },
     {
       "id": "Calico/Tricolor",
@@ -1416,7 +1580,9 @@
       "momentSha256": "1bfb1e946e33ad946b473b131d5b1cfaa5112c1ae2b497fddb192151674a7604",
       "landingX": 291,
       "cheekX": 284,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Calico/Tricolor/Overgrown/Grown.png",
+      "stepSha256": "1650c815e356de21373187278ce5b55ba5abeacc0f8c703d68222aeb8b1863a5"
     },
     {
       "id": "Calico/Tricolor",
@@ -1433,7 +1599,9 @@
       "momentSha256": "bfb21cca2715f1280868506cedb0d4342b78fe8c5f5bce63418dc238dc67df4c",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Calico/Tricolor/Overgrown/Young.png",
+      "stepSha256": "84fe16ef95fbfb1f20af17570ba38cbd8cbf526d1e8a00da3d256d603ad5e929"
     },
     {
       "id": "Calico/Cream",
@@ -1450,7 +1618,9 @@
       "momentSha256": "1251fc4432801204d9c8798a63378102e36ec27b266da0c8d28330e4b25994ef",
       "landingX": 291,
       "cheekX": 284,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Calico/Cream/Neat/Grown.png",
+      "stepSha256": "e1175ce38a3fa1a0d4dd8cba3043514899b4b7b6782c2e5e4d6cbf751ab6cd07"
     },
     {
       "id": "Calico/Cream",
@@ -1467,7 +1637,9 @@
       "momentSha256": "490a3c4e5eab1a5e328d1929a410c22280a5a2ee841ad0d5dabbeede61b35ee3",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Calico/Cream/Neat/Young.png",
+      "stepSha256": "ce39b2cb1d0d128dbec330c609916acf5ce87acaab0876404415d2ded5ad42d8"
     },
     {
       "id": "Calico/Cream",
@@ -1484,7 +1656,9 @@
       "momentSha256": "576e780d7d5f35e960406acc88c20e86904b8f42b609c8d0de500294198110e1",
       "landingX": 291,
       "cheekX": 284,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Calico/Cream/Fluffy/Grown.png",
+      "stepSha256": "62807b731f5b14f8aa088c8e5753665b1d991abb2a3a43e6b3e25303fe91f01e"
     },
     {
       "id": "Calico/Cream",
@@ -1501,7 +1675,9 @@
       "momentSha256": "3db2649b7ba7f75df278774f5682222eb7ca668632da5761cdd35ebb8917257e",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Calico/Cream/Fluffy/Young.png",
+      "stepSha256": "f900142b336db5edced4ba9348227edd4f7cbe9b4e66381f0b2d7048e233890b"
     },
     {
       "id": "Calico/Cream",
@@ -1518,7 +1694,9 @@
       "momentSha256": "f0163451fef33863e8f8a04e9e313189acb902cde1e2538d68e1862c5d55c9a4",
       "landingX": 291,
       "cheekX": 284,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Calico/Cream/Overgrown/Grown.png",
+      "stepSha256": "5dae5ad5615f8de3107516df036c3e525daa6234457dae43b485cf755d67ab8b"
     },
     {
       "id": "Calico/Cream",
@@ -1535,7 +1713,9 @@
       "momentSha256": "87fa9582245df8622e2f285ee021a1c39ff5efef309fa59c8f22e01e46cb5b13",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Calico/Cream/Overgrown/Young.png",
+      "stepSha256": "254e1aa356e42b622ce2088095a89fe320feed904802d43e55fa80b235a5f9a2"
     },
     {
       "id": "Ragdoll/Seal",
@@ -1552,7 +1732,9 @@
       "momentSha256": "66309658726b0862fa1e898777be84c39dcfeb6db7b1ad1fb5a1348e162d0a2b",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Seal/Neat/Grown.png",
+      "stepSha256": "ec3fcb7d718de33a9005eacf03759658f28d3c48b77d68b3d15dba7b7c9482c7"
     },
     {
       "id": "Ragdoll/Seal",
@@ -1569,7 +1751,9 @@
       "momentSha256": "01861eca8c60cb5514cf541f91f9175d2a60ca136112253dfce4a0bc43f89cd5",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Seal/Neat/Young.png",
+      "stepSha256": "af878fbfe288cd4d073160a5e1c40aada5e212bccced89e1c9e6c4b2b77b4bdf"
     },
     {
       "id": "Ragdoll/Seal",
@@ -1586,7 +1770,9 @@
       "momentSha256": "7a99b8c533689af3473cd255e9b807eb05c0776a35eee65c31cd48252163d43d",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Seal/Fluffy/Grown.png",
+      "stepSha256": "8aa5afe4fef7f5d53dc6ef123617a2ca3ba0cda5074b908c83be803731100303"
     },
     {
       "id": "Ragdoll/Seal",
@@ -1603,7 +1789,9 @@
       "momentSha256": "0912261b2b268cc1dd8008a666ec148c13139ebab9ed554a4d7f2905ccba4794",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Seal/Fluffy/Young.png",
+      "stepSha256": "d7a1551bcb586e5637138121bb4318c6987b456ed5a8aaf0786405efc49eb936"
     },
     {
       "id": "Ragdoll/Seal",
@@ -1620,7 +1808,9 @@
       "momentSha256": "cd85302c8b44ca65a3e79ebffb8e78e1eab0d135ec250e9b4e546c5c888660c6",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Seal/Overgrown/Grown.png",
+      "stepSha256": "5b0e9670757d73441e5b772bf1337cd779586b3edcb5b693b3b6f6bade5c73ab"
     },
     {
       "id": "Ragdoll/Seal",
@@ -1637,7 +1827,9 @@
       "momentSha256": "bbcd8d3e7603769a3a9dc225aac695fa2e08f01d3a19068832836f8709fac0da",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Seal/Overgrown/Young.png",
+      "stepSha256": "d64d89dcf2fc09a5847a603c808ccc1b8b113ba8c4ea1179f99853a1411f197f"
     },
     {
       "id": "Ragdoll/Blue",
@@ -1654,7 +1846,9 @@
       "momentSha256": "c40437a20be3ade4b163ad31aeab0fadcbcd891ab61f1dd6a481fa03aaf5c3b3",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Blue/Neat/Grown.png",
+      "stepSha256": "eea7fd69a7ae20ac06fcb71b00729b08b1140b16029743d2e6946768a60c1505"
     },
     {
       "id": "Ragdoll/Blue",
@@ -1671,7 +1865,9 @@
       "momentSha256": "f3999beeedf21787adb67f7f4f665222c9d7ecb3d7597422c049f74293132b00",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Blue/Neat/Young.png",
+      "stepSha256": "6e506727c5f3b9e69dce5cd94e92b822d33aee4a7e9ccf5fe49f68e952bf482e"
     },
     {
       "id": "Ragdoll/Blue",
@@ -1688,7 +1884,9 @@
       "momentSha256": "d561e12327eb44f136fc9bbb246cbbb8b61a9be5fcb532824a75a25f66dfce2d",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Blue/Fluffy/Grown.png",
+      "stepSha256": "360795f91bc20e071f2acb670a2a3e6d547e680170e5482480a4061177ea1d82"
     },
     {
       "id": "Ragdoll/Blue",
@@ -1705,7 +1903,9 @@
       "momentSha256": "a6ba40b0c33671990c10d3c78254e68a4a491a2882eb7d1a05ab031da9e4f624",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Blue/Fluffy/Young.png",
+      "stepSha256": "88cbc0f6676bf1697cfc8609e2fafe49ad8cb68b448f555a0448497484cde380"
     },
     {
       "id": "Ragdoll/Blue",
@@ -1722,7 +1922,9 @@
       "momentSha256": "3ec6ca14b667a076fb0cdd2f3e22dcec55142c13bfa3b33db23350d0baf49d97",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Blue/Overgrown/Grown.png",
+      "stepSha256": "e55a9053a3cdea8bf05efa7c10cb95b61afbdd36c5b90121773d1801a3de1e97"
     },
     {
       "id": "Ragdoll/Blue",
@@ -1739,7 +1941,9 @@
       "momentSha256": "fb04840b62f536a0c5ed24e28cfddc43e2ad8d0b5e7a3f25966a1fb03ad78f29",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Blue/Overgrown/Young.png",
+      "stepSha256": "199f528a767db00a4ffd1d283cb63f087de3e047dd6aa1cf58100b7ae90dce30"
     },
     {
       "id": "Ragdoll/Lilac",
@@ -1756,7 +1960,9 @@
       "momentSha256": "f1ecd45a69030db3c686f37bbc2d467b735e4501b409fd04f07781eddb0791e7",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Lilac/Neat/Grown.png",
+      "stepSha256": "dc999e18b54b13fb8390162f3ec8042794f95b9b4f16f3a97acaa5cfe7aecd59"
     },
     {
       "id": "Ragdoll/Lilac",
@@ -1773,7 +1979,9 @@
       "momentSha256": "29723b0d04961139fa62831df3c6505a8b2a70850d54691a9a96c9c38f9985bf",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Lilac/Neat/Young.png",
+      "stepSha256": "d1d152abccb9b4c0e0181b564e401edae68c91b0455e1235ae95e336ef036408"
     },
     {
       "id": "Ragdoll/Lilac",
@@ -1790,7 +1998,9 @@
       "momentSha256": "38bd5ab037dff92d0cd63028a08e3593a010e350f6987e19ad0614a660682f5d",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Lilac/Fluffy/Grown.png",
+      "stepSha256": "3759af8c7051808fe1c87e1bf6e6405d115d58f47d10bc790640774359aa7355"
     },
     {
       "id": "Ragdoll/Lilac",
@@ -1807,7 +2017,9 @@
       "momentSha256": "0d884ea2a11fa9694eac81e19068de170b97bda252765db7d6c63bd1e98aebf1",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Lilac/Fluffy/Young.png",
+      "stepSha256": "bd843a1334dd6c23caf9eccd3a4d7fc372fa82c3fb87ddad1077ec7e68cede47"
     },
     {
       "id": "Ragdoll/Lilac",
@@ -1824,7 +2036,9 @@
       "momentSha256": "08a2327217763b67b0d04efa2d2693a40d5098137870f70e7e09eeb5dbde76d3",
       "landingX": 296,
       "cheekX": 285,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Ragdoll/Lilac/Overgrown/Grown.png",
+      "stepSha256": "3ffd42d9a1ced2a019bd7a93571eabc7c73581e8aff268c8abfc705f73fa7f8f"
     },
     {
       "id": "Ragdoll/Lilac",
@@ -1841,7 +2055,9 @@
       "momentSha256": "4eaac6cf80e9c5b0bac0c3cf2633848aa308819e6520a67fe7cf75cd3971ee70",
       "landingX": 263,
       "cheekX": 262,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Ragdoll/Lilac/Overgrown/Young.png",
+      "stepSha256": "8881de5dbed9f9dcd50ec1db20c5c698e007e582a18fa83455c2d0cddd3f6618"
     },
     {
       "id": "MaineCoon/Brown",
@@ -1858,7 +2074,9 @@
       "momentSha256": "a44a80eb633fa6b0d2e78b4204e1ce81d9be3649d9f5f3450ec6d2f8180dcbee",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Brown/Neat/Grown.png",
+      "stepSha256": "4104255594387c5b6ad396d8820ebb8d15967649e0fe352c887e976d81126298"
     },
     {
       "id": "MaineCoon/Brown",
@@ -1875,7 +2093,9 @@
       "momentSha256": "4d4bcb1d4f4d5492e4f10ea44e0aa5d2cc2ed71939a0385c19cec71c37f9a95c",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Brown/Neat/Young.png",
+      "stepSha256": "64e438108950b8ca43830e25df6939345ddf11ec633da543c75feaaea70d3cb2"
     },
     {
       "id": "MaineCoon/Brown",
@@ -1892,7 +2112,9 @@
       "momentSha256": "33ddc47d2ad53c797cdee725034238d8f27a1ebae68cf9328646c5f157a6e8ed",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Brown/Fluffy/Grown.png",
+      "stepSha256": "51ba0e561cdeb35b04eb917e375f370b202b7cb80d64f785cae22a2638a423fd"
     },
     {
       "id": "MaineCoon/Brown",
@@ -1909,7 +2131,9 @@
       "momentSha256": "5bbe19f12dba39bbdd5004d7af653b4fb770cb564ff363e1049a1a534ae9528d",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Brown/Fluffy/Young.png",
+      "stepSha256": "c8a335b6b5cd80db2aa57ff5e108071b55a55968b4b557209427dc5944fbaeb6"
     },
     {
       "id": "MaineCoon/Brown",
@@ -1926,7 +2150,9 @@
       "momentSha256": "86da1c7f56a3ed88c885a5595ccf0af617a2c1edc2e7a5d202a6cb79b28595c3",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Brown/Overgrown/Grown.png",
+      "stepSha256": "975863418ec63eebb9928070deb0c79054ba82433edfb14e21bea7775d561832"
     },
     {
       "id": "MaineCoon/Brown",
@@ -1943,7 +2169,9 @@
       "momentSha256": "108ec4f8ce7ed8d2ac695283c40c0d3ca7e78ba9c8e176b3c7c55f57cf9954aa",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Brown/Overgrown/Young.png",
+      "stepSha256": "52d0ddb2e987f6867ccc865a385b53599be59af721cb0182c10e19e9ed7edb14"
     },
     {
       "id": "MaineCoon/Red",
@@ -1960,7 +2188,9 @@
       "momentSha256": "489ac298de9468b4fc307816468cafadc622084df02ab1d439c858737201ce5a",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Red/Neat/Grown.png",
+      "stepSha256": "5d1fec831744323b2d593af5900a2b8603df9e91c70b1dd626181ef0d7aeab2a"
     },
     {
       "id": "MaineCoon/Red",
@@ -1977,7 +2207,9 @@
       "momentSha256": "05ee923bef6aee8dca4a303c879a856e10eeae604edd070c22b844147bc67097",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Red/Neat/Young.png",
+      "stepSha256": "d867dd54ae3d49c32af753201bf5a4304c4e6907995b86d3c4c067228d3f324d"
     },
     {
       "id": "MaineCoon/Red",
@@ -1994,7 +2226,9 @@
       "momentSha256": "58a7d9f06dca04d64d719b2246641f9f7ad9f37b139fe7db06de318da08dbcca",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Red/Fluffy/Grown.png",
+      "stepSha256": "8c4719ce9a9f61e1dcf99c1dfa97f79591f09c63cb88de2fda8df3d10e6f56e5"
     },
     {
       "id": "MaineCoon/Red",
@@ -2011,7 +2245,9 @@
       "momentSha256": "45a5b895ade68a3822043fc6722701ca2c56ac8340ef291685f046875edb5aef",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Red/Fluffy/Young.png",
+      "stepSha256": "ccf4b672c0bf022dc84b72013c6f1b5a24c739bbec18754e54180f3fd7f4b0d2"
     },
     {
       "id": "MaineCoon/Red",
@@ -2028,7 +2264,9 @@
       "momentSha256": "2bf3401ee2795834576adf6161ec171c941485574ad5cc1ffb8602cb3f7070f7",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Red/Overgrown/Grown.png",
+      "stepSha256": "fd5beeac5c27573c30c4a9a11d464cd93a55c987a3865ab51e888cc71479976b"
     },
     {
       "id": "MaineCoon/Red",
@@ -2045,7 +2283,9 @@
       "momentSha256": "c522b090d284374dd7cc22a42a188c86a1a9a70e5afa18cc831b715c8586f0b4",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Red/Overgrown/Young.png",
+      "stepSha256": "6b4e5fe5ae54dfbd5fb961f8be2a16cd27ec7521e27d9778f90efdd280ca53bc"
     },
     {
       "id": "MaineCoon/Silver",
@@ -2062,7 +2302,9 @@
       "momentSha256": "940a24af8e51f008afe11ed7cc34eef1151fac27c1101dfe01d1c720b61da903",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Silver/Neat/Grown.png",
+      "stepSha256": "2fb9924aba17957ed838c5fc45f5a0eb56acb34a5b8e26701111ad49b9d75500"
     },
     {
       "id": "MaineCoon/Silver",
@@ -2079,7 +2321,9 @@
       "momentSha256": "6568aa3abe29e3166502f613cec1387f1a1af06acbaa21810eb530acbf2be00e",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Silver/Neat/Young.png",
+      "stepSha256": "5e47a266fa0bc2edc4235b453b59de9a7c17c54d69cab56deb48b212257a0d90"
     },
     {
       "id": "MaineCoon/Silver",
@@ -2096,7 +2340,9 @@
       "momentSha256": "244ce840aeab67874fa5acb5ce1ddb4d4eb12c813f79f08d9439bc648ae745ee",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Silver/Fluffy/Grown.png",
+      "stepSha256": "e1e38e53973f11721f85ca0c6c051890839a61ab37e8f8c4e5a4ed4f01d09f7e"
     },
     {
       "id": "MaineCoon/Silver",
@@ -2113,7 +2359,9 @@
       "momentSha256": "fd4e4a640e53aa01b6a1fb7f14feada5bc47db0692f1d4b39b63ba80b63e969f",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Silver/Fluffy/Young.png",
+      "stepSha256": "d525102c096f4d87d52c3486501ebe1aa58ef35de4b059864dc1ce2b7d8ce2b3"
     },
     {
       "id": "MaineCoon/Silver",
@@ -2130,7 +2378,9 @@
       "momentSha256": "394bbc228f7e25cb7f9a3fa06cae567c5c3ff9e3b0f6059113ea789a03a42d5c",
       "landingX": 296,
       "cheekX": 279,
-      "curlEdge": 271
+      "curlEdge": 271,
+      "stepFile": "Steps/MaineCoon/Silver/Overgrown/Grown.png",
+      "stepSha256": "962f77bbe7080c5cacea23a01fbb583f4498e8198b2b68c9d916558f758f95cb"
     },
     {
       "id": "MaineCoon/Silver",
@@ -2147,7 +2397,9 @@
       "momentSha256": "84651a680c04f9d256fa91d9f1ec006c30cd4a6a841e6460ce30c3d019b20a97",
       "landingX": 263,
       "cheekX": 257,
-      "curlEdge": 250
+      "curlEdge": 250,
+      "stepFile": "Steps/MaineCoon/Silver/Overgrown/Young.png",
+      "stepSha256": "0dc0c029dcc0d55940fd53b7e20d2e8d16554647aeceb458c96394a0ff926518"
     },
     {
       "id": "Bengal/Golden",
@@ -2164,7 +2416,9 @@
       "momentSha256": "23cc3c280c781a2c9f69b978055bf6689c3d16c326903d5872a988a98588481c",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Golden/Neat/Grown.png",
+      "stepSha256": "c19bc79c820b26b2cd890b3471e3c710d8275a23f1e7d6922455b57740aed88b"
     },
     {
       "id": "Bengal/Golden",
@@ -2181,7 +2435,9 @@
       "momentSha256": "b8098b0e715faacc1ec586fbe51ffcb2d3e578dc5a98934fe240faf4e4add3ab",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Golden/Neat/Young.png",
+      "stepSha256": "78b84664b94cc76a8a30e9ce4536e9571e9ba4d41352fa0ddf94b75e2ab60078"
     },
     {
       "id": "Bengal/Golden",
@@ -2198,7 +2454,9 @@
       "momentSha256": "01696e446a336560800bd65471648275643916e721a5e5f617755ee330c4d27d",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Golden/Fluffy/Grown.png",
+      "stepSha256": "29fff8fa78a0bdef64bfc3480553fbc5173789572652691aeda954c9531fea71"
     },
     {
       "id": "Bengal/Golden",
@@ -2215,7 +2473,9 @@
       "momentSha256": "d574ace4d8b76bc4beed71c1f5035f839dd8b4f3f991a453c19d69e4f95f523d",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Golden/Fluffy/Young.png",
+      "stepSha256": "51acb04e7479d5a329b66a3bed71a8e235463822456238a21d2e8a320277545d"
     },
     {
       "id": "Bengal/Golden",
@@ -2232,7 +2492,9 @@
       "momentSha256": "6af055a2241e939d1e87dea028c147f211c3cb29c4f6da175492c237cc9221ce",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Golden/Overgrown/Grown.png",
+      "stepSha256": "118122055f1e6567bd9ad9dffa52c5f7c21b6a681787cd7cf73d50b6ab08da2b"
     },
     {
       "id": "Bengal/Golden",
@@ -2249,7 +2511,9 @@
       "momentSha256": "cafcc110a76a20cb4b2bbc911d9e5744c3c17e8b8efb65edcbe362ef78d07037",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Golden/Overgrown/Young.png",
+      "stepSha256": "dc02ccf947f99e12d3d26e5f190a830ad49ce67094dc48bad86122ac8fa7519a"
     },
     {
       "id": "Bengal/Brown",
@@ -2266,7 +2530,9 @@
       "momentSha256": "b48b14318c28ac1770c6311c620ecdb8af1adf6d8211eb4e72c18e93c49e08c6",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Brown/Neat/Grown.png",
+      "stepSha256": "f132897d179d974341dd783c4d15b90942eee55e9ec482561eac571f5e701c79"
     },
     {
       "id": "Bengal/Brown",
@@ -2283,7 +2549,9 @@
       "momentSha256": "f125ea9daf800db9b09abeab2471cae2e8b75d2be7346c7d41ba6dfe73ac59d7",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Brown/Neat/Young.png",
+      "stepSha256": "d701d5e98cd75ba719ccbed967903e7559a8d1e16d19a5a63e1d0fd24b735c4e"
     },
     {
       "id": "Bengal/Brown",
@@ -2300,7 +2568,9 @@
       "momentSha256": "629e5f810aeba00ba3fdad27be2629deec7e637b5c675a462d8228b69cb489a1",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Brown/Fluffy/Grown.png",
+      "stepSha256": "3ccb40a65dc3f5e0336cc88196b7c7f93bdde45d8c4501a1982738d7bf4b641c"
     },
     {
       "id": "Bengal/Brown",
@@ -2317,7 +2587,9 @@
       "momentSha256": "d956fb4f0191fda06d70bb14dd7849f08c5f7e2e8a4aac8ebabfd0574e9344d9",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Brown/Fluffy/Young.png",
+      "stepSha256": "3b8ea1589d7d17247c318fbe2f380dc12e4e18826f16f80cbcb623f634391fb5"
     },
     {
       "id": "Bengal/Brown",
@@ -2334,7 +2606,9 @@
       "momentSha256": "7082ce42311b68ae9ed7e728250f88b4a757a5701ac34ab59f5c2c2ae2c2001b",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Brown/Overgrown/Grown.png",
+      "stepSha256": "ba96fb30fe43b408a8e1da6295cc3350e06cb855349b526af2d2c3a6075d2a2a"
     },
     {
       "id": "Bengal/Brown",
@@ -2351,7 +2625,9 @@
       "momentSha256": "025e51240ab84c863161af3e27e757cf36f8bea84ef74a99899af220f950c09f",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Brown/Overgrown/Young.png",
+      "stepSha256": "64f1dff270d3278b7cc32789b5c17ec43b5b732f5f0501adb87084b4f1cf1bb2"
     },
     {
       "id": "Bengal/Silver",
@@ -2368,7 +2644,9 @@
       "momentSha256": "6e65e402a486cfcb73111c47fc51058ddf584750bd5498b4c359efbd425e1439",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Silver/Neat/Grown.png",
+      "stepSha256": "9d8a1ffd262020bc85dc7a8a2035e094b4410ebf3fee4a7db87d43d2708f7e96"
     },
     {
       "id": "Bengal/Silver",
@@ -2385,7 +2663,9 @@
       "momentSha256": "1bfd5fc15c4f7dfc4f050b16669df3f65696ef18a34f1782ab03ede0771a1efc",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Silver/Neat/Young.png",
+      "stepSha256": "b9382246f19a38dc827e9065419656b479686a28ebb4ab634d478892d2cd56fa"
     },
     {
       "id": "Bengal/Silver",
@@ -2402,7 +2682,9 @@
       "momentSha256": "5965dae2ff3e22b5a0de763894be152278e8c36bd7d95ddcdb51e43accc23618",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Silver/Fluffy/Grown.png",
+      "stepSha256": "eaab2e94aadedf43bb697d4c1d3bc7ced7ba26d84abc4c1397da8775188a2945"
     },
     {
       "id": "Bengal/Silver",
@@ -2419,7 +2701,9 @@
       "momentSha256": "cd0171a4dd7ecba309e4d4ca1569fd5e7b692005f7cdd4a85e0bfa73dbf9a6e5",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Silver/Fluffy/Young.png",
+      "stepSha256": "4c5e4c16fd8910e38d49c5040d664880ce410ba614f9614888bc6c3d28fa8bdf"
     },
     {
       "id": "Bengal/Silver",
@@ -2436,7 +2720,9 @@
       "momentSha256": "707e659514b443e0820718da4eada454825c16af79dd67d22148302c6cf72cf9",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Bengal/Silver/Overgrown/Grown.png",
+      "stepSha256": "9ed02ba89f19fc90b074fcca8a715e60941eccf3a64f212a913062a904b42f95"
     },
     {
       "id": "Bengal/Silver",
@@ -2453,313 +2739,351 @@
       "momentSha256": "ed7787d6c4b0daa31f1e7d9bfd44d6c40ed5485716eda9dd5ff98d94318b69ae",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Bengal/Silver/Overgrown/Young.png",
+      "stepSha256": "2095902783d96aac23577ace7e794ec2829e3c4b871ce76696238b7663d80e8b"
     },
     {
       "id": "BritishShorthair/Blue",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/BritishShorthair/Blue/Neat/Grown.png",
-      "stridePx": 76,
-      "sha256": "bb8b933dd1b070f66dfb53132d301082c8ab0a96641d68ef07fd30e917f8c588",
+      "stridePx": 58,
+      "sha256": "02cc30229b7eaed5440ee7e43fe4c20d8a9bfd52c62db0523c083a96e166a3f0",
       "actionFile": "Actions/BritishShorthair/Blue/Neat/Grown.png",
-      "actionSha256": "88f9ff0a18db69e9d82b1f77f40348f761b6af71634b44a2b28c9869bc234702",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "d2a32a781bd623636d8de07e06133c02c334bc222119aa42d4ca63c49c74d677",
+      "pawX": 253,
+      "pawY": 140,
       "momentFile": "Moments/BritishShorthair/Blue/Neat/Grown.png",
-      "momentSha256": "967f6c3611696af52d73b16d473bc0a958aaa1cec8cf9f2803bfdd58e99b044d",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "b0e1a270040bbc471ed1210df761688180d9f57ae51d1a9e829ce5d36000e783",
+      "landingX": 253,
+      "cheekX": 259,
+      "curlEdge": 249,
+      "stepFile": "Steps/BritishShorthair/Blue/Neat/Grown.png",
+      "stepSha256": "3b512c9ecff6f194f818fe94c2c1e1359c8ca7f05d4abc1fb901f0ea5ef6fb48"
     },
     {
       "id": "BritishShorthair/Blue",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/BritishShorthair/Blue/Neat/Young.png",
-      "stridePx": 55.86,
-      "sha256": "c90629d472e7505ac310085209579b01066ead1ad1f0c60344eb2227d41da941",
+      "stridePx": 46.823,
+      "sha256": "278099d1554d472fc69c2a34271a3d1468d3ea68bf837ddf3ef482a88f2c228b",
       "actionFile": "Actions/BritishShorthair/Blue/Neat/Young.png",
-      "actionSha256": "e2f8c2d80be32b011c3c86614cb2aa6ab8813f5ec9deb7572d1143ed981044f1",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "8be8e9388c83ba623d4ea406e448f84fb62d06dd187e394f505dc8921c6cff84",
+      "pawX": 237,
+      "pawY": 156,
       "momentFile": "Moments/BritishShorthair/Blue/Neat/Young.png",
-      "momentSha256": "3c10e26614f83915d7a8acc9e6f8897dbab2c64367e7bfb5adea27f6202d2c90",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "d604faef3ce4b9e20e9f7fefba5b8c210b3710c966c4fa5f654d21c830b695f0",
+      "landingX": 237,
+      "cheekX": 242,
+      "curlEdge": 234,
+      "stepFile": "Steps/BritishShorthair/Blue/Neat/Young.png",
+      "stepSha256": "76870ba5df14138b061aa8168419f91017081965cf4186a5d11c603e039ad921"
     },
     {
       "id": "BritishShorthair/Blue",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/BritishShorthair/Blue/Fluffy/Grown.png",
-      "stridePx": 76,
-      "sha256": "1d44432e65eb4f3fa13978c701d597c04e745ab9f4d61cd665c5a7879e766bc3",
+      "stridePx": 60.494,
+      "sha256": "c670e2c83cac38ae86700f9d60e6d1a03ea158c53af8073489acc6543f529a3d",
       "actionFile": "Actions/BritishShorthair/Blue/Fluffy/Grown.png",
-      "actionSha256": "13443b656b5691bfd6e0819719ad4c21024b0742d783ff0d3de396b4274ecf22",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "19aef72da4abff35da62ba192c9a2fb68d970ee7b3e753e6d199ec084e7cb7cd",
+      "pawX": 256,
+      "pawY": 139,
       "momentFile": "Moments/BritishShorthair/Blue/Fluffy/Grown.png",
-      "momentSha256": "a2183adbed56653c13996376fe4e4aec375165bc865daa861c76b653c9f63e1a",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "142092af583cf30e0bc2c356420aa3b1f2c31f7f0a6af5148809679f10b35fdb",
+      "landingX": 257,
+      "cheekX": 263,
+      "curlEdge": 252,
+      "stepFile": "Steps/BritishShorthair/Blue/Fluffy/Grown.png",
+      "stepSha256": "f3cac3ac53111a2e73280fea36e0deb78e6a2b339da5c5cafff6a9fe52fa559b"
     },
     {
       "id": "BritishShorthair/Blue",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/BritishShorthair/Blue/Fluffy/Young.png",
-      "stridePx": 55.86,
-      "sha256": "d9add94ce9186134893c3e84bee9fd4a7471a9d52e4ba111fc0c8fa3ff0475bb",
+      "stridePx": 48.837,
+      "sha256": "eb0c11f56fe9f6eaf89590c7ee91c332656eac30138c58c5dc21737928bf612b",
       "actionFile": "Actions/BritishShorthair/Blue/Fluffy/Young.png",
-      "actionSha256": "ef956d5ce506b585f639575728041bc885a819fd6bb9e6e6a9f4099591590cee",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "bca0bcaf220a7fa07bb23ef98e1b9047e474dafa9e83fc96fab57024ac90acf2",
+      "pawX": 240,
+      "pawY": 155,
       "momentFile": "Moments/BritishShorthair/Blue/Fluffy/Young.png",
-      "momentSha256": "3e13cb1dabe235b44e74ddd4e3088d68679a859fd555c8f1df9e834cc015800b",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "9585d193083602f8ea068c74af0c3472aebf152a998c29c8b4396283dc06c0d1",
+      "landingX": 240,
+      "cheekX": 245,
+      "curlEdge": 236,
+      "stepFile": "Steps/BritishShorthair/Blue/Fluffy/Young.png",
+      "stepSha256": "7b2428c0cde00f0e8c54302f074dd4414a715e30c087a78f81e6acff1bab0625"
     },
     {
       "id": "BritishShorthair/Blue",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/BritishShorthair/Blue/Overgrown/Grown.png",
-      "stridePx": 76,
-      "sha256": "d7ec7c81de64dd112f7decaed6a8a0b81f49339cc10558e94c367931deed31a4",
+      "stridePx": 62.988,
+      "sha256": "cf00cb4e3cb7cc7f12600411b1b90bc193a85105c04c78ef0bdc47f920efca9d",
       "actionFile": "Actions/BritishShorthair/Blue/Overgrown/Grown.png",
-      "actionSha256": "39bf1c7d313080542b53460d4742b3e1084bf135abdd5639665762aa32afe438",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "0ab1d0bba1828c94d040dcfcc7f4c332df6428b6cfaffbd76f561e52d4e12685",
+      "pawX": 260,
+      "pawY": 138,
       "momentFile": "Moments/BritishShorthair/Blue/Overgrown/Grown.png",
-      "momentSha256": "406bed03ffb54ebcdd829ca01a20c03c8af7bd5c4c2a3403f0267365bb3afe47",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "dfbd159430a413f3653acdc3ae120576a6c59c506bd261d9d58e638680aa574b",
+      "landingX": 261,
+      "cheekX": 266,
+      "curlEdge": 256,
+      "stepFile": "Steps/BritishShorthair/Blue/Overgrown/Grown.png",
+      "stepSha256": "8b4591c833cf820aeb998611809535de2de5351bc5b19463e5b249647c07ec46"
     },
     {
       "id": "BritishShorthair/Blue",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/BritishShorthair/Blue/Overgrown/Young.png",
-      "stridePx": 55.86,
-      "sha256": "18bbc7e27ec1c130b0e2886241986a26aaad9cf8a9b64b50cc1129e384bb27a8",
+      "stridePx": 50.85,
+      "sha256": "23ea0c4cdf1da6c35a3936514ce523eb1a989d57a08f40f90a04ebdf8e4aa479",
       "actionFile": "Actions/BritishShorthair/Blue/Overgrown/Young.png",
-      "actionSha256": "21d96a3e980c91b392b4d7a1a250c77b3aa5a4dd311277760fb2deb941c10b71",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "c875a49988bc91d10bb50c198770983b6e2314cf22bfe735ed4e5c3aad660256",
+      "pawX": 243,
+      "pawY": 154,
       "momentFile": "Moments/BritishShorthair/Blue/Overgrown/Young.png",
-      "momentSha256": "81ad575675bb353cb893c4742e6f7b31787ae249ac5564258fb0b860ffc53882",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "c8eeb705465d4c4bd1bab501c462df8ab282bae40f8d1fcb84cb6c028c70dff0",
+      "landingX": 243,
+      "cheekX": 248,
+      "curlEdge": 239,
+      "stepFile": "Steps/BritishShorthair/Blue/Overgrown/Young.png",
+      "stepSha256": "2cb365516dbc1c3866388b3131dbf90ff700afc6e06171dab43e6728bbbce689"
     },
     {
       "id": "BritishShorthair/Cream",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/BritishShorthair/Cream/Neat/Grown.png",
-      "stridePx": 76,
-      "sha256": "b98cdfa3e21087919e9f463389eb7c9f81a95f638e7143501f723e28c701356d",
+      "stridePx": 58,
+      "sha256": "af7af4a3790fe94258a7ab5ccf23f672eaaa09d4e23994cd6ab8511b588c6f8f",
       "actionFile": "Actions/BritishShorthair/Cream/Neat/Grown.png",
-      "actionSha256": "3cccb502c2a4d9dcd58181f29f76e57508eaaf5f4ea363bf2078d4edac319f47",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "4e2db354537bf63d8eb607a04ed8240b2878c23b81fc511940ab37623db5cf01",
+      "pawX": 253,
+      "pawY": 140,
       "momentFile": "Moments/BritishShorthair/Cream/Neat/Grown.png",
-      "momentSha256": "211facab0b05e4ed59e7d50bb317a6329b3ca35d81f6bd99db85d9b70a3b535f",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "199bd901beec893532115ef6bfd35ed606c56d64c5e2cea5fe7f556551e32f40",
+      "landingX": 253,
+      "cheekX": 259,
+      "curlEdge": 249,
+      "stepFile": "Steps/BritishShorthair/Cream/Neat/Grown.png",
+      "stepSha256": "f9dfb959d7b6e1264daad6d3b121a3d833b098f06cd6119c36622ad1e5dcd3b9"
     },
     {
       "id": "BritishShorthair/Cream",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/BritishShorthair/Cream/Neat/Young.png",
-      "stridePx": 55.86,
-      "sha256": "cd214c9833f381efaa8b21094eec896324bd31112e8fb5c0295b8a73a8bd0e13",
+      "stridePx": 46.823,
+      "sha256": "d12426518ecee282e4fad8dd6bd02609370a47d33a408cdbccfcd2d73d0981a4",
       "actionFile": "Actions/BritishShorthair/Cream/Neat/Young.png",
-      "actionSha256": "f28d68289e9d9a15e26b10218884f31ac6e561990c30f5df25eda65ac372eab0",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "2d52dd619040aee74e7b7df52702557d3692447e2034b8731030903c611daed2",
+      "pawX": 237,
+      "pawY": 156,
       "momentFile": "Moments/BritishShorthair/Cream/Neat/Young.png",
-      "momentSha256": "30656e41f61102dd8828fd5eb5daa088c9b656e14427befc43b12baa43b442b1",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "594e07137ab2257d918363d4e4222c59db426b97e043277722db5f3d15ff961d",
+      "landingX": 237,
+      "cheekX": 242,
+      "curlEdge": 234,
+      "stepFile": "Steps/BritishShorthair/Cream/Neat/Young.png",
+      "stepSha256": "270cfb28578410c67633afa3857aa0b3e35bcc052bbd86bbbf0e2de09c077020"
     },
     {
       "id": "BritishShorthair/Cream",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/BritishShorthair/Cream/Fluffy/Grown.png",
-      "stridePx": 76,
-      "sha256": "2bd8248086a0a55d1979b726363819b1d782066c1024aa0f77f17940e14c7627",
+      "stridePx": 60.494,
+      "sha256": "b27b1913eba1c79cc3cf2ac4223f749f93edb12f83f094d5f307b3c7d0284f00",
       "actionFile": "Actions/BritishShorthair/Cream/Fluffy/Grown.png",
-      "actionSha256": "bbd52646506ae9713f2dc0d3d755ff5fd290f25a913b3409e8ad9873be8a7358",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "e7d12c53269e410222ac66080aa49cc0b4852f77852d483e6a0154df23351634",
+      "pawX": 256,
+      "pawY": 139,
       "momentFile": "Moments/BritishShorthair/Cream/Fluffy/Grown.png",
-      "momentSha256": "7cdd82595decb9510804c321ed405da9a8558f2efbcfa93afaa73baf104c2cbb",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "4f79cf0aa8aeab89efb4b27f45d60685e9ac0bd9f3d1fc5cc1ac89966324d5b8",
+      "landingX": 257,
+      "cheekX": 263,
+      "curlEdge": 252,
+      "stepFile": "Steps/BritishShorthair/Cream/Fluffy/Grown.png",
+      "stepSha256": "42daeed1c89b7746ce2f0e2bef656df7634b90a188ac2d5f2afab0a9272549f5"
     },
     {
       "id": "BritishShorthair/Cream",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/BritishShorthair/Cream/Fluffy/Young.png",
-      "stridePx": 55.86,
-      "sha256": "35af81f1b9d931d417f5bd36785897495e43cf21c835df1a814e4aea38294f58",
+      "stridePx": 48.837,
+      "sha256": "f85342d432088dd767fa0ecfc5e8e9d8de8f48868487e08e032d2c823d9142f9",
       "actionFile": "Actions/BritishShorthair/Cream/Fluffy/Young.png",
-      "actionSha256": "edc154c8fd24ae2e6ba106f7fb881fcb22b95194e01cd0bfbe6d30f9b791a47c",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "e67344ff3a988279a8b83a722da0738da36d20a73d797fe7dc3e6b0a2d5afa21",
+      "pawX": 240,
+      "pawY": 155,
       "momentFile": "Moments/BritishShorthair/Cream/Fluffy/Young.png",
-      "momentSha256": "498ed72b6e2fe960973232e383fd66d70a3bb8500f48f8d4de2454c007e110a0",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "7036e0d30d15971b86a89bc99635af6bb08f8d6e1f5b9a60830db3417efe6cfd",
+      "landingX": 240,
+      "cheekX": 245,
+      "curlEdge": 236,
+      "stepFile": "Steps/BritishShorthair/Cream/Fluffy/Young.png",
+      "stepSha256": "486b9d2e5d541733f345894fea145d8acda0b806c9c08e2f5c4924ef6c730c83"
     },
     {
       "id": "BritishShorthair/Cream",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/BritishShorthair/Cream/Overgrown/Grown.png",
-      "stridePx": 76,
-      "sha256": "e959d86c7edc515f2706145808cc147b7f130bd5311ecd82200131db7471f08f",
+      "stridePx": 62.988,
+      "sha256": "7efe8b2d549355c97177cbb60237a2587e681f4bf0808c6e8c44f713fbb22794",
       "actionFile": "Actions/BritishShorthair/Cream/Overgrown/Grown.png",
-      "actionSha256": "92d58b7edc98564145e4fd9a0d92ea82f702bec8c9a1b1a579b3fe128a6fbf32",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "b78113c7295e2bfb58468ac4a5a4e2ff3d568c139f45422bfefe351a950ccc7e",
+      "pawX": 260,
+      "pawY": 138,
       "momentFile": "Moments/BritishShorthair/Cream/Overgrown/Grown.png",
-      "momentSha256": "4c91d43b343088ed7bb089fdb48f28c7f9af823553b39abcc12ac4ac5a02ac9c",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "6c38fdd10c5dc65a161eb3ac415020d83c034f5bc02143bf9e7f1bd096e92bb2",
+      "landingX": 261,
+      "cheekX": 266,
+      "curlEdge": 256,
+      "stepFile": "Steps/BritishShorthair/Cream/Overgrown/Grown.png",
+      "stepSha256": "1bb1d2b034adc1c74f8c8e24f6d74c40498eabd775bd71d080326fbb77f64b5a"
     },
     {
       "id": "BritishShorthair/Cream",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/BritishShorthair/Cream/Overgrown/Young.png",
-      "stridePx": 55.86,
-      "sha256": "6ad11f7fcf421da665064ede9cb2f02dae03e569dfc407840e6acc7546575d9e",
+      "stridePx": 50.85,
+      "sha256": "3a82324d728d5ca51964e80d10adc15095a84e99cc4bcfd6ace4a37104bc5929",
       "actionFile": "Actions/BritishShorthair/Cream/Overgrown/Young.png",
-      "actionSha256": "5f80b0f163cc327e918c15f38849bb93f597dcefa12c0c6ba4238a32d04067a1",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "ab0ae987404ba465d431335b2e2e7bf275753373f39499a2cf171301cea97ad4",
+      "pawX": 243,
+      "pawY": 154,
       "momentFile": "Moments/BritishShorthair/Cream/Overgrown/Young.png",
-      "momentSha256": "1d1197ba45e68c85f7d49c14550f53ff2389784a905e8725364b61a8cba71f8e",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "26d877e013b300688e3e87184bc283f12a59890c673a324149a69690eda8d2a4",
+      "landingX": 243,
+      "cheekX": 248,
+      "curlEdge": 239,
+      "stepFile": "Steps/BritishShorthair/Cream/Overgrown/Young.png",
+      "stepSha256": "a34210c70256b2e065efb1b46f3dc42994e6e86101faf58c0f25e72d42f80c02"
     },
     {
       "id": "BritishShorthair/Silver",
       "stage": "Grown",
       "fur": "Neat",
       "file": "Sheets/BritishShorthair/Silver/Neat/Grown.png",
-      "stridePx": 76,
-      "sha256": "d9ffa3b46ec8fb900034820465f4ed7b8b4c3b0e63cc0c593889d5b6b5895228",
+      "stridePx": 58,
+      "sha256": "403738bad2f31f32c899486777cb160b7b706cce8ec8b1fd1ce594a6ca4d9f5d",
       "actionFile": "Actions/BritishShorthair/Silver/Neat/Grown.png",
-      "actionSha256": "448a07f311eddcfa5cf34427d35e1c4ab3e232b0f501ba48ef3f2ef0ab03f1a1",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "02068de84b9366834d6f8edc60950aaea74653636026167fa9367cea1b01e2bc",
+      "pawX": 253,
+      "pawY": 140,
       "momentFile": "Moments/BritishShorthair/Silver/Neat/Grown.png",
-      "momentSha256": "afa5bed044bd1af2792e40dd3018412f80a66d5066b8ec266a31e1781dc5a043",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "bb6ce9f4cbb2d5dca5e49029be9c5c2ee0aec48e197840cea0b4552da368056d",
+      "landingX": 253,
+      "cheekX": 259,
+      "curlEdge": 249,
+      "stepFile": "Steps/BritishShorthair/Silver/Neat/Grown.png",
+      "stepSha256": "2a3ac60c8a2a87f98f8ba2dd24c724af0b20fbc84cd86b55d09227964c105962"
     },
     {
       "id": "BritishShorthair/Silver",
       "stage": "Young",
       "fur": "Neat",
       "file": "Sheets/BritishShorthair/Silver/Neat/Young.png",
-      "stridePx": 55.86,
-      "sha256": "0408ff8116fb4a05709db6a39843a88f02dc3edbf796ef6a7a343dbde61cdb61",
+      "stridePx": 46.823,
+      "sha256": "12d925e59490e06d098ada8db77e2a3c318a98ea04551f878fa984faa6e0163f",
       "actionFile": "Actions/BritishShorthair/Silver/Neat/Young.png",
-      "actionSha256": "2f53ec6bb62fc301f4c17c14a1465e9a23ea182b575f5b6505a1f12eb1fc6f1c",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "bbe3697231b5c8804d7696904c9335b012210b88702a6b7304a6971ed8c40b40",
+      "pawX": 237,
+      "pawY": 156,
       "momentFile": "Moments/BritishShorthair/Silver/Neat/Young.png",
-      "momentSha256": "b9b87d83f1dff69f2340ccfd5771615456c40e7067e76ec254d69031593b58f5",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "5bfbaed03756265868a36bb966aad778841925c6821ecd5ee7662f143245906b",
+      "landingX": 237,
+      "cheekX": 242,
+      "curlEdge": 234,
+      "stepFile": "Steps/BritishShorthair/Silver/Neat/Young.png",
+      "stepSha256": "daa7e9db59018243b40c28c4ec7b4768fbf9f5a59f3447d3385fad58520f40c1"
     },
     {
       "id": "BritishShorthair/Silver",
       "stage": "Grown",
       "fur": "Fluffy",
       "file": "Sheets/BritishShorthair/Silver/Fluffy/Grown.png",
-      "stridePx": 76,
-      "sha256": "6d93cbb258ba7ccb4b612503d5cdde52f9c304dd77f99efd7cd77c29861dac3c",
+      "stridePx": 60.494,
+      "sha256": "922bfe0b86e9ede7851f61506d8740418574715939f00a12030fe99652f18360",
       "actionFile": "Actions/BritishShorthair/Silver/Fluffy/Grown.png",
-      "actionSha256": "7c3da88552c64efcfb14056617245f18aa5f042d51ece3a1aff9ed30801b1c0c",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "99d3108f89e3139d9288df00d799c00bd1348f2459251924129556d0cbeb870a",
+      "pawX": 256,
+      "pawY": 139,
       "momentFile": "Moments/BritishShorthair/Silver/Fluffy/Grown.png",
-      "momentSha256": "adb67d5db2dc8ebfb4daae7dab512db51164e240ba603c850aaecb63b476aa2d",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "b23bad516e34be338733b83a6c9dd4d9bec542985e8530b6debc18f74be84515",
+      "landingX": 257,
+      "cheekX": 263,
+      "curlEdge": 252,
+      "stepFile": "Steps/BritishShorthair/Silver/Fluffy/Grown.png",
+      "stepSha256": "3a8a4e3c9f49666738fea7a966e9907086e9fc36f4b949b883a129d3d8aaaa95"
     },
     {
       "id": "BritishShorthair/Silver",
       "stage": "Young",
       "fur": "Fluffy",
       "file": "Sheets/BritishShorthair/Silver/Fluffy/Young.png",
-      "stridePx": 55.86,
-      "sha256": "9fca4bf3abe8e8aae9d5be762f3d25489d564d0846906a296ad961b69f3a64ce",
+      "stridePx": 48.837,
+      "sha256": "ff50515f6f21f950c9c0f82fffa4ea14e68219f8bc9f1e56ba964247b3e76d8a",
       "actionFile": "Actions/BritishShorthair/Silver/Fluffy/Young.png",
-      "actionSha256": "76713fb65a846bb837355ac9f0cf821288cdbad2c2ac8e13e21f350f49e2af57",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "e186aaec687a49de1ec77caafcf53452b9a76a40bc17ab60330b44d1bbc4af3f",
+      "pawX": 240,
+      "pawY": 155,
       "momentFile": "Moments/BritishShorthair/Silver/Fluffy/Young.png",
-      "momentSha256": "049faa771a0967f74bb8b8ff318c23f9c1946c5871a9f51da9aa3a314f022f37",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "f610d9fc54c6acbd1a8d41440fedb64eb34866a4f8b8521833711d62c60bcb73",
+      "landingX": 240,
+      "cheekX": 245,
+      "curlEdge": 236,
+      "stepFile": "Steps/BritishShorthair/Silver/Fluffy/Young.png",
+      "stepSha256": "690298ea45e1d9e7b47505859736fb89abdd392cc264bec19f80bda54882eb8c"
     },
     {
       "id": "BritishShorthair/Silver",
       "stage": "Grown",
       "fur": "Overgrown",
       "file": "Sheets/BritishShorthair/Silver/Overgrown/Grown.png",
-      "stridePx": 76,
-      "sha256": "70adaef196b12b2b70c63f0af3edd522d94376c067bee78a78076e588b2cfc3c",
+      "stridePx": 62.988,
+      "sha256": "286a3864d94cf8a77cd050ba3c31b34f5ef68a5f6bf8100b1c52f2dc867e9dbd",
       "actionFile": "Actions/BritishShorthair/Silver/Overgrown/Grown.png",
-      "actionSha256": "9db9c15820de9c8b2ec6316bdbfd3049edb5d369165b16af7d9c24cc7e80b11f",
-      "pawX": 325,
-      "pawY": 106,
+      "actionSha256": "73b72d13c58476eac28bd062d6dc7630557f3ded7f594a591041e4f9a9764f2f",
+      "pawX": 260,
+      "pawY": 138,
       "momentFile": "Moments/BritishShorthair/Silver/Overgrown/Grown.png",
-      "momentSha256": "453cf43278f6c9ee2856ebaec76f1e5be77048238b0b3491dd2fb66846a3a7cc",
-      "landingX": 291,
-      "cheekX": 283,
-      "curlEdge": 267
+      "momentSha256": "3fc53702e127bcc376ea5bebecd10f13c66be3612b45598d17df2a6648c5fbde",
+      "landingX": 261,
+      "cheekX": 266,
+      "curlEdge": 256,
+      "stepFile": "Steps/BritishShorthair/Silver/Overgrown/Grown.png",
+      "stepSha256": "0edad4897cb7e3835ffa9507b30387127dea87c8f1536f616b98a289b426a58c"
     },
     {
       "id": "BritishShorthair/Silver",
       "stage": "Young",
       "fur": "Overgrown",
       "file": "Sheets/BritishShorthair/Silver/Overgrown/Young.png",
-      "stridePx": 55.86,
-      "sha256": "2e67cb65c8b42695041149987201ff356e25852a2fc6f3d294fc93cc4d04ed7d",
+      "stridePx": 50.85,
+      "sha256": "58b582926d80246e55855dacdd2ed3f3417999ca6c305f148f715a1662140db8",
       "actionFile": "Actions/BritishShorthair/Silver/Overgrown/Young.png",
-      "actionSha256": "09334e2203467f85c4f9373d49ba771c13954adc2592382feae853b601d86a47",
-      "pawX": 294,
-      "pawY": 128,
+      "actionSha256": "0231041288bb829e2e5884ae2de57cfeb563b931541cc86429e06e3ee13240ce",
+      "pawX": 243,
+      "pawY": 154,
       "momentFile": "Moments/BritishShorthair/Silver/Overgrown/Young.png",
-      "momentSha256": "7c3e003935b002ff28f8e564a6f431cf944366932f65f8fc2776de1ca982a2bf",
-      "landingX": 260,
-      "cheekX": 261,
-      "curlEdge": 247
+      "momentSha256": "e30427ba136fdd7fb56b218acd773f3951791cadef66b815d3e34a26437e9705",
+      "landingX": 243,
+      "cheekX": 248,
+      "curlEdge": 239,
+      "stepFile": "Steps/BritishShorthair/Silver/Overgrown/Young.png",
+      "stepSha256": "75e8bfc883f187803cbdcbb7acf803701d724bc7eafb629df5dc19e24fbcd568"
     },
     {
       "id": "RussianBlue/Blue",
@@ -2776,7 +3100,9 @@
       "momentSha256": "bbbd710adbe8b24dbc4bc5b0ce18717b9131a16b6e699e48406a027de7502221",
       "landingX": 291,
       "cheekX": 280,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/RussianBlue/Blue/Neat/Grown.png",
+      "stepSha256": "02bbb048a93875af39fdacd0db8c5f8ac67ece3b18b117c0e1605d7db365f285"
     },
     {
       "id": "RussianBlue/Blue",
@@ -2793,7 +3119,9 @@
       "momentSha256": "c53afaa9f58d05635a1b67bcd9d0b1bb427fd22ed427c47c699e3be0f1f0640e",
       "landingX": 260,
       "cheekX": 258,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/RussianBlue/Blue/Neat/Young.png",
+      "stepSha256": "fde75e73e704271daf4a606770b4ee0830d27162ce7b9a7f4982fb39c3a7edb2"
     },
     {
       "id": "RussianBlue/Blue",
@@ -2810,7 +3138,9 @@
       "momentSha256": "c98d6e84fff431810b8f4545576fc45c9c8f34fa517a644071a45638582ec89e",
       "landingX": 291,
       "cheekX": 280,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/RussianBlue/Blue/Fluffy/Grown.png",
+      "stepSha256": "a53e94e5c345c5be4a6afdd1249fc96f502b26429218e022119a60841439f345"
     },
     {
       "id": "RussianBlue/Blue",
@@ -2827,7 +3157,9 @@
       "momentSha256": "a4eab64b35220853101aed651ec3d38f29f73ee6de2ca1a17919eef431317724",
       "landingX": 260,
       "cheekX": 258,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/RussianBlue/Blue/Fluffy/Young.png",
+      "stepSha256": "4343373a20f5880e45e5116cb8ce5b2991ca6d1a542925a0970d373dd1c2660a"
     },
     {
       "id": "RussianBlue/Blue",
@@ -2844,7 +3176,9 @@
       "momentSha256": "2526bb6d72b5acad475819ce4dffaaa1879812f042f8d3ded03d2dd48dfe5789",
       "landingX": 291,
       "cheekX": 280,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/RussianBlue/Blue/Overgrown/Grown.png",
+      "stepSha256": "be6db9a1b47e9e6227f799286a0dd63b8dadd8b040276f40b79631e86f48bfe0"
     },
     {
       "id": "RussianBlue/Blue",
@@ -2861,7 +3195,9 @@
       "momentSha256": "63976c3e7c3a9b060f154b86f54e294b050bcbfc0dfee1575caf4a15799c3295",
       "landingX": 260,
       "cheekX": 258,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/RussianBlue/Blue/Overgrown/Young.png",
+      "stepSha256": "0120e6cc11c07cb9cdae7bc86dfddedeb9bb93f9fa196496f8451ee73aa54424"
     },
     {
       "id": "Sphynx/Cream",
@@ -2878,7 +3214,9 @@
       "momentSha256": "4ba2a611d144a58dddeba663c5c95210119527a118ef4add9c9b25a64330ad74",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Sphynx/Cream/Neat/Grown.png",
+      "stepSha256": "f5dd4b7f199b154d31f2cd156fbd472a51a3bff0aaa565d6c7951212f9cb38be"
     },
     {
       "id": "Sphynx/Cream",
@@ -2895,7 +3233,9 @@
       "momentSha256": "75cb435b80aa2b506155cded17f040c109adce5224f980b312714f192c1428e3",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Sphynx/Cream/Neat/Young.png",
+      "stepSha256": "f28bce621952b40e3e91c4a2c73ac51aa30843726d827b6a581bc506d3288f51"
     },
     {
       "id": "Sphynx/Gray",
@@ -2912,7 +3252,9 @@
       "momentSha256": "0f6be201f4599a1082cdb9de3b7e1203d0d43ac91c194617aa050436c09c0a12",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Sphynx/Gray/Neat/Grown.png",
+      "stepSha256": "987dd7875aa6ad1e5c74dd909a202fefff6945e00495fddf8a9b92d9adf3fd29"
     },
     {
       "id": "Sphynx/Gray",
@@ -2929,7 +3271,9 @@
       "momentSha256": "368e04585fd0bcc0f848de2cbf2325ef756f3044c31f2a24225b4abe392129f1",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Sphynx/Gray/Neat/Young.png",
+      "stepSha256": "52b567beb6534dbb312682629149489b546ebc4e9133aa4a294e3e433f7ff03b"
     },
     {
       "id": "Sphynx/Black",
@@ -2946,7 +3290,9 @@
       "momentSha256": "c17e07e884413244ddc9b5682f2e16c5150b34bb6995f91a54938f07de720004",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Sphynx/Black/Neat/Grown.png",
+      "stepSha256": "3661c5227ae87fac8c99cbd51a0b7beb752cd67d44d151ed0b72e2b620970ce2"
     },
     {
       "id": "Sphynx/Black",
@@ -2963,7 +3309,9 @@
       "momentSha256": "6d2a1faaef2848a6339369cd89f1bf4341639d9142e18ea8e2a12bfe70576424",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Sphynx/Black/Neat/Young.png",
+      "stepSha256": "ba8e6198485500fc6db07cf7aaffd4f297e275e0cd05d48e9995531ebf8eeda4"
     },
     {
       "id": "Street/Oyen",
@@ -2980,7 +3328,9 @@
       "momentSha256": "1d90de8ecff0830c0236f00d1ec0b620405eb87a6c90336599663dc0237dca2f",
       "landingX": 291,
       "cheekX": 281,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Street/Oyen/Neat/Grown.png",
+      "stepSha256": "4846576899a8ad2cc432d6a908da70eaf87a63e6124f2bfc1bd8d8577d273548"
     },
     {
       "id": "Street/Oyen",
@@ -2997,7 +3347,9 @@
       "momentSha256": "d351993c3a02ad5c9e3c445d008fe93af5f2ec9348bb28ac8f4ac7a5a5f8aade",
       "landingX": 260,
       "cheekX": 259,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Street/Oyen/Neat/Young.png",
+      "stepSha256": "fc81cacf615eb250861484096647b529776081a74708dbe34bf2a0dd273b9733"
     },
     {
       "id": "Street/OyenLean",
@@ -3014,7 +3366,9 @@
       "momentSha256": "882f9c69a360cbd8bafda00cadbafbe9c5614a9cc85a6de4f540ce72534138c0",
       "landingX": 296,
       "cheekX": 290,
-      "curlEdge": 274
+      "curlEdge": 274,
+      "stepFile": "Steps/Street/OyenLean/Neat/Grown.png",
+      "stepSha256": "65a7b9f458fa0784cc75bda8e8b15f07655ee439d590b155d2f604f1f974a005"
     },
     {
       "id": "Street/OyenLean",
@@ -3031,7 +3385,9 @@
       "momentSha256": "8d1e7e40044c40b68603d40dda0dca02dc378765e57b3fdb237a8936d82353a1",
       "landingX": 263,
       "cheekX": 266,
-      "curlEdge": 253
+      "curlEdge": 253,
+      "stepFile": "Steps/Street/OyenLean/Neat/Young.png",
+      "stepSha256": "8504e95c89dd5bbe1a5294cf0cee4f8c6f2c399a26d65318e3b9a7c71d047278"
     },
     {
       "id": "Street/Biskut",
@@ -3048,7 +3404,9 @@
       "momentSha256": "f60f8edbf45547b4f36afbda899ddad6ae2eb940dc60244ff364bbab275ede08",
       "landingX": 295,
       "cheekX": 289,
-      "curlEdge": 273
+      "curlEdge": 273,
+      "stepFile": "Steps/Street/Biskut/Neat/Grown.png",
+      "stepSha256": "60db71bd7a31bd9930ed8732bcaa346df5e907935f06a827eeeb5eaa0e33f602"
     },
     {
       "id": "Street/Biskut",
@@ -3065,7 +3423,9 @@
       "momentSha256": "ea2937a1baed6a640bf539b2a6545f092b2fd26e6b7b4d014e30ea2d620e882e",
       "landingX": 262,
       "cheekX": 265,
-      "curlEdge": 252
+      "curlEdge": 252,
+      "stepFile": "Steps/Street/Biskut/Neat/Young.png",
+      "stepSha256": "c9fb7045bcb53245f2eb3f7f5267bbfeec2b9e4a3aef271cdf0bb9751cce8821"
     },
     {
       "id": "Street/Susu",
@@ -3082,7 +3442,9 @@
       "momentSha256": "926aa9292d2551bd6a89d4a8e7794a80451507f80d5f25f18a6bf08b564c5793",
       "landingX": 277,
       "cheekX": 271,
-      "curlEdge": 258
+      "curlEdge": 258,
+      "stepFile": "Steps/Street/Susu/Neat/Grown.png",
+      "stepSha256": "8b50b33dc7d97ac8718d634e07197d4f4c719365b304f30a2fb45580cf693682"
     },
     {
       "id": "Street/Susu",
@@ -3099,7 +3461,9 @@
       "momentSha256": "b5f9c9c3b1193e020a49206b0e57b6f91fd00a319a00584f5f5f229687dc735d",
       "landingX": 249,
       "cheekX": 253,
-      "curlEdge": 242
+      "curlEdge": 242,
+      "stepFile": "Steps/Street/Susu/Neat/Young.png",
+      "stepSha256": "cb2e70efaa3eada20778379db44af446d17d217f1e3e2b44d72eaf86fbdb1d83"
     },
     {
       "id": "Street/Bara",
@@ -3116,7 +3480,9 @@
       "momentSha256": "eba780f5127b562e8814f3795967655ee9a3d19914f65359beecc4ecb57ab875",
       "landingX": 291,
       "cheekX": 283,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Street/Bara/Neat/Grown.png",
+      "stepSha256": "a99fd1c6b2db3f9bd214f2c3d1f17a6a74dbd7a85da741e0b653c24954390a82"
     },
     {
       "id": "Street/Bara",
@@ -3133,7 +3499,9 @@
       "momentSha256": "4e6c2b814f76108e03504d1eca8fd143a0cbc3c73ab381abf38bcb26a0318c9a",
       "landingX": 260,
       "cheekX": 261,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Street/Bara/Neat/Young.png",
+      "stepSha256": "d4a016985254e6d163a982cdfe3e266f6e51af1d6a53b080a39925e17db74f09"
     },
     {
       "id": "Neighborhood/Bean",
@@ -3150,7 +3518,9 @@
       "momentSha256": "863f24e0e68b82b079045042c7ffd39f11249e9a4b1e72415c01beb14d5d9c04",
       "landingX": 291,
       "cheekX": 285,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Neighborhood/Bean/Neat/Grown.png",
+      "stepSha256": "2ef770cb33e1a3bc00ee96539d80f1a50d243f06c066da85e3fbdaf0ede30dd6"
     },
     {
       "id": "Neighborhood/Bean",
@@ -3167,7 +3537,9 @@
       "momentSha256": "bea0d4686fd2a8c78228957f885cbe65f04b0aad59342980d3870cae96f14acd",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Neighborhood/Bean/Neat/Young.png",
+      "stepSha256": "053068acccc7650865d85fb60df1bdbdfcc27813096e8f4e5d4dd14e97ca850e"
     },
     {
       "id": "Neighborhood/Kopi",
@@ -3184,7 +3556,9 @@
       "momentSha256": "775065b4271b828a4686bcd39e64533d9700df18853e9d7fad9f71f6307d961a",
       "landingX": 296,
       "cheekX": 287,
-      "curlEdge": 272
+      "curlEdge": 272,
+      "stepFile": "Steps/Neighborhood/Kopi/Neat/Grown.png",
+      "stepSha256": "c88e00ade99a12d75f6ae5ac3b43f9570a7e55f5c4f28495c120f6d7feae28d2"
     },
     {
       "id": "Neighborhood/Kopi",
@@ -3201,7 +3575,9 @@
       "momentSha256": "b13ac87001133ceccfac1925ba1cf7380a3635d83e25cebf7ec89a31dd5c22fa",
       "landingX": 264,
       "cheekX": 264,
-      "curlEdge": 251
+      "curlEdge": 251,
+      "stepFile": "Steps/Neighborhood/Kopi/Neat/Young.png",
+      "stepSha256": "5af77d8559a374f792bf0b4e0cae30b81da03dd64cb33d46b74ad0bbedcf7b92"
     },
     {
       "id": "Neighborhood/Marble",
@@ -3218,7 +3594,9 @@
       "momentSha256": "3d0474d8fac91f7d519d17478c3157f3fda47a2e0458d6be10003d8090c18419",
       "landingX": 291,
       "cheekX": 282,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Neighborhood/Marble/Neat/Grown.png",
+      "stepSha256": "a9b85ca3e4edab39502a096d1dee003254ef971fba6c123b9520ad3c18742cf5"
     },
     {
       "id": "Neighborhood/Marble",
@@ -3235,7 +3613,9 @@
       "momentSha256": "706931f7ce472c4bf40bb65f34b28c46f9ad0b9d6d52f26c531b401eb2a627cd",
       "landingX": 260,
       "cheekX": 260,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Neighborhood/Marble/Neat/Young.png",
+      "stepSha256": "e89b1a98c85b48ac2462c958a4d5d64d5a293891151056c49e2ea49bdc2fa2e3"
     },
     {
       "id": "Neighborhood/Noodle",
@@ -3252,7 +3632,9 @@
       "momentSha256": "05dfa83f9f4c9ecb77a3c5a735cc6dd1fb343c79a604e8a7af202ea6f83ba7df",
       "landingX": 281,
       "cheekX": 276,
-      "curlEdge": 262
+      "curlEdge": 262,
+      "stepFile": "Steps/Neighborhood/Noodle/Neat/Grown.png",
+      "stepSha256": "0cfa14443e6f359def69a844052cc6f044a8d2e48a9b350d9b383c31291257e9"
     },
     {
       "id": "Neighborhood/Noodle",
@@ -3269,7 +3651,9 @@
       "momentSha256": "d9802725a218dc79e324016b270a486537bafb21340333afe4302c405a89aa05",
       "landingX": 252,
       "cheekX": 255,
-      "curlEdge": 243
+      "curlEdge": 243,
+      "stepFile": "Steps/Neighborhood/Noodle/Neat/Young.png",
+      "stepSha256": "e04412a2f3023e47ee22a84fafa339d762816fd98aaa8c81e9027367ba9639cc"
     },
     {
       "id": "Neighborhood/Pipit",
@@ -3286,7 +3670,9 @@
       "momentSha256": "00d90ce5761a79f44f5044f01e3c3ff5f2739b58efaf9a3e45c79d4310e66805",
       "landingX": 291,
       "cheekX": 284,
-      "curlEdge": 270
+      "curlEdge": 270,
+      "stepFile": "Steps/Neighborhood/Pipit/Neat/Grown.png",
+      "stepSha256": "1086c85e084caebc34c479173986e829290f9d44cd77fd5087e5fd361ad73d63"
     },
     {
       "id": "Neighborhood/Pipit",
@@ -3303,7 +3689,9 @@
       "momentSha256": "8f995e9900bcb73e23aed8ff068eb957590bd49aa5b00f809af06953200cb611",
       "landingX": 260,
       "cheekX": 262,
-      "curlEdge": 249
+      "curlEdge": 249,
+      "stepFile": "Steps/Neighborhood/Pipit/Neat/Young.png",
+      "stepSha256": "1dc802fc16896eb1da58adfeb15fc013b827d3448e680411961cc5f8c030b1bf"
     },
     {
       "id": "Neighborhood/Socks",
@@ -3320,7 +3708,9 @@
       "momentSha256": "c851950c09b04ba48e43799df2a3ee1d7f6ac6208b03a5d8a696aacca3adbecd",
       "landingX": 297,
       "cheekX": 288,
-      "curlEdge": 275
+      "curlEdge": 275,
+      "stepFile": "Steps/Neighborhood/Socks/Neat/Grown.png",
+      "stepSha256": "b6d42fcc42e9daf2a509cd199624b656e6006f2412033ba142a01ae66c4462f3"
     },
     {
       "id": "Neighborhood/Socks",
@@ -3337,7 +3727,9 @@
       "momentSha256": "ccef41422d968a51705d362d638b52c687a86be697795e75dd24b535a7d63a37",
       "landingX": 264,
       "cheekX": 264,
-      "curlEdge": 253
+      "curlEdge": 253,
+      "stepFile": "Steps/Neighborhood/Socks/Neat/Young.png",
+      "stepSha256": "783e88bd05dedbdcf18f8a698cee9eeea0bfdfe6be4de57446626ec68bf512d3"
     },
     {
       "id": "Neighborhood/Soot",
@@ -3354,7 +3746,9 @@
       "momentSha256": "378e79fd6dbd56f9c50c0c712082480f5086a8475f17bd2d6c7bdddeabd4bcfd",
       "landingX": 299,
       "cheekX": 292,
-      "curlEdge": 276
+      "curlEdge": 276,
+      "stepFile": "Steps/Neighborhood/Soot/Neat/Grown.png",
+      "stepSha256": "597be0f708cf6a5e09883895ac1ee4040c71cc6c7e1b9757647e31f806fe789d"
     },
     {
       "id": "Neighborhood/Soot",
@@ -3371,7 +3765,9 @@
       "momentSha256": "5ac76638fc53aa5e9929005e63c11dc2c3341dde03bb5ecde3eae598c2ea7ce9",
       "landingX": 265,
       "cheekX": 268,
-      "curlEdge": 254
+      "curlEdge": 254,
+      "stepFile": "Steps/Neighborhood/Soot/Neat/Young.png",
+      "stepSha256": "7118c24dd114aa10d8d54c955f4a88425346982e603f5094418c0ee3d268b1da"
     },
     {
       "id": "Neighborhood/Toast",
@@ -3388,7 +3784,9 @@
       "momentSha256": "a7319eb07e52a79fecc5ca9c79f3070ab1eb5df257ea8a347ebf5ac5381b2c02",
       "landingX": 299,
       "cheekX": 292,
-      "curlEdge": 276
+      "curlEdge": 276,
+      "stepFile": "Steps/Neighborhood/Toast/Neat/Grown.png",
+      "stepSha256": "9a72e930d4bdf1c35ae76dfb9649e86b5445c883b1dbf37351cb48992388abd4"
     },
     {
       "id": "Neighborhood/Toast",
@@ -3405,7 +3803,9 @@
       "momentSha256": "4c62032c72d21ed490fb38eb86d00241618ff779d8e71aff558f4d2997dcc79f",
       "landingX": 265,
       "cheekX": 268,
-      "curlEdge": 254
+      "curlEdge": 254,
+      "stepFile": "Steps/Neighborhood/Toast/Neat/Young.png",
+      "stepSha256": "3afd8ac8c308a06e91fd980e1c93693b8df0f0361a32fc52ad64567db21606e3"
     }
   ],
   "actions": {
@@ -3447,5 +3847,11 @@
       "Reach high",
       "Curl up"
     ]
+  },
+  "steps": {
+    "columns": 6,
+    "rows": 6,
+    "frameCount": 32,
+    "cyclePhases": 64
   }
 }

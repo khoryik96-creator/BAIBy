@@ -2,6 +2,18 @@
 
 Graphics and optional playback helpers for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
+## Version 4 • Olive and smoother walking
+
+Open **Review.html** and choose **Scratch** to compare Olive with the seated portrait. **BritishShorthair/Cream**, **Blue** and **Silver** use the new illustrated poses in all four atlases. Frame 34 uses the game portrait. Frame 37 uses the matching rest portrait mirrored to face right. The other 41 designs retain their earlier artwork. They still need a separate art review, especially the Domestic Shorthair's chest markings, Tabby's pale bib and Soot's long coat. The new British Shorthairs share pose drawings with age, fur volume and coat variations. Their action poses are drawn approximations of the portraits.
+
+**Replace all matching assets together.** The British Shorthair has a shorter stride and new contact positions. Import the matching catalog, base sheets, actions and moments even if you skip the optional Steps folder. Keep the original game portraits for static mode. Match the displayed height and floor of the seated cat to frame 34 before switching renderers. Do not fit each animation frame independently to its visible bounds.
+
+### Smoother playback
+
+All 200 sets have a **stepFile** with **stepSha256**. It adds 32 intermediate drawings between the existing walk poses. Each 2040 × 1440 sheet uses six columns and six rows. Slice 32 cells in row order using the same pivot as Sheets, with 1440 in place of 1920 for the height. Skip the last four cells. The cycle alternates Sheets[0], Steps[0], Sheets[1], Steps[1] through Steps[31], then wraps. The original pose IDs stay valid. Only the walk uses the extra sheet. Scratch adds a small continuous settling movement between paw contacts. Other actions remain timed key poses.
+
+Cache the 32 stepSprites for the active cat when memory permits. They add about 11.2 MiB at RGBA32. Pass null if unloaded. CatMotion.Frame still samples the 32 base frames in that case. The offline routine eases in and out using CatMotion.TravelFraction. If the movement driver already eases speed, keep using the actual signed displacement without applying easing again. Start with a steady 60 Hz update on device and profile frame pacing. An app that still loads the earlier atlas or ignores UseHalfStep will keep the earlier cadence.
+
 ## Five new street cats
 
 **Portraits/Street** contains the original YoungAwake, YoungRest, GrownAwake and GrownRest PNGs for Oyen, OyenLean, Biskut, Susu and Bara. Each folder matches the corresponding Street ID in catalog.json. Use the portraits for the original static poses and the matching **Sheets/Street**, **Actions/Street** and **Moments/Street** folders for movement and activities. The portraits are separate from the animation frame counts.
@@ -10,9 +22,9 @@ Graphics and optional playback helpers for integration review. Nothing here is l
 
 Download the complete folder. Start with **Moments.html** for the eight new behaviours. Open **Review.html** for the previous motion and yarn play. The viewer works offline. Switch between light and dark backgrounds to spot alpha edges. Tap the stage to play with the yarn ball. Routine shows a complete day, including a wash, a stretch and a nap. The action buttons repeat each sequence for inspection. Drag the slider or use −1 and +1 to inspect individual frames. The viewer samples the five new actions from CatActivity.cs at 100 Hz and uses a separate timeline for the overall routine. The C# helper uses the game's movement distance.
 
-**Lineup.png** shows the 44 adult designs. Each has a kitten as well. The 200 original atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 13,800 frames include derived variants and walk-cycle frames.
+**Lineup.png** shows the previous lineup before the British Shorthair redraw. Each has a kitten as well. The 200 original atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 6,400 additional walking phases bring the total to 20,200 cells including derived variants.
 
-| Group | Designs | Fur stages | Sets of three sheets |
+| Group | Designs | Fur stages | Sets of four sheets |
 |---|---:|---|---:|
 | Ten furred breeds from the game catalog | 28 | Neat, Fluffy, Overgrown | 168 |
 | Sphynx | 3 | Neat | 6 |
@@ -21,7 +33,7 @@ Download the complete folder. Start with **Moments.html** for the eight new beha
 
 Street includes Oyen, OyenLean, Biskut, Susu and Bara. Neighborhood includes Bean, Kopi, Marble, Noodle, Pipit, Socks, Soot and Toast. These 13 are extra art IDs that need mapping or registration in the game.
 
-Each sheet is a complete rendered cat. The collection uses 18 sets of illustrated key poses, with related designs sharing some anatomy. The walk uses moving leg, head and tail regions. Coat shades, kitten proportions and coat volume are derived variants. Treat these as side-view interpretations of the portraits. Markings can shift slightly across illustrated poses. Left-facing playback mirrors markings. There is no separate turn animation or set of fitted accessories.
+Each sheet is a complete rendered cat. The collection uses shared illustrated key poses, with related designs sharing some anatomy. The walk uses moving leg, head and tail regions. Coat shades, kitten proportions and coat volume are derived variants. Treat these as side-view interpretations of the portraits. Markings can shift slightly across illustrated poses. Left-facing playback mirrors markings. There is no separate turn animation or set of fitted accessories.
 
 ## Eight more behaviours in version 3
 
@@ -64,7 +76,7 @@ In PetVisuals.cs, pause the roaming timer, following and simulated steps while t
 
 ### Checks and limits
 
-All 600 sheet hashes were checked. The C# action samples cover all 1,600 combinations of the eight new behaviours and 200 entries. The browser preview uses the same samples at 60 Hz. The poses are discrete illustrations with timed movement, including mirrored turns. Some markings and proportions vary between drawings. No game scenes, saves or shop registrations are changed. Verify screen edges, tap interruption, target alignment and memory on device after integration.
+The previous release checked 600 sheets. The C# action samples cover all 1,600 combinations of the eight new behaviours and 200 entries. The browser preview uses the same samples at 60 Hz. The poses are discrete illustrations with timed movement, including mirrored turns. Some markings and proportions vary between drawings. No game scenes, saves or shop registrations are changed. Verify screen edges, tap interruption, target alignment and memory on device after integration.
 
 ## New actions in version 2
 
@@ -133,7 +145,8 @@ var motion = new CatMotion(entry.stridePx);
 
 ```csharp
 motion.Tick(goal, Time.unscaledDeltaTime, signedDeltaPixels, cellWidthPixels);
-walkRenderer.sprite = sprites[motion.Frame];
+walkRenderer.sprite = motion.UseHalfStep && stepSprites != null
+    ? stepSprites[motion.Frame] : sprites[motion.Frame];
 walkRenderer.flipX = motion.FlipX;
 walkRenderer.transform.localScale = new Vector3(
     baseScale.x, baseScale.y * motion.HeightScale, baseScale.z);
