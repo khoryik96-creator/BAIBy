@@ -17,6 +17,25 @@ namespace BAIby.Presentation
         private const float FirstVisit = 40;
         private const float VisitEvery = 150;
 
+        // A playtest flag on a Web preview URL (?visit=1): the first visit after a few seconds, then one every half minute.
+        private bool? quickVisits;
+
+        private bool QuickVisits
+        {
+            get
+            {
+                if (quickVisits.HasValue)
+                    return quickVisits.Value;
+                quickVisits = false;
+#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD
+                var url = UnityEngine.Application.absoluteURL ?? string.Empty;
+                var at = url.IndexOf("visit=1", System.StringComparison.Ordinal);
+                quickVisits = at > 0 && (url[at - 1] == '?' || url[at - 1] == '&');
+#endif
+                return quickVisits.Value;
+            }
+        }
+
         private void UpdateVisitors()
         {
             if (petStage == null || household == null)
@@ -37,7 +56,7 @@ namespace BAIby.Presentation
             }
 
             if (nextVisitAt < 0)
-                nextVisitAt = now + FirstVisit + (float)visitRandom.NextDouble() * 20;
+                nextVisitAt = now + (QuickVisits ? 3 : FirstVisit + (float)visitRandom.NextDouble() * 20);
             if (petStage.Visitor != null)
             {
                 if (petStage.VisitorShown && visitorHinted != petStage.Visitor)
@@ -49,14 +68,14 @@ namespace BAIby.Presentation
                         : $"A neighbourhood cat has come to see {pet.Name}! Tap the visitor to say hi.");
                 }
 
-                nextVisitAt = now + VisitEvery + (float)visitRandom.NextDouble() * 120;
+                nextVisitAt = now + (QuickVisits ? 30 : VisitEvery + (float)visitRandom.NextDouble() * 120);
                 return;
             }
 
             visitorHinted = null;
             if (now < nextVisitAt || IsSleepy(pet) || IsPoorly(pet))
                 return;
-            nextVisitAt = now + VisitEvery + (float)visitRandom.NextDouble() * 120;
+            nextVisitAt = now + (QuickVisits ? 30 : VisitEvery + (float)visitRandom.NextDouble() * 120);
             petStage.Invite(PickVisitor(), visitRandom.Next());
         }
 
