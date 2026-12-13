@@ -41,6 +41,18 @@ namespace BAIby.Character
         public SpriteRenderer Renderer => walk.Renderer;
         public bool Shown => step != Step.Loading && step != Step.Gone && walk.Renderer.enabled;
 
+        // Where it settles: this share of the room's width out from the middle, on its own side.
+        public const float SpotShare = .3f;
+
+        // The side of the room it keeps to: -1 left, 1 right.
+        public float Side => fromLeft ? -1 : 1;
+
+        // Coming in or settled (not loading or leaving): the pet gives it room on its side.
+        public bool Settling => (step == Step.In || step == Step.Stay) && placed;
+
+        // Half its standing length, in room units (known once it is drawn).
+        public float HalfLength { get; private set; }
+
         // A tap on it: hello back. A cat that has settled rolls over for you (if its moments came), otherwise it stays a
         // little longer.
         public void Greet(float now)
@@ -96,9 +108,10 @@ namespace BAIby.Character
             float size = standHeight / Mathf.Max(.01f, walk.StandHeight / CatWalk.PixelsPerUnit);
             float unit = size / CatWalk.PixelsPerUnit;
             float length = walk.StandLength * unit;
-            float side = fromLeft ? -1 : 1;
+            HalfLength = length * .5f;
+            float side = Side;
             float outside = home + side * (width * .5f + length * .7f);
-            float spot = home + side * width * .27f;
+            float spot = home + side * width * SpotShare;
             float speed = width * .17f;
             if (!placed)
             {

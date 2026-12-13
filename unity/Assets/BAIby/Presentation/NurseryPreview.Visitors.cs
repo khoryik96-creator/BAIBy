@@ -43,9 +43,10 @@ namespace BAIby.Presentation
                 if (petStage.VisitorShown && visitorHinted != petStage.Visitor)
                 {
                     visitorHinted = petStage.Visitor;
-                    ShowTopHint(NeighbourCats.Met(household.NeighboursMet, visitorHinted)
-                        ? $"{visitorHinted} from down the street is back to see {pet.Name}."
-                        : $"A neighbourhood cat has come to see {pet.Name}! Tap it to say hi.", "Paw", 4);
+                    // Said in the room's own line, where it stays until the next thing happens, so it isn't missed.
+                    PaintPetRoom(NeighbourCats.Met(household.NeighboursMet, visitorHinted)
+                        ? $"{visitorHinted} from down the street is back to see {pet.Name}. Tap {visitorHinted} to say hi again."
+                        : $"A neighbourhood cat has come to see {pet.Name}! Tap the visitor to say hi.");
                 }
 
                 nextVisitAt = now + VisitEvery + (float)visitRandom.NextDouble() * 120;
@@ -97,12 +98,12 @@ namespace BAIby.Presentation
             if (first)
             {
                 Sfx("chime", 0.8f);
-                ShowTopHint($"You met {name}! {NeighbourCats.Line(name)} Cat friends: " +
-                    $"{NeighbourCats.Count(household.NeighboursMet)} of {NeighbourCats.Names.Count} neighbours.", "Paw", 5);
+                PaintPetRoom($"You met {name}! {NeighbourCats.Line(name)} Cat friends: " +
+                    $"{NeighbourCats.Count(household.NeighboursMet)} of {NeighbourCats.Names.Count} neighbours, in the album.");
             }
             else
             {
-                ShowTopHint($"{name} blinks back at you. Hello again!", "Paw", 3);
+                PaintPetRoom($"{name} blinks back at you. Hello again!");
             }
 
             return true;

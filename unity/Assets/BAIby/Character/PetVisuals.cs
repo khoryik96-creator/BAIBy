@@ -302,7 +302,7 @@ namespace BAIby.Character
                 return false;
             float half = rect.width * .5f / Screen.width;
             float range = Mathf.Clamp(.5f - half - .03f, 0, .34f);
-            float to = Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range);
+            float to = KeepFromVisitor(Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range));
             // A shy pet comes only part of the way.
             if (trust == 0)
                 to = roamX + (to - roamX) * .55f;
@@ -1305,6 +1305,14 @@ namespace BAIby.Character
             // A cat with its side view is on the go: it walks about more, does its own things where it is, and now and
             // then turns to look at you; it never bounces about on the spot like the front drawing does.
             bool sideCat = SideReady && !swims && !(habitatBack != null && habitatBack.enabled);
+            // A neighbourhood cat coming in where the pet is: the pet stops what it is doing and makes room.
+            if (!busy && idleMove == IdleMove.None && !IsMoment(routine) && Crowded() && StartWalk())
+            {
+                EndRoutine();
+                idleMove = IdleMove.Wander;
+                idleStarted = now;
+            }
+
             if (!busy && idleMove == IdleMove.None && routine == Routine.None && now >= idleNext && sideCat)
             {
                 var roll = idleRandom.Next(20);
@@ -1859,6 +1867,8 @@ namespace BAIby.Character
 
             float start = SampleMoment(kind, 0).X;
             float end = SampleMoment(kind, duration).X;
+            bool visiting = VisitorEdge(out float edge, out float visitorSide);
+            float limit = sideHome + edge * visibleWidth;
             float unit = SideSize() / CatWalk.PixelsPerUnit;
             float reach = SideReach();
             // Where it ends, the front drawing takes over (a tap, care): that spot stays within the walk about's range.
@@ -1870,7 +1880,9 @@ namespace BAIby.Character
                 float a = origin + sign * min * unit, b = origin + sign * max * unit;
                 float stop = origin + sign * end * unit;
                 if (Mathf.Min(a, b) >= sideHome - reach && Mathf.Max(a, b) <= sideHome + reach &&
-                    Mathf.Abs(stop - sideHome) <= walk)
+                    Mathf.Abs(stop - sideHome) <= walk &&
+                    // and clear of a visiting cat
+                    (!visiting || (visitorSide < 0 ? Mathf.Min(a, b) >= limit : Mathf.Max(a, b) <= limit)))
                 {
                     momentOrigin = origin;
                     momentLeft = left;
@@ -2025,6 +2037,35 @@ namespace BAIby.Character
             routineTime = 0;
         }
 
+        // While a neighbourhood cat is coming in or settled: the furthest the pet's middle may go towards it (roamX, a share
+        // of the visible width from the middle), keeping the two cats apart, and the visitor's side (-1 left, 1 right).
+        private bool VisitorEdge(out float edge, out float visitorSide)
+        {
+            edge = visitorSide = 0;
+            if (visitor == null || !visitor.Settling || visibleWidth <= 0 || look == null)
+                return false;
+            visitorSide = visitor.Side;
+            float front = PoseWidth() * pixelScale * (float)RuntimeScale() * .5f;
+            float back = SideReady ? catWalk.StandLength * .5f * SideSize() / CatWalk.PixelsPerUnit : 0;
+            edge = visitorSide * (CatVisitor.SpotShare - (visitor.HalfLength + Mathf.Max(front, back)) / visibleWidth - .03f);
+            return true;
+        }
+
+        private float KeepFromVisitor(float to)
+        {
+            if (!VisitorEdge(out float edge, out float visitorSide))
+                return to;
+            return visitorSide < 0 ? Mathf.Max(to, edge) : Mathf.Min(to, edge);
+        }
+
+        // The pet stands where a visiting cat is coming to settle.
+        private bool Crowded()
+        {
+            if (!VisitorEdge(out float edge, out float visitorSide))
+                return false;
+            return visitorSide < 0 ? roamX < edge - .02f : roamX > edge + .02f;
+        }
+
         // How far from the middle (a share of the visible width) the pet may roam with its front drawing on screen.
         private float WalkRange()
         {
@@ -2039,10 +2080,22 @@ namespace BAIby.Character
             float range = WalkRange();
             if (range < .03f)
                 return false;
+            // While a neighbourhood cat is in, the pet keeps to its own side of the room.
+            float lo = -range, hi = range;
+            if (VisitorEdge(out float edge, out float visitorSide))
+            {
+                if (visitorSide < 0)
+                    lo = Mathf.Min(Mathf.Max(lo, edge), hi);
+                else
+                    hi = Mathf.Max(Mathf.Min(hi, edge), lo);
+            }
+
             float to = roamX;
-            for (int i = 0; i < 6 && Mathf.Abs(to - roamX) < range * .45f; i++)
-                to = ((float)idleRandom.NextDouble() * 2 - 1) * range;
-            if (Mathf.Abs(to - roamX) < .02f)
+            bool outOfBounds = roamX < lo - .01f || roamX > hi + .01f;
+            for (int i = 0; i < 6 && (Mathf.Abs(to - roamX) < (hi - lo) * .225f || to < lo || to > hi); i++)
+                to = lo + (float)idleRandom.NextDouble() * (hi - lo);
+            to = Mathf.Clamp(to, lo, hi);
+            if (Mathf.Abs(to - roamX) < .02f && !outOfBounds)
                 return false;
             roamFrom = roamX;
             roamTo = to;
