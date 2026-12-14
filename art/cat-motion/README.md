@@ -2,13 +2,15 @@
 
 Graphics and optional playback helpers for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
-## Version 7 • Breed silhouettes and softer fur
+## Version 8 • Cat motion and portrait art
+
+![Selected adult walk cycles](MotionPreview.webp)
 
 Open **AllCats.html** from the extracted folder. Each selection shows the seated reference beside the moving cat, with an individual button for every frame. The first 64 frames show the walk in playback order. The remaining 37 frames show poses. The numbers in this art viewer are display positions. Use the atlas IDs below for integration. **Review.html** and **Moments.html** show playback with props and timing.
 
-The collection has 44 designs, 200 age and coat sets, 800 transparent atlases and 20,200 populated frames. The 41 non-British designs return to the earlier side-view animation with smoother fur shading, quieter highlights and clearer outlines. The 18 British Shorthair sets use the illustrated Olive poses with a slightly fuller chest and belly. This change supersedes the common kitten shape in version 6.
+The collection has 44 designs, 200 age and coat sets, 800 transparent atlases and 20,200 frames. [Compare all 44 portraits and seven illustrated poses](Studies/Compare.jpg). [Review the key poses](Studies). The playable sheets include both Oyen builds, all three British Shorthair colours, and all eight Neighborhood cats.
 
-Choose **Compare original** to see the original neat-coat portrait of the selected cat and age. The default left panel shows the seated animation frame. The side profiles still differ from the front-facing portraits. Some related designs share pose art, including several striped shorthairs. Individual fur strokes, eyes and spots can vary between the profiles and the original portraits.
+Choose **Compare original** for the original neat-coat portrait at the selected age. Frame 34 uses the original seated artwork for the selected age and coat. New pose illustrations guide walking, grooming, resting, scratching, reaching, stretching and rolling. The walk uses animated limbs, head and tail, with shorter strides for stockier cats. The art shares key poses across ages and fur levels. Kittens and longer coats use derived proportions and silhouettes. Individual markings, relative sizes, the face angle and fur detail may shift across poses. Some secondary actions use variations on the same key drawing.
 
 **Replace the four matching atlases and the catalog together.** Use stridePx, pawX, pawY, landingX, cheekX and curlEdge from the same version. Keep the original portrait for the profile screen. To avoid a change of angle or illustration style when the cat stops moving, hold Sheets frame 34 while seated and frame 37 while asleep. Use zero-based atlas indexes. Use the same full-cell scale for the whole animation. Retain the old installed assets until the new set loads. This art branch leaves the live game unchanged.
 
@@ -16,7 +18,7 @@ Choose **Compare original** to see the original neat-coat portrait of the select
 
 **RoomStill** contains 400 transparent PNGs for rooms that use a separate static image. The catalog gives seatedFile and sleepFile for each design, age and fur state. They are pixel-identical to cells 34 and 37 from that set. Match the 340 × 240 canvas, pivot and facing direction used for animation. The game can hold the cells directly if they are already loaded. The viewer defaults to the same seated frame. Use **Compare original** to see the older front-facing artwork.
 
-Keep the original portrait files for the collection and naming screens. If a room has been displaying an older portrait when a walk ends, switching to these stills prevents an abrupt change in face, coat or proportion. Existing face and accessory overlays fitted to the original portraits need separate placement for a side view.
+Keep the original portraits for collection and naming screens. Use the matching room sprites to hold the seated and sleeping poses. Recheck old accessory overlays for moving poses.
 
 ### Smoother playback
 
@@ -43,7 +45,7 @@ Download the complete folder. Start with **Moments.html** for the eight new beha
 
 Street includes Oyen, OyenLean, Biskut, Susu and Bara. Neighborhood includes Bean, Kopi, Marble, Noodle, Pipit, Socks, Soot and Toast. These 13 are extra art IDs that need mapping or registration in the game.
 
-Each sheet is a complete rendered cat. The collection uses shared illustrated key poses, with related designs sharing some anatomy. The walk uses moving leg, head and tail regions. Coat shades, kitten proportions and coat volume are derived variants. Treat these as side-view interpretations of the portraits. Markings can shift slightly across illustrated poses. Left-facing playback mirrors markings. There is no separate turn animation or set of fitted accessories.
+Each sheet contains complete rendered cats. Left-facing playback mirrors the coat markings. This set does not include separate turn frames or motion-specific accessory layers.
 
 ## Eight more behaviours in version 3
 
@@ -86,7 +88,7 @@ In PetVisuals.cs, pause the roaming timer, following and simulated steps while t
 
 ### Checks and limits
 
-The previous release checked 600 sheets. The C# action samples cover all 1,600 combinations of the eight new behaviours and 200 entries. The browser preview uses the same samples at 60 Hz. The poses are discrete illustrations with timed movement, including mirrored turns. Some markings and proportions vary between drawings. No game scenes, saves or shop registrations are changed. Verify screen edges, tap interruption, target alignment and memory on device after integration.
+See [ArtChecks.json](ArtChecks.json) for the export checks. The C# action samples cover all 1,600 combinations of the eight new behaviours and 200 entries. The browser preview uses the same samples at 60 Hz. The poses are discrete illustrations with timed movement, including mirrored turns. Some markings and proportions vary between drawings. No game scenes, saves or shop registrations are changed. Verify screen edges, tap interruption, target alignment and memory on device after integration.
 
 ## New actions in version 2
 
@@ -175,7 +177,7 @@ walkRenderer.transform.localScale = new Vector3(
 
 Choose Stand or Sit for a short break. Groom runs one wash and stays seated until a new goal. Wait for GroomComplete when chaining into Sleep. Calling the cat out of a wash lowers its paw first. Sleep is visual only. The helper does not write game state.
 
-The helper was exercised outside Unity. In the game, check motion on slopes and at room edges, stops mid-stride, left and right travel, rapid wake or wash interruptions, pet switching, sprite scale and floor alignment. Confirm that no old animation layers remain visible and profile target phones before shipping.
+This art delivery has not been tested inside Unity. In the game, check motion on slopes and at room edges, stops mid-stride, left and right travel, rapid wake or wash interruptions, pet switching, sprite scale and floor alignment. Confirm that no old animation layers remain visible and profile target phones before shipping.
 
 ## Review scope
 
