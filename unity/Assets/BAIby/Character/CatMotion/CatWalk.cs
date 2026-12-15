@@ -23,6 +23,11 @@ namespace BAIby.Character
         // Pinned to the commit that added the collection, so a build never meets sheets that changed under its catalog.
         public const string RemoteBase =
             "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/9fbb8485c53cd795e6997671a02229f93a1540cb/art/cat-motion/";
+        // The dog motion pack (art/dog-motion): one sheet of 32 poses per dog, four across, pinned the same way.
+        public const string DogRemoteBase =
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/b50c4561dc74eea1eba12b1c1cb8828cb6e646ba/art/dog-motion/";
+        public const int DogFrames = 32;
+        private const int DogColumns = 4;
         public const int Cell = 340;
         public const int CellHeight = 240;
         private const int Floor = 27;
@@ -36,6 +41,7 @@ namespace BAIby.Character
         public const float PixelsPerUnit = 100;
 
         private static Dictionary<string, Entry> catalog;
+        private static Dictionary<string, Entry> dogCatalog;
 
         private readonly MonoBehaviour host;
         private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames + MomentFrames + StepFrames];
@@ -140,7 +146,10 @@ namespace BAIby.Character
         // The seated pose's height in pixels (frame 34, drawn from the front portrait), for matching the portrait's size.
         public float SeatHeight { get; private set; }
 
-        public Sprite Frame(int index) => Ready && index >= 0 && index < FirstStep ? frames[index] : null;
+        public Sprite Frame(int index) => Ready && index >= 0 && index < (Shown != null && Shown.dog ? DogFrames : FirstStep) ? frames[index] : null;
+
+        // The loaded sheet is a dog's (DogMotion's 32 poses), not a cat's.
+        public bool IsDog => Ready && Shown != null && Shown.dog;
 
         // A frame from CatMotion: a walk frame's in-between drawing when it asks for the half step and it is loaded.
         public Sprite Frame(int index, bool halfStep) =>
@@ -151,7 +160,8 @@ namespace BAIby.Character
         {
             // Each street cat is its own design (Street/Oyen and so on); other breeds are listed as Breed/Coat.
             var id = breed == PetBreed.StreetCat ? StreetCats.MotionId(coat) : breed + "/" + coat;
-            var next = species == Species.Cat ? Lookup(id, stage, fur) : null;
+            var next = species == Species.Cat ? Lookup(id, stage, fur)
+                : species == Species.Dog ? LookupIn(DogCatalog(), breed + "/" + coat, stage, fur) : null;
             Request(next);
         }
 
@@ -166,7 +176,7 @@ namespace BAIby.Character
             Clear();
             key = nextKey;
             if (next != null && host != null && host.isActiveAndEnabled)
-                loading = host.StartCoroutine(Load(next, nextKey));
+                loading = host.StartCoroutine(next.dog ? LoadDog(next, nextKey) : Load(next, nextKey));
         }
 
         // Frees the sheets and the renderers too (a visitor that has gone).
@@ -185,7 +195,7 @@ namespace BAIby.Character
                 return;
             var entry = Find(key);
             if (entry != null)
-                loading = host.StartCoroutine(Load(entry, key));
+                loading = host.StartCoroutine(entry.dog ? LoadDog(entry, key) : Load(entry, key));
         }
 
         public void Clear()
@@ -207,6 +217,37 @@ namespace BAIby.Character
             assets.Clear();
         }
 
+        // A dog's single sheet: 32 poses, four across, on the same 340 by 240 cells and floor line as the cats'.
+        private IEnumerator LoadDog(Entry entry, string wanted)
+        {
+            byte[] sheet = null;
+            yield return Fetch(entry.file, bytes => sheet = bytes, true);
+            loading = null;
+            if (key != wanted || sheet == null)
+                yield break;
+            try
+            {
+                var texture = Decode(sheet, entry.file);
+                var stand = Bounds(texture, 4, DogColumns);
+                StandHeight = stand.height;
+                StandLength = stand.width;
+                SeatHeight = Bounds(texture, 20, DogColumns).height;
+                Slice(texture, DogColumns, DogFrames, 0);
+                texture.Apply(false, true);
+                HasMoments = HasSteps = false;
+                Shown = entry;
+                Ready = true;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("The dog motion sheet for " + entry.id + " could not be used: " + error.Message);
+                foreach (var asset in assets)
+                    UnityEngine.Object.Destroy(asset);
+                assets.Clear();
+                Array.Clear(frames, 0, frames.Length);
+            }
+        }
+
         private IEnumerator Load(Entry entry, string wanted)
         {
             byte[] sheet = null, actions = null, moments = null, steps = null;
@@ -225,7 +266,7 @@ namespace BAIby.Character
                 var baseTexture = Decode(sheet, entry.file);
                 var actionTexture = Decode(actions, entry.actionFile);
                 Measure(baseTexture);
-                SeatHeight = Bounds(baseTexture, 34).height;
+                SeatHeight = Bounds(baseTexture, 34, 6).height;
                 Slice(baseTexture, 6, BaseFrames, 0);
                 Slice(actionTexture, 3, ActionFrames, BaseFrames);
                 baseTexture.Apply(false, true);
@@ -261,17 +302,18 @@ namespace BAIby.Character
             }
         }
 
-        private static IEnumerator Fetch(string file, Action<byte[]> done)
+        private static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false)
         {
 #if UNITY_EDITOR
-            var local = System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath, "../../art/cat-motion", file));
+            var local = System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath,
+                dog ? "../../art/dog-motion" : "../../art/cat-motion", file));
             if (System.IO.File.Exists(local))
             {
                 done(System.IO.File.ReadAllBytes(local));
                 yield break;
             }
 #endif
-            using (var request = UnityWebRequest.Get(RemoteBase + file))
+            using (var request = UnityWebRequest.Get((dog ? DogRemoteBase : RemoteBase) + file))
             {
                 yield return request.SendWebRequest();
                 if (request.result == UnityWebRequest.Result.Success)
@@ -313,15 +355,15 @@ namespace BAIby.Character
         // The drawn bounds of the standing pose (frame 32: column 2, row 5).
         private void Measure(Texture2D texture)
         {
-            var stand = Bounds(texture, 32);
+            var stand = Bounds(texture, 32, 6);
             StandHeight = stand.height;
             StandLength = stand.width;
         }
 
         // A base frame's drawn width and height above the floor line, in pixels.
-        private static (int width, int height) Bounds(Texture2D texture, int frame)
+        private static (int width, int height) Bounds(Texture2D texture, int frame, int columns)
         {
-            int x0 = frame % 6 * Cell, y0 = texture.height - (frame / 6 + 1) * CellHeight;
+            int x0 = frame % columns * Cell, y0 = texture.height - (frame / columns + 1) * CellHeight;
             var pixels = texture.GetPixels(x0, y0, Cell, CellHeight);
             int top = -1, left = Cell, right = -1, bottom = CellHeight;
             for (int y = 0; y < CellHeight; y++)
@@ -340,9 +382,10 @@ namespace BAIby.Character
             return (right < 0 ? 220 : right - left, top < 0 ? 150 : top - Mathf.Max(bottom, Floor - 4));
         }
 
-        private static Entry Lookup(string id, PetStage stage, CoatState fur)
+        private static Entry Lookup(string id, PetStage stage, CoatState fur) => LookupIn(Catalog(), id, stage, fur);
+
+        private static Entry LookupIn(Dictionary<string, Entry> all, string id, PetStage stage, CoatState fur)
         {
-            var all = Catalog();
             // A hairless cat (Sphynx) and the street cats have only a neat coat.
             if (all.TryGetValue(Key(id, stage, fur), out var entry) || all.TryGetValue(Key(id, stage, CoatState.Neat), out entry))
                 return entry;
@@ -354,20 +397,25 @@ namespace BAIby.Character
             foreach (var entry in Catalog().Values)
                 if (entry.file == file)
                     return entry;
+            foreach (var entry in DogCatalog().Values)
+                if (entry.file == file)
+                    return entry;
             return null;
         }
 
         private static string Key(string id, PetStage stage, CoatState fur) => id + "|" + stage + "|" + fur;
 
-        private static Dictionary<string, Entry> Catalog()
+        private static Dictionary<string, Entry> Catalog() => catalog ?? (catalog = ReadCatalog("BAIby/CatMotion/catalog", false));
+
+        private static Dictionary<string, Entry> DogCatalog() => dogCatalog ?? (dogCatalog = ReadCatalog("BAIby/DogMotion/catalog", true));
+
+        private static Dictionary<string, Entry> ReadCatalog(string path, bool dog)
         {
-            if (catalog != null)
-                return catalog;
-            catalog = new Dictionary<string, Entry>();
-            var asset = Resources.Load<TextAsset>("BAIby/CatMotion/catalog");
+            var catalog = new Dictionary<string, Entry>();
+            var asset = Resources.Load<TextAsset>(path);
             if (asset == null)
             {
-                Debug.LogWarning("The cat motion catalog is missing, so cats keep their front-facing drawings.");
+                Debug.LogWarning("The " + (dog ? "dog" : "cat") + " motion catalog is missing, so they keep their front-facing drawings.");
                 return catalog;
             }
 
@@ -376,11 +424,14 @@ namespace BAIby.Character
                 var file = JsonUtility.FromJson<CatalogFile>(asset.text);
                 foreach (var entry in file.entries ?? Array.Empty<Entry>())
                     if (Enum.TryParse<PetStage>(entry.stage, out var stage) && Enum.TryParse<CoatState>(entry.fur, out var fur))
+                    {
+                        entry.dog = dog;
                         catalog[Key(entry.id, stage, fur)] = entry;
+                    }
             }
             catch (Exception error)
             {
-                Debug.LogWarning("The cat motion catalog could not be read: " + error.Message);
+                Debug.LogWarning("The " + (dog ? "dog" : "cat") + " motion catalog could not be read: " + error.Message);
             }
 
             Resources.UnloadAsset(asset);
@@ -409,6 +460,10 @@ namespace BAIby.Character
             public int cheekX;
             public int curlEdge;
             public string stepFile;
+            // A dog's (DogMotion): where its nose and its sleeping back end, in cell pixels.
+            public int sniffEdge;
+            public int sleepEdge;
+            [NonSerialized] public bool dog;
         }
     }
 }
