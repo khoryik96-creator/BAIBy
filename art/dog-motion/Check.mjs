@@ -24,3 +24,14 @@ for(const id of ids) for(const stage of ['Young','Grown']) for(const fur of ['Ne
 }
 for(const prop of ['Ball','Open','Folded','Bassinet'])assert.ok(read('Props/'+prop+'.png').length>0);
 console.log('Verified dog motion sheets, identifiers, anchors, checksums and props.');
+const stillPaths=new Set();
+for(const e of entries)for(const name of ['awake','sleep']){
+    const path=e[name+'File'];
+    assert.equal(path,'Room/'+e.id+'/'+e.stage+'_'+e.fur+'_'+name+'.png');
+    const png=read(path);
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[width,height],path);
+    assert.equal(createHash('sha256').update(png).digest('hex'),e[name+'Sha256'],path);
+    stillPaths.add(path);
+}
+assert.equal(stillPaths.size,432);
+console.log('Verified all 432 matching room stills.');
