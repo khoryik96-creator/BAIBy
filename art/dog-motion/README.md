@@ -1,6 +1,8 @@
-# BAIby · A dog’s day
+# BAIby · A dog’s day, cartoon edition
 
-[Watch the 16 activities](Preview.mp4) or [compare all 36 coats](Lineup.png).
+[Compare portraits and poses](Comparison.png) · [See all 36 coats](Lineup.png) · [Watch the 16 activities](Preview.mp4)
+
+Version 3 brings the moving dogs closer to their portrait art with chocolate outlines, glossy eyes and simple areas of light and shade. The poses, activity timing, sheet paths and cell dimensions use the original format. Update **Sheets**, **Room**, **catalog.json** and **Review.html** together. The new silhouettes change the positions used for ball pickup and the nap. The [detailed edition](https://github.com/khoryik96-creator/BAIBy/tree/art/dog-motion-detail/art/dog-motion) is still available.
 
 Download this folder and open **Review.html** locally. It works offline with the **Sheets** and **Props** folders beside it. Pick a coat, age, grooming stage and action. Tap the scene to replay or drag the slider to inspect each pose. Use **Face left** to mirror the entire scene.
 
@@ -14,6 +16,10 @@ There are 12 breeds, 36 breed and coat combinations, two ages and three coat sta
 | Fetch, chase butterfly, chew a bone, belly roll | Ball pickup and return, a tracking jump, two bite poses and a back roll |
 | Hello, give paw, sit pretty, little howl | Head tilts, one raised paw, both paws up and a lifted muzzle |
 | Ear scratch, lick paw, shake off, nap by baby | Hind paw raised to the ear, front paw wash, ear shake, yawn and nap |
+
+## Seamless room poses
+
+Use **awakeFile** for a front-facing sit and **sleepFile** for a nap. The 432 transparent PNGs in **Room** match frames 20 and 13 pixel for pixel. If the sheet is already resident, use those frames directly to save memory. Keep the same floor pivot and scale when switching from idle to motion. Use the original high-resolution portraits for menus. The comparison sheets enlarge the portrait column for reference.
 
 ## Integration notes for Claude
 
