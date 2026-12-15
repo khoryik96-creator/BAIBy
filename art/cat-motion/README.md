@@ -2,17 +2,41 @@
 
 Graphics and optional playback helpers for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
+## Version 8 • Cat motion and portrait art
+
+![Selected adult walk cycles](MotionPreview.webp)
+
+Open **AllCats.html** from the extracted folder. Each selection shows the seated reference beside the moving cat, with an individual button for every frame. The first 64 frames show the walk in playback order. The remaining 37 frames show poses. The numbers in this art viewer are display positions. Use the atlas IDs below for integration. **Review.html** and **Moments.html** show playback with props and timing.
+
+The collection has 44 designs, 200 age and coat sets, 800 transparent atlases and 20,200 frames. [Compare all 44 portraits and seven illustrated poses](Studies/Compare.jpg). [Review the key poses](Studies). The playable sheets include both Oyen builds, all three British Shorthair colours, and all eight Neighborhood cats.
+
+Choose **Compare original** for the original neat-coat portrait at the selected age. Frame 34 uses the original seated artwork for the selected age and coat. New pose illustrations guide walking, grooming, resting, scratching, reaching, stretching and rolling. The walk uses animated limbs, head and tail, with shorter strides for stockier cats. The art shares key poses across ages and fur levels. Kittens and longer coats use derived proportions and silhouettes. Individual markings, relative sizes, the face angle and fur detail may shift across poses. Some secondary actions use variations on the same key drawing.
+
+**Replace the four matching atlases and the catalog together.** Use stridePx, pawX, pawY, landingX, cheekX and curlEdge from the same version. Keep the original portrait for the profile screen. To avoid a change of angle or illustration style when the cat stops moving, hold Sheets frame 34 while seated and frame 37 while asleep. Use zero-based atlas indexes. Use the same full-cell scale for the whole animation. Retain the old installed assets until the new set loads. This art branch leaves the live game unchanged.
+
+### Matching room stills
+
+**RoomStill** contains 400 transparent PNGs for rooms that use a separate static image. The catalog gives seatedFile and sleepFile for each design, age and fur state. They are pixel-identical to cells 34 and 37 from that set. Match the 340 × 240 canvas, pivot and facing direction used for animation. The game can hold the cells directly if they are already loaded. The viewer defaults to the same seated frame. Use **Compare original** to see the older front-facing artwork.
+
+Keep the original portraits for collection and naming screens. Use the matching room sprites to hold the seated and sleeping poses. Recheck old accessory overlays for moving poses.
+
+### Smoother playback
+
+All 200 sets have a **stepFile** with **stepSha256**. It adds 32 intermediate drawings between the existing walk poses. Each 2040 × 1440 sheet uses six columns and six rows. Slice 32 cells in row order using the same pivot as Sheets, with 1440 in place of 1920 for the height. Skip the last four cells. The cycle alternates Sheets[0], Steps[0], Sheets[1], Steps[1] through Steps[31], then wraps. The original pose IDs stay valid. Only the walk uses the extra sheet. Scratch adds a small continuous settling movement between paw contacts. Other actions remain timed key poses.
+
+Cache the 32 stepSprites for the active cat when memory permits. They add about 11.2 MiB at RGBA32. Pass null if unloaded. CatMotion.Frame still samples the 32 base frames in that case. The offline routine eases in and out using CatMotion.TravelFraction. If the movement driver already eases speed, keep using the actual signed displacement without applying easing again. Start with a steady 60 Hz update on device and profile frame pacing. An app that still loads the earlier atlas or ignores UseHalfStep will keep the earlier cadence.
+
 ## Five new street cats
 
-**Portraits/Street** contains the original YoungAwake, YoungRest, GrownAwake and GrownRest PNGs for Oyen, OyenLean, Biskut, Susu and Bara. Each folder matches the corresponding Street ID in catalog.json. Use the portraits for the original static poses and the matching **Sheets/Street**, **Actions/Street** and **Moments/Street** folders for movement and activities. The portraits are separate from the animation frame counts.
+**Portraits/Street** contains the original YoungAwake, YoungRest, GrownAwake and GrownRest PNGs for Oyen, OyenLean, Biskut, Susu and Bara. Each folder matches the corresponding Street ID in catalog.json. Use these for the original menu portraits and the matching **Sheets/Street**, **Actions/Street** and **Moments/Street** folders for movement and activities. The portraits are separate from the animation frame counts.
 
 ## Review the art
 
 Download the complete folder. Start with **Moments.html** for the eight new behaviours. Open **Review.html** for the previous motion and yarn play. The viewer works offline. Switch between light and dark backgrounds to spot alpha edges. Tap the stage to play with the yarn ball. Routine shows a complete day, including a wash, a stretch and a nap. The action buttons repeat each sequence for inspection. Drag the slider or use −1 and +1 to inspect individual frames. The viewer samples the five new actions from CatActivity.cs at 100 Hz and uses a separate timeline for the overall routine. The C# helper uses the game's movement distance.
 
-**Lineup.png** shows the 44 adult designs. Each has a kitten as well. The 200 original atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 13,800 frames include derived variants and walk-cycle frames.
+**Lineup.png** shows the current seated and walking poses for the 44 adult designs. Each has a kitten as well. The 200 base atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 6,400 additional walking phases bring the total to 20,200 cells including derived variants.
 
-| Group | Designs | Fur stages | Sets of three sheets |
+| Group | Designs | Fur stages | Sets of four sheets |
 |---|---:|---|---:|
 | Ten furred breeds from the game catalog | 28 | Neat, Fluffy, Overgrown | 168 |
 | Sphynx | 3 | Neat | 6 |
@@ -21,7 +45,7 @@ Download the complete folder. Start with **Moments.html** for the eight new beha
 
 Street includes Oyen, OyenLean, Biskut, Susu and Bara. Neighborhood includes Bean, Kopi, Marble, Noodle, Pipit, Socks, Soot and Toast. These 13 are extra art IDs that need mapping or registration in the game.
 
-Each sheet is a complete rendered cat. The collection uses 18 sets of illustrated key poses, with related designs sharing some anatomy. The walk uses moving leg, head and tail regions. Coat shades, kitten proportions and coat volume are derived variants. Treat these as side-view interpretations of the portraits. Markings can shift slightly across illustrated poses. Left-facing playback mirrors markings. There is no separate turn animation or set of fitted accessories.
+Each sheet contains complete rendered cats. Left-facing playback mirrors the coat markings. This set does not include separate turn frames or motion-specific accessory layers.
 
 ## Eight more behaviours in version 3
 
@@ -64,7 +88,7 @@ In PetVisuals.cs, pause the roaming timer, following and simulated steps while t
 
 ### Checks and limits
 
-All 600 sheet hashes were checked. The C# action samples cover all 1,600 combinations of the eight new behaviours and 200 entries. The browser preview uses the same samples at 60 Hz. The poses are discrete illustrations with timed movement, including mirrored turns. Some markings and proportions vary between drawings. No game scenes, saves or shop registrations are changed. Verify screen edges, tap interruption, target alignment and memory on device after integration.
+See [ArtChecks.json](ArtChecks.json) for the export checks. The C# action samples cover all 1,600 combinations of the eight new behaviours and 200 entries. The browser preview uses the same samples at 60 Hz. The poses are discrete illustrations with timed movement, including mirrored turns. Some markings and proportions vary between drawings. No game scenes, saves or shop registrations are changed. Verify screen edges, tap interruption, target alignment and memory on device after integration.
 
 ## New actions in version 2
 
@@ -133,7 +157,8 @@ var motion = new CatMotion(entry.stridePx);
 
 ```csharp
 motion.Tick(goal, Time.unscaledDeltaTime, signedDeltaPixels, cellWidthPixels);
-walkRenderer.sprite = sprites[motion.Frame];
+walkRenderer.sprite = motion.UseHalfStep && stepSprites != null
+    ? stepSprites[motion.Frame] : sprites[motion.Frame];
 walkRenderer.flipX = motion.FlipX;
 walkRenderer.transform.localScale = new Vector3(
     baseScale.x, baseScale.y * motion.HeightScale, baseScale.z);
@@ -152,8 +177,8 @@ walkRenderer.transform.localScale = new Vector3(
 
 Choose Stand or Sit for a short break. Groom runs one wash and stays seated until a new goal. Wait for GroomComplete when chaining into Sleep. Calling the cat out of a wash lowers its paw first. Sleep is visual only. The helper does not write game state.
 
-The helper was exercised outside Unity. In the game, check motion on slopes and at room edges, stops mid-stride, left and right travel, rapid wake or wash interruptions, pet switching, sprite scale and floor alignment. Confirm that no old animation layers remain visible and profile target phones before shipping.
+This art delivery has not been tested inside Unity. In the game, check motion on slopes and at room edges, stops mid-stride, left and right travel, rapid wake or wash interruptions, pet switching, sprite scale and floor alignment. Confirm that no old animation layers remain visible and profile target phones before shipping.
 
 ## Review scope
 
-The original motion export check covered every base sheet and frame. It verified the catalog hashes, sheet dimensions, 44 distinct populated frames per sheet, four empty cells and no visible contact with the canvas edges. The last visible pixel row was between 210 and 214 across the set. The walking sequence was checked for detached areas, jumps in visible area and paw contact. Visual review sampled each sheet and compared key actions across all 44 designs. It did not include a manual inspection of every frame at full resolution or device testing.
+The export check covers PNG integrity, transparency, image dimensions, empty padding cells, nonempty frames, visible contact with the frame edges, within-set duplicates and the walking floor line. Visual review samples representative poses. Automated frame checks cover every set. These checks do not replace testing on device. Review any accessory overlays, changes between seated and moving poses, the toy contacts, and memory use on the target phones.

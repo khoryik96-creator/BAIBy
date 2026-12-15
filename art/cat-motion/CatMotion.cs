@@ -25,10 +25,24 @@ public sealed class CatMotion
     }
 
     public int Frame { get; private set; } = 32;
+    // Odd phases use Steps at Frame. Without Steps, Frame remains a valid base sprite.
+    public bool UseHalfStep { get; private set; }
     public bool FlipX { get; private set; }
     public bool ReadyToWalk => posture == 0 && washing < 0;
     public bool GroomComplete => washed;
     public float HeightScale { get; private set; } = 1f;
+
+    // Map a linear path timer to distance with smooth starts and stops.
+    // Apply this once to the absolute progress, then pass actual displacement to Tick.
+    public static float TravelFraction(float progress)
+    {
+        const float ramp = .16f;
+        float u = Math.Max(0f, Math.Min(1f, progress));
+        if (u > 1f - ramp) return 1f - TravelFraction(1f - u);
+        if (u >= ramp) return (u - ramp * .5f) / (1f - ramp);
+        float t = u / ramp;
+        return ramp * t * t * t * (1f - .5f * t) / (1f - ramp);
+    }
 
     // Call once per update. Pass zero travel until ReadyToWalk, then the actual
     // signed displacement this tick. Use identical units for travel and width.
@@ -39,12 +53,15 @@ public sealed class CatMotion
         if (goal != previousGoal && washing < 0) elapsed = 0;
         previousGoal = goal;
         if (goal != Goal.Groom) washed = false;
+        UseHalfStep = false;
         HeightScale = 1f;
         if (goal == Goal.Walk && ReadyToWalk && travel != 0)
         {
             FlipX = travel < 0;
             phase = (phase + Math.Abs(travel) / (canvasWidth * strideFraction)) % 1f;
-            Frame = (int)(phase * 32);
+            int step = (int)(phase * 64);
+            Frame = step / 2;
+            UseHalfStep = (step & 1) != 0;
             elapsed = 0;
             return;
         }
