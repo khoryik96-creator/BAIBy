@@ -76,7 +76,19 @@ namespace BAIby.Character
                     return;
                 case Kind.Scratch:
                     for (int n = 0; n < Stops.Length; n++)
-                        if (time < Stops[n]) { Frame = Scratches[n]; return; }
+                        if (time < Stops[n])
+                        {
+                            Frame = Scratches[n];
+                            // Keep the paws anchored. Let the neck settle into the next contact.
+                            if (n > 0 && n + 1 < Stops.Length)
+                            {
+                                float u = Ease((time - Stops[n-1]) / (Stops[n] - Stops[n-1]));
+                                float a = Scratches[n] == 45 ? .009f : Scratches[n] == 46 ? -.012f : 0f;
+                                float b = Scratches[n+1] == 45 ? .009f : Scratches[n+1] == 46 ? -.012f : 0f;
+                                HeightScale = 1 + a + (b-a) * u;
+                            }
+                            return;
+                        }
                     break;
                 case Kind.Stretch:
                     if (time < 2.4f) {

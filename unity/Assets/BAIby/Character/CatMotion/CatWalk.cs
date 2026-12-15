@@ -22,7 +22,7 @@ namespace BAIby.Character
     {
         // Pinned to the commit that added the collection, so a build never meets sheets that changed under its catalog.
         public const string RemoteBase =
-            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/a2c3f5d84ac03445b9ea8b8cec81c728006c5af2/art/cat-motion/";
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/9fbb8485c53cd795e6997671a02229f93a1540cb/art/cat-motion/";
         public const int Cell = 340;
         public const int CellHeight = 240;
         private const int Floor = 27;
@@ -30,12 +30,15 @@ namespace BAIby.Character
         private const int ActionFrames = 9;
         private const int MomentFrames = 16;
         public const int FirstMoment = BaseFrames + ActionFrames;
+        // The in-between walk drawings (Steps): StepFrames more, one between each pair of walk frames.
+        private const int StepFrames = 32;
+        private const int FirstStep = FirstMoment + MomentFrames;
         public const float PixelsPerUnit = 100;
 
         private static Dictionary<string, Entry> catalog;
 
         private readonly MonoBehaviour host;
-        private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames + MomentFrames];
+        private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames + MomentFrames + StepFrames];
         private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
         private static readonly Dictionary<string, Sprite> props = new Dictionary<string, Sprite>();
         private string key;
@@ -64,6 +67,9 @@ namespace BAIby.Character
 
         // The moments sheet arrived too (a cat without one keeps to the walk and the actions).
         public bool HasMoments { get; private set; }
+
+        // The in-between walk drawings arrived too (smoother walking; without them the walk keeps its 32 frames).
+        public bool HasSteps { get; private set; }
 
         private static SpriteRenderer Sibling(string name, Transform parent, int order)
         {
@@ -131,7 +137,14 @@ namespace BAIby.Character
         public float StandHeight { get; private set; }
         public float StandLength { get; private set; }
 
-        public Sprite Frame(int index) => Ready && index >= 0 && index < frames.Length ? frames[index] : null;
+        // The seated pose's height in pixels (frame 34, drawn from the front portrait), for matching the portrait's size.
+        public float SeatHeight { get; private set; }
+
+        public Sprite Frame(int index) => Ready && index >= 0 && index < FirstStep ? frames[index] : null;
+
+        // A frame from CatMotion: a walk frame's in-between drawing when it asks for the half step and it is loaded.
+        public Sprite Frame(int index, bool halfStep) =>
+            halfStep && HasSteps && index >= 0 && index < StepFrames ? frames[FirstStep + index] : Frame(index);
 
         // Asks for the sheets of a look: a cat breed's coat at a stage and fur. Anything else clears them.
         public void Want(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
@@ -187,6 +200,7 @@ namespace BAIby.Character
             Renderer.enabled = false;
             Prop.enabled = Toy.enabled = Cord.enabled = Stick.enabled = false;
             HasMoments = false;
+            HasSteps = false;
             Array.Clear(frames, 0, frames.Length);
             foreach (var asset in assets)
                 UnityEngine.Object.Destroy(asset);
@@ -195,12 +209,14 @@ namespace BAIby.Character
 
         private IEnumerator Load(Entry entry, string wanted)
         {
-            byte[] sheet = null, actions = null, moments = null;
+            byte[] sheet = null, actions = null, moments = null, steps = null;
             yield return Fetch(entry.file, bytes => sheet = bytes);
             if (sheet != null && !string.IsNullOrEmpty(entry.actionFile))
                 yield return Fetch(entry.actionFile, bytes => actions = bytes);
             if (actions != null && !string.IsNullOrEmpty(entry.momentFile))
                 yield return Fetch(entry.momentFile, bytes => moments = bytes);
+            if (actions != null && !string.IsNullOrEmpty(entry.stepFile))
+                yield return Fetch(entry.stepFile, bytes => steps = bytes);
             loading = null;
             if (key != wanted || sheet == null || actions == null)
                 yield break;
@@ -209,6 +225,7 @@ namespace BAIby.Character
                 var baseTexture = Decode(sheet, entry.file);
                 var actionTexture = Decode(actions, entry.actionFile);
                 Measure(baseTexture);
+                SeatHeight = Bounds(baseTexture, 34).height;
                 Slice(baseTexture, 6, BaseFrames, 0);
                 Slice(actionTexture, 3, ActionFrames, BaseFrames);
                 baseTexture.Apply(false, true);
@@ -220,6 +237,15 @@ namespace BAIby.Character
                     Slice(momentTexture, 4, MomentFrames, FirstMoment);
                     momentTexture.Apply(false, true);
                     HasMoments = true;
+                }
+
+                HasSteps = false;
+                if (steps != null)
+                {
+                    var stepTexture = Decode(steps, entry.stepFile);
+                    Slice(stepTexture, 6, StepFrames, FirstStep);
+                    stepTexture.Apply(false, true);
+                    HasSteps = true;
                 }
 
                 Shown = entry;
@@ -287,7 +313,15 @@ namespace BAIby.Character
         // The drawn bounds of the standing pose (frame 32: column 2, row 5).
         private void Measure(Texture2D texture)
         {
-            int x0 = 32 % 6 * Cell, y0 = texture.height - (32 / 6 + 1) * CellHeight;
+            var stand = Bounds(texture, 32);
+            StandHeight = stand.height;
+            StandLength = stand.width;
+        }
+
+        // A base frame's drawn width and height above the floor line, in pixels.
+        private static (int width, int height) Bounds(Texture2D texture, int frame)
+        {
+            int x0 = frame % 6 * Cell, y0 = texture.height - (frame / 6 + 1) * CellHeight;
             var pixels = texture.GetPixels(x0, y0, Cell, CellHeight);
             int top = -1, left = Cell, right = -1, bottom = CellHeight;
             for (int y = 0; y < CellHeight; y++)
@@ -303,8 +337,7 @@ namespace BAIby.Character
                 }
             }
 
-            StandHeight = top < 0 ? 150 : top - Mathf.Max(bottom, Floor - 4);
-            StandLength = right < 0 ? 220 : right - left;
+            return (right < 0 ? 220 : right - left, top < 0 ? 150 : top - Mathf.Max(bottom, Floor - 4));
         }
 
         private static Entry Lookup(string id, PetStage stage, CoatState fur)
@@ -375,6 +408,7 @@ namespace BAIby.Character
             public int landingX;
             public int cheekX;
             public int curlEdge;
+            public string stepFile;
         }
     }
 }

@@ -607,7 +607,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Open a cat's room and leave it alone for a minute | The cat turns side-on and walks about (its legs step with the distance), then stops to do something: a wash, an ear scratch, a stretch, a yawn, a loaf, a belly roll, chasing its tail, zoomies, pouncing on a toy mouse or watching a butterfly. Sleepy, it kneads a quilt and naps on it. Now and then it turns round to you with a head tilt. |
+| Open a cat's room and leave it alone for a minute | The cat turns side-on and walks about (its legs step with the distance), then stops to do something: a wash, an ear scratch, a stretch, a yawn, a loaf, a belly roll, chasing its tail, zoomies, pouncing on a toy mouse or watching a butterfly. Sleepy, it kneads a quilt and naps on it. Now and then it turns round to you with a head tilt. The walking cat is drawn in the same cartoon style as its front portrait and at the same size as it sits, so turning to face you doesn't jump; the walk is smooth (64 steps a stride, not 32). |
 | Tap or stroke it, or give care | It turns to face you straight away, with its face and feelings as before. |
 | Play with the wand | It sits side-on and bats at a yarn ball swinging on a cord. |
 | Adopt a cat and pick **Street cat** | Five cats, each with its own name: Oyen, Oyen Lean, Biskut, Susu and Bara. The Style tab keeps its coat ("one of a kind") and has nothing to wear yet. |

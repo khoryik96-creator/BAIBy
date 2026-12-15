@@ -13,7 +13,7 @@ test('every cat motion sheet in the catalog is in the collection', () => {
   const catalog = JSON.parse(readFileSync(shipped, 'utf8'));
   const missing = [];
   for (const entry of catalog.entries)
-    for (const file of [entry.file, entry.actionFile, entry.momentFile])
+    for (const file of [entry.file, entry.actionFile, entry.momentFile, entry.stepFile])
       if (file && !existsSync(new URL(file, art))) missing.push(file);
   assert.deepEqual(missing, []);
 });
@@ -42,4 +42,21 @@ test('the props the cat moments and the yarn play use ship in Resources', () => 
     assert.ok(existsSync(file) && existsSync(new URL(`${name}.bytes.meta`, file)), name);
     assert.equal(readFileSync(file).subarray(1, 4).toString(), 'PNG', name);
   }
+});
+
+test('every cat walk has its in-between steps sheet (32 cells, six by six at 340 by 240)', () => {
+  const catalog = JSON.parse(readFileSync(shipped, 'utf8'));
+  const art = new URL('../art/cat-motion/', import.meta.url);
+  for (const entry of catalog.entries) {
+    assert.ok(entry.stepFile, entry.id);
+    const png = readFileSync(new URL(entry.stepFile, art));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [2040, 1440], entry.stepFile);
+  }
+});
+
+test('the game fetches the motion art from the commit its catalog came from', () => {
+  const walk = readFileSync(new URL('../unity/Assets/BAIby/Character/CatMotion/CatWalk.cs', import.meta.url), 'utf8');
+  const pinned = walk.match(/BAIBy\/([0-9a-f]{40})\/art\/cat-motion\//);
+  assert.ok(pinned, 'RemoteBase names a commit');
+  assert.equal(pinned[1], '9fbb8485c53cd795e6997671a02229f93a1540cb');
 });

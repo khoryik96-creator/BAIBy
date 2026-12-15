@@ -203,8 +203,10 @@ namespace BAIby.Character
         private float propWidth;
         private bool propLeft;
         private float propAlpha;
-        // How tall the standing side view is against the front drawing's height.
+        // How tall the standing side view is against the front drawing's height, when the drawn share is not known.
         private const float SideHeight = .82f;
+        // The share of the awake drawing's height the pet takes up (its top over the picture's), 0 until built.
+        private float awakeDrawnShare;
 
         // The pet stands in the nursery's room: on its floor line, drawn at the layout's runtime scale
         // relative to the baby's pose pixels, following the room as the screen changes shape.
@@ -1090,7 +1092,24 @@ namespace BAIby.Character
                     faceSprites[f] = Face(faces?[f], FaceOrder[f].ToString());
             }
 
+            if (!resting && owner == lookAssets)
+                awakeDrawnShare = DrawnShare(pixels, width, height);
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
+        }
+
+        // How much of a pose's height is drawn: its highest opaque row over the picture's height (rows run from the bottom).
+        private static float DrawnShare(byte[] pixels, int width, int height)
+        {
+            int channels = AppearanceRecolor.Channels;
+            for (int y = height - 1; y >= 0; y--)
+            {
+                int row = y * width * channels;
+                for (int x = 0; x < width; x++)
+                    if (pixels[row + x * channels + 3] > 100)
+                        return (y + 1) / (float)height;
+            }
+
+            return 0;
         }
 
         private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
@@ -1563,7 +1582,7 @@ namespace BAIby.Character
             {
                 // A visitor is a grown cat: it is drawn at the grown scale beside a kitten too.
                 visitor.Tick(now, Time.unscaledDeltaTime, floorY, x - roamX * visibleWidth, visibleWidth,
-                    SideHeight * PoseHeight() * pixelScale * (float)RuntimeScale(PetStage.Grown));
+                    SeatedHeight(PetStage.Grown), awakeDrawnShare > 0);
                 if (visitor.Gone)
                     visitor = null;
             }
@@ -1712,6 +1731,7 @@ namespace BAIby.Character
             if (walking && Mathf.Abs(travel) > 1e-5f)
                 sideLeft = travel < 0;
             int frame;
+            bool halfStep = false;
             float height = 1, drawX = x, drawY = floorY, tilt = 0;
             bool flip = sideLeft;
             bool toy = false;
@@ -1721,6 +1741,7 @@ namespace BAIby.Character
                 case Routine.Groom:
                     catMotion.Tick(CatMotion.Goal.Groom, dt, 0, cellWidth);
                     frame = catMotion.Frame;
+                    halfStep = catMotion.UseHalfStep;
                     if (catMotion.GroomComplete)
                         FinishRoutine(now);
                     break;
@@ -1728,6 +1749,7 @@ namespace BAIby.Character
                     // Lies down and dozes, then gets up and sits.
                     catMotion.Tick(CatMotion.Goal.Sleep, dt, 0, cellWidth);
                     frame = catMotion.Frame;
+                    halfStep = catMotion.UseHalfStep;
                     height = catMotion.HeightScale;
                     propWanted = propName == "Quilt";
                     if (now >= napUntil)
@@ -1789,6 +1811,7 @@ namespace BAIby.Character
                     // Stopped, it sits down: the front drawing it turns back into is sitting too.
                     catMotion.Tick(walking ? CatMotion.Goal.Walk : CatMotion.Goal.Sit, dt, walking ? travel : 0, cellWidth);
                     frame = catMotion.Frame;
+                    halfStep = catMotion.UseHalfStep;
                     height = catMotion.HeightScale;
                     break;
                 default:
@@ -1797,6 +1820,7 @@ namespace BAIby.Character
                     {
                         catMotion.Tick(CatMotion.Goal.Sit, dt, 0, cellWidth);
                         frame = catMotion.Frame;
+                        halfStep = catMotion.UseHalfStep;
                         if (frame == 34)
                         {
                             catActivity.Begin(routine == Routine.Play ? CatActivity.Kind.Play
@@ -1820,7 +1844,7 @@ namespace BAIby.Character
             }
 
             sideShownX = drawX;
-            renderer.sprite = catWalk.Frame(frame) ?? catWalk.Frame(32);
+            renderer.sprite = catWalk.Frame(frame, halfStep) ?? catWalk.Frame(32);
             renderer.flipX = flip;
             renderer.transform.localPosition = new Vector3(drawX, drawY, 0);
             renderer.transform.localRotation = Quaternion.Euler(0, 0, tilt);
@@ -1844,9 +1868,15 @@ namespace BAIby.Character
         private CatMoment.Pose SampleMoment(Routine kind, float t) =>
             CatMoment.Sample(MomentOf(kind), t, motionFor.stage == "Young", motionFor.landingX, motionFor.cheekX, motionFor.curlEdge);
 
-        // The side view's scale: the standing cat SideHeight of the front drawing's height.
-        private float SideSize() => SideHeight * PoseHeight() * pixelScale * (float)RuntimeScale() /
-            Mathf.Max(1f, catWalk.StandHeight / CatWalk.PixelsPerUnit);
+        // The side view's scale: its seated drawing (frame 34, drawn from the front portrait) as tall as the cat in the
+        // front drawing, so turning to face you keeps its size; or else the standing cat SideHeight of the front drawing.
+        private float SideSize() => SeatedHeight() / Mathf.Max(.01f,
+            (awakeDrawnShare > 0 && catWalk.SeatHeight > 0 ? catWalk.SeatHeight : catWalk.StandHeight) / CatWalk.PixelsPerUnit);
+
+        // How tall the cat in the front drawing is (or SideHeight of the drawing, unmeasured), in room units, at a stage's scale.
+        private float SeatedHeight(PetStage? stage = null) =>
+            (awakeDrawnShare > 0 ? awakeDrawnShare : SideHeight) * PoseHeight() * pixelScale *
+            (float)(stage.HasValue ? RuntimeScale(stage.Value) : RuntimeScale());
 
         // Where the cat may stand in side view: its middle stays half its length and a margin inside the screen.
         private float SideReach() =>
@@ -2231,6 +2261,7 @@ namespace BAIby.Character
                 Destroy(asset);
             lookAssets.Clear();
             awakeSprite = null;
+            awakeDrawnShare = 0;
             System.Array.Clear(faceSprites, 0, faceSprites.Length);
             restSprite = null;
             awakeFailed = false;

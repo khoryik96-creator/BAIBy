@@ -83,8 +83,9 @@ namespace BAIby.Character
             step = Step.Gone;
         }
 
-        // standHeight: how tall a standing cat is drawn, in room units; home: the floor's middle; width: the room's.
-        public void Tick(float now, float dt, float floorY, float home, float width, float standHeight)
+        // drawnHeight: how tall the cat is drawn, in room units: seated (frame 34) when seated is true, else standing (frame 32);
+        // home: the floor's middle; width: the room's.
+        public void Tick(float now, float dt, float floorY, float home, float width, float drawnHeight, bool seated)
         {
             if (step == Step.Gone)
                 return;
@@ -105,7 +106,8 @@ namespace BAIby.Character
                 placed = false;
             }
 
-            float size = standHeight / Mathf.Max(.01f, walk.StandHeight / CatWalk.PixelsPerUnit);
+            float drawn = seated && walk.SeatHeight > 0 ? walk.SeatHeight : walk.StandHeight;
+            float size = drawnHeight / Mathf.Max(.01f, drawn / CatWalk.PixelsPerUnit);
             float unit = size / CatWalk.PixelsPerUnit;
             float length = walk.StandLength * unit;
             HalfLength = length * .5f;
@@ -121,6 +123,7 @@ namespace BAIby.Character
             }
 
             int frame;
+            bool halfStep = false;
             float height = 1, drawX = x, drawY = floorY, tilt = 0;
             bool facingLeft = !fromLeft;
             switch (step)
@@ -137,6 +140,7 @@ namespace BAIby.Character
                     facingLeft = step == Step.In ? !fromLeft : fromLeft;
                     motion.Tick(walking ? CatMotion.Goal.Walk : CatMotion.Goal.Sit, dt, travel, CatWalk.Cell * unit);
                     frame = motion.Frame;
+                    halfStep = motion.UseHalfStep;
                     drawX = x;
                     if (step == Step.In && Mathf.Abs(x - spot) < 1e-4f)
                     {
@@ -163,7 +167,7 @@ namespace BAIby.Character
             var renderer = walk.Renderer;
             alpha = Mathf.MoveTowards(alpha, 1, dt * 4f);
             renderer.enabled = true;
-            renderer.sprite = walk.Frame(frame) ?? walk.Frame(32);
+            renderer.sprite = walk.Frame(frame, halfStep) ?? walk.Frame(32);
             renderer.flipX = facingLeft;
             renderer.color = new Color(1, 1, 1, alpha);
             renderer.transform.localPosition = new Vector3(drawX, drawY, 0);

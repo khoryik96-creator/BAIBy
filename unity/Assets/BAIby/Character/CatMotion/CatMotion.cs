@@ -29,6 +29,8 @@ namespace BAIby.Character
         }
 
         public int Frame { get; private set; } = 32;
+        // Odd phases use Steps at Frame. Without Steps, Frame remains a valid base sprite.
+        public bool UseHalfStep { get; private set; }
         public bool FlipX { get; private set; }
         public bool ReadyToWalk => posture == 0 && washing < 0;
         public bool GroomComplete => washed;
@@ -42,6 +44,7 @@ namespace BAIby.Character
                 return;
             posture = frame - 32;
             washing = -1;
+            UseHalfStep = false;
             elapsed = 0;
             Frame = frame;
         }
@@ -55,12 +58,15 @@ namespace BAIby.Character
             if (goal != previousGoal && washing < 0) elapsed = 0;
             previousGoal = goal;
             if (goal != Goal.Groom) washed = false;
+            UseHalfStep = false;
             HeightScale = 1f;
             if (goal == Goal.Walk && ReadyToWalk && travel != 0)
             {
                 FlipX = travel < 0;
                 phase = (phase + Math.Abs(travel) / (canvasWidth * strideFraction)) % 1f;
-                Frame = (int)(phase * 32);
+                int step = (int)(phase * 64);
+                Frame = step / 2;
+                UseHalfStep = (step & 1) != 0;
                 elapsed = 0;
                 return;
             }
