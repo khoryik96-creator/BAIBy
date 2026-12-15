@@ -36,11 +36,15 @@ test('every street cat has motion sheets with moments for both stages', () => {
         `${name} ${stage}`);
 });
 
-test('the props the cat moments and the yarn play use ship in Resources', () => {
-  for (const name of ['Mouse', 'Quilt', 'Open', 'Folded', 'Yarn']) {
+test('the cat activity props and swat paw ship in Resources', () => {
+  for (const name of ['Mouse', 'Quilt', 'Open', 'Folded', 'Yarn', 'Swat']) {
     const file = new URL(`../unity/Assets/Resources/BAIby/CatMotion/Props/${name}.bytes`, import.meta.url);
     assert.ok(existsSync(file) && existsSync(new URL(`${name}.bytes.meta`, file)), name);
     assert.equal(readFileSync(file).subarray(1, 4).toString(), 'PNG', name);
+    if (name === 'Swat') {
+      const png = readFileSync(file);
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), png[25]], [192, 192, 6]);
+    }
   }
 });
 

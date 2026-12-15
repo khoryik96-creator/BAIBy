@@ -476,6 +476,7 @@ namespace BAIby.Character
             trust = 0;
             drowsy = grumpy = false;
             feelings?.Clear();
+            CancelSwat();
         }
 
         // A feeling for a moment: shy, hurt, sore, angry, scared or unsure (PetFeelings), on its face and in its body.
@@ -507,6 +508,7 @@ namespace BAIby.Character
         // A short body cue for a care action. A nap blends into the rest pose for a while.
         public void PlayCue(PetVerb verb)
         {
+            CancelSwat();
             cue = verb;
             cueStarted = Time.unscaledTime;
             // A pet that doesn't know you yet is shy about a stroke or a cuddle, though it likes it.
@@ -715,11 +717,98 @@ namespace BAIby.Character
         // A little "new arrival" pop, for adoption and the breed picker.
         public void PlayArrival() => arrived = Time.unscaledTime;
 
+        private readonly CatSwat swat = new CatSwat();
+        private SpriteRenderer swatPaw, swatArm;
+        private bool AngryCat => look != null && look.Species == Species.Cat && Feeling == PetFeeling.Angry;
+
+        // Taps during recoil are consumed too, without more hearts or a fresh angry timer.
+        public bool TrySwat(Vector2 tap)
+        {
+            if (!AngryCat)
+                return false;
+            boopStarted = followUntil = -100;
+            idleMove = IdleMove.None;
+            hopOnArrival = false;
+            EndRoutine();
+            if (!wantsRest && restBlend < .05f && Time.unscaledTime - feelings.Started <= feelings.Length - .6f)
+                swat.Start(Time.unscaledTime, TryGetScreenRect(out var rect) && tap.x < rect.center.x);
+            return true;
+        }
+
+        private void CancelSwat()
+        {
+            swat.Cancel();
+            if (swatPaw != null)
+                swatPaw.enabled = swatArm.enabled = false;
+        }
+
+        // Prepare once per look using the same decoder and lifetime as the awake art.
+        private void PreparePaw(byte[] pixels, int width, int height)
+        {
+            const string path = "BAIby/CatMotion/Props/Swat";
+            if (!Exists(path))
+                return;
+            byte[] paw;
+            try
+            {
+                paw = ReadArt(path, 192, 192);
+            }
+            catch (System.InvalidOperationException error)
+            {
+                Debug.LogWarning(error.Message);
+                return;
+            }
+            var arm = CatSwat.MatchFur(paw, pixels, width, height);
+            if (swatPaw == null)
+            {
+                swatPaw = AddLayer(rig, "Cat swat", null, Color.white, 5);
+                swatArm = AddLayer(rig, "Cat foreleg", null, Color.white, 4);
+            }
+            swatArm.sprite = MakeSprite(arm, 64, 160, 1, "Cat foreleg", lookAssets);
+            swatArm.enabled = false;
+            swatPaw.sprite = MakeSprite(paw, 192, 192, 1, "Cat paw", lookAssets);
+            swatPaw.enabled = false;
+        }
+
+        // Keep the angry face and its accessories throughout the strike. The rig may
+        // be mirrored, so convert the screen side into the portrait's local space.
+        private void DrawSwat(float now)
+        {
+            if (swatPaw == null || swatPaw.sprite == null)
+                return;
+            var pose = swat.Sample(now);
+            SetAlpha(swatPaw, pose.Alpha);
+            SetAlpha(swatArm, pose.Alpha);
+            if (pose.Alpha <= 0)
+                return;
+
+            float sign = swat.Left == (rig.localScale.x < 0) ? 1 : -1;
+            float h = awakeDrawnShare * PoseHeight();
+            var wrist = new Vector3(sign * pose.X, pose.Y, 0) * h;
+            var elbow = new Vector3(sign * .085f, .107f, 0) * h;
+            var axis = wrist - elbow;
+            var arm = swatArm.transform;
+            arm.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(-axis.x, axis.y) * Mathf.Rad2Deg);
+            arm.localPosition = elbow - axis * .25f;
+            arm.localScale = new Vector3(.189f * h / swatArm.sprite.bounds.size.x,
+                1.25f * axis.magnitude / swatArm.sprite.bounds.size.y, 1);
+
+            // MakeSprite pivots at the floor. Rotate around the centre of the pad.
+            float width = h * pose.Width;
+            float scale = width / swatPaw.sprite.bounds.size.x;
+            var paw = swatPaw.transform;
+            paw.localRotation = Quaternion.Euler(0, 0, sign * pose.Angle);
+            paw.localPosition = wrist - paw.localRotation * new Vector3(0, width * .5f, 0);
+            paw.localScale = new Vector3(scale, scale, 1);
+        }
+
         // A tap on the pet: a happy hop with a little head tilt (cosmetic).
         private float boopStarted = -100;
 
         public void Boop()
         {
+            if (AngryCat)
+                return;
             boopStarted = Time.unscaledTime;
             // Woken by a tap: a startled jump.
             if (restBlend > .6f && Feeling == PetFeeling.None)
@@ -1074,6 +1163,8 @@ namespace BAIby.Character
             if (!resting && owner == lookAssets)
             {
                 artFacing = FacingOf(pixels, width, height);
+                if (key.Species == Species.Cat)
+                    PreparePaw(pixels, width, height);
                 // Where its face is, for the feeling stickers: the drawn eyes (Eyes.txt, or StickerFaces for a pose with
                 // no eye line), unless the procedural fringe grew the canvas. Set for every room pose, blinking or not,
                 // so a pet never borrows the last pet's face.
@@ -1197,11 +1288,13 @@ namespace BAIby.Character
 
         // Decodes Resources/BAIby/Pets/{Species}/{path}.bytes into RGBA bytes with bottom-up rows, reusing
         // one decode texture for the whole build.
-        private byte[] LoadArt(string path, int width, int height)
+        private byte[] LoadArt(string path, int width, int height) => ReadArt(artFolder + path, width, height);
+
+        private byte[] ReadArt(string path, int width, int height)
         {
-            var asset = Resources.Load<TextAsset>(artFolder + path);
+            var asset = Resources.Load<TextAsset>(path);
             if (asset == null)
-                throw new System.InvalidOperationException("Missing Resources/" + artFolder + path + ".bytes.");
+                throw new System.InvalidOperationException("Missing Resources/" + path + ".bytes.");
 
             try
             {
@@ -1327,7 +1420,10 @@ namespace BAIby.Character
             float pop = Mathf.Clamp01(1 - (now - arrived) / .45f);
 
             // Idle life, only while awake and nothing else is playing.
-            bool busy = sinceCue < CueDuration || resting > .05f || now - reunionStarted < 2f || now - binkyStarted < 4f;
+            bool angryCat = AngryCat;
+            if (!angryCat || targetRest > 0)
+                CancelSwat();
+            bool busy = angryCat || sinceCue < CueDuration || resting > .05f || now - reunionStarted < 2f || now - binkyStarted < 4f;
             // A cat with its side view is on the go: it walks about more, does its own things where it is, and now and
             // then turns to look at you; it never bounces about on the spot like the front drawing does.
             bool sideCat = SideReady && !swims && !(habitatBack != null && habitatBack.enabled);
@@ -1557,6 +1653,14 @@ namespace BAIby.Character
                         break;
                     }
                     case PetFeeling.Angry:
+                        if (angryCat)
+                        {
+                            hop = 0;
+                            feelWide += .035f * feel;
+                            feelTall -= .04f * feel;
+                            headTurn -= artFacing * 5f * feel;
+                            break;
+                        }
                         feelWide += .05f * feel;
                         feelTall += .03f * feel;
                         if (feelAge < 1f)
@@ -1613,6 +1717,9 @@ namespace BAIby.Character
             rig.localScale = new Vector3(
                 idleFlip * turnScale * scale * (1 + closer + .02f * eat - .04f * idleStretch + feelWide),
                 scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh + feelTall), 1);
+
+            if (angryCat)
+                DrawSwat(now);
 
             // Content squint: stroked, booped, purring or held. Excited sparkle: playing, a welcome, binkies or a happy hop.
             bool cued = sinceCue > .25f && sinceCue < CueDuration;
@@ -2380,6 +2487,9 @@ namespace BAIby.Character
             foreach (var asset in lookAssets)
                 Destroy(asset);
             lookAssets.Clear();
+            CancelSwat();
+            if (swatPaw != null)
+                swatPaw.sprite = swatArm.sprite = null;
             awakeSprite = null;
             awakeDrawnShare = 0;
             System.Array.Clear(faceSprites, 0, faceSprites.Length);
