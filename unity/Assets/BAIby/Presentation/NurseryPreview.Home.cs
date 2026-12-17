@@ -505,8 +505,9 @@ namespace BAIby.Presentation
                 close = IconButton("Close home", content, "Back", closeHome, Paper);
                 PlaceFromTop((RectTransform)close.transform, 0, 0, TopPad, TopPad + 82, 0, -82);
                 headingArea = Box("Home Heading Area", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Label("Home Heading", headingArea, "Your home", 55, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 34), Vector2.one, Vector2.zero, FontStyle.Bold);
+                // Three header icons leave less room: the heading shrinks to one line rather than wrap.
+                FitText(Label("Home Heading", headingArea, "Your home", 55, Ink, TextAnchor.MiddleLeft,
+                    new Vector2(0, 34), Vector2.one, Vector2.zero, FontStyle.Bold), 36, 55);
                 rooms = Label("Home Rooms", headingArea, "", 26, Secondary, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.right, new Vector2(0, 34));
 
