@@ -86,7 +86,7 @@ namespace BAIby.Presentation
         {
             home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption,
                 slot => RequestGate(() => AskGoodbye(slot)),
-                OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals, ToggleSound);
+                OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals, ToggleSound, OpenShop);
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, 340), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
             BuildAdoptionPanels();
@@ -491,7 +491,8 @@ namespace BAIby.Presentation
             private readonly Image soundIcon;
 
             public HomePanel(RectTransform content, Action closeHome, Action<int> open, Action adopt, Action<int> farewell,
-                Action<int> journal, Action<int> wake, Action moreRooms, Action settings, Action goals, Action toggleSound)
+                Action<int> journal, Action<int> wake, Action moreRooms, Action settings, Action goals, Action toggleSound,
+                Action shop)
             {
                 this.content = content;
                 this.open = open;
@@ -508,6 +509,10 @@ namespace BAIby.Presentation
                     new Vector2(0, 34), Vector2.one, Vector2.zero, FontStyle.Bold);
                 rooms = Label("Home Rooms", headingArea, "", 26, Secondary, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.right, new Vector2(0, 34));
+
+                // The shop for accessories and looks; the caller puts it behind the parental gate.
+                var shopButton = IconButton("Home shop", content, "Shop", shop, Paper);
+                PlaceFromTop((RectTransform)shopButton.transform, 1, 1, TopPad, TopPad + 82, -3 * 82 - 2 * Gap, 2 * 82 + 2 * Gap);
 
                 // Sound on or off: no gate, anyone may quieten the game.
                 sound = IconButton("Home sound", content, "Sound", toggleSound, Paper);
@@ -640,7 +645,7 @@ namespace BAIby.Presentation
                     (household.Capacity == HouseholdRules.FreeCompanions ? " · free" : string.Empty);
 
                 var left = active != null ? 82 + Gap : 0;
-                PlaceFromTop(headingArea, 0, 1, TopPad + 2, TopPad + 98, left, 2 * (82 + Gap));
+                PlaceFromTop(headingArea, 0, 1, TopPad + 2, TopPad + 98, left, 3 * (82 + Gap));
                 var y = TopPad + 106f;
                 if (playtestChip.gameObject.activeSelf || founderChip.gameObject.activeSelf)
                 {

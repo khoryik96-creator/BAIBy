@@ -18,16 +18,38 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         private PremiumPanel premiumPanel;
+        // Where the shop's Done goes: Settings when it was opened there, else the Home or room its Shop button is on.
+        private HouseholdView premiumReturn = HouseholdView.Settings;
 
         private void BuildPremiumPanel() =>
-            premiumPanel = new PremiumPanel(Tray("Premium Panel", false, PremiumPanel.Height), ShowSettings, TapPremium, RestorePremium,
+            premiumPanel = new PremiumPanel(Tray("Premium Panel", false, PremiumPanel.Height), ClosePremium, TapPremium, RestorePremium,
                 ShopPortrait);
 
-        private void ShowPremium()
+        private void ShowPremium() => ShowPremiumFrom(HouseholdView.Settings);
+
+        // The Shop buttons on Home and in a room's Style tab: the grown-up's sum first, then back to that screen.
+        private void OpenShop()
+        {
+            var back = view;
+            RequestGate(() => ShowPremiumFrom(back));
+        }
+
+        private void ClosePremium()
+        {
+            var back = premiumReturn;
+            premiumReturn = HouseholdView.Settings;
+            if (back == HouseholdView.Settings)
+                ShowSettings();
+            else
+                ReturnTo(back);
+        }
+
+        private void ShowPremiumFrom(HouseholdView back)
         {
             if (household == null)
                 return;
 
+            premiumReturn = back;
             view = HouseholdView.Premium;
             ApplyHouseholdView();
             premiumPanel.Show(Owned, household.PetCatalog, playtest);
@@ -58,7 +80,7 @@ namespace BAIby.Presentation
             if (premiumPanel.InDetail)
                 premiumPanel.CloseDetail();
             else
-                ShowSettings();
+                ClosePremium();
         }
 
         // The item page's button.
