@@ -175,13 +175,16 @@ namespace BAIby.Presentation
                 ShowChips(chipList);
             }
 
-            // A dog's tricks (familiarity with fetch), as a chip: the ones learned, or none yet.
-            public static (string Icon, string Text)? TricksChip(PetState pet)
+            // A dog's or cat's profile and tricks (PetProfile), as a chip: girl or boy, then the tricks learned or none yet.
+            public static (string Icon, string Text)? TricksChip(PetState pet, PetProfile profile)
             {
-                if (PetCareProfile.For(pet.Species)?.TrickVerb == null)
+                if (profile == null)
                     return null;
-                var learned = DogTricks.Names(pet.Tricks);
-                return ("Play", learned.Count == 0 ? "No tricks yet" : string.Join(" · ", learned));
+                var names = new List<string>();
+                foreach (var trick in profile.Known(pet.Species))
+                    names.Add(PetProfile.Find(trick).Name);
+                var who = profile.Sex == PetSex.Girl ? "Girl" : "Boy";
+                return ("Paw", who + " · " + (names.Count == 0 ? "no tricks yet" : string.Join(", ", names)));
             }
 
             private static string TrustWord(SecurityPhase trust, double bond)

@@ -90,7 +90,7 @@ namespace BAIby.Presentation
             petTabBar.Place(metrics.Bottom, TabBarHeight);
             var y = metrics.Bottom + TabBarHeight + metrics.Gap;
             var all = new List<Button>(petVerbButtons) { petPhotoButton, petTrimButton, petHealthButton,
-                petGrowthButton, petRoutineButton, petUpgradesButton, petNextDay, petDecorButton, petShopButton, petArcadeButton };
+                petGrowthButton, petRoutineButton, petUpgradesButton, petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton };
             y += LayoutTabTiles(petVerbArea, TabTiles(all, petHealthButton), y, metrics.Tile, metrics.Gap) + 20;
             petHead.offsetMin = new Vector2(0, y);
             petHead.offsetMax = new Vector2(0, y + metrics.Heading);
@@ -507,6 +507,7 @@ namespace BAIby.Presentation
                 state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
             petStage.SetTrust((int)state.BondTier);
+            petStage.SetKnownTricks(household.ProfileOf(petSlot)?.Known(state.Species));
             petStage.SetMood(PetMoodOf(state));
             petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
             // A fussy pet (a need running low and not yet answered) frowns until it is seen to.
@@ -534,7 +535,7 @@ namespace BAIby.Presentation
             petVerbButtons.Clear();
             petMealTiles.Clear();
             var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
-                petNextDay.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petUpgradesButton.transform };
+                petNextDay.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform, petUpgradesButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
             {
                 var child = petVerbArea.GetChild(i);
@@ -763,10 +764,7 @@ namespace BAIby.Presentation
                         : tier == BondTier.Trusting ? $"{name} sniffs everything and wags all the way round the block."
                         : $"{name} bounds along on the lead, tail held high.";
                 case PetVerb.Fetch:
-                    var trick = DogTricks.GamesToNext(state.Tricks);
                     return tier == BondTier.BestFriends ? $"{name} races after the ball, drops it at your feet and does a happy spin."
-                        : trick > 0 && state.Tricks > 0 ? $"{name} races after the ball and brings it back! {trick} more " +
-                          (trick == 1 ? "game" : "games") + " and a new trick clicks."
                         : $"{name} races after the ball and brings it back!";
                 default:
                     return $"{name} enjoys your company.";

@@ -43,6 +43,7 @@ namespace BAIby.Presentation
             BuildShopPanel();
             BuildPremiumPanel();
             BuildMiniGamePanel();
+            BuildTricksPanel();
             BuildLifeEventPanel();
             remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,

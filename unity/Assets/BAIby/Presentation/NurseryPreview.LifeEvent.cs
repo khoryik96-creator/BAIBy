@@ -110,7 +110,7 @@ namespace BAIby.Presentation
             if (household == null || slot < 0)
                 return chips;
             var pet = companion?.PetState;
-            if (pet != null && DevelopmentPanel.TricksChip(pet) is (string, string) tricks)
+            if (pet != null && DevelopmentPanel.TricksChip(pet, household.ProfileOf(slot)) is (string, string) tricks)
                 chips.Add(tricks);
             if (baby != null && ChapterChip(baby, slot) is string chapter)
                 chips.Add(("Star", chapter));

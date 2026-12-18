@@ -182,6 +182,11 @@ namespace BAIby.Character
         }
 
         private DogMotion.Kind dogKind;
+        // A trick asked for (training or Show me), and when: done as soon as the side view can, or dropped if it cannot soon.
+        private PetTrick? pendingTrick;
+        private float pendingTrickAt;
+        // The tricks the pet knows (PetProfile): a dog does Paw, Beg, Roll over and Sing on its own only once it knows them.
+        private readonly HashSet<PetTrick> knownTricks = new HashSet<PetTrick>();
         // How far a dog has walked, in its sheet's pixels, for its walk frames.
         private float dogWalked;
         private DogMotion.Kind lastDogKind = DogMotion.Kind.Walk;
@@ -376,6 +381,25 @@ namespace BAIby.Character
 
         // Shows a prop for each of the dream home's areas built (the first `built` in building order).
         public void SetHomeProps(int built) => homeProps?.Set(built);
+
+        public void SetKnownTricks(IEnumerable<PetTrick> tricks)
+        {
+            knownTricks.Clear();
+            if (tricks != null)
+                knownTricks.UnionWith(tricks);
+        }
+
+        // Does a trick's move now, in side view. False when the pet has no side view to do it in (its drawings are not
+        // in yet, it is resting, or it is not a dog or cat).
+        public bool PerformTrick(PetTrick trick)
+        {
+            if (!SideReady || Resting)
+                return false;
+            pendingTrick = trick;
+            pendingTrickAt = Time.unscaledTime;
+            idleMove = IdleMove.None;
+            return true;
+        }
 
         private float Low => Mathf.Max(0, -mood);
         private float Glad => Mathf.Max(0, mood);
@@ -1729,6 +1753,17 @@ namespace BAIby.Character
                 EndRoutine();
                 Begin(Routine.Play, now);
             }
+            else if (pendingTrick.HasValue && catMotion != null)
+            {
+                var trick = pendingTrick.Value;
+                pendingTrick = null;
+                EndRoutine();
+                StartTrick(trick, now);
+            }
+
+            // A trick asked for while something else was on (care, a feeling) is dropped after a moment.
+            if (pendingTrick.HasValue && now - pendingTrickAt > 2f)
+                pendingTrick = null;
 
             bool walking = can && !interrupted && moving > 0;
             bool wanted = can && !interrupted && (walking || routine != Routine.None || now < sideHoldUntil);
@@ -2080,6 +2115,71 @@ namespace BAIby.Character
                 napUntil = now + 6f + (float)idleRandom.NextDouble() * 8f;
         }
 
+        // A trick's move: the dog activity or cat routine it is drawn with. One that needs room the pet has not got falls
+        // back to a move done on the spot (a dog's hello, a cat's stretch).
+        private void StartTrick(PetTrick trick, float now)
+        {
+            if (DogSide)
+            {
+                dogKind = trick switch
+                {
+                    PetTrick.DogPaw => DogMotion.Kind.Paw,
+                    PetTrick.DogShake => DogMotion.Kind.Shake,
+                    PetTrick.DogBeg => DogMotion.Kind.Beg,
+                    PetTrick.DogRoll => DogMotion.Kind.Roll,
+                    PetTrick.DogSing => DogMotion.Kind.Howl,
+                    PetTrick.DogBow => DogMotion.Kind.Play,
+                    PetTrick.DogFetch => DogMotion.Kind.Fetch,
+                    PetTrick.DogZoomies => DogMotion.Kind.Zoomies,
+                    _ => DogMotion.Kind.Greet,
+                };
+                if (motionFor != null && !FitMoment(Routine.Dog))
+                    dogKind = DogMotion.Kind.Greet;
+                if (motionFor != null && FitMoment(Routine.Dog))
+                {
+                    lastDogKind = dogKind;
+                    Begin(Routine.Dog, now);
+                }
+                else
+                {
+                    sideHoldUntil = now + 2.5f;
+                }
+
+                return;
+            }
+
+            var pick = trick switch
+            {
+                PetTrick.CatLoaf => Routine.Loaf,
+                PetTrick.CatYawn => Routine.Yawn,
+                PetTrick.CatScratch => Routine.Scratch,
+                PetTrick.CatRoll => Routine.Roll,
+                PetTrick.CatPounce => Routine.Pounce,
+                PetTrick.CatKnead => Routine.Knead,
+                PetTrick.CatChase => Routine.TailChase,
+                PetTrick.CatCatch => Routine.Butterfly,
+                PetTrick.CatZoomies => Routine.Zoomies,
+                _ => Routine.Stretch,
+            };
+            if (IsMoment(pick) && (!catWalk.HasMoments || motionFor == null || !FitMoment(pick)))
+                pick = Routine.Stretch;
+            if (catActivity == null && !IsMoment(pick))
+            {
+                sideHoldUntil = now + 2.5f;
+                return;
+            }
+
+            Begin(pick, now);
+        }
+
+        // The dog moves that are tricks: done on its own only once learned.
+        private static PetTrick? TrickOf(DogMotion.Kind kind) =>
+            kind == DogMotion.Kind.Paw ? PetTrick.DogPaw
+            : kind == DogMotion.Kind.Beg ? PetTrick.DogBeg
+            : kind == DogMotion.Kind.Roll ? PetTrick.DogRoll
+            : kind == DogMotion.Kind.Howl ? PetTrick.DogSing
+            : (PetTrick?)null;
+
         // A dog's turn of the same: something dogs do, for how it feels, never the same twice running, or just a sit.
         private void StartDogRoutine(float now)
         {
@@ -2095,6 +2195,9 @@ namespace BAIby.Character
                     : roll < .5 ? DogMotion.Kind.Greet : roll < .6 ? DogMotion.Kind.Wash : roll < .68 ? DogMotion.Kind.Shake
                     : roll < .76 ? DogMotion.Kind.Paw : roll < .82 ? DogMotion.Kind.Beg : roll < .86 ? DogMotion.Kind.Howl
                     : roll < .92 ? DogMotion.Kind.Roll : (DogMotion.Kind?)null;
+            // A trick it has not learned yet: a sniff about instead.
+            if (pick.HasValue && TrickOf(pick.Value) is PetTrick unlearned && !knownTricks.Contains(unlearned))
+                pick = DogMotion.Kind.Sniff;
             if (pick == lastDogKind)
                 pick = pick == DogMotion.Kind.Greet ? DogMotion.Kind.Shake : DogMotion.Kind.Greet;
             if (pick.HasValue && motionFor != null)

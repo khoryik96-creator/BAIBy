@@ -47,7 +47,7 @@ namespace BAIby.Presentation
         // A photo catches the moment of the last care for this long, as for the baby.
         private const float PetMomentSeconds = 120;
 
-        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment }
+        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks }
 
         private PetPanel petPanel;
         private Button petRoutineButton;
@@ -78,6 +78,9 @@ namespace BAIby.Presentation
             petShopButton = CareTile("Pet shop", petVerbArea, "Shop", "Shop", Butter, OpenShop);
             petArcadeButton = CareTile("Pet arcade", petVerbArea, "Arcade", "Star", Butter, ShowArcade);
             petUpgradesButton = CareTile("Pet upgrades", petVerbArea, "Upgrades", "Plus", Lilac, ShowUpgrades);
+            petTricksButton = CareTile("Pet tricks", petVerbArea, "Tricks", "Paw", Lilac, OpenTricks);
+            petTricksButton.gameObject.SetActive(false);
+            Tab(petTricksButton, RoomTab.Grow);
             Tab(petUpgradesButton, RoomTab.Grow);
             Tab(petArcadeButton, RoomTab.Play);
             Tab(petGrowthButton, RoomTab.Grow);
@@ -148,6 +151,7 @@ namespace BAIby.Presentation
             development.Root.SetActive(cared && petPanel == PetPanel.Growth);
             journal.Root.SetActive(cared && petPanel == PetPanel.Journal);
             doctor.Root.SetActive(cared && petPanel == PetPanel.Vet);
+            tricksPanel?.Root.SetActive(cared && petPanel == PetPanel.Tricks);
             routineStripWanted = cared && (petPanel == PetPanel.Care || petPanel == PetPanel.Routine);
             UpdateRoutineEntry();
         }
@@ -199,6 +203,7 @@ namespace BAIby.Presentation
                     {
                         PetPanel.Growth or PetPanel.Journal => petGrowthButton,
                         PetPanel.Decor => petDecorButton,
+                        PetPanel.Tricks => petTricksButton,
                         PetPanel.Routine => routineStripFits ? routineStrip.Open : (Selectable)petRoutineButton,
                         PetPanel.Vet when petHealthButton != null && petHealthButton.gameObject.activeSelf &&
                             petHealthButton.interactable => petHealthButton,
@@ -218,6 +223,8 @@ namespace BAIby.Presentation
             var cared = session.HasCare;
             if (petGrowthButton != null)
                 petGrowthButton.gameObject.SetActive(cared);
+            if (petTricksButton != null)
+                petTricksButton.gameObject.SetActive(cared && PetProfile.HasTricks(state.Species));
             if (!cared)
             {
                 petStage.SetCondition(CareCondition.Well, false);
@@ -832,7 +839,7 @@ namespace BAIby.Presentation
                         : rabbit ? $"{name} thumps a back foot and stays in the hutch instead of coming out. A gentle groom will help."
                         : $"{name} is too grumpy to play and swats the wand away. Gentle petting will help.";
                 case PetCue.NewTrick:
-                    return $"{name} learned a new trick: {DogTricks.Newest(state.Tricks)}! Games of fetch taught it.";
+                    return $"{name} is getting really good at fetch! Teach a trick in the Grow tab.";
                 case PetCue.WokeUp:
                     return rabbit
                         ? $"{name} wakes from a doze with a big stretch and hops over, ready for you!"

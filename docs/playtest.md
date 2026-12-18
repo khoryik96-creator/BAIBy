@@ -615,6 +615,18 @@ The included character is a prototype asset for checking animation and game feed
 | Stay in an awake cat's room about a minute (or add `?visit=1` to the Web preview URL for a visit after a few seconds, then every half minute) | A neighbourhood cat walks in from the side, and the line under the pet says "A neighbourhood cat has come to see Toffee! Tap the visitor to say hi." It settles on its own side of the room (the pet walks off if it stood there, and keeps to the other side), does something and walks back out. |
 | Tap the visitor | Hearts and "You met Bean! ... Cat friends: 1 of 8 neighbours." It rolls over or stays a little longer. Journey > Album shows a **Cat friends** page (street cats you have and neighbours met, out of 13). |
 
+## Tricks and profiles (Rescue & Raise, part 1)
+
+| Step | Expected |
+| --- | --- |
+| Open a dog's or cat's room, **Grow → Tricks** | "{Name}'s tricks": Girl or Boy, its trait and how many tricks it knows; Smarts, Energy and Charm as one to five stars (a new pet has one or two, and its trait's stat starts at two); then its tricks. A trick it has the stars for shows practice (0/5), one it hasn't shows the stat and stars it needs and a lock. |
+| Pick a trick and **Train · 3 left** | The command shows big ("Paw!") over a bar. Tap **Treat!** in the green: "Good girl!" (or boy) and the pet does the move side-on. Three tries, then "+N Smarts" or the trick's practice. |
+| Train the same trick until 5/5 | "{Name} learned Paw! +10 stars", stars float and the star toast shows. The trick gets a tick; **Show me** makes the pet do it any time. |
+| Train three times in a day | The button says **Tomorrow**. **Next day** (playtests) brings three more. Show me still works. |
+| Leave a dog alone after it learns Paw, Beg, Roll over or Sing | It does that move now and then on its own; before learning, it never does. Cats keep all their own moves. |
+| Hamster, rabbit or fish | No Tricks tile. |
+| Reload | The profile, stars, practice and today's sessions come back. A pet never trained keeps the same profile every time. |
+
 ## Sound
 
 | Step | Expected |

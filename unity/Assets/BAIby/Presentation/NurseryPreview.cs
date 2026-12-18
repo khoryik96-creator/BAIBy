@@ -61,6 +61,7 @@ namespace BAIby.Presentation
             FitTalkSheet();
             FrameStage();
             miniGame?.Tick(Time.unscaledDeltaTime);
+            tricksPanel?.Tick(Time.unscaledDeltaTime);
             UpdateHearts();
             UpdatePresent();
             UpdateMusic();

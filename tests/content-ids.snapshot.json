@@ -553,9 +553,39 @@
     "SwimsToGlass": 5,
     "Binky": 6
   },
+  "PetSex": {
+    "Girl": 0,
+    "Boy": 1
+  },
   "PetStage": {
     "Young": 0,
     "Grown": 1
+  },
+  "PetStat": {
+    "Smarts": 0,
+    "Energy": 1,
+    "Charm": 2
+  },
+  "PetTrick": {
+    "DogSit": 0,
+    "DogPaw": 1,
+    "DogShake": 2,
+    "DogBeg": 3,
+    "DogRoll": 4,
+    "DogSing": 5,
+    "DogBow": 6,
+    "DogFetch": 7,
+    "DogZoomies": 8,
+    "CatStretch": 100,
+    "CatLoaf": 101,
+    "CatYawn": 102,
+    "CatScratch": 103,
+    "CatRoll": 104,
+    "CatPounce": 105,
+    "CatKnead": 106,
+    "CatChase": 107,
+    "CatCatch": 108,
+    "CatZoomies": 109
   },
   "PetVerb": {
     "Feed": 0,

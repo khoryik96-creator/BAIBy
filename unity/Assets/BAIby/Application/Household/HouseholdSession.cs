@@ -121,6 +121,7 @@ namespace BAIby.Application
         private bool teenCrush;
         private readonly Dictionary<int, LifePath> paths = new Dictionary<int, LifePath>();
         private readonly Dictionary<int, PetJourneyRecord> petJourneys = new Dictionary<int, PetJourneyRecord>();
+        private readonly Dictionary<int, PetProfile> profiles = new Dictionary<int, PetProfile>();
         private readonly Dictionary<int, Dictionary<int, FriendRecord>> friends = new Dictionary<int, Dictionary<int, FriendRecord>>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
@@ -306,6 +307,65 @@ namespace BAIby.Application
             }
 
             return goals;
+        }
+
+        // A dog's or cat's profile (PetProfile): the saved one, or the one its adoption gave it. Null for a baby, another
+        // species or an empty slot.
+        public PetProfile ProfileOf(int slot)
+        {
+            var companion = Find(slot);
+            var state = companion?.PetState;
+            if (state == null || !PetProfile.HasTricks(state.Species))
+                return null;
+            return profiles.TryGetValue(slot, out var saved) ? saved : PetProfile.Born(PetProfile.SeedFor(companion.AdoptedAt, slot));
+        }
+
+        // The pet's training day (its clock, so a preview's next day is a new day for training too).
+        public long TrainingDay(int slot) => PetCareDays.DayNumber(PetNow(slot));
+
+        // A training session: good tries on one trick. Saves the profile; a trick newly learned pays TrickStars.
+        // Null when there is no profile, no session left today, or the trick is another species'.
+        public const int TrickStars = 10;
+
+        public TrainingResult Train(int slot, PetTrick trick, int good)
+        {
+            var profile = ProfileOf(slot);
+            var state = Find(slot)?.PetState;
+            if (profile == null || state == null)
+                return null;
+            var result = profile.Train(state.Species, trick, good, TrainingDay(slot));
+            if (result == null)
+                return null;
+            var had = profiles.TryGetValue(slot, out var before);
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            profiles[slot] = result.Profile;
+            if (result.Learned)
+            {
+                var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), TrickStars);
+                var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+                pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                    pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore,
+                    gained.Level);
+                progress = gained;
+            }
+
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    profiles[slot] = before;
+                else
+                    profiles.Remove(slot);
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return result;
         }
 
         // The teen chapter (TeenChapter): whether the slot's child is a teen, its chapter, celebrating what its moments
@@ -1704,6 +1764,7 @@ namespace BAIby.Application
             teens.Remove(slot);
             paths.Remove(slot);
             petJourneys.Remove(slot);
+            profiles.Remove(slot);
             friends.Remove(slot);
             wantsMet.Remove(slot);
             gifts.RemoveAll(gift => gift.Slot == slot);
@@ -2255,6 +2316,9 @@ namespace BAIby.Application
             petJourneys.Clear();
             foreach (var pair in manifest.PetJourneys)
                 petJourneys[pair.Key] = pair.Value;
+            profiles.Clear();
+            foreach (var pair in manifest.Profiles)
+                profiles[pair.Key] = pair.Value;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2523,6 +2587,15 @@ namespace BAIby.Application
 
             if (keptJourneys.Count > 0)
                 manifest = manifest.WithPetJourneys(keptJourneys);
+            var keptProfiles = new Dictionary<int, PetProfile>();
+            foreach (var pair in profiles)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptProfiles[pair.Key] = pair.Value;
+            }
+
+            if (keptProfiles.Count > 0)
+                manifest = manifest.WithProfiles(keptProfiles);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {

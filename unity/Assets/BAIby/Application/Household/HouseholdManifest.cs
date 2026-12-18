@@ -255,6 +255,17 @@ namespace BAIby.Application
             return copy;
         }
 
+        // Each dog's and cat's profile (PetProfile: sex, trait, stats, tricks), by slot. Saved once training first changes it;
+        // until then a pet has the profile its adoption seed gives.
+        public IReadOnlyDictionary<int, PetProfile> Profiles { get; private set; } = new Dictionary<int, PetProfile>();
+
+        public HouseholdManifest WithProfiles(IReadOnlyDictionary<int, PetProfile> profiles)
+        {
+            var copy = Copy();
+            copy.Profiles = new Dictionary<int, PetProfile>(profiles ?? throw new ArgumentNullException(nameof(profiles)));
+            return copy;
+        }
+
         // The path each grown-up chose at graduation (GrownUpChapter), by slot. Saved while any are kept.
         public IReadOnlyDictionary<int, LifePath> Paths { get; private set; } = new Dictionary<int, LifePath>();
 
@@ -531,6 +542,7 @@ namespace BAIby.Application
                 TeenCrush = TeenCrush,
                 Paths = Paths,
                 PetJourneys = PetJourneys,
+                Profiles = Profiles,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.
