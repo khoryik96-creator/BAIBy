@@ -16,7 +16,7 @@ namespace BAIby.Character
         private const float Depth = .3f;
         private const float Sag = .1f;
         private const int Round = 7;
-        private const int LineWidth = 3;
+        private const int LineWidth = 4;
 
         // Mends the first `count` cells of a sheet `columns` wide, read from its top left.
         public static void Mend(Texture2D texture, int columns, int cellWidth, int cellHeight, int count)
@@ -282,13 +282,53 @@ namespace BAIby.Character
             }
 
             var grown = Grow(seed, bw, bh, LineWidth - 1);
+            var touched = new bool[n];
             for (var i = 0; i < n; i++)
             {
-                if (grown[i] && stroke[i] && opaque[i])
-                    px[(by + i / bw) * w + bx + i % bw] = outline;
+                touched[i] = want[i];
+                if (!grown[i] || !stroke[i] || !opaque[i])
+                    continue;
+                px[(by + i / bw) * w + bx + i % bw] = outline;
+                touched[i] = true;
             }
 
+            Soften(px, w, h, bx, by, bw, bh, Grow(touched, bw, bh, 1));
             return true;
+        }
+
+        // Smooths the new pixels' steps: each one in the mask takes the alpha-weighted average of the 3 by 3 round it.
+        private static void Soften(Color32[] px, int w, int h, int bx, int by, int bw, int bh, bool[] mask)
+        {
+            var before = new Color32[bw * bh];
+            for (var y = 0; y < bh; y++)
+                Array.Copy(px, (by + y) * w + bx, before, y * bw, bw);
+            for (var y = 0; y < bh; y++)
+            {
+                for (var x = 0; x < bw; x++)
+                {
+                    if (!mask[y * bw + x])
+                        continue;
+                    int r = 0, g = 0, b = 0, a = 0;
+                    for (var dy = -1; dy <= 1; dy++)
+                    {
+                        for (var dx = -1; dx <= 1; dx++)
+                        {
+                            int sx = x + dx, sy = y + dy;
+                            // Beyond the box, the sheet as it was.
+                            var c = sx >= 0 && sy >= 0 && sx < bw && sy < bh ? before[sy * bw + sx]
+                                : bx + sx >= 0 && by + sy >= 0 && bx + sx < w && by + sy < h ? px[(by + sy) * w + bx + sx]
+                                : new Color32(0, 0, 0, 0);
+                            r += c.r * c.a;
+                            g += c.g * c.a;
+                            b += c.b * c.a;
+                            a += c.a;
+                        }
+                    }
+
+                    px[(by + y) * w + bx + x] = a == 0 ? new Color32(0, 0, 0, 0)
+                        : new Color32((byte)(r / a), (byte)(g / a), (byte)(b / a), (byte)(a / 9));
+                }
+            }
         }
 
         private static bool Set(bool[] a, bool[] b, int bw, int bh, int x, int y) =>
