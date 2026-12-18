@@ -37,6 +37,8 @@ namespace BAIby.Character
         public const int FirstMoment = BaseFrames + ActionFrames;
         // The in-between walk drawings (Steps): StepFrames more, one between each pair of walk frames.
         private const int StepFrames = 32;
+        // The standing pose on the base sheet; the walk frames come before it.
+        private const int StandFrame = 32;
         private const int FirstStep = FirstMoment + MomentFrames;
         public const float PixelsPerUnit = 100;
 
@@ -265,6 +267,8 @@ namespace BAIby.Character
             {
                 var baseTexture = Decode(sheet, entry.file);
                 var actionTexture = Decode(actions, entry.actionFile);
+                // The background cut-out took a scoop out of each walk and stand drawing's belly: fill it (SheetRepair).
+                SheetRepair.Mend(baseTexture, 6, Cell, CellHeight, StandFrame + 1);
                 Measure(baseTexture);
                 SeatHeight = Bounds(baseTexture, 34, 6).height;
                 Slice(baseTexture, 6, BaseFrames, 0);
@@ -284,6 +288,7 @@ namespace BAIby.Character
                 if (steps != null)
                 {
                     var stepTexture = Decode(steps, entry.stepFile);
+                    SheetRepair.Mend(stepTexture, 6, Cell, CellHeight, StepFrames);
                     Slice(stepTexture, 6, StepFrames, FirstStep);
                     stepTexture.Apply(false, true);
                     HasSteps = true;
