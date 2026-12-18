@@ -13,8 +13,8 @@ namespace BAIby.Application
     public enum ShopBilling { Once, Monthly }
 
     // How a card is drawn: a helper's machine, one breed's portrait, a few breeds, outfit colours, a pet in its wear, a
-    // room or a few rooms, the Founder pack or more home rooms.
-    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots }
+    // room or a few rooms, the Founder pack, more home rooms, or a pet showing off a Showtime trick.
+    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks }
 
     public enum ShopOwnership { NotOwned, Owned, Included }
 
@@ -70,6 +70,7 @@ namespace BAIby.Application
         public const int BreedCents = 199;
         public const int SpeciesPackCents = 499;
         public const int AllBreedsCents = 1499;
+        public const int ShowtimeCents = 199;
         // An item page shows at most this many lines of what is inside.
         public const int MaxInside = 5;
 
@@ -255,7 +256,7 @@ namespace BAIby.Application
                 { Helper = HelperKind.Rest },
             };
 
-            // Pets: each species' pack, then its premium breeds.
+            // Pets: each species' pack, its Showtime tricks (dogs and cats), then its premium breeds.
             foreach (var species in PetShelfOrder)
             {
                 var breeds = new List<BreedDefinition>();
@@ -281,6 +282,30 @@ namespace BAIby.Application
                             "Breeds added later are sold on their own", "Yours to keep",
                         }, save > 0 ? "Save " + Money(save) : null)
                     { Species = species, Breeds = pack.Breeds });
+                }
+
+                var showtime = PetProfile.ShowtimeProduct(species);
+                if (showtime != null)
+                {
+                    var names = new List<string>();
+                    foreach (var trick in PetProfile.TricksFor(species, true))
+                        names.Add(trick.Name);
+                    BreedDefinition face = null;
+                    foreach (var breed in catalog.BreedsOf(species))
+                        if (breed.Unlock == BreedUnlock.Free && breed.AvailableNow)
+                        {
+                            face = breed;
+                            break;
+                        }
+
+                    items.Add(new PremiumOffer(showtime, ShopShelf.Pets, ShopArt.Tricks, "Showtime tricks",
+                        $"{names.Count} new tricks for every {SpeciesWord(species)}", ShowtimeCents, ShopBilling.Once,
+                        new[]
+                        {
+                            string.Join(", ", names), $"Teach them in Tricks, like every other trick",
+                            $"For every {SpeciesWord(species)} in your home", "Yours to keep",
+                        }, "New")
+                    { Species = species, Breeds = face != null ? new[] { face.Breed } : Array.Empty<PetBreed>() });
                 }
 
                 foreach (var breed in breeds)

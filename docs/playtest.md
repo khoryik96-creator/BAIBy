@@ -626,6 +626,9 @@ The included character is a prototype asset for checking animation and game feed
 | Leave a dog alone after it learns Paw, Beg, Roll over or Sing | It does that move now and then on its own; before learning, it never does. Cats keep all their own moves. |
 | Hamster, rabbit or fish | No Tricks tile. |
 | Reload | The profile, stars, practice and today's sessions come back. A pet never trained keeps the same profile every time. |
+| Tricks → **Showtime** tab, without the pack (`?dev=1` off) | Six tricks with a shop mark; the line says "Showtime: 6 tricks for every cat, $1.99 in the shop." The button says **See in shop**: after the grown-up's sum, the shop opens on Pets with the pet's species picked, the **Showtime tricks** card second. |
+| Get the pack (test build: "Get it", or `?ent=tricks.cat.showtime` / `tricks.dog.showtime`), back to Tricks → Showtime | The tricks are ready to learn (0/5) and train like the others; learned ones show with **Show me**. Until their own art arrives each uses the nearest drawn move (Play dead rolls over, Spin chases its tail or plays, High five and Wave paw or bat, Dance begs, Sit pretty and Peekaboo groom). The pack is per species: the cat pack does nothing for a dog. |
+| Remove the test pack | Showtime goes back to the shop marks; what the pet learned comes back if the pack does. |
 
 ## Sound
 

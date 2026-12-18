@@ -21,8 +21,10 @@ static class PremiumShopChecks
         foreach (var species in PremiumCatalog.PetSpecies(catalog))
         {
             var shelf = PremiumCatalog.Shelf(catalog, ShopShelf.Pets, species);
-            Ensure(shelf[0].Art == ShopArt.Breeds && shelf.Skip(1).All(item => item.Art == ShopArt.Breed && item.Breeds.Count == 1),
-                species + ": the pack first, then each breed");
+            var showtime = species == Species.Dog || species == Species.Cat;
+            Ensure(shelf[0].Art == ShopArt.Breeds && (!showtime || shelf[1].Art == ShopArt.Tricks && shelf[1].Price == "$1.99") &&
+                   shelf.Skip(showtime ? 2 : 1).All(item => item.Art == ShopArt.Breed && item.Breeds.Count == 1),
+                species + ": the pack first, then Showtime tricks for dogs and cats, then each breed");
             Ensure(shelf.Count <= 10, species + " fits one shelf");
         }
 

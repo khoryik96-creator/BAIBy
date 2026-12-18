@@ -507,7 +507,7 @@ namespace BAIby.Presentation
                 state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
             petStage.SetTrust((int)state.BondTier);
-            petStage.SetKnownTricks(household.ProfileOf(petSlot)?.Known(state.Species));
+            petStage.SetKnownTricks(household.KnownTricks(petSlot));
             petStage.SetMood(PetMoodOf(state));
             petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
             // A fussy pet (a need running low and not yet answered) frowns until it is seen to.

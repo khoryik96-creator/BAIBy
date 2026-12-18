@@ -53,6 +53,7 @@ These widen what players can buy without touching growth speed, development or c
 | `sound.<pack>` lullaby and music pack | Extra lullabies, music-box songs and ambient room sounds | Change Comfort or sleep rules | $0.99 |
 | `album.<pack>` photo frames and stickers | Frames, stickers and backgrounds for the growth journal and shareable keepsake cards | Add new journal moments | $0.99 |
 | `species.<pack>` extra species pack (later: Birds, Guinea pig, Turtle) | A new species with its own care loop and a free starter breed inside the pack | Lock any species from the five launch species | $3.99 |
+| `tricks.dog.showtime`, `tricks.cat.showtime` Showtime tricks (built, shop side) | Six more tricks for every dog, or every cat (Play dead, Spin, High five, Wave, Dance or Sit pretty, Peekaboo), taught in **Grow → Tricks** like the everyday ones; their own animations come from new art (docs/art/premium-tricks.md), and until then each uses the nearest drawn move | Skip training, raise stats faster, or gate any everyday trick | $1.99 |
 | `supporter.founder` Founder pack (built) | A small set of exclusive looks, a room theme and a Founder badge on the household card, for players who want to support the game | Give gameplay advantages | $4.99 |
 
 Declined lines. These would undermine the care loop or the audience rules: paid growth or milestone skips, paid later life stages for an existing baby, paid consequence removal beyond Helpers, energy or wait timers, season passes, daily login rewards tied to spending, randomized bundles, and ads (including rewarded ads).
@@ -85,7 +86,8 @@ Grown-ups → **Premium shop** (behind the parental gate) is one place for every
 `PremiumCatalog` (Application, engine-free and checked), and the screen in `NurseryPreview.Premium`.
 
 - **Five shelves** under a segmented control: **Helpers** (auto feeder, ball launcher, tidy robot, cosy bed, each
-  $2.99 a month), **Pets** (a species chip row; each species' pack first, then every premium breed at $1.99), **Looks**
+  $2.99 a month), **Pets** (a species chip row; each species' pack first, then for dogs and cats their **Showtime
+  tricks** at $1.99, then every premium breed at $1.99), **Looks**
   (Cozy knits, Garden party, cat bandanas & bows), **Rooms** (Cloud nursery, Starlight, Storybook rooms, More rooms)
   and **Bundles** (Helper set, Every breed, Founder pack).
 - **Cards show the game's own art:** the helper's machine, the breed's portrait, the outfit colours as swatches, a cat

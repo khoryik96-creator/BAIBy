@@ -8,18 +8,21 @@ namespace BAIby.Simulation.Pets
 
     public enum PetStat { Smarts = 0, Energy = 1, Charm = 2 }
 
-    // A trick a dog or cat can learn. Each is one of the moves its motion art already draws. The numbers are saved:
-    // never reuse one.
+    // A trick a dog or cat can learn. Each is one of the moves its motion art already draws; the Showtime tricks (20 and
+    // up, 120 and up) come with their species' Showtime pack. The numbers are saved: never reuse one.
     public enum PetTrick
     {
         DogSit = 0, DogPaw = 1, DogShake = 2, DogBeg = 3, DogRoll = 4, DogSing = 5, DogBow = 6, DogFetch = 7, DogZoomies = 8,
+        DogPlayDead = 20, DogSpin = 21, DogHighFive = 22, DogWave = 23, DogDance = 24, DogPeekaboo = 25,
         CatStretch = 100, CatLoaf = 101, CatYawn = 102, CatScratch = 103, CatRoll = 104, CatPounce = 105, CatKnead = 106,
         CatChase = 107, CatCatch = 108, CatZoomies = 109,
+        CatPlayDead = 120, CatSpin = 121, CatHighFive = 122, CatWave = 123, CatSitPretty = 124, CatPeekaboo = 125,
     }
 
     public sealed class TrickInfo
     {
-        public TrickInfo(PetTrick trick, Species species, string name, string command, PetStat stat, int stars)
+        public TrickInfo(PetTrick trick, Species species, string name, string command, PetStat stat, int stars,
+            string productId = null)
         {
             Trick = trick;
             Species = species;
@@ -27,6 +30,7 @@ namespace BAIby.Simulation.Pets
             Command = command;
             Stat = stat;
             Stars = stars;
+            ProductId = productId;
         }
 
         public PetTrick Trick { get; }
@@ -37,6 +41,9 @@ namespace BAIby.Simulation.Pets
         // The stat it trains, and the stars in it the pet needs before it can start learning.
         public PetStat Stat { get; }
         public int Stars { get; }
+        // The Showtime pack that teaches it, or null for an everyday trick.
+        public string ProductId { get; }
+        public bool Premium => ProductId != null;
     }
 
     // A dog's or cat's profile (Rescue & Raise, milestone 1): a girl or a boy, an inborn trait, three stats and the tricks
@@ -51,6 +58,9 @@ namespace BAIby.Simulation.Pets
         public const int PracticeToLearn = 5;
         public const int SessionsPerDay = 3;
         public const int Tries = 3;
+        // The Showtime packs (Premium shop, Pets shelf): six more tricks each. Product IDs are saved: never rename one.
+        public const string DogShowtime = "tricks.dog.showtime";
+        public const string CatShowtime = "tricks.cat.showtime";
 
         private static readonly TrickInfo[] Catalog =
         {
@@ -63,6 +73,12 @@ namespace BAIby.Simulation.Pets
             new TrickInfo(PetTrick.DogBow, Species.Dog, "Play bow", "Bow!", PetStat.Energy, 3),
             new TrickInfo(PetTrick.DogFetch, Species.Dog, "Fetch", "Fetch!", PetStat.Smarts, 3),
             new TrickInfo(PetTrick.DogZoomies, Species.Dog, "Zoomies", "Zoom!", PetStat.Energy, 4),
+            new TrickInfo(PetTrick.DogPlayDead, Species.Dog, "Play dead", "Bang!", PetStat.Charm, 1, DogShowtime),
+            new TrickInfo(PetTrick.DogSpin, Species.Dog, "Spin", "Spin!", PetStat.Energy, 1, DogShowtime),
+            new TrickInfo(PetTrick.DogHighFive, Species.Dog, "High five", "High five!", PetStat.Smarts, 1, DogShowtime),
+            new TrickInfo(PetTrick.DogWave, Species.Dog, "Wave", "Wave!", PetStat.Charm, 1, DogShowtime),
+            new TrickInfo(PetTrick.DogDance, Species.Dog, "Dance", "Dance!", PetStat.Energy, 1, DogShowtime),
+            new TrickInfo(PetTrick.DogPeekaboo, Species.Dog, "Peekaboo", "Peekaboo!", PetStat.Smarts, 1, DogShowtime),
             new TrickInfo(PetTrick.CatStretch, Species.Cat, "Stretch", "Stretch!", PetStat.Energy, 1),
             new TrickInfo(PetTrick.CatLoaf, Species.Cat, "Loaf", "Loaf!", PetStat.Charm, 1),
             new TrickInfo(PetTrick.CatYawn, Species.Cat, "Big yawn", "Yawn!", PetStat.Charm, 1),
@@ -73,6 +89,12 @@ namespace BAIby.Simulation.Pets
             new TrickInfo(PetTrick.CatChase, Species.Cat, "Tail chase", "Chase!", PetStat.Energy, 3),
             new TrickInfo(PetTrick.CatCatch, Species.Cat, "Catch", "Catch!", PetStat.Smarts, 3),
             new TrickInfo(PetTrick.CatZoomies, Species.Cat, "Zoomies", "Zoom!", PetStat.Energy, 4),
+            new TrickInfo(PetTrick.CatPlayDead, Species.Cat, "Play dead", "Bang!", PetStat.Charm, 1, CatShowtime),
+            new TrickInfo(PetTrick.CatSpin, Species.Cat, "Spin", "Spin!", PetStat.Energy, 1, CatShowtime),
+            new TrickInfo(PetTrick.CatHighFive, Species.Cat, "High five", "High five!", PetStat.Smarts, 1, CatShowtime),
+            new TrickInfo(PetTrick.CatWave, Species.Cat, "Wave", "Wave!", PetStat.Charm, 1, CatShowtime),
+            new TrickInfo(PetTrick.CatSitPretty, Species.Cat, "Sit pretty", "Sit pretty!", PetStat.Charm, 1, CatShowtime),
+            new TrickInfo(PetTrick.CatPeekaboo, Species.Cat, "Peekaboo", "Peekaboo!", PetStat.Smarts, 1, CatShowtime),
         };
 
         private readonly int[] points;
@@ -107,6 +129,14 @@ namespace BAIby.Simulation.Pets
         public static bool HasTricks(Species species) => species == Species.Dog || species == Species.Cat;
 
         public static IReadOnlyList<TrickInfo> TricksFor(Species species) => Catalog.Where(t => t.Species == species).ToList();
+
+        // Everyday tricks, or the species' Showtime ones.
+        public static IReadOnlyList<TrickInfo> TricksFor(Species species, bool premium) =>
+            Catalog.Where(t => t.Species == species && t.Premium == premium).ToList();
+
+        // The species' Showtime pack, or null.
+        public static string ShowtimeProduct(Species species) =>
+            species == Species.Dog ? DogShowtime : species == Species.Cat ? CatShowtime : null;
 
         public static TrickInfo Find(PetTrick trick) => Catalog.FirstOrDefault(t => t.Trick == trick);
 

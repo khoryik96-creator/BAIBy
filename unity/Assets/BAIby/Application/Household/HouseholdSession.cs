@@ -323,15 +323,44 @@ namespace BAIby.Application
         // The pet's training day (its clock, so a preview's next day is a new day for training too).
         public long TrainingDay(int slot) => PetCareDays.DayNumber(PetNow(slot));
 
+        // A Showtime trick needs its species' pack (an entitlement, never saved in a record); everyday tricks are free. A
+        // refund stops the pet doing them, and the practice it had stays for if the pack comes back.
+        public bool OwnsTrick(PetTrick trick)
+        {
+            var info = PetProfile.Find(trick);
+            return info != null && (!info.Premium || entitlements.Owns(info.ProductId));
+        }
+
+        public bool OwnsShowtime(Species species)
+        {
+            var product = PetProfile.ShowtimeProduct(species);
+            return product != null && entitlements.Owns(product);
+        }
+
+        // The tricks the slot's pet knows and may do: learned, and owned.
+        public IReadOnlyList<PetTrick> KnownTricks(int slot)
+        {
+            var state = Find(slot)?.PetState;
+            var profile = ProfileOf(slot);
+            var known = new List<PetTrick>();
+            if (state == null || profile == null)
+                return known;
+            foreach (var trick in profile.Known(state.Species))
+                if (OwnsTrick(trick))
+                    known.Add(trick);
+            return known;
+        }
+
         // A training session: good tries on one trick. Saves the profile; a trick newly learned pays TrickStars.
-        // Null when there is no profile, no session left today, or the trick is another species'.
+        // Null when there is no profile, no session left today, the trick is another species', or it is a Showtime trick
+        // the household does not own.
         public const int TrickStars = 10;
 
         public TrainingResult Train(int slot, PetTrick trick, int good)
         {
             var profile = ProfileOf(slot);
             var state = Find(slot)?.PetState;
-            if (profile == null || state == null)
+            if (profile == null || state == null || !OwnsTrick(trick))
                 return null;
             var result = profile.Train(state.Species, trick, good, TrainingDay(slot));
             if (result == null)

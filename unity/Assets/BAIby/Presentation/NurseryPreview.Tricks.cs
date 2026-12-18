@@ -9,6 +9,8 @@ namespace BAIby.Presentation
     // Tricks (Rescue & Raise, milestone 1), in a dog's or cat's Grow tab: who the pet is (a girl or a boy, its trait), its
     // three stats in stars, and the tricks it can learn. Pick a trick: Show me does a learned one; Train teaches it in a
     // short game (catch the moment, three tries), where every good try has the pet do the move. Three sessions a day.
+    // Two tabs: the everyday tricks, and Showtime (six more, with the species' Showtime pack from the shop; until then
+    // its button opens the shop on that species' pets).
     public sealed partial class NurseryPreview
     {
         private TricksPanel tricksPanel;
@@ -16,7 +18,7 @@ namespace BAIby.Presentation
 
         private void BuildTricksPanel() =>
             tricksPanel = new TricksPanel(Tray("Tricks Panel", false, TricksPanel.Height), () => ShowPetPanel(PetPanel.Care),
-                ShowMeTrick, FinishTraining);
+                ShowMeTrick, FinishTraining, OpenShopAt);
 
         private void OpenTricks()
         {
@@ -35,8 +37,9 @@ namespace BAIby.Presentation
             var profile = household?.ProfileOf(petSlot);
             if (state == null || profile == null)
                 return;
-            tricksPanel.Show(state.Name, state.Species, profile, profile.SessionsLeft(household.TrainingDay(petSlot)), status);
-            petStage.SetKnownTricks(profile.Known(state.Species));
+            tricksPanel.Show(state.Name, state.Species, profile, profile.SessionsLeft(household.TrainingDay(petSlot)), status,
+                household.OwnsShowtime(state.Species));
+            petStage.SetKnownTricks(household.KnownTricks(petSlot));
         }
 
         // Show me: a learned trick, as often as you like.
@@ -44,7 +47,7 @@ namespace BAIby.Presentation
         {
             var state = FindCompanion(petSlot)?.PetState;
             var info = PetProfile.Find(trick);
-            if (state == null || info == null)
+            if (state == null || info == null || !household.OwnsTrick(trick))
                 return;
             if (!petStage.PerformTrick(trick))
                 petStage.Greet();
@@ -109,13 +112,17 @@ namespace BAIby.Presentation
 
         private sealed class TricksPanel
         {
-            public const float Height = 580;
+            public const float Height = 620;
+            private const float ListTop = 244;
             private const float ZoneWidth = 0.26f;
             private const float RowHeight = 46;
             private const int Columns = 2;
 
             private readonly Action<PetTrick> showMe;
             private readonly Action<PetTrick, int> trained;
+            private readonly Action<Species> shop;
+            private readonly Button everydayTab;
+            private readonly Button showtimeTab;
             private readonly Text heading;
             private readonly Text about;
             private readonly Text status;
@@ -139,6 +146,8 @@ namespace BAIby.Presentation
             private Species species;
             private PetProfile profile;
             private int sessionsLeft;
+            private bool showtime;
+            private bool ownsShowtime;
             private IReadOnlyList<TrickInfo> tricks = Array.Empty<TrickInfo>();
             private int selected;
             private bool training;
@@ -151,10 +160,12 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public TricksPanel(RectTransform content, Action close, Action<PetTrick> showMe, Action<PetTrick, int> trained)
+            public TricksPanel(RectTransform content, Action close, Action<PetTrick> showMe, Action<PetTrick, int> trained,
+                Action<Species> shop)
             {
                 this.showMe = showMe;
                 this.trained = trained;
+                this.shop = shop;
                 Root = content.parent.gameObject;
                 heading = SheetHeading("Tricks Heading", content, "Tricks", Height);
                 Close = SheetClose("Close tricks", "Done", content, Height, () =>
@@ -183,12 +194,26 @@ namespace BAIby.Presentation
                             new Vector2((i - 2) * 30, 22), 26);
                 }
 
+                // Everyday | Showtime.
+                everydayTab = ActionButton("Tricks everyday", content, 0, 0.5f, 0, 0, () => SetTab(false), Lilac, Ink);
+                everydayTab.GetComponentInChildren<Text>().text = "Tricks";
+                PlaceFromTop((RectTransform)everydayTab.transform, 0, 0.5f, 198, 238, 3, 3);
+                SoftShapes.Pill(everydayTab.image);
+                showtimeTab = ActionButton("Tricks showtime", content, 0.5f, 1, 0, 0, () => SetTab(true), Paper, Ink);
+                showtimeTab.GetComponentInChildren<Text>().text = "Showtime";
+                IconAt("Star", showtimeTab.transform, "Star", new Color(0.96f, 0.72f, 0.18f), new Vector2(0, 0.5f),
+                    new Vector2(26, 0), 24);
+                PlaceFromTop((RectTransform)showtimeTab.transform, 0.5f, 1, 198, 238, 3, 3);
+                SoftShapes.Pill(showtimeTab.image);
+                FitText(everydayTab.GetComponentInChildren<Text>(), 15, 21);
+                FitText(showtimeTab.GetComponentInChildren<Text>(), 15, 21);
+
                 listArea = Box("Tricks List", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(listArea, 0, 1, 200, 200 + 5 * RowHeight);
+                PlaceFromTop(listArea, 0, 1, ListTop, ListTop + 5 * RowHeight);
 
                 showButton = ActionButton("Trick show me", content, 0, 0.5f, 0, 0, () =>
                 {
-                    if (!training && selected < tricks.Count)
+                    if (!training && selected < tricks.Count && Owns(tricks[selected]))
                         this.showMe(tricks[selected].Trick);
                 }, Mist, Ink);
                 showButton.GetComponentInChildren<Text>().text = "Show me";
@@ -226,26 +251,41 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(string name, Species kind, PetProfile current, int left, string message)
+            public void Show(string name, Species kind, PetProfile current, int left, string message, bool ownsPack)
             {
                 var newPet = petName != name || species != kind;
                 petName = name;
                 species = kind;
                 profile = current;
                 sessionsLeft = left;
+                ownsShowtime = ownsPack;
                 training = false;
                 finishIn = -1;
-                if (newPet || tricks.Count == 0 || tricks[0].Species != kind)
+                if (newPet)
+                    showtime = false;
+                if (newPet || tricks.Count == 0 || tricks[0].Species != kind || tricks[0].Premium != showtime)
                 {
-                    tricks = PetProfile.TricksFor(kind);
+                    tricks = PetProfile.TricksFor(kind, showtime);
                     BuildRows();
                     selected = FirstToTrain();
                 }
 
                 heading.text = $"{name}'s tricks";
-                var known = profile.Known(kind).Count;
+                var known = 0;
+                var total = 0;
+                foreach (var info in PetProfile.TricksFor(kind))
+                {
+                    if (!Owns(info))
+                        continue;
+                    total++;
+                    if (profile.Knows(info.Trick))
+                        known++;
+                }
+
                 about.text = $"{(profile.Sex == PetSex.Girl ? "Girl" : "Boy")} · {profile.Trait} · " +
-                    $"{known} of {tricks.Count} tricks";
+                    $"{known} of {total} tricks";
+                everydayTab.image.color = showtime ? Paper : Lilac;
+                showtimeTab.image.color = showtime ? Lilac : Paper;
                 for (var s = 0; s < 3; s++)
                 {
                     var stars = profile.Stars((PetStat)s);
@@ -254,8 +294,26 @@ namespace BAIby.Presentation
                 }
 
                 PaintRows();
-                status.text = message ?? (sessionsLeft > 0 ? "Pick a trick, then Train." : "Training again tomorrow. Show me any time!");
+                status.text = message ?? (showtime && !ownsShowtime ? ShopLine()
+                    : sessionsLeft > 0 ? "Pick a trick, then Train." : "Training again tomorrow. Show me any time!");
                 SetMode(false);
+            }
+
+            private bool Owns(TrickInfo info) => !info.Premium || ownsShowtime;
+
+            private string ShopLine() =>
+                $"Showtime: {tricks.Count} tricks for every {(species == Species.Dog ? "dog" : "cat")}, " +
+                $"{BAIby.Application.PremiumCatalog.Money(BAIby.Application.PremiumCatalog.ShowtimeCents)} in the shop.";
+
+            private void SetTab(bool premium)
+            {
+                if (training || premium == showtime || profile == null)
+                    return;
+                showtime = premium;
+                tricks = PetProfile.TricksFor(species, showtime);
+                BuildRows();
+                selected = FirstToTrain();
+                Show(petName, species, profile, sessionsLeft, null, ownsShowtime);
             }
 
             public void SetStatus(string text) => status.text = text;
@@ -288,7 +346,7 @@ namespace BAIby.Presentation
             {
                 for (var i = 0; i < tricks.Count; i++)
                 {
-                    if (!profile.Knows(tricks[i].Trick) && profile.CanLearn(tricks[i]))
+                    if (Owns(tricks[i]) && !profile.Knows(tricks[i].Trick) && profile.CanLearn(tricks[i]))
                         return i;
                 }
 
@@ -325,24 +383,28 @@ namespace BAIby.Presentation
                 {
                     var info = tricks[i];
                     var (button, label, mark) = rows[i];
-                    var knows = profile.Knows(info.Trick);
-                    var ready = profile.CanLearn(info);
-                    label.text = knows ? info.Name
+                    var owned = Owns(info);
+                    var knows = owned && profile.Knows(info.Trick);
+                    var ready = owned && profile.CanLearn(info);
+                    label.text = !owned ? info.Name
+                        : knows ? info.Name
                         : ready ? $"{info.Name}  {profile.PracticeOf(info.Trick)}/{PetProfile.PracticeToLearn}"
                         : $"{info.Name} ({info.Stat} {info.Stars})";
                     label.color = ready || knows ? Ink : Secondary;
-                    mark.sprite = Icon(knows ? "Check" : ready ? "Paw" : "Lock");
-                    mark.color = knows ? Fern : ready ? Secondary : Outline;
+                    mark.sprite = Icon(!owned ? "Shop" : knows ? "Check" : ready ? "Paw" : "Lock");
+                    mark.color = !owned ? Secondary : knows ? Fern : ready ? Secondary : Outline;
                     mark.enabled = mark.sprite != null;
                     button.image.color = i == selected ? Lilac : knows ? FernSoft : Paper;
                 }
 
                 var pick = selected < tricks.Count ? tricks[selected] : null;
-                var canShow = pick != null && profile.Knows(pick.Trick);
+                var locked = showtime && !ownsShowtime;
+                var canShow = pick != null && Owns(pick) && profile.Knows(pick.Trick);
                 showButton.interactable = canShow;
-                var canTrain = pick != null && sessionsLeft > 0;
+                // Without the pack, the button is the way to the shop.
+                var canTrain = locked || pick != null && sessionsLeft > 0;
                 trainButton.interactable = canTrain;
-                trainLabel.text = sessionsLeft > 0 ? $"Train · {sessionsLeft} left" : "Tomorrow";
+                trainLabel.text = locked ? "See in shop" : sessionsLeft > 0 ? $"Train · {sessionsLeft} left" : "Tomorrow";
             }
 
             private void Select(int index)
@@ -352,7 +414,8 @@ namespace BAIby.Presentation
                 selected = index;
                 PaintRows();
                 var info = tricks[index];
-                status.text = profile.Knows(info.Trick)
+                status.text = !Owns(info) ? ShopLine()
+                    : profile.Knows(info.Trick)
                     ? $"{petName} knows {info.Name}. Show me, or Train for more {info.Stat}."
                     : profile.CanLearn(info)
                         ? $"Teach {info.Name}: {PetProfile.PracticeToLearn - profile.PracticeOf(info.Trick)} more good tries."
@@ -361,7 +424,13 @@ namespace BAIby.Presentation
 
             private void StartTraining()
             {
-                if (training || sessionsLeft <= 0 || selected >= tricks.Count)
+                if (!training && showtime && !ownsShowtime)
+                {
+                    shop(species);
+                    return;
+                }
+
+                if (training || sessionsLeft <= 0 || selected >= tricks.Count || !Owns(tricks[selected]))
                     return;
                 training = true;
                 clock = 0;
@@ -417,6 +486,8 @@ namespace BAIby.Presentation
                 gameArea.gameObject.SetActive(game);
                 statsArea.gameObject.SetActive(!game);
                 listArea.gameObject.SetActive(!game);
+                everydayTab.gameObject.SetActive(!game);
+                showtimeTab.gameObject.SetActive(!game);
                 showButton.gameObject.SetActive(!game);
                 trainButton.gameObject.SetActive(!game);
             }

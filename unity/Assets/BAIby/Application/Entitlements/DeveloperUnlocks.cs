@@ -12,7 +12,7 @@ namespace BAIby.Application
         // A URL flag that turns developer mode on, for example /nursery/?dev=1.
         public const string UrlFlag = "dev=1";
 
-        // Every product this build can sell: the extra rooms, the helpers, each premium breed and breed pack, and the
+        // Every product this build can sell: the extra rooms, the helpers, the Showtime trick packs, each premium breed and breed pack, and the
         // cosmetics (look packs, room themes, pet wear, the Founder pack). Add new families here as they ship.
         public static IReadOnlyList<string> Products(PetCatalog catalog)
         {
@@ -21,6 +21,7 @@ namespace BAIby.Application
 
             var products = new List<string> { ProductIds.HomeRooms2 };
             products.AddRange(ProductIds.HelperProducts);
+            products.AddRange(ProductIds.TrickProducts);
             foreach (var breed in catalog.AllBreeds)
             {
                 if (breed == null)

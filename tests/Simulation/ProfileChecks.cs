@@ -43,7 +43,7 @@ static class ProfileChecks
         Ensure(girls > 120 && boys > 120 && traits.All(n => n > 30), $"girls and boys, and every trait, turn up ({girls}/{boys})");
         Ensure(PetProfile.HasTricks(Species.Dog) && PetProfile.HasTricks(Species.Cat) && !PetProfile.HasTricks(Species.Fish),
             "dogs and cats learn tricks");
-        Ensure(PetProfile.TricksFor(Species.Dog).Count == 9 && PetProfile.TricksFor(Species.Cat).Count == 10 &&
+        Ensure(PetProfile.TricksFor(Species.Dog, false).Count == 9 && PetProfile.TricksFor(Species.Cat, false).Count == 10 &&
                PetProfile.TricksFor(Species.Dog).All(t => t.Stars >= 1 && t.Stars <= 5), "each species has its tricks");
         Ensure(PetProfile.TricksFor(Species.Dog).Count(t => t.Stars == 1) >= 2 &&
                PetProfile.TricksFor(Species.Cat).Count(t => t.Stars == 1) >= 2, "a new pet can start on a few tricks");
@@ -128,6 +128,43 @@ static class ProfileChecks
         var again = HouseholdManifestCodec.Decode(HouseholdManifestCodec.Encode(decoded)).Profiles[3];
         Ensure(again.Points(PetStat.Smarts) == 40 && again.Points(PetStat.Energy) == 9 && again.TrainedDay == 7 &&
                again.SessionsThatDay == 1 && again.PracticeOf(PetTrick.DogShake) == 3, "a profile round-trips");
+        CheckShowtime();
+    }
+
+    // Showtime tricks: six for each species, sold as its pack; the household trains and shows them only while it owns it.
+    private static void CheckShowtime()
+    {
+        foreach (var species in new[] { Species.Dog, Species.Cat })
+        {
+            var everyday = PetProfile.TricksFor(species, false);
+            var showtime = PetProfile.TricksFor(species, true);
+            Ensure(everyday.Count >= 9 && everyday.All(t => !t.Premium) && showtime.Count == 6 &&
+                   showtime.All(t => t.ProductId == PetProfile.ShowtimeProduct(species) && t.Stars == 1),
+                species + " has six Showtime tricks in its pack, ready to learn once owned");
+        }
+
+        Ensure(PetProfile.ShowtimeProduct(Species.Rabbit) == null && ProductIds.IsKnownFamily(PetProfile.DogShowtime) &&
+               ProductIds.IsKnownFamily(PetProfile.CatShowtime), "only dogs and cats have Showtime packs, with catalogue IDs");
+
+        var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12));
+        var pets = new PetSimulation();
+        var now = Start;
+        var store = new MemoryHouseholdStore();
+        var free = new HouseholdSession(game, pets, store, () => now, null);
+        var pip = free.AdoptPet("Pip", Ginger);
+        Ensure(!free.OwnsShowtime(Species.Cat) && !free.OwnsTrick(PetTrick.CatPlayDead) && free.OwnsTrick(PetTrick.CatStretch) &&
+               free.Train(pip.Slot, PetTrick.CatPlayDead, 3) == null && free.ProfileOf(pip.Slot).PracticeOf(PetTrick.CatPlayDead) == 0,
+            "without the pack, a Showtime trick can't be trained");
+
+        var paid = new HouseholdSession(game, pets, store, () => now, new FakeEntitlements(PetProfile.CatShowtime));
+        Ensure(paid.OwnsShowtime(Species.Cat) && !paid.OwnsShowtime(Species.Dog), "the cat pack is for cats");
+        paid.Train(pip.Slot, PetTrick.CatPlayDead, 3);
+        var learned = paid.Train(pip.Slot, PetTrick.CatPlayDead, 3);
+        Ensure(learned.Learned && paid.KnownTricks(pip.Slot).Contains(PetTrick.CatPlayDead), "with the pack, the cat learns Play dead");
+
+        var refunded = new HouseholdSession(game, pets, store, () => now, null);
+        Ensure(refunded.ProfileOf(pip.Slot).Knows(PetTrick.CatPlayDead) && !refunded.KnownTricks(pip.Slot).Contains(PetTrick.CatPlayDead),
+            "without the pack it stops doing the trick, and keeps what it learned for if the pack comes back");
     }
 
     private static void Ensure(bool condition, string description)

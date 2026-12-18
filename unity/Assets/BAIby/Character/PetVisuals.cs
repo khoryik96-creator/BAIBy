@@ -2131,6 +2131,13 @@ namespace BAIby.Character
                     PetTrick.DogBow => DogMotion.Kind.Play,
                     PetTrick.DogFetch => DogMotion.Kind.Fetch,
                     PetTrick.DogZoomies => DogMotion.Kind.Zoomies,
+                    // Showtime tricks, on the nearest drawn move until their own art arrives.
+                    PetTrick.DogPlayDead => DogMotion.Kind.Roll,
+                    PetTrick.DogSpin => DogMotion.Kind.Play,
+                    PetTrick.DogHighFive => DogMotion.Kind.Paw,
+                    PetTrick.DogWave => DogMotion.Kind.Paw,
+                    PetTrick.DogDance => DogMotion.Kind.Beg,
+                    PetTrick.DogPeekaboo => DogMotion.Kind.Wash,
                     _ => DogMotion.Kind.Greet,
                 };
                 if (motionFor != null && !FitMoment(Routine.Dog))
@@ -2159,6 +2166,13 @@ namespace BAIby.Character
                 PetTrick.CatChase => Routine.TailChase,
                 PetTrick.CatCatch => Routine.Butterfly,
                 PetTrick.CatZoomies => Routine.Zoomies,
+                // Showtime tricks, on the nearest drawn move until their own art arrives.
+                PetTrick.CatPlayDead => Routine.Roll,
+                PetTrick.CatSpin => Routine.TailChase,
+                PetTrick.CatHighFive => Routine.Butterfly,
+                PetTrick.CatWave => Routine.Butterfly,
+                PetTrick.CatSitPretty => Routine.Groom,
+                PetTrick.CatPeekaboo => Routine.Groom,
                 _ => Routine.Stretch,
             };
             if (IsMoment(pick) && (!catWalk.HasMoments || motionFor == null || !FitMoment(pick)))

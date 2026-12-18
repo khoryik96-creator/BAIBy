@@ -18,6 +18,12 @@ namespace BAIby.Application
         public const string HelperRest = "helper.rest";
         public const string HelperSet = "helper.set";
 
+        // Showtime trick packs (Rescue & Raise): six more tricks for every dog, or every cat.
+        public const string DogShowtime = BAIby.Simulation.Pets.PetProfile.DogShowtime;
+        public const string CatShowtime = BAIby.Simulation.Pets.PetProfile.CatShowtime;
+
+        public static IReadOnlyList<string> TrickProducts { get; } = Array.AsReadOnly(new[] { CatShowtime, DogShowtime });
+
         // Every helper product, the set last.
         public static IReadOnlyList<string> HelperProducts { get; } =
             Array.AsReadOnly(new[] { HelperFeeder, HelperPlay, HelperTidy, HelperRest, HelperSet });
@@ -27,7 +33,7 @@ namespace BAIby.Application
         private static readonly string[] Families =
         {
             "home.", "breed.", "breedpack.", "helper.", "look.", "coat.", "room.", "habitat.", "furniture.",
-            "petwear.", "toy.", "sound.", "album.", "species.", "supporter."
+            "petwear.", "toy.", "sound.", "album.", "species.", "supporter.", "tricks."
         };
 
         public const int MaxLength = 64;
