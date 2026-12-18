@@ -109,9 +109,9 @@ namespace BAIby.Presentation
 
         private sealed class TricksPanel
         {
-            public const float Height = 560;
+            public const float Height = 580;
             private const float ZoneWidth = 0.26f;
-            private const float RowHeight = 50;
+            private const float RowHeight = 46;
             private const int Columns = 2;
 
             private readonly Action<PetTrick> showMe;
@@ -192,19 +192,19 @@ namespace BAIby.Presentation
                         this.showMe(tricks[selected].Trick);
                 }, Mist, Ink);
                 showButton.GetComponentInChildren<Text>().text = "Show me";
-                PlaceFromTop((RectTransform)showButton.transform, 0, 0.5f, Height - 92, Height - 18, 3, 3);
+                PlaceFromTop((RectTransform)showButton.transform, 0, 0.5f, Height - 98, Height - 22, 3, 3);
                 trainButton = ActionButton("Trick train", content, 0.5f, 1, 0, 0, StartTraining, Fern, Color.white);
                 trainLabel = trainButton.GetComponentInChildren<Text>();
                 FitText(trainLabel, 18, 26);
-                PlaceFromTop((RectTransform)trainButton.transform, 0.5f, 1, Height - 92, Height - 18, 3, 3);
+                PlaceFromTop((RectTransform)trainButton.transform, 0.5f, 1, Height - 98, Height - 22, 3, 3);
 
                 status = Label("Tricks Status", content, "", 22, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
                 FitText(status, 15, 22);
-                PlaceFromTop(status.rectTransform, 0, 1, Height - 132, Height - 96, 4, 4);
+                PlaceFromTop(status.rectTransform, 0, 1, Height - 144, Height - 106, 4, 4);
 
                 gameArea = Box("Tricks Game", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(gameArea, 0, 1, 120, Height - 140);
+                PlaceFromTop(gameArea, 0, 1, 120, Height - 150);
                 command = Label("Trick Command", gameArea, "", 46, Fern, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
                 FitText(command, 28, 46);
@@ -213,7 +213,8 @@ namespace BAIby.Presentation
                 PlaceFromTop(bar, 0, 1, 90, 146, 6, 6);
                 SoftShapes.Pill(Surface(bar, Mist));
                 zone = Box("Trick Zone", bar, new Vector2(0, 0), new Vector2(ZoneWidth, 1), Vector2.zero, Vector2.zero);
-                SoftShapes.Pill(Surface(zone, FernSoft));
+                // A clear green, so the zone reads against the bar.
+                SoftShapes.Pill(Surface(zone, new Color(0.6f, 0.82f, 0.66f)));
                 marker = Box("Trick Marker", bar, new Vector2(0, -0.15f), new Vector2(0, 1.15f), new Vector2(-6, 0), new Vector2(6, 0));
                 SoftShapes.Pill(Surface(marker, Ink));
                 now = ActionButton("Trick now", gameArea, 0.15f, 0.85f, 0, 0, Tap, Fern, Color.white);
