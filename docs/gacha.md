@@ -65,7 +65,7 @@ New households start here, before their first pet.
 
 1. **Shortlist.** The player picks five cats or dogs in any mix: **1 Super premium, 1 Exotic and 3 Rare**. Each card
    shows the pet in its basic coat, with its tier badge and its odds.
-2. **Wish.** One free draw picks one of the five. Odds:
+2. **Wish.** One free draw (decided: one, not five) picks one of the five. Odds:
 
    | Shortlisted | Chance each | Tier total |
    | --- | --- | --- |
@@ -184,10 +184,7 @@ collected, with every coat they could use before. Nobody loses a pet or a coat t
 ## Open questions
 
 1. **Ticket prices and the default spending limit.**
-2. **The welcome: one draw or five?** This design gives one pet from the shortlist and keeps the other four as the
-   Wish list. The alternative is five draws from the shortlist, which can repeat and so seeds the duplicate system
-   on day one.
-3. **Basic coat for every Wish pet, or only the first five?**
-4. **Ranking.** Are the Bengal and the Corgi the right Super premiums? The Sphynx could be Super premium instead of
+2. **Basic coat for every Wish pet, or only the first five?**
+3. **Ranking.** Are the Bengal and the Corgi the right Super premiums? The Sphynx could be Super premium instead of
    Exotic.
-5. **Other species.** Rabbits and fish could join later with the same tiers.
+4. **Other species.** Rabbits and fish could join later with the same tiers.
