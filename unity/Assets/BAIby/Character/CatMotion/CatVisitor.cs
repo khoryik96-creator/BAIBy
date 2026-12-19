@@ -70,8 +70,9 @@ namespace BAIby.Character
 
         public void Leave()
         {
+            // Still loading: it never arrives, and its sheets and renderers are freed now.
             if (step == Step.Loading)
-                step = Step.Gone;
+                Clear();
             else if (step != Step.Gone)
                 step = Step.Out;
         }

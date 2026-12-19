@@ -188,7 +188,15 @@ namespace BAIby.Character
                     UnityEngine.Object.Destroy(renderer.gameObject);
         }
 
-        // A look that was asked for while the pet was hidden starts loading when it shows.
+        // The pet is hidden: Unity stops its coroutines, so a download under way is dropped here and Resume starts it again.
+        public void Pause()
+        {
+            if (loading != null && host != null)
+                host.StopCoroutine(loading);
+            loading = null;
+        }
+
+        // A look that was asked for while the pet was hidden (or whose download a hide cut short) starts loading when it shows.
         public void Resume()
         {
             if (key == null || Ready || loading != null || host == null || !host.isActiveAndEnabled)

@@ -188,7 +188,9 @@ namespace BAIby.Presentation
 
         private PetAppearance DraftLook()
         {
-            var wear = household.PetCatalog.Get(PetIds.SpeciesOf(draftBreed)).Offers(draftWear) ? draftWear : PetAccessory.None;
+            // A street cat has nothing drawn to wear yet (StreetCats.HasWear), so it comes home without neck wear.
+            var wear = StreetCats.HasWear(draftBreed) && household.PetCatalog.Get(PetIds.SpeciesOf(draftBreed)).Offers(draftWear)
+                ? draftWear : PetAccessory.None;
             return new PetAppearance(draftBreed, draftCoat, null, wear, draftAccent);
         }
 

@@ -107,7 +107,7 @@ namespace BAIby.Simulation.Pets
             return Personality.Curious;
         }
 
-        // taken: names the household's pets already have; a street cat whose own name is one of them is not offered again
+        // taken: the own names of the street cats already home (StreetCats.Name of their coats); those are not offered again
         // (the next street cat comes instead).
         public static IReadOnlyList<RescueCandidate> CandidatesFor(Species species, IReadOnlyList<BreedDefinition> adoptable, long seed,
             IEnumerable<string> taken = null)

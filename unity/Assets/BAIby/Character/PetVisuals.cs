@@ -2561,7 +2561,11 @@ namespace BAIby.Character
             return layer;
         }
 
-        private void OnDisable() => SendVisitorHome();
+        private void OnDisable()
+        {
+            catWalk?.Pause();
+            SendVisitorHome();
+        }
 
         private void OnDestroy()
         {

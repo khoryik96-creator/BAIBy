@@ -40,9 +40,14 @@ namespace BAIby.Presentation
             }
 
             var seed = PetCareDays.DayNumber(household.Now) * 31L + household.Companions.Count * 7L + (int)species;
+            // The street cats already home, by their coat (which is who they are), whatever the household has named them.
             var taken = new List<string>();
             foreach (var companion in household.Companions)
-                taken.Add(companion.Name);
+            {
+                var pet = companion.PetState;
+                if (pet != null && pet.Breed == PetBreed.StreetCat && StreetCats.Name(pet.Appearance.Coat) is string own)
+                    taken.Add(own);
+            }
             rescueCandidates = Rescue.CandidatesFor(species, adoptable, seed, taken);
             if (rescueCandidates.Count == 0)
             {
