@@ -71,7 +71,7 @@ Exotics, because the welcome shortlist needs an Exotic of each species to choose
 | --- | --- | --- | --- |
 | Persian | Cat | White, Cream, Blue, Black | Round flat face, a cloud of long fur, copper eyes |
 | Norwegian Forest Cat | Cat | Brown tabby, Silver, Red | Big and shaggy, a lion's ruff and a plumed tail |
-| French Bulldog | Dog | Fawn, Cream, Brindle, Blue | Bat ears, a squashed nose and a sturdy little body |
+| French Bulldog ("Frenchie") | Dog | Fawn, Cream, Brindle, Blue | Bat ears, a squashed nose and a sturdy little body |
 | Shih Tzu | Dog | Gold and white, Black and white, Liver and white | A long silky coat with a topknot bow and a flat little face |
 | Pekingese | Dog | Red, Cream, Black | A lion's mane, a rolling walk and a flat face |
 
