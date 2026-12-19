@@ -56,7 +56,7 @@ curve (this does not change).
 | **Exotic** | purple, 2 stars | Maine Coon, Sphynx | Husky, Border Collie, Samoyed |
 | **Super premium** | gold, 3 stars, sparkle | Bengal | Corgi |
 
-That is 7 Rare, 5 Exotic and 2 Super premium. The Corgi is the flagship (it already has the fullest art: feelings for
+That is 7 Rare, 5 Exotic and 2 Super premium (decided: the Bengal and the Corgi are the Super premiums). The Corgi is the flagship (it already has the fullest art: feelings for
 every coat). When a breed is added later, it gets a tier in the same table and joins the pool.
 
 ## The welcome: shortlist five, then wish
@@ -184,6 +184,4 @@ collected, with every coat they could use before. Nobody loses a pet or a coat t
 ## Open questions
 
 1. **Ticket prices and the default spending limit.**
-2. **Ranking.** Are the Bengal and the Corgi the right Super premiums? The Sphynx could be Super premium instead of
-   Exotic.
-3. **Other species.** Rabbits and fish could join later with the same tiers.
+2. **Other species.** Rabbits and fish could join later with the same tiers.
