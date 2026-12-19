@@ -77,7 +77,7 @@ namespace BAIby.Presentation
             petDecorButton = CareTile("Pet decor", petVerbArea, "Room", "Decor", Sky, OpenDecor);
             petArcadeButton = CareTile("Pet arcade", petVerbArea, "Arcade", "Star", Butter, ShowArcade);
             petUpgradesButton = CareTile("Pet upgrades", petVerbArea, "Upgrades", "Plus", Lilac, ShowUpgrades);
-            petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "Wand", Peach, () => ShowWish());
+            petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "PresentRare", Peach, () => ShowWish());
             Tab(petWishButton, RoomTab.Play);
             Tab(petUpgradesButton, RoomTab.Grow);
             Tab(petArcadeButton, RoomTab.Play);

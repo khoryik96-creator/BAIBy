@@ -78,6 +78,8 @@ namespace BAIby.Presentation
             wishMode = WishMode.Shortlist;
             var pool = WishPool();
             wishPanel.ShowShortlist(pool, wishShortlist, b => WishPortrait(b), ShortlistLine(), wishFromAdoption);
+            if (wishShortlist.Count == 0)
+                wishPanel.Feedback.text = "Pick 1 Super premium, 1 Exotic and 3 Rare pets. One wish brings one of them home.";
             PreviewWishPet(wishShortlist.Count > 0 ? wishShortlist[wishShortlist.Count - 1] : pool[0].Breed);
         }
 
@@ -139,6 +141,7 @@ namespace BAIby.Presentation
         private void ShowWishHome()
         {
             wishMode = WishMode.Home;
+            wishPanel.Feedback.text = string.Empty;
             var record = household.Wish;
             var listed = record.WishList.Count == 0 ? "none yet" : string.Join(", ", record.WishList.Select(BreedName));
             wishPanel.ShowHome(household.Progress.Stars, record.Sparkles, PetWish.SuperWithin(record), PetWish.ExoticWithin(record),
@@ -191,6 +194,7 @@ namespace BAIby.Presentation
         private void ShowReveal(IReadOnlyList<WishResult> results, bool welcome)
         {
             wishMode = WishMode.Reveal;
+            wishPanel.Feedback.text = string.Empty;
             wishShown = results;
             wishFocus = 0;
             for (var i = 1; i < results.Count; i++)
@@ -569,8 +573,13 @@ namespace BAIby.Presentation
                 Only(reveal);
                 tiers = found.Select(r => r.Tier).ToArray();
                 heading.text = title;
-                line.gameObject.SetActive(true);
+                // One wish's heading already names the tier; the welcome's doesn't.
+                line.gameObject.SetActive(found.Count > 1 || welcome);
                 line.text = found.Count > 1 ? "Tap a pet to see it in the room." : TierName(found[0].Tier);
+                // A single pet stands in the middle of the row.
+                var first = found.Count == 1 ? ResultColumns / 2 : 0;
+                PlaceFromTop((RectTransform)results[0].transform, first / (float)ResultColumns, (first + 1) / (float)ResultColumns,
+                    GridTop, GridTop + 160, 4, 4);
                 wishAgain.gameObject.SetActive(!welcome);
                 for (var i = 0; i < results.Length; i++)
                 {
@@ -581,7 +590,8 @@ namespace BAIby.Presentation
                     var result = found[i];
                     resultPictures[i].sprite = portrait(result);
                     resultPictures[i].enabled = resultPictures[i].sprite != null;
-                    resultTags[i].text = result.IsNew ? "New!" : result.NewSkin.HasValue ? "New coat" : result.Sparkles > 0 ? $"+{result.Sparkles}" : TierName(result.Tier);
+                    resultTags[i].text = result.IsNew ? "New!" : result.NewSkin.HasValue ? "New coat"
+                        : result.Sparkles > 0 ? $"+{result.Sparkles} sparkles" : "Again";
                     resultTags[i].color = TileInk(TierTint(result.Tier));
                 }
             }
@@ -592,7 +602,9 @@ namespace BAIby.Presentation
                 {
                     if (!results[i].gameObject.activeSelf)
                         continue;
-                    resultGrounds[i].color = i == index ? TierTint(PetTierOf(i)) : Color.white;
+                    // Every tile wears its tier's colour, softly; the one in focus fully.
+                    var tint = TierTint(PetTierOf(i));
+                    resultGrounds[i].color = i == index ? tint : Color.Lerp(Color.white, tint, 0.3f);
                 }
 
                 resultLine.text = text;
