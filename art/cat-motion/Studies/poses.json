@@ -1,0 +1,3705 @@
+{
+  "type": "Character key poses",
+  "size": [
+    512,
+    512
+  ],
+  "entries": [
+    {
+      "id": "DomesticShorthair/Ginger",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/DomesticShorthair-Ginger/DomesticShorthair_Ginger_Walk.png",
+      "bounds": [
+        47,
+        139,
+        465,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Ginger",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/DomesticShorthair-Ginger/DomesticShorthair_Ginger_PawWash.png",
+      "bounds": [
+        109,
+        107,
+        403,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Ginger",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/DomesticShorthair-Ginger/DomesticShorthair_Ginger_Rest.png",
+      "bounds": [
+        65,
+        248,
+        446,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Ginger",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/DomesticShorthair-Ginger/DomesticShorthair_Ginger_Scratch.png",
+      "bounds": [
+        145,
+        202,
+        365,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Ginger",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/DomesticShorthair-Ginger/DomesticShorthair_Ginger_Reach.png",
+      "bounds": [
+        125,
+        197,
+        386,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Ginger",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/DomesticShorthair-Ginger/DomesticShorthair_Ginger_Roll.png",
+      "bounds": [
+        88,
+        303,
+        424,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Ginger",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/DomesticShorthair-Ginger/DomesticShorthair_Ginger_Stretch.png",
+      "bounds": [
+        110,
+        201,
+        402,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Gray",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/DomesticShorthair-Gray/DomesticShorthair_Gray_Walk.png",
+      "bounds": [
+        46,
+        135,
+        466,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Gray",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/DomesticShorthair-Gray/DomesticShorthair_Gray_PawWash.png",
+      "bounds": [
+        108,
+        104,
+        404,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Gray",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/DomesticShorthair-Gray/DomesticShorthair_Gray_Rest.png",
+      "bounds": [
+        65,
+        247,
+        445,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Gray",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/DomesticShorthair-Gray/DomesticShorthair_Gray_Scratch.png",
+      "bounds": [
+        143,
+        200,
+        367,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Gray",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/DomesticShorthair-Gray/DomesticShorthair_Gray_Reach.png",
+      "bounds": [
+        125,
+        194,
+        386,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Gray",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/DomesticShorthair-Gray/DomesticShorthair_Gray_Roll.png",
+      "bounds": [
+        87,
+        301,
+        424,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Gray",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/DomesticShorthair-Gray/DomesticShorthair_Gray_Stretch.png",
+      "bounds": [
+        110,
+        200,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Black",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/DomesticShorthair-Black/DomesticShorthair_Black_Walk.png",
+      "bounds": [
+        45,
+        134,
+        466,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Black",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/DomesticShorthair-Black/DomesticShorthair_Black_PawWash.png",
+      "bounds": [
+        108,
+        103,
+        404,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Black",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/DomesticShorthair-Black/DomesticShorthair_Black_Rest.png",
+      "bounds": [
+        64,
+        246,
+        447,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Black",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/DomesticShorthair-Black/DomesticShorthair_Black_Scratch.png",
+      "bounds": [
+        144,
+        201,
+        368,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Black",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/DomesticShorthair-Black/DomesticShorthair_Black_Reach.png",
+      "bounds": [
+        126,
+        195,
+        386,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Black",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/DomesticShorthair-Black/DomesticShorthair_Black_Roll.png",
+      "bounds": [
+        86,
+        303,
+        424,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Black",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/DomesticShorthair-Black/DomesticShorthair_Black_Stretch.png",
+      "bounds": [
+        110,
+        203,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/DomesticShorthair-Cream/DomesticShorthair_Cream_Walk.png",
+      "bounds": [
+        67,
+        155,
+        444,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Cream",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/DomesticShorthair-Cream/DomesticShorthair_Cream_PawWash.png",
+      "bounds": [
+        129,
+        138,
+        382,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/DomesticShorthair-Cream/DomesticShorthair_Cream_Rest.png",
+      "bounds": [
+        88,
+        234,
+        424,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/DomesticShorthair-Cream/DomesticShorthair_Cream_Scratch.png",
+      "bounds": [
+        144,
+        202,
+        368,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/DomesticShorthair-Cream/DomesticShorthair_Cream_Reach.png",
+      "bounds": [
+        125,
+        193,
+        386,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/DomesticShorthair-Cream/DomesticShorthair_Cream_Roll.png",
+      "bounds": [
+        86,
+        300,
+        425,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/DomesticShorthair-Cream/DomesticShorthair_Cream_Stretch.png",
+      "bounds": [
+        110,
+        202,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/White",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/DomesticShorthair-White/DomesticShorthair_White_Walk.png",
+      "bounds": [
+        67,
+        155,
+        445,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/White",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/DomesticShorthair-White/DomesticShorthair_White_PawWash.png",
+      "bounds": [
+        130,
+        137,
+        382,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/White",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/DomesticShorthair-White/DomesticShorthair_White_Rest.png",
+      "bounds": [
+        87,
+        234,
+        423,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/White",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/DomesticShorthair-White/DomesticShorthair_White_Scratch.png",
+      "bounds": [
+        147,
+        192,
+        365,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/White",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/DomesticShorthair-White/DomesticShorthair_White_Reach.png",
+      "bounds": [
+        119,
+        186,
+        393,
+        480
+      ]
+    },
+    {
+      "id": "DomesticShorthair/White",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/DomesticShorthair-White/DomesticShorthair_White_Roll.png",
+      "bounds": [
+        91,
+        309,
+        421,
+        479
+      ]
+    },
+    {
+      "id": "DomesticShorthair/White",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/DomesticShorthair-White/DomesticShorthair_White_Stretch.png",
+      "bounds": [
+        108,
+        190,
+        404,
+        479
+      ]
+    },
+    {
+      "id": "Tabby/Brown",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Tabby-Brown/Tabby_Brown_Walk.png",
+      "bounds": [
+        61,
+        136,
+        450,
+        479
+      ]
+    },
+    {
+      "id": "Tabby/Brown",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Tabby-Brown/Tabby_Brown_PawWash.png",
+      "bounds": [
+        87,
+        114,
+        425,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Brown",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Tabby-Brown/Tabby_Brown_Rest.png",
+      "bounds": [
+        69,
+        225,
+        442,
+        479
+      ]
+    },
+    {
+      "id": "Tabby/Brown",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Tabby-Brown/Tabby_Brown_Scratch.png",
+      "bounds": [
+        134,
+        197,
+        377,
+        479
+      ]
+    },
+    {
+      "id": "Tabby/Brown",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Tabby-Brown/Tabby_Brown_Reach.png",
+      "bounds": [
+        107,
+        198,
+        406,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Brown",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Tabby-Brown/Tabby_Brown_Roll.png",
+      "bounds": [
+        4,
+        111,
+        506,
+        483
+      ]
+    },
+    {
+      "id": "Tabby/Brown",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Tabby-Brown/Tabby_Brown_Stretch.png",
+      "bounds": [
+        111,
+        199,
+        399,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Ginger",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Tabby-Ginger/Tabby_Ginger_Walk.png",
+      "bounds": [
+        61,
+        136,
+        450,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Ginger",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Tabby-Ginger/Tabby_Ginger_PawWash.png",
+      "bounds": [
+        86,
+        114,
+        425,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Ginger",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Tabby-Ginger/Tabby_Ginger_Rest.png",
+      "bounds": [
+        69,
+        224,
+        442,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Ginger",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Tabby-Ginger/Tabby_Ginger_Scratch.png",
+      "bounds": [
+        133,
+        198,
+        378,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Ginger",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Tabby-Ginger/Tabby_Ginger_Reach.png",
+      "bounds": [
+        105,
+        198,
+        407,
+        479
+      ]
+    },
+    {
+      "id": "Tabby/Ginger",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Tabby-Ginger/Tabby_Ginger_Roll.png",
+      "bounds": [
+        4,
+        111,
+        507,
+        483
+      ]
+    },
+    {
+      "id": "Tabby/Ginger",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Tabby-Ginger/Tabby_Ginger_Stretch.png",
+      "bounds": [
+        112,
+        198,
+        399,
+        479
+      ]
+    },
+    {
+      "id": "Tabby/Silver",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Tabby-Silver/Tabby_Silver_Walk.png",
+      "bounds": [
+        61,
+        135,
+        450,
+        479
+      ]
+    },
+    {
+      "id": "Tabby/Silver",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Tabby-Silver/Tabby_Silver_PawWash.png",
+      "bounds": [
+        86,
+        113,
+        425,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Silver",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Tabby-Silver/Tabby_Silver_Rest.png",
+      "bounds": [
+        69,
+        225,
+        442,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Silver",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Tabby-Silver/Tabby_Silver_Scratch.png",
+      "bounds": [
+        134,
+        198,
+        378,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Silver",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Tabby-Silver/Tabby_Silver_Reach.png",
+      "bounds": [
+        105,
+        199,
+        407,
+        480
+      ]
+    },
+    {
+      "id": "Tabby/Silver",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Tabby-Silver/Tabby_Silver_Roll.png",
+      "bounds": [
+        5,
+        110,
+        507,
+        483
+      ]
+    },
+    {
+      "id": "Tabby/Silver",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Tabby-Silver/Tabby_Silver_Stretch.png",
+      "bounds": [
+        113,
+        199,
+        400,
+        479
+      ]
+    },
+    {
+      "id": "Tuxedo/Black",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Tuxedo-Black/Tuxedo_Black_Walk.png",
+      "bounds": [
+        58,
+        164,
+        452,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Black",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Tuxedo-Black/Tuxedo_Black_PawWash.png",
+      "bounds": [
+        122,
+        146,
+        389,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Black",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Tuxedo-Black/Tuxedo_Black_Rest.png",
+      "bounds": [
+        81,
+        238,
+        431,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Black",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Tuxedo-Black/Tuxedo_Black_Scratch.png",
+      "bounds": [
+        142,
+        192,
+        369,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Black",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Tuxedo-Black/Tuxedo_Black_Reach.png",
+      "bounds": [
+        123,
+        186,
+        388,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Black",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Tuxedo-Black/Tuxedo_Black_Roll.png",
+      "bounds": [
+        87,
+        307,
+        425,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Black",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Tuxedo-Black/Tuxedo_Black_Stretch.png",
+      "bounds": [
+        109,
+        187,
+        403,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Gray",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Tuxedo-Gray/Tuxedo_Gray_Walk.png",
+      "bounds": [
+        58,
+        164,
+        452,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Gray",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Tuxedo-Gray/Tuxedo_Gray_PawWash.png",
+      "bounds": [
+        124,
+        145,
+        389,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Gray",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Tuxedo-Gray/Tuxedo_Gray_Rest.png",
+      "bounds": [
+        82,
+        239,
+        430,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Gray",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Tuxedo-Gray/Tuxedo_Gray_Scratch.png",
+      "bounds": [
+        143,
+        189,
+        366,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Gray",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Tuxedo-Gray/Tuxedo_Gray_Reach.png",
+      "bounds": [
+        125,
+        189,
+        387,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Gray",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Tuxedo-Gray/Tuxedo_Gray_Roll.png",
+      "bounds": [
+        88,
+        308,
+        422,
+        480
+      ]
+    },
+    {
+      "id": "Tuxedo/Gray",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Tuxedo-Gray/Tuxedo_Gray_Stretch.png",
+      "bounds": [
+        110,
+        188,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Seal",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Siamese-Seal/Siamese_Seal_Walk.png",
+      "bounds": [
+        39,
+        107,
+        473,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Seal",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Siamese-Seal/Siamese_Seal_PawWash.png",
+      "bounds": [
+        104,
+        93,
+        407,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Seal",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Siamese-Seal/Siamese_Seal_Rest.png",
+      "bounds": [
+        73,
+        209,
+        439,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Seal",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Siamese-Seal/Siamese_Seal_Scratch.png",
+      "bounds": [
+        141,
+        181,
+        369,
+        479
+      ]
+    },
+    {
+      "id": "Siamese/Seal",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Siamese-Seal/Siamese_Seal_Reach.png",
+      "bounds": [
+        122,
+        180,
+        391,
+        479
+      ]
+    },
+    {
+      "id": "Siamese/Seal",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Siamese-Seal/Siamese_Seal_Roll.png",
+      "bounds": [
+        100,
+        279,
+        412,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Seal",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Siamese-Seal/Siamese_Seal_Stretch.png",
+      "bounds": [
+        112,
+        194,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Blue",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Siamese-Blue/Siamese_Blue_Walk.png",
+      "bounds": [
+        39,
+        106,
+        473,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Blue",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Siamese-Blue/Siamese_Blue_PawWash.png",
+      "bounds": [
+        103,
+        93,
+        408,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Blue",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Siamese-Blue/Siamese_Blue_Rest.png",
+      "bounds": [
+        72,
+        207,
+        440,
+        479
+      ]
+    },
+    {
+      "id": "Siamese/Blue",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Siamese-Blue/Siamese_Blue_Scratch.png",
+      "bounds": [
+        140,
+        183,
+        370,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Blue",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Siamese-Blue/Siamese_Blue_Reach.png",
+      "bounds": [
+        121,
+        182,
+        391,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Blue",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Siamese-Blue/Siamese_Blue_Roll.png",
+      "bounds": [
+        100,
+        278,
+        411,
+        479
+      ]
+    },
+    {
+      "id": "Siamese/Blue",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Siamese-Blue/Siamese_Blue_Stretch.png",
+      "bounds": [
+        111,
+        196,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Lilac",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Siamese-Lilac/Siamese_Lilac_Walk.png",
+      "bounds": [
+        38,
+        107,
+        473,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Lilac",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Siamese-Lilac/Siamese_Lilac_PawWash.png",
+      "bounds": [
+        103,
+        92,
+        409,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Lilac",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Siamese-Lilac/Siamese_Lilac_Rest.png",
+      "bounds": [
+        71,
+        207,
+        440,
+        479
+      ]
+    },
+    {
+      "id": "Siamese/Lilac",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Siamese-Lilac/Siamese_Lilac_Scratch.png",
+      "bounds": [
+        140,
+        183,
+        371,
+        479
+      ]
+    },
+    {
+      "id": "Siamese/Lilac",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Siamese-Lilac/Siamese_Lilac_Reach.png",
+      "bounds": [
+        121,
+        182,
+        391,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Lilac",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Siamese-Lilac/Siamese_Lilac_Roll.png",
+      "bounds": [
+        101,
+        280,
+        412,
+        480
+      ]
+    },
+    {
+      "id": "Siamese/Lilac",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Siamese-Lilac/Siamese_Lilac_Stretch.png",
+      "bounds": [
+        112,
+        195,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Walk.png",
+      "bounds": [
+        47,
+        121,
+        464,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_PawWash.png",
+      "bounds": [
+        104,
+        102,
+        407,
+        479
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Rest.png",
+      "bounds": [
+        62,
+        193,
+        450,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Scratch.png",
+      "bounds": [
+        148,
+        202,
+        365,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Reach.png",
+      "bounds": [
+        111,
+        205,
+        401,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Roll.png",
+      "bounds": [
+        97,
+        282,
+        414,
+        479
+      ]
+    },
+    {
+      "id": "Calico/Tricolor",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Calico-Tricolor/Calico_Tricolor_Stretch.png",
+      "bounds": [
+        113,
+        196,
+        398,
+        479
+      ]
+    },
+    {
+      "id": "Calico/Cream",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Calico-Cream/Calico_Cream_Walk.png",
+      "bounds": [
+        59,
+        131,
+        452,
+        479
+      ]
+    },
+    {
+      "id": "Calico/Cream",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Calico-Cream/Calico_Cream_PawWash.png",
+      "bounds": [
+        104,
+        121,
+        408,
+        479
+      ]
+    },
+    {
+      "id": "Calico/Cream",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Calico-Cream/Calico_Cream_Rest.png",
+      "bounds": [
+        70,
+        217,
+        442,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Cream",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Calico-Cream/Calico_Cream_Scratch.png",
+      "bounds": [
+        147,
+        205,
+        364,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Cream",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Calico-Cream/Calico_Cream_Reach.png",
+      "bounds": [
+        110,
+        203,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Cream",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Calico-Cream/Calico_Cream_Roll.png",
+      "bounds": [
+        96,
+        279,
+        415,
+        480
+      ]
+    },
+    {
+      "id": "Calico/Cream",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Calico-Cream/Calico_Cream_Stretch.png",
+      "bounds": [
+        113,
+        187,
+        398,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Walk.png",
+      "bounds": [
+        29,
+        94,
+        482,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_PawWash.png",
+      "bounds": [
+        83,
+        78,
+        428,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Rest.png",
+      "bounds": [
+        48,
+        163,
+        463,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Scratch.png",
+      "bounds": [
+        128,
+        214,
+        383,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Reach.png",
+      "bounds": [
+        112,
+        206,
+        401,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Roll.png",
+      "bounds": [
+        100,
+        269,
+        412,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Seal",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Ragdoll-Seal/Ragdoll_Seal_Stretch.png",
+      "bounds": [
+        111,
+        209,
+        401,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Blue",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Ragdoll-Blue/Ragdoll_Blue_Walk.png",
+      "bounds": [
+        46,
+        107,
+        464,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Blue",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Ragdoll-Blue/Ragdoll_Blue_PawWash.png",
+      "bounds": [
+        90,
+        96,
+        422,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Blue",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Ragdoll-Blue/Ragdoll_Blue_Rest.png",
+      "bounds": [
+        65,
+        197,
+        447,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Blue",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Ragdoll-Blue/Ragdoll_Blue_Scratch.png",
+      "bounds": [
+        128,
+        215,
+        384,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Blue",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Ragdoll-Blue/Ragdoll_Blue_Reach.png",
+      "bounds": [
+        112,
+        206,
+        401,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Blue",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Ragdoll-Blue/Ragdoll_Blue_Roll.png",
+      "bounds": [
+        99,
+        269,
+        411,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Blue",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Ragdoll-Blue/Ragdoll_Blue_Stretch.png",
+      "bounds": [
+        111,
+        210,
+        401,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Lilac",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Ragdoll-Lilac/Ragdoll_Lilac_Walk.png",
+      "bounds": [
+        47,
+        99,
+        466,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Lilac",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Ragdoll-Lilac/Ragdoll_Lilac_PawWash.png",
+      "bounds": [
+        88,
+        83,
+        424,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Lilac",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Ragdoll-Lilac/Ragdoll_Lilac_Rest.png",
+      "bounds": [
+        65,
+        195,
+        447,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Lilac",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Ragdoll-Lilac/Ragdoll_Lilac_Scratch.png",
+      "bounds": [
+        128,
+        215,
+        384,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Lilac",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Ragdoll-Lilac/Ragdoll_Lilac_Reach.png",
+      "bounds": [
+        111,
+        207,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "Ragdoll/Lilac",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Ragdoll-Lilac/Ragdoll_Lilac_Roll.png",
+      "bounds": [
+        100,
+        268,
+        412,
+        479
+      ]
+    },
+    {
+      "id": "Ragdoll/Lilac",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Ragdoll-Lilac/Ragdoll_Lilac_Stretch.png",
+      "bounds": [
+        111,
+        210,
+        401,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Brown",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/MaineCoon-Brown/MaineCoon_Brown_Walk.png",
+      "bounds": [
+        54,
+        122,
+        457,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Brown",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/MaineCoon-Brown/MaineCoon_Brown_PawWash.png",
+      "bounds": [
+        100,
+        118,
+        412,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Brown",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/MaineCoon-Brown/MaineCoon_Brown_Rest.png",
+      "bounds": [
+        65,
+        230,
+        447,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Brown",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/MaineCoon-Brown/MaineCoon_Brown_Scratch.png",
+      "bounds": [
+        143,
+        207,
+        368,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Brown",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/MaineCoon-Brown/MaineCoon_Brown_Reach.png",
+      "bounds": [
+        114,
+        208,
+        398,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Brown",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/MaineCoon-Brown/MaineCoon_Brown_Roll.png",
+      "bounds": [
+        106,
+        275,
+        406,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Brown",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/MaineCoon-Brown/MaineCoon_Brown_Stretch.png",
+      "bounds": [
+        116,
+        209,
+        395,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Red",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/MaineCoon-Red/MaineCoon_Red_Walk.png",
+      "bounds": [
+        53,
+        118,
+        457,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Red",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/MaineCoon-Red/MaineCoon_Red_PawWash.png",
+      "bounds": [
+        101,
+        115,
+        411,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Red",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/MaineCoon-Red/MaineCoon_Red_Rest.png",
+      "bounds": [
+        65,
+        227,
+        447,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Red",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/MaineCoon-Red/MaineCoon_Red_Scratch.png",
+      "bounds": [
+        142,
+        208,
+        369,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Red",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/MaineCoon-Red/MaineCoon_Red_Reach.png",
+      "bounds": [
+        114,
+        208,
+        398,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Red",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/MaineCoon-Red/MaineCoon_Red_Roll.png",
+      "bounds": [
+        105,
+        274,
+        406,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Red",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/MaineCoon-Red/MaineCoon_Red_Stretch.png",
+      "bounds": [
+        117,
+        211,
+        396,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Silver",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/MaineCoon-Silver/MaineCoon_Silver_Walk.png",
+      "bounds": [
+        53,
+        119,
+        458,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Silver",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/MaineCoon-Silver/MaineCoon_Silver_PawWash.png",
+      "bounds": [
+        100,
+        114,
+        411,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Silver",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/MaineCoon-Silver/MaineCoon_Silver_Rest.png",
+      "bounds": [
+        65,
+        229,
+        446,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Silver",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/MaineCoon-Silver/MaineCoon_Silver_Scratch.png",
+      "bounds": [
+        141,
+        207,
+        370,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Silver",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/MaineCoon-Silver/MaineCoon_Silver_Reach.png",
+      "bounds": [
+        115,
+        209,
+        397,
+        480
+      ]
+    },
+    {
+      "id": "MaineCoon/Silver",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/MaineCoon-Silver/MaineCoon_Silver_Roll.png",
+      "bounds": [
+        105,
+        272,
+        407,
+        479
+      ]
+    },
+    {
+      "id": "MaineCoon/Silver",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/MaineCoon-Silver/MaineCoon_Silver_Stretch.png",
+      "bounds": [
+        117,
+        211,
+        395,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Walk.png",
+      "bounds": [
+        44,
+        92,
+        468,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_PawWash.png",
+      "bounds": [
+        97,
+        73,
+        415,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Rest.png",
+      "bounds": [
+        52,
+        169,
+        458,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Scratch.png",
+      "bounds": [
+        139,
+        195,
+        373,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Reach.png",
+      "bounds": [
+        110,
+        194,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Roll.png",
+      "bounds": [
+        92,
+        255,
+        418,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Golden",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Bengal-Golden/Bengal_Golden_Stretch.png",
+      "bounds": [
+        116,
+        198,
+        397,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Brown",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Bengal-Brown/Bengal_Brown_Walk.png",
+      "bounds": [
+        56,
+        131,
+        456,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Brown",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Bengal-Brown/Bengal_Brown_PawWash.png",
+      "bounds": [
+        90,
+        124,
+        420,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Brown",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Bengal-Brown/Bengal_Brown_Rest.png",
+      "bounds": [
+        70,
+        214,
+        442,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Brown",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Bengal-Brown/Bengal_Brown_Scratch.png",
+      "bounds": [
+        139,
+        194,
+        372,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Brown",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Bengal-Brown/Bengal_Brown_Reach.png",
+      "bounds": [
+        110,
+        193,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Brown",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Bengal-Brown/Bengal_Brown_Roll.png",
+      "bounds": [
+        92,
+        256,
+        419,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Brown",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Bengal-Brown/Bengal_Brown_Stretch.png",
+      "bounds": [
+        116,
+        197,
+        397,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Silver",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Bengal-Silver/Bengal_Silver_Walk.png",
+      "bounds": [
+        56,
+        137,
+        454,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Silver",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Bengal-Silver/Bengal_Silver_PawWash.png",
+      "bounds": [
+        89,
+        121,
+        422,
+        479
+      ]
+    },
+    {
+      "id": "Bengal/Silver",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Bengal-Silver/Bengal_Silver_Rest.png",
+      "bounds": [
+        68,
+        214,
+        444,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Silver",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Bengal-Silver/Bengal_Silver_Scratch.png",
+      "bounds": [
+        139,
+        195,
+        372,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Silver",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Bengal-Silver/Bengal_Silver_Reach.png",
+      "bounds": [
+        109,
+        194,
+        401,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Silver",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Bengal-Silver/Bengal_Silver_Roll.png",
+      "bounds": [
+        92,
+        255,
+        419,
+        480
+      ]
+    },
+    {
+      "id": "Bengal/Silver",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Bengal-Silver/Bengal_Silver_Stretch.png",
+      "bounds": [
+        116,
+        198,
+        397,
+        479
+      ]
+    },
+    {
+      "id": "BritishShorthair/Blue",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/BritishShorthair-Blue/BritishShorthair_Blue_Walk.png",
+      "bounds": [
+        35,
+        143,
+        477,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Blue",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/BritishShorthair-Blue/BritishShorthair_Blue_PawWash.png",
+      "bounds": [
+        80,
+        108,
+        431,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Blue",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/BritishShorthair-Blue/BritishShorthair_Blue_Rest.png",
+      "bounds": [
+        60,
+        201,
+        453,
+        479
+      ]
+    },
+    {
+      "id": "BritishShorthair/Blue",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/BritishShorthair-Blue/BritishShorthair_Blue_Scratch.png",
+      "bounds": [
+        140,
+        209,
+        372,
+        479
+      ]
+    },
+    {
+      "id": "BritishShorthair/Blue",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/BritishShorthair-Blue/BritishShorthair_Blue_Reach.png",
+      "bounds": [
+        118,
+        213,
+        394,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Blue",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/BritishShorthair-Blue/BritishShorthair_Blue_Roll.png",
+      "bounds": [
+        4,
+        129,
+        507,
+        484
+      ]
+    },
+    {
+      "id": "BritishShorthair/Blue",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/BritishShorthair-Blue/BritishShorthair_Blue_Stretch.png",
+      "bounds": [
+        112,
+        203,
+        401,
+        479
+      ]
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/BritishShorthair-Cream/BritishShorthair_Cream_Walk.png",
+      "bounds": [
+        35,
+        145,
+        476,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/BritishShorthair-Cream/BritishShorthair_Cream_PawWash.png",
+      "bounds": [
+        81,
+        106,
+        431,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/BritishShorthair-Cream/BritishShorthair_Cream_Rest.png",
+      "bounds": [
+        59,
+        201,
+        453,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/BritishShorthair-Cream/BritishShorthair_Cream_Scratch.png",
+      "bounds": [
+        140,
+        209,
+        372,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/BritishShorthair-Cream/BritishShorthair_Cream_Reach.png",
+      "bounds": [
+        118,
+        212,
+        393,
+        479
+      ]
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/BritishShorthair-Cream/BritishShorthair_Cream_Roll.png",
+      "bounds": [
+        5,
+        130,
+        507,
+        484
+      ]
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/BritishShorthair-Cream/BritishShorthair_Cream_Stretch.png",
+      "bounds": [
+        112,
+        203,
+        401,
+        479
+      ]
+    },
+    {
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/BritishShorthair-Silver/BritishShorthair_Silver_Walk.png",
+      "bounds": [
+        34,
+        144,
+        477,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/BritishShorthair-Silver/BritishShorthair_Silver_PawWash.png",
+      "bounds": [
+        80,
+        108,
+        432,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/BritishShorthair-Silver/BritishShorthair_Silver_Rest.png",
+      "bounds": [
+        59,
+        200,
+        454,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/BritishShorthair-Silver/BritishShorthair_Silver_Scratch.png",
+      "bounds": [
+        139,
+        209,
+        372,
+        480
+      ]
+    },
+    {
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/BritishShorthair-Silver/BritishShorthair_Silver_Reach.png",
+      "bounds": [
+        118,
+        212,
+        394,
+        479
+      ]
+    },
+    {
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/BritishShorthair-Silver/BritishShorthair_Silver_Roll.png",
+      "bounds": [
+        5,
+        128,
+        506,
+        484
+      ]
+    },
+    {
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/BritishShorthair-Silver/BritishShorthair_Silver_Stretch.png",
+      "bounds": [
+        111,
+        204,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "RussianBlue/Blue",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/RussianBlue-Blue/RussianBlue_Blue_Walk.png",
+      "bounds": [
+        54,
+        84,
+        457,
+        479
+      ]
+    },
+    {
+      "id": "RussianBlue/Blue",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/RussianBlue-Blue/RussianBlue_Blue_PawWash.png",
+      "bounds": [
+        92,
+        71,
+        419,
+        480
+      ]
+    },
+    {
+      "id": "RussianBlue/Blue",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/RussianBlue-Blue/RussianBlue_Blue_Rest.png",
+      "bounds": [
+        63,
+        178,
+        450,
+        479
+      ]
+    },
+    {
+      "id": "RussianBlue/Blue",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/RussianBlue-Blue/RussianBlue_Blue_Scratch.png",
+      "bounds": [
+        137,
+        181,
+        374,
+        480
+      ]
+    },
+    {
+      "id": "RussianBlue/Blue",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/RussianBlue-Blue/RussianBlue_Blue_Reach.png",
+      "bounds": [
+        118,
+        179,
+        393,
+        479
+      ]
+    },
+    {
+      "id": "RussianBlue/Blue",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/RussianBlue-Blue/RussianBlue_Blue_Roll.png",
+      "bounds": [
+        97,
+        262,
+        415,
+        479
+      ]
+    },
+    {
+      "id": "RussianBlue/Blue",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/RussianBlue-Blue/RussianBlue_Blue_Stretch.png",
+      "bounds": [
+        111,
+        195,
+        401,
+        479
+      ]
+    },
+    {
+      "id": "Sphynx/Cream",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Sphynx-Cream/Sphynx_Cream_Walk.png",
+      "bounds": [
+        66,
+        112,
+        445,
+        479
+      ]
+    },
+    {
+      "id": "Sphynx/Cream",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Sphynx-Cream/Sphynx_Cream_PawWash.png",
+      "bounds": [
+        105,
+        106,
+        406,
+        479
+      ]
+    },
+    {
+      "id": "Sphynx/Cream",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Sphynx-Cream/Sphynx_Cream_Rest.png",
+      "bounds": [
+        83,
+        187,
+        428,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Cream",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Sphynx-Cream/Sphynx_Cream_Scratch.png",
+      "bounds": [
+        133,
+        204,
+        378,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Cream",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Sphynx-Cream/Sphynx_Cream_Reach.png",
+      "bounds": [
+        128,
+        205,
+        384,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Cream",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Sphynx-Cream/Sphynx_Cream_Roll.png",
+      "bounds": [
+        110,
+        279,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Cream",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Sphynx-Cream/Sphynx_Cream_Stretch.png",
+      "bounds": [
+        120,
+        212,
+        391,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Gray",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Sphynx-Gray/Sphynx_Gray_Walk.png",
+      "bounds": [
+        67,
+        111,
+        445,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Gray",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Sphynx-Gray/Sphynx_Gray_PawWash.png",
+      "bounds": [
+        105,
+        106,
+        406,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Gray",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Sphynx-Gray/Sphynx_Gray_Rest.png",
+      "bounds": [
+        84,
+        188,
+        429,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Gray",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Sphynx-Gray/Sphynx_Gray_Scratch.png",
+      "bounds": [
+        132,
+        199,
+        379,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Gray",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Sphynx-Gray/Sphynx_Gray_Reach.png",
+      "bounds": [
+        127,
+        201,
+        384,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Gray",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Sphynx-Gray/Sphynx_Gray_Roll.png",
+      "bounds": [
+        110,
+        277,
+        402,
+        479
+      ]
+    },
+    {
+      "id": "Sphynx/Gray",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Sphynx-Gray/Sphynx_Gray_Stretch.png",
+      "bounds": [
+        119,
+        211,
+        391,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Black",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Sphynx-Black/Sphynx_Black_Walk.png",
+      "bounds": [
+        66,
+        112,
+        447,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Black",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Sphynx-Black/Sphynx_Black_PawWash.png",
+      "bounds": [
+        104,
+        105,
+        407,
+        479
+      ]
+    },
+    {
+      "id": "Sphynx/Black",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Sphynx-Black/Sphynx_Black_Rest.png",
+      "bounds": [
+        83,
+        187,
+        428,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Black",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Sphynx-Black/Sphynx_Black_Scratch.png",
+      "bounds": [
+        131,
+        202,
+        380,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Black",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Sphynx-Black/Sphynx_Black_Reach.png",
+      "bounds": [
+        127,
+        204,
+        384,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Black",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Sphynx-Black/Sphynx_Black_Roll.png",
+      "bounds": [
+        109,
+        277,
+        404,
+        480
+      ]
+    },
+    {
+      "id": "Sphynx/Black",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Sphynx-Black/Sphynx_Black_Stretch.png",
+      "bounds": [
+        119,
+        210,
+        392,
+        480
+      ]
+    },
+    {
+      "id": "Street/Oyen",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-Oyen/Street_Oyen_Walk.png",
+      "bounds": [
+        34,
+        120,
+        477,
+        480
+      ]
+    },
+    {
+      "id": "Street/Oyen",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-Oyen/Street_Oyen_PawWash.png",
+      "bounds": [
+        67,
+        105,
+        444,
+        480
+      ]
+    },
+    {
+      "id": "Street/Oyen",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-Oyen/Street_Oyen_Rest.png",
+      "bounds": [
+        57,
+        205,
+        454,
+        479
+      ]
+    },
+    {
+      "id": "Street/Oyen",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Street-Oyen/Street_Oyen_Scratch.png",
+      "bounds": [
+        116,
+        211,
+        394,
+        480
+      ]
+    },
+    {
+      "id": "Street/Oyen",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Street-Oyen/Street_Oyen_Reach.png",
+      "bounds": [
+        100,
+        203,
+        411,
+        479
+      ]
+    },
+    {
+      "id": "Street/Oyen",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Street-Oyen/Street_Oyen_Roll.png",
+      "bounds": [
+        15,
+        33,
+        495,
+        484
+      ]
+    },
+    {
+      "id": "Street/Oyen",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Street-Oyen/Street_Oyen_Stretch.png",
+      "bounds": [
+        109,
+        195,
+        402,
+        479
+      ]
+    },
+    {
+      "id": "Street/OyenLean",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-OyenLean/Street_OyenLean_Walk.png",
+      "bounds": [
+        38,
+        121,
+        475,
+        480
+      ]
+    },
+    {
+      "id": "Street/OyenLean",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-OyenLean/Street_OyenLean_PawWash.png",
+      "bounds": [
+        90,
+        106,
+        421,
+        480
+      ]
+    },
+    {
+      "id": "Street/OyenLean",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-OyenLean/Street_OyenLean_Rest.png",
+      "bounds": [
+        67,
+        178,
+        446,
+        480
+      ]
+    },
+    {
+      "id": "Street/OyenLean",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Street-OyenLean/Street_OyenLean_Scratch.png",
+      "bounds": [
+        129,
+        202,
+        382,
+        480
+      ]
+    },
+    {
+      "id": "Street/OyenLean",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Street-OyenLean/Street_OyenLean_Reach.png",
+      "bounds": [
+        110,
+        198,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "Street/OyenLean",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Street-OyenLean/Street_OyenLean_Roll.png",
+      "bounds": [
+        15,
+        33,
+        498,
+        483
+      ]
+    },
+    {
+      "id": "Street/OyenLean",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Street-OyenLean/Street_OyenLean_Stretch.png",
+      "bounds": [
+        118,
+        189,
+        394,
+        479
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-Biskut/Street_Biskut_Walk.png",
+      "bounds": [
+        47,
+        96,
+        464,
+        480
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-Biskut/Street_Biskut_PawWash.png",
+      "bounds": [
+        101,
+        88,
+        412,
+        480
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-Biskut/Street_Biskut_Rest.png",
+      "bounds": [
+        62,
+        154,
+        451,
+        480
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Street-Biskut/Street_Biskut_Scratch.png",
+      "bounds": [
+        124,
+        185,
+        386,
+        479
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Street-Biskut/Street_Biskut_Reach.png",
+      "bounds": [
+        105,
+        189,
+        408,
+        479
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Street-Biskut/Street_Biskut_Roll.png",
+      "bounds": [
+        91,
+        238,
+        421,
+        480
+      ]
+    },
+    {
+      "id": "Street/Biskut",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Street-Biskut/Street_Biskut_Stretch.png",
+      "bounds": [
+        113,
+        190,
+        399,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-Susu/Street_Susu_Walk.png",
+      "bounds": [
+        71,
+        81,
+        441,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-Susu/Street_Susu_PawWash.png",
+      "bounds": [
+        123,
+        86,
+        389,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-Susu/Street_Susu_Rest.png",
+      "bounds": [
+        96,
+        154,
+        415,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Street-Susu/Street_Susu_Scratch.png",
+      "bounds": [
+        128,
+        103,
+        384,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Street-Susu/Street_Susu_Reach.png",
+      "bounds": [
+        115,
+        106,
+        397,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Street-Susu/Street_Susu_Roll.png",
+      "bounds": [
+        5,
+        48,
+        506,
+        480
+      ]
+    },
+    {
+      "id": "Street/Susu",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Street-Susu/Street_Susu_Stretch.png",
+      "bounds": [
+        56,
+        215,
+        455,
+        480
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Street-Bara/Street_Bara_Walk.png",
+      "bounds": [
+        31,
+        91,
+        480,
+        479
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Street-Bara/Street_Bara_PawWash.png",
+      "bounds": [
+        94,
+        87,
+        417,
+        480
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Street-Bara/Street_Bara_Rest.png",
+      "bounds": [
+        52,
+        165,
+        459,
+        480
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Street-Bara/Street_Bara_Scratch.png",
+      "bounds": [
+        124,
+        196,
+        387,
+        479
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Street-Bara/Street_Bara_Reach.png",
+      "bounds": [
+        106,
+        199,
+        406,
+        480
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Street-Bara/Street_Bara_Roll.png",
+      "bounds": [
+        5,
+        127,
+        507,
+        484
+      ]
+    },
+    {
+      "id": "Street/Bara",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Street-Bara/Street_Bara_Stretch.png",
+      "bounds": [
+        106,
+        188,
+        407,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Walk.png",
+      "bounds": [
+        81,
+        161,
+        430,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_PawWash.png",
+      "bounds": [
+        149,
+        149,
+        363,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Rest.png",
+      "bounds": [
+        84,
+        254,
+        427,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Scratch.png",
+      "bounds": [
+        145,
+        195,
+        365,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Reach.png",
+      "bounds": [
+        111,
+        192,
+        401,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Roll.png",
+      "bounds": [
+        93,
+        255,
+        419,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Bean",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Bean/Neighborhood_Bean_Stretch.png",
+      "bounds": [
+        110,
+        189,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Walk.png",
+      "bounds": [
+        54,
+        138,
+        458,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_PawWash.png",
+      "bounds": [
+        126,
+        147,
+        385,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Rest.png",
+      "bounds": [
+        71,
+        225,
+        440,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Scratch.png",
+      "bounds": [
+        125,
+        190,
+        387,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Reach.png",
+      "bounds": [
+        107,
+        185,
+        405,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Roll.png",
+      "bounds": [
+        92,
+        242,
+        420,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Kopi",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Kopi/Neighborhood_Kopi_Stretch.png",
+      "bounds": [
+        106,
+        188,
+        405,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Walk.png",
+      "bounds": [
+        64,
+        122,
+        447,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_PawWash.png",
+      "bounds": [
+        124,
+        117,
+        388,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Rest.png",
+      "bounds": [
+        72,
+        198,
+        438,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Scratch.png",
+      "bounds": [
+        147,
+        189,
+        364,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Reach.png",
+      "bounds": [
+        116,
+        183,
+        394,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Roll.png",
+      "bounds": [
+        96,
+        252,
+        415,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Marble",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Marble/Neighborhood_Marble_Stretch.png",
+      "bounds": [
+        111,
+        182,
+        400,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Noodle",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Noodle/Neighborhood_Noodle_Walk.png",
+      "bounds": [
+        58,
+        91,
+        453,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Noodle",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Noodle/Neighborhood_Noodle_PawWash.png",
+      "bounds": [
+        118,
+        97,
+        394,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Noodle",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Noodle/Neighborhood_Noodle_Rest.png",
+      "bounds": [
+        77,
+        234,
+        434,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Noodle",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Noodle/Neighborhood_Noodle_Scratch.png",
+      "bounds": [
+        146,
+        182,
+        366,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Noodle",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Noodle/Neighborhood_Noodle_Reach.png",
+      "bounds": [
+        118,
+        183,
+        394,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Noodle",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Noodle/Neighborhood_Noodle_Roll.png",
+      "bounds": [
+        105,
+        248,
+        405,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Noodle",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Noodle/Neighborhood_Noodle_Stretch.png",
+      "bounds": [
+        105,
+        193,
+        406,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Walk.png",
+      "bounds": [
+        90,
+        179,
+        422,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_PawWash.png",
+      "bounds": [
+        126,
+        156,
+        385,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Rest.png",
+      "bounds": [
+        109,
+        245,
+        402,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Scratch.png",
+      "bounds": [
+        120,
+        93,
+        392,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Reach.png",
+      "bounds": [
+        109,
+        93,
+        403,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Roll.png",
+      "bounds": [
+        5,
+        63,
+        506,
+        481
+      ]
+    },
+    {
+      "id": "Neighborhood/Pipit",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Pipit/Neighborhood_Pipit_Stretch.png",
+      "bounds": [
+        54,
+        208,
+        457,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Socks",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Socks/Neighborhood_Socks_Walk.png",
+      "bounds": [
+        56,
+        101,
+        455,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Socks",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Socks/Neighborhood_Socks_PawWash.png",
+      "bounds": [
+        113,
+        93,
+        400,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Socks",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Socks/Neighborhood_Socks_Rest.png",
+      "bounds": [
+        76,
+        225,
+        435,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Socks",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Socks/Neighborhood_Socks_Scratch.png",
+      "bounds": [
+        142,
+        181,
+        370,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Socks",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Socks/Neighborhood_Socks_Reach.png",
+      "bounds": [
+        119,
+        180,
+        392,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Socks",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Socks/Neighborhood_Socks_Roll.png",
+      "bounds": [
+        87,
+        305,
+        425,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Socks",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Socks/Neighborhood_Socks_Stretch.png",
+      "bounds": [
+        110,
+        179,
+        400,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Soot",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Soot/Neighborhood_Soot_Walk.png",
+      "bounds": [
+        32,
+        78,
+        478,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Soot",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Soot/Neighborhood_Soot_PawWash.png",
+      "bounds": [
+        103,
+        86,
+        408,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Soot",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Soot/Neighborhood_Soot_Rest.png",
+      "bounds": [
+        44,
+        220,
+        467,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Soot",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Soot/Neighborhood_Soot_Scratch.png",
+      "bounds": [
+        132,
+        212,
+        378,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Soot",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Soot/Neighborhood_Soot_Reach.png",
+      "bounds": [
+        109,
+        208,
+        403,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Soot",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Soot/Neighborhood_Soot_Roll.png",
+      "bounds": [
+        107,
+        274,
+        404,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Soot",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Soot/Neighborhood_Soot_Stretch.png",
+      "bounds": [
+        110,
+        203,
+        403,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Toast",
+      "stage": "Grown",
+      "pose": "Walk",
+      "file": "Poses/Neighborhood-Toast/Neighborhood_Toast_Walk.png",
+      "bounds": [
+        4,
+        43,
+        507,
+        486
+      ]
+    },
+    {
+      "id": "Neighborhood/Toast",
+      "stage": "Grown",
+      "pose": "PawWash",
+      "file": "Poses/Neighborhood-Toast/Neighborhood_Toast_PawWash.png",
+      "bounds": [
+        83,
+        28,
+        429,
+        488
+      ]
+    },
+    {
+      "id": "Neighborhood/Toast",
+      "stage": "Grown",
+      "pose": "Rest",
+      "file": "Poses/Neighborhood-Toast/Neighborhood_Toast_Rest.png",
+      "bounds": [
+        5,
+        182,
+        507,
+        484
+      ]
+    },
+    {
+      "id": "Neighborhood/Toast",
+      "stage": "Grown",
+      "pose": "Scratch",
+      "file": "Poses/Neighborhood-Toast/Neighborhood_Toast_Scratch.png",
+      "bounds": [
+        128,
+        191,
+        383,
+        479
+      ]
+    },
+    {
+      "id": "Neighborhood/Toast",
+      "stage": "Grown",
+      "pose": "Reach",
+      "file": "Poses/Neighborhood-Toast/Neighborhood_Toast_Reach.png",
+      "bounds": [
+        105,
+        193,
+        407,
+        480
+      ]
+    },
+    {
+      "id": "Neighborhood/Toast",
+      "stage": "Grown",
+      "pose": "Roll",
+      "file": "Poses/Neighborhood-Toast/Neighborhood_Toast_Roll.png",
+      "bounds": [
+        5,
+        109,
+        507,
+        483
+      ]
+    },
+    {
+      "id": "Neighborhood/Toast",
+      "stage": "Grown",
+      "pose": "Stretch",
+      "file": "Poses/Neighborhood-Toast/Neighborhood_Toast_Stretch.png",
+      "bounds": [
+        111,
+        196,
+        400,
+        480
+      ]
+    }
+  ]
+}

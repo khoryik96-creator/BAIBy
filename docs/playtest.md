@@ -603,6 +603,18 @@ The included character is a prototype asset for checking animation and game feed
 | Day 150 | "Senior dog", "Wise old cat", "Senior bunny", "Old timer" (hamster) or "Wise old fish" on the age line and Home card, and "Toffee is in their golden years: a little slower, a lot cosier, and loved just the same." (+25 stars). Pets never die. |
 | Growth | A chip reads "Journey 2/4" (then "Journey done"). |
 
+## Cats on the move
+
+| Step | Expected |
+| --- | --- |
+| Open a cat's room and leave it alone for a minute | The cat turns side-on and walks about (its legs step with the distance), then stops to do something: a wash, an ear scratch, a stretch, a yawn, a loaf, a belly roll, chasing its tail, zoomies, pouncing on a toy mouse or watching a butterfly. Sleepy, it kneads a quilt and naps on it. Now and then it turns round to you with a head tilt. The walking cat is drawn in the same cartoon style as its front portrait and at the same size as it sits, so turning to face you doesn't jump; the walk is smooth (64 steps a stride, not 32). |
+| Tap or stroke it, or give care | It turns to face you straight away, with its face and feelings as before. |
+| Play with the wand | It sits side-on and bats at a yarn ball swinging on a cord. |
+| Adopt a cat and pick **Street cat** | Five cats, each with its own name: Oyen, Oyen Lean, Biskut, Susu and Bara. The Style tab keeps its coat ("one of a kind") and has nothing to wear yet. |
+| Open a dog's room and leave it alone a little | The dog walks about side-on in the same cartoon style as its portrait, then does something: sniffs along the floor, scratches an ear, chews a bone, says hello with head tilts, shakes off, gives a paw, sits pretty, howls, licks a paw, rolls over, play-bows, does zoomies or chases a butterfly. Stopped, it sits facing you at its portrait's size. **Fetch** sends it running after a ball and bringing it back when there is room. |
+| Stay in an awake cat's room about a minute (or add `?visit=1` to the Web preview URL for a visit after a few seconds, then every half minute) | A neighbourhood cat walks in from the side, and the line under the pet says "A neighbourhood cat has come to see Toffee! Tap the visitor to say hi." It settles on its own side of the room (the pet walks off if it stood there, and keeps to the other side), does something and walks back out. |
+| Tap the visitor | Hearts and "You met Bean! ... Cat friends: 1 of 8 neighbours." It rolls over or stays a little longer. Journey > Album shows a **Cat friends** page (street cats you have and neighbours met, out of 13). |
+
 ## Sound
 
 | Step | Expected |

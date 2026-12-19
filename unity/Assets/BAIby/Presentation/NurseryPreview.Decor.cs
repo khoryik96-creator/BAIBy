@@ -128,6 +128,11 @@ namespace BAIby.Presentation
             var pet = companion?.PetState;
             if (pet == null)
                 return;
+            if (!StreetCats.HasWear(pet.Breed))
+            {
+                ShowTopHint($"Nothing is drawn for {pet.Name} to wear yet.", "Star", 4);
+                return;
+            }
 
             var draft = petWearDraft ?? pet.Appearance;
             var next = colour ? NextAccent(draft) : NextWear(draft, household.PetCatalog);
@@ -164,6 +169,13 @@ namespace BAIby.Presentation
             var pet = FindCompanion(petSlot)?.PetState;
             if (pet == null)
                 return;
+            // A street cat's coat is who it is (Oyen, Susu ...), so it keeps it.
+            if (pet.Breed == PetBreed.StreetCat)
+            {
+                ShowTopHint($"{pet.Name} is one of a kind: a street cat keeps the coat it came with.", "Star", 5);
+                return;
+            }
+
             var coats = new List<PetCoat>();
             if (household.PetCatalog.TryGet(pet.Appearance.Breed, out var breed))
                 coats.AddRange(breed.Coats);
@@ -374,7 +386,7 @@ namespace BAIby.Presentation
                 wearLabel.text = "Wears: " + WearName(look.Accessory) + (wearLocked ? " · Special" : string.Empty);
                 var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(owned, look.AccessoryAccent);
                 colourLabel.text = "Colour: " + OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty);
-                coatLabel.text = "Coat: " + (Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : look.Coat.ToString());
+                coatLabel.text = "Coat: " + (Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat));
             }
 
             // A room theme card: a rounded colour preview, its name, and "Selected" with a sage outline when chosen, or a

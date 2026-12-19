@@ -247,6 +247,8 @@ namespace BAIby.Application
 
             if (manifest.HomeBuilt > 0)
                 root.Add(new XElement("dreamhome", new XAttribute("built", manifest.HomeBuilt)));
+            if (manifest.NeighboursMet > 0)
+                root.Add(new XElement("neighbours", new XAttribute("met", manifest.NeighboursMet)));
 
             if (!manifest.Shelter.IsEmpty)
             {
@@ -699,6 +701,10 @@ namespace BAIby.Application
                 if (int.TryParse((string)root.Element("dreamhome")?.Attribute("built"), System.Globalization.NumberStyles.None,
                         System.Globalization.CultureInfo.InvariantCulture, out var homeBuilt))
                     manifest = manifest.WithHomeBuilt(homeBuilt);
+                // The neighbourhood cats met: a mask that does not read is none; cats a newer build added are dropped.
+                if (int.TryParse((string)root.Element("neighbours")?.Attribute("met"), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var neighboursMet))
+                    manifest = manifest.WithNeighboursMet(neighboursMet);
 
                 // Volunteering: numbers that do not read count as none; a photo of a breed this build does not know is dropped.
                 var sheltered = root.Element("shelter");

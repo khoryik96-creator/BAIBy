@@ -12,6 +12,39 @@ namespace BAIby.Tests.Appearance
         private static int failures;
         private static int checks;
 
+        // A tap in the recovery period must not reverse the raised paw or restart its clock.
+        private static void CatSwats()
+        {
+            var swat = new CatSwat();
+            Check(swat.Sample(0).Alpha == 0, "no spontaneous swat");
+            swat.Start(2, true);
+            Check(swat.Sample(2.08f).Alpha == 0, "angry warning before lift");
+            var hit = swat.Sample(2.34f);
+            Check(hit.Width > .55f && hit.Alpha == 1 && hit.Y > .4f, "paw reaches the viewer");
+            swat.Start(2.35f, false);
+            Check(swat.Left && swat.Sample(2.4f).X < hit.X, "extra tap cannot restart or reverse the strike");
+            Check(swat.Sample(2.61f).Alpha == 0, "paw retracts completely");
+            swat.Start(2.9f, false);
+            Check(!swat.Left && swat.Sample(3.25f).Alpha > 0, "the other paw can answer a later tap");
+            swat.Cancel();
+            Check(swat.Sample(3.26f).Alpha == 0, "care or pet change cancels the swat");
+
+            var body = new byte[32 * 32 * 4];
+            for (int i = 0; i < body.Length; i += 4)
+            {
+                body[i] = 200;
+                body[i + 1] = 120;
+                body[i + 2] = 80;
+                body[i + 3] = 255;
+            }
+            var paw = new byte[] { 255, 255, 255, 255, 255, 123, 158, 255, 70, 34, 22, 255 };
+            var arm = CatSwat.MatchFur(paw, body, 32, 32);
+            Check(paw[0] == 200 && paw[1] == 120 && paw[2] == 80 && paw[3] == 255, "fur matches the pet");
+            Check(paw[4] == 255 && paw[5] == 123 && paw[6] == 158 && paw[8] == 70, "pads and outline keep their colour");
+            Check(arm.Length == 64 * 160 * 4 && arm[3] == 0 && arm[(80 * 64 + 32) * 4 + 3] == 255,
+                "transparent elbow corners and a solid foreleg");
+        }
+
         private static int Main()
         {
             IdentityLookLeavesPixelsExact();
@@ -28,6 +61,7 @@ namespace BAIby.Tests.Appearance
             LayoutValidatesAndNamesResources();
             CommittedLayoutParsesWhenPresent();
             PetArtChecks.Run(Check);
+            CatSwats();
             CoatFringeGrowsTuftsAboveTheFloor();
 
             Console.WriteLine(failures == 0

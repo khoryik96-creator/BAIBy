@@ -65,6 +65,7 @@ namespace BAIby.Presentation
             UpdatePresent();
             UpdateMusic();
             UpdateBoop();
+            UpdateVisitors();
             UpdateStarPillPop();
             UpdateTimers();
             UpdateArcade();

@@ -9,7 +9,7 @@ namespace BAIby.Presentation
 {
     // The collection album (docs/ui-and-progression-plan.md, long-term goals): the Journey's Album page. One sticker
     // for everything the household has found, met or earned: a total with its bar on top ("47 / 180 stickers"), then
-    // eight pages as tiles, each with its icon, its count and a bar; a full page turns green.
+    // nine pages as tiles in three rows, each with its icon, its count and a bar; a full page turns green.
     public sealed partial class NurseryPreview
     {
         private StickerAlbum album;
@@ -18,16 +18,26 @@ namespace BAIby.Presentation
         {
             var gifts = new HashSet<PetGift>();
             var met = new HashSet<PetBreed>();
+            // Cat friends: each street cat (by its coat, which is who it is) and each neighbourhood cat said hello to.
+            var streetCats = new HashSet<PetCoat>();
             foreach (var companion in household.Companions)
             {
                 foreach (var gift in household.GiftsFrom(companion.Slot))
                     gifts.Add(gift);
                 if (companion.IsPet && household.PreviewPetState(companion.Slot) is PetState pet)
+                {
                     met.Add(pet.Breed);
+                    if (pet.Breed == PetBreed.StreetCat)
+                        streetCats.Add(pet.Appearance.Coat);
+                }
             }
 
             foreach (var photo in household.Shelter.Wall)
+            {
                 met.Add(photo.Breed);
+                if (photo.Breed == PetBreed.StreetCat)
+                    streetCats.Add(photo.Coat);
+            }
             var breeds = 0;
             foreach (Species species in Enum.GetValues(typeof(Species)))
                 breeds += household.PetCatalog.BreedsOf(species).Count;
@@ -48,13 +58,16 @@ namespace BAIby.Presentation
                 new StickerAlbum.Page("Palettes", "Wand", Sky, household.Palettes.Count, Drops.PaletteCoats.Count),
                 new StickerAlbum.Page("Pet gifts", "PresentEveryday", Mint, gifts.Count, Enum.GetValues(typeof(PetGift)).Length - 1),
                 new StickerAlbum.Page("Upgrades", "Plus", Mist, levels, Upgrades.All.Count * Upgrades.MaxLevel),
+                new StickerAlbum.Page("Cat friends", "Paw", FernSoft, streetCats.Count + NeighbourCats.Count(household.NeighboursMet),
+                    StreetCats.Coats.Count + NeighbourCats.Names.Count),
             };
         }
 
         private sealed class StickerAlbum
         {
             private const float Top = 150;
-            private const int Pages = 8;
+            private const int Pages = 9;
+            private const int Columns = 3;
 
             private readonly Text total;
             private readonly RectTransform totalFill;
@@ -100,10 +113,11 @@ namespace BAIby.Presentation
 
                 for (var i = 0; i < Pages; i++)
                 {
-                    var column = i % 2;
-                    var top = Top + 132 + i / 2 * 150;
+                    var column = i % Columns;
+                    var top = Top + 132 + i / Columns * 150;
                     var tile = Box("Album page " + i, root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(tile, column * 0.5f, (column + 1) * 0.5f, top, top + 138, column == 0 ? 3 : 8, column == 0 ? 8 : 3);
+                    PlaceFromTop(tile, column / (float)Columns, (column + 1) / (float)Columns, top, top + 138, column == 0 ? 3 : 5,
+                        column == Columns - 1 ? 3 : 5);
                     grounds[i] = Surface(tile, Mist);
                     SoftShapes.Radius(grounds[i], Px(18));
                     var disc = Box("Disc", tile, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -78), new Vector2(76, -18));

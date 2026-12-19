@@ -1,0 +1,12 @@
+{
+  "sets": 200,
+  "ids": 44,
+  "poses": 308,
+  "atlases": 800,
+  "stillFiles": 400,
+  "frames": 20200,
+  "uniqueFileHashes": 1200,
+  "maxWalkCentroidDeltaPx": 1.258,
+  "maxWalkAreaChangeFraction": 0.0181,
+  "inGameTested": false
+}
