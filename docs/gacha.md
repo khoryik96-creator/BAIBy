@@ -77,8 +77,8 @@ New households start here, before their first pet.
    **no accessory**. The coat and wear pickers are locked, with "Earn new coats by finding this pet again".
 4. **The other four stay on the Wish list.** They get a rate-up in later pulls (below), so the shortlist still matters.
 
-The first five Wish pets a household collects all arrive this way: basic coat, no accessory, no picker. Recommendation:
-keep that rule for **every** Wish pet, so new coats always come from duplicates.
+**Every** Wish pet arrives this way (decided): basic coat, no accessory, no picker. New coats always come from
+duplicates, and wear from Bond.
 
 ## Pulls after the welcome
 
@@ -184,7 +184,6 @@ collected, with every coat they could use before. Nobody loses a pet or a coat t
 ## Open questions
 
 1. **Ticket prices and the default spending limit.**
-2. **Basic coat for every Wish pet, or only the first five?**
-3. **Ranking.** Are the Bengal and the Corgi the right Super premiums? The Sphynx could be Super premium instead of
+2. **Ranking.** Are the Bengal and the Corgi the right Super premiums? The Sphynx could be Super premium instead of
    Exotic.
-4. **Other species.** Rabbits and fish could join later with the same tiers.
+3. **Other species.** Rabbits and fish could join later with the same tiers.
