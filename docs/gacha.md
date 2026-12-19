@@ -3,25 +3,34 @@
 **Status: design proposal, not built.** Numbers are placeholders for playtesting. Cats and dogs come first; the other
 species keep today's adoption rules until this design proves out.
 
-## Before building: this changes two earlier decisions
+## Decided: pulls cost stars or real money
 
-The game was designed with **nothing random to buy**:
+Players can pull with **stars earned through care**, or with **Wish tickets bought with real money**. The odds, the
+pity and the duplicate rules are the same for both, and no pet or skin is paid-only.
 
-- `docs/monetization.md` principle 3 says "nothing random or timed".
-- `docs/store-release.md` says there are no loot boxes. It also plans Apple's Kids Category and Google's Families programme.
+This reverses two earlier decisions, so those docs change when this is built (see "What has to change elsewhere"):
 
-A gacha is a random draw. Store rules are strictest about random draws **paid for with real money**, above all in apps for
-children. Some countries restrict or ban them (Belgium, for one). Every store also asks for the odds to be shown.
+- `docs/monetization.md` principle 3 ("nothing random or timed") and principle 5 (no consumables or currency);
+- `docs/store-release.md`, which says there are no loot boxes and plans Apple's Kids Category and Google's Families
+  programme.
 
-**Recommendation: pulls cost only stars earned through care. No real money ever buys a pull, directly or through a
-currency.** Real-money products stay as they are: slots, helpers and look packs. Built that way:
+Stores and some countries are strictest about random draws bought with real money, above all in apps for children.
+The paid side is therefore built with these safeguards:
 
-- the Kids and Families plans hold;
-- the age rating stays low;
-- the "nothing random to buy" promise stays true, reworded as "nothing random is ever sold".
-
-Selling pulls would need the kids-category plan dropped, and a legal check for each country. Decide this first: the
-rest of the design works either way.
+- **Tickets, not a currency.** A pull costs 1 ticket or 50 stars. Tickets are priced in real money at the store, so
+  a price is never hidden behind gems.
+- **A grown-ups gate on every purchase**, as today, plus a **monthly spending limit** set in Grown-ups. It is on by
+  default, and when it is reached the shop says so.
+- **Odds and pity on screen** before every paid pull (both stores require this), with the count to the next guarantee.
+- **Shared pity.** Star and ticket pulls fill the same counters, so paying never resets anything.
+- **Sparkles are the sure route.** Any pet can be reached through play by exchanging duplicates (see below), so
+  money only speeds things up.
+- **No time pressure.** No limited-time banners or pets that leave the pool, and no countdown offers.
+- **Stars only where paid draws are not allowed.** The ticket shop is hidden in countries that ban or restrict paid
+  random items (Belgium, for one), using the store's region. Check the list with a lawyer before launch.
+- **Store category.** Before submitting, check whether Apple's Kids Category and Google's Families programme accept
+  paid random draws under their current rules. If they do not, list the app in the general Games › Simulation category
+  and redo the age rating there.
 
 ## How players get pets
 
@@ -73,8 +82,18 @@ keep that rule for **every** Wish pet, so new coats always come from duplicates.
 
 ## Pulls after the welcome
 
-- **Cost:** 50 stars a pull, or 450 for ten (one pull free). Stars come from care, goals, presents and the Arcade.
-  The Arcade's daily cap of 150 full-rate stars bounds the grind.
+- **With stars:** 50 stars a pull, or 450 for ten (one pull free). Stars come from care, goals, presents and the
+  Arcade. The Arcade's daily cap of 150 full-rate stars bounds the grind.
+- **With tickets:** 1 ticket a pull, or 10 for a ten-pull. Placeholder packs:
+
+  | Product | Tickets | Placeholder |
+  | --- | --- | --- |
+  | `wish.tickets5` | 5 | $1.99 |
+  | `wish.tickets12` | 12 | $4.99 |
+  | `wish.tickets30` | 30 | $9.99 |
+
+  Tickets are store consumables. They are saved in the same transaction that finishes the purchase, so a crash never
+  loses one. A refunded purchase takes back only tickets not yet used.
 - **Free daily wish:** one free pull a day, kept for 3 days if missed. It gives a reason to come back without punishing
   a break.
 - **Odds per pull:**
@@ -137,7 +156,7 @@ These follow the architecture already in `docs/architecture.md`:
   first, then the reveal plays. Closing the app mid-reveal cannot re-roll a result or lose it.
 - **The seed advances per pull and is saved**, so reloading a save never changes the next result.
 - **New save fields** in the household manifest: the Wish list, the pity counters, copies per breed, unlocked skins,
-  sparkles, the free-wish bank, and whether the welcome is done. All of them read back safely from older and newer
+  sparkles, tickets, the free-wish bank, the spending limit, and whether the welcome is done. All of them read back safely from older and newer
   saves, as the neighbour cats' mask does.
 - **Content IDs** for the tiers, banners and the sparkle exchange go into `tests/content-ids.snapshot.json`.
 
@@ -150,17 +169,21 @@ collected, with every coat they could use before. Nobody loses a pet or a coat t
 
 - `docs/monetization.md`:
   - retire the premium-breed products and breed packs (`breed.*`, `breedpack.*`);
-  - rewrite principle 3 as "nothing random is ever sold";
+  - add the ticket packs, the spending limit and the safeguards above;
+  - rewrite principles 3 and 5;
   - keep the slots, helpers and look packs.
 - `docs/store-release.md`:
-  - "loot boxes" becomes "free in-game draws with stars, odds shown, never sold";
-  - recheck the IARC and Apple age-rating answers.
+  - describe the draws (stars or tickets, odds shown, pity, region-gated);
+  - redo the IARC and Apple age-rating answers, which now include in-game purchases with random items;
+  - redo the store-category decision (see the safeguards).
+- The store code (`BAIby.Store`): consumable tickets, region gating and the spending limit, on top of the planned
+  Unity IAP work.
 - `docs/pet-mode.md`: the three unlock ways become Basic, Earned and Wish.
 - The adoption page, the breed picker, the Premium shop's breed shelf, and the album.
 
 ## Open questions
 
-1. **Paid pulls or not?** This design assumes not (see the top section).
+1. **Ticket prices and the default spending limit.**
 2. **The welcome: one draw or five?** This design gives one pet from the shortlist and keeps the other four as the
    Wish list. The alternative is five draws from the shortlist, which can repeat and so seeds the duplicate system
    on day one.
