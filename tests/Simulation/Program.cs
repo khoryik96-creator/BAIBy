@@ -983,6 +983,7 @@ ActionClockChecks.Run();
 UpgradeChecks.Run();
 JourneyChecks.Run();
 DreamHomeChecks.Run();
+PetWishChecks.Run();
 ShelterChecks.Run();
 PremiumShopChecks.Run();
 Console.WriteLine("Simulation and wipe geometry checks passed.");

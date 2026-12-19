@@ -1,6 +1,6 @@
 # Pet Wish: a gacha for cats and dogs
 
-**Status: design proposal, not built.** Numbers are placeholders for playtesting. Cats and dogs come first; the other
+**Status: draw logic built** (`Simulation/Pets/PetWish.cs`, the household save and `HouseholdSession`'s welcome, star pulls and sparkle exchange, with `tests/Simulation/PetWishChecks.cs`). No screens, tickets or store yet. Numbers are placeholders for playtesting. Cats and dogs come first; the other
 species keep today's adoption rules until this design proves out.
 
 ## Decided: pulls cost stars or real money
@@ -54,25 +54,26 @@ curve (this does not change).
 | **Basic** | none | Domestic Shorthair | Mixed Breed |
 | **Rare** | blue, 1 star | British Shorthair, Russian Blue, Ragdoll | Dachshund, Poodle, Pomeranian, Dalmatian |
 | **Exotic** | purple, 2 stars | Maine Coon, Sphynx | Husky, Border Collie, Samoyed |
-| **Super premium** | gold, 3 stars, sparkle | Bengal, Persian\*, Norwegian Forest Cat\* | Corgi, Bernese Mountain Dog\*, Cavalier King Charles Spaniel\* |
+| **Super premium** | gold, 3 stars, sparkle | Bengal, Persian\*, Norwegian Forest Cat\* | Corgi, French Bulldog\*, Shih Tzu\*, Pekingese\* |
 
 \* New breeds, not in the game yet (see "New Super premium breeds").
 
-That makes 7 Rare, 5 Exotic and 6 Super premium. The Bengal and the Corgi stay (decided), and the Corgi is the flagship
+That makes 7 Rare, 5 Exotic and 7 Super premium. The Bengal and the Corgi stay (decided), and the Corgi is the flagship
 because it already has the fullest art (feelings for every coat). When a breed is added later, it gets a tier in the
 same table and joins the pool.
 
 ### New Super premium breeds
 
-The Super premium tier gets four new breeds, so it isn't the smallest tier. New breeds are used rather than promoting
+The Super premium tier gets five new breeds, so it isn't the smallest tier. New breeds are used rather than promoting
 Exotics, because the welcome shortlist needs an Exotic of each species to choose from.
 
 | Breed | Species | Skins (basic first) | Look |
 | --- | --- | --- | --- |
 | Persian | Cat | White, Cream, Blue, Black | Round flat face, a cloud of long fur, copper eyes |
 | Norwegian Forest Cat | Cat | Brown tabby, Silver, Red | Big and shaggy, a lion's ruff and a plumed tail |
-| Bernese Mountain Dog | Dog | Tricolor (black, rust and white) | A big gentle fluffball with a white blaze; extra skins drawn later |
-| Cavalier King Charles Spaniel | Dog | Blenheim, Tricolor, Ruby, Black and tan | Long silky ears and round dark eyes |
+| French Bulldog | Dog | Fawn, Cream, Brindle, Blue | Bat ears, a squashed nose and a sturdy little body |
+| Shih Tzu | Dog | Gold and white, Black and white, Liver and white | A long silky coat with a topknot bow and a flat little face |
+| Pekingese | Dog | Red, Cream, Black | A lion's mane, a rolling walk and a flat face |
 
 Each one needs what the other drawn breeds have before it joins the pool:
 
@@ -82,7 +83,7 @@ Each one needs what the other drawn breeds have before it joins the pool:
 - the side-view motion sheets (`art/cat-motion`, `art/dog-motion`).
 
 A new breed joins the pool the day its art ships; until then the tier has its two current pets. The catalog needs new
-`PetBreed` IDs (cats 112 and 113, after the street cats' 111; dogs 212 and 213) and content IDs.
+`PetBreed` IDs (cats 112 and 113, after the street cats' 111; dogs 212 to 214), new `PetCoat` IDs for coats the game lacks (Brindle, and the two-colour Shih Tzu coats) and content IDs.
 
 ## The welcome: shortlist five, then wish
 
@@ -129,7 +130,7 @@ duplicates, and wear from Bond.
   | Exotic | 17% |
   | Super premium | 3% |
 
-- **Within a tier,** each breed has an equal share. A Super premium pull therefore lands on one of the six, which is why
+- **Within a tier,** each breed has an equal share. A Super premium pull therefore lands on one of the seven, which is why
   the Wish list matters.
 - **Wish list rate-up:** within a tier, half the chance goes to that tier's Wish-listed breeds. For example, a lone
   Wish-listed Rare gets 40% of all pulls instead of about 11%. Two Wish-listed Rares share that 40%.
@@ -158,7 +159,7 @@ Each breed's coats are its skins: the first is the basic coat, and the rest are 
 - **Wear is unlocked separately**, by the pet's Bond tiers (collar, then bow, then bandana). The gacha's "no picker"
   start then has a path forward that comes from care.
 - **Once every skin is unlocked**, a duplicate becomes 10 **Paw sparkles**. 100 sparkles buy any Rare, 250 any
-  Exotic and 600 a Super premium, or the next skin of any owned pet. Then no pull is ever wasted, and a favourite pet
+  Exotic and 600 a Super premium, or the next skin of an owned pet for half its pet price (50, 125 or 300). Then no pull is ever wasted, and a favourite pet
   can always be reached through play.
 - Breeds with one coat (Russian Blue, Dalmatian) need new coats drawn before their skins work. Until then their
   duplicates go straight to sparkles.
@@ -171,7 +172,7 @@ A household has 2 free slots (4 with "More rooms"), but the gacha can give more 
   duplicate progress.
 - **Bring home** moves a collected pet into a free slot, with a name and its adoption certificate. A pet sent back to
   the collection rests, like today's resting companions, and keeps its Bond and age.
-- The album's sticker pages gain a **Wish pets** page (18 to collect) and a skins count.
+- The album's sticker pages gain a **Wish pets** page (19 to collect) and a skins count.
 
 ## Rules the code keeps
 
