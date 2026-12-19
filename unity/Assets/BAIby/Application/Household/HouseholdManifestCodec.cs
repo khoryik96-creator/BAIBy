@@ -267,6 +267,16 @@ namespace BAIby.Application
             if (manifest.NeighboursMet > 0)
                 root.Add(new XElement("neighbours", new XAttribute("met", manifest.NeighboursMet)));
 
+            if (manifest.Wish != null && !manifest.Wish.IsEmpty)
+            {
+                var wish = manifest.Wish;
+                root.Add(new XElement("wish", new XAttribute("seed", wish.Seed), new XAttribute("pulls", wish.Pulls),
+                    new XAttribute("super", wish.SinceSuper), new XAttribute("exotic", wish.SinceExotic),
+                    new XAttribute("sparkles", wish.Sparkles), new XAttribute("welcome", wish.WelcomeDone ? 1 : 0),
+                    new XAttribute("list", string.Join(" ", wish.WishList.Select(b => (int)b))),
+                    wish.Copies.Select(pair => new XElement("pet", new XAttribute("breed", (int)pair.Key), new XAttribute("copies", pair.Value)))));
+            }
+
             if (!manifest.Shelter.IsEmpty)
             {
                 var shelter = manifest.Shelter;
@@ -757,6 +767,36 @@ namespace BAIby.Application
                 if (int.TryParse((string)root.Element("neighbours")?.Attribute("met"), System.Globalization.NumberStyles.None,
                         System.Globalization.CultureInfo.InvariantCulture, out var neighboursMet))
                     manifest = manifest.WithNeighboursMet(neighboursMet);
+
+                // Pet Wish: a record without a seed that reads is not used (a fresh one starts); numbers that do not read count as
+                // none, and breeds this build does not know, or that are not Wish breeds, are dropped.
+                var wished = root.Element("wish");
+                if (wished != null && ulong.TryParse((string)wished.Attribute("seed"), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var wishSeed))
+                {
+                    int WishNumber(string name) => int.TryParse((string)wished.Attribute(name), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : 0;
+                    var pulls = long.TryParse((string)wished.Attribute("pulls"), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var pulled) ? pulled : 0;
+                    var copies = new Dictionary<PetBreed, int>();
+                    foreach (var pet in wished.Elements("pet"))
+                    {
+                        if (int.TryParse((string)pet.Attribute("breed"), out var breed) && Enum.IsDefined(typeof(PetBreed), breed) &&
+                            int.TryParse((string)pet.Attribute("copies"), System.Globalization.NumberStyles.None,
+                                System.Globalization.CultureInfo.InvariantCulture, out var count))
+                            copies[(PetBreed)breed] = count;
+                    }
+
+                    var list = new List<PetBreed>();
+                    foreach (var part in ((string)wished.Attribute("list") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        if (int.TryParse(part, out var breed) && Enum.IsDefined(typeof(PetBreed), breed))
+                            list.Add((PetBreed)breed);
+                    }
+
+                    manifest = manifest.WithWish(WishRecord.Restore(wishSeed, pulls, WishNumber("super"), WishNumber("exotic"), copies,
+                        WishNumber("sparkles"), list, WishNumber("welcome") == 1));
+                }
 
                 // Volunteering: numbers that do not read count as none; a photo of a breed this build does not know is dropped.
                 var sheltered = root.Element("shelter");
