@@ -2,13 +2,15 @@
 
 Graphics and optional playback helpers for integration review. Nothing here is loaded by Unity automatically. The existing game, saves and shop are unchanged.
 
-## Version 8 • Cat motion and portrait art
+## Version 9 • Full-colour cat motion
 
-![Selected adult walk cycles](MotionPreview.webp)
+[Watch the animation reel](../cat-full-color/Preview.mp4?raw=true) · [See all 44 designs and the four reactions](../cat-full-color/)
+
+This release adds contour shading and coat-specific colour adjustments. All four everyday atlas types use full RGBA PNG. The seated frame and the alpha channel of every sprite are unchanged. The resting portraits match the relit sleep frames. The Studies folder preserves earlier concept art.
 
 Open **AllCats.html** from the extracted folder. Each selection shows the seated reference beside the moving cat, with an individual button for every frame. The first 64 frames show the walk in playback order. The remaining 37 frames show poses. The numbers in this art viewer are display positions. Use the atlas IDs below for integration. **Review.html** and **Moments.html** show playback with props and timing.
 
-The collection has 44 designs, 200 age and coat sets, 800 transparent atlases and 20,200 frames. [Compare all 44 portraits and seven illustrated poses](Studies/Compare.jpg). [Review the key poses](Studies). The playable sheets include both Oyen builds, all three British Shorthair colours, and all eight Neighborhood cats.
+The collection has 44 designs, 200 age and coat sets, 800 transparent atlases and 20,200 frames. [Compare the current portraits, poses and attacks](../cat-full-color/). The playable sheets include both Oyen builds, all three British Shorthair colours, and all eight Neighborhood cats.
 
 Choose **Compare original** for the original neat-coat portrait at the selected age. Frame 34 uses the original seated artwork for the selected age and coat. New pose illustrations guide walking, grooming, resting, scratching, reaching, stretching and rolling. The walk uses animated limbs, head and tail, with shorter strides for stockier cats. The art shares key poses across ages and fur levels. Kittens and longer coats use derived proportions and silhouettes. Individual markings, relative sizes, the face angle and fur detail may shift across poses. Some secondary actions use variations on the same key drawing.
 
@@ -34,7 +36,7 @@ Cache the 32 stepSprites for the active cat when memory permits. They add about 
 
 Download the complete folder. Start with **Moments.html** for the eight new behaviours. Open **Review.html** for the previous motion and yarn play. The viewer works offline. Switch between light and dark backgrounds to spot alpha edges. Tap the stage to play with the yarn ball. Routine shows a complete day, including a wash, a stretch and a nap. The action buttons repeat each sequence for inspection. Drag the slider or use −1 and +1 to inspect individual frames. The viewer samples the five new actions from CatActivity.cs at 100 Hz and uses a separate timeline for the overall routine. The C# helper uses the game's movement distance.
 
-**Lineup.png** shows the current seated and walking poses for the 44 adult designs. Each has a kitten as well. The 200 base atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 6,400 additional walking phases bring the total to 20,200 cells including derived variants.
+The [gallery](../cat-full-color/) shows the current seated and walking poses for the 44 adult designs. Each has a kitten as well. The 200 base atlases contain 8,800 frames. The 200 matching action atlases add 1,800 frames. The 200 moment atlases add 3,200 poses. The 6,400 additional walking phases bring the total to 20,200 cells including derived variants.
 
 | Group | Designs | Fur stages | Sets of four sheets |
 |---|---:|---|---:|

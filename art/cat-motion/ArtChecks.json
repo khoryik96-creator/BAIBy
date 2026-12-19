@@ -8,5 +8,10 @@
   "uniqueFileHashes": 1200,
   "maxWalkCentroidDeltaPx": 1.258,
   "maxWalkAreaChangeFraction": 0.0181,
-  "inGameTested": false
+  "inGameTested": false,
+  "version": 9,
+  "alphaPreservedCells": 20200,
+  "rgbaAtlases": 800,
+  "unchangedSeatedCells": 200,
+  "relitCells": 20000
 }
