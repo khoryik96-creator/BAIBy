@@ -39,6 +39,7 @@ namespace BAIby.Presentation
             BuildGoalsPanel();
             BuildArcade();
             BuildUpgrades();
+            BuildWish();
             BuildJourney();
             BuildShopPanel();
             BuildPremiumPanel();

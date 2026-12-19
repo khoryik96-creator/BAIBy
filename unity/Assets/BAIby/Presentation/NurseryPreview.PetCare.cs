@@ -81,6 +81,8 @@ namespace BAIby.Presentation
             petTricksButton = CareTile("Pet tricks", petVerbArea, "Tricks", "Paw", Lilac, OpenTricks);
             petTricksButton.gameObject.SetActive(false);
             Tab(petTricksButton, RoomTab.Grow);
+            petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "Wand", Peach, () => ShowWish());
+            Tab(petWishButton, RoomTab.Play);
             Tab(petUpgradesButton, RoomTab.Grow);
             Tab(petArcadeButton, RoomTab.Play);
             Tab(petGrowthButton, RoomTab.Grow);

@@ -39,6 +39,7 @@ namespace BAIby.Presentation
         private Button petShopButton;
         private Button petArcadeButton;
         private Button petUpgradesButton;
+        private Button petWishButton;
         private Species? petVerbsFor;
         private int petSlot;
 
@@ -90,7 +91,8 @@ namespace BAIby.Presentation
             petTabBar.Place(metrics.Bottom, TabBarHeight);
             var y = metrics.Bottom + TabBarHeight + metrics.Gap;
             var all = new List<Button>(petVerbButtons) { petPhotoButton, petTrimButton, petHealthButton,
-                petGrowthButton, petRoutineButton, petUpgradesButton, petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton };
+                petGrowthButton, petRoutineButton, petUpgradesButton, petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton,
+                petWishButton };
             y += LayoutTabTiles(petVerbArea, TabTiles(all, petHealthButton), y, metrics.Tile, metrics.Gap) + 20;
             petHead.offsetMin = new Vector2(0, y);
             petHead.offsetMax = new Vector2(0, y + metrics.Heading);
@@ -535,7 +537,8 @@ namespace BAIby.Presentation
             petVerbButtons.Clear();
             petMealTiles.Clear();
             var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
-                petNextDay.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform, petUpgradesButton.transform };
+                petNextDay.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform,
+                petUpgradesButton.transform, petWishButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
             {
                 var child = petVerbArea.GetChild(i);

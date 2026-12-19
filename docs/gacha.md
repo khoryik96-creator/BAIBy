@@ -1,6 +1,10 @@
 # Pet Wish: a gacha for cats and dogs
 
-**Status: draw logic built** (`Simulation/Pets/PetWish.cs`, the household save and `HouseholdSession`'s welcome, star pulls and sparkle exchange, with `tests/Simulation/PetWishChecks.cs`). No screens, tickets or store yet. Numbers are placeholders for playtesting. Cats and dogs come first; the other
+**Status: draw logic and screens built.** The logic is `Simulation/Pets/PetWish.cs`, the household save and
+`HouseholdSession`'s welcome, star pulls and sparkle exchange, with `tests/Simulation/PetWishChecks.cs`. The screens are
+`Presentation/NurseryPreview.Wish.cs`: the welcome shortlist, the wish page (stars, guarantees, Wish ×1 and ×10, the
+chances) and the reveal, which brings a found pet home through the adoption page in its unlocked coats. It opens from
+the Wish tile in a room's Play tab, and from adopting a first cat or dog. No tickets or store yet. Numbers are placeholders for playtesting. Cats and dogs come first; the other
 species keep today's adoption rules until this design proves out.
 
 ## Decided: pulls cost stars or real money
@@ -190,8 +194,11 @@ These follow the architecture already in `docs/architecture.md`:
 
 ## Existing saves
 
-Households that already exist skip the welcome. Every premium breed they own, or already adopted, counts as
-collected, with every coat they could use before. Nobody loses a pet or a coat they had.
+Households that already exist get the welcome too, the next time they adopt a cat or dog or open Pet Wish, because
+pulls wait for it. A premium breed they bought before stays theirs with every coat and accessory it had
+(`HouseholdSession.IsWishOnly`). Nobody loses a pet or a coat they had.
+
+Still to do here: a premium breed they adopted but never bought (a helper or rescue) isn't counted as collected yet.
 
 ## What has to change elsewhere
 

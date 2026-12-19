@@ -1072,8 +1072,14 @@ namespace BAIby.Application
         {
             if (!pets.Catalog.TryGet(breed, out var definition))
                 return Array.Empty<PetCoat>();
-            return PetWish.IsWish(breed) ? PetWish.Skins(Wish, definition) : definition.Coats;
+            return IsWishOnly(breed) ? PetWish.Skins(Wish, definition) : definition.Coats;
         }
+
+        // A Wish breed the household didn't unlock the old way (progress or a purchase). Such a pet comes home in its
+        // unlocked coats and wears nothing; a breed unlocked the old way keeps every choice it had (docs/gacha.md).
+        public bool IsWishOnly(PetBreed breed) =>
+            PetWish.IsWish(breed) &&
+            !PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts());
 
         private void CommitWish(WishRecord next, CarerProgress paid)
         {
@@ -1695,7 +1701,8 @@ namespace BAIby.Application
 
         // Owned or earned, whether or not the art has shipped.
         public bool IsBreedUnlocked(PetBreed breed) =>
-            PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts());
+            PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts()) ||
+            PetWish.IsWish(breed) && Wish.Owns(breed);
 
         // Unlocked and its art is available now.
         public bool CanAdoptBreed(PetBreed breed) =>
