@@ -290,6 +290,8 @@ static class PetWishChecks
         var definition = Catalog.AllBreeds.Single(b => b.Breed == won);
         Ensure(household.CoatsFor(won).SequenceEqual(new[] { definition.DefaultCoat }), "in its basic coat only");
         Ensure(household.CoatsFor(PetBreed.MixedBreed).Count == 5, "a Basic breed keeps every coat");
+        Ensure(household.IsWishOnly(won) && !household.IsWishOnly(PetBreed.MixedBreed) && !household.IsWishOnly(PetBreed.Tabby),
+            "only a Wish breed not bought the old way is limited to its basic look");
 
         var reopened = new HouseholdSession(game, pets, store, () => now, null);
         Ensure(reopened.Wish.Seed == household.Wish.Seed && reopened.Wish.WelcomeDone && reopened.CanAdoptBreed(won),
