@@ -1,5 +1,5 @@
 {
-  "total": 64,
+  "total": 384,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -7,7 +7,8 @@
       "MiB": 13.6977,
       "peakParts": 1,
       "maxCentroidShift1xPx": 0.0067,
-      "minAlphaIoU": 0.99652
+      "minAlphaIoU": 0.996523,
+      "maxMeanRGB": 4.9698
     },
     {
       "id": "Corgi/Red/Young/Neat",
@@ -15,7 +16,98 @@
       "MiB": 9.25,
       "peakParts": 1,
       "maxCentroidShift1xPx": 0.0091,
-      "minAlphaIoU": 0.99423
+      "minAlphaIoU": 0.994233,
+      "maxMeanRGB": 5.7668
+    },
+    {
+      "id": "MixedBreed/Black/Young/Neat",
+      "pages": 1,
+      "MiB": 12.0894,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0159,
+      "minAlphaIoU": 0.992562,
+      "maxMeanRGB": 3.1189
+    },
+    {
+      "id": "MixedBreed/Black/Grown/Neat",
+      "pages": 1,
+      "MiB": 11.9817,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0149,
+      "minAlphaIoU": 0.993013,
+      "maxMeanRGB": 3.1454
+    },
+    {
+      "id": "MixedBreed/Brown/Young/Neat",
+      "pages": 1,
+      "MiB": 11.8282,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0119,
+      "minAlphaIoU": 0.992567,
+      "maxMeanRGB": 3.0676
+    },
+    {
+      "id": "MixedBreed/Brown/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.0819,
+      "peakParts": 20,
+      "maxCentroidShift1xPx": 0.0121,
+      "minAlphaIoU": 0.993321,
+      "maxMeanRGB": 2.9918
+    },
+    {
+      "id": "MixedBreed/Cream/Young/Neat",
+      "pages": 1,
+      "MiB": 11.306,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0165,
+      "minAlphaIoU": 0.992588,
+      "maxMeanRGB": 4.0689
+    },
+    {
+      "id": "MixedBreed/Cream/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.4288,
+      "peakParts": 23,
+      "maxCentroidShift1xPx": 0.0182,
+      "minAlphaIoU": 0.993278,
+      "maxMeanRGB": 3.9007
+    },
+    {
+      "id": "MixedBreed/Tan/Young/Neat",
+      "pages": 1,
+      "MiB": 11.8282,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0117,
+      "minAlphaIoU": 0.992581,
+      "maxMeanRGB": 3.3937
+    },
+    {
+      "id": "MixedBreed/Tan/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.0819,
+      "peakParts": 20,
+      "maxCentroidShift1xPx": 0.0122,
+      "minAlphaIoU": 0.993302,
+      "maxMeanRGB": 3.4221
+    },
+    {
+      "id": "MixedBreed/White/Young/Neat",
+      "pages": 1,
+      "MiB": 11.306,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0169,
+      "minAlphaIoU": 0.99255,
+      "maxMeanRGB": 4.0945
+    },
+    {
+      "id": "MixedBreed/White/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.4288,
+      "peakParts": 23,
+      "maxCentroidShift1xPx": 0.0183,
+      "minAlphaIoU": 0.993277,
+      "maxMeanRGB": 4.0819
     }
   ]
 }

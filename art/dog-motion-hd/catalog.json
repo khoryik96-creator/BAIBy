@@ -184,6 +184,716 @@
           "e4e97b4330f8629940f2f1ead481174e545a4a9c86b690c25099b60eb5569d05"
         ]
       }
+    },
+    {
+      "id": "MixedBreed/Black",
+      "stage": "Young",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Black/Young_Neat.p0.png",
+      "sha256": "3a163c8ffe19ba14417f257d4febce18851fab22c5e09354607e0af1f6a0675c",
+      "sniffEdge": 246,
+      "sleepEdge": 244,
+      "awakeFile": "Room/MixedBreed/Black/Young_Neat_awake.png",
+      "awakeSha256": "c5f19c68c802618bee9a245ece0e6821989b68da9bf1fb0062101aee19f4aa62",
+      "sleepFile": "Room/MixedBreed/Black/Young_Neat_sleep.png",
+      "sleepSha256": "47974370d661c7bde28cb45a1c3bcd32cca5860376141f2e3edcf5aa5fc4eab0",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Black/Young_Neat.png",
+          "sha256": "f9350cbb0ede4971c682efd1f2d24f1b9759e72c7f7de333cf6da42da4353007"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Black/Young_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Black/Young_Neat.p0.json",
+          "mapSha256": "5303c338c3e3c037e88e931b2c21a13d9cb0f80bc9f2c067b0b4892090f549a1",
+          "width": 2016,
+          "height": 1572,
+          "sha256": "3a163c8ffe19ba14417f257d4febce18851fab22c5e09354607e0af1f6a0675c"
+        }
+      ],
+      "decodedBytes": 12676608,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "46b288ec6f751181699b36482536e24db4682defa525795feaf7d62f196c63c2",
+          "a0d7901ff1fb614e0ea040844459abb7cc5937b090c24cc1f1b9adc56596e41e",
+          "02e652377b5ba48fd1bf6e25e805dc0f2575a60789e8447c790aa7a44a1ac81e",
+          "dac36407d90646040da9bca43eeaf9e29a17aea70533892860c07ddaa9db63ae",
+          "4178d96cd0932a17017022f4069d7d18845ed12d713c59d4affd071979030b34",
+          "ebdfef25e3bd967237136eb73512d61fd07be3e9e95746b217461990c0ca5807",
+          "5d72cf4fc2d82a1fa1dd0e3c000361860d376dc493808efbdcd25f680ae378e9",
+          "a98fa22d7432d0d095eb81456f5c199dcdf4ab49350eaf3f04f9df9c68f9a1f2",
+          "1d1aac5122e34ab506b389b4b9c32d7db4762563f8f50394a14a93c38c3eb7b1",
+          "9652380f6d817dee942e865af430b4db35d60d4e2e1f02bbacc6495faca0bdb3",
+          "6d500c2c189b2029328e0b9724bcf100003291ca53859e9c60aec39156af399c",
+          "1211e03ad9d5e189928c10251453b7bc4f6fa2a65be0def82d5f6871391627a0",
+          "c5f7f43250d230451ae3aca13428cdebf101313b6e48fc9a5830332cea0e6e42",
+          "3d5d0e7e28add1d7bd2447e4dacb1f008968c9041f115bf80fd3a47f6fc40089",
+          "c11d59f5cea2e88f05e26cf31c870ebcd6b562a460237707d2ad4bcff0bf4a48",
+          "5d22ff2b2a427dd57bdeff942a2404ed1733e91b09b73daf9b316b11c2120c80",
+          "d26ccbfe0e6b90d2fdea586b3efede6b97f8239034ec782f86ea795a377901d7",
+          "63a10d4e4c53989cf5b755768532d84285e98cd26b6d2c9320e802b2f26b6fd0",
+          "4e42d2afbe729eb077f49e02671c43b243592b6abaebfc1b77f0eb8e412d7fc2",
+          "9eb547a151fe4e2587a0e49c1ce82a0d3c3b40326b81cd56ce985e81ec352ede",
+          "0c100008336252fb4f2247272779a4e94f8e0eb4d463031de020275b7a12aa6d",
+          "3376ea588ac0224bb856d09f6bff0c318e2f450270f913098f4bc6901333e374",
+          "6251646faef232db936deef2805eb81863ab7167c59009a3d7205810d334935a",
+          "e61a493a89adb89f710c2121ab87cf97598bfeeea81ca33cf7d80e68980058e3",
+          "902848e077aad3d0361a8dd859855c48581194cdadf4ee602e796fd49353f3a6",
+          "629dfd54a56d678e4577a5bc7d3a7c32c5a4b1dc364b7d8dbbb35585f4668526",
+          "00e3c0a3c6487aa647fed1ab953308e9a379c0b3f7b9f459a2551ecbe6f5efaa",
+          "0640288a0cc9fc48f7daa7546739c8c42e327a3576e59966e18fdbf6f1bf011a",
+          "90eb4449233f6b04bb28cbb746151a306530d1280c4499304a0f4b0d51b99c43",
+          "e7e297519a352711dcb13824f1761e17874734ec44df7008b428bb73e316368f",
+          "00c0568664552c9e0ef657ac660d804a1c3b98ed0c1ea9c31ce876568a0480c5",
+          "3e5871d19160d6f85a647d657f6ccd1a6bbf7d8939a2eb9474b6cb2584a1823e"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/Black",
+      "stage": "Grown",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Black/Grown_Neat.p0.png",
+      "sha256": "d8d794930d1c16eb6a13494e838062ff32948fb04309981cb07b40cdbd0b1938",
+      "sniffEdge": 264,
+      "sleepEdge": 266,
+      "awakeFile": "Room/MixedBreed/Black/Grown_Neat_awake.png",
+      "awakeSha256": "253e5a702f77ff048de2c442bfea322df08b1c0fbcb8f88502bd3c910979a597",
+      "sleepFile": "Room/MixedBreed/Black/Grown_Neat_sleep.png",
+      "sleepSha256": "f6dffbaebe726d8b6dea8790934de451eab98da7dea0e56d3605841ac5e306fa",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Black/Grown_Neat.png",
+          "sha256": "4b8ae5d3f6e874faed37569494541cac407c2a4651a1d2080d3763e5eb944056"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Black/Grown_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Black/Grown_Neat.p0.json",
+          "mapSha256": "71c1f2c5c5aac7317eb2d7b012ab8f646768fd832256d6d066cbcaf263bb3f2e",
+          "width": 2016,
+          "height": 1558,
+          "sha256": "d8d794930d1c16eb6a13494e838062ff32948fb04309981cb07b40cdbd0b1938"
+        }
+      ],
+      "decodedBytes": 12563712,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "a8923582a0bc7b3dc2c737a0af3dc45c2fa2dde23c5de6dacea35b71ba95db56",
+          "562f36de1add0b8af3543714b2e645d6fc82bf0f7b0741247c35b1f0a28db2f9",
+          "81892298f15ed6f03f07ce19e35f382ab54cef167bdb40e0250053e29f167e6c",
+          "4683557ed18a2e0d2df2ee1058e397b0309686ae5359b47c181e57659f0422cb",
+          "527990e5fe2eaa8e44a8eddb0dc1559da51f75a64358de99b349758a01ac0417",
+          "6bb4a4e8790b304a5c5546a64b51b92030297e84b8a089e13fd84dcfc5401656",
+          "6978369cabd4eb14c8b746fc32c14e8b49d4d74780f05f34cc10bef797248a34",
+          "0ace5b66676ef40c039ede22e71d418c578d7a568bfeab979a8d4afc2c87ce16",
+          "def5d66bcf15da4e4e0f2030e86e75d1b99d6eccf635b23b13e4e67bc120b4be",
+          "a88cff5a2e712662f96628afbdcb5ef4bdb9e1e486deb749e6c9d9cdbaf051e0",
+          "6717e7c11cc177888507c415fcdc68d717b3fe47afa4c037615474c7efcdac72",
+          "46ed24e1a97450b3e2cde407fea8ad799965dd688c50de324cf1c011637a3cef",
+          "7c027187e2ba499664d50ff39334d0f09fee86b043bfe2f39509c8bd89fb617e",
+          "d52b6ead07972b7e591279d2ee0ddd3138313e98ce4e71d1f053c6fa5e71b31a",
+          "9835ee8d9813d0c350498496c98302763b711d7dc6f06346e427e15900689289",
+          "eed2cf20a9c2d8ac8777bd626ad199007cc634ee75a82728b2d2e4d26fe5b865",
+          "0473c9040136cccef6c1c75705569c25237b05c7f9916b5d9aec6da0229a915b",
+          "9c144fdd0d152d46bac03baa54265ba3de3b70b3f03f67e490b6dcadc1721dc4",
+          "a87b1f01e9f20e6232d31281b149605dc52ca0f8d12e90a15c7d79e52172d51f",
+          "f9fa5668e99ce6d67cbc54ce38dc743e60bbbf49a799ef23292e2eb70e5e9d2f",
+          "3690b020aabafae5afe848ef6bdc66303ec662c2abc4fa6b3d319c4ce0643ec3",
+          "d64e0625e5454ca242b163825f3cfe9073580ab62be91c0528eca61f05b55faf",
+          "9872936e913a6577bf3df1f256465740e3d61e03da3aed7eab378026232a36d3",
+          "5b9f20be3062065c876cd29b68da22759011d03ba71ccdb114071eef913db991",
+          "ce4e644d3bc6064e99fe992b773882e5d73f458217f4ea637f808d32a8fc0364",
+          "2efc954c953b6dbde9be61d2a8e32e56074e7fdd01d20cbf1e5fc901381637e1",
+          "2d52eaccf7f5b0ac913945feb5cf3f0574e3585445dc6df623273a9de31192bc",
+          "90445ec6cda64f9ecfc1cbe06d81e88ba1f9c65bebfed2d47a018896955cc322",
+          "ce43f26da63e9adeb160f0df421597336de065dce6d2f32ce08595023723919f",
+          "32ad0693e08b35066ffa9e15067d36af8259bde5409f48a58cde20f17cf6d9a1",
+          "a41a8a4a563d89aa19e1793b9d11a231d0509b6a3dcdc42a0986b9f0628c3f44",
+          "207e1f72f4a219647029c2ba10c8da16ef5676b1c0c705efeb282de5bfc39915"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/Brown",
+      "stage": "Young",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Brown/Young_Neat.p0.png",
+      "sha256": "b23c90ecb65e37c929d5164d56d863503449c19333dd801a245258f70774b85b",
+      "sniffEdge": 243,
+      "sleepEdge": 241,
+      "awakeFile": "Room/MixedBreed/Brown/Young_Neat_awake.png",
+      "awakeSha256": "535816328e8200c31592dca27a6fd08832e5cdcb0c8219f8c4e1aff93fb9f6a8",
+      "sleepFile": "Room/MixedBreed/Brown/Young_Neat_sleep.png",
+      "sleepSha256": "f13036090c99ad55ab154f138a68659f9dec210504ebabe8353502d5fab90935",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Brown/Young_Neat.png",
+          "sha256": "aee09ba2f33f8f30703523384397798f09b073a690717bfa04a47f03b8f0e277"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Brown/Young_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Brown/Young_Neat.p0.json",
+          "mapSha256": "71a28f8e7b98dfe2069d3116272897f827e6559a057cf5d69f7834101a6bbfcf",
+          "width": 1914,
+          "height": 1620,
+          "sha256": "b23c90ecb65e37c929d5164d56d863503449c19333dd801a245258f70774b85b"
+        }
+      ],
+      "decodedBytes": 12402720,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "f939c90085e92023f4a90cc0ecb0be2b20a112a6488acdd8b9eb5eb0068c8f73",
+          "a70b9f5a7f5f7af0b3a53e9080976913032e63beded76aa4afab59ec6af17c0d",
+          "34388d8167d29c80c6dd4c389c9e8037cc58157a41e94e385b4133c558b444be",
+          "a10efa39b0a9ff40dfe9ea28fb0b2019887e3902469ea69cfe95a5abd4f54ccf",
+          "3a2e5bfc7a9fcfb285cf7a0b6408c9e39505cf353e6f2eed90f33a3473ba90ec",
+          "42480273db2d6d2b7bd3bed07782075a9d107b633897becd579872f384fcd432",
+          "cec4ad612d790ab5037d553f63a362af4160c4fc193c7457e948da1a2911323d",
+          "eded97e90dbbeaf4303e86ea36ceccd670ff1c56ce82a5ca4db61825a5edbd2a",
+          "af9db2fae18f2d6a68d478a1beae907535ba682d58fa4bbdedabe0dfb725afcb",
+          "3da95c060298a40466167d5c7381f241ae633697ddd694db79c091c72e8a5a89",
+          "a97fbafbb3b70953ab13a585569ed57819222663763a13c4461572152d618734",
+          "18c0399039f983dea9ac5016d01647d1912a3c9c6ed4b1c6112fdf47ab3d67c8",
+          "5a8e6822310b58e8e4b7f29cde62b7620db4c286d71b0292158df38798657f58",
+          "c11c4a213e051bec5e7d57ea7c19b86a90f2dd3644c9e414bf07baa7ce5b37e0",
+          "827c0389822bb6bff31a77b8e7aa2857f7994343068240f4e690773c2a768715",
+          "6c157d9ec664d4d832b5fd7d8a9bb1bad20119422001edd86798512d34e3b6f2",
+          "29f95fa7d9ff368f19bbebf11311d17266d188b73477db86402acf80aec160b9",
+          "c0d1097d2f92ce1628669b8adda07680877f6f149c03311772a4b26f9713f558",
+          "a0a4a33001ca7d0b38813685e90984d924489605efbbfd5c619950aedeb10c33",
+          "c331bc1d514e8c3562ecc006ce153cad8743cf8b5ea8e87ae2cc5cc86f89a3c4",
+          "07d786c914151241b8ec63bd85d512bf7524760957c06bdb181e6da2e8558bb4",
+          "dec2a233deb236b8b9405ffcd08cf1aa2776d28faac16cf67292845fac87f5de",
+          "4a3df46008649669a70b8789a290bb2629e83b015b57cae13ef4ee45e4e5b79d",
+          "c255a961ff6bf0ed9c1ab89bd357dbe8555a8d579b253300a3fc577f827f583f",
+          "e8d241b8cfe5d63eaaca7d211889e4854a375b200cbe48ff433dacd5f1333940",
+          "a89fa51a3baed79b219972a55a14a3607b261ef3813dde5ab0eb4821d7ca609e",
+          "bde65129cd68eb66f61abbeeb84572e6189d11bd2d0628df80797a0126191956",
+          "b5b2577503f19859b42bd05d89026e2c3dc74d2077d0c631c26c314677cdb59d",
+          "40440c325a4a8aaa8fec25e4286ef5c4095dfda8466398f8284b7b28e9e6280a",
+          "64eeb7178a3d74824c2cf4ddd7aa64e990e724dc437d31d4138981ceabfe9f94",
+          "840b3a383d2132bc5fa24e1ff10bf5faf8d117bbe2e33f7e9db0ec25b681b2a5",
+          "70718b390721be9ed8d3f97612d02363d10dc7d4e7e5a070c467f43ae8a73eeb"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/Brown",
+      "stage": "Grown",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Brown/Grown_Neat.p0.png",
+      "sha256": "204795f4b2004a77d3ac3422fa95c0c1438024746d741dd01274ce6421dbba22",
+      "sniffEdge": 261,
+      "sleepEdge": 263,
+      "awakeFile": "Room/MixedBreed/Brown/Grown_Neat_awake.png",
+      "awakeSha256": "1e55eaedf71a8c821cfda68ae6582fb45a42541acd1b425476df216405a0589b",
+      "sleepFile": "Room/MixedBreed/Brown/Grown_Neat_sleep.png",
+      "sleepSha256": "7707c364d6e28821ed0b738d361ec3dcf2d89ee83a41d299851f6dd7e13b9a02",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Brown/Grown_Neat.png",
+          "sha256": "1d0c43c4a88d1a925605eb068d324b2d82c5c5753d772e4805f338545e8c97ea"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Brown/Grown_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Brown/Grown_Neat.p0.json",
+          "mapSha256": "f6a64631f6c874bd870de5b15a0b3845f0275d403741689d96c0ebe431963ad1",
+          "width": 2046,
+          "height": 1548,
+          "sha256": "204795f4b2004a77d3ac3422fa95c0c1438024746d741dd01274ce6421dbba22"
+        }
+      ],
+      "decodedBytes": 12668832,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "8c5381ced540c03bb9e6c99376ba382f9878b8cc52363d5fcebec1f84905f1db",
+          "7daaac33cd8da65fc3cfbdb43127afeef24185f700a9696855efb341fc98fc0d",
+          "828f2be864e2bf635eae6c27a6e2342362a5aea1fba19aa66e18676744372160",
+          "225a95056be8db18e8130c90f28fb4b8fcf2c238355be5d204d688fe0187a897",
+          "dc12c8539ddb8a361df6b5f6e56d4a1f26cb9f1a814798c27cfad9f697d69727",
+          "1d55967fbe433eff650de7d195b720aff576f66428d94908266e95dc56b2f35d",
+          "b23e65eafb3adf3c81713d144e59a4e6ea749276e6995ba89821cad5721de899",
+          "1437b2ceb40c0278c7cd1967e45b9084c9a5a5b5088e1c9aeb6f68d588018706",
+          "a1b5026e9008f508b5530f038db9e4e52ca178ae42df208232e6d586bf00a97b",
+          "42420650ad3d3b799adb7b0bd2872e7736f4fb1e915ea7635b1263db123c0f0f",
+          "d3eb95e410a473aea35b9c66b6669950158222578939125a8b3c64c26b43c38e",
+          "fa8e0ccf2438709252a8cea494f3f0a9bc150ae2998328883f9055747ca8db34",
+          "337a82af161b9f4f173b70decc27e24233590f8488167020af33d585779c3cbe",
+          "166a8fceb674337fef9f00e3ef3b5cddea7b1172b4b2cd232a7c77094a18dd07",
+          "3bc7c5860663c673e818e0cef3a0c2579a2ffdf51d624f21f78006f0c3db4d8b",
+          "f96dfcce02935fe8b70b68410e19a91f4905cd52494988ffcf1b8a0122938f52",
+          "f0213380425c96216f5d26cd37e47de83424a2c803026ac9358e3e26436e155b",
+          "b0a294e2926a5fc7b90ab4cde66e3a02bd2b7a6b67aab7a029ac23db9994ed1c",
+          "dc1ab2b05ff143e76d46a0ff7e67f35fbace422ae14af475bda8d861e572e2b6",
+          "937509ecab073821a5f03b3914b48952a7b14404a1b4b5060a2e7deb0340d614",
+          "00f522d853b6f245b589da7fc8ea28732bcd537929a671dd52630af2bc5b6edf",
+          "98dd67e69768394a61816eecf112fdae4ff63b503b0aa95da2c5704397b83a9e",
+          "686c3bb9f2108613f05d6b6f544511c68fba3472c5c8c2e713da557ffd75f2ce",
+          "660964cdbe48e48d06dd7536bcd845462888da38ee8c51207ff25178527cee2b",
+          "f036da05d52b918f7fab96f45627090ae923e1c37d51f4fa4c44665c76049297",
+          "4c5b0c22967ea3a439bb1f3f711d6974382a054a0d1f8131fbf2aba64c8a3db2",
+          "23068187cce8e0bc53279dd6f5132bc57d0625862277d077efa21943104a1743",
+          "4b56baaee0943c250fbab5c206bfd024fca51b35cb2777eb1adc4a13ae73a903",
+          "56c4303f088e5db545c8e5a6624e25f0a60728acd352e235c3dd6d0824cf2131",
+          "e5d2558af30a59588bc1c24978dc0ccbdb99210fdffb67aa2a0126fa3615bfbd",
+          "89d140e868c5afb265b5fbf2b523af719aa6555204bd2c761a00013be0ff126b",
+          "977c3b1e843dee7202e74ca48940d3ce98a5110dc5d2dad302439b5767e69ea4"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/Cream",
+      "stage": "Young",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Cream/Young_Neat.p0.png",
+      "sha256": "34444d87b3718edb07a09e4b42575ce5191982b8527d95b58df7e056d83c1403",
+      "sniffEdge": 243,
+      "sleepEdge": 243,
+      "awakeFile": "Room/MixedBreed/Cream/Young_Neat_awake.png",
+      "awakeSha256": "da7ae21fdf0094980559eefb579c995f31a5ec019ce5698c447126d80be0782e",
+      "sleepFile": "Room/MixedBreed/Cream/Young_Neat_sleep.png",
+      "sleepSha256": "d78359641daa15cd54a2d9d10f62fb1452498dadffad9b5d3a669c176b00dfd7",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Cream/Young_Neat.png",
+          "sha256": "a974b2e22e3be2c5b09e8a384e91ed80c9101e94ff0648989b7f8c7b4c0aad2f"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Cream/Young_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Cream/Young_Neat.p0.json",
+          "mapSha256": "90ed2b0582943dfce80c9ab913407b1cca057a0eaff993f320acaaef2a33a4e8",
+          "width": 1968,
+          "height": 1506,
+          "sha256": "34444d87b3718edb07a09e4b42575ce5191982b8527d95b58df7e056d83c1403"
+        }
+      ],
+      "decodedBytes": 11855232,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "923f7078b169bb951f59917f62c100ce6cc5c2fae2c09a92159025caf18b9b23",
+          "64b19d88fbc054bef4c3ba09d062f9a9c03c69dd301bb12a6650d2f7197e039b",
+          "ecc5b8bdb613541c2db05e058a0a6a791511b71099208b003b9f96296fe40101",
+          "b535f92c41e9da374c04044b998dead2d75fcb4869de457aef71a0c8ed369688",
+          "90a8d17289d342e72f16d12c606cdcf2fee7620c2a2c5195030a80a6482e433a",
+          "5afd21d6fa3161f5846999a04a022e5f3df82957bd071214af6b070da10fd47f",
+          "9214f82c6d618c816b450a6c5be663cee9a0642fee7d8f90520b853e53251ab6",
+          "b4b3a886ff68eecbf27fd1df22788f6cbdd4cf24ef9ea911e6b3be66ce0bb943",
+          "d2b1ad8467737073ba2018f7b07116267a2d0ce32c98daf824b0cf07b10e0457",
+          "b6773ba36c8e2709b56800db9db78542a4747d6915af6c0b258a97a44a25507d",
+          "dd9455e640e4db3a074d031dd754e8d2dfb8bcf0293b6ed2795f958ee37e113b",
+          "4fd0b5c5f717d1c24c42a111200f02e88f191d7008b45120b0bbb7aff70af6a2",
+          "7da73186cff96e069f7ccc8340880ec1afd979cb1c798a2d04886295306be91b",
+          "6166af0b8645ae31bc287be8aa0c45dd0e57fb010b091483f6ce94f8e4cdc0a4",
+          "d763ec7ef882e3c17bed2f09164969bffcb580ab1ffa26e9e346dc71462db209",
+          "086a18bb94b84fce78b9014f08d213c8b2e931def4d4e0f31a930d23b6a8d781",
+          "b50349b73b1e5b27eff06038b479d616b58f98918b98b10353efcaf1f444c016",
+          "7df1185836b653dfc1362f67b2023fabd50abe798ac16e1505ae53e10f26a600",
+          "75fa08992223790f89d3bf12275f9f76921ff524e86aaf2c209e3615e663e8a3",
+          "bfeabf9674b9a74990ea02a45cb7c802a7822300e4dc9bbff1f19826086ec2df",
+          "5e71cb260bc22f72248dd4ea7fb67cb7448d232dddc4dbe4e97c61963b7eb5b5",
+          "e26ec823d37c4742452ecb526f9e6ae0c3fd1d9fd13c3a0f69e9432cda0457a7",
+          "fea0713da8cddaeed33ca77f85d015249c2341cd4df75b3f7119058676c55a63",
+          "99e8be2f6174d7c4d6c5e7ea3bab513ee3bb32a4b41f8aafd3b10aac245dc622",
+          "a2c639b32e8146f8ab3e29a755f09b4b670a5f356e94ca9efcbefb14a8d46766",
+          "8e06ff77aad18e4d61bc8968c8d1890071ec1f086c4dc3473112c941a6e0cb9a",
+          "cf2add8916f5278a44304e2e0feaa035653b2df871beec63ff5211a9b50d30c8",
+          "ad14b17ed5cf2f5d929082261ad9553aa5732130621331908dbf953f7f90c556",
+          "36393a4be2d85c92e686c3ab26ce9e6e3cfa2e280531f1eb5d195eec99cb96d3",
+          "7b74ba8aae31f10a4be808ee5dd7e6f4a53457dd7c8b307ec8db3dca9961c398",
+          "57998e4211054b5a0bd78753f2cce9cef39765c1d93f0b02676949914d820070",
+          "93533791384c756818eda5c8b8162b02f6cc00060453c10af5dbaa91a839eebc"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/Cream",
+      "stage": "Grown",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Cream/Grown_Neat.p0.png",
+      "sha256": "4be0f96982cab7b555f820bba8b2b03dfcb7f57b90429ef1cc3172500805dbf5",
+      "sniffEdge": 261,
+      "sleepEdge": 265,
+      "awakeFile": "Room/MixedBreed/Cream/Grown_Neat_awake.png",
+      "awakeSha256": "4886f8b472e333693098801df11f80f093cd98ffbb628bc6309e7748b9e76344",
+      "sleepFile": "Room/MixedBreed/Cream/Grown_Neat_sleep.png",
+      "sleepSha256": "6cac3f634d0953e479236fcb9cd399b44412c1955270565b86517acca796ed1a",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Cream/Grown_Neat.png",
+          "sha256": "9358c8aae8177cf86c469b6cd61d0c3328cd04170e6c89dac3d3ab79dda1a605"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Cream/Grown_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Cream/Grown_Neat.p0.json",
+          "mapSha256": "e9bb04cc85e187ed6bf4c357887b76414ca0c9f007fbfdd766ec058754646d5a",
+          "width": 2044,
+          "height": 1594,
+          "sha256": "4be0f96982cab7b555f820bba8b2b03dfcb7f57b90429ef1cc3172500805dbf5"
+        }
+      ],
+      "decodedBytes": 13032544,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "a3b07e095b32e5e4ab9f5a526ff1708831980cf203f63542aa7b42ad5ea5501b",
+          "b37add40bf5ee8f66418b91b97490b4606d01197425d6326a3e3af8283ee0f3b",
+          "4bee22e743c9bad591a98195c4b14cc09681d410dc943ace7e0312bf33d95812",
+          "98f5f38cd481ec0efde75b88ea5417d2d3bc722c1cf80f346ff7cdd5da020ca7",
+          "15496e6dea2ba77a90d41213f648fa0b43b47c4e1b5c5c3f8a02333010b94242",
+          "a456b447646cc564c92f1ae12663eb305657890152081ba6a0777bb147582032",
+          "b03941cea11f04297fc5dcd20c8b04c9bcf975c0c3bbdae244f19f0059679e4b",
+          "499d59f00625bd1955efe00cfb3532bb78b9d0f80005ce237c3e1cf0477ee0ff",
+          "a6f86bd6f1d55df58bc3800ab595c998a4d7bfb82e337ce0fd87609158ffd0c8",
+          "063c5710f5236be574ec8c90b770002e8888e1460456cf9e7478142f8a6c921f",
+          "40d1df59d52f3c9754601dfa226bcd858c493aae327d66650eeaa47a930e31ff",
+          "926587d9f72f508212a6a512847a6bf765a67450c8fee7cdd92b5336213a1e5b",
+          "3092e650e93d6f841cf3295557b3dc55cc7725b3213c2833c1da3f6f82468779",
+          "5b20b3711bdf49a59b632bb1df8e4cda8d69b15d1468b17a94a65662701c935f",
+          "960e78fb4d42cca9bc75291aed4e91b85b04681a6fc41abae5cd8f67e971861b",
+          "dc6f0dd47addfcc109e9543472f316fafae1972c4feaa3bd3b84e32e72641af0",
+          "e4a37c0dfb4522644206290da3328b6cd5a23b967985d42907584657ad00b4ff",
+          "68d45c385697440bccaa3126c7dc5e0a46eb7638c0bc843eced61e93e50f625e",
+          "0fa02b5659d393bf5959de7a669daca8cc3ef4959dab8842e68e6732efa9ab48",
+          "e23df0426114e02ee972906054d16ea3813cdc3ea886d040610792818cf23859",
+          "398bda1b25fd5352024d96b87f824fecaba8234ec856acc20b1c4f0444ae4e19",
+          "ff57612e993521179f02f16da2e7795e882ac1874674b636d3b41bb16b253fea",
+          "7bc051ff6ff007eb4bc68c27975cf190a2e5c5214933bcb2d757bd38e60f2938",
+          "28ccf2ae352fa137f7b2031774ff8f224c15d6b616ffea2d16cd49ff683711ff",
+          "31a09d2976ae9b4d3a1b81da7d025de911e7c0c8eaf970f5d9cc227e8f8b676c",
+          "a01d187079247cc4d2743db7a8f99a00311e4e84305f0ecdb7fb64416db32a0c",
+          "7d78ff9f5bbab868fc3ff68a4b626c2dc5318363b30fe929f78f51a238c5f308",
+          "f8a89d058bbfc828d6f2ac32db914e710b63b73ae02c7d26b2da7e5d568088e4",
+          "982b5e2875e597cf4b601f244827fd991db019a7e7530eda227874c8b6cfa1be",
+          "1486db2d6275f07055c46ddfccbb88387e3951182cd9b7dd1fa6f12ff4b04413",
+          "293108b8dc02c05807860305d06f1a841c7f02c18f78549d1e148a4a4468cbde",
+          "e3ba4ad29f8d9765733a0c17c51c1738518e019ea0d4171ba57488cfa3a943f4"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/Tan",
+      "stage": "Young",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Tan/Young_Neat.p0.png",
+      "sha256": "394e5235f540c1fd95ef4c117c4eb57e07363d3207deb7822087280624df3a54",
+      "sniffEdge": 243,
+      "sleepEdge": 241,
+      "awakeFile": "Room/MixedBreed/Tan/Young_Neat_awake.png",
+      "awakeSha256": "0234f7c21a634e13e202cdd679eb957a37f2800c5698c1646e2cae1fe2e664b6",
+      "sleepFile": "Room/MixedBreed/Tan/Young_Neat_sleep.png",
+      "sleepSha256": "96a84a966c5e853399c577aed7fed623d66b357125e92124366782ef6a2286b3",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Tan/Young_Neat.png",
+          "sha256": "c7fc47766d80d2ba8edff2252cd409d0929c3afbf267abb9bba9390a3af7ed9c"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Tan/Young_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Tan/Young_Neat.p0.json",
+          "mapSha256": "9c0aef85b9b44f18b3c49d48aa55ba07b282a16ce6c0efa65d531f7a00a9d4a5",
+          "width": 1914,
+          "height": 1620,
+          "sha256": "394e5235f540c1fd95ef4c117c4eb57e07363d3207deb7822087280624df3a54"
+        }
+      ],
+      "decodedBytes": 12402720,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "49cd44a368a6acf9c03cee38c1ce00f0e9cd09b7f140857bef1fc29ef6c44d47",
+          "b24b85f91caf6d3ee7e7177db96bd9dc763db183ea42b433c7e65bb3acf2d9a2",
+          "b31ef7c56836320dc1e4d651aa7b2bd805e53d980df07931218f35663e94206b",
+          "1ed410023c5ca69454ea87dd68f2969528c8142a9c25f34d972198225d9ab4e2",
+          "dc788f7c96ac272453be58fc5f6111eaf1826231682e75856237be6d646a70c4",
+          "8a3b4897758ea23bbf1ee5db54f0c35cabc12449e73ee578aa40c1bd0864c120",
+          "c51942fb0dfd913576b28f49082f454b30c9e043afc25f938990d6d98ce859b0",
+          "4b90eeab9dabaf0a1c5d46aea51ad88e5f6acfbe168f6418d0e899e72d82751e",
+          "57e9ee685524a1194c4d2917f719ce3de975948f15d663ec79b3ff89a14d9a9e",
+          "e4f620c977ff1857d1e1c6129a009efb06fce57de864ea4ca7f9c1190c7fa569",
+          "406acacaed406a9c0a44280ba65e1939fe68c824b9bba3407b96bfe753d42f72",
+          "08df2d9c0e9b2436f7593ba20392258be8a93b9d255ee699bc9b262b7e24b357",
+          "3edc53da71b972048d5b83d7e0f8548786541605424c2b9c1af60c60a7bd0a93",
+          "210e8ab3055976c3d911796db7e5f4cdaabded21b11f64660e973e54fe289164",
+          "4c7504df089789b312073bcf47b205b9550dfa040329a3cba93e46af3a129fcf",
+          "7a49c8da64a5afda2694b28f5647da65e543c88ceb0dd6824b7abc6c8617aec5",
+          "1bcf71295eeed8882fc734dff8ba18879a685f58c8a34567d9fd93c7076bb820",
+          "03052b4d93ff49608695ec3756f0cfb149ed4c395244fc95ec39b5efe04f02e7",
+          "52d6dff839110dbb7d6497a815e2d3fb99bbc99843a0f339c1c5bf612923060b",
+          "93cdef81d1aa01fb1162021b61a130587421e927f86ecc9f2d1110a95c71bb8a",
+          "582d6db636af0511c54b86b059e4ad01766dfc658e288ca025cd8b57624b4b0e",
+          "d40598b647dc3c943f90b6bb975a7fba05e2f1defd60a4932685d28fa75fbeba",
+          "398fb79c4a309b2e4109df751f74d4e98eeab59384aa965ed0e99b76b05bad56",
+          "c9595bbead15cf240a7d425b080201bc7439fee95c6109cab495630f88d95ed3",
+          "d5cd85c1742a53814d69cab66c603fe32ff06f37af9f149b6c53a5325086a021",
+          "f04d17a3425cef66cbc61c6d88309c15e75249c0c5262cc724f9f0d97c6b3dc7",
+          "5d193aa04cf82058dd206415f8b356521cddc2e87e9c260dea139f9b21f05dae",
+          "cd69e39ac9604151bf23c496285a65e1aa7fccec2456e584ecbf90899c7fa617",
+          "d42c53c7ed053c1bdb2654890e2d69ead4afee985166042e10b1b265aee9d143",
+          "6e6e82caba943df9054cdec7e9e2c31f87f93023b1b8532de04affc7ac792840",
+          "1c0a71f8d7db7816ff448f0e32f30712de8385118e9d90e98cf876f7564709cf",
+          "9b4e9c5e503c532dbd1752d8656e39e2f9ca2db5e72de407fd68aecb933a2de9"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/Tan",
+      "stage": "Grown",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/Tan/Grown_Neat.p0.png",
+      "sha256": "9f24440cba54c07e053bb5158cb5bda13d0e59881bbe2cbde858bb00c10aef75",
+      "sniffEdge": 261,
+      "sleepEdge": 263,
+      "awakeFile": "Room/MixedBreed/Tan/Grown_Neat_awake.png",
+      "awakeSha256": "80c597b5b223d2e70192570d7e36485264f715cd323ef2cdc69622625752fdd0",
+      "sleepFile": "Room/MixedBreed/Tan/Grown_Neat_sleep.png",
+      "sleepSha256": "26e934469c0f633859d6cba7fa1693c40f3d991ffb66cda20f773fb1526ec711",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/Tan/Grown_Neat.png",
+          "sha256": "01b75d8ed5ef477c13c2f020ad922030d82c833af574fc5988a995b91bacc4e2"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/Tan/Grown_Neat.p0.png",
+          "map": "Sheets/MixedBreed/Tan/Grown_Neat.p0.json",
+          "mapSha256": "83c8592c556721c410b14a4f912d1748d7e2532b221e28734bb0da8e3a4fe1be",
+          "width": 2046,
+          "height": 1548,
+          "sha256": "9f24440cba54c07e053bb5158cb5bda13d0e59881bbe2cbde858bb00c10aef75"
+        }
+      ],
+      "decodedBytes": 12668832,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "2cc68224308de07ba3f64a3ecedba9bf76309bdc1874594380ba75b7a779f355",
+          "6eecc6053331f806ec9a8e3e5d73b8df452a21be7e8ea6f55324220bdf1d53ac",
+          "4f2cb30a8fcea46cff6414f023f6fd43cb8ef9de7d5b158027778ac5b36f7b69",
+          "1da9b75fa58882e74dafc8ee78094dc374b41b076572e1c24e47b701f045424d",
+          "7b4a64ed4be506d761e354d4394ca735d21a17254fa077b6ea812fd6d7d420d8",
+          "ae0e3358282a89887294200f27fbaadacf08c03d1e2ffcc656eca378b5a1694a",
+          "ccac567a42ba6bf4130807090246546ed648ab7e1e26d3fae64f475fbfaed276",
+          "636f3262879ee89a14e618a4265a2da16f81c95d26700cd98f6ffbb1886d5453",
+          "e43b97255280b2871ff24b1b54ee9bc394e8bda07720e0b6b5175d4d988191f8",
+          "98e0a47576519178a0360a29c2a0ce1690e8d550eaf41f2781301b0db0690c80",
+          "d1656efdf4bf72dc34a5f52fbf4e3d07051eb79163e29749006083e190a40c08",
+          "b03b9c3da349afa24cf5163685b6fb541f78b085b6abe8390b85203388fd1022",
+          "ba86b078e6377fdc3a1a5cb8a6bb3d8d44f4d0d7f2aab5ff3fb4d00ec5ddec06",
+          "b0768e98d0d2316c7e6425b19ac95c6a252724ad89de30a9c51e8bea9ea9cd3e",
+          "79f798088a8b261cadc39319ef0985b465296f3494b632ce849942f807d4b6ee",
+          "84626a58af013b0ad9ea38b984fc044b1e115e8f850db990eaeb4ff2eead2dd7",
+          "11d62d76337012e2d6c8dd7b30994c62e458acf62f838c91b8cb5f366bb6c90a",
+          "1115f968eebaa07258b8127a83107c530fa105948af5ed3e66c00eadc80c49c0",
+          "e7336fd6692b8d4825bfa6b3d46c339e0cf0f49259e38e13821ef4e7df37dffd",
+          "87f05d67b80457aecc47c44e2ffd5a47595bb75629ae6f0df5f77e4231594c11",
+          "b57a5438320f9d35b28e5b318c05e10ba661c76b9aa8f116d112378107481807",
+          "74568d57a92e86a77b2b8db785d91ae8a125f5d2b730e2ed31e81e1abb43bb3e",
+          "b8e1860837da9280c23ab88dc00a19f7770bf4f077ddc09855193c551cfb8aec",
+          "514c6a63bf5870eba5f97247b7c3828fea861610e48aeab8b059fc0e0efa8173",
+          "01da81e7f768677537aca5cf47ad884d63e1f4944eb7d789db1ded8c9c928c04",
+          "89e69e8cc8f6187bf97007bf15d3bbc1473c655db5d4306b0cb838399aed13a1",
+          "606e6493ec654b9467083b28308646ab7fcd959298a1ebc77078325918f03ced",
+          "560f55c2f2a9c0196834fa5ccbd9c4ffe92bf436360b48304b3e45457ba9c80c",
+          "30c92518188446707260d80af321308f11262654e835c9f5eaca3db9e6b77f71",
+          "df539e1deb62f908b77f0468d855ce6e49321b981241219e9b8b8b7bb7cfa6a4",
+          "ec56ad187fa466ca2c1292c15a0b5add07b5c99087efe2ce3fbb74fb7222db65",
+          "062c2461ff7622942de7a238c7414e156cc6546bb202e1a1e898a2287883fd54"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/White",
+      "stage": "Young",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/White/Young_Neat.p0.png",
+      "sha256": "cdba21b4bf0e718e8282592b8711d024935803b5a6e0863f774d1761f4ae39ac",
+      "sniffEdge": 243,
+      "sleepEdge": 243,
+      "awakeFile": "Room/MixedBreed/White/Young_Neat_awake.png",
+      "awakeSha256": "bd31a1e8229c96c8adf4e9da2f3ac6ad4ad5ae4885a711c7df6ba23409360183",
+      "sleepFile": "Room/MixedBreed/White/Young_Neat_sleep.png",
+      "sleepSha256": "fcf033251c3b2de9e340b3d3c6a4ad49079a0cc13dd53187938622209cc1a9bb",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/White/Young_Neat.png",
+          "sha256": "685ed5a423b92d061d126936df3225baffbe7cccece67c668ae276cd53bcc427"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/White/Young_Neat.p0.png",
+          "map": "Sheets/MixedBreed/White/Young_Neat.p0.json",
+          "mapSha256": "f17ae8eefaef21176193c5092d147362fb83cbf67e29e1ddf381d0f05fd23462",
+          "width": 1968,
+          "height": 1506,
+          "sha256": "cdba21b4bf0e718e8282592b8711d024935803b5a6e0863f774d1761f4ae39ac"
+        }
+      ],
+      "decodedBytes": 11855232,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "d788422ca1f5aa1171b7b5ad2570db7c200740babe41ccbdc8c27a64e1d0dbd0",
+          "4cc5ab860b1a681a7d6a8930fcb7ef1b0d7a5e945b021d8c8dcf94af941d79b1",
+          "a2c98a5da744dd799ba832dd3601697fe25f6c630d8101f3059a01c5f7848fc6",
+          "168ddcf225136af31c7797959183ff099ea29cb713ee576de22b9da7a8c591da",
+          "5f2d10fe3153b72ebe3866394ae63251dcd9e1dce00017017baea75e5de57603",
+          "b69c12768f85dd1cc297ff9ac38947448fc46b4b5d65a5b487c71772fb7e5833",
+          "1a6cbd7fa19061f4aafb01523b3bfb9b661ee6ae911cc31bc0043e17a2434557",
+          "f46e0b45e28b9ea4740472212317802d2290c01b897b1f72430dce9398eaa8ba",
+          "f0227b19bf4f8095b321bab7026fa25755d45db5a20452f1e524dcb22252569a",
+          "c03658f4791c8e85f1d5bbf397a43e467613b757317fc363b6d382bc1e218604",
+          "44ac1bc15218ab2191c5362ecb75001608222a7e344cc94011ca461db07cdac5",
+          "8f21897a967e10fa07673b8f3f58fde37e2e04b2e77790727a29f45a71aa9b18",
+          "628b99698063a7b4b201f7c618563f1c064ca4b42e047ae28b9ff0c680fb82fb",
+          "fba3b1a03677a4f11ee4a3003c37e96d203064b3f16666d13e62c11fb549e5a9",
+          "2608527bb532341714feca39c6b4d2375ab263688f880d35fdbd1d841e3921cd",
+          "5bc4c81532c6980185bffde1973d57d9ede764ecfc8e832e5830973b238c0c6c",
+          "52f7bc949e4e1ba263c2d1cca3c8a29938b8b02a4aba7193b88b274d1c6ac3e8",
+          "f758cb1f357b268d2884033fc6dffaafe8fcf4a5f2e24e331232123f2507dea4",
+          "6c18cb8f6824a8b817220660048fd76e4fa2c7a124d0b0ab7c305362183c89dc",
+          "5168ee784afd099971e1348a5a7cd572a7485ed202e4c744d012b99005839a66",
+          "bb2e674ecae68f4a99590abcdf2795d3e4920985aa8a96e169f30128592f6952",
+          "c6b72a1afba2973e6919df7a9d97cb4560bb4fab45725d84982afbb77b20bd56",
+          "fb610dd7a154a1deabf5718302873853e8ff7e73835cb3779eac17f85876f125",
+          "00f6f804669d2d51e946a4aae5e8c417354808f8609b23f9d18641e5fac03702",
+          "fb873346d95c5988deb840099e1c8429841b50cec9d440f99cf7b066c72bcf6e",
+          "b342ab7cd14c106469454529c8b0af6edc1de6ee3e77c89719e6a4fa879ed48e",
+          "eb375469f5991e41642b3e9b217ab56f1320310b0af8289e85affb0689ac60b8",
+          "8d7d5a7a4b69d8dc7c488fbff3adae74c5d3388cb19bba71a4404b50c678ec16",
+          "b888669141a6b35ae0bfd896d5c990c44ce458b3acb12dcf4f06648718e2088a",
+          "36c5529fb398c5a724d51ba38a18650fbd0bfcaeeb5f64a812394e62b3d8ab45",
+          "f78b27e69fb0a6f28817ae32c2483fa36af633f16029ce4ece3cd7265abf1565",
+          "3178241ab781a181e4ebe8d9ca4ec7d3237c256e23f08b0c06af63dd89336499"
+        ]
+      }
+    },
+    {
+      "id": "MixedBreed/White",
+      "stage": "Grown",
+      "fur": "Neat",
+      "file": "Sheets/MixedBreed/White/Grown_Neat.p0.png",
+      "sha256": "020d2b1ab9a406fb4530ab4815bfb32a42d1e124d1732b2c80be317a326a2ec3",
+      "sniffEdge": 261,
+      "sleepEdge": 265,
+      "awakeFile": "Room/MixedBreed/White/Grown_Neat_awake.png",
+      "awakeSha256": "8db51acf7304a61d1c59d076c707cf5ae1137b1dc26f539a6155aad1e128f87c",
+      "sleepFile": "Room/MixedBreed/White/Grown_Neat_sleep.png",
+      "sleepSha256": "a67e9bf70692eb15c962a7a8948c9db7cf30591a7ee0263b2ccc48cd8fbfe49f",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/MixedBreed/White/Grown_Neat.png",
+          "sha256": "33d6f8e452777878ac83d86d65bccd6902e1a044367fd388678776017a4941ed"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/MixedBreed/White/Grown_Neat.p0.png",
+          "map": "Sheets/MixedBreed/White/Grown_Neat.p0.json",
+          "mapSha256": "e867b88a9067fe9d6d4b8e849625cab41d073e1e17830070e180d3697d798e21",
+          "width": 2044,
+          "height": 1594,
+          "sha256": "020d2b1ab9a406fb4530ab4815bfb32a42d1e124d1732b2c80be317a326a2ec3"
+        }
+      ],
+      "decodedBytes": 13032544,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "22c194cca8ae85508b37f45a094db5327d237c34646fd014fe3ed2b59ff41347",
+          "4ba2507b7b556ea2cab03b72ce4ae91773dcba9b0f6aa391aadf3eb255834119",
+          "f544be024bbeaef4998c735d0fd8aa7a05a045981bbd9bbc6c7f8f7b638a989e",
+          "38721e1428b32fb767df9299b11a98398b7a6ee4090ad89cd9c5ab892791011a",
+          "776458b03bb0cf14b25a01cb73c923911756fabccb3ec9fd51d1a3bc9a6808b4",
+          "c828f5c8961a3c20b7a08dfa26afda743a0ef9f65e62aa4148ba6d461b8b47eb",
+          "2fb45b2fb7b44dac55d60973bfc451f6022351f8de5cbd7f7463ae65cfff121a",
+          "29f6ab1b24970e83ff13630651f122d5ab69cdbbadeea46e19e6ec9992b63182",
+          "93ecf188558ce958da35c6bd5b2c755cd5c63e9f310fd97cf67c2417dd7db3c4",
+          "1a5e76ccd881c48ecc98629ef530769406606dbd31926081e82ce08849a4a138",
+          "d94601e44c3dfdf643f61d30cd2489c4324c62c86e93b189b8f67bad2203dc07",
+          "b877aea505ad7d929839c8a5fd4a52a07aae159c1e6fb6d821e4df69baf7e2b8",
+          "56b21d1672487480c1072294c049d33f4e13529081c20f59193c8ae5d9e2e041",
+          "0ca3d904ad40014776ef2dcd13d9c5248a2a15cf3d1f6fd08dfbdee6eb7f89b9",
+          "f5467151610ee3f4906c4e94ec50f4706759ba0b5bb8615f6cbfeaf1b140f86c",
+          "e82df62af2d6400d4639f869436f41e8b31d8cd810689868e049c928bf7cc3e4",
+          "96121e8917aacc49be103a16057c8cee631c472a6d98a250a39b37cd98b2cb1d",
+          "8bf19a1fcf7e1026887c2773838c4ac101980129d3a5c974e26168f870b0948b",
+          "16d2f0cfe058cd6658ce3a7f181ac1cb62e956e3d4994780c5b9f0803757543a",
+          "656c87a6241147df523ae29944a917fd57943548ad165ea814290d653f0dce33",
+          "9d6cb04f72c82c75d602f44099f09de0ceeee9000a1d86a6684b9878b7508673",
+          "5fed5e8dffde84972860107176a70d3ac435234886bd3d8c9ebb2c73a0064b24",
+          "3327d41e521cf54c8ededf5e2992d27c0bd755e14249245d08d8db94954b8edd",
+          "5c180bc1081da09c4221dfd44a1298d9fab8e3e76f012aa5af180fd54a93350a",
+          "834704f8ecac04837bf13aad29e253311b254c1449797fdb70638dc77637f532",
+          "27482921cb8d1d48772e7a602781bb28217bbc9b6e03d2d7c8e4cfc0579ecde7",
+          "e5c3808c87d774b875fa9d47fcd6ba4ae11d0830e039665c0f282cb3e06d7084",
+          "cbd76cdc32eac3ef6f971f9a531c46e74015ef942d673307f3b90599091a9348",
+          "df79c29578b358eb4baea105756f2e8f965f8c0de1ba254420df10aef9c58b8a",
+          "779cf833336ff10d682eddd2494a58cb1f380c0944ad94a5bb68e3cd109f10de",
+          "e57e1237c8bf7213461db7b2980443d64041220ac75a9665cdae94bc8898f424",
+          "b2f3459d7ecb250c6d0ecb133afc2a131cef2b7519b9590dedeb8518ee2f8e69"
+        ]
+      }
     }
   ],
   "scale": 2,
