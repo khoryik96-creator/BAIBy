@@ -70,8 +70,9 @@ namespace BAIby.Character
 
         public void Leave()
         {
+            // Still on its way: stop its download and free its renderers now, as nothing will Tick it again.
             if (step == Step.Loading)
-                step = Step.Gone;
+                Clear();
             else if (step != Step.Gone)
                 step = Step.Out;
         }

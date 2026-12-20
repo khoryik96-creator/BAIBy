@@ -832,7 +832,11 @@ namespace BAIby.Presentation
             public void ShowCoats(IReadOnlyList<PetCoat> coats, PetCoat selected)
             {
                 var forBreed = breedTiles.Find(tile => tile.Selected)?.Value;
-                if (builtCoatsFor == null || forBreed == null || (int)builtCoatsFor.Value != forBreed.Value)
+                // A Wish pet's coats grow as its skins unlock, so the same breed can offer a different list.
+                var sameCoats = coatTiles.Count == coats.Count;
+                for (var i = 0; sameCoats && i < coats.Count; i++)
+                    sameCoats = coatTiles[i].Value == (int)coats[i];
+                if (builtCoatsFor == null || forBreed == null || (int)builtCoatsFor.Value != forBreed.Value || !sameCoats)
                 {
                     Clear(coatRow, coatTiles);
                     var count = Mathf.Max(5, coats.Count);

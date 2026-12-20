@@ -2569,7 +2569,12 @@ namespace BAIby.Character
             return layer;
         }
 
-        private void OnDisable() => SendVisitorHome();
+        private void OnDisable()
+        {
+            // Hiding the pet stops the side view's download; it starts again in OnEnable.
+            catWalk?.Pause();
+            SendVisitorHome();
+        }
 
         private void OnDestroy()
         {

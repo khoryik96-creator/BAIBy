@@ -231,11 +231,14 @@ namespace BAIby.Presentation
             var result = wishShown[index];
             PreviewWishPet(result.Breed, result.NewSkin, true);
             var canBring = result.IsNew && household.CanAdoptPet && household.CanAdoptBreed(result.Breed);
-            wishPanel.ShowFocus(index, ResultLine(result), canBring ? $"Bring {BreedName(result.Breed)} home" : null);
+            wishPanel.ShowFocus(index, ResultLine(index), canBring ? $"Bring {BreedName(result.Breed)} home" : null);
         }
 
-        private string ResultLine(WishResult result)
+        // The line for one found pet. Its coat progress is as it stood right after that draw: the household's copies now,
+        // less the copies the later draws in the same reveal added.
+        private string ResultLine(int index)
         {
+            var result = wishShown[index];
             var name = BreedName(result.Breed);
             var tier = TierName(result.Tier);
             if (result.IsNew)
@@ -247,8 +250,14 @@ namespace BAIby.Presentation
             if (result.Sparkles > 0)
                 return $"{name} again! Every coat is yours, so it gives {result.Sparkles} Paw sparkles.";
             var definition = household.PetCatalog.Get(result.Breed);
-            var left = PetWish.CopiesToNextSkin(household.Wish, definition);
-            var skins = PetWish.SkinsUnlocked(household.Wish.CopiesOf(result.Breed), definition.Coats.Count);
+            var copies = household.Wish.CopiesOf(result.Breed);
+            for (var i = index + 1; i < wishShown.Count; i++)
+                if (wishShown[i].Breed == result.Breed)
+                    copies--;
+            var skins = PetWish.SkinsUnlocked(copies, definition.Coats.Count);
+            var left = copies <= 0 || skins >= definition.Coats.Count
+                ? 0
+                : PetWish.CopiesPerSkin - (copies - 1) % PetWish.CopiesPerSkin;
             return left > 0 && skins < definition.Coats.Count
                 ? $"{name} again! {left} more to unlock its {definition.Coats[skins]} coat."
                 : $"{name} again!";

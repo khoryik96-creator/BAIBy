@@ -191,6 +191,14 @@ namespace BAIby.Character
                     UnityEngine.Object.Destroy(renderer.gameObject);
         }
 
+        // The host is going inactive, which stops its coroutines: forget the load in progress, so Resume starts it again.
+        public void Pause()
+        {
+            if (loading != null && host != null)
+                host.StopCoroutine(loading);
+            loading = null;
+        }
+
         // A look that was asked for while the pet was hidden starts loading when it shows.
         public void Resume()
         {

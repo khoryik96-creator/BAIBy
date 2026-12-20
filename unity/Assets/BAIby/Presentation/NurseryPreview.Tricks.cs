@@ -170,6 +170,14 @@ namespace BAIby.Presentation
                 heading = SheetHeading("Tricks Heading", content, "Tricks", Height);
                 Close = SheetClose("Close tricks", "Done", content, Height, () =>
                 {
+                    // A session whose three tries are done counts even when Done is tapped before its last move ends.
+                    if (finishIn >= 0 && selected < tricks.Count)
+                    {
+                        finishIn = -1;
+                        training = false;
+                        this.trained(tricks[selected].Trick, good);
+                    }
+
                     training = false;
                     close();
                 });
