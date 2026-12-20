@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 50 sets
+# BAIBy · dog motion · 2× · 68 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -60,6 +60,24 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Shiba/Red/Grown/Neat | 1 | 12.28 | 22 |
 | Shiba/Sable/Young/Neat | 1 | 10.36 | 1 |
 | Shiba/Sable/Grown/Neat | 1 | 12.35 | 24 |
+| Beagle/Tan/Young/Fluffy | 1 | 10.84 | 1 |
+| Beagle/Tan/Grown/Fluffy | 1 | 15.80 | 1 |
+| Beagle/Tricolor/Young/Fluffy | 1 | 10.84 | 1 |
+| Beagle/Tricolor/Grown/Fluffy | 1 | 15.80 | 1 |
+| Golden/Cream/Young/Fluffy | 1 | 15.04 | 1 |
+| Golden/Cream/Grown/Fluffy | 1 | 15.72 | 38 |
+| Golden/Golden/Young/Fluffy | 1 | 15.04 | 1 |
+| Golden/Golden/Grown/Fluffy | 1 | 15.72 | 38 |
+| Golden/Red/Young/Fluffy | 1 | 15.04 | 1 |
+| Golden/Red/Grown/Fluffy | 1 | 15.72 | 38 |
+| Shiba/Black/Young/Fluffy | 1 | 11.27 | 1 |
+| Shiba/Black/Grown/Fluffy | 1 | 12.95 | 23 |
+| Shiba/Cream/Young/Fluffy | 1 | 11.58 | 1 |
+| Shiba/Cream/Grown/Fluffy | 1 | 13.74 | 23 |
+| Shiba/Red/Young/Fluffy | 1 | 11.58 | 1 |
+| Shiba/Red/Grown/Fluffy | 1 | 13.74 | 23 |
+| Shiba/Sable/Young/Fluffy | 1 | 11.46 | 1 |
+| Shiba/Sable/Grown/Fluffy | 1 | 12.50 | 22 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
