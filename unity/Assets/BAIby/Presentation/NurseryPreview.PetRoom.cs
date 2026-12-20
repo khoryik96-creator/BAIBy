@@ -966,7 +966,7 @@ namespace BAIby.Presentation
                 sitting.text = "All grown up · " + (pet.IsGrown ? "Yes" : "Not yet");
                 crawling.text = pet.Breed == PetBreed.StreetCat && StreetCats.Name(pet.Appearance.Coat) != null
                     ? "Breed · street cat, like " + StreetCats.Name(pet.Appearance.Coat)
-                    : "Breed · " + BreedName(pet.Breed) + ", " + pet.Appearance.Coat.ToString().ToLowerInvariant() + " coat";
+                    : "Breed · " + BreedName(pet.Breed) + ", " + PremiumCatalog.Words(pet.Appearance.Coat.ToString()).ToLowerInvariant() + " coat";
                 walking.text = "Bond · " + BondTierName(pet.BondTier);
                 favoriteToy.text = "Temperament · " + Temperament(pet);
                 stories.text = pet.Species == Species.Fish

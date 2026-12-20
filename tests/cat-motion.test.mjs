@@ -58,5 +58,5 @@ test('the game fetches the motion art from the commit its catalog came from', ()
   const walk = readFileSync(new URL('../unity/Assets/BAIby/Character/CatMotion/CatWalk.cs', import.meta.url), 'utf8');
   const pinned = walk.match(/BAIBy\/([0-9a-f]{40})\/art\/cat-motion\//);
   assert.ok(pinned, 'RemoteBase names a commit');
-  assert.equal(pinned[1], '9fbb8485c53cd795e6997671a02229f93a1540cb');
+  assert.equal(pinned[1], '99bc352eabd7166195d8640cc0edca9c725c4223');
 });

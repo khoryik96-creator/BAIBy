@@ -462,7 +462,12 @@
     "Panda": 504,
     "Sapphire": 505,
     "Campbells": 506,
-    "StreetCat": 111
+    "StreetCat": 111,
+    "Persian": 112,
+    "NorwegianForestCat": 113,
+    "FrenchBulldog": 212,
+    "ShihTzu": 213,
+    "Pekingese": 214
   },
   "PetCoat": {
     "Cream": 0,
@@ -489,7 +494,11 @@
     "Mint": 21,
     "Lavender": 22,
     "Sky": 23,
-    "Sunset": 24
+    "Sunset": 24,
+    "Brindle": 25,
+    "GoldAndWhite": 26,
+    "BlackAndWhite": 27,
+    "LiverAndWhite": 28
   },
   "PetCue": {
     "Content": 0,

@@ -422,7 +422,7 @@ namespace BAIby.Presentation
         // "DomesticShorthair" reads as "Domestic shorthair".
         // A coat's name; a street cat's coat is the cat itself (Oyen, Susu, ...).
         private static string CoatName(PetBreed breed, PetCoat coat) =>
-            breed == PetBreed.StreetCat && StreetCats.Name(coat) != null ? StreetCats.Name(coat) : coat.ToString();
+            breed == PetBreed.StreetCat && StreetCats.Name(coat) != null ? StreetCats.Name(coat) : PremiumCatalog.Words(coat.ToString());
 
         private static string BreedName(PetBreed breed)
         {

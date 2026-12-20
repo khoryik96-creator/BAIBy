@@ -24,6 +24,9 @@ namespace BAIby.Simulation.Pets
         Sphynx = 110,
         // Five street cats from the neighbourhood, each its own drawing, told apart by coat (StreetCats).
         StreetCat = 111,
+        // The Pet Wish breeds (art/pet-wish-five): drawn from the start, sold one by one in the shop.
+        Persian = 112,
+        NorwegianForestCat = 113,
 
         MixedBreed = 200,
         Golden = 201,
@@ -37,6 +40,9 @@ namespace BAIby.Simulation.Pets
         Pomeranian = 209,
         Dalmatian = 210,
         BorderCollie = 211,
+        FrenchBulldog = 212,
+        ShihTzu = 213,
+        Pekingese = 214,
 
         Goldfish = 300,
         Guppy = 301,
@@ -99,6 +105,8 @@ namespace BAIby.Simulation.Pets
         Yellow = 16, Purple = 17, Chocolate = 18, Tricolor = 19,
         // Palette coats (rare presents, Drops): any breed can wear one once the household has its palette.
         Bubblegum = 20, Mint = 21, Lavender = 22, Sky = 23, Sunset = 24,
+        // The French Bulldog's brindle and the Shih Tzu's two-colour coats.
+        Brindle = 25, GoldAndWhite = 26, BlackAndWhite = 27, LiverAndWhite = 28,
     }
 
     // Placeholders until the pet accessory art lands. The accent uses the baby outfit palette.

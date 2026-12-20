@@ -89,3 +89,14 @@ Rabbit/NetherlandDwarf/GrownAwake 122 447 169 476 nose=133,434,152,444
 Rabbit/NetherlandDwarf/YoungAwake 181 407 246 444 nose=197,388,226,400
 Rabbit/Rex/GrownAwake 116 437 169 467 nose=130,425,154,433
 Rabbit/Rex/YoungAwake 159 423 233 463 nose=181,408,211,416
+# The Pet Wish breeds (art/pet-wish-five, tools/pets/import_wish.py).
+Cat/Persian/YoungAwake 221 295 278 320 nose=238,281,261,295
+Cat/Persian/GrownAwake 251 276 306 305 nose=268,262,292,276
+Cat/NorwegianForestCat/YoungAwake 182 269 234 287 nose=196,257,220,269
+Cat/NorwegianForestCat/GrownAwake 185 256 236 271 nose=197,244,224,256
+Dog/FrenchBulldog/YoungAwake 147 306 350 375 nose=229,278,271,304
+Dog/FrenchBulldog/GrownAwake 145 254 340 323 nose=222,230,261,254
+Dog/ShihTzu/YoungAwake 211 333 288 375 nose=233,308,266,333
+Dog/ShihTzu/GrownAwake 206 272 275 311 nose=224,250,253,272
+Dog/Pekingese/YoungAwake 188 345 316 391 nose=235,326,267,345
+Dog/Pekingese/GrownAwake 179 256 310 305 nose=228,241,263,256

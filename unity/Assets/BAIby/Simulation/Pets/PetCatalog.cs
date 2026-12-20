@@ -549,6 +549,12 @@ namespace BAIby.Simulation.Pets
                     Trade(PetMeter.Comfort, 12, PetMeter.Cleanliness, 16), 0, -10),
                 Premium(PetBreed.Sphynx, "sphynx", silhouette, Coats(PetCoat.Cream, PetCoat.Gray, PetCoat.Black),
                     Trade(PetMeter.Cleanliness, 16, PetMeter.Comfort, 12), 10, 10, availableNow: true),
+                // The Pet Wish breeds (art/pet-wish-five), drawn with every coat, grown-out state and motion sheet. Added
+                // after the cat pack was published, so they are sold on their own and not in it.
+                Premium(PetBreed.Persian, "persian", silhouette, Coats(PetCoat.White, PetCoat.Cream, PetCoat.Blue, PetCoat.Black),
+                    Trade(PetMeter.Comfort, 15, PetMeter.Energy, 10), -15, -5, availableNow: true),
+                Premium(PetBreed.NorwegianForestCat, "norwegian_forest_cat", silhouette, Coats(PetCoat.Brown, PetCoat.Silver, PetCoat.Red),
+                    Trade(PetMeter.Fullness, 12, PetMeter.Energy, 14), 5, 15, availableNow: true),
 
                 // Rates: Fullness 4, Exercise 3, Energy 2, Cleanliness 1.5 per hour, so 12% of 4 = 16% of 3, 10% of 4 =
                 // 20% of 2, 12% of 3 = 18% of 2, 10% of 3 = 20% of 1.5 and 12% of 2 = 16% of 1.5. Every dog breed ships
@@ -579,6 +585,13 @@ namespace BAIby.Simulation.Pets
                     Trade(PetMeter.Exercise, 10, PetMeter.Cleanliness, 20), 10, 5),
                 Premium(PetBreed.BorderCollie, "border_collie", overlay, Coats(PetCoat.Black, PetCoat.Red, PetCoat.Blue),
                     Trade(PetMeter.Exercise, 16, PetMeter.Fullness, 12), 15, 5, availableNow: true),
+                // The Pet Wish dogs (art/pet-wish-five), sold on their own like the Pet Wish cats.
+                Premium(PetBreed.FrenchBulldog, "french_bulldog", silhouette, Coats(PetCoat.Fawn, PetCoat.Cream, PetCoat.Brindle, PetCoat.Blue),
+                    Trade(PetMeter.Fullness, 12, PetMeter.Exercise, 16), 5, 10, availableNow: true),
+                Premium(PetBreed.ShihTzu, "shih_tzu", silhouette, Coats(PetCoat.GoldAndWhite, PetCoat.BlackAndWhite, PetCoat.LiverAndWhite),
+                    Trade(PetMeter.Cleanliness, 20, PetMeter.Exercise, 10), -5, 5, availableNow: true),
+                Premium(PetBreed.Pekingese, "pekingese", silhouette, Coats(PetCoat.Red, PetCoat.Cream, PetCoat.Black),
+                    Trade(PetMeter.Cleanliness, 16, PetMeter.Energy, 12), -10, 15, availableNow: true),
 
                 // Rates: Fullness 2, Energy 1.5, Calm 1, Water 0.5 per hour, so 10% of 2 = 20% of 1, 12% of 2 = 16% of 1.5,
                 // 10% of 1.5 = 15% of 1, 12% of 1.5 = 18% of 1 and 20% of 0.5 = 10% of 1. Every fish breed ships with the

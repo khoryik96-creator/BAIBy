@@ -25,7 +25,7 @@ static class PremiumShopChecks
             Ensure(shelf[0].Art == ShopArt.Breeds && (!showtime || shelf[1].Art == ShopArt.Tricks && shelf[1].Price == "$1.99") &&
                    shelf.Skip(showtime ? 2 : 1).All(item => item.Art == ShopArt.Breed && item.Breeds.Count == 1),
                 species + ": the pack first, then Showtime tricks for dogs and cats, then each breed");
-            Ensure(shelf.Count <= 10, species + " fits one shelf");
+            Ensure(shelf.Count <= 14, species + " fits one shelf");
         }
 
         Ensure(PremiumCatalog.Money(299) == "$2.99" && PremiumCatalog.Money(1499) == "$14.99" &&

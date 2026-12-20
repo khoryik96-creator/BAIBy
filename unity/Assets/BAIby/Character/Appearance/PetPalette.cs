@@ -60,6 +60,10 @@ namespace BAIby.Character
                 case PetCoat.Lavender: return new AppearanceColor(196, 178, 232);
                 case PetCoat.Sky: return new AppearanceColor(160, 202, 240);
                 case PetCoat.Sunset: return new AppearanceColor(250, 168, 120);
+                case PetCoat.Brindle: return new AppearanceColor(122, 92, 66);
+                case PetCoat.GoldAndWhite: return new AppearanceColor(232, 192, 128);
+                case PetCoat.BlackAndWhite: return new AppearanceColor(84, 82, 98);
+                case PetCoat.LiverAndWhite: return new AppearanceColor(150, 96, 70);
                 default: throw new ArgumentOutOfRangeException(nameof(coat));
             }
         }

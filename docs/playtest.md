@@ -427,6 +427,9 @@ The included character is a prototype asset for checking animation and game feed
 | Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
 | Room → **Style** → **Room**, step **Wears** and **Colour** | A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
+| Breed picker (cats, with Developer mode) | **Persian** and **Norwegian forest cat** are listed, each with its drawn coats (Persian: White, Cream, Blue, Black). In the room each walks, sits and naps with its own side-view drawings. |
+| Breed picker (dogs, with Developer mode) | **French bulldog**, **Shih tzu** and **Pekingese**; the Shih Tzu's coats read **Gold and white**, **Black and white** and **Liver and white**. |
+| Shop → **Pets** → Cats or Dogs | After the pack and Showtime tricks, the new breeds come first, each tagged **New** at $1.99. The cat and dog packs still list only their first breeds ("Breeds added later are sold on their own"). |
 
 ## Reminders
 

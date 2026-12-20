@@ -20,12 +20,13 @@ namespace BAIby.Character
     // look (a palette coat, a dog), Ready stays false and the pet keeps its front-facing drawing.
     internal sealed class CatWalk
     {
-        // Pinned to the commit that added the collection, so a build never meets sheets that changed under its catalog.
+        // Pinned to the commit that added the full-colour cats and the Pet Wish breeds, so a build never meets sheets that
+        // changed under its catalog.
         public const string RemoteBase =
-            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/9fbb8485c53cd795e6997671a02229f93a1540cb/art/cat-motion/";
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/99bc352eabd7166195d8640cc0edca9c725c4223/art/cat-motion/";
         // The dog motion pack (art/dog-motion): one sheet of 32 poses per dog, four across, pinned the same way.
         public const string DogRemoteBase =
-            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/b50c4561dc74eea1eba12b1c1cb8828cb6e646ba/art/dog-motion/";
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/99bc352eabd7166195d8640cc0edca9c725c4223/art/dog-motion/";
         public const int DogFrames = 32;
         private const int DogColumns = 4;
         public const int Cell = 340;

@@ -88,3 +88,14 @@ Rabbit/NetherlandDwarf/GrownAwake 70 399 116 450 173 398 219 450 most=1.3
 Rabbit/NetherlandDwarf/YoungAwake 105 336 175 410 253 334 321 408 most=1.3
 Rabbit/Rex/GrownAwake 76 380 120 432 168 380 210 432 most=1.3
 Rabbit/Rex/YoungAwake 98 346 163 420 231 346 297 420 most=1.3
+# The Pet Wish breeds (art/pet-wish-five, tools/pets/import_wish.py).
+Cat/Persian/YoungAwake 165 256 225 311 273 248 331 303
+Cat/Persian/GrownAwake 192 237 251 294 302 229 361 286
+Cat/NorwegianForestCat/YoungAwake 134 217 190 271 226 215 280 269
+Cat/NorwegianForestCat/GrownAwake 138 193 190 249 229 193 286 249
+Dog/FrenchBulldog/YoungAwake 134 244 202 313 297 244 368 313
+Dog/FrenchBulldog/GrownAwake 133 193 195 254 288 193 350 254
+Dog/ShihTzu/YoungAwake 153 278 217 333 279 278 341 333
+Dog/ShihTzu/GrownAwake 152 218 209 272 270 218 327 272
+Dog/Pekingese/YoungAwake 157 297 217 358 284 297 341 358
+Dog/Pekingese/GrownAwake 151 215 209 273 276 215 336 273

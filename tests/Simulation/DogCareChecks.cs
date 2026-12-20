@@ -718,20 +718,20 @@ static class DogCareChecks
     {
         var breeds = Catalog.BreedsOf(Species.Dog);
         Equal("MixedBreed:Free,Golden:Earned,Beagle:Earned,Shiba:Earned,Corgi:Premium,Poodle:Premium,Dachshund:Premium,Husky:Premium," +
-              "Samoyed:Premium,Pomeranian:Premium,Dalmatian:Premium,BorderCollie:Premium",
+              "Samoyed:Premium,Pomeranian:Premium,Dalmatian:Premium,BorderCollie:Premium,FrenchBulldog:Premium,ShihTzu:Premium,Pekingese:Premium",
             string.Join(",", breeds.Select(breed => breed.Breed + ":" + breed.Unlock)), "the dog's breed ladder");
         Equal("", string.Join(",", breeds.Where(breed => !breed.AvailableNow).Select(breed => breed.Breed)),
             "every dog breed ships; the Dachshund arrived with its drawn art");
         Equal(true, Catalog.Get(PetBreed.Corgi).AvailableNow, "the Corgi ships");
         Equal(BreedUnlock.Premium, Catalog.Get(PetBreed.Corgi).Unlock, "and the Corgi is premium");
         Equal("breed.dog.corgi", Catalog.Get(PetBreed.Corgi).ProductId, "sold as breed.dog.corgi");
-        Equal("200,201,202,203,204,205,206,207,208,209,210,211", string.Join(",", breeds.Select(breed => (int)breed.Breed)),
+        Equal("200,201,202,203,204,205,206,207,208,209,210,211,212,213,214", string.Join(",", breeds.Select(breed => (int)breed.Breed)),
             "in the dog block");
         Equal(EarnedGoal.FirstFullCareDay, Catalog.Get(PetBreed.Golden).Goal, "Golden: a first full care day");
         Equal(EarnedGoal.Bond40, Catalog.Get(PetBreed.Beagle).Goal, "Beagle: Bond 40");
         Equal(EarnedGoal.RaisedToGrown, Catalog.Get(PetBreed.Shiba).Goal, "Shiba: raised to Grown");
         Equal("breed.dog.corgi,breed.dog.poodle,breed.dog.dachshund,breed.dog.husky,breed.dog.samoyed,breed.dog.pomeranian," +
-              "breed.dog.dalmatian,breed.dog.border_collie",
+              "breed.dog.dalmatian,breed.dog.border_collie,breed.dog.french_bulldog,breed.dog.shih_tzu,breed.dog.pekingese",
             string.Join(",", breeds.Where(breed => breed.Unlock == BreedUnlock.Premium).Select(breed => breed.ProductId)),
             "premium product IDs");
         Equal(true, Catalog.GrantsBreed("breedpack.dog", PetBreed.Corgi), "the dog breed pack");

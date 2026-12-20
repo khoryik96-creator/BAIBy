@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using System.Text;
 using BAIby.Simulation;
@@ -308,6 +309,12 @@ namespace BAIby.Application
                     { Species = species, Breeds = face != null ? new[] { face.Breed } : Array.Empty<PetBreed>() });
                 }
 
+                // Breeds added after the species pack (the Pet Wish breeds) come first, marked new.
+                var packed = new HashSet<PetBreed>();
+                foreach (var pack in catalog.AllPacks)
+                    if (pack?.Species == species)
+                        packed.UnionWith(pack.Breeds);
+                breeds = breeds.Where(breed => !packed.Contains(breed.Breed)).Concat(breeds.Where(breed => packed.Contains(breed.Breed))).ToList();
                 foreach (var breed in breeds)
                 {
                     var coats = new List<string>();
@@ -319,7 +326,7 @@ namespace BAIby.Application
                         {
                             (coats.Count == 1 ? "Coat: " : "Coats: ") + string.Join(", ", coats),
                             $"Cared for like every other {SpeciesWord(species)}", "Adopt as many as you like", "Yours to keep",
-                        })
+                        }, packed.Contains(breed.Breed) ? null : "New")
                     { Species = species, Breeds = new[] { breed.Breed } });
                 }
             }
