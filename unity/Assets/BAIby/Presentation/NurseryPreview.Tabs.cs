@@ -261,6 +261,39 @@ namespace BAIby.Presentation
                 }
             }
 
+            // A red dot on a tab that holds what the pet wants (null: none), breathing with Pulse.
+            private readonly Image[] dots = new Image[4];
+
+            public void SetDot(RoomTab? tab)
+            {
+                for (var i = 0; i < 4; i++)
+                {
+                    var on = tab.HasValue && (int)tab.Value == i;
+                    if (dots[i] == null)
+                    {
+                        if (!on)
+                            continue;
+                        var cell = Buttons[i].transform;
+                        var rect = Box("Want dot", cell, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(14, 8),
+                            new Vector2(34, 28));
+                        dots[i] = Surface(rect, Hex(0xE2523F));
+                        SoftShapes.Disc(dots[i]);
+                        dots[i].raycastTarget = false;
+                    }
+
+                    dots[i].gameObject.SetActive(on);
+                }
+            }
+
+            public void Pulse(float now)
+            {
+                foreach (var dot in dots)
+                {
+                    if (dot != null && dot.gameObject.activeSelf)
+                        dot.rectTransform.localScale = Vector3.one * (1 + 0.18f * Mathf.Max(0, Mathf.Sin(now * 5)));
+                }
+            }
+
             public void Place(float bottom, float height)
             {
                 Root.offsetMin = new Vector2(0, bottom);
