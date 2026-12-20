@@ -126,10 +126,12 @@ namespace BAIby.Presentation
             if (!show)
                 return;
 
-            // Above and a little to the side of its head, kept on screen and below the top cards.
-            var top = new Vector2(rect.center.x + rect.width * 0.12f, rect.yMax - rect.height * 0.04f);
-            var at = new Vector2(Mathf.Clamp(rect.center.x + rect.width * 0.34f, Screen.width * 0.12f, Screen.width * 0.88f),
-                Mathf.Min(rect.yMax + Screen.height * 0.06f, Screen.height * 0.78f));
+            // Just above and to the side of its head (the drawings have room around the pet, so the head sits about four
+            // fifths up its box), on the side with more room, kept on screen and below the top cards.
+            var side = rect.center.x > Screen.width * 0.6f ? -1 : 1;
+            var top = new Vector2(rect.center.x + side * rect.width * 0.1f, rect.yMin + rect.height * 0.78f);
+            var at = new Vector2(Mathf.Clamp(rect.center.x + side * rect.width * 0.3f, Screen.width * 0.14f, Screen.width * 0.86f),
+                Mathf.Clamp(rect.yMin + rect.height * 0.92f, rect.yMin + rect.height * 0.6f, Screen.height * 0.7f));
             var bob = new Vector2(0, Mathf.Sin(now * 2.2f) * 5);
             var bubble = HintLocal(at) + bob;
             var head = HintLocal(top);

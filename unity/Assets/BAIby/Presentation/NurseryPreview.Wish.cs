@@ -578,6 +578,7 @@ namespace BAIby.Presentation
             public void ShowReveal(IReadOnlyList<WishResult> found, Func<WishResult, Sprite> portrait, string title, bool welcome)
             {
                 Only(reveal);
+                Feedback.text = string.Empty;
                 tiers = found.Select(r => r.Tier).ToArray();
                 heading.text = title;
                 line.gameObject.SetActive(true);

@@ -35,7 +35,8 @@ namespace BAIby.Presentation
             var adoptable = new List<BreedDefinition>();
             foreach (var breed in household.PetCatalog.BreedsOf(species))
             {
-                if (household.CanAdoptBreed(breed.Breed))
+                // A Wish pet comes home from its reveal or the breed picker, in the coats it has unlocked, not from the rescue.
+                if (household.CanAdoptBreed(breed.Breed) && !household.IsWishOnly(breed.Breed))
                     adoptable.Add(breed);
             }
 
