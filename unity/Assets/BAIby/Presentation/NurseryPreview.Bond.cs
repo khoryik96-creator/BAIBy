@@ -243,6 +243,7 @@ namespace BAIby.Presentation
             var pet = default(Rect);
             var onScreen = inRoom && petStage.TryGetScreenRect(out pet);
 
+            UpdateBites(now);
             for (var i = ripples.Count - 1; i >= 0; i--)
             {
                 var (rect, ring, paw, born) = ripples[i];

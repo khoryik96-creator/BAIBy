@@ -749,22 +749,74 @@ namespace BAIby.Character
         private bool AngryCat => look != null && look.Species == Species.Cat && Feeling == PetFeeling.Angry;
 
         // Taps during recoil are consumed too, without more hearts or a fresh angry timer.
-        public bool TrySwat(Vector2 tap)
+        public bool TrySwat(Vector2 tap) => TrySwat(tap, out _);
+
+        // As TrySwat; `bit` is true when the cat bit at the tap instead of swatting (Annoy chose a biting mood).
+        public bool TrySwat(Vector2 tap, out bool bit)
         {
+            bit = false;
             if (!AngryCat)
                 return false;
             boopStarted = followUntil = -100;
             idleMove = IdleMove.None;
             hopOnArrival = false;
             EndRoutine();
-            if (!wantsRest && restBlend < .05f && Time.unscaledTime - feelings.Started <= feelings.Length - .6f)
-                swat.Start(Time.unscaledTime, TryGetScreenRect(out var rect) && tap.x < rect.center.x);
+            var now = Time.unscaledTime;
+            if (wantsRest || restBlend >= .05f || now - feelings.Started > feelings.Length - .6f)
+                return true;
+            if (angerBites)
+            {
+                if (now - biteStarted >= BiteCooldown)
+                {
+                    biteStarted = now;
+                    bit = true;
+                }
+            }
+            else
+            {
+                swat.Start(now, TryGetScreenRect(out var rect) && tap.x < rect.center.x);
+            }
+
             return true;
         }
+
+        // Tapped too often: the cat gets cross, and this time it swats or bites at each tap (CatSwat.Answer).
+        public void Annoy(bool bites)
+        {
+            angerBites = bites;
+            Feel(PetFeeling.Angry, 2.6f);
+        }
+
+        private const float BiteCooldown = .8f;
+        private const float BiteLength = .42f;
+        private bool angerBites;
+        private float biteStarted = -100;
+
+        // A bite: a quick lunge at the finger, bigger and lower, then back (0 to 1 to 0 over BiteLength).
+        private float BiteLunge(float now)
+        {
+            var t = (now - biteStarted) / BiteLength;
+            return t <= 0 || t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI);
+        }
+
+        // Tapped too often, but this cat likes it: it bats its yarn ball with you (the side-view play, as with the wand).
+        // False when it can't (no side view, resting or busy), so the caller falls back to a happy hop.
+        public bool PlayWithYou()
+        {
+            if (look == null || look.Species != Species.Cat || !SideReady || catActivity == null || restBlend > .05f ||
+                wantsRest || AngryCat)
+                return false;
+            playAskedAt = Time.unscaledTime;
+            idleMove = IdleMove.None;
+            return true;
+        }
+
+        private float playAskedAt = -100;
 
         private void CancelSwat()
         {
             swat.Cancel();
+            biteStarted = -100;
             if (swatPaw != null)
                 swatPaw.enabled = swatArm.enabled = false;
         }
@@ -1684,8 +1736,9 @@ namespace BAIby.Character
                         if (angryCat)
                         {
                             hop = 0;
-                            feelWide += .035f * feel;
-                            feelTall -= .04f * feel;
+                            var lunge = BiteLunge(now);
+                            feelWide += .035f * feel + .11f * lunge;
+                            feelTall -= .04f * feel - .08f * lunge;
                             headTurn -= artFacing * 5f * feel;
                             break;
                         }
@@ -1856,6 +1909,13 @@ namespace BAIby.Character
                 dogKind = DogMotion.Kind.Fetch;
                 if (FitMoment(Routine.Dog))
                     Begin(Routine.Dog, now);
+            }
+            else if (now - playAskedAt < 2f && catActivity != null)
+            {
+                // Tapped a lot and liked it (PlayWithYou): it bats at the yarn ball.
+                playAskedAt = -100;
+                EndRoutine();
+                Begin(Routine.Play, now);
             }
             else if (wand && playedCue != cueStarted && catActivity != null)
             {
