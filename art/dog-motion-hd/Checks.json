@@ -1,5 +1,5 @@
 {
-  "total": 6144,
+  "total": 7552,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -1728,6 +1728,402 @@
       "maxCentroidShift1xPx": 0.0117,
       "minAlphaIoU": 0.993245,
       "maxMeanRGB": 2.4926
+    },
+    {
+      "id": "BorderCollie/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 13.3666,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0146,
+      "minAlphaIoU": 0.992611,
+      "maxMeanRGB": 2.8582
+    },
+    {
+      "id": "BorderCollie/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.0141,
+      "minAlphaIoU": 0.992581,
+      "maxMeanRGB": 2.5082
+    },
+    {
+      "id": "BorderCollie/Blue/Young/Overgrown",
+      "pages": 1,
+      "MiB": 13.3666,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0144,
+      "minAlphaIoU": 0.992605,
+      "maxMeanRGB": 3.0258
+    },
+    {
+      "id": "BorderCollie/Blue/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.0142,
+      "minAlphaIoU": 0.992581,
+      "maxMeanRGB": 2.4698
+    },
+    {
+      "id": "BorderCollie/Red/Young/Overgrown",
+      "pages": 1,
+      "MiB": 13.3666,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0144,
+      "minAlphaIoU": 0.992598,
+      "maxMeanRGB": 2.9299
+    },
+    {
+      "id": "BorderCollie/Red/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.0145,
+      "minAlphaIoU": 0.992576,
+      "maxMeanRGB": 2.3247
+    },
+    {
+      "id": "Corgi/Red/Young/Overgrown",
+      "pages": 1,
+      "MiB": 9.472,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0158,
+      "minAlphaIoU": 0.992576,
+      "maxMeanRGB": 3.2547
+    },
+    {
+      "id": "Corgi/Red/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.2781,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0146,
+      "minAlphaIoU": 0.992602,
+      "maxMeanRGB": 2.5872
+    },
+    {
+      "id": "Corgi/Sable/Young/Overgrown",
+      "pages": 1,
+      "MiB": 9.3604,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0152,
+      "minAlphaIoU": 0.992574,
+      "maxMeanRGB": 3.0567
+    },
+    {
+      "id": "Corgi/Sable/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.4283,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0176,
+      "minAlphaIoU": 0.992547,
+      "maxMeanRGB": 2.43
+    },
+    {
+      "id": "Corgi/Tricolor/Young/Overgrown",
+      "pages": 1,
+      "MiB": 9.6124,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0121,
+      "minAlphaIoU": 0.992543,
+      "maxMeanRGB": 3.263
+    },
+    {
+      "id": "Corgi/Tricolor/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.5393,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.992543,
+      "maxMeanRGB": 2.7126
+    },
+    {
+      "id": "Dachshund/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 8.3119,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0195,
+      "minAlphaIoU": 0.992534,
+      "maxMeanRGB": 2.6936
+    },
+    {
+      "id": "Dachshund/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.6984,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0192,
+      "minAlphaIoU": 0.992529,
+      "maxMeanRGB": 2.3972
+    },
+    {
+      "id": "Dachshund/Chocolate/Young/Overgrown",
+      "pages": 1,
+      "MiB": 8.4011,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0154,
+      "minAlphaIoU": 0.992558,
+      "maxMeanRGB": 2.8396
+    },
+    {
+      "id": "Dachshund/Chocolate/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.604,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0096,
+      "minAlphaIoU": 0.992584,
+      "maxMeanRGB": 2.3048
+    },
+    {
+      "id": "Dachshund/Red/Young/Overgrown",
+      "pages": 1,
+      "MiB": 8.4011,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0153,
+      "minAlphaIoU": 0.99253,
+      "maxMeanRGB": 2.8897
+    },
+    {
+      "id": "Dachshund/Red/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.604,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0098,
+      "minAlphaIoU": 0.992578,
+      "maxMeanRGB": 2.2391
+    },
+    {
+      "id": "Dalmatian/White/Young/Overgrown",
+      "pages": 1,
+      "MiB": 14.2683,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0169,
+      "minAlphaIoU": 0.992581,
+      "maxMeanRGB": 3.5569
+    },
+    {
+      "id": "Dalmatian/White/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.55,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.0161,
+      "minAlphaIoU": 0.992585,
+      "maxMeanRGB": 2.8465
+    },
+    {
+      "id": "Husky/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 14.0613,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0169,
+      "minAlphaIoU": 0.992613,
+      "maxMeanRGB": 3.3032
+    },
+    {
+      "id": "Husky/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0118,
+      "minAlphaIoU": 0.992586,
+      "maxMeanRGB": 2.6904
+    },
+    {
+      "id": "Husky/Gray/Young/Overgrown",
+      "pages": 1,
+      "MiB": 14.0613,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0172,
+      "minAlphaIoU": 0.992618,
+      "maxMeanRGB": 3.5495
+    },
+    {
+      "id": "Husky/Gray/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.992593,
+      "maxMeanRGB": 2.8795
+    },
+    {
+      "id": "Husky/Red/Young/Overgrown",
+      "pages": 1,
+      "MiB": 14.0613,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.017,
+      "minAlphaIoU": 0.992606,
+      "maxMeanRGB": 3.3181
+    },
+    {
+      "id": "Husky/Red/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0118,
+      "minAlphaIoU": 0.992599,
+      "maxMeanRGB": 2.6258
+    },
+    {
+      "id": "Pomeranian/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 9.642,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0105,
+      "minAlphaIoU": 0.992961,
+      "maxMeanRGB": 2.3902
+    },
+    {
+      "id": "Pomeranian/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.2538,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0108,
+      "minAlphaIoU": 0.992845,
+      "maxMeanRGB": 1.9869
+    },
+    {
+      "id": "Pomeranian/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 8.9806,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0106,
+      "minAlphaIoU": 0.992687,
+      "maxMeanRGB": 3.0366
+    },
+    {
+      "id": "Pomeranian/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.2555,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0105,
+      "minAlphaIoU": 0.992654,
+      "maxMeanRGB": 2.4857
+    },
+    {
+      "id": "Pomeranian/Orange/Young/Overgrown",
+      "pages": 1,
+      "MiB": 8.9806,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0103,
+      "minAlphaIoU": 0.992624,
+      "maxMeanRGB": 2.9814
+    },
+    {
+      "id": "Pomeranian/Orange/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.2555,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0104,
+      "minAlphaIoU": 0.992623,
+      "maxMeanRGB": 2.4332
+    },
+    {
+      "id": "Poodle/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 13.9819,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0196,
+      "minAlphaIoU": 0.992595,
+      "maxMeanRGB": 1.6493
+    },
+    {
+      "id": "Poodle/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.1893,
+      "peakParts": 24,
+      "maxCentroidShift1xPx": 0.0117,
+      "minAlphaIoU": 0.99258,
+      "maxMeanRGB": 1.4981
+    },
+    {
+      "id": "Poodle/Chocolate/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.8906,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0123,
+      "minAlphaIoU": 0.992607,
+      "maxMeanRGB": 1.8626
+    },
+    {
+      "id": "Poodle/Chocolate/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.2969,
+      "peakParts": 24,
+      "maxCentroidShift1xPx": 0.0094,
+      "minAlphaIoU": 0.992585,
+      "maxMeanRGB": 1.6675
+    },
+    {
+      "id": "Poodle/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.7126,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0105,
+      "minAlphaIoU": 0.99262,
+      "maxMeanRGB": 3.0965
+    },
+    {
+      "id": "Poodle/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.1406,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0137,
+      "minAlphaIoU": 0.99254,
+      "maxMeanRGB": 2.3972
+    },
+    {
+      "id": "Poodle/White/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.7126,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0106,
+      "minAlphaIoU": 0.992622,
+      "maxMeanRGB": 3.4595
+    },
+    {
+      "id": "Poodle/White/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.1406,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.014,
+      "minAlphaIoU": 0.992559,
+      "maxMeanRGB": 2.6968
+    },
+    {
+      "id": "Samoyed/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 13.8436,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.993636,
+      "maxMeanRGB": 2.884
+    },
+    {
+      "id": "Samoyed/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.9844,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.012,
+      "minAlphaIoU": 0.993058,
+      "maxMeanRGB": 2.399
+    },
+    {
+      "id": "Samoyed/White/Young/Overgrown",
+      "pages": 1,
+      "MiB": 13.8436,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0117,
+      "minAlphaIoU": 0.993592,
+      "maxMeanRGB": 2.9851
+    },
+    {
+      "id": "Samoyed/White/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.9844,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.0119,
+      "minAlphaIoU": 0.99304,
+      "maxMeanRGB": 2.4687
     }
   ]
 }

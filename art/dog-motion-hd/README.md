@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 192 sets
+# BAIBy · dog motion · 2× · 236 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -202,6 +202,50 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Samoyed/Cream/Grown/Fluffy | 1 | 15.72 | 24 |
 | Samoyed/White/Young/Fluffy | 1 | 13.38 | 1 |
 | Samoyed/White/Grown/Fluffy | 1 | 15.72 | 24 |
+| BorderCollie/Black/Young/Overgrown | 1 | 13.37 | 1 |
+| BorderCollie/Black/Grown/Overgrown | 1 | 15.75 | 26 |
+| BorderCollie/Blue/Young/Overgrown | 1 | 13.37 | 1 |
+| BorderCollie/Blue/Grown/Overgrown | 1 | 15.75 | 26 |
+| BorderCollie/Red/Young/Overgrown | 1 | 13.37 | 1 |
+| BorderCollie/Red/Grown/Overgrown | 1 | 15.75 | 26 |
+| Corgi/Red/Young/Overgrown | 1 | 9.47 | 1 |
+| Corgi/Red/Grown/Overgrown | 1 | 14.28 | 1 |
+| Corgi/Sable/Young/Overgrown | 1 | 9.36 | 1 |
+| Corgi/Sable/Grown/Overgrown | 1 | 14.43 | 1 |
+| Corgi/Tricolor/Young/Overgrown | 1 | 9.61 | 1 |
+| Corgi/Tricolor/Grown/Overgrown | 1 | 14.54 | 1 |
+| Dachshund/Black/Young/Overgrown | 1 | 8.31 | 1 |
+| Dachshund/Black/Grown/Overgrown | 1 | 13.70 | 1 |
+| Dachshund/Chocolate/Young/Overgrown | 1 | 8.40 | 1 |
+| Dachshund/Chocolate/Grown/Overgrown | 1 | 13.60 | 1 |
+| Dachshund/Red/Young/Overgrown | 1 | 8.40 | 1 |
+| Dachshund/Red/Grown/Overgrown | 1 | 13.60 | 1 |
+| Dalmatian/White/Young/Overgrown | 1 | 14.27 | 1 |
+| Dalmatian/White/Grown/Overgrown | 1 | 15.55 | 26 |
+| Husky/Black/Young/Overgrown | 1 | 14.06 | 1 |
+| Husky/Black/Grown/Overgrown | 1 | 15.75 | 25 |
+| Husky/Gray/Young/Overgrown | 1 | 14.06 | 1 |
+| Husky/Gray/Grown/Overgrown | 1 | 15.75 | 25 |
+| Husky/Red/Young/Overgrown | 1 | 14.06 | 1 |
+| Husky/Red/Grown/Overgrown | 1 | 15.75 | 25 |
+| Pomeranian/Black/Young/Overgrown | 1 | 9.64 | 1 |
+| Pomeranian/Black/Grown/Overgrown | 1 | 15.25 | 1 |
+| Pomeranian/Cream/Young/Overgrown | 1 | 8.98 | 1 |
+| Pomeranian/Cream/Grown/Overgrown | 1 | 14.26 | 1 |
+| Pomeranian/Orange/Young/Overgrown | 1 | 8.98 | 1 |
+| Pomeranian/Orange/Grown/Overgrown | 1 | 14.26 | 1 |
+| Poodle/Black/Young/Overgrown | 1 | 13.98 | 1 |
+| Poodle/Black/Grown/Overgrown | 1 | 14.19 | 24 |
+| Poodle/Chocolate/Young/Overgrown | 1 | 12.89 | 1 |
+| Poodle/Chocolate/Grown/Overgrown | 1 | 14.30 | 24 |
+| Poodle/Cream/Young/Overgrown | 1 | 12.71 | 1 |
+| Poodle/Cream/Grown/Overgrown | 1 | 14.14 | 25 |
+| Poodle/White/Young/Overgrown | 1 | 12.71 | 1 |
+| Poodle/White/Grown/Overgrown | 1 | 14.14 | 25 |
+| Samoyed/Cream/Young/Overgrown | 1 | 13.84 | 1 |
+| Samoyed/Cream/Grown/Overgrown | 1 | 15.98 | 26 |
+| Samoyed/White/Young/Overgrown | 1 | 13.84 | 1 |
+| Samoyed/White/Grown/Overgrown | 1 | 15.98 | 26 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 

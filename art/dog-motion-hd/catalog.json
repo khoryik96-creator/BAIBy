@@ -13674,6 +13674,3130 @@
           "5427519e4e0f108e67419d971ba5240f6d6ad7250b95f257cbad25f74869354f"
         ]
       }
+    },
+    {
+      "id": "BorderCollie/Black",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/BorderCollie/Black/Young_Overgrown.p0.png",
+      "sha256": "c90b2f78eebf2f56f898739d0a85e3aef59a6fdb26353702b663d424d6bd109f",
+      "sniffEdge": 259,
+      "sleepEdge": 254,
+      "awakeFile": "Room/BorderCollie/Black/Young_Overgrown_awake.png",
+      "awakeSha256": "9fc930b67076bb53d925cf948e240e899584ed52066c9b4008fbc772e46d0fb6",
+      "sleepFile": "Room/BorderCollie/Black/Young_Overgrown_sleep.png",
+      "sleepSha256": "e4fe21afa0270bec02d6ef4f93fd1c179e3a4849a863cb4931b9a93354f42c0c",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BorderCollie/Black/Young_Overgrown.png",
+          "sha256": "e4d9db5a1b8bafbd1ec23f4af5532cf29509fc2297814a0190206aa7e201e783"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BorderCollie/Black/Young_Overgrown.p0.png",
+          "map": "Sheets/BorderCollie/Black/Young_Overgrown.p0.json",
+          "mapSha256": "25a83f96a7bb9a57d12a64e6f06542b6a1f8c74d053cda6f92e9b6f868fa9eed",
+          "width": 1852,
+          "height": 1892,
+          "sha256": "c90b2f78eebf2f56f898739d0a85e3aef59a6fdb26353702b663d424d6bd109f"
+        }
+      ],
+      "decodedBytes": 14015936,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "c4d98ff087ede20664dc4a6382b34d19931908601d5b9d749bf74746ae2bda31",
+          "c3aeb97978ec369c601947ae6db23ad7906bed99c4ec6c7c256bb9566b954a49",
+          "69b1cff36d6dbe5127af0b88aeed070d32e976a9ff885c546a74f94722efd86e",
+          "f197db8cb15f6f359eb2935b45feb423c75938a184aa7aa6799d9508e5bce305",
+          "88f500d55cb1ff71a1a9bc9b5e153022d7dbc6f8d2da08333029a748ac9b7c0d",
+          "f47a6082ebf25a58908d523b931879e4ae3ba6ba2523d40dc8fbbca9769ea4c5",
+          "f38c129ec9af7b1500bca9b4625bffe85d0f02b575d6a279c4bc7163c597d259",
+          "7492b7f2e1a2509a1747529dd8cbfc6fb57bffa12a5517bc75f6bc0959f4e643",
+          "5e252f1abadc95de9710f19da4d19f8a38b3e71daf8e36439d885f79e63e86e5",
+          "7aa7fdce498b49f2c605b8e218d5008de8380a80ab9514b10880ba5f605b38cd",
+          "6f18cbc0f6fd6925ea036e34ff85b6637fc7c02e685ea544631966f2c3a69ffa",
+          "820efb5177a7e1196613bd51012223f1647af2f18e4473e1500d0839e268db49",
+          "e0dc962e573a99fb73ee64b8c887f972d45de47a2c9a00ba95ee21ca1d481c2d",
+          "90011c06095a8f68030248301db7d5a0e118eba13e8ded5392636f087dd65c25",
+          "7e37c8b51d882d202932d6b48c119cad803951c0ad1d7f263fb8b638cdc61e4c",
+          "cc30e3bc7d7aa3edb59b512a430e7834a24cdfb16ecffab366d085a78c4307e7",
+          "56c6c9be9890b5018a3b1ff4daf63a056562be5a9a5a20a2133f7f3eceacc91e",
+          "877b8b709fb80dd03e4292f8f60346253115dd4deb9c509d9d7e878e95cd741d",
+          "c1ce6d313f450e51efb1a3422cd845295f8f4e38d8d1511c216935482b0cebd9",
+          "910259056c6bc0bcd8105c380b209cd0b34980238ce6dd03d975fdbcdf19b644",
+          "96250955b5158265448b5e61fc7fb811fe906a8bfb6113313f522e13267ed782",
+          "76262aeee34396745ad13c1178e86533aeb087384576d3f28a2894a0d1504409",
+          "257b6729e76f1360a483ab58a217f98186b0dc1bf0dcaa3b113759d31b342e50",
+          "02445e959c4c7a4d1097d7e88bcb86bde01e1ec75da632a89c4825f4a41f51ec",
+          "d864dc8e6e21917dd8c9f1f5f0bbe778721080fa53e97799d98359f6a0bed257",
+          "2ab8a1ee42b3a503018dca9db4fc22420d5694cc673787c1d934def9a85b7c41",
+          "c2f0beb0db3cfe927b11914d43fb40b8735a082752f78330a11afe14be70e06f",
+          "baddbe1b6c769c6b77f9d0a0034cad26c55a6b24f45ea3d3234eb877c7369dcb",
+          "4aa55624f643da68a33202186f34229f12b6f90364b441c6dced605b050bde7f",
+          "870fe9b2d7f83d70f83d95cf7127d31d9178579b3729a3aff78d7ab7dfa5f371",
+          "2d1de682d817b259f9ed9a66e602594ac9f032dc8fba9bee08c03521c63f35d5",
+          "1afbb28005d3a44cbea368dfd7a055df68a936a6add356adca80f43e7022430e"
+        ]
+      }
+    },
+    {
+      "id": "BorderCollie/Black",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/BorderCollie/Black/Grown_Overgrown.p0.png",
+      "sha256": "4921a204fa39876f8ac6f880a7c4810edf7e352483abb75777a45da2fdb9f3f4",
+      "sniffEdge": 279,
+      "sleepEdge": 277,
+      "awakeFile": "Room/BorderCollie/Black/Grown_Overgrown_awake.png",
+      "awakeSha256": "7a1d2ef8b848e09d3031886558a3f302fde117bc08ce1ddba475a2be5f489dd6",
+      "sleepFile": "Room/BorderCollie/Black/Grown_Overgrown_sleep.png",
+      "sleepSha256": "4221a47239cadfe9bdd76731686162ea95b25e52d44a915d2f613b02817014be",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BorderCollie/Black/Grown_Overgrown.png",
+          "sha256": "9394c1fdd132d93039df2dbbc06dcfa85a88a9d4f0225606dcb0bb23d289269b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BorderCollie/Black/Grown_Overgrown.p0.png",
+          "map": "Sheets/BorderCollie/Black/Grown_Overgrown.p0.json",
+          "mapSha256": "ded2729c04082358d7ecfd35836081e51fab8e0b7a2a8aeed9f3e4c4b61ba929",
+          "width": 2016,
+          "height": 2048,
+          "sha256": "4921a204fa39876f8ac6f880a7c4810edf7e352483abb75777a45da2fdb9f3f4"
+        }
+      ],
+      "decodedBytes": 16515072,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "3a0d0014d1f77246198a82717cdd95edeac51c6f89afda6f9dcaabd7c95a2b28",
+          "9db533d4a4e91070866e392a25dd08ca7417ce8981a476f0134fc135cfb40aa0",
+          "832d08a08db21626a218565577e7ab645ca47386fdcfde0ba2c7326c0e11e93f",
+          "67e96564e26001bc380afb09a791955a0f66434e2b4854daff27d6c913cca874",
+          "e0a45c3e3f27fe95801ae431d7e4e8d213e17eaf8d766b24a0e5546c44e48393",
+          "4c899bdf0e44683f900c8817e04a7306bc8d3eb6664407847f6c8f7f69479b77",
+          "66e51a715a225c5683ad93e13e64e4a6f0d0bd466d630b784eeacf41f824df39",
+          "e3ff0d629576964bba5d1b72b23019ff66b150300040333ba381943313f80be9",
+          "9f6de8a3e20c72e223a1a8e7ae94179da34b1fdec09bf7d020a4d77255f1fc46",
+          "e156fc6216590f293018e5678fcbc875c41e3d381de80db10dc54dddc99a7190",
+          "56f1bfa3ebee932657aa8273a6b5b1ddbc9ef6cf05439d7e71df4e50a2fd01d5",
+          "cda73093606c68a8f6722c7d216f057af536ed32392b909d42a4af8aecf3109f",
+          "7d71d3b489a928128344ca09d94dc6a61a8e032e72afa9d410841fad40e3c967",
+          "7e3f64685dd4cbbd687fa02c52884f2fe5ba152305e5a721a9de0ebd700d09d8",
+          "1faf573d3d9a93b839e218eb13d3f5c64c051a420f17fe9c8d5cb5f003f2e756",
+          "cbcecb299b81cde82c68aaf3094616399a2bf05eacc5f9edbc5335c73efc5d35",
+          "d2f0d9bdeb5b0105d8f7bb32ca2a4dc93fbe61c8a4f7fea1593fd94e345937b2",
+          "f0915ea25e68800a005877011e4eea6fa1d600b4d9db8c808758ea391d75c781",
+          "5ac551eb10eef6addd22564b82d38dea8c8973f32af4160433828481633e58d7",
+          "0e58afacc0066e5c7baafe0262f9adaf0565c47f93cffae402a87587bdaa7d0d",
+          "f24554f431a65341faef08784518150a0c81c01cdaacaa6ad82cd60cb5900963",
+          "e7e59ee7e8be83db6b2a78c4c7733400f7a8f96f64ec8eba07d96c319b872e4a",
+          "132bc17e14d4d9419b0dd5d897fd9ce8b79cd60594db9a6ed69068603d840c44",
+          "c8dc4715bd7a5f3e31a1b0ef22771cbdeb6761b0f680b747ac1b31cbbfb461d1",
+          "33e824f7604c2294a791d06931cf5a331b82175acc3c30cae716f6d7e5293c74",
+          "d65914a3d7e113d3397da8c30760f87c85a3ec86d3beb2bd5ebc793beea0b7d4",
+          "8a44cd1cb82d6fa9ca46b36d5c59071b25dbeffbb6a90863e368244c58636b74",
+          "c8a302155441f18bd73308d254955f31b3ef631796e440d9dd1d0a31a60f0a6f",
+          "1dad05d339a89cfc2492f8fe9a349c760b7e64a62dd6e43b366c9edd083ae0cf",
+          "4f33e1885e71f41583a0e4707743efa9d84c0a053aca1c84aa8cc7277b443d75",
+          "9487d0781de15524411aa0be770b4d767fc34e99e6f0d73356bb7b061fda035a",
+          "672b3552e7f5de981fd8cbbfb01b11453ce39e126dc1e964588f9f3be27528bf"
+        ]
+      }
+    },
+    {
+      "id": "BorderCollie/Blue",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/BorderCollie/Blue/Young_Overgrown.p0.png",
+      "sha256": "8eea20d8092fdb62115f74f0bf1a0f2661b6076b448d776ee553b871b8b77498",
+      "sniffEdge": 259,
+      "sleepEdge": 254,
+      "awakeFile": "Room/BorderCollie/Blue/Young_Overgrown_awake.png",
+      "awakeSha256": "0a816fb4698c21f1afcdf67b4e04bac563d5343b7249e5299cc7b46e1d0ce82b",
+      "sleepFile": "Room/BorderCollie/Blue/Young_Overgrown_sleep.png",
+      "sleepSha256": "7c724c1bb23794cfcac790c7cdcb3293f49267cbf2389583e778f1004054027e",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BorderCollie/Blue/Young_Overgrown.png",
+          "sha256": "3397b1ac1f0546340aff9eec6b482d809621e154f69bf3e6c75ce6f0e1b6fb0b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BorderCollie/Blue/Young_Overgrown.p0.png",
+          "map": "Sheets/BorderCollie/Blue/Young_Overgrown.p0.json",
+          "mapSha256": "10ae4ba48adda820def414471d01acc612c815287788e88a8e80d79fba10e17d",
+          "width": 1852,
+          "height": 1892,
+          "sha256": "8eea20d8092fdb62115f74f0bf1a0f2661b6076b448d776ee553b871b8b77498"
+        }
+      ],
+      "decodedBytes": 14015936,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "7bd4377fdce9054439653919368ac8049d22d94b0612b29168a961c6f2f7c32a",
+          "4a7acb5212b6e209078eca608358ec049be6c7b9e926673190e97b066f6b3670",
+          "7f14c4b0961ee2670f6b20d01b1acead5e6022950ad9d64874ebb3fd4e445310",
+          "1e81f5278924baf11044962f4de28ecc215a3a8e7489f2d15b8a8cfea86582a4",
+          "31991545f27581ddc7c4c5e67d2840b94151b934b8cc34e29ed6beb46fdc7e31",
+          "217d2d26cd679aadd29485dfe2b9c4345abbc44342167128d4f5bc33bcef806a",
+          "7f4381231b37fead00c56dd61889d1551e9ef8ef3e045867b51c1d04a5406a9f",
+          "d3fa05c0297946d555353a2aad55d55d7c7fe19262ca5dfebaa71dd7a95d1abb",
+          "d6c5716d8e5ce8fc790c75b1bd73f3affcffa069f93b2fd242128ef8d416d446",
+          "06cc6b783a3ba5f2703e0377e5f5a902233c4fe9571f08f8ae095a4226138683",
+          "4cf0d518d44bf5166223bde0533a04bf0549c6c35446530c68f3d29d7b80029e",
+          "203c39cfad09a2da765869c60b601900a314967485fd35d736bb9f1dfeb6db54",
+          "ba74b44db28e349552a7fb447d6fba989f6acee4da99bc061f67953b183e511a",
+          "8510cec2207bbb4fac0cdc3e8fb317a8b98b64101c847b272d3cf6db45d6b0cc",
+          "1a5945ba7e519bded008c28938790d185d65ee88c8b3fffd15089f9101e68c44",
+          "70eb92ea5c68a0f96d7d64e12292dd6a10410456be04719d50f4ec1ebf5b8e91",
+          "e7c97f9537fa6ae849b9b2280c1106e185fd3bd305064e1e304e2adabd357f16",
+          "df3cac8e96d36b5ee2f57e9a7b84bbdc7ca651ccf9b794044e542bd711f2cf08",
+          "8744398625c64e9b6ac1b15dcb45dc71882d1a88a4ad6a7fba6ff63e32752272",
+          "4f778b87d3196be8b2c7bab2ff5321e1efd2b5fe028ab5ede94a8dc6cf929103",
+          "8824752a1a5001f35d95106215af467065238f9fb941509f49efa8738e40e2c9",
+          "418a146910547d6afd26b0bc4262fdf3be5ae8ff71cd9bd4854a1d432f9eef15",
+          "ebb6afd2c5715f915a22bde29f4e0a90a2ee34f0234bfafef7f1b4b9d07d59cb",
+          "b21389468feb6932fbc9ca6bbe51c558bdaf469f4e781cf11d2f0f6393fdae19",
+          "b08a6d9a13a4bb646ab62d5a75643582496dbf7b0774faea5eecddcb39e4c17b",
+          "0f439efecc43cc67a62680560fb12f554242a71def453f567795374184296486",
+          "55900711d93a612349b2c12ddcae6075957fc25f8bfa8d358dcb3b40e22f9b9d",
+          "be372f39b7e599273d01a6fa9ce159f03c268f897416f3854647754ed3c8d8c6",
+          "2485db985e5b5280462f5154ff3f5da61a274b411c62015fe66ba76010143d09",
+          "be42d19a9ef19b5f3808af9804e6aeac0840a34f62412ff9067a4cb2c8eedde5",
+          "76401b90b466edd31c13d29533b72c30e3c27d72801f02721b55eba725c14aa3",
+          "7d181cb565788a4a46256f40d2f0f1b11c245b6da97f17c0c546a0333ea99c06"
+        ]
+      }
+    },
+    {
+      "id": "BorderCollie/Blue",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/BorderCollie/Blue/Grown_Overgrown.p0.png",
+      "sha256": "d5640570595ab1c6d67eb88864ee8b3cfccd49d15f670ddf91bb266c3542e022",
+      "sniffEdge": 279,
+      "sleepEdge": 277,
+      "awakeFile": "Room/BorderCollie/Blue/Grown_Overgrown_awake.png",
+      "awakeSha256": "c72d19191b1f21b61e51e8a76ff5d4557df007fe80c587305c37e5a6ab3a59da",
+      "sleepFile": "Room/BorderCollie/Blue/Grown_Overgrown_sleep.png",
+      "sleepSha256": "9eb8d6e02e3c2ecc9e4cf4280eaf2a499089ed9b874c3388924755333fcceb8c",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BorderCollie/Blue/Grown_Overgrown.png",
+          "sha256": "ba54bd19667eeb615e87c9e7b8ac5a6e187d762393cdf4ac32d199ed30b31f99"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BorderCollie/Blue/Grown_Overgrown.p0.png",
+          "map": "Sheets/BorderCollie/Blue/Grown_Overgrown.p0.json",
+          "mapSha256": "ef8bb39b3e17442ed4d827312c47818492e1877b9d953be1f23287ae9c262815",
+          "width": 2016,
+          "height": 2048,
+          "sha256": "d5640570595ab1c6d67eb88864ee8b3cfccd49d15f670ddf91bb266c3542e022"
+        }
+      ],
+      "decodedBytes": 16515072,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "bce5d50ec2a370b1608083e435d772d67b4d81719a458839e23a61ff811f4af0",
+          "f7ccfc963b621eb8966aa47b220ed3ea9fd015866909b4837f86ca3880142f54",
+          "6c018bf7cbbdb9c6b23d1bfab3be741921c31306917cf60feea793e6f2215e89",
+          "f98c320b42adc49097798a9a3c5d9aa28e68e831b3c34fde44fbdbe0477b108a",
+          "ebea501f36185c723a007d8ac9977e9d8021ca777b335620ac2a054a42acfb4d",
+          "bfe2bc3160dea00a4069fb923d8669c1ba4cb35ae3333609c8404f0baa50c4ae",
+          "12b618b1c3995dd20c2b04b3b5612a5104a050d66407bd0c92b47ab117b13863",
+          "2fd63ef4669e359d1095267de1e9d14f44ec1fc2d97c2dfb1737b1b4a948bfab",
+          "3d4a64cb067cbb5ee3b6ddc94ce18581d2c0cc77d5d68e629bed7fc4298f9a5c",
+          "cfa5b4f8e9fdb5dfb0ea704885e35accac4734fcf8cfa8450e711c5d48c541bc",
+          "88cb5b9478b9a5a4614077a92ac6cc52d9dc76527a1918986991c131244e192e",
+          "0154dde8f9d97c2ce4a6692056336ed751ad1d97669feae0b89d32f84338d18d",
+          "f533235c6fabef5dc48ed35166f79cd0dc6f434d887721c3ea176c6d246daac7",
+          "3c4d4eea5b3a98477b8070fa0a47e49cb374f5c5ea79d3347e1c43a500df7085",
+          "d715bf3419f82feeb1296a85ff98eb1e5455e6a8a96c82a52932f9e89fe2a2b6",
+          "9f205a0f7ef1a546f66ef48a9f8cd04d0d3392170f0162aef5b781e1da06ae90",
+          "62040ec5235b438b5bd5f67f69439dae7ce1a884d0ca84624158bf0cc0ed0591",
+          "17fa7913d312559f9f9c7e752a7398a5f62dd1751bbeb58962b574f462c054e1",
+          "b90d9d33a67a9b1db644b73dda8e2799a7c6fe6d50e6794df22e24358274d408",
+          "3d7834db84d9afdad18ae8072ac1fc3b8e573594c589101d8289afecef300f7a",
+          "a542c6d2ccce38f76350a8fd7e9b9ab850c53da0f7eb616bf9326117fd5adca0",
+          "3afc1ccce429e6f5a398a292aa6344382017a636106f6b0575acd91ba85ebe1a",
+          "7734f8fb799c8ecec1cadddb1ba08a0e01acc85c995e88a4afec3174f2444287",
+          "9e44e91d8fb101fbf7d261dd63d83f3465fa483a6c0de2e3fced6a002336c9fa",
+          "12a631bb6de5ae8cf32b7791cdb42f63327e107c55de083477a54ddd771adb6e",
+          "5c78884d75aa0e335c7c06cae67c4b8865d30c40b6c2c1604f9009ec54cc4ddb",
+          "63ed2ed40464c4624e7ebc4312eaa7c423fa0c74c69b7d5d12ab7d9ea6912b1a",
+          "5fef6c9adacce97e83f5c0a6dec6574aaafbf41500427038ec26c60c5d03a11a",
+          "a7f42a447ebe00824458d7811fa77eb30f6417a72c3db83fb36b123a9fe47867",
+          "5ad3bf1d66cccd7ee8d92392f849ee08c7d4cf177a4cb510b538b66f90484b61",
+          "d4798b18a92d7ec2160953a4e4bc04168e3aa0c1f38fcae30b9ddaaab7aa25f3",
+          "8ec7c0212af5097cbc9be1ae4938f8d83696ae38a00f55ad930dbe29958e0594"
+        ]
+      }
+    },
+    {
+      "id": "BorderCollie/Red",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/BorderCollie/Red/Young_Overgrown.p0.png",
+      "sha256": "d89433851dad02aa209c51492a4f1a79346af6301afa20ff9bcaf69b3d8b82b2",
+      "sniffEdge": 259,
+      "sleepEdge": 254,
+      "awakeFile": "Room/BorderCollie/Red/Young_Overgrown_awake.png",
+      "awakeSha256": "58de8fa75ffafd3cfb41ef000961f80080e2c9d800ec1edf025d1a41dc14ec86",
+      "sleepFile": "Room/BorderCollie/Red/Young_Overgrown_sleep.png",
+      "sleepSha256": "28f36bed53db11184e8b33cdbd40a26e082b3a6aad6edbc34a9803077ab6fd6b",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BorderCollie/Red/Young_Overgrown.png",
+          "sha256": "c6b8beabea2ce4c0a0aa694a7d49457d8f83bfe82e60b03974a9c9e70cc0c488"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BorderCollie/Red/Young_Overgrown.p0.png",
+          "map": "Sheets/BorderCollie/Red/Young_Overgrown.p0.json",
+          "mapSha256": "38edfecadf1ec1275504daa3c5f9714dfbacf884a1ed8d3192b0de3576af214e",
+          "width": 1852,
+          "height": 1892,
+          "sha256": "d89433851dad02aa209c51492a4f1a79346af6301afa20ff9bcaf69b3d8b82b2"
+        }
+      ],
+      "decodedBytes": 14015936,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "f1d49c35b51b5b9baccc3a9c459f5629290bd3e4d0b2b3c418aef5b8bd1ea1b2",
+          "29ae4149ac804b5e2010b9bfe12d66154094b347c6c02d3835cd9df8a7c265ec",
+          "0c8d8669714c83ee0bd6574d5c7df51234206d0e65d87bb0c34340fe015bc155",
+          "dffe9950eac94edd9cdf66cc712148a11c616e37b2ed80ccfda518d039641535",
+          "d96b231bcc47b78dfb173478b812650fdb4627f97ccaea532deec13a40d31198",
+          "a19e9c6364f19559c99751aa1b8d84d7acc77f8cf6af3b5c7c4d06790abdfa61",
+          "3e53ec157854330f523753c7308554f18bddb383d708845d8539c35f090216b5",
+          "b55c36ac66ae24eac855fb015b9de2cd3c348783f96d337de7bd0e0cb706b617",
+          "abda96ac988b2548e43805947d4f2a330e1c69f40e44037a9329b0670739556a",
+          "811eb537b262df864d4d708ae91335a73f3d6182c28e3339b8ae649a3b02b72a",
+          "cea5c38b1509b72ebaf64f6aba22bd054bf150d2327db6a15d5b81a47f473aaf",
+          "c28138994974559bca6e0884a33f73df3b9506c77393c57a6911f55aac28e6b0",
+          "2fbc48ae06434da90110996ad20284872e403b8c1c0dd395da307c9f55780442",
+          "16bad9df6e0ee918198221ed0ffb63cc9a898a4050373cfe1afeb066b1f00167",
+          "73374ac01af043ad6615a68c1cbb6bd980a19888ad94b6cb60f8b131ca8e58c4",
+          "8aa73013eccd0d4359c5ae2fdf3b95a55e2a38871e75278009a5660c3be328ba",
+          "90adc05cb6ac84c925fa759e6cf04679fa60641419e6e94d605e92ea9572fa54",
+          "61c0d8ce37e9beeeca4f06b223ced2ff011fed49067e7ff4b7fe4716340765f1",
+          "bdaf7eb0d155de942a4e84f62fa6e94aaf0f38ac7c39cb62e534126cf6249641",
+          "20b52cfd7f578c8cf083ac6b35536d51cb2fd1dbf91bc90b736df931f34b38a1",
+          "c1d8a5d1590f9d8b3f16eea5333834ab3d523b7ffa5e11e7c259bd45b3b17bf4",
+          "f2db5b008d8b94c105b319b2dc827a515251620bff4836b508f26fe72b52a8b7",
+          "80e28e3357274c2306a91ccb1ce6e4fbbd5261a1d09f825ee868ff2cfbd4f400",
+          "7b28d167eb8daa772573c8eee9c0e02e72b838a154aa26c5944bf56414c3ad39",
+          "8636b9d74d1086f9f9bef6cf698576308aabee4c3e2ce17d15c843e3d0360bb9",
+          "ef8f63d41def3af392dec4f45bec9d1d4a850ae661e11333d53c592f7d2b2e82",
+          "e5efe51856229471efdeafd5919fb5589ff1983bf2d672d6481876d21c86de68",
+          "fbca2e1ee1ee1bf9cb517fe649769e97f17fbf1f79783ca07a13560fa17e7a34",
+          "7bd176f684a1b51d9f9211023278a06b1a68af7e6de5fcbb86aec4baf175f8bf",
+          "fe728255c84b90d6b90ea7025ecc56b92c540c1d801c9ba30664bd4d5accd8d0",
+          "96720d336fab8bc9989be3396dbe7c111b62a594ac6ca739375be138089bd205",
+          "5c31a34f2d52e9621a5f9d78082239f2636be8c60034cc48c00275a656d1a4a6"
+        ]
+      }
+    },
+    {
+      "id": "BorderCollie/Red",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/BorderCollie/Red/Grown_Overgrown.p0.png",
+      "sha256": "bf80c4a0c83199237fa22bec25f402147b6e49fd0785ee3e6ef113a39e7af402",
+      "sniffEdge": 279,
+      "sleepEdge": 277,
+      "awakeFile": "Room/BorderCollie/Red/Grown_Overgrown_awake.png",
+      "awakeSha256": "2e624166c2b3bed3023d463df864ee3991e213a8da68ec4a5f068a194636b9b7",
+      "sleepFile": "Room/BorderCollie/Red/Grown_Overgrown_sleep.png",
+      "sleepSha256": "53f4844adf9acd99fff0346157f6f844a19afc3db98fc081ec3be5d809c5b027",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BorderCollie/Red/Grown_Overgrown.png",
+          "sha256": "0338342698769e93708183bda8de48f832c2fb0a60e3afebc2f961bc4f5c072b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BorderCollie/Red/Grown_Overgrown.p0.png",
+          "map": "Sheets/BorderCollie/Red/Grown_Overgrown.p0.json",
+          "mapSha256": "e6bf081028ea12893ff73321b758eeae6ec1e9b231ad52795275ec9f87951a39",
+          "width": 2016,
+          "height": 2048,
+          "sha256": "bf80c4a0c83199237fa22bec25f402147b6e49fd0785ee3e6ef113a39e7af402"
+        }
+      ],
+      "decodedBytes": 16515072,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "928841c0670ea45211797126b30c0e8dc1f0649e743be417810ca4b6ba888acd",
+          "f02e97b288d54c4922fe5a7d5a5eba1fe08635fae83855bf5c65194e8d19619b",
+          "e2c5f6755eb1faa95d9718669433cb8f7e126736d835d9d774f46b2ead8d912b",
+          "053f618b6f3d47c8ec67fc05d5f9891d726e8405a0d2ccf134bd83ae09227c5c",
+          "252ee1a93c65cd3edf126f8ae3cfa3cc0eb6435044e5ec189e320e05e28018c4",
+          "9e7723236cc0eeeb33edf1f168c0f9b4edcfb290e993599ee15e154a08117f5c",
+          "3d330c564c5acdc5b590428ea82334c9e8d85c48788cdd1a44e137baa81e11e5",
+          "1150c80f9d2e8a549a712c59af2bd1efda242fdc438dca848e239733ad55b95f",
+          "c0f613360d2955b45b99ca7161c7a5afce9d5524611add3fcc00e5c9e2f95f7f",
+          "bc7a57baf01810c3fda18f367ccfac03533b1167abaeb9887f4cc44a0d848d7f",
+          "0c06b91c551be54bac7fbaecf48238b3ac34c8c1395a21ab9610bb0986df25c4",
+          "d22c224f006ec824b37a95456ad78dd812e1dec9f736d41d0e777afed85e4de5",
+          "73750e49ab25ce272905e97e51a722ac87cbd116d2f5f32792d56a73e0a46da7",
+          "0979d7648ff3b0682644b2334323dd3637f4772039989c0a36d742aaa39bed87",
+          "76cb43fe4580ceefe7677ef6785be73036ccb68d4f36e101d86c14621832065b",
+          "bfccf7d64452dd91715d01f7d5f0c06fe65eb0b92921e701c22b56f0b816342b",
+          "0d8f33ccd529618f895bda3223a42c9217ce8f35264e730e41b13aa9a03c7630",
+          "d640046066d4634a8934d9b149e52c5ef64768d8229d6c855216b899d7475186",
+          "9db6e787de5bbadb427c811da32261e99a6056f1041cd51eec77dbadb66f4802",
+          "5beea057eb96c364936316f34e10cfa03c4ebd2e1182a61ed67a3eb08f01d44b",
+          "46605a7f498265d1e79d4ca95c55cca057bcac74a7547fb419f47bb30b7e8ebb",
+          "fe36ba5476ed0d12793c410c27a57aa8e3baf8df71c3c08a69f97901ee6710d3",
+          "a906d04be9d7cffd98de5e31ba62f86b40281568248924d6303bda741f197489",
+          "4fb01edfe11812a256ea1c0096d64d2faf33b48b26867850921ab324e39acf1f",
+          "09e81f67b86631e506a6c4ade7b53f3d4d778843976d38bdf48040693ee949c3",
+          "920d9ef80575ee29edb238aca32132217d9ead0e9a6559ac97f00a4cf5f77e07",
+          "f2eff7030871fc8966aebed325b0810f7603f85d22591660418efe56bfa86863",
+          "42f0809f570290c76e26a25c46900c8d1e7058c859ced5a9aaf512fd1ffc0d87",
+          "e5db9b1b4832f0820847058c25ba2a134c72361acf1ddf8b8b0f463c99e7752a",
+          "46bcce072978fca09ac124c1e1e837b2293b7b7338fb9131310327922cd91d33",
+          "6b1b4bf6bf7f0658d62312ec858b64704eb30497bb1ba89d6f7bf6848c66146f",
+          "dc202e21c7ecd0c49c9b8aec874aedaa5758d593651be8b68f9b5236f43dd36d"
+        ]
+      }
+    },
+    {
+      "id": "Corgi/Red",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Corgi/Red/Young_Overgrown.p0.png",
+      "sha256": "b40a3b9fe540a3a0e4d9d1bdfa3b042bad513fd6568c5c0e0471522f75c4c7bb",
+      "sniffEdge": 243,
+      "sleepEdge": 234,
+      "awakeFile": "Room/Corgi/Red/Young_Overgrown_awake.png",
+      "awakeSha256": "b423d8ca9278d643b0f1ca4496d9a3eef88f1c2b0a6268b9293c5bbddb935130",
+      "sleepFile": "Room/Corgi/Red/Young_Overgrown_sleep.png",
+      "sleepSha256": "6229a0fcb51a4c5318e1377caacafc96a2d219d569ba954b06dc4c6a484a6f6e",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Red/Young_Overgrown.png",
+          "sha256": "5be7aad1bfa4cdc68d1f4f4b9c700c5dabe502dfabf24ad37452c89728c76995"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Red/Young_Overgrown.p0.png",
+          "map": "Sheets/Corgi/Red/Young_Overgrown.p0.json",
+          "mapSha256": "81ed4c46e396ac11ff8919f02c79595cf348bd9cd9b8c34c33c588f050de60bb",
+          "width": 2022,
+          "height": 1228,
+          "sha256": "b40a3b9fe540a3a0e4d9d1bdfa3b042bad513fd6568c5c0e0471522f75c4c7bb"
+        }
+      ],
+      "decodedBytes": 9932064,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "7f04352d58fbf3f48ca2fc0f7317605feb5f6b14d74717883f0d7bc924642169",
+          "f856587615d8e14d9e1ee5d8dd793953063692f1a5af6421a811a925c2309338",
+          "6a06f0e5bd9d31a54e26d70598f8413857a3cf3a3f30da757a816a00d9eb75f3",
+          "1e7da8debaeaa110d768be99e58479f168e556bfc62499a050d31e125b677fcf",
+          "ff2bdc3d1f78b903902096947fb26a7adb6613636aadd46148632d400dc35173",
+          "f5f70c5cad158bada07497c6ff99f02e3169a18104a14976ffa9bc3325bf85e4",
+          "39485494bcff0cde65b80a4dfa7097e869eb64e2daf7daa4eb55f4e7edbab39e",
+          "792d3228c6cdfde16c35d4ca51e61c3fe86f4b0c6664f9136ef5ebb9af47a6a9",
+          "3a705d53cabae3c35b60203d5cf71f3fff2561f49676b673e62002e23c408899",
+          "fd283069b6dde40634a2fd493f84326b62aa019c21f98c9e569d2db02647467c",
+          "d302b4446f10f5628d9ebff4144bbf5d0ff90bc386bb8c0c7eadcbc69bfe56f0",
+          "3e74c5913c8f63978da0ca4cb71653dd5231661156aca58ba3d6be49118dfc5f",
+          "3b1e3cca9e6d04516f5d216a77c485e0a8d52a82253a5400d34fa23b785525bd",
+          "cc285750a934eb016448862001c809777ec96ab8f850a1f88da29338ad587b86",
+          "21e34c9db240bcb0ee474fe269ce8bc89ca82b0ef76a15b4b86170fd3c70cf3f",
+          "a582b6ff8e40361d3c43d367c41e189c24069272ff3bbabe6cec5d7771474be4",
+          "c544db3e8c455e2a62b3a0a64ac7460663d8ee2fe3873e26708e75f0dd91947c",
+          "76d09c7e08c73ff0bbd38e95654af9ed37c4c264713efad51b795dae86327af1",
+          "e88559fd5994f656fd89468646ab2b2f95523d9bc2bdaa60dd064541103b7ced",
+          "1af5947ab5042d31a3260d5ef0309423aa69e7d0d2c077a068a2eef7973f3485",
+          "85993a321d9907928095508b54d36fee9b05863a9523d4d7326e0a25f3325ad7",
+          "7766639ee7abc8f9132e0e98f5c978a618fa1ec8b7c41480245d30d8644ca06c",
+          "4eef69cc68a7d981b8a8faebfcf2ec3ad25a6440071e779294dab3b20cfca28e",
+          "702f32a0a52f2a4396fadaf6d9cb4b778ae3046e47dda05d271f7fe3b197dfa2",
+          "0e8fc4caf9695d35245d48d23b639389e42be782eeeaec4c6281db0c966f1b9b",
+          "05cad0c071abfa43b93adc2bbfa0201b708a44a8c9e8e431000fc313eccb1b83",
+          "54cd9bf4579df5c70dc1f86e0c3305737d5a0c13e415297e4d223eb15811ceb2",
+          "bcad62bc3922ab94bd325ca83491d49c1cf1926bccd02688717ccc2f14a89c60",
+          "1f7770f6b05adcf6225fe94bac245c6f38584d96565476e33600badfdd7bf038",
+          "3545f8ddd43be3214e23c100b5556efcb70dbad1c0a13079198c687a8f324567",
+          "8a288f23f6803a2ad1661b348f538caff7a59cd1a13c056665b8c437a30d463b",
+          "b20c21ea11f22429b81f4f6a30e1d813d295191a4741e815a2e88c71e18d543f"
+        ]
+      }
+    },
+    {
+      "id": "Corgi/Red",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Corgi/Red/Grown_Overgrown.p0.png",
+      "sha256": "0db3682abb8b493ce997c8ebf6282cf37842cd869bfabdcf49a852f9307d6c2a",
+      "sniffEdge": 261,
+      "sleepEdge": 254,
+      "awakeFile": "Room/Corgi/Red/Grown_Overgrown_awake.png",
+      "awakeSha256": "5ba5af11204300901df41f5605dac341fdb8ab6917560feca292ace318d8c08e",
+      "sleepFile": "Room/Corgi/Red/Grown_Overgrown_sleep.png",
+      "sleepSha256": "29c4ee4971863004c6bf0eb62975c7b7c95db7f9d31eae54dad1f6ebf850c8a7",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Red/Grown_Overgrown.png",
+          "sha256": "7c705622b344d7a38a75e98ed9aa570274c95ea5a9e1a13fa832a929df27670c"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Red/Grown_Overgrown.p0.png",
+          "map": "Sheets/Corgi/Red/Grown_Overgrown.p0.json",
+          "mapSha256": "af6c21f88bbb9a8d53afc2bf351c1bfc03ab53cebe3f8e7f38c21b54171a0413",
+          "width": 2008,
+          "height": 1864,
+          "sha256": "0db3682abb8b493ce997c8ebf6282cf37842cd869bfabdcf49a852f9307d6c2a"
+        }
+      ],
+      "decodedBytes": 14971648,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "98923ba87220ee6c7e4c464b7d3ada71c801558d1b131339daba73a4b5c30ad0",
+          "f8facb6998772a0bdb2e1b9314489a4262f34f80f23992580ca9a95beeaf7501",
+          "79b6747c53d9f2bdb7039826ab883e688499215088a7257db4b9c24ed81cfdae",
+          "2fe6910cd4321c8563d2af9faef5d56b032e8e3b00f281c0dac13781cc1bde4b",
+          "237fc943b72c03a3397e6b78b8bceab37709164b26ad3d511aaeae937c4c39e7",
+          "295103ad7fb73a24eed97d13ed968d8b81f1074f20e324278fe1b127f4765dc3",
+          "cdd8c11422be3fa4c58888dff85ee336da718cc236734426499a54d06cce3e57",
+          "efdff11121b4e983ae33f34bdad49e9dd08ed9da14dddba9098b02459edba7ad",
+          "d1d8e015614638cf5f2bacc7a92c2dd16cffa966c5cb654b44c6fdb7fc198474",
+          "0fbd44db5b8164dd69680c6e5fce322cad645b8b39fb83a71a43f88cc0f53d3c",
+          "67f04f357f0a4794b5237823fafe4d103c13bd5cca61be12b652f359afd7086f",
+          "cb140f95706055f12750b572284096e408304cf6240607ad84c893206bcd0e21",
+          "cf29900e7ecdc98147ddb7a188ed9d28c2c26326a02e3d3a649b125c46a9ae79",
+          "c88fc21924a3cf77b1f16cd18c47c45e9b4d0336dcedd1c7e396cb62c5641efa",
+          "bd57d742d83ac88bd3bedcad5271edf4ff790a907d6509dcb5ba9b87f04fb84b",
+          "cefbc0861770c5b1b86a4e6587d66ef344d331e8bf3c55fac4fd505656706b2e",
+          "3e127980a58e1c54226a03d0b046b6abbeca3c7960ac63cd4469351c754ad9d5",
+          "4d911d62d885e192af553ed1384be39515ed539709815fb511ad6277b9fdacf9",
+          "593c7f5f40b350c983b900bfd218ebd46318ca45e904814bc190e3c6fca84633",
+          "31f5a3641d61b3df361f889db63eedb4e30d1d4939d318e574c9fa997993584e",
+          "702cb1286078d76b9c1d30efe064ff19b314fdb6bd38e6e62d0669da7e5318ec",
+          "f63600766fc11bacf476605d8fc0f5a983954cddd25322619a08097f677af32a",
+          "f57a8e5ca329ff68524deb27b07607fa0519f75de82c2a84bbafd0a10de0683a",
+          "d4fe5a57843ca9e687a02610564e31d7be0b3506ad7d77655014ffd25aca8e53",
+          "ac4cdfd8a06d6d92e1cd27cc860a6e74e11a248f68693fa7d1d5a10aba090d13",
+          "3d9cd5504f119736c1ef6c44f5006409f1601981350cfebb9035e923a3321c14",
+          "b6ef915c2ce2f742965eeb96a90e2d5eb05f646e4e633d2582fff36f697bbf19",
+          "21e3dff8e7c00d1ce5f4896ca2109e0c4c3e7f1ba344c1eaae278cc869a4c65d",
+          "5315a1b315da31b94b5a9307bfb170d56d70fc17f9f4b5fd5ac64e39c2729787",
+          "a0039d1c5603366855595ae63295c5a0a3bcb05d6a6ac4fd26fb5a491883310d",
+          "db8129af6cf469d23258e0d4a5e7c5803e1066ffcb5e59581a0a678242fe06e8",
+          "4f666d89d48a0ffe67b1ecad92bc3d5d1abeae6e1a77dd34869e8b2979d8b177"
+        ]
+      }
+    },
+    {
+      "id": "Corgi/Sable",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Corgi/Sable/Young_Overgrown.p0.png",
+      "sha256": "afd29b7979f73db6998240b8135b30066804e1387f31afb7c5feca7531a6699b",
+      "sniffEdge": 239,
+      "sleepEdge": 232,
+      "awakeFile": "Room/Corgi/Sable/Young_Overgrown_awake.png",
+      "awakeSha256": "7569cbba29179b59e05fbea2759e8761a855ac15171d9f8728bef0de4b8e03c4",
+      "sleepFile": "Room/Corgi/Sable/Young_Overgrown_sleep.png",
+      "sleepSha256": "f34062279058ce6ea8f1d692ce23aff2d3529fdfa14d295983355c2d5436e55e",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Sable/Young_Overgrown.png",
+          "sha256": "9e8aa68370fad4f1932434b3ff4b4f65b177daae796ef9bc8ea3b8f038b79351"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Sable/Young_Overgrown.p0.png",
+          "map": "Sheets/Corgi/Sable/Young_Overgrown.p0.json",
+          "mapSha256": "88bbd04f57a1e54a9bf37e52f557c94f497eaf1803d82495848bf841b75343cf",
+          "width": 2008,
+          "height": 1222,
+          "sha256": "afd29b7979f73db6998240b8135b30066804e1387f31afb7c5feca7531a6699b"
+        }
+      ],
+      "decodedBytes": 9815104,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "4d884ad83088777e09701744663f108dd55bdbcaed00b2c83cfb7e85f4cd382d",
+          "0ebf8a3eccd940837a1979262747375d90dcd3834b11ddbea06dde1a03d73cd8",
+          "762850540fd81dbbda44f5814a2408842bbc5f7439145a5e838b9f4873bcc417",
+          "d6921250cbe650083c5bbcefe1e7e5f7692b17b992e70cfd0b93f019a256a158",
+          "5141c83f15feff4a2029702eec018feb3af74f733cde740588f4dc3519143dd2",
+          "e71b2699aa7dd33c029c8c402b3266ce7384e446db435b3434b49fb0c615bb8d",
+          "11f244ee4c71532643f9c5ca9b856804f410d2dcd30b0988e16998aaf814b1ac",
+          "bd744e25be45bd1bb62b4d7d16bcd2d0c1a21a543ade53d4dc8f0b26f9e8c757",
+          "f9a40a35cac1700d5dac88ed8a0a7fccef776b523607ded5024f1585aff4efe7",
+          "c715b2c99b70f670d82b784fb479d05cbb002e204816f49692a5aa2fe67de9b5",
+          "16b2f0affb83c81ba1b4fd0fb367252ba2eecee09c0f3e19ceadc5090e5778f5",
+          "8e4366da4e8a1fb4f9ebb5ca6dbc5165f6f01c6eabac32307ba8dc031254fb98",
+          "0e1a4fd07daf1a9ce7994dcce8b6c8b0621d03341eefd51f4ead3d4beeea8360",
+          "e605063ec56e099f0693ce298f2251df5a80bc343d6d2406940fed31e1c2ff78",
+          "2696d0ecd6f9cbab7601eb71236660d819aa89af9761acd6564211b96ad9d729",
+          "27c9c5a265a7aedc1e28b161a65e942463e0a3736320be2bd2837234dd423a9d",
+          "7bc3439e34977e0c537655fb363f8a3a23fe6b321db01e638fef96b2c8d527f8",
+          "9264c994b6c395d1f3ef56c6590a592d184939bb2a08b334ac6e7cc1196e0b89",
+          "a011a187b4e54d59dfa3aafee9222790d284ca99b38e3b8f9dae8fe9ebfa8ff1",
+          "e37739f043b755cad83b57291823b4fe7a95f1368a3f454e51149c63bee3f133",
+          "12ba71a27adafcc2c2cfe1da202fb2ed3a6acc3e3e00ca5f23ce08ff12364ec2",
+          "f4cad456fec1eb53b84aff65fbf87d6c2c33eed81c73437a5571762831e6db62",
+          "4760a47f218c8563b9958d32b27d329f65270de88253315764f6ef7a2fd94286",
+          "df4a7d0bc649d3b66c7cfb51f4f2438a73f855c6d86562f1b352503394eba0ce",
+          "b757115e600dd660d87b62b5c7b04b43c8ff63a4cab9534051b749c852a14129",
+          "a084cfdcd6d70c37c0b6bdd9c91bbf875c67133aaad2ec18af496a64fedef109",
+          "cc2460a5cf2f5dd7ee3831533fcc4b2d668ecbbb6308ce065e2b4c20b4e0ea91",
+          "c34efd543f9091ca6bb69e6480f0154abfa3f5adec5170575bafefee5735b64a",
+          "c7a3fa0b5bb9eb0a2728c3d18b73b5299d7abdffe55dc9ab866b14ea20abf9d1",
+          "17f3d957aafda7fb34c174c29a0baccdcf8c096c1a17852f52bb84e15405388a",
+          "95ca6564f5f7fc470d2623809ba815196b73655498d0635be6a750969405ca7e",
+          "b6946fb2726c57ce4fc057876a7316fcd85d7cbfa3aaeb430c150559a78b4e90"
+        ]
+      }
+    },
+    {
+      "id": "Corgi/Sable",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Corgi/Sable/Grown_Overgrown.p0.png",
+      "sha256": "ffede66075abda5470f0d91fd1cbec3a42c63a49c2bad155a2ad596b38431cb3",
+      "sniffEdge": 256,
+      "sleepEdge": 251,
+      "awakeFile": "Room/Corgi/Sable/Grown_Overgrown_awake.png",
+      "awakeSha256": "104fa42a826eafab5e2aa18c230fbdca687a4408ad99c41ebdfd61541de39bf5",
+      "sleepFile": "Room/Corgi/Sable/Grown_Overgrown_sleep.png",
+      "sleepSha256": "d2063764b45dbe7c80ec87b08bd0f5bd623b6d2fb995d135c8ff14e890c52835",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Sable/Grown_Overgrown.png",
+          "sha256": "4dab3a1fb3d5356852c7770edee6e538cf742635c9c8dc8c1cc3f967f5d15f0b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Sable/Grown_Overgrown.p0.png",
+          "map": "Sheets/Corgi/Sable/Grown_Overgrown.p0.json",
+          "mapSha256": "19c1c0d30e167ba5dbcd8ec0e18e2b9456a52e01139b3a0dae708004f025d28c",
+          "width": 1878,
+          "height": 2014,
+          "sha256": "ffede66075abda5470f0d91fd1cbec3a42c63a49c2bad155a2ad596b38431cb3"
+        }
+      ],
+      "decodedBytes": 15129168,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "7f4136158faa4e91fd41050f8c3c8f6b4d85e3d1846d9cea4c19a4a141c2bd30",
+          "3bc91dd2bf53b7baa29bff8d0620be661c2dcb7e701635eac7419afece6c907f",
+          "ac7449bc233eac6c61faaf19089679db94f710340fb2da3538b2aeff2bba0936",
+          "c60dc620ab939d872a8e83dfdd21a0c6fc34fc54497fd4e02f0c56f894d84bc1",
+          "b5002fbe907083ec844fd1e897b1d30492f2314a4d9fdde4f359feef9b956759",
+          "ab21435a88f8b776e1cfb5cc9503cf1fe3c371d1c4b4da9d9f7ebccad349c7dc",
+          "d7bc061b104e1e4066e8d730cd4ff3624200118f68d6a31b780f2cce2c42ac6e",
+          "27c3bcce6d2892ac674bb35e3d20caeea33cc156fac82fbdce66f1a07f98690e",
+          "4bb91259e882bdcb0cb6b0b1ed782adf44b201473aadc0e7c79620de771d418b",
+          "e62d116cd956f369e35623d1bcd2794aed1f5a1b9670315feb1c199da4ae105b",
+          "8cd3f2b0c4485cfd0fb3a51433b5fa49d391523cf2a15c14a5267e6a2a068a3c",
+          "19a64bfb935ef3ba47a8b915f94c8e4306745faf1bc4df08142ca9cca421ba31",
+          "06bc700e83a1d0ff5bcf52d04a6a278bd2cb6a4a5b344409b587af4772c2c89c",
+          "4b54e14288cdaba1555d1d67230864bdb5cdf3b36f22e4f2597015062b860e33",
+          "248bde342c3b61a8a478885eaa21af6d4742ff4dee1077f04db4ce8c3ec4928d",
+          "5136173d02ebaf705a1e19f2053b167b8cd21420f3fd48a324474ddb2c66fb08",
+          "cc0bd6b63244fddf2bd6f753334df9a8c8bfc5eb8cb65d3cacb46c112291aec9",
+          "5f865f3fa41d59f3a1c93898f345e0e969e7c4c0fa02312ffcd2f912e6ff1edb",
+          "4331dbcb0be963d7363baa9d83ea6cad3dd5ba5be9ed118a163df560255416cb",
+          "0bfa4aa608bfb29981ec26d8031de9bac634048870a2b90aa4787877832bea13",
+          "5ffea5ca845eb3db3e4b9783852842d97fd9cf62a27aec36ea00a22839f4f15e",
+          "3f21c81d6045e512c0d815a8cc0ba4b3045505c9fb3bc1406fa449097802cb94",
+          "9f484efb406d14290397a0698753c1fe1b510d2068b37e79700a459535a109be",
+          "5f60758302f96a631095fc6c8ccde084cba942abb8af4734b64600524560be01",
+          "7e494bad189beac111de4cd8df445cfeeab691b74152b1c89cff9d8ea5c08e93",
+          "a105caa4076805744fd1a883472abc14b4b0f5ae42048f1f9f50c1a287667833",
+          "b24612d631fe166a78cf0e77d968d6de4bd4b20cd84899296bb39da2c980b713",
+          "4ffdb08ccc0376be2a1d680ec895b9b3e4a6411bdc8be4b0f43d0c9d65328c5d",
+          "6d9c9386437733e7619ad176e37ee6f2763481e07f39d6ea8db0d9ff6fb8b255",
+          "d5637cd277d8a1eb69cd98284f9f732fabbaf3a68f0f5a5e5c8f62b17945c411",
+          "404108298512817d3283bbae04c28367be24b0007993e0fa4edf202768091bfe",
+          "f5d5c9fa0b2672ae28884d70b5bda7d3cfc9b6704f650d29b00c661b2b615bc8"
+        ]
+      }
+    },
+    {
+      "id": "Corgi/Tricolor",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Corgi/Tricolor/Young_Overgrown.p0.png",
+      "sha256": "fc1196207b06d7cc79eb8968637a615b7aba8cdc3ce8b8a68f0eef6c5d8727f5",
+      "sniffEdge": 245,
+      "sleepEdge": 235,
+      "awakeFile": "Room/Corgi/Tricolor/Young_Overgrown_awake.png",
+      "awakeSha256": "5770f7f7851bccc45140c381770c7ff702ea44f39bab60834e5500c8dde9cad4",
+      "sleepFile": "Room/Corgi/Tricolor/Young_Overgrown_sleep.png",
+      "sleepSha256": "2ff0996b5c827b94082c13d897a227a4cf6adfc2fade0ff79d0a3551fb1d3355",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Tricolor/Young_Overgrown.png",
+          "sha256": "2316fc7b4e7294e3eac6498fdd12809a68e6833845b2f782383f1282baac2597"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Tricolor/Young_Overgrown.p0.png",
+          "map": "Sheets/Corgi/Tricolor/Young_Overgrown.p0.json",
+          "mapSha256": "2f95d3f74930609cdb9d4f89a8fa29a09c48b173b42652ac5399dcaa1738ce3d",
+          "width": 2042,
+          "height": 1234,
+          "sha256": "fc1196207b06d7cc79eb8968637a615b7aba8cdc3ce8b8a68f0eef6c5d8727f5"
+        }
+      ],
+      "decodedBytes": 10079312,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "6ba20a0f16556bb8d89e8c99a0fbc48de1228b548021b5df5100e97cee2b07d9",
+          "b9a0f7baa728cf557ed28bc33609f82a3620f1cd36c92520e9e2831d3c1b57c8",
+          "4077fa76a7b32fe0809b7cf56242cd99c67f5130d3f35fc92e57cac71e62771a",
+          "084409a53cdc5c62996072a1a6b8bdddc628867d81a477d4e4d5f2d92a52a92f",
+          "a0e8bd27c4d786f64df4336858ee371373fea6cf8c422ba78c453d00fea9cf61",
+          "2b8397173527f8b9367e16e6cada3145d760e1b549233336b4480e86bd56eda4",
+          "166363971a796327e7a097356faeaec13dede3d94738f6c3516ef5892ea3e268",
+          "708ef85c61b7105e404702c3e93e4c01d4b13be7224e280063a4aa9f42917435",
+          "1c5f11dd23fda96061501d3a0dd20f54ee630c8370232227480d5e4123a62b94",
+          "c7f9e60dcb9f817738565c4f7a9900949d7abd11c8b397c44162647468d059df",
+          "313f3f1f38b71d2691ff1db048a71e8a3bacfee8d0b6f9316c38b6115da8d8dd",
+          "f19a05e44b7b5f62d2e684baf0c79dd481f6db29fbc5fc716cc3e5fbe5d84a69",
+          "7068efdce4c06173a367f54f2736afc338ec69feb6286113d756af9834271308",
+          "232f51a475f571f7491bda712100ed704534fdee638b083548e3b031016f39a7",
+          "eac3820de09152fcaf216309ebe00bbd1a4e2e386599c056092f9b543c1e1cff",
+          "7d51b151047746948cb85e5b8aa74b2bd55248bbf0df41de3cbe5422ea04dd85",
+          "e84811dce9710e3a5af1e7bea681a364b00266e1373ae1be1af9d4e1fb5f22b8",
+          "080d80f21f1e4206a681ba02c839533f7aa41757bfd8d4b7c0ba6678180a361d",
+          "883842bc864c84cf57fd00b85c50b23f38c9e47560dc410d8029916d5f228966",
+          "f3b04408d6e6164d5af38fe25607c5484627f17db33a483a50cfda476cd677c5",
+          "55e87c00b609841a261404b6163ceddcc0172621f56d1b2bb9f987ada091ddb1",
+          "525d248aac85bd2ac935ca7b4befc9f7b29cb60f5698e7374da1d2d6b1981b7f",
+          "a2e22e8862123298da02c6a7b7d260c7161df031eb30852e63fac2da0984d135",
+          "85e32f976a66285402136e0c104c7eb7339f767a090e5fd52a8a502873a21ae6",
+          "923bf2fc470677ceddc54d532aedb8eef12f61bedc4884ca743eabb51b94628e",
+          "5447bc60f4e54de01fd9cb5dae47b65889759acd02ea555ba642e7539eb64447",
+          "e424fcca619ab0619fd2e547d9512b5eb82b9d758ca15fbdddcc385b0b973a57",
+          "3a33d8daa1b0d6cbbd746721c25a979b58bf14e237fcdbd930081888ffe36f24",
+          "cce52d0065cafde482fa8d06049266783da551052f2d3431b972713f6817590e",
+          "a749b5ccb02a083e5f39a173503648985428ef07e9e12391314ee1357286951f",
+          "af148eae13c3dcb888edd3eff5e4992788e5e980ff8fabf30b0b6d2e0e47a6ae",
+          "e077b90ad008a0c3d17e83e4be08974a4b25b3c9f7826c4c7029449e69cf96f6"
+        ]
+      }
+    },
+    {
+      "id": "Corgi/Tricolor",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Corgi/Tricolor/Grown_Overgrown.p0.png",
+      "sha256": "b016bd2d2f15a5de94f70bc6871bf9e7b7f34f1ba5b41ff46787c027a75e04c8",
+      "sniffEdge": 264,
+      "sleepEdge": 255,
+      "awakeFile": "Room/Corgi/Tricolor/Grown_Overgrown_awake.png",
+      "awakeSha256": "5976b30378b0eef8fb83333dae1ad5e3d2783ad63144bf755cac27c5432fc6b7",
+      "sleepFile": "Room/Corgi/Tricolor/Grown_Overgrown_sleep.png",
+      "sleepSha256": "bf96bcf442f5362e87fa57dae11fd0a7625f101ea7978afe025649b86dbca478",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Tricolor/Grown_Overgrown.png",
+          "sha256": "195b3c6d15fe724bb941b27e5c3c7763039899dd0b08133e82c9e8ecb4e34916"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Tricolor/Grown_Overgrown.p0.png",
+          "map": "Sheets/Corgi/Tricolor/Grown_Overgrown.p0.json",
+          "mapSha256": "361a02cdc5b56e1fb6c6bfe45f721c1557ded1d9664846d2a09067f6ccfe0d06",
+          "width": 1872,
+          "height": 2036,
+          "sha256": "b016bd2d2f15a5de94f70bc6871bf9e7b7f34f1ba5b41ff46787c027a75e04c8"
+        }
+      ],
+      "decodedBytes": 15245568,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "7aa5cb746bb47c56a0c7b2503fb73ba32f1b2d3ed85759617632575642b6897a",
+          "d0777deb26b35ae20d4bf26d3fdbb48b83bd44a251849d36e39ac8386a1587a1",
+          "a2235fec3afdff4514dbf4198b1c4fe4b7d0de8617b372ced1a90e572b08b99e",
+          "8823773f9db1feeced07d26d012647a6261c387cf8cb90f3e9e751da77ae16eb",
+          "63149d23d3eb3748dc0f663fed964f49a8541df6572839a757694c36ebbbdb14",
+          "e731beaa7c933f30ded6f6a5c14bb179ece0e6ca4b52e78467210a1881e657e6",
+          "24d660422d9c6fb621600a666ef587e53018ea04f70ae8c16f6b607099b48f59",
+          "03e409aba2da4af915d0edf7cc3ead8a52fb75ad2b2de311677d0f990b68deb7",
+          "7a686edd7b2f8c577350ff54aeabe8092378374e44c8f00806fb5fb16a956e4e",
+          "d208d182457e6d462d9855f13ae4875ed166f0434c576cb92b05771543d66040",
+          "de79b5fcece7def7534a70de114e419dbb6abb33f82a7beb01fe013ca0833815",
+          "40d3d7f9adc5047de1a4e3e95eb33e2a71055e011cdefff0b1acb0a065e6fe38",
+          "4dbcb38745df82e5341ae4ff64c93121dde1e5c17b12a5c95c060355a50eaee9",
+          "9b74d32408de3b243e564480fb30a9fb0b211a2075d2c1ae89e5da2403ffa9f7",
+          "9855314c619943f67ae4b1c820eacf51158417361a1282f7300f350a38b6d5a7",
+          "8e9e32d9e86ff41dacb0fd7d610d244abf568524be15644b2692e2e29ae3a2e3",
+          "9265613345668b82107cbeed2dd23eea7ed791928cefe25897bae77d00e983a4",
+          "2b722d01a55745dc052eca8a96faf975c546dc2f03dc36b17c41cdb3ecd552da",
+          "2fd779d44671d51bf3a6fe2b35942fe4f55f33191007c96914bb8d91749631c8",
+          "c849738f51033278cfb613f4b70b6f2079dc5a031afc565ca2aecc802a712dfc",
+          "470242eb161d95cfc17c67f1a43986f9656cf19d75a8d1bf5d0cc124e2133593",
+          "6f54f3475546d14adbb06b1fab88f5ce34d1109b481b18467a750d21f4b51c7c",
+          "1bd66e7708242c5f4c27c592a923066d0b09296655ab1438456423be94ef64c3",
+          "62d19a442ef59bde375d60f06108408e9f7e8021e036068dc644ee0baa518795",
+          "4b156e96df9868fdaa9670f796b8e10b114bbb5bf32bd870c9f8479028e4d17f",
+          "8118c576ffe3150f39b9665fdbe693bf520a665a4fcb32ea64a65bea94b5772e",
+          "487f15701f06b38988d182546a0c5e55e3ed1ecdd5893479a19aa9c9529d11a6",
+          "dd3f0bf9e141f9e2a10cfea47fe5cd5effa43467730efcd66a3de704b592b67c",
+          "94d2564a63f16f5679313a32bb37bcbad5ff7e389ec3e43450c00b5f9d012d1e",
+          "fe26107c1ecc5320771aebba2ffdb46fb9eeceb55c319e1cd8621cbcbd281195",
+          "8c8acf5c141fadf177d4a4b316ca5ee400f7ba98e7d2df031ba34f56e13bc546",
+          "9f493581e8c626f5a6ee613790c8213dec00fdf44d3920389ede219e8ec880c4"
+        ]
+      }
+    },
+    {
+      "id": "Dachshund/Black",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Dachshund/Black/Young_Overgrown.p0.png",
+      "sha256": "a0724e435e9000c1f34e0b9175b5a5d7bb300b5d61e5d00d6152afee844b0bb0",
+      "sniffEdge": 237,
+      "sleepEdge": 237,
+      "awakeFile": "Room/Dachshund/Black/Young_Overgrown_awake.png",
+      "awakeSha256": "6747fe0e9e567cb0c27e3b09d3f7228dd384d5594e831bfb4077435db2aa0391",
+      "sleepFile": "Room/Dachshund/Black/Young_Overgrown_sleep.png",
+      "sleepSha256": "37fd6ff84e29f752645cf1ab489e979a902748d18544e30e4c1d394089764063",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dachshund/Black/Young_Overgrown.png",
+          "sha256": "194c890ef835721ac7b00c48b16a8fb2299003c34ac42778ff53634f7b995abc"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dachshund/Black/Young_Overgrown.p0.png",
+          "map": "Sheets/Dachshund/Black/Young_Overgrown.p0.json",
+          "mapSha256": "58e0b881e330fc614cb0766564cfb2cc52e99da37853d1ba2be3c54d1686df4e",
+          "width": 2044,
+          "height": 1066,
+          "sha256": "a0724e435e9000c1f34e0b9175b5a5d7bb300b5d61e5d00d6152afee844b0bb0"
+        }
+      ],
+      "decodedBytes": 8715616,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "12dfff1ae832d0540cc38f6f38924ee35a38d1f308be09e127a3280773804fd1",
+          "adc19229d5629bcc15c662a2e1d2ae356aee3c791f47439bc4fab540dc7cc6a8",
+          "c2ef41fd2d281f22d7f82b9056fae4136b393bddd308eee7ff7665f7d8fe43db",
+          "2c26b9d60eaa7dd4290c798027234824f5f8b4362079eabe31bb405bb9d1b756",
+          "bef7c186bc324cf77b48a39e184f016e469eef3377e827f06ae870563cf50c14",
+          "f41be399e5488d2d3e40dc02c5965f4f92e733e9ea24b849135d696acb7103c0",
+          "34d691bd5447eb2882860ef1295576d528b6661b7a9041ef2f8293bdf75364d9",
+          "f121892f2c319d8ac51986076920c923cf3597fa38c40482f44b03ce6f0a5b9f",
+          "82c597ef9170835a328bd2f52826b650807bcef49636ca5f8c31e396c880f7f6",
+          "786e0770dafd15c2bcb4de20e19f5ed819ae92bbdaf925931a234374896d0d3b",
+          "20282ea0d87276b0ea65cf8f4e6beaef29e5aa2ccc01d33013ca739765a37a89",
+          "2456671f41c15eac6b120494b59b60ab2e20fb0c7ef63a70098dcd772f8fb1f1",
+          "2d5d3e8dacd125e7f036376e534a7a6d17fc9445dcddc7932ac9e323f6e8727c",
+          "02434cff8ef6ec22f7b26d6e1445102ef8504d17cf5a726db33ee65875306309",
+          "ed440a0aecba59f996270e1d80c15fd4f6948cbd917a5237cf31a6cad644daf4",
+          "cb98b36ce9a77eeb10f201d021c619261226cbcfe7779ec22ec491c102a29c66",
+          "e2993cf27d9eaac47286889ca9b289eb5b2b50c898bb8fa1aad591b97a8b84e2",
+          "3377141653f75cc10a1dec9d7f0cf525e43702870a7011ad7616060a6097c844",
+          "f6149d2f5719d278000db2a0c1d00419aec9e070a5d9e73a901637d6aa5b6bdb",
+          "a783bbdc75081dd528869a701b7cd9657b1effb050337c12c8c525c666409c6a",
+          "92fad5f3d6486daa662ba2e2a0b3e4d88f344cacfd64bf528f8fb7d6e58dae92",
+          "902f95d3eca357280ac17bdf2bd13ef4dc117908a0dfc5be5fecb91f5a6c84e8",
+          "4391e5d20f8b6c6b4b971ed1ddc76ada2fd7b3018b47cc11196650e8a4b6c3f0",
+          "9312fe0a9c17b46befc69263d7977f65025cd0a479c8bf5e68aa8b5dfa52abca",
+          "8680e0c350d2dee63dd3deae1d862245754ed5bf71e867be940fc7633fc44015",
+          "f06d7cc468d5c7c8d7692a345ade212ef96141b465f990d4becfa46946f30583",
+          "fb3fb61ef9067b9c845553f9d4f0089385610ddc8b05e55f3655624664db40bb",
+          "164a2117a4fa822301b31b676f29dfa77b29bd64db09f2ec618d135a0171e424",
+          "c115f17dca1a057c51ad71c532c73a28142e971db9175a1607f835d130e6dfa1",
+          "d91c38f4ce5616af4e3ba550619f29607be2781c1e9aebe9cd5079fe6597664e",
+          "b11956b890f38ce04b04c2b88b7ef1c2e7e2f8a6d8e6d5294849c88e6efce6c9",
+          "15fc91368bb4dc6752fa16eeb61566e7b5ae5706eef1aaf75386146827448115"
+        ]
+      }
+    },
+    {
+      "id": "Dachshund/Black",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Dachshund/Black/Grown_Overgrown.p0.png",
+      "sha256": "9b242458e0a89b5eb58d84ee00d8551e0657365b43be44f87069885711355007",
+      "sniffEdge": 256,
+      "sleepEdge": 257,
+      "awakeFile": "Room/Dachshund/Black/Grown_Overgrown_awake.png",
+      "awakeSha256": "a7ade60e282661d5301900038c6203824bd0d9efb04ec2b1e5f6a4e89e19cc78",
+      "sleepFile": "Room/Dachshund/Black/Grown_Overgrown_sleep.png",
+      "sleepSha256": "d2fb9600ea98b7d25d8e63a1bcafa63c17e0dd2ea47a586d720585241189e1dd",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dachshund/Black/Grown_Overgrown.png",
+          "sha256": "46a28a51c6e112e6d0a115dbca42b51e21b9e3a3326d83878a081a304c1ca5af"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dachshund/Black/Grown_Overgrown.p0.png",
+          "map": "Sheets/Dachshund/Black/Grown_Overgrown.p0.json",
+          "mapSha256": "5edae07a3269b28bfd0f147a04365622025c5a12a37ffdc497dd830384b01c03",
+          "width": 1886,
+          "height": 1904,
+          "sha256": "9b242458e0a89b5eb58d84ee00d8551e0657365b43be44f87069885711355007"
+        }
+      ],
+      "decodedBytes": 14363776,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "b1c8c4236d3ae40496bd0c21d458b4244331fbcdacc66610b24c09825b4cd289",
+          "f9b362e978b83f929ffe8a5d44dfe579fb360d9c12adcc75518294ca0050930d",
+          "6a610e47fbb294f98f2e6b72f132637a329ed9161fd7c72875750f560b72f9ce",
+          "c7e1ff5f7ef4dcd14659e6fe9c6166393d32b7dee380a9d5c4a8ba65d3ca2d8b",
+          "6558900d0815d1460bcb2a98422627c9c39491edbf8d907b34e0c80cb14f8486",
+          "d721bfd5fafccbde12f5bb28458a99bdadbface2d8daf992c00cade10a63fe2b",
+          "084ee65e71f541016bcc89d0edfaede15196bcdd5bfe4a8344fef4ae9936991a",
+          "ff98c04e6542afc8907236ce19631edfa8aca46702704c62962b141a1d1a1ebc",
+          "f00eec6889a08e2810a551b8d07a946c11e295ef7c56176d6eba12786f17d0aa",
+          "a0ade1eb72ca5a7156ea0be4f22dca5809da57b70e98ee83e93b8c36246ad74b",
+          "20a3a6215680bd0c7f59256888f61c2cd4750532074b0df5ff7bea0f93a48b15",
+          "41e3538dc0c96f5ba79557dc004763a8d03ce50e455dd210603c321c61cb38a8",
+          "80af8fd9c79d066e1a5ec05ecd9c792d8dd4b442c2484ac5ae226bb23b8d0c34",
+          "286d42228f5017984ed99b7139ab3cd3b6ec333420c7d9204976cc9dc2f51163",
+          "10d3ab3f7a3522f3d54796f297da2f3a1b84fd0ca6f68ffb35dd4d8f32a5e9dc",
+          "db7aa3f782b07c19ec065fa86dc533207333eda558c345cc9c7764eb6232d102",
+          "ab7154bdb11d166e098bf41a8180aa57e76fbe15ce38f1ac1857f85e2210fc4c",
+          "e915351c8cd938388fb60343ce2b0ac51366bd1bc3a87b6aebe483716ac4bba8",
+          "555e1685fc6b4d919f9df5403fbd407b695c01a54b46ca9214114a446cec6b23",
+          "aafabb885d8e654dd73bf4df6ac893cd955c3e55a55ed8ed4c9314f26973b319",
+          "1d0a8d7187c35e748ff10cb37fedb264da2f7083dd1129326b9bf14c76bc54a0",
+          "c062b68f329c20ed2ac0e5f756fc6b1b9a4066e5da071f5d5dcbc17dd33a476d",
+          "a5dae9a3b724702be022ae52f32853164d25f1d41026d2f9599d0ab1515a954b",
+          "82b24869de24be20bc4cd37602b57ec6b72567cb345f73d598fbe306c729dd49",
+          "db87e64d2c65bc31b5a165dd66b8f3bb45ddeed6cae455863abac980e8a14220",
+          "5bdccf14b2d7aec00de285fa3d7c835cdbcb2b97b354a0ebfc69cba9a3e76697",
+          "2d23cfdde2c2b94cfa0e23aa0d31cb8b0c02d51287787bda56ca77662b4b71e6",
+          "465534ce10c1e6260f90f2a4b924812ffb451a7e1b2f833c263b4d883c3430a0",
+          "72cb9a8220adb2b0271c161717b4890f0a0a1149c3d6dc364daf7daef863cc6c",
+          "b3fadb6917bf4b1002f1585147603031fad1537be1687af771a3ead600d4a628",
+          "81f0ef222ef99728af188d728906260bfa310bc1d0c682c9ff23aeffe1454f5b",
+          "0652062019ce30ddbd80398ad3e6dde735c8384fcf2aabfcd6e786cd3a91d418"
+        ]
+      }
+    },
+    {
+      "id": "Dachshund/Chocolate",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Dachshund/Chocolate/Young_Overgrown.p0.png",
+      "sha256": "0546d86d7cd63f1afcb1e97dc7aa9b47c1858c30787be6bcddf4b6d0f8cd08f9",
+      "sniffEdge": 238,
+      "sleepEdge": 241,
+      "awakeFile": "Room/Dachshund/Chocolate/Young_Overgrown_awake.png",
+      "awakeSha256": "200537b4ec1537cebbca1cadb78972a79e00f0db1f8e2fededecb52a35c8a24d",
+      "sleepFile": "Room/Dachshund/Chocolate/Young_Overgrown_sleep.png",
+      "sleepSha256": "3be50e84e069fb5d1166cb712ba77a4282ed061f1b4d38eed23e8a2719dae5f3",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dachshund/Chocolate/Young_Overgrown.png",
+          "sha256": "201add257a0bdf3103d08ddcedacf28faed5cef9119dc45f1894804e4c222611"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dachshund/Chocolate/Young_Overgrown.p0.png",
+          "map": "Sheets/Dachshund/Chocolate/Young_Overgrown.p0.json",
+          "mapSha256": "712d929ef1ff1413ecea4633456561f034a0b5f15161adbed4c8ac28b1874b26",
+          "width": 1892,
+          "height": 1164,
+          "sha256": "0546d86d7cd63f1afcb1e97dc7aa9b47c1858c30787be6bcddf4b6d0f8cd08f9"
+        }
+      ],
+      "decodedBytes": 8809152,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "39b948bbb52e03b2636cc9dc3425901dca708855075724d0ca8179754f5acadb",
+          "d4e36e619fff366066e39ef0bd2e77bb80c9dcf2085d716679a5b8344bd7824d",
+          "30fb5964aa3efd66ff9e3cc22de62e163aa8aca7ee765fb01e0e767146d9e791",
+          "a64d3e7ca3e3778857e9960b6e6deee8894e90f567ddef4a6c0c1d2fb262ea7a",
+          "94fc6fcff47b114f0959f6665552f1a41d493e4ce4bfedf33cb6a5014ffb3271",
+          "bfe967c4ba11bcacf5abd418551d6f8bce926e67f4fa4cb35ff34f4e602f020a",
+          "18acaeea5a23baf163916abe4027ede8639f658663c21da43c179dcb80c2a11c",
+          "edbebe4e5c129e0af8fe54e646e8066dc1099520f640320d0b92bc708958c1b7",
+          "df04c785a13a71c18301eb7cfad64d8d84bc0ac2a8ef3512dec3b96cc546a1f9",
+          "80cb1ee34b6d60ee9869f26d0333a4ba84a5f40f89070c256d5061efe364d165",
+          "78d393af1c910bfec2c3b0705a7ddcb5fc30b48e9cecc3bc225482f2762fcf34",
+          "826b1c653a2963f1b610eac626c21809071f8e99d359a937e626e6aaae0dd555",
+          "fad6a5303e84275b5ea02e6bf31b60cbf5d3a97e596a3bb34d3881209014edcf",
+          "54e2f1382cad9c845ba4b8533ff159f55aac3333734b4701cfee190647b2bab1",
+          "aede5a1e59680661dd2383b2858fb7d051e0724139f1a22a1e048971a86d6768",
+          "e8735f5129385d3a9bca8e90155d5dc98f0057a9e75d5437e3477169e9e056f7",
+          "e8bfa49d7fea9127a22b7092e52487b78b100d19366ee04f3e445b6a4cd2f0d0",
+          "2d589a8b3b1071613efeb22c7a91a2250741b67b66adf0b868682dac4349b605",
+          "63cca2d67e291e3e8251219cd89fde1cc12a4bf3a4afcd58eaceaae509a44101",
+          "2572e8f4c24dea8a7e627a1c6e9b98b3faa57c0817817d85fbe611e07ba694f5",
+          "fa5a968e1f3f7bf4695b72ac5ebb6bd1857e37e85748b68a479c5203718c547e",
+          "bf5cd450313f8b6c1567d6a18389109c40c8a04c79f8a677da7b43558a39c49c",
+          "3c225b015ed2bff10629cdb9a876deeaf0e4fae2296fb6948e78113400be6ec2",
+          "54f5f00583e1374c9c23d5842f6ad131b930bccb2e0fc2a157bb87dd80deca02",
+          "81711ccb253ff78a644eb3277e6e191f6ed2cd5494b0db09d0f4859db657a628",
+          "c0f06f1480bb75846fb77b287674f35dc7d2ceeedb47a1025c21c018864c7314",
+          "9676c35574c43885ee10ddd60e2d50368cfd155503483031fb1c910db4978b30",
+          "ee8fcee64b575f8c9b6083c0bdc41ac2deebdebda289e4ad7a799dcd95e31c04",
+          "50d37f4a55cfff91c81939a761ab04ce0e0af2ba08c7cbd6a82204991fb61776",
+          "f63dcaebcf901d1bc5585364ca02a709eda66399a62cb9121c5e942e658c4c53",
+          "723a5873a6893e27596afb8b8a96f40e0c5b1663be71ffe1b2b6aafd59a4ead3",
+          "6ae6f46e2a894ad527bc7c8a039d99c0e158b889cad2cc9dea1b8e6e314782d1"
+        ]
+      }
+    },
+    {
+      "id": "Dachshund/Chocolate",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Dachshund/Chocolate/Grown_Overgrown.p0.png",
+      "sha256": "5be57a87b42d2ec8c88ae8a775b48635a19e1b535e82a20e3063458d7686d6ff",
+      "sniffEdge": 258,
+      "sleepEdge": 261,
+      "awakeFile": "Room/Dachshund/Chocolate/Grown_Overgrown_awake.png",
+      "awakeSha256": "ca17d84d7c33fc451f573861369e5fb2129e2be3401978a2c83bc6cd4e6ede0f",
+      "sleepFile": "Room/Dachshund/Chocolate/Grown_Overgrown_sleep.png",
+      "sleepSha256": "6898e55274db7b222e405466a18a15d7360fefe501dea9d1d6723ae4e89d7b47",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dachshund/Chocolate/Grown_Overgrown.png",
+          "sha256": "3e78f150c9222685025f0a6f68fedd04dc90cd95726be724e632387ca0a255e9"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dachshund/Chocolate/Grown_Overgrown.p0.png",
+          "map": "Sheets/Dachshund/Chocolate/Grown_Overgrown.p0.json",
+          "mapSha256": "abb64208304442e6c71847badbc9011ba25eb309fef2dfff3aa89c1685009ef0",
+          "width": 2008,
+          "height": 1776,
+          "sha256": "5be57a87b42d2ec8c88ae8a775b48635a19e1b535e82a20e3063458d7686d6ff"
+        }
+      ],
+      "decodedBytes": 14264832,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "293bcb6f8e79320014e6aab8e7d98f87b3016959f0ba60c0465ade91645fb2d4",
+          "b0b307363f3fefe010182703020912820c1bd7bb58d00fe27be3a602a24463fa",
+          "f1fb4599590c1514766b00f806a8b9d0a3e2f58da38ce0bcedca6dbebc82d4df",
+          "3b54563f496488273ccc64ec7f3f7eec4cadf2e509fcc0617cff983bf2665476",
+          "8c8b938ef6a195db52e222bd7c319169f78cbd18541582bd92bceaa68dc6f9b3",
+          "7773529c50df8a2e132c876326d6d9f9ce9adbd5443e0aa571b585da6499fe73",
+          "ecfa5fa7cac4477f579bf1c6609b36f533e6f40bd2a30acd8c3fcc996963ee06",
+          "ce17b0cc210dc0f272e189fc0eb7086fa1aa0e7fbb2d6ad760265828e17ad469",
+          "76ee8150eae89cfaed31607cd1ea268a332e48a6c589094e5097a21170c97483",
+          "2b26cbc55f3e6da1c2c3da6f2a35b8da9f974bf8ca67ae300880d17c23d60cb7",
+          "59fa16fc6e8864326ffc9413c2c6ff571e3f55b4898ec98cd3e2099a69ae01f2",
+          "97f241338fa18e6a152a5db9d251762d7506496380ecbd1198a2c54928ca398c",
+          "a40d281122b90a42b91e240ce15a749d0e8e8052e9010909181398336a6ecb6e",
+          "586ba8494162bab6c03db587e39a4b2165d125a7223998cd644becf17d8b9c29",
+          "34f0f101ab7aff0df78b262694252192dd13db0eb69f4ceed1c249ab4af63afc",
+          "87346e6df51fdaba85968bfa5ab2845abd075c06cfb61ff715989e8156e043aa",
+          "903c01a96b0e81e81ab36bf0e41a34ab1be46090de639918873cccfdf598ec81",
+          "742206b2e9aef01790fe88a65ca045996cecc7668586b657069006fc836f1553",
+          "b31fd57ac56c0daaa054b4de6b9a6db6cd8e1dcdb3d0106eebe3a89319ed558d",
+          "4e68984d79cb5a11baeabeb144be7d63b9414eef169c2b338328d13305304e5c",
+          "16e80737e78ff848426d5cc37bf1bd7b32f3ac666e50d886280e31436b928a7c",
+          "586cba3852e011d0055dfca5ff14bd1fca21f5d755ee8233f3caa51fc6f3c1de",
+          "1ab079eadbebca68883837047f8aad50448fbdb32efe1932fd5387afcc0b588c",
+          "cb3482f13fb7d70267e1beab0d64528824ccbefda86b4b4ef63cf3c0aede5d55",
+          "414889ec8eb262848f3d45cf96861373ce22c5455e687efaa54b68290c0127dc",
+          "45e8f924e0b438be359e7aebe113ef0d9a231d8a13f67603647d127e52e908a7",
+          "aa4adebf9ebc42aaa4ef7511ef377d8c4b05e257185400fda0a1eb28e4908f5e",
+          "e914aff0fd35468f277389d78a0f3ddeb2fbf5c853bec695af50bf2565790bbe",
+          "06366c48519451c6b44552ad7f680eef65527ac81de3b0ee691510913125818c",
+          "5d13d3800d129bfe415e169bf689bd72d700405a54daae21b222972f25b567d7",
+          "8da9de41886503460dbea6e18ba9f4c4fdda685560672842d61b4594da3129c7",
+          "cc472b3739b976117fd105592a59eb05dea3145506dd246536adb9ab010af437"
+        ]
+      }
+    },
+    {
+      "id": "Dachshund/Red",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Dachshund/Red/Young_Overgrown.p0.png",
+      "sha256": "47b1fc33e85e18b1ed6df47204e46a36edf3c99481382ab82d14295b8e7354f2",
+      "sniffEdge": 238,
+      "sleepEdge": 241,
+      "awakeFile": "Room/Dachshund/Red/Young_Overgrown_awake.png",
+      "awakeSha256": "b01ed0bbd503edb35d13a61e66d60261255a324dca2c16b36bd6e43e3c176dc9",
+      "sleepFile": "Room/Dachshund/Red/Young_Overgrown_sleep.png",
+      "sleepSha256": "e202602c1935cde0c20a6eb737df01eb2a9d2e676af4dd95a1d6fff622e60965",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dachshund/Red/Young_Overgrown.png",
+          "sha256": "12184dfd1efbf3bac4a30d6565fbfea1895fe0f11326049a4374c57a6c849373"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dachshund/Red/Young_Overgrown.p0.png",
+          "map": "Sheets/Dachshund/Red/Young_Overgrown.p0.json",
+          "mapSha256": "01a823a1c50d47aaccbc11b5fce63d44ab2d5fdcbedea1bfd8f3dd6cc50dfd55",
+          "width": 1892,
+          "height": 1164,
+          "sha256": "47b1fc33e85e18b1ed6df47204e46a36edf3c99481382ab82d14295b8e7354f2"
+        }
+      ],
+      "decodedBytes": 8809152,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "b4bd570265e8d28cecf98d81d6f54bc9bb5599e433f9125ddc08d05c21246407",
+          "bb4eab8b5d79229dce75ff388cd63cde8c4e290d67ddd6905bdafb3013c7dbf3",
+          "943403b2549ce74149ec1298cbbbeccf86372e1811f0050ba076c5bafdc2036f",
+          "be45ac53675b7d5a69ce2b29b681b04506057579fc755fd3d94f27ecb7dcd4fe",
+          "bc07d6ffb3c0aea210dadf263023ce8f6f2bdde9a583f6960ed543b44204efb8",
+          "92e94133d2fbc36d52f4c46138ee2572967a14529bba78c46c852b5d6b57fa9f",
+          "d48b1433cc24cecbb3a65d966489c7b0ece7e96326887f1f5ec350a38cf12c84",
+          "320d2b6c7a232615ccc726ff836f4e4c755eebb408820a8965c76cc6dcb831da",
+          "0e371212003934679e0ff25aff5f3e96214a2a88167df60bbaee8cc869a7d0ad",
+          "8a12be469efd43b7a10c78a0b8729e4512bdfa71b38c9d61d8c8fe517ec798af",
+          "65a6a0d927e93c4398b980f12eba5955868b84ff6b49080929f8c123efc72d6c",
+          "24465f9b95d6f4d7e768c57e6b1d05287905cff02abc46a5f1c2516f8aecc192",
+          "cc3500e8bc9d37cd285063b0eb5324c078a17840956b6612e51a1253500c78b4",
+          "b9cbd03c0fc8f5308b9e91443624c7fad9a7ad159684a4748f1daa432159f753",
+          "709a974c0f10e06c3dc8e6d6d0e87ed900951a9f12460494f6b1fbfb7b3663ba",
+          "099152bc4b189f5fb52d8bc1545242ee086cd580729129f2dd524129aff963cb",
+          "35b4f38feef5154404f867b0acfd9ce1c36036d1e54e04bb87d948e301e044e4",
+          "27e145a5781cffdd95ec9ae4d77cac8e73151c19df38f478960528a920bf90cb",
+          "eb5785373d65eb0924c5c5522fa7732a6a721d380d1d6b95ddebb84f4abb37ba",
+          "2154d90e63376fe628b9554c512a29634b34ba749ab70de95567dfb4c65b8196",
+          "8b8dac0e36358ecfde3c41fd69cb1b0d7ebb241c7b17417ba406520996e1a6be",
+          "f7c40d4415658545ba7281265549fc3c8e9425c0d1d0412fb5a821831207949e",
+          "06a68c265165a9eaf156d40b973d605f470952b688318943da64f5e9c33a5685",
+          "645593cd65d8120dc98e944969d3384601d8e20cbd9bf8ca94501a742cc82190",
+          "d4d39ff22dda0b5fd6fd598c5a85aa17461bd5ed1118dac4206c1ad1fa7414a7",
+          "d8b67a2cf57e5e496bdab8f1f2b24cbb6b295ae530c5bb6eddd3ad76be528378",
+          "1ea00d4800ea1bec278f9aff1027b8c20ec80a66cc79778d8a9b8f1fa44f7094",
+          "07599f42ae94da50d2de8abfd076622fd72044a8b0a3ab605db5a15293bdbec9",
+          "648d6c6be832cc152c974015e411737a9801c9318edb8d6a6b121fa05647180c",
+          "04edb0111ac190ac28ddad76a9ef64769f18fa6e80a94743ca833e1c092c4eca",
+          "1d1946b41d64fcaeb8d66a5b5192ade7784a1780b6dd6e29e2df638963208817",
+          "3bf1e0dac1a71efc48c0065c0644898290bfef5783f8e3a0b3ffa97dc7875cdf"
+        ]
+      }
+    },
+    {
+      "id": "Dachshund/Red",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Dachshund/Red/Grown_Overgrown.p0.png",
+      "sha256": "b035eb34224a740729a1e9ec07fced84eba3acb0cd8cf2a7f57936c027028625",
+      "sniffEdge": 258,
+      "sleepEdge": 261,
+      "awakeFile": "Room/Dachshund/Red/Grown_Overgrown_awake.png",
+      "awakeSha256": "fb090c90d204192934e098cb4232ae63a3105719f8f43bd577be5104278c8158",
+      "sleepFile": "Room/Dachshund/Red/Grown_Overgrown_sleep.png",
+      "sleepSha256": "b5a44f1cf877e2941fb804073b2bb9841b1338fbb1615103d55986d781975f6e",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dachshund/Red/Grown_Overgrown.png",
+          "sha256": "db6c515ec292795df9064bbe2da556ad1980bfc5cc456a21e25a215f4e318141"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dachshund/Red/Grown_Overgrown.p0.png",
+          "map": "Sheets/Dachshund/Red/Grown_Overgrown.p0.json",
+          "mapSha256": "011e397d81e84480310c62372de76bbc7f489f0ed24f49a288d7fdf31a8a36ce",
+          "width": 2008,
+          "height": 1776,
+          "sha256": "b035eb34224a740729a1e9ec07fced84eba3acb0cd8cf2a7f57936c027028625"
+        }
+      ],
+      "decodedBytes": 14264832,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "9fe02351d080168daf72c430cc6d6b76fb61c9529d00b7cdfd0f5a97fd9dad6f",
+          "cc862ca45840e625ac078782800680b82d11d8663f72752b557ba6cdeea0bbf6",
+          "0dfb700c302905fa9d052d75ef0d677617fd8fcc1fe2ebc01297987bd43624d8",
+          "ba4af58e4ef3171d097319c7cd538be1e8d2fe7dbc4fe7475e5a37d8061c40b8",
+          "68b0225af6961f69bc35c55c4d3aeb6338d5fd43f5a7068aa3bead8f7a4d58b0",
+          "d7bf6f1401e76fdfda2f60f9ac1f5c1c7209bef5de9ffe4b2f21eb5fe4d33385",
+          "32aac70272d7768a6faa858b9ef3bc2251cb6f3ad5dfe592856917776ed05b3a",
+          "1499dec84176f4ca876f88b46673a037897c09ad595b2fb56992963054853048",
+          "58a134962627f6924183a26a2ad4e0dd8d4515675804f4c232cb384567c3ace1",
+          "dac579e14db382337b3295a90b1282ef00c126930b08a3e04aafd9ea6a362757",
+          "d0848766f9c9e187db705d00d2b70192ebf1cba7750496c886c1f4dbd1747dfc",
+          "8af5fd0256ac415cfb0fec2ada0415e3e3697fcb22a703181b77f49150ca5854",
+          "73dd7907433d9492ab3996deb3e9b30f8b6a30ae776f3d8420ceaed08f51d530",
+          "49fd4f3870236831b4c7256127bc45825b34cd0df90c96a378a2f42cddd2ecbe",
+          "1d7b4cb862f4ef87dae0d0715c858048f484841964ec3d48c90431eab48dfe4e",
+          "398cf2b467e663a1ff46d2c61c8040541eb62a10c2427e6c806a9744a88bb24a",
+          "3703695f20c20e8e5205c8ab20bc2412f9e1dcb9f26b9d32ffa73a6bab7c32c4",
+          "2627ccfa13c1b444959f042b77b831ac5c399214cfc333c2f80813f6339c330b",
+          "ff1b6060fbbf7652ef0d64226201029b8bdfe0cb2805efc7f09e4a7712843249",
+          "fb647a80816251dabd27409c2c62687667fbd62cafafaa591f0567029b83dcc9",
+          "e13b3a15d22255afff73e60aa5e8fdb1a5176e1756bc3ac9715b406de033ed14",
+          "21f19086a279336865cc31753137e666a82c42720d3a36f9729dd0baaf84968f",
+          "ff1b8bc9103ec1ccfdac8750ba05169c6c8704570a23463698b85d95b19afe98",
+          "5dd62dff5c8f22c8bc7f2ad7b490ba3080455c2bba19b0bdef6b7ba93d030cc9",
+          "82fc2918430508e10b7f52fdfeed5b808286208afa3fa101d2409d1296157ab1",
+          "cd3a24e2b3499de0b4308965563e3d380e01d44574b45902d4bd9a1644a28dc9",
+          "1e84c9f69093980065654f7c479e77ec1bc6c52aad159307afe32ed444db6bf6",
+          "d9a918130b13d0ae4b1ec813eeff7f67ddcb2f84d9058923eba9b942eb2b6aa2",
+          "c53d9a3c09211c1a80d91d9af7ef07e32d9428dc099026b69fe7fe4c093da077",
+          "e3be2137e74cb59724bf575b0976de56e46bbab08713179b2025a000960abbcf",
+          "273922d6770febd56398ed02a399a12e63b6843692a6672cef577b1eb2cbb6a2",
+          "4f826f072b1500ec757bb87c7644252e7571c31202bcc003e13248ac3c06709d"
+        ]
+      }
+    },
+    {
+      "id": "Dalmatian/White",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Dalmatian/White/Young_Overgrown.p0.png",
+      "sha256": "6b888926b140dedacd5bc89561e734b3c06888d71dd3ae15ef1962ecd2cfbc68",
+      "sniffEdge": 250,
+      "sleepEdge": 258,
+      "awakeFile": "Room/Dalmatian/White/Young_Overgrown_awake.png",
+      "awakeSha256": "2e66ea302e0b4a21b637ae32e32b33a902ed59149db6f70ae469a41c5649807f",
+      "sleepFile": "Room/Dalmatian/White/Young_Overgrown_sleep.png",
+      "sleepSha256": "0584fb837bfc7857c4c6e0f0c7cc0e00c9aeabecbd791bbb13c59b7e89a7d930",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dalmatian/White/Young_Overgrown.png",
+          "sha256": "b3f8b513e7330a8598e8c46baa20d80bf4b4d981f463dded15d5cf7db7f74c32"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dalmatian/White/Young_Overgrown.p0.png",
+          "map": "Sheets/Dalmatian/White/Young_Overgrown.p0.json",
+          "mapSha256": "51ac4f8209c55ea1408036add4bbb720f1f1df3a8338cc9eda97c500a4a08051",
+          "width": 1938,
+          "height": 1930,
+          "sha256": "6b888926b140dedacd5bc89561e734b3c06888d71dd3ae15ef1962ecd2cfbc68"
+        }
+      ],
+      "decodedBytes": 14961360,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "7082699ce4c3c225acbdbbf957e2b8ec1599a65e7c5bb3288f064493804b44c8",
+          "f849be5bd55493deeb7cd000677bef5bd67163ab0c6990a6bcff358198e3679c",
+          "1f234c2e96af4a9dcbfd96098452bf8e3c6232b6432e2272e7e1260ab4c9c223",
+          "70610b8c016f136f9ded8c60ff741e76c70eb135bf6166656c9a0cd4f3b024bd",
+          "f32b69787c756cc14f607509d7dc32a96fd150020a30a1cff38b55b9315838db",
+          "90b98589bcd6addbf92326f5aca40cb5cc7ae3563a39d5b62761218ffa118047",
+          "137e0efdc2cb89fd1f14fce7723ff393e247b67f7ebc3ce0068f96142a605a40",
+          "6a0ae29fdce483e9f9a97bd4619e075c1248389ec6d8e68e086aba40452487b5",
+          "07138388bb092234223ec2f1d33e83f60e0284965f5a2fc8bee3de4a3718df34",
+          "c85520aab3fb6b2894c222bdf113374a4fc0cc6fd566fc48ae72519ee550b1ac",
+          "f77e66ff7d87898f2baa593bd329c6070a01e0637a463f80c67fece323bccc85",
+          "f4c5f3ffc53293c7411daec931b7897ee2838a7971f7ab794b0058e8d6e991bc",
+          "6849d35ef88a19f6466184b094517eb39e9d5b5f5c666d9a1ef0b00ccfb3012d",
+          "784d771638eefb5411a341d4f2262c042e299012d5334806d991797324c6ae60",
+          "af009495aaafd5850e6a50bd6b1e9b992a2db31f8b58cb70c1c656d015dad090",
+          "170b5ac9b99d9a862a117c22d973dac69123c72a21b5d4fc6d8b06ca2067ef34",
+          "abe27215bb54ef6d399bb350c35d659a4da9ab82a27f87e0f923bca55a7a9cda",
+          "d1a650618afb3710301e8604a745947d4de60da456633df314a84b50bca81e31",
+          "9694e71987302cec4b1d3c7bb4c636055404bea67c61f9134ab13c24d3efb34c",
+          "2c6ef515b2a207e8a899932e1c775215a754f84139430dbbee402f62fba0cd03",
+          "bd89455f6a10ca6bdb21a72e6568658fe0647e094ce98e8868b6d6c90e947c7d",
+          "9e3c9c39cd24f59e968a560d0cb722d481f51abfd15326cce7e80c6a0a51e2b6",
+          "4e7305353f28d94b8716ab188097e8a104ea650112aa5af9a4d3787c171502fd",
+          "982de6b1208cd11fb78014e4e437ce52adade7cde8bdffe1d7837756fab29693",
+          "a14508e4ecae3abe6812b595bcfe3dd997189239c4548307d8a92808c8987e81",
+          "4c33a6b7eac243463a2ef9b4f8658619783c71fddd67d4e184b93c0c2374d442",
+          "02650b5dd9b44f15e44c36b052ecb1347c7b8e8a7ddc7fd33d59593f364acf21",
+          "09ff386ac7448748453ad37bb3608297b5686ff3f2f88f33b3afb1bc785b3053",
+          "2cb178d456a11e9316d78ee66c2cc8b90a81a2b451c9eea1fc69db7b2d811b1b",
+          "fede83c31c95e323af508e296eb0fd91f7f106d4487a102d2f2f4f3f6a394833",
+          "d2bd449f803ba0d71325fc5259540a78956e6863d946bee028e7d67925feea81",
+          "57d25fd4aa025399647d228bd6f888d3514d861b95ca7981a5d25b06f357c8db"
+        ]
+      }
+    },
+    {
+      "id": "Dalmatian/White",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Dalmatian/White/Grown_Overgrown.p0.png",
+      "sha256": "865c820d2337d3abc5f527e7b96e3e6cbbf9af3c4649bb6b2a630e14ecd50356",
+      "sniffEdge": 269,
+      "sleepEdge": 278,
+      "awakeFile": "Room/Dalmatian/White/Grown_Overgrown_awake.png",
+      "awakeSha256": "8d128548a3c1995deeaa21ef192fe18b22b21dfb831ed927c980f4f6d4a9f49d",
+      "sleepFile": "Room/Dalmatian/White/Grown_Overgrown_sleep.png",
+      "sleepSha256": "0402da7c0c0e093d29fb7d04540d15726f08fcd8c13b1b254a4003b4b8e3e8fd",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Dalmatian/White/Grown_Overgrown.png",
+          "sha256": "a0e594f1cdc66e9fb2337d6ed0f054be0a0e43f4e95e17e365951e2c1b776b6f"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Dalmatian/White/Grown_Overgrown.p0.png",
+          "map": "Sheets/Dalmatian/White/Grown_Overgrown.p0.json",
+          "mapSha256": "e2ac511d113db0eb236770a51831113856a3d244f0dbe25261aa06a4855ace72",
+          "width": 2016,
+          "height": 2022,
+          "sha256": "865c820d2337d3abc5f527e7b96e3e6cbbf9af3c4649bb6b2a630e14ecd50356"
+        }
+      ],
+      "decodedBytes": 16305408,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "4ed67e099229456000a6dc509f961cc2be8143195fcfb6fcafa6aadad3ce05ab",
+          "584c8d11bdacd8de5500af8d945e006a5df9780345fae00e8a99c862c963c0b6",
+          "f0767a678a6393da99ef9aaeebdaf29ab385beebea10898d3b423c4f0cbe5da2",
+          "64720bcb6297247b1f2ce0149acbba090ea73706d8fe87461a043e0d98d9cd91",
+          "2782c45f513a2bc17940df0cf7e084ad997d5f4503aaeaf366eaf4757a8cccb2",
+          "f39114512157182b9751ca72901d4a453c8c13d96d5c8c869e2ae1571290bc20",
+          "f00851c22e5cb508066eda6ee562fb1e267736274c78b5b14b60a4c79cd87535",
+          "dad41b4139e1d9e8dad73e879032e2efe10fedffdd1654fcf7a921570c44f947",
+          "4fc7ae7609e7ba3e0d9a08b2252ce42927a5abea70e80d7d0b816556cc55ad02",
+          "fc00b0b4540b2924b38b3d833e77a54d9fadd90caf1faa8bf407514c1cc4ad43",
+          "d7c40d710a648a4c940a47dc7abed4c3b5899851dc7025e45d36edfd4b2f09cd",
+          "ebf3a13dfee444e6d0baefe699ec8dd7ea5898c74019b91513f430a0943c49f8",
+          "d017737e618b8a99e59599510bfe84d622f43b78c9aa179f8ca0d84d92828fc4",
+          "84c033c27ca05c142c0fdabc705724029a62131291e0759d71bef2b0cc702a4f",
+          "c318d6f2bdc80b751e57bd00d4087575f173d6e00af5310ef581d4be14a4a476",
+          "a88b48c3ed3adecf520aeaa64199ad712c64e7284201dbe41691893fe442597c",
+          "fa354bfed3c0230e8b2d4dbc9e87542fae3f8e9097c298a518d0463360049760",
+          "7feae3fad1940dd03336816283884b52b513e5f91bab3513eadee46c6c78d44b",
+          "c585e133cdefb586e8a57415e338a07577dca757b573b899a9be14183af8933a",
+          "da11020d8544366b91d10406d931fdeaf611736cf6a1907def6e7a857eb61c28",
+          "15f10e529d11274120e525e1e78355eb6cc4ba6efeb39e69c63787b2021cb1d1",
+          "80b6b0742cbe17985347328b732fc528049773a3679a0f0fea14e05834d04b34",
+          "c06097e56d9efa9b55015b38408acbbe76011af7b548096d6645eedbeb36905d",
+          "84d10665c6d7d131c42eab6439cd6f51bf959282a354f0c588c02222c70841ae",
+          "06b2f0ed478663dee7e2a458b3c9d178dd2084714ae73fcb92a40f05f86cde6d",
+          "29ef2f905c71627d160d62256e0aceafc007f9f639518fc705ea60edaf7f136a",
+          "30cbd89b0b8ec57042a5e176be9a589c7ffbea171a4fccdbaa72f1fd675f0dd5",
+          "351d9a3143dc64deccd30ea8c405bca1e9506e992b39864b3c683d0e829c040c",
+          "cd708fa8aa015e57e300e13e390ba563863f10dcb69a400df7746b4a48316f69",
+          "28f0ecdc4bd59d013f89e85e803d73644ab152267c975c531b66936d38a572f8",
+          "a19f1167f4851254a5612cc804a3e8ff9a9b10944ccc7d6f84002f59a468e3f7",
+          "17e126560f7dcf38da000ae0f07f261903c5fc638e1621c7104c412f08591024"
+        ]
+      }
+    },
+    {
+      "id": "Husky/Black",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Husky/Black/Young_Overgrown.p0.png",
+      "sha256": "f66117f92ca2eea74f73a39cf5d6e91c7c5b1008c28f20c8c31adc261dd34059",
+      "sniffEdge": 252,
+      "sleepEdge": 253,
+      "awakeFile": "Room/Husky/Black/Young_Overgrown_awake.png",
+      "awakeSha256": "fac05eb8fc773047946a32b3f4c1fabbb8f4b3c040c65a4ebdc3a06106246dd1",
+      "sleepFile": "Room/Husky/Black/Young_Overgrown_sleep.png",
+      "sleepSha256": "ccfe6791c4aa085c45df09eb933da95ed3591293e5c9ff78b65e18c8c4cdd061",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Husky/Black/Young_Overgrown.png",
+          "sha256": "ac330de4b3bf47b40de51ffa83b94539d1e54fddf53a6fa1bfde7df5af742acc"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Husky/Black/Young_Overgrown.p0.png",
+          "map": "Sheets/Husky/Black/Young_Overgrown.p0.json",
+          "mapSha256": "1327c88e18d7e1151d4c011c90fa9605ab8d7e534056a43e06ca3c83490d9e56",
+          "width": 1902,
+          "height": 1938,
+          "sha256": "f66117f92ca2eea74f73a39cf5d6e91c7c5b1008c28f20c8c31adc261dd34059"
+        }
+      ],
+      "decodedBytes": 14744304,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "404fc512d4eefc5e94f35e8413b5b643dbf6b2c96ff32c89ba8ded69a40ae31e",
+          "8ea05c6d9641fc24718c8fa9f7de98b5fbb7fd0c5ede199ac26f4dac04fd1761",
+          "fd3bacfdd38af96f08edb2a4cf7e145c91ed915bbc49b77d508a3302b8549f67",
+          "7bfceb627a1573a84e79eb49b4ca1e4ba98a0a82d92d2bd5b52bef6a3dff453a",
+          "85e3718dd34d611ed6999ab0c85032c4029f95715f1feaba10bdc3aa853bf41c",
+          "8f2ecd491cf92a22a0e7163e5dc883da88a52a50bd93471a65206b24148a8482",
+          "4a64c31c06607c5c0ed1d20b2bc0512a17a7fd33473857fc5660902f6f076355",
+          "2fe7d261c937d72cb306903af6edf01ec60be48da967f149eeb52e8a7354fbbe",
+          "13b2597d16ee4e479239129810ee09c3bf5da232e2d9c696c4ece2a268b501f6",
+          "17fd640b1692b005068feca19ac34f110420e485b0480ea494a4c64d4c390067",
+          "4561d97be333d8e14fc80d9e530741e48c5d9c731510786c10a33f1f75363675",
+          "48dd29cef2992d0800f7f216cb42380104c11f24d0124f2d3df0bfbc27447fba",
+          "336cfccdb73c064cfbbcd60d7f420832c8ec3d1449b1af09b9b05d3281527579",
+          "9ee806b3f3e7f501d8b29bf893f050cf3b3d3f5045247e081fed14a5396877a2",
+          "0dc48ba72fb1458dfef09a8cb52f4ac26a1b8384ae5dfcddc7e9d0c26c247775",
+          "ed56f88d80b053c5da41e9deb1e3145656a21678d5a46bb7cc6bd39d5b21a5d4",
+          "45706ac0de9e5e8ce6ef3b3bc717090d95b3c0b5ad756653a85844e3d4feed0d",
+          "d2856927a507bfa7bc38c5bc9c139784100d70e101bd4b05b5a9e99e7a8430da",
+          "7bc3e73e091b755c18c5c888b115b5197fd9c9f9dc6020384314bf8228b49fa6",
+          "708a41dc30df52337b414f6103e68185f7229fcb215180176dfb488f4165213b",
+          "01d312919c34d11ea1b61f09d0c40bfd2d386d0224a41fed512efb482878c441",
+          "c1ed73892192cd34cfe44c6ca5bdad8049004b0b23a132aebcf0ae48f79c0e7e",
+          "66842661cfe82f34f57204fe5f8020ba20f942cb9799c4e57979036d59077bfd",
+          "af79fc08872754179080bf7f4cf126edeb6d10a818fd4be6e7b064f13cb53d78",
+          "26f2a4ce60753653d3036c66f63fcbafbf53391c6367d306b0c0f137885d5077",
+          "e123eda296de35e54da474feedbfc30a57f258a038d67dcd4ee6ceaad83a4a3b",
+          "d846005bda3d97b464d047f63f560bca567f2833426fa16b34eaf66da69e8e34",
+          "b78f1fa9df74d07f99942c28be9c1da9d2dd73e22864101a46dd9298520248e1",
+          "6782ac839d797f8f5a59d1182b0785b2d2a237536d5de7b6b682fa7251fe710f",
+          "5577ae6330f755409a2a406ff5a619d9cd1d18eec90209e2c96d9451fad5c079",
+          "31491ce6a647b3344d17ab6b0ac1d0d6d320f85d31daad370586dbb83973ea45",
+          "5a8ffb3fc1ec139805b496511eb4ae199f0a82e8a5512395b80670e4f160cb12"
+        ]
+      }
+    },
+    {
+      "id": "Husky/Black",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Husky/Black/Grown_Overgrown.p0.png",
+      "sha256": "88b2de2d808378c51ad5a36bb76a71f3741e3eb44cc0a04e2f9da0ea72f2521a",
+      "sniffEdge": 272,
+      "sleepEdge": 276,
+      "awakeFile": "Room/Husky/Black/Grown_Overgrown_awake.png",
+      "awakeSha256": "dde8674374ce9ad386224eeec2472f9013c72baadc90c1dc42865b7f1d61b42a",
+      "sleepFile": "Room/Husky/Black/Grown_Overgrown_sleep.png",
+      "sleepSha256": "f3970fa5282c82fd5660d84865e6940d15894488a8594c2f141c3fbd52016b0b",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Husky/Black/Grown_Overgrown.png",
+          "sha256": "b20f1ad5302cc0b89281776e88bc4ec86fdc5848762dbe0f9f2fe54130767bed"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Husky/Black/Grown_Overgrown.p0.png",
+          "map": "Sheets/Husky/Black/Grown_Overgrown.p0.json",
+          "mapSha256": "9b6bc706c14c540496768bff3c418e9bb5f6d1a56021c294c60cb4b909048da0",
+          "width": 2048,
+          "height": 2016,
+          "sha256": "88b2de2d808378c51ad5a36bb76a71f3741e3eb44cc0a04e2f9da0ea72f2521a"
+        }
+      ],
+      "decodedBytes": 16515072,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "dc2f55fedc1e0fb28e568f09d334deace482e4f11103f62e6218c280dfe460bb",
+          "f386dbea712aebcd6adec85cde6e96a22cb6afbc837c7eb8addb09711c4aeb10",
+          "47a92f6276a0095f5b6f7bd1270db496d24e8eaa4ba59df5ed4c35f6f1994f6c",
+          "d3ed0256b112fc1a020470d81159a1bb9a8361bd1606d16edb8374ef82f2a9fc",
+          "d515b1bde6b235e6ebf99eb6a62413af167c309d0ebb5d35b1b9d9f88be340e2",
+          "8d5f6ed713ee04db58847e262654f76d90a6bd19f958917ecdd2881e5502b8f5",
+          "a3bee825d2fdba6081ef2800790de7f889d20a77076aa412ec5a4e30da66331d",
+          "43419da629bfba16c54737e0f8c5dde7f6909c96b15c88877b5c09950eeec051",
+          "16919f38fa11901a9174b876d5c3928d12b07074e2a196de568235c1c0a8e64e",
+          "0cd90ebbb74d1a2de30b7f8494ef3df1bf5c93fadbcf2e525b285b5bc2cd9022",
+          "82d6a145c4dbccbd95727e9832b8c8d35fb2b8de8d982257820e7d0f100f9a8d",
+          "b6e3da82b48a6e66cf55c9dd924662fdf54c8ad69153d62bee617ab02b8a6bd1",
+          "55b2ab0a2db28f1e9605caca33f49e7cc3eec0a4cda3213538568e3d5bb7466e",
+          "cfebde7636286ad93dedea976c79430a6cc99789ed37eedf718b8f0640166bd5",
+          "757fd394077bec70150e770fc596f09e8d59e3ca1050a37b14da83f1d0dbedac",
+          "d16065568bf837db528fed7757debcdc8708b1816347363f86221e469d8cbd65",
+          "d9c00104bbbc78927b40043b35481ea8f4ff40a59b3dc7d9fdf7f5d5c4ae5810",
+          "67c4fd4a9c1d8eb680dcbf4ff630d66a901061cfe7b4f93aa85a2580b5da791a",
+          "770e2aafa9c0eaf4fb9bc888dfc4eb5c7d5f297f0ceeb0cf94fa6a411d7cb901",
+          "7a03b89d33dcb84a4143fb5a6d4bc0daa87ec6833a185d00fd65161eea51b1c0",
+          "c7565bcd3012a809c4603dfef79a9f3af4c8e026df2962f514d67efe753e993f",
+          "dd90f8c963bec543c0cba9bd6bc6d7737cea23e189e41317cab4274133ed6413",
+          "f1777a33961b3030764622d82a47b17ca98a834fb915e65bafcbf4db89360608",
+          "eb8fe098db8b19e6bcea1f556dce77673a127369295fff2c7b15d00ebe971f21",
+          "1c2c6b73c88c0ef58f1412c0833f785d5ccefd0eb633983a359ff27ab5728d94",
+          "27a35cf746b1d1788a3e7aa9e121cdc26ffe5698bd6576dfac35aab0010eb15b",
+          "7a368cbe47d13bee36b3b4d0fd614a90345b24fde7df4e5f80b4b400f4ba315c",
+          "d43df0816e28ab433a9917440b96f9c2b54202cc45e5618dc6d4544555daf1d6",
+          "c74ec216e59cc01ac6dd869e452eeee13a405e57d01fa5c51e482b6dba5c7198",
+          "e9ab6b28121417ee5441dc9818ec0e18a0f9913d084e3d2b469e519290865451",
+          "8e87a021749a0ebce3d240368629f735be9cb2ded3ca4ff51629f8a38a4982e0",
+          "7d741699deeb3e2348d8801418f42b1a018959aeeb0e90e967b79aaed318ac3c"
+        ]
+      }
+    },
+    {
+      "id": "Husky/Gray",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Husky/Gray/Young_Overgrown.p0.png",
+      "sha256": "a246425de7e0b0172538b2bc17ae696fc838508e9e92733d7ad9deda2d67d3e3",
+      "sniffEdge": 252,
+      "sleepEdge": 253,
+      "awakeFile": "Room/Husky/Gray/Young_Overgrown_awake.png",
+      "awakeSha256": "57488695152e912b0d02f52f5d32eed93fe8e7439fe71aa8ccb5de291e50fa71",
+      "sleepFile": "Room/Husky/Gray/Young_Overgrown_sleep.png",
+      "sleepSha256": "f35385ddef15db00c19f108f173076e15d467f304c27952fe83fc457b7c7ab26",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Husky/Gray/Young_Overgrown.png",
+          "sha256": "ddd9e598cb54f16b5f30930fdd68ba9f3e576658a488baa0125120a51d0c534f"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Husky/Gray/Young_Overgrown.p0.png",
+          "map": "Sheets/Husky/Gray/Young_Overgrown.p0.json",
+          "mapSha256": "5f26ae7c85ff6c5dbdfa56aa9c10ebaaf9fd97836c28cb1a4e66bec138916bab",
+          "width": 1902,
+          "height": 1938,
+          "sha256": "a246425de7e0b0172538b2bc17ae696fc838508e9e92733d7ad9deda2d67d3e3"
+        }
+      ],
+      "decodedBytes": 14744304,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "20397ca4bd2dc66e747cbe6c0aa2b0f220ae88856c35f182aa11e62022a91c59",
+          "307a5bd2fafef69f5aa7001fd69f2b90fac23966d8954c7d87d71c6ce51e83b1",
+          "ef4ea651b695a6a5d5b12755cdfda2a1683de12619eb891035e247e4117d9127",
+          "c4945d873152a788c7c2473d8b0868ce4bb7ef0b55e28af1e18c7c66df01bec9",
+          "25c3da5927be3fe48300c257a8ecf35c4d96dd0656ae5235157b9d9c908b7bb9",
+          "95f242bdce11069bcdd59fed6cf89e04efb78f7742191563b14967161f55e8f8",
+          "d29573a91ba1522b86f2222e6e09b7900d68fd064db0140749fa7a4eeebb1a87",
+          "4fafe78ba61811100b256204f019f2a7253f026604850b49b6dc2d8116efca3a",
+          "cd2b5f1b1e38767363284161790413c10bd0c1960061dbd2826415cb95708333",
+          "445ae5a252590746ea7593ff840b63285f485222ee4ffde32e2a99a8b64dbbcb",
+          "a1b0c4e7c8a3d269b818e5b59ee5db322413d40b49a4db8cd8cbb3c349136766",
+          "122e9cbcb2816f21f20a9b45f4abcc0b732d125a12b078177fbdd2e8dca00628",
+          "21dc941325c1c212667c6eac565d3152b93ad6c05bf499509c568fda1d644746",
+          "6ac94c113c1edefb4fcb5a7f7fb4ca12b2042fdd084e199fd28b42c2d5dff825",
+          "eeb5063fb49e2ee47fddebf6480307554246094bf4041d3d583dd23d5c183cd9",
+          "811966f3e679845c7207e598eee30e30c8019cf2bf670ff863d59c3cd3fafaae",
+          "ad71a66679d94bbec2e99809d7d18b41a9499a3dfa0eb47c150318b03019e43c",
+          "2e59091011a9491059221144554edc5e0f51498ea2eacec77eb22d5ee020e5a8",
+          "4aeab996c668c487a0290ce982276b4315756ba4358ba85a77578b6fe6f3ecde",
+          "9d248858ce36cf21c311e70c78664429ded80594aa690d7019e919b0fee72a21",
+          "e0a7e47e58a86f48d2076437b1aa505db360d7770e175eefc66eb923df5d10c8",
+          "8055e1de1c5015a280a9c9d54cb50103a0cdceb914942ca1c1cd54c336e2bfea",
+          "b59b1209846543c8b94dcc20eddb4d2458b3522527f4d70ec621e5f09dae69c9",
+          "9b76586d948476d65016375aadfbeaf73f330c300774923849f4834d68b243a1",
+          "ba0da45b35091543d7873e6e421e663aa647d5a15d43fe33bdd417856f53f774",
+          "c72c5d79bcca4cdc3780abc5627cbf8a458fbd527655ea57f9738bd0d6c07559",
+          "961518a36d2f2769f5b3c90596b96bcb1cc185d9de735787f04e491bba159655",
+          "d2c8701c69f91144ca49770bb970ae1c30e7454cd999d64c0a34e1ccc71c9e15",
+          "ded033ccfc44a50de4d7c2eae0374a09d8161c6966e10fa09774d2a41535a0f6",
+          "534a36ca822b3d31ffcf35400a26222d0d74f3903d8a7803f8abfc6e355da884",
+          "9d0c6ea7de095f0f2a1708affc67249f5432a8d4cd6e8aef365f2ada0fe089a3",
+          "1db88fcffc1ef08e8165e45bb3149bc07033c8c18822e94e0311a83821517b75"
+        ]
+      }
+    },
+    {
+      "id": "Husky/Gray",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Husky/Gray/Grown_Overgrown.p0.png",
+      "sha256": "2348e34c4fc40abc39f6d4da2070c7d3e931b6bad3117262172682b3a7dc97fb",
+      "sniffEdge": 272,
+      "sleepEdge": 276,
+      "awakeFile": "Room/Husky/Gray/Grown_Overgrown_awake.png",
+      "awakeSha256": "b31f16c5608f9499a4f3d76024c05bc055be5d2f78a1f622e74badb4282bb2cf",
+      "sleepFile": "Room/Husky/Gray/Grown_Overgrown_sleep.png",
+      "sleepSha256": "056ce63ce64f1a9ad586724400c0b158b8582ee6664c688f500c28e67ba6d6a9",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Husky/Gray/Grown_Overgrown.png",
+          "sha256": "d37a310503a4b0cdb3e2e4506148e5307920cd88974678ea11d8366b82818bce"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Husky/Gray/Grown_Overgrown.p0.png",
+          "map": "Sheets/Husky/Gray/Grown_Overgrown.p0.json",
+          "mapSha256": "e620aca1a41ca2073bea2c940e609ca151d7d7c4176db35dbe72157aab2c09cc",
+          "width": 2016,
+          "height": 2048,
+          "sha256": "2348e34c4fc40abc39f6d4da2070c7d3e931b6bad3117262172682b3a7dc97fb"
+        }
+      ],
+      "decodedBytes": 16515072,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "18ef3f417d738c4d5fb8d2b528daf8844ad5244c049016c88a0f879b448fdad9",
+          "a9abb410921938b58ce52784ccce857afdeaa55433bf779f9db8423fb89adc96",
+          "6376e451d71d6c2546f0e6c2d4be4955c4e580ab8edc27a792c80b756c8f850c",
+          "3336fd5a094d56444676fd266ffa78b52b5c0c3e5922a645bb35bc20423e3ed5",
+          "a753871142e827fad940b5067c9fdc9f389a6d97e79f2b7934bd98e4c5797543",
+          "3d3418dfe98d005ec76d811dde81832692a8e876fd1eba805cec687b2de28d5f",
+          "225367190218ac0a1f0a4d4726d280cd4ef6f55aec00d635fbf59447686e2789",
+          "169b1afcc0bfe7961963c341c2da245afc1092947dcfe8fbb57ba8d150593247",
+          "4c55b17ac8cc9acc9bf52f579a5e445d5149e71b798166cd1b3911156ec239ea",
+          "9268589f4120f9ab873943ac58ac936d3ab0774c653153658fdf38860df63f40",
+          "fc1017daed1493606eb9e406e6f8d8150136bb5352709a0749c802d4f9cd756d",
+          "d7a2f5f5e7181fd8ec7db198f58869f4f8e4afbac5d70abb4e5f0c857cca48fd",
+          "8404c62e73c189bacfd91fcdb9e9cce3fba9f2a9078a3e5a9b156beb41936adf",
+          "e438999da3695e3702ac43e072ff372ac4225359e65e286f0b4c36d6bffd1291",
+          "e4f248db2455b0a2ca23a16f7b6ca3dfc88bbe3cbad26e410e82581c6d91da84",
+          "90b5f10cb4cd645139f5d183c348bcde7fc5711421bda175f55042c2c38427d1",
+          "48ef7d1a983e880dc5163b7066fed5061e10f1687ef5113741d9286a54b50d15",
+          "0305c0f854a1c79f36d9ff01081f13a59244f731ac2827ce3c105b888666dfa7",
+          "5f6f8c6ac6aeedc0090710078041dc23e34d3d4ebd5772df62329b5199b4d440",
+          "d2868ad564424407989d03a2304332bc880a414fb751fcad4fb7cfbf3b3df01f",
+          "aa370218b07635bf55795bcdb101cb9a5272c2cc7717293202fea48f5bc61e1b",
+          "4b61bf7d660b0308351f56155336896abe185a42322115152048e30a85058938",
+          "9c1de833681201ccd0cd5e7656cd2839f6bcb83e7607259420079060db303f61",
+          "75d1d4426885198344bf7f2e567ad27be60679b2065d2678f475b877f1b6304c",
+          "5144f861a110afead1cb9901fe77df0b19536966e40c9f23feda1cbc8e62b301",
+          "5c1ff5a43d2a00ec493bdc2cba6d31bebb8b7234a35b9e7a90385e3f67233e13",
+          "0b497957763e31a9d6d0fb5f0ff64a1fe1041124c4f90982b660806afde627b2",
+          "03e2a7db0726edd53823b70bd4f819decd401d3a4da624684401b7463c158ed5",
+          "02d6388dbd888f4634c839a421ec30f09d287d9afb3983d1f46a989df8a48c8f",
+          "5c9294b7a529d00d2076f0756ede0fbfcc207b6bc63f678baf3c42498c0c01cf",
+          "a5186d26ce0a6cc5860b5ea5ee6b0e1e00cfdae3a2cc1bacb480b67b5d395ee8",
+          "08250742df550942d2ea6563f4b48d9433376f5c9f8a1768562b99d7f7697f98"
+        ]
+      }
+    },
+    {
+      "id": "Husky/Red",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Husky/Red/Young_Overgrown.p0.png",
+      "sha256": "992e14f2be9de4049fcf6b6b6ce5ff928ae1091d3e3fd390723008ec61b9b949",
+      "sniffEdge": 252,
+      "sleepEdge": 253,
+      "awakeFile": "Room/Husky/Red/Young_Overgrown_awake.png",
+      "awakeSha256": "740c228359190419429a567cfb660ca1eccb106e6c76de73d4fe1b508140fe23",
+      "sleepFile": "Room/Husky/Red/Young_Overgrown_sleep.png",
+      "sleepSha256": "53ce13b107b90caca26dad71fbc2f2b850ea10cf88e910c23533e0c6fc73b9b5",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Husky/Red/Young_Overgrown.png",
+          "sha256": "04ec2f7f0fa97bbd8e243cb003bf7eb06e9d3315dc64ed98c0d4ace077cb27e9"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Husky/Red/Young_Overgrown.p0.png",
+          "map": "Sheets/Husky/Red/Young_Overgrown.p0.json",
+          "mapSha256": "97d6fa92dcb2b8caf3d5df09727f9db2621aac6a0180c6f344e5a04070817a1c",
+          "width": 1902,
+          "height": 1938,
+          "sha256": "992e14f2be9de4049fcf6b6b6ce5ff928ae1091d3e3fd390723008ec61b9b949"
+        }
+      ],
+      "decodedBytes": 14744304,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "82d870537a7a640677889fceb3f7632e892509e4d5ce68cb64ab6a0772849275",
+          "251b858b290e5774224b558904f149d3b2ec2eaf9ffe47682fa22558061b1b08",
+          "4a927c6099c48b655feb76d761b4fecfbb6c4eb33957ab68c495041fc13501b0",
+          "de3e7e8135e6758647e2e58d2546dee17d52649599d544933d819eddf4ccfa16",
+          "9a026156632e228d152965097cd4dc6000601fbcc80c422c95f8b8f379455bea",
+          "43e1f7cf57690497c0ebc37eb93b5f2028c2831bc4039f67f65bcccfb29a4d0b",
+          "2dbd2e419260c3b0147737dbd1254c378b9dc3d359249fb1afaaffd39ef754e6",
+          "f70186378e9e1c94fb216950fd384a799058bf10f43352363ed12e46a8cabda9",
+          "47e78827325f3d87a0a0e2a1939eb1f33ac34aec0d09bef6dd9129549fe3ab74",
+          "9a30df35543d910239abc0340ca968adf68b6bd5ff2ba5545c5a6b35f4f1b729",
+          "79d28c15dd82d65c119cb2d8d8e6481edafa8af0e0fcf7cb1f0573aa0f65e321",
+          "7f537ddb60fdd82dbd7deaa6524a2bbb6917edaaa15f471604b8b0db5cdc92cb",
+          "c2e69ed61a3fa30fcc1ea1f571daaa64284e157b6ea96adf2bf203a10e7b78e5",
+          "0d9f7b21cd60ef7ccbb25d272f349a2d295d5e485ea6956cf60fb6ba095b7725",
+          "e5edef8476b48d466497e586a1326c40fe20f3324492b10e5d94803ef830f1e0",
+          "1684e42231a900a9cd90b8ab98ede14157db1aba36c63fdc786be9b8c6f3d7f2",
+          "9dd6e33c382f673568445b2fa6320c4102913618192d9b8eb3e3684222c9d64e",
+          "a04c6ec77371e6a26d7b34e5ab4937b13f27e000392b5c177c4bb1e0843a0ef8",
+          "b0bfe1bdc488e251fa537f0c6a9227a5cd35b88ffd12b535f9d6740ce6ae91dd",
+          "80bc8602fc261fcbbd4e12a7336ddf6de05299ff00631bcd7902cc6e000379f3",
+          "fd7c6eeb0d71362c36ccb601e40206a6d0fd05a3e2251ad52bf47063d247b5f2",
+          "24d81bd906d554cec083c58a4d2850b5ef6739d1a23cb21249c3135df17cb18a",
+          "5dc6fa9ac11fbc862933286258e75537e39368701a3d3997cde20b637c254fa1",
+          "6fdfdb355f1b5ac8e36cc12dfd640cc416dcb51b6aba6aa4ae0535602db39d7b",
+          "b7008173c358563f07f34999ba4630d26b1b1da988eb28be3344f417600372b7",
+          "d806e7fdf18710a46e3dd0fc43856d19ba906ba0f9fd07160de577714d05388e",
+          "400844f3c01d865995bb5267dec41a5472c1337cfc7999b1422a31eeb173cf51",
+          "8ad6b9cc1999dacb35e64f4058d1e45763ab43f052afdc8a088dca027fe65c2a",
+          "2b7066214a27e4e54a77e1c6d4a82399c01b2d19dad478c815abadb1b91022a9",
+          "d958bc341550204a90f6eb40ac3d19feefc33423a44c363f1ec2c059b1399992",
+          "870d7f5a471f6398c8541ec15448304fbd2a87580f135af6adff989d96ee9012",
+          "98725c1caf4c8d846efe524e90fab2c5cb80f4a8861ea2bb941e1427688c616a"
+        ]
+      }
+    },
+    {
+      "id": "Husky/Red",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Husky/Red/Grown_Overgrown.p0.png",
+      "sha256": "815e79d1cdc678742cc970c37c6d9424e7fabba605846347235ec078b8807f42",
+      "sniffEdge": 272,
+      "sleepEdge": 276,
+      "awakeFile": "Room/Husky/Red/Grown_Overgrown_awake.png",
+      "awakeSha256": "6e971482483eb7d52233e70834ab0da98e98a8754f768bc59ff64b32e621823f",
+      "sleepFile": "Room/Husky/Red/Grown_Overgrown_sleep.png",
+      "sleepSha256": "7339749d99cf561b61d1ed7b7aa297e363a5c3211e13e66e33489854077027ad",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Husky/Red/Grown_Overgrown.png",
+          "sha256": "b24e1fb2f4ffc96093fbfec3840fb0372db35fe80934facf44f1803982192786"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Husky/Red/Grown_Overgrown.p0.png",
+          "map": "Sheets/Husky/Red/Grown_Overgrown.p0.json",
+          "mapSha256": "5a14731750798bc317db1b60665b3233296397fa6aba357cbfea51fe997f8a2f",
+          "width": 2048,
+          "height": 2016,
+          "sha256": "815e79d1cdc678742cc970c37c6d9424e7fabba605846347235ec078b8807f42"
+        }
+      ],
+      "decodedBytes": 16515072,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "1da262e09f87f82228666be86b4414d86e73e4468dc4ae3990ec38202587f764",
+          "2eadb0ad6a35fe3fc5500ed00ddf2aaf368d458a2c6114b943cfb2c8ea36231e",
+          "eb2e279ec1f475c834464e5c2ac320557200c154795f00485a39bd63f3ceac92",
+          "13464367d1fbafb5e614646b98c0c24ffa47f2f770c8357c277c7b3c60ce502a",
+          "94a1148f407f55beaf0441f3c6f87ca9e0bc720107da81eaf3829be450235b59",
+          "dfc2fb42b4b5c88f1caf261e68d97cba49b2d8e0bb3e78ad7decbfe2b35ef915",
+          "a17c94828ca115819c60fa2e1b6bd190fa29b27677ab37d0f33612204ea19656",
+          "442e3a480dac655e7aecc9a04d4650fd936c71f0bfce513d56080bf3259b08b2",
+          "d13e16ab54a7add7abbf638194aa0439e812d715cdb67e8d60d9e65e4cd38cca",
+          "5ddfca3afca18c271f08a36ed23e85857a174d12dae45bb8185d81c434bac158",
+          "86f7892327211b392c549e875361c199099d3c06552e263baba133127c497368",
+          "f20248cd2f53edc37803ced48612c5b09f5b52338faea030405f345b27878636",
+          "50777be9543f33bdb05bb5a00d4f812bca9c3e532ab31de5b72981e714a98e43",
+          "46d7c30d83617228e8eeb920d0111ed18436440663c08aa76502b4197f0a7ed0",
+          "16b6bf07630c2328c46ef3b9c70652fe4f442c62f0844abe191812a37d14e41d",
+          "750567b32cd4be9fcf04b54270f3b703c50243074a64c09ea486114265701816",
+          "63711046c096fe268ddfe0baa787aac8d8f8bba4bf46e9af1ae7ef850bf1769d",
+          "d1bacc3e395853b31f374e9b9931e3cf1ed19e69d65e894883006adf079a1f0b",
+          "dd866eb83f69eccd581371a0a45e4430b0a8c193ec31c0690a689139e333f784",
+          "6194d3c0ad9cd4102e8f1d921f86253f9968d00c82951737a2ddf2af2aa06a57",
+          "56ddc998c9460c78a1049f4921ce7601115da3652f68f6952223bb4c85f50166",
+          "e886b5fbeb1ac0e0ebc760e82ddaca16e3aa05ece4a67b34247cffae523f5a4c",
+          "f053b08a95c99db5a3072a68c317a41ea12a39fb54ed18d2f538107b4e0a5123",
+          "088db3ef5510c7d2e22f9814e5671dd9ef93361156496c3bb0e1ce9234ccfdb1",
+          "9742fea3a3392e5491d540d759c96c9366616b588b771bb2ff1393f35123f149",
+          "5bd2b619be0eeacd8c7632c2703963ddb31b0b4fd704d88e11ca1892137f46ea",
+          "d66a0947e4c94fbf6904179de956f8c95465c90a6044d300152fd1c90ebfda6c",
+          "bc2ede73fe3667468a6f3629b49d4f61cd83a307fb8121d9270496c2b50124cc",
+          "9f2a2f2cdb9800a2ccbabe8e7fa4289f5e78f1bb6375a12a165488802e551f71",
+          "1a404a2c2d79f53defa7e77e11e45d9c03eca4d044cf3b98d42ceba2ebf21f33",
+          "cee9d2d2283556687497c1cb431190ac823dae5d66fd6f5be53cfcf748e7fbbd",
+          "8f95cde1ca5ef95626d5df11c4192effbedc74c0e978cba8873ee0cf3e566844"
+        ]
+      }
+    },
+    {
+      "id": "Pomeranian/Black",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Pomeranian/Black/Young_Overgrown.p0.png",
+      "sha256": "01dc9272fe60211730926ea9cfb9c6a527ee5fced0e002c184be1549fb9d19e7",
+      "sniffEdge": 235,
+      "sleepEdge": 236,
+      "awakeFile": "Room/Pomeranian/Black/Young_Overgrown_awake.png",
+      "awakeSha256": "aae15f0cccc55f6d86ab4f43dfe3ef2ec9a1783f0f13371669346e2f96a0a637",
+      "sleepFile": "Room/Pomeranian/Black/Young_Overgrown_sleep.png",
+      "sleepSha256": "6983f9ebad6f69799bb8d3ae6dd1d773713402c3b2daac722ab5c6ba9e87f496",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pomeranian/Black/Young_Overgrown.png",
+          "sha256": "c5a052f35f8fb3f64af25585620c4add8aa7cde75d6e287bac591db3f7db03ed"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pomeranian/Black/Young_Overgrown.p0.png",
+          "map": "Sheets/Pomeranian/Black/Young_Overgrown.p0.json",
+          "mapSha256": "f6b3fb865da10fc33cc3937ac29af4f36d3d3f28e684fd45a37d5283273693fb",
+          "width": 1864,
+          "height": 1356,
+          "sha256": "01dc9272fe60211730926ea9cfb9c6a527ee5fced0e002c184be1549fb9d19e7"
+        }
+      ],
+      "decodedBytes": 10110336,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "38b996c67c7e479c85f3ae2c5de44844315d84621727bb482716ef0271be2bfb",
+          "5873048aa52f5a9c1f3f3333730a5a0aa4d8cb82bcea170fb20e211f121d1134",
+          "67caf5010532d7a1cca234c6b989193440ce0a3a1a55286d74fec270a74921ad",
+          "dc2ffadf3a7246759f28bf35c73b2028191e2d8eed89a3578a66a3492cad76f6",
+          "3841a00795a3f2995c335d21938c455b203750f26d949750faacfdc597b1cfd3",
+          "9e9606a7aae10d77069f10b37e5cca60280db1d302e3919cf73e590492e55df7",
+          "1b8dd578e1716476aae616bce541d606ce017e6d976d047ad86520e3dc9c853c",
+          "8bf3b1769438d49dc7707d5658422d1ae48d292c215d6a290f98f88434946a88",
+          "e28a6d1b314066d7dadb183231ba751fb054021837c2714b570e27611cdf04af",
+          "2d5ac79d5c27f9a584b6f45a77e67b5765c7ab8a948b89c5fffceed5095bd863",
+          "18cdf08648196d65d9409581c43e7a04044fbec920f4f8a96981a88787ca739f",
+          "6e9de0c20e9b93c4b0c952059db2b89062b36e94e58d446bfdf0a2ce901db418",
+          "bbe376c2f3209ed061ea2931aa3f23b5fe6190ead7388a44718ee4d56773c6d6",
+          "904a06deaadd3911456fa5d0c50bb8d4809aba5d03a63e9acefc4f263a4be1f8",
+          "d776ba800974afe170665c0b5b5acaa8286afb16266e13f44f2555df0bcce12c",
+          "1f55382563f04424ff9a711c03f90cbc298f39262b9edb86fca0706041062c25",
+          "1ea64de1fc12677265cb0bd610955b32094030810f2984c482c4103a13101de5",
+          "e0e8183d1dc2ca8ce217d7bef937e5fe79a499baa5912a030445c779fb315abe",
+          "85e5254f353a7116be9c98ceb9e30e414e5be3a51545292ca39dde22a5f09185",
+          "bd3e2b31b7f9640ce151d17714b2ff9d13d6becef2d1a11ba14c680ed49bb976",
+          "8a8306301138ddb846b9f2afcacb7d2926c0df0dd91ea9665dd0019da8c1719c",
+          "df595acf3486ef06699b8cce419fa4b2f95c56a6e4664d90050cc19ede0a6c30",
+          "34f5659699fb7337303c2fffa693748114305b8f69786e36610167a7ba33e932",
+          "f3c0e09fa7d70ab77f496a768e96bc8374c5157a4d1a7ec3492ce2e5a49fad1d",
+          "93f79bf6dcca24f295549c25a8cb56fc058b8a54eb4f34d38eca40c64d07c3a0",
+          "e2586fd35169eb8bc8c46e94ef1db0432a075f64625022730105fcfb9bc7f661",
+          "09f7cf5b27a356f0c309974cac97ced916a7ba9a31a66ffc837300aaadd86949",
+          "404558c623eae2b0cbca9731061344994cbbb6836702f9a80ed01bf3d03ac904",
+          "cd970c4f8f8d5d63f8feb8e85d646c581b55f0f6f8a69f3643aebf8895c9ee59",
+          "abbf31f696dabea8b04ee2d350faec796cd3db20a0b4ac6ed3d2e260a87f1b1d",
+          "b96421e6af2b51e6069bea0476ac1d9e20c5255326009a8689b04d992d6ee28b",
+          "1524cfacb785a5c58459052d17cf7de0dd5cebc9387b05af2303fe3fdaf12f9e"
+        ]
+      }
+    },
+    {
+      "id": "Pomeranian/Black",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Pomeranian/Black/Grown_Overgrown.p0.png",
+      "sha256": "e2975e728b79b62b2ea18bf0229ed14773a3328cd214108c70197afe0456cbbf",
+      "sniffEdge": 252,
+      "sleepEdge": 256,
+      "awakeFile": "Room/Pomeranian/Black/Grown_Overgrown_awake.png",
+      "awakeSha256": "1c35f99de159dc642d354031c3f6e0f89c1f7be49a7f55b3c391d551c4ecade7",
+      "sleepFile": "Room/Pomeranian/Black/Grown_Overgrown_sleep.png",
+      "sleepSha256": "f3dc25c48a0430b57a13f00ebf4baf54c057acfbfaa4ba7ed76eca9e4ad8f947",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pomeranian/Black/Grown_Overgrown.png",
+          "sha256": "582e8a019aa69f2d0186372c60e803bcf9885b1294ca36179a4f394cd2dc74f4"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pomeranian/Black/Grown_Overgrown.p0.png",
+          "map": "Sheets/Pomeranian/Black/Grown_Overgrown.p0.json",
+          "mapSha256": "e65fdbba3336a808b46d0a070d801672be0b16d9c611457a281e319bd048e367",
+          "width": 1964,
+          "height": 2036,
+          "sha256": "e2975e728b79b62b2ea18bf0229ed14773a3328cd214108c70197afe0456cbbf"
+        }
+      ],
+      "decodedBytes": 15994816,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "1e2f2032850eb5a25d7ce5220e0a8903667eed184b1c1691acc0565933df1c87",
+          "f6213e69a79078b9028e2d05c8747bd0359e827d028de3a79246a66c537ef009",
+          "fca7b8747aff1cb809416fb01850c038b7435ead21b179bd03aaa23184ec7c4d",
+          "8d77182d1d028185725fa6dd04ccd4176af7a248b1a901f60fcbd25360ada5c1",
+          "747eb7c82d1bd213a8d28ba23bac6146d8d4a73785161d6ed03bd94a7d29adf6",
+          "0e978aeecc0dd60cdb0cc13f521f61085016fbd49d9c665095996d9dbd29e0a5",
+          "8970207ce85995d6cccd22c27220c4efd4e257cea155b109bd2faf6142d5bfe7",
+          "3dbd0628c41b28e9a5a82392df9c566ba6f0f247c36f99c0890c4d5ace8bc93c",
+          "ce511d1aafea1dd417d38d0a29cc9064fc0081be2e8aada32add415a172a09f0",
+          "76a0b6d111efcf3a00d41804091abbca1871cf08b197b859e86277ff81dd38b5",
+          "1136fae4e4d75613c5bd0a1fe20a546df61187dbd0c72bf43afe8e4c21952a99",
+          "dd7439e509210294bc6ff2b09215477e9427ffb8b0e402f9f325b75ff0154a82",
+          "14773ed0f0e2ef7531c6e9cc05c87dca9c4724e74a69ec191e657153f638a628",
+          "63de0b965f3cfb9594c2d196fa78e881676805d389425c13c7f4e80c17ec3c86",
+          "5b9b9aabc5f685fc440120998f85865c7bf8879e6ce09e02201f150aba2f54b0",
+          "707be8067332e12350c102200d295fd6763c8f842fdd6788a76e196a75734b22",
+          "5dc362f3f73214660e835675f0cc54f5886a6bf42569b66fb970b2c80021135a",
+          "359117ebab47d51cba3cc64c241a02aacce6166ed51a824805f275e83a879add",
+          "bbee639d63fba97c21df8443872b1f9c4b44e7c08f8e8f2df3ee89ec39ca3a72",
+          "b3942c4d20f604172b426348ebc304ef9ce56f01c104c99dc10634a3c90b4564",
+          "2136a4da234a189b3e51755b4eda1079d52d6146bdb2957cebf8329ba502a5ca",
+          "f9b5ef7a00329b5651afcac260e64926687bc3ccdae50536a2097faee717fe50",
+          "388b7272ce1231d27c86bf9df0a8f97510e5a0dbaf15df6e2e975d7a21550ef0",
+          "fe276af8e4abe9c8281f6d08ebec14297d42966bdd74f9b8f4416ae782d5fb79",
+          "592a57efda35e7c22e4dab1f53d0a3fb55148f29b91a1e64784f2a7317b148c1",
+          "d1a8ab8a4f5fa648f545f230281618af3651aee13ccb1eabe520f1a7bee520cf",
+          "2526d903c61226420d6941a06f3b43cfb636c1f45e2b6c18386e0d8f482ed2c7",
+          "9b4c316b3a400b3d5935886d2f9d6b883ebfe1df2d09692c98ed3dd804839e2f",
+          "d11b86d63c73c24ab0c6bc9d0bfc53935e26549ed80892215addc8828fac38c1",
+          "15933f5c1cfa21bcbf25a49ad47523c2eecdc134b6bd2dc290be47e6cf45447b",
+          "a311e83bc9664fe1751dff59791bb80275d6cb811692fee62644628334796310",
+          "62d687680327c7897d7e08dfa3c9f79fd37cef0e6a932b8e41d23346f5104707"
+        ]
+      }
+    },
+    {
+      "id": "Pomeranian/Cream",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Pomeranian/Cream/Young_Overgrown.p0.png",
+      "sha256": "736d9e03247e28f9252f01dbedfc7c8f59fc481a6977b4d330e7b4233111e0ca",
+      "sniffEdge": 232,
+      "sleepEdge": 231,
+      "awakeFile": "Room/Pomeranian/Cream/Young_Overgrown_awake.png",
+      "awakeSha256": "03f62f7edd14237a34b82afcfe00fb3335a4aa2eea0db6f057b849f7293c7c36",
+      "sleepFile": "Room/Pomeranian/Cream/Young_Overgrown_sleep.png",
+      "sleepSha256": "d0e93c5664d5fc866e766f89708692cc35807144b5fa90ebdf99cd11b59ea822",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pomeranian/Cream/Young_Overgrown.png",
+          "sha256": "01a2e1807f106ff24a279c3a4c0a0d7cb8e967881ff4f4cd665a4ed7678ffc39"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pomeranian/Cream/Young_Overgrown.p0.png",
+          "map": "Sheets/Pomeranian/Cream/Young_Overgrown.p0.json",
+          "mapSha256": "447682d7644f44327d5a2f4ee4e13fec7b9217373a70c2f44aa4dc51d04207c7",
+          "width": 2026,
+          "height": 1162,
+          "sha256": "736d9e03247e28f9252f01dbedfc7c8f59fc481a6977b4d330e7b4233111e0ca"
+        }
+      ],
+      "decodedBytes": 9416848,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "17c60cf7052bbbedfaa8fd2d88e3c57b8ae5744bc8c0bc4f82a87f62aa2ed03d",
+          "c5accd9769b222216c4c7d4e301c051b4762206e41bd165da92c65c75c9755ea",
+          "b80b148549d2aa7a469b28d774a1966484b3856f6a68eb8ae066e35c9dcf016e",
+          "2e923e4fa91f91f7c87c4d92749180fbd38834718fb40955f160ed310f9e2c2d",
+          "c539b30ade2099221de6efb01a8b5ab479f5b188597171f8b713f07aba6f3f26",
+          "af66d38f872165c06c21da92b4dc14688b609d1bfaf416a1d46c4e41341b42cc",
+          "2f4bc1a37ab3b9f53cf73cba62aeb3995e2d4dc4b8e19619e05b9104e43206a2",
+          "2d1879804e49093928cabdbf026762f0527d8f43f7a4372678ee1986242c479c",
+          "aba5830cf35f4bbf8e0d7e534bfd4deeda7b2e8c846b3cf7517a997a16fe107a",
+          "c7eeffad634f4f852eb763ec8ed1c79b017a311c9da66cb57a1e9a293e233286",
+          "7ce7256396c25c153c9b7c09c02ded607ee069eff3d166402c4a5bd037402fe4",
+          "0b44610c82b929c2ba7b1a0e2c3b5cb47a97cca7e61a968df07795b4af9df277",
+          "2975b84cda27f0ff72fd0e313b079be18a8954fb8c648c5d60785dd24542eb4d",
+          "5f2e626331124cf88faf4ce2cf1fdae2d1124ed001bc52ce7d4a98751faf6e8a",
+          "79a70ddf13445740332799e52536e6ec7c7570b056f563d80ce8dc95ea7bfa30",
+          "5cc02abc7e50120e0f7d6c3699c9464a57c3790cec2d8d479690889a23b85f80",
+          "608c64ceab2c7f8718a3ce90ea8e3935565e9ccac656de68a6f766ad970a7d0a",
+          "99c02dbe753350c2d12ec5129eea6708838600ee7d426b49ef092c8cc4abf07a",
+          "87d16f2b9305874b87226940edc7c2f34ce55e7321731e54d587378df3ba2e90",
+          "2819795a6f8ffb31d8fbde6a496ac76d10b7f3d778b3edf046b383fa7955bfd1",
+          "3ac6ea242ef1a2824b23b221776cad3f1b50fdfcdd6da92eaeaa3f5cb5f1cd52",
+          "56be293bc65c1eed96400c72b44c7fd15dcfc3db75f3c5da6391c74ce5ebb31c",
+          "caea30fa7ec1a1ee98a34a64ef7228c15ff1604c05f041a58b5e0a3abc00e774",
+          "8684c763c783d2574628238f90bad721bfb1182d0d166f862f5b1bc1254a7692",
+          "55162119a411d4177a16401ad66ca9509db637af7e72fc3ccaefbb4ca6cfa45d",
+          "89fad6a15981373bdd437e00f23309f0754ce143662c65a2b62097038c8c0d26",
+          "6c0bd1350f2175ec8ef96cdf0ff9def7dac561286ef534b0aebc0b4b761cd1e0",
+          "c6af919087d3b0ddd1f6d80497dfd90fe0929f4731e8c9c8af07830fd7f0a89d",
+          "191e56ee0d826e06d61bfb35f996103eb8d7c05ec708e1d9c293d07ecc8303c0",
+          "2d89bddaa54cba186d16d034c24bb7772e9cac28d739fb96c077b2597636eaa2",
+          "e34baad475e1028ad3eab2d0414af8fbd0d127027a738037d55c17fbc184ee53",
+          "b67a318944ab71ad26855c1168ac3f6c44db548982c6f069bdaf21896a909ecd"
+        ]
+      }
+    },
+    {
+      "id": "Pomeranian/Cream",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Pomeranian/Cream/Grown_Overgrown.p0.png",
+      "sha256": "c895321a933865783b5b7dfe3f7698930c33c52af43bf29e4900af441713c500",
+      "sniffEdge": 249,
+      "sleepEdge": 250,
+      "awakeFile": "Room/Pomeranian/Cream/Grown_Overgrown_awake.png",
+      "awakeSha256": "b9b2495cb0fa37887afbc78676a107d0fa19e233d5dd944dcafc55b203d9c9b4",
+      "sleepFile": "Room/Pomeranian/Cream/Grown_Overgrown_sleep.png",
+      "sleepSha256": "5f1efabe4ee856cb210ef90d0d67c5ee0d2436f32096e5f6f9438c28019292d6",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pomeranian/Cream/Grown_Overgrown.png",
+          "sha256": "6a2359564d12a758e0ea8ac3f07c4737ea04989906cd0071a90b408f4ac092cb"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pomeranian/Cream/Grown_Overgrown.p0.png",
+          "map": "Sheets/Pomeranian/Cream/Grown_Overgrown.p0.json",
+          "mapSha256": "5d1187f2ed2f202344227585a960afd07ea5f4f1406b98a8c203111b130aa158",
+          "width": 1876,
+          "height": 1992,
+          "sha256": "c895321a933865783b5b7dfe3f7698930c33c52af43bf29e4900af441713c500"
+        }
+      ],
+      "decodedBytes": 14947968,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "cc3af48ca465d5da1a7e104384e2c10b4526df5cad37b596e3d96d6d4f8b65d6",
+          "6ec0ba7fb892453098df0202c792153aeb64373ef17f28c91914d0edd88e4126",
+          "c512f54417b3738ab0ea0cc2352aaf13966b91fa80e078c2a2ba7f729096492e",
+          "4c7ed5987ccb5c147f3f562ebecb1534ffd0b81c738ee04498163200bed1f749",
+          "31cefa23c84bdfde39e906acdf4a9af39ba6bdb3abfbd114a12db31c49eeebfa",
+          "68cf7aa038418b459dbd9ecc5a92bc5d7402b5790017068539347d94429c88e8",
+          "571a5a344dedc4c19745683ceec71a01cb53c07db85607aa8dfec7d83086b45b",
+          "90a1379440c6b895fa9136b92841c5af846a741327e3d99b2b63c707498a7343",
+          "c23858602c81ea11bbe02a9e0d8019191e3684783edc851b93f5f0512c7033df",
+          "d45b592ee51170744a793fd149620bee263650624ecb1e4314abe060be2a17a8",
+          "1586db10f1e601c042158f267987fe8dd4dc31cdb4e7e64b5e9682ca64d51360",
+          "e45287d87e10df2f69fb86744459e823c661eb3d60bcea8700faa59b3b3d5f5a",
+          "97e82f24654bd72391ef81bf95e9c7a9c87498f69a761ce3ab4396b95adef5a6",
+          "e2047cd3d4f9e6abad18ebe78997b515ea954a27d1c85b2c03fc45b200276482",
+          "44573a4ed0b69bc30c4e32aaca8346196e834dbcbe353a693a931d4168d3a26b",
+          "d16f1f5b12c0fcc7bc3a2cc0147ad131b6f66a47e4fb657dd44f568d04afa7f9",
+          "c44c7268f39dd48f5f1af6cc33230cb48b4185fe2ddb0298b85f7a68b3979569",
+          "64b0cf7c47fa30deab698214af150dc06c98d0ef55e35253ac17ac79da756629",
+          "5e1b6a054253a7d1e5a11c5b4e876482198a3e9c126b88db9d6ebba6d9f23552",
+          "741394b52f614f9c4d7aea6e9871f7bf638d8e2cbfd071922dd995f10db70e94",
+          "65d0c9eac67463244fa02943a5b6890f918d9d5e8ca26e0e5f9d0e0180724e8e",
+          "0e4fa36cbeef1b512457a8599a12ed007505bebf84446c81d9a6e81b749bd16a",
+          "f906f9af879081e26cc4e68d6e94f59ab94c460f7dac887311b3fd02dc2a3f60",
+          "e3e67bea38e45288592f4a53925871a35cc31af3d471bf78804adec96bbf4836",
+          "a7f095911cd7b5231a086b108cbf8a349a84c5b923821b14b7227d743d66626c",
+          "7cc1958a16547953776a51d23bd2f20201e7ec7d8c4b8bb3560452ce49173032",
+          "61c4f8e4d1bf6e8bc08ca931cbad5330117e0aa71e2790c80d3c890a6d13daa9",
+          "70973b1496da505c24f231e0d0229eef2b4ef5557562367ae4e9ae6d043b6d9e",
+          "7244d6a0ec0dbc86044b3e9dbefcbef3e178ec1e43165d063ccafbc2fb8a5d1a",
+          "a98962ad3d02f97895c72a2193b813358a5692d718be6f0aed7c6a5cba1815f0",
+          "6cd216b0edda76475716300893077d6d338912b8908d603bfbecd35f75299ceb",
+          "3fca184fc51cf94d904b977b657080966016cad63184437c0add6d6ffa4ae537"
+        ]
+      }
+    },
+    {
+      "id": "Pomeranian/Orange",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Pomeranian/Orange/Young_Overgrown.p0.png",
+      "sha256": "57307cac10487d9fcb3dcf5292e2b0accb8c484b8e42421dc0b656cc5ef609ff",
+      "sniffEdge": 232,
+      "sleepEdge": 231,
+      "awakeFile": "Room/Pomeranian/Orange/Young_Overgrown_awake.png",
+      "awakeSha256": "c77165ffae2ef63147de737156d302561411f8137e8705d9f3e1cfaf3649faf1",
+      "sleepFile": "Room/Pomeranian/Orange/Young_Overgrown_sleep.png",
+      "sleepSha256": "d0183719430e75b01a12681a601c1c751186ea945952b5fa848c07324d04aaf1",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pomeranian/Orange/Young_Overgrown.png",
+          "sha256": "1c0c913a20f19e8ec6a783afe97e15e2ec14e1591c889be44a3358c8b613af5a"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pomeranian/Orange/Young_Overgrown.p0.png",
+          "map": "Sheets/Pomeranian/Orange/Young_Overgrown.p0.json",
+          "mapSha256": "2163431dfd1d50fb80c0297c445bc462c40c947894d5cde71b11f20cc52eeeb3",
+          "width": 2026,
+          "height": 1162,
+          "sha256": "57307cac10487d9fcb3dcf5292e2b0accb8c484b8e42421dc0b656cc5ef609ff"
+        }
+      ],
+      "decodedBytes": 9416848,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "6dda20f06e581b2b8480d124ae0b2471126a3b4b083033b70ecc39ced18bde1a",
+          "3b4a3ea197e758bf347df61bc20c6a51ad06064b83f27e6567a74062be8eaca9",
+          "a0b7d4ef39ffd456519e7d7d79fd78469f35b194b94ead4cecf77152b1d0acd3",
+          "f6425a3b8b19ca14cdbed30554a552e1a10b2e874ba7206b51927bdbe5fd5df7",
+          "ef87b8bd1bcd97430b781f2a38421478e27129fb6fc8cf73e0e9404a54bf4162",
+          "c5417e3ad020ab3454636ea3307ad8acc27ae506606c7bf8f8554f7f532f4190",
+          "a6fecadfc3188525ca7d092201e78cc0fe30ff8f748fd70f30643700c5495dc6",
+          "2bd7d6e1fc4114a21edcf02bf9e4b19845b0c1977d102d87c350d47aa7068a6a",
+          "a94f793b29a12cca99ee81df782028300e8fa7989e7a5abcb4739f6c2fc4eeba",
+          "0ec1e58f783ea2f38deda5123aff53e2e99dcd4654890cca8fc4721008486e7f",
+          "bad4ff4b892dffd3987091090a2aa9b532e9d400c9ab98ff054c7af22e0f50f5",
+          "01473377f3d1cf0069680ddc748ee85b1754fbbc795c7e160bdbcd025d585b3d",
+          "b645044515670eb49c59e2d14a33ed7acc56f30e0a58e6d2a2e3898f3f3db3dd",
+          "679e3364540472d573154aaad1a1c242e8facecd42ff9c267eaea678933f434b",
+          "18dc12ec1f60a8808e7b9dc3954f86afc36a8b9438526b7b2dccd98a32709aaf",
+          "b8a063e24d33b69652ef8622a417d42aec1b2519a6a1a5bc75e8eb70c2886c00",
+          "3087999dd2254ce7fb796cec45b3449d0e26b2cea634064e8851f58c5290e5ca",
+          "5c6374f5de3a237c09d7151d03bf2bb72a2955072261962a4db86fead7805aa2",
+          "6e1fef671cdafaa706f479ebb9686767dede53d74361730eca210cf8602feb94",
+          "0b0cff5051251eb1333fe7372552374f817b1eccf056165d247029fc1c4d0cdf",
+          "4bddc6fc0c2b62d120ab24d6cfe7d895ea7aff14ec8a87f4de3143ae5881ce5f",
+          "24d0a4ae856250d1606890b9811749d8f2057b0e0811e478f9a719f32722927e",
+          "2f5d3acfdae492fcbdd74ad2e06c10fe47e004b7506cba9d8086f40475fc1dc8",
+          "3ccc897e304c09dde3a317ad090f3ce4d562224ef6136077a7c1ec9870bb568d",
+          "ad63b30775243aba03d49747b2fd6bc2c4f674ceb86b03aa4e47cda617050bbb",
+          "1e43a40b5324b4d0cafde4f644cefedc0279179103de7e866b6c57f848d824ac",
+          "3279c0edccfeccb9ed7e9132993fcdf6a521565cf4b53c63edde303b7073452e",
+          "46a8baf49443a66afe127c13b11b7d55d929b1e0d7d0f7a61c69e94b5dda99d7",
+          "689fce11f9d6f5cb0402338b0bf46eb74d2ddc6aafbeec7dc76aacbdb90e4e9d",
+          "bd8ee5c5c4e94fdad8aee4486ab3b814d5cbe8cf33ec696807c984636c0ddb58",
+          "a5fc5de07de627dbe3db0874bd2a5e3d2e689b5859d7a80a1d7daef42a384e88",
+          "cc103c5110734851c98fefff8f1a1f69e07565d04a1a5a5ae6ee041b7df24cc4"
+        ]
+      }
+    },
+    {
+      "id": "Pomeranian/Orange",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Pomeranian/Orange/Grown_Overgrown.p0.png",
+      "sha256": "5390647c35cf90d094d3007169f36488b8b25ad6b1c544071c48f036d77c8501",
+      "sniffEdge": 249,
+      "sleepEdge": 250,
+      "awakeFile": "Room/Pomeranian/Orange/Grown_Overgrown_awake.png",
+      "awakeSha256": "34f7ee8a7f4178428031fef90cf684b59e37912f75ba93e70e0e542b38b74e75",
+      "sleepFile": "Room/Pomeranian/Orange/Grown_Overgrown_sleep.png",
+      "sleepSha256": "b9073714105e32c54eb486e111cbbcd5c0633d88613470e6fbb9d2932d4842e9",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pomeranian/Orange/Grown_Overgrown.png",
+          "sha256": "6556aa06173b1f0297a8f4ce5deb0d814b43cba3de2f4d3ebf686d8d0eeebb3b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pomeranian/Orange/Grown_Overgrown.p0.png",
+          "map": "Sheets/Pomeranian/Orange/Grown_Overgrown.p0.json",
+          "mapSha256": "d0ec7357bb4d1531a0ed0d43fb9dedeb5ae9af178e89c94d89617bf6c0feea17",
+          "width": 1876,
+          "height": 1992,
+          "sha256": "5390647c35cf90d094d3007169f36488b8b25ad6b1c544071c48f036d77c8501"
+        }
+      ],
+      "decodedBytes": 14947968,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "f991d0b21ca2934243e938692afd5e8141fec0ea13b442ec5b777d4e16bd6882",
+          "9462f95632372d26e466c122bdb50de5619d1a88a944bc35c4ac093d870f841c",
+          "6048450453ca18aabe73acd2c6829b1a340405f3f85794d3943eceb43a16bf51",
+          "0817650e929f4989f2ba2c30f672b74481a9ebc7302f138f2cb0e17d5bb1beb5",
+          "ca7574a434f4e37249bddfb722dad9a453734d8e07ec010720d94efa1ca4076d",
+          "0576a7dbbae91bf64165c9cb0045f2b01c6f439bd6a4cb24aece9cd2598b11ed",
+          "7af664976a89e8dd4f098f15e02553f1715585c71aad814bbcaa58fdf1aaf279",
+          "6f8b68470b47d4914d380d79e2a446264b284e3dd5f0573c2718693f84f168c5",
+          "89541ce70b9fcbd5a74e5cc3c512db02f7723cf7b5255111f6792c4b4fe71a37",
+          "5bc157d2dd02b6e46b25d56c8c0cb43a79390c01003d4f3a53009b0849440f23",
+          "2ba7a6921482a4d3e10d33d70cfe7b9528bf11378e3da4dcc6681e00869fe64e",
+          "c8142311f92a8982c9e61fa20573d97934080430a082d032a6d3d1498933ae71",
+          "9f6e6f352224b31a13518faa79496687c92615c4931807429640318567445493",
+          "ab2eec784623c791f99aaf39fe39047888a1335fc08200d4fe813b68cd769a96",
+          "807bcfa6175f35e392f31fb86d5b6f84393175f5c3c519b080f73d1264790cb7",
+          "d055fc7519c6225ca43dd9fb84059f8e0e45a8f10111ee2176d03d4a245bbc34",
+          "9ff3bc47f3fefa985b5a86ad0819dbe4ac2fd51d15b6ed4061be16dfe803cc78",
+          "4e25ae61349ff374b7ff2315bb089275175c4006475513a7209258bf72db1745",
+          "b3f41f658ded01792a643891bc0638cdeee38d1ccc05aa8db7b401a9b193eaae",
+          "3915535fa42241e07837e97b47028aed6fe5d66fd2dbe81df4759a6aea90049e",
+          "7e05c2c7efc8ec760a2a00da897070af806ae2f3ae0c0e3cb18feada9ceb7439",
+          "f0b171efbab06960faf841c809be68f4a53c5e9d13cd1f0a9f75e5511e94dcbc",
+          "0cd06e827186cf2e2c63ccffa109f6fbeabfc16eb05ee74b7b8a5f7919adbe6c",
+          "a3ae9cd1cad9e5b4ea76ed7ae79f399363a8fc0c06e2033b7d2a6aa9227ff7df",
+          "31ffa32a64284cc11d86798b5702a0d634525e6a6171a93a80e3e29bc22f5d6f",
+          "70a5d2ce17eb3c170da23b5993bd4a5e343674d7c8bae6f6879458048a4208bf",
+          "08920b2b460832807c4478b6aaab09ac3f46c1a80a570a2f1c03b3b8680cc271",
+          "84e37b3f0a4b1421e124420c1baa5c26df117b33fc45fdf36c8e10a05c767049",
+          "816ad2eb0ce8d36ef33a710e35e7112139f5eb6cbef11a38cb7b4627c9918e19",
+          "781de555cfbbaffa4b1f5148d83dc821740fc6abd929aeac0d3731c8a803dea1",
+          "f4d3a96b30fef3cef8ca1ef79e861eb1d04c0c22c7cec68d1203e0175fb3496a",
+          "3ad00bc123bcf75baac3c9ff9d3283b144dc95f3b1236e58f9e52d29d0b6a94b"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/Black",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/Black/Young_Overgrown.p0.png",
+      "sha256": "ab2d3c337cb34fb711d046f0b64ec59093b7fd27b7a2c49cfcffabc0ed0df5e0",
+      "sniffEdge": 249,
+      "sleepEdge": 249,
+      "awakeFile": "Room/Poodle/Black/Young_Overgrown_awake.png",
+      "awakeSha256": "785f54d4e1bbd605f433921fd310c76575b0eed4f9eb9a7040db823e78971ea4",
+      "sleepFile": "Room/Poodle/Black/Young_Overgrown_sleep.png",
+      "sleepSha256": "289cfe04c17d2d82636b998a15b0afb42653877bc17b0e9f58563c99cf173dc7",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/Black/Young_Overgrown.png",
+          "sha256": "d36adf10baf9a024755f540e361fc4e4a12b879dca79ba78fbe15310d72413a5"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/Black/Young_Overgrown.p0.png",
+          "map": "Sheets/Poodle/Black/Young_Overgrown.p0.json",
+          "mapSha256": "78908b4047dd045f19e4abdd4e4c88563d0728c93c7f523f77df3c1396f6d078",
+          "width": 1840,
+          "height": 1992,
+          "sha256": "ab2d3c337cb34fb711d046f0b64ec59093b7fd27b7a2c49cfcffabc0ed0df5e0"
+        }
+      ],
+      "decodedBytes": 14661120,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "a38e4c120ac61cdac7f098131d84142990b5cf760292de9fe09caafc93401dcc",
+          "bb7f27186400e6c865a5fa8755fb1194053d237dbd07da41fe841a1a9ecbf5f3",
+          "b82de2bb4cd67fd6892cba5dc0d3462e1a11c06b66cacb2fd3466738c5c67c7e",
+          "54ca2a65634a65ab5f62611d04e8f9d307cddb14ee4affc8d0e01bb19d5bb89b",
+          "636e0daf00a2effb14ed5c3760bc97e5a403b8c11281c9d9ac19e6a698e0d086",
+          "e7fa7fa6a6c12a1e8c4ff931cf9ba9ca809ac7c427fb259569d6b34fabc858b3",
+          "a3eee8f3f04a6c7460ec9a27327804467cae4b4e7b983f852bea453f65b6e4fe",
+          "42cf33ff107fc129e9442fd5e3b4612155c3143bc2dbf02eeab9ef623a8618f8",
+          "80316b2d6418e1acea71a33ae51be452b58dcbbf0f25f0861f41b07a2051d6c5",
+          "ab219b5182ab88e82ea9cfa67bb54ed68200da009c42fb0b5580b22152b271f7",
+          "731f9bdc756bed78916e3c74feeeaf694feb19cdd238abaa6ca98e99492d7a13",
+          "72e48289954ea340df27a5e5c197bc529b917cd49982454a0d2b2768d5e2f728",
+          "11c1ddfc8671aa0a969bcd9d2d92c363655991a7e789eb55f11344664c9eb4c6",
+          "0268c7ab57dd688e92b4ec99709a8fb572c05d0f16133ac55ac324c1317aa13c",
+          "181ea3e209747f0a755c9664cd484b05de9550fe9461b77f1f3c519a9e45ccec",
+          "186a74ae463be70104df5f5b0365bad7af9f044d102abd9e840e88433b7d1721",
+          "efca02667e0ac83dba36a168eb59df1358a7576c9dac289c4ef4bc63013871b3",
+          "5a82ca81e309238862b85da28eb8624559e5a7f7134dff4be5d9f7649c938f5b",
+          "6befd4f8f0d25a104e897ea93f63eee144a76ae404425d081a705f0af909d9a4",
+          "9d4025d25e6b4d757f5e6a9b4462e835512b75bb1d2761f2e035e57f11d676ae",
+          "27b9f1d8011b59444aff1a79a40897fcef9fe156b319ae06d6908b44dd6511b5",
+          "65e9752416d760d335c4550c4f3d688c5defeb33f7335cf9617e1d1eb9415201",
+          "d9ec96ec88cbc57910a5046465383d494dd61c720d73adb8057cc2ec0c684739",
+          "563df0cf94bcffef8d5b09208df81cdf6c4ee812fe81a3d7ed40c61a93016ce8",
+          "fee8fdc376c378cc9bad2e27df7524e804ffbbe05074d36d8294b69aa76b7d46",
+          "57a29db931f939e1a79b816072c441120a213b991f1487fb4366503a17fb8f90",
+          "40b2c653d060f03cd011189274e0ab45a6cf0db9d9529665c8382b42580bf273",
+          "49e16a668da6f4e51710550caeec2ee91e4a352b5c483fcf6a25d79b6a11a180",
+          "6a8ac02915b635587feeb3cfa2e98fe9d3336fed2979e72589f29908dff3eba7",
+          "5d18833c6a95009abc5554827dfb5cbbeb35713ac6b50d60dc01bf2c234698a4",
+          "58c36c577971ac3b3d27d6de600acd5ce8c294bd2edea0bbd741146425b366fc",
+          "4e55db208d78539accdc424e7168db3b07ef3f0e0dc8e7d34c077c39e6c9e0dd"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/Black",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/Black/Grown_Overgrown.p0.png",
+      "sha256": "0d2426c282f67b984897c515db91a48b15a21a70a59ea3bf621728206a5360bf",
+      "sniffEdge": 270,
+      "sleepEdge": 270,
+      "awakeFile": "Room/Poodle/Black/Grown_Overgrown_awake.png",
+      "awakeSha256": "3bc38df64596aa66f7e32683e20a2142e926e292c9d7ee23ecd573a3a3b3f1f8",
+      "sleepFile": "Room/Poodle/Black/Grown_Overgrown_sleep.png",
+      "sleepSha256": "a64c0131e9627d9ba2bd6c5a89e27f6545b2dbd8422cc6960ff39f2625cc7d2c",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/Black/Grown_Overgrown.png",
+          "sha256": "7f7aa76b7140108b2eddc1ea3b9c80bb37a409514785b96976faaf6063825cb4"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/Black/Grown_Overgrown.p0.png",
+          "map": "Sheets/Poodle/Black/Grown_Overgrown.p0.json",
+          "mapSha256": "bcce4504b99fe2d4c5e8693ddfef3d5b602b6e7f08b01953e7b9194bea14de3e",
+          "width": 2046,
+          "height": 1818,
+          "sha256": "0d2426c282f67b984897c515db91a48b15a21a70a59ea3bf621728206a5360bf"
+        }
+      ],
+      "decodedBytes": 14878512,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "ad32372f5ff9aa8c5ae09f18751c2ede2e543f4eb9f574c507081c1025455093",
+          "7dc9f90246ea1ca8edf3226f29a7daa95c5bf43c21b2b47e34be1da0da8c8619",
+          "6e52645f806e78235e4d7eeb9fb90adc9f16dd7f03ea0d92a5180ceb165a09f7",
+          "383a92ea73bc3eca2162548992ad6de644eee00afeda323c2e5f7ad706357cb7",
+          "080147fc6a6d0ca8bb08ba7e0978b446188a287b5a9c916a8aa0fc118553efb2",
+          "98d8e23151de20f57a56e609a4774de81e98166b9d304e67a0bd582f26952f52",
+          "af8cac65915b3d7b807d5efc581e3b4956dd8ab540442dad523458827d4ee46d",
+          "46ecedb3e2fc9bcfdc88df5f50a403e73ad06accdb05998813b3e3ba1ed9a0e7",
+          "519c04d3c200bc55e661b984b5f78506ba7da43eaf203959934e166c1fbab061",
+          "68859d7b7c7ddbddf955dbb933d690e7ca973bfe75d1cce97cd4aeed53b1f5de",
+          "4dfe1195f4d2de8dace18a54c14ae1adb85c2f8e376ce0c14c602e19b6b4b1eb",
+          "1833f7afca8a240f2a258591bdf1cdae5804b03ba3c6b95e5e2a0d371094ca60",
+          "acc940c7f99222f90e44b96e08d6d3ba43fb384e4944fc5aaefa40ada1f21ad5",
+          "dbb5ebb3bac28a35cb121cdf5d1417ef66fbdff7ea722cbc19242baea49bc330",
+          "b8361234483714be2fa15d5a618411d532f4be857784c2f9edb87e03627a41e8",
+          "f6cb49066ac20992437a511ec1d350087f0691ef6c011f5e2c01415379ff8371",
+          "3d2ba9a6a10067e0ffe35d793d3dce769e87577eead8e7eb6667ff265561841a",
+          "41e080f6188ebffcbba2a961234763b4ac0937640b61dc17e590f14efa826ae3",
+          "7fa47d68501d8f4a7608e1c78a1a88541c808f40befa5fa168a799f1c47ad75e",
+          "1688f93fcf0ca7e12ef61a2e6f63abf7a58df8cc0d717682692cdc9889f7b784",
+          "cba436c5ae8797ef8a6f7e6e246806302ef1218e195481b60fdac5b95d801c14",
+          "7c35ead7cbb76ab6bdb67b4620d67a1069975d19a957b16f9b8066598af4218a",
+          "6986789deb4b6331f7c6d61dc6e4d0bd818c254498291f69df0b7674e3f0d7a4",
+          "9b9d509aaa62d8eae2ea476237bd10cfd131b038f7364737cd4046d7064d6de0",
+          "9d025ba7d735b72bd3fdec0dbc5b51abb1f6bfdda7fe7d16dea35e4900ab171f",
+          "ba7ea718b7065d6714d888f555dac84c509f7db5ee8528267589cbb3e23756cb",
+          "232facefb587e2fe1ca786557b47623affcce5b06171131265d3b32f1e6889bd",
+          "dfb0c6e9f6828154b424a619f42ede89a8f08d2e2306f4693af3d21116fc97e1",
+          "3a5d57d88296d2fb3000ab5f0e74c8a9f223e6905c40432f33bf612c9d4966ab",
+          "35319b7c682e0e1979e16bea327eefbb3dea07557f82aec587005f6469b60321",
+          "df971ea2b399004a6c6587cd30f52131c343b30d37a03882563e83b50987791d",
+          "f1746a60b008615100086cbec7633238fc18e3ebbc587478ba9fd9a87873281a"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/Chocolate",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/Chocolate/Young_Overgrown.p0.png",
+      "sha256": "3affb97bb28a8a062ca92219ee2debd5d9d538b25541579ddda2e1553a33486f",
+      "sniffEdge": 247,
+      "sleepEdge": 244,
+      "awakeFile": "Room/Poodle/Chocolate/Young_Overgrown_awake.png",
+      "awakeSha256": "e6ca73f2a50b688175bb434e9f7b5f8afe5561e1efef8442f935ede092e5f596",
+      "sleepFile": "Room/Poodle/Chocolate/Young_Overgrown_sleep.png",
+      "sleepSha256": "1bd9edbe0f66be241663a449995e540fb51796c7cde90a8b6c7f0a28cc60d74b",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/Chocolate/Young_Overgrown.png",
+          "sha256": "75fd5239f8f0c7903a99773147658439678469a2da0f147be6da08408c82ead1"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/Chocolate/Young_Overgrown.p0.png",
+          "map": "Sheets/Poodle/Chocolate/Young_Overgrown.p0.json",
+          "mapSha256": "d1180f6b6624e74193a445a5b915f36f21b2f267c02604ffa6220112d1aa2ffa",
+          "width": 2048,
+          "height": 1650,
+          "sha256": "3affb97bb28a8a062ca92219ee2debd5d9d538b25541579ddda2e1553a33486f"
+        }
+      ],
+      "decodedBytes": 13516800,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "7a30e01275c55def82eb8f25a4800526762d99ba8968d5ce3a81c0c7be0ee4f3",
+          "3bdec3f77ef275ca7e61000f47b179e00449ae2457b7867d283a79663cd30118",
+          "6328a908e6b218cbf49b0563ff9ffdcf53eb9da55614fe2b9fd4358b4eb590c9",
+          "c34977412783a795e8a0d6827cb9fe7331c5f415319f423c632129e10ff3d085",
+          "f6bd12e82cb9eae0619d0b486f3a21f99a20af5bb7ff66a1f693268d7bbd3483",
+          "2c1ce480aeca3141103ca8394bdc538a7f29e2f4fb220a966160207806c96d24",
+          "2633ee9e74a5b8ca11826cc323bf1fab2db670e20fb35949f26c582b47bdc5e7",
+          "9dbae7da5d2573036242c00cb71836e901bd629011cc72b2662378966e9c4453",
+          "cc9ee6348fc5c2f2de36cb0d978bdf5b52f8af9d7ed878ce7811a3ed8768453a",
+          "18a90eb86dc9a1a51917672110d6f37b9ac2196a4ad43d1d4186d8ec4e61a561",
+          "1f2e1418eb0a3917f919e7359a0b5a8bec81129e5a54b996b28856583e644635",
+          "1f7de5d0dfacfe323777412488260b6dfd0ad34e96222bfbb13bb170be53db5a",
+          "018c29ed67ddd6f0b428bb6e7f55c504bddef5caf9f5a56877e39f9b3ce3f594",
+          "171add045be40c1947a007ab7a662ff6ee48d316b9eb08e62fb76591ef4b6fe2",
+          "d6d465b4f48ce6f9640e84f195a74e2fc5a5b294c4171b870354ae0787d9996e",
+          "e1c100ddf2a4b27759045ce49763d83cf75397a58877b1841635ff32a1f94b2b",
+          "b5fc09a528730a41cb7010e89543e0171b0d6b7381bc3dc3b8bc2fb4a98d3f2d",
+          "4de2276eab3d6603d8c05795efe2fcb3ae9982d3b64aeda4b1c28a1a5463998d",
+          "62b1e60d6dff30684ce10fa0dac505e1158d6c01a39c97bc2b17701567e1629d",
+          "5095be15fcdf7e1420d9b8290373f4fedf901e2b1d2b068444d48f71db3ed1a5",
+          "4fbd59d46a891a8a607b816ff76640cd958f883dc6669ded2bb9eb7db78774c6",
+          "c8d22fdb539c8e12e9deb33ff025da3e2d2c954ea7c2cb6145d31daf4aececc0",
+          "57f19f7b1e19e4c707c727135695437423317d3d7ff82c6b2a7971f7a4f6728a",
+          "ab18558316f477e38c7dd99c601e5b8d21b8000b4c7d58c3260de89f45590bff",
+          "d9de847c4bceed6cb5f91dcfb68088bc2bb855876e63d26434572e9cfe60f357",
+          "b5ec1a18b7f91b1c03215e5bfc562069a022782ed3eebda57ca7796f80c3b537",
+          "8858ad1ad167a54597be06b89b2014ff86e6eb2885f6fa5779409c6ab694c33b",
+          "98970be6ee103bb0100222690f4d9eaabf6e136757a9018e63b5d0d3f22300d4",
+          "42fc3488068468387301159e56b92d2241796c14a038c8dfdb5480bf536f1eea",
+          "f8731a8e686e6d9723eba51b63625e0c84073658249d9d3264e835ae49258e3b",
+          "5d92aecb229ce66e481f078d21096da4903929f85c11bf131a728150a5275c95",
+          "75bcde9fb434ecc631422d41727aa880e4f79464f7c4d27332027296824bde57"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/Chocolate",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/Chocolate/Grown_Overgrown.p0.png",
+      "sha256": "06ac1b3174b55ad7d6083e5971528511f5dd87ff8566eb5d0f1da1d3556e822c",
+      "sniffEdge": 266,
+      "sleepEdge": 264,
+      "awakeFile": "Room/Poodle/Chocolate/Grown_Overgrown_awake.png",
+      "awakeSha256": "1f6d6f0ecd4ed4fad0017c9d5c795eccb953d1f3f17046ed10bb12a51e48f8c6",
+      "sleepFile": "Room/Poodle/Chocolate/Grown_Overgrown_sleep.png",
+      "sleepSha256": "28d9d692990bd8940a1141e4c0448d1987482909b5b70a921048a108c58ff36f",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/Chocolate/Grown_Overgrown.png",
+          "sha256": "55152fcd9947af57d7b5d4c50feac883de7c296ef29ad2e0204bec2bba6e82c6"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/Chocolate/Grown_Overgrown.p0.png",
+          "map": "Sheets/Poodle/Chocolate/Grown_Overgrown.p0.json",
+          "mapSha256": "810a87131cd741ce37663e6be83f15c87e62117bd70c250f533955df1f83a101",
+          "width": 2048,
+          "height": 1830,
+          "sha256": "06ac1b3174b55ad7d6083e5971528511f5dd87ff8566eb5d0f1da1d3556e822c"
+        }
+      ],
+      "decodedBytes": 14991360,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "4ba537990c3fdb38d3d972611b135eff405c7348eb7edc1be564c7fd4198b9ea",
+          "9b50afcf5292c2e7311779dd90dbf431efc2bc73d98fe4565dcce0aabc757107",
+          "ee3865b466cbb05122381277126c412cc787ca4e04900da15f1fc77e7ab63744",
+          "f92204ab114a38ebc7591a90a656ddec4f9785a6b63f6e395220905478096a24",
+          "622ef1c207650384a9b916b247a122fcae4cd2e47b9064fefacbac7be74fe21d",
+          "9aaee0a7ac37d3daaa75e103b683da689ec579f239b4d7e6c5f8201e742a3aa1",
+          "a21e6f3d86b7bb8925e58d166645d5e655ec2e89ce9615fb24a25573299ab2fe",
+          "65b728d851e7c16b8f47b3d77b4924907f87ffe73aff15b97c464e3d31431165",
+          "d8da130c974b8ac981a9769980dee6c41063b43e9cafb5a69fe22e37011c7b77",
+          "99ba90d881488708759a59f9f9d76f188ad2f536c34093e2af9f5b574200d68b",
+          "70db46233f7f3dbc3ecf0543f43690510e6bd946af38b1e492b9c23f7e1fde66",
+          "345fa30b88616fcc07ec5dde42f1af083f30db773ae24cb00543dacb7ae7bc60",
+          "023d782f72777c34b6fbfbd8a0fd07ada6f5804e6ddccb7c82a334b84c17e6f8",
+          "ce777f14ca7d309b7572a13a419c00c576020d353ec1c974c978d09f75f3d06d",
+          "0736a5cefac5b7f89d270b33e32f4d19d4059a90042b9caa0183ce3c1fcffae6",
+          "2da2bd2efd4b7bcea2b62e7bdd1793cb8d06815dd1460fd0522e0dde3887a831",
+          "c9558827aefa7b1fdcbf3d87b584338cc1f7305fb6592c23890fe66d68580360",
+          "3ee5fab614a0e0616901d48872e41fcfc4ac431352a316f147e8adfae412ede0",
+          "5c8c064d43f816c60d63e1fe1f5f0466272000ba1d3626b043f825edd7b50ac9",
+          "0b99e13222b9dd48e4ed0f4b942fe65979f577e8516ccc4a159007dccc913588",
+          "8003507e79950752941350d5f51294df41e009d6ef434e65a45055d6a480c2f1",
+          "2b739d9553b782e778a345e1535f71c015c729fdef7da20ef0efe979d93893c0",
+          "aab3f850df3b1feb74632a7be3642e7abab9609fb49f9b7d88afd54fa2229697",
+          "1e18ab140c9e234642609d1ed02497a4c386a7b615fb5de8bccf66be47bbfe53",
+          "07358d37e80ee3f342fcdcb5c4de30d22f469f476ddc39a41b0bcd1a157ff8ea",
+          "3ac0be89fc7c9d6949432c3a9cb91a18552fbbac2fde827cf6f1c021a28d4be5",
+          "e1075d03fe3f8a21053e67ec56f7a4e634077e8fdba5bec81cd8eb855386f978",
+          "3219abb76ca904a23143b25a17d6eb51266a2911f69b521971d6023f2aec95ab",
+          "a6c2cc093f24dc7599faaf8e8a71a68595199e9dc334eeed66d051849e21f1e9",
+          "38a5ec3e9c7c93ba46d0f0e1b4736597615093852c4034bdd6f464fdeeb0dc69",
+          "f6ee81107ff2ea5cfcd9be3cfa5c8525e670dc6194ddbcea4c9b627884e30a60",
+          "dfeb24c26d0f473c107386307f32aa6fad1f11825419ef5ff67c2fce4fa32377"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/Cream",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/Cream/Young_Overgrown.p0.png",
+      "sha256": "9c5d5e4f2b628e0ac3636a5c87a3f92e7d0f1371c37a26ce87865a33ecab2dd0",
+      "sniffEdge": 246,
+      "sleepEdge": 249,
+      "awakeFile": "Room/Poodle/Cream/Young_Overgrown_awake.png",
+      "awakeSha256": "b7b0ab449f676b77d2497df1753cec46d2778e97f8e26edea8ed2bc0a440a85b",
+      "sleepFile": "Room/Poodle/Cream/Young_Overgrown_sleep.png",
+      "sleepSha256": "d6ef02496d916345e5e67e8c0adec9464b2957b4a1fda74c07c991aeef6cabc8",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/Cream/Young_Overgrown.png",
+          "sha256": "345c5d852c93f9a9e23a07352936014d11000d00c177ed691e1cd226f24f8c18"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/Cream/Young_Overgrown.p0.png",
+          "map": "Sheets/Poodle/Cream/Young_Overgrown.p0.json",
+          "mapSha256": "d37d754554444eb39e6e6047d2f78fb21f74b4e084903bc4f5f15ec5cd81a8a8",
+          "width": 2042,
+          "height": 1632,
+          "sha256": "9c5d5e4f2b628e0ac3636a5c87a3f92e7d0f1371c37a26ce87865a33ecab2dd0"
+        }
+      ],
+      "decodedBytes": 13330176,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "140de398fcecda91de99fd5283bf252c38940c9f1fdd36ebf68403533e24d355",
+          "0dd215b0086a2b30658de70c5e338f53bf07ec9f0becb5544a56132a67e96a93",
+          "ff9c50b537cf8fce70d1afa84f2275c95103fb56c4e1d3b24ea3dbb600a02a7b",
+          "2dabdf5ee1272f1b06a959851dcf540d7419fd911480b53567e8b3d5caa1f0e6",
+          "df4f7f79f00a303583e4db8626a55b55b39f1f6a79f05bfeb294179056140336",
+          "71a674617c31c2591bcaca5a76476849844cf592d7a26fa35f1f884c691a66d2",
+          "f5cf76cd3719588cdc2ede392280d3e4c292ed4e88644de38befa562c7f5ab30",
+          "b07e7906e1755ca587937876f4a1cef705dd98cfa0a2c8e75d62fdb83ecf30e6",
+          "af08cdf1e66e5d9723d15e950ba86eeecbdb91c994c970f1fc7827539b5798c4",
+          "9864150e5d75cca50b05d6db98de46a1485c009278d5fd869727ad700c677ec5",
+          "ec29908649c6fa547329f0cead26e5e0a9e153dc41bd710a99996bcc0f15d2e2",
+          "d52a879b9b5996874c739e1b245510b8a5d455f8c74c5e69cae59dd7c28366b2",
+          "83c1adc6a3f199791cf4b35016c65a093535ed5c07685a02a9b7a965fe28d75e",
+          "1c5a21dc5e09443ede67a8fef41cd5278a551229f7f4759c5718af306a9786d9",
+          "a77bb0ad6553b67f07af8cf43546feff5aa0254e978211cd863180eb776bcab4",
+          "6523afc91f473fbe40b1a32c5c3e44e1796a841e59156064dd7660e2661e2d5a",
+          "2e78967e422eab608b4fe14592ec93b3468cb0a7efd10eaf9a2f2ed9cf25aff7",
+          "c0d81bd4d73ad3f15c605b9bbe5f1c85a77ffc4d4699c697cb1816f4cfc61a96",
+          "ab05033a26c28eabcbd5f0b4ca070f72be8f1b0668325fcf0db40e6328b59966",
+          "4cd864334dbf214a3d1f5f6111341d984ce2061ac184cbc5a60c75daa8ddd54d",
+          "6b0a36e04d5e5db758cd4b2b412383ac39653e4e7a0dce383fbb60fab401f8e3",
+          "b2dd5b8127c37156b2a5251a1235d62529b4e29938ab580c82c531a8476948d9",
+          "c67b75c5e33c3f0783449fb4cbde93d80cee40983131cb64ba1acf517c91e9f2",
+          "7795febc2d41d401dc1886fb11bfab52adc49fb24db807f94f45acb255b46b7b",
+          "63f000ba3a1750dfe0f3f8c5ac890ed8124daa4cd2ba76d15bff33133fb53867",
+          "0e1c37b07409fa7e3890f85ecae0bd9aba9b65c8a1058632c522657e3fe82c55",
+          "c60046c79b86a3994c2d1cee155e31ba9438b4a62de2474a825f96bd749f6bd1",
+          "3acc14ae1b937ada11fe0502ffae62595ed1af83cc2ce05ebd703bd90045ac84",
+          "24839b5b57912753d3da54b1568e5873ae8a389785865c147295609847dbe768",
+          "d65e5af53926fddfbe2b4bba3b398cafbabb217a02ad7bbd0ad9d4a6aba548e7",
+          "29a91e2242df35f376162b7920839f42a61148d4eff5b3f713198bdb036903f4",
+          "f44956472d86cc71a964ba681232d5c7c7cb52ec9f563e3f296a158c90b08df2"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/Cream",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/Cream/Grown_Overgrown.p0.png",
+      "sha256": "97dc09532c2b7974260b3cb5faad634a5c130005c4c29bdb499a5c99cf523470",
+      "sniffEdge": 266,
+      "sleepEdge": 269,
+      "awakeFile": "Room/Poodle/Cream/Grown_Overgrown_awake.png",
+      "awakeSha256": "65951d9a76cc24b8b567107bcfe9d1d70323824cc7d68b4a8f8380ed32006d30",
+      "sleepFile": "Room/Poodle/Cream/Grown_Overgrown_sleep.png",
+      "sleepSha256": "9b48c9141dac9be131ad98eee91bf5934e2820d341e3e1e22a76ba78723b57bc",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/Cream/Grown_Overgrown.png",
+          "sha256": "7d1c0556b72262f0bc0867bcb72595c80b7598c237356b172c7d3a69071df1d7"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/Cream/Grown_Overgrown.p0.png",
+          "map": "Sheets/Poodle/Cream/Grown_Overgrown.p0.json",
+          "mapSha256": "eb3f77fe16657c04456ec1a1bad42bf9b6aefb3659ff0b90bd55035ea758d9c3",
+          "width": 2048,
+          "height": 1810,
+          "sha256": "97dc09532c2b7974260b3cb5faad634a5c130005c4c29bdb499a5c99cf523470"
+        }
+      ],
+      "decodedBytes": 14827520,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "0beb721fcc870d3faa57b0d735516b83840ad027b487a24fd1a74d57e3ed22da",
+          "0d542f8f706d49055a99af419ef6beae3082eb112c512313d5240e6e1212f564",
+          "93f1e6d5267a2c853c55d7c721927fb2df05a040260b27f3281e4fb2708e9e24",
+          "78a9a60570acbc79a1fba618ade6bf2faaa3ca2dd75ac1ebd5044bb5d9589f31",
+          "2eaacfc2928abbefbd096ce767d0d7f7827ee5df410aa8e3e1e84ce0323dd72d",
+          "fb9540df9200a3e0b7a718061c72408e410747d860db53ef7b9211db14afe3b1",
+          "d9f7f1f24e36bd8f4ec72c81b75e35d8afb744c812362c098fe6c381f32b706f",
+          "8b9bf902447a68656ce030fcb8d611f4be6d5c49fca0e6fd21fd47a16accd934",
+          "09a715974406c69c3ff56a936e8d6b8a02a6f3f0d53ebf52b14d041e5e7ff6c3",
+          "4d364cd77bfdc8fdd09fd6f3b651c4f91afeecc23a2c65547ad94bbc7ac54f97",
+          "ef2af9bf987f89c0bab658a2e662f3120cedad7d2fa3443c89d937365bd548d8",
+          "f7414a360096696a35a70094828ae7c46f8865fb073ace2e81b77ffc51cfda90",
+          "6a76b1d73971e9f83d0284cfbd46c917b2d68aa7c2d996ddbe9b7e79bcaf26c7",
+          "29d314e78e0c17215e5299f9170c06f918c642874692f4aac4786348cf035930",
+          "0d0443b21f70ce0102af315f51380aafb194a083dffd02ee7b1880b41fa86bfa",
+          "0ba7280ac5e27dc515f0e59ed082646db01c263fed44003014bf30c6725ebd5c",
+          "c8d46b575e817b66f6f0de3603d30ba5592634773404a0e310274ba99986a324",
+          "f77ebbbeba018bc43f22fca0394e0d33be03204bb15f15ea4a597ccc97f49bf8",
+          "866591983e61780f71d1aa586b1ac60bb0960b32be27627726e4f9634a03a55b",
+          "e3472703231b9c131af8a6800b1c3e0a5ae540a61ca32c7ece2e3fa73a4106f9",
+          "471f225f4609dad193a4d59dfe8296dcc3676b5de6893e1a387fa039a189b6c8",
+          "ebdd09c13c541f70bd229be47e3a9d152fe7cc04620d9489e23758668de0ac56",
+          "0fa6274df710bc19bc06ad419aa9a0ffb22edeafda8cad970022a5fc6bbca5bc",
+          "519f7527b9c4311bfe29533bb34de70f4a7eabe1a987e0b63476547794c30f2d",
+          "1b8f6e82f18b7084dd195d58b52919b465c9c16439f64e73d957806b5ae5551a",
+          "2dbcacba46b3f670977a8a023900413b753aa3eebe4c2067173057ca9fae46a8",
+          "6a2f004754398f11ed14b3dd477b5c912fb4627f91df6aaf13c93ccf369cad73",
+          "fa94349204d6648782efe5626d7ae1cc3e477887b94fcf85e513bc2e15f15f80",
+          "d494cf2dec4cc6ead7cd5b7a695bbd6d3a24aad1237df5d465caaf851179855e",
+          "36a702d135d7aef3c2f7b2fa0ab00acac0a5a205c92ac9e9517ec8b6773feefb",
+          "64431e4f11156de8b985cce36ee6d8cbe0cef2b0a637a623a9464586c92710e2",
+          "fdad3d1c89cac792c16944b8aef3b1560a48bcf29548acfd47e27e2953e4ea19"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/White",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/White/Young_Overgrown.p0.png",
+      "sha256": "12f086d76b9c5ae996a4d8dc015ee026b883db59d572d9af35f34037f7d0f595",
+      "sniffEdge": 246,
+      "sleepEdge": 249,
+      "awakeFile": "Room/Poodle/White/Young_Overgrown_awake.png",
+      "awakeSha256": "bbe1c0cce08825d0ab7886e420e01f05afd9a4accea9bd4fc51970d4c3bc43fa",
+      "sleepFile": "Room/Poodle/White/Young_Overgrown_sleep.png",
+      "sleepSha256": "cb9058e8f48de2de243d2bd80e1e4904aecbad42a5f6d20b393c335b66168f37",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/White/Young_Overgrown.png",
+          "sha256": "6f77293f628164def082812d89e72886c3a846e7ace2f0bcbbcd4d029bfe413b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/White/Young_Overgrown.p0.png",
+          "map": "Sheets/Poodle/White/Young_Overgrown.p0.json",
+          "mapSha256": "8d6955abba4ab608b52f35e3785cca2bc6a695363451b72aff9cf18462b23ef4",
+          "width": 2042,
+          "height": 1632,
+          "sha256": "12f086d76b9c5ae996a4d8dc015ee026b883db59d572d9af35f34037f7d0f595"
+        }
+      ],
+      "decodedBytes": 13330176,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "9dc574a8e5d820e54ff967974d3c0df092b7adb1412b7579e379a8a83d0b72cb",
+          "2b65bafc8f8403d724e2e167c898c485c721e54b1ce5e20e990197385087f31b",
+          "1a84390cff11b858edf81747643c77fcc30fcb64743297c15e2f6038ae31c952",
+          "44dab97129b62637343f85613bb67aa1eb98ab5fbff306abfabefe24e7fadd41",
+          "09426bb8a0c2208e2123df7df2471c89a561de6a2d9cdc7f4da8965dffc0fc2d",
+          "8eec405c79c25972d67416ea75be97fa2640aba7fcf7cfad5d9610235d01090f",
+          "a82d648d895510ef0ec940bb5998e93b9025aed4d53852412f491eae4561a987",
+          "7e5be6cafa14a98e6c36c59654622618b779b7248288f8b6f3924e71d1f79b93",
+          "0736bf9a94ff1d2a75946f6b5920960fbb0b2ebeb3da9c590246dbcc73a422db",
+          "ecb3959879ac492d5eab27ccafebc72f503319432d22f66ebc99dc7058226d06",
+          "6e84a4b1632f5b1edeaaf9899e574ed1d468f7c6905bf4110055dfc3522266a2",
+          "5ce44e6cf0a053ba26aeab719186950975fe8cb2f21ef1e9294311ebfd10bab0",
+          "70252e97e512309df422f554809a34d79bb5cf04b4929e2b15bf61861db706ac",
+          "c79f92f4da57cdab85524262883a55a0dd7d793291b5e8bb81bef53d5b93be51",
+          "6c0d70a43bc1f85d0660529846bc43ecb529b78928abc7e1ad0c7daa55c266a7",
+          "f61560a2ae9076b4cbc754d66610245b3a21afc474140e61c5a9eed1600e4541",
+          "491157fd78ebd5f4f245a8e956185f3eec5a2b027ba49831892c409118259c66",
+          "61c68c0c3407c0e81642f30cd8275b355b70468ae595c1ba4eae1c12555db640",
+          "f90a02a837cec72bdaeb483cf370deaf00a52ae9a33360e029c33ee1c1c27506",
+          "843bebc1843ee2c43e043e8c218ba4e603dc5f1cf930b2e936a70d2597f1126b",
+          "59dab839b9d7a54e7b875e9bd075328de0e248f666cc7ab777b1f6364ff93129",
+          "159b8b9439319920410680d3d17500c71c62372f8b456223738d5f2ed80ab27e",
+          "c25db2d76bb84488f086d4f31e4c8733e2b8c132ca025d8f924e87bbd7386b09",
+          "40f8548da8e7f050ffd98b0f5df02596c630bdaeec049d53f3f21a96790efe40",
+          "f8e8fd4d0fa68de9672bee417a6e3177306f45905b6a52076c3741ef2835dfc1",
+          "9a57bf5290ce2cc01d0b73735b95e2b7dd6c15972e82887a19ebb4eb246d75e2",
+          "fcd5d052a3c34eccc020d504ba4cf8336e17af529837ca688102d0bb4b2378dc",
+          "6114d1720fd154e22d7759a5d72eb711c19b262acef5d2ee00c1222eab55cb5d",
+          "625a1776b20f65c3dbaa835be979d63b513ae5a6863b9ca9b4a3b5b7e97e966d",
+          "369acb70b6e11300ec7738bed18712c196bdfc7821de016a9795a36b8f2b6f52",
+          "b8138c7a6e631cb520e7e88154b7296fc0927af9dfae790b0ca48ff6461bf1b2",
+          "cbb996de7502194024ac3a650d28ff6cd0d393bbfa4f374288133ab3571051ae"
+        ]
+      }
+    },
+    {
+      "id": "Poodle/White",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Poodle/White/Grown_Overgrown.p0.png",
+      "sha256": "76a683679fcd444d162d01a23afae3b72cbf925c6082187aeedf45ff548db1e2",
+      "sniffEdge": 266,
+      "sleepEdge": 269,
+      "awakeFile": "Room/Poodle/White/Grown_Overgrown_awake.png",
+      "awakeSha256": "5474cdf3881e95e5506c938bfde073eb05b64b251cbe224195e8666f434894c1",
+      "sleepFile": "Room/Poodle/White/Grown_Overgrown_sleep.png",
+      "sleepSha256": "f364e0688f6bda7e50568a609d8abf443b8325fe99dfa85a4b9517e9e2aa3af8",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Poodle/White/Grown_Overgrown.png",
+          "sha256": "4e9c2ead0f0fd96e4068a2029a2fc7e5bfb7d601255ef302d90a2db9ee425f75"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Poodle/White/Grown_Overgrown.p0.png",
+          "map": "Sheets/Poodle/White/Grown_Overgrown.p0.json",
+          "mapSha256": "bedca746c77b53e399137fafb4c104035aaacb2d9f77eac5e838e42765689b8e",
+          "width": 2048,
+          "height": 1810,
+          "sha256": "76a683679fcd444d162d01a23afae3b72cbf925c6082187aeedf45ff548db1e2"
+        }
+      ],
+      "decodedBytes": 14827520,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "a707e3b9f07ff53a06a7e43030cee30b351a4836bdb05da7f65919535972b3a9",
+          "9915ad9c55710158aaaa50ea526028c32326e9b876db36068c74267cfe18928e",
+          "5aa2eedc8883544988ac6e45864b26c197430a3f4cfc41edba5aa8c7aa7ae07a",
+          "e19f89ab7e1ae6bf907602b3423f128d3ed3045e212481d1acd19ed12ffaf699",
+          "1524fd48b53619e34e0eb2ab142af19564a4e48854780a403f41e0d01bdc9b51",
+          "1f55b882f4b75f8a9184bbcb73404d7967473c846181056bbc554651bf4a81ed",
+          "7389b66f20679b6ee36b6c5dd0401d07d6f6d95fa28944fe7dea3ee0a3b23587",
+          "fd2e97d7752c98d1e901a3a505cdd2bd196c89f5d5f8f246a843885ac037f28f",
+          "82718f472d8f18242479f6dab6d46d4d041a96b0cca9be564abbe64e6d4691a8",
+          "cf490a9a0c30f09aab4e4b42b0440736c85adbb7fa2420c1a9a73d7b32625b64",
+          "7c1fb295554104202a01921092a182015825480fe030594d237e3053b6a69b60",
+          "bec56ced0da9616acd9d2ec9929f7432b57d1556227054ef57782e4353ee2dce",
+          "a98e9afd4aea01954f91abd2cac9537242721635f76194807e154fa189b595b9",
+          "71bc2d9fd290a7fde142bbc008c666b8f1a519af829b6b0dc65be646df8556e8",
+          "3017b30824ed47da50ad810c96a119c62de7ec7286477d423a7d8ec3bdd7eca1",
+          "bc52f23cd5839e291e5c77166888d54e77a71e502324f46e86b124f857c641ed",
+          "21fa3ab9360d43f7951796b7a0aefdb2c21118ded7ef1d5d7338acfbbcee49c7",
+          "04ec8b95cc7d13de2ccc71c53354fe8490008561a741e9dd2d20ae0ba2319f76",
+          "a0637da9f6bf4a0b29429a6686cfb932144691c667c38db34aeab4bd4f2fab3d",
+          "95ac9c9acf00e97a91ba1806e97d7e6d21dab9c1c1b981f5e2065473ed7b2ac3",
+          "63646e49c56a6cc0a51ce9bc8d34ba17ce41dd165ba986856975182d7dceefec",
+          "690d399c3c5b1896812cef86cbb8e705ae88371ff32f5f639006c63c61927454",
+          "2782564f0b3cc13b07a498c81c0c72eaa3cbaeac7489aa8e9b4426b8adf184f9",
+          "f25221074130835056c811aeebc6a12e4e9ffee17df182be88f1fb2edf981d81",
+          "4f8f99f8e22d01ead1129b387c83f6297c086cb12b4475fc3c0289622cc88b77",
+          "023cb040d689e4238279198f4117db5ee675411c447509c9b2e1462eea0ab246",
+          "581da4fae058193475a3adb6b177d05a6860095752371f3144a32bda787d7b7a",
+          "7c0c9505417f3825a00c77555b361cdd0eb2a34c6b27da24f4cf2c4ce75ff006",
+          "aedfa2358fb39b7095ddeb4108f43cb8383154956ce68a0053d441b7db6235b5",
+          "e10360c65e62374edcc44d9f371a4cc10c5cd34de8296fd0d66f8d34a156764e",
+          "9b5af5107fb277f94170eb2e300d5f5d231ce814c417bcc39536c4dc4ab060d2",
+          "09bf4256c214ff3f93d55074de1f75759f25ce0c49b5224946d2e70e30916f32"
+        ]
+      }
+    },
+    {
+      "id": "Samoyed/Cream",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Samoyed/Cream/Young_Overgrown.p0.png",
+      "sha256": "bd83513d1769144b2dcb5eecd3611656b630cd52dbc0627ca496d82e7d2768d2",
+      "sniffEdge": 246,
+      "sleepEdge": 250,
+      "awakeFile": "Room/Samoyed/Cream/Young_Overgrown_awake.png",
+      "awakeSha256": "127cb78c46468cb7bf8dac07301f002d08a33168f0990837fbde40d873045704",
+      "sleepFile": "Room/Samoyed/Cream/Young_Overgrown_sleep.png",
+      "sleepSha256": "3cef3e4b5c89ee10722cb650c4e99f25c65403e4f0f6711729780b5396c44abf",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Samoyed/Cream/Young_Overgrown.png",
+          "sha256": "4f87e3286ee9b80d569057fe2dd1438507490de28a449f84cc8a48d758dee509"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Samoyed/Cream/Young_Overgrown.p0.png",
+          "map": "Sheets/Samoyed/Cream/Young_Overgrown.p0.json",
+          "mapSha256": "83a7f25752a66a00c70038a0250ebf114885ac9be23371b461f376023597a4dc",
+          "width": 1908,
+          "height": 1902,
+          "sha256": "bd83513d1769144b2dcb5eecd3611656b630cd52dbc0627ca496d82e7d2768d2"
+        }
+      ],
+      "decodedBytes": 14516064,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "f3873d4d491220442d8970b0093dc2262f4c0db10fc7355f5dcf8fd737670063",
+          "24a66775d49bc24cbf482d3c4999500770e951eb37b82a2c96631bd4afc50bcc",
+          "db8f55b110a41c26591427c5e517a4a96c829a0fae34bff6cbc656242572b36f",
+          "5d92deed7c66364114bb168d05f6c6ecf8f5c6822a2f182d03207e9019b4fa67",
+          "451f4b74329cd0011fb9e508cb157790ce5c83b22d66aaec861a571b91c00e79",
+          "cbfef4f09375823c24ad1589c211c3a4e0d33e3f6b6ea3974b2ca501dabbd009",
+          "30e4196f1e12fb6f5b433a3ba82ab2818ef75f01d76bef65014ec262efebee49",
+          "357b79cddd98cf0835b04af517efbd4dfb37b60bb3687aef89e77493beb3768c",
+          "4f8de64d832325a697cc54bd9b3b298c6f1e26dd69ca3d8dac6e74b4e9393c5d",
+          "6aa563c91b63200267cddf22272efd6c382011afc4843557ccaf4c6d00f1fbf8",
+          "0e71014a8485221418e3c1daeef909946b712f777774bab50a7230286bfef940",
+          "2ecac19a3723a606d0d8e8d35bc07b151d97c5759607bed666835221858994d5",
+          "3fec95f6a07d20267667ef675abdffbdb8574d9dfee237a6d0c00e43be9f020b",
+          "709c34747973fe0ed90680746b2c4b9237596473b9ca49573ed6464527e458d0",
+          "adba097d310b10eb58a5f41cdffe8cf254b02a3085076c7321a62681556fa05a",
+          "833eb0a2f02f97e0e564fe3cc5c083044a747686c3dfc9ff28196b24804137c8",
+          "1a7de5beab5c0dec5d67e3488da912ca371b9633cb2bdb027c6176ca09fef9d6",
+          "acd494931446f2f99d02facc8556dba9bad1c61b659ce70bcf325162fee8c8ca",
+          "fcde43e91e06e1d66ddc069b906c62866351a14c5e2832950efee44519483397",
+          "712734072f4f856fc3cacc4e028173f56bdd8d6dbe03bc76db245a63b618166a",
+          "47fd8dc335d1b2dd3f1fe1f64221f0b0d47e5dadaa4ca92cb2a4544bf614fd7c",
+          "b71644b92b0a8bbb0f761162fa5fd137dc1de083a892991263a38bd23f923652",
+          "6a59be1dd81669aeda8ad2b0dc705f49c98663113f17ab0f2eb32a9a6dc3fecc",
+          "cddf084a8f040a00fd9327f1531e599af7c74ac9cd881ef4abcf1c16e5afd23d",
+          "ea8765e5361dffa7da3e4bc66e21ac96a52a0c76567c773f12fc89f51cc2c992",
+          "7d49d6349c2139195301507b572f5d2e30d646ba01d6420b1ea947891fc1155b",
+          "d885671737bbf2f033072f66911ae4c27fb6c4cce6def8add1a1ab331adefb3b",
+          "ad5c483e186fe010c9884c7008bbd1d04b4836b64ed0164c41cb9d45e922f06d",
+          "273bcad0fa9362bc7c1852117c87627f37360cd7e75c89f163bc3a278492246c",
+          "a18b0743d542d49b7b39c2a29b78554badc3c50e74d3acf8ec487fd4f6a4f702",
+          "58468fab0fedce26949dbd135cdd70a9ff78cbc980409d17ce732e432f0369c0",
+          "c4317b76fd420873c3f7d3dd8c30e9edbdcb102facc412598ec2cf34e877644c"
+        ]
+      }
+    },
+    {
+      "id": "Samoyed/Cream",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Samoyed/Cream/Grown_Overgrown.p0.png",
+      "sha256": "cf756a475e9fae589466048cc6e92e1a5b4eea9d71f7a6dfb9f31cd1b97fbcd6",
+      "sniffEdge": 265,
+      "sleepEdge": 273,
+      "awakeFile": "Room/Samoyed/Cream/Grown_Overgrown_awake.png",
+      "awakeSha256": "b5567241552d8b79449d332a9371240bb6a706043961416285bfebf597f2f2c5",
+      "sleepFile": "Room/Samoyed/Cream/Grown_Overgrown_sleep.png",
+      "sleepSha256": "4d0f4cbdf2e73348d75838d4cbe95852177b49702c3972cf65ae8c3fcf39fb30",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Samoyed/Cream/Grown_Overgrown.png",
+          "sha256": "6a58841ef120d6ae3f7b67a4fa5294cd1e4816311a8c04737d2462234c3a70b2"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Samoyed/Cream/Grown_Overgrown.p0.png",
+          "map": "Sheets/Samoyed/Cream/Grown_Overgrown.p0.json",
+          "mapSha256": "181d1ed44162054d0437ba92f56950a7cf0846465290ce7ccc66a2feb0fdfe9f",
+          "width": 2046,
+          "height": 2048,
+          "sha256": "cf756a475e9fae589466048cc6e92e1a5b4eea9d71f7a6dfb9f31cd1b97fbcd6"
+        }
+      ],
+      "decodedBytes": 16760832,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "c6b149b7b7b25d0c9ee0efc6384db8a5af295dbbfa127c3b07d1a1ff5f15d5c1",
+          "1841a52c1d114b68fb4cfd35a420938cfa51ddd4ba86306d2378640187454a11",
+          "e8a3350c88f7d077e91fca352c5d03179739e00b0e1d635b9a0d979f24fa0a78",
+          "0c80c8e56d70ee2d6cf3280e44013c13705f9ef607633fddec57a58a03ddeb28",
+          "9cd2b9a10cdfae994a0d917949afc1d76277fe6130f09f0041abca6944da1ba0",
+          "f0f8651d708fa0741566c9130dd4836ef8ef3aa876ad452a8d382b95524fcbe1",
+          "4179abe85f5874da66cb194346aade3b16662541ef990cb01d4eecc84f2205d3",
+          "c9b0f2647ad3c902078613cfed12a49dd534296c786c2e6185e88159c09e232e",
+          "3368d6b0c1b30597353ef2e0b731ceb8388edf303cb1d28b6720667581fd1909",
+          "9e9ad8ed5ba1ecc413d32e7e9e78ed3f9436bb9a75bc71876e27b7fb4f74464a",
+          "b6b5fcb96ae4bcfca8ec7ac8d25e7f3027b6597e1c6ed475018c67ef205e5b11",
+          "3426184a011a90a9b7f3426023fec8cb604bda780ad7d79c2db3d490a820ddf0",
+          "a70f438996dd4a6272cacdd92ad6b5c72b45e1deb6e80817946419f9b314e88f",
+          "7105356b36f12064e62024e8887c8e51f98e335f5376e8fdcf297891438d9806",
+          "ea641a2e6cd9e75c1116e0be82bf353d2ebf6e8b3765c68601767049dfad4230",
+          "22de43b4669c417792b3b9343761f134c73b88902e060faaafae2c8dc97e46a4",
+          "cbc9c2367d44ee78c71683827f98b88a40aa3f576fd334f0d3611893f91eafa5",
+          "d52bc11811b569c53c9184baf46ca10aae96cbc657f3d645775d26091159fdd3",
+          "675c4da40bdbb717052d2a204489acc202c471fb61c55229d4e20dfaf5b782da",
+          "8fc2286c7517bc281b89ff4b87522adecb5982bd4cc6eb53484511e78ee99246",
+          "50783f3f0951cbc73c25c278669e8a384f309970c9c4d5e8ce788caca7c73489",
+          "35274cfc4d88c632751a018275b79ca8033b942a65b633168fb02c31499c80a6",
+          "675b09167600055f19ac1354def4db0864ca8004b237429e18d493b38cd55a5a",
+          "c7f3a58dd3fec6f80379df9ac70c791fda8f7e26efcdc37f078fd6d1f2154be6",
+          "2adc1a094f547274f8ab9646e14019f4fae3f626dd1e96d474689ecf5ec64a6d",
+          "4345ba88bb40a2b4e119518708add2d1a16b4bd5acf1c47c98e26360d0716d8f",
+          "4565401c19beaee3fd32795224fd1b1c8530828dffe629310baa225b40027a2a",
+          "fc04124e254667c2ba29b6bd510c680221c26dbc4b29be2367d29876fac8e705",
+          "5ea4ece67f035b75614768e66195a4a0396007aee98ec6cc8cd987ec0a618d60",
+          "4563218ab40c802d3c98173b0f900335630d64313b264bed00cd81e8cea3c227",
+          "9700b193b42a970b3b6adc6c033fae2c8f1fcbc742e6fbb25bf5c009118a1866",
+          "12205c65edd64e66c129a1c1c6473a0d60fc04e98fccfe039721836205fc7aac"
+        ]
+      }
+    },
+    {
+      "id": "Samoyed/White",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Samoyed/White/Young_Overgrown.p0.png",
+      "sha256": "d9b96bcf1f0a9ffbbfb3a9f46eb1211ca03eed191d62b0708d21c92c1316319f",
+      "sniffEdge": 246,
+      "sleepEdge": 250,
+      "awakeFile": "Room/Samoyed/White/Young_Overgrown_awake.png",
+      "awakeSha256": "c6fe1dff5319f3bdc8d6216aa725edbefccea42545489b037553eb52e80f4b5f",
+      "sleepFile": "Room/Samoyed/White/Young_Overgrown_sleep.png",
+      "sleepSha256": "af1de5c15547cc09c426cff2b3c22f251a531af32def6e9adeddd33dc0239527",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Samoyed/White/Young_Overgrown.png",
+          "sha256": "fe3ee8cf5035c6ab7043261b0ca8713849c2dbeaffb9a949e893635358ffc3e3"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Samoyed/White/Young_Overgrown.p0.png",
+          "map": "Sheets/Samoyed/White/Young_Overgrown.p0.json",
+          "mapSha256": "224cd246835851382aa12263a01dc644ceadba06e6a24de7610fb8f108537108",
+          "width": 1908,
+          "height": 1902,
+          "sha256": "d9b96bcf1f0a9ffbbfb3a9f46eb1211ca03eed191d62b0708d21c92c1316319f"
+        }
+      ],
+      "decodedBytes": 14516064,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "213ac22c65cff27e36fe9a589238636a11f9c274d68b310bf5ad70625b61aced",
+          "427ad977f8249e74961e0493e7f95ace6038962a0b1630511ee438ffab054dee",
+          "702cdc62038fbd6c430aa2bd91b55acd2b144f578875012fa2e55e648ea187e5",
+          "4279ac538d2d4a6c597526fa59a877789862b54b7df5f77f5d3977b30addc7d3",
+          "9e1e2c18c9181b91dd8541b670606246a1ecaeaa98570d6f831598ef0af02f61",
+          "c9259464ea824a14b8f11256f2b21088db8e1d2f5a096cb7b1cc1c715c7e65df",
+          "b6d326d3351a6f94e0cbca2896504832c5cfddbf0b773714541be09e1313a97c",
+          "93d63c83f1a9ed51390e2fd6a13c349feffdd4674a7f2aeb2785fe70a738a773",
+          "0bee46e8f313c97102fdc16cb28c58e132bf3c4b2a226f6b6126acee9db32074",
+          "5f09b862d999a856fddfd655ce1eb1a6d000bf06aa2cea91169a6465620c5583",
+          "6c05d312bb2ff458ad00ddab81627a51c6451a94404e248cc7712561427c92bc",
+          "bd778757df831480101ccd06fbd955d8fb55dfd92c3904e2145c9a68d03d033a",
+          "a8326e391449e7eb7fdb3e7c0f35f8f4373b4be09fdc3897e4a42f2a5b38ff74",
+          "f8f4efb62c51badc7babdbae029c5509a8861a954b6447954363c7cd63f5ce08",
+          "f894e4dd96227e4c718e2c7ee34325259d4df25e3d7a2a355f14336996ab6f26",
+          "1f47fc4a425bde6c5fe15936eacc75ff1479a9ed390cbf6af7a324cacfbc681f",
+          "3731ca5467dae4bc98f5ad12569fafac8890866172f72158ae6938fd63fbd8f1",
+          "8eaa395d6549d4a8a11ded617cdd0a04bb2fdd4efae87f3d559be0657a77bd82",
+          "031ce1074681b9fa53c906731f7da9a88ab560e7635755a5c10e8039961ac744",
+          "7779caf4f7898b6b484de613353efd8162952a505eb40f034fc1c246fb11d987",
+          "295c8c980cd18a1a569e2082d0d5bb3410530fc565e7b502357430aa2a740311",
+          "9b75b810e3baec7df24fb0d73b61e5b25b620526dd424e5c14facefa5e80de59",
+          "80f0477e6af13e3ea118fc551b52e9f6fe97c6cb23563ec7ed4b8397f3470303",
+          "7819cb2aef495a4761f0b6a8682d330b0f68328bf86cb446beddd64d18de15b4",
+          "4f55cb86989ec6f9565de1bd0fea5594e0d790dc36ae53063e2c2cd2535afdff",
+          "51468fbcb4c4856f7bdbdd4bcb8180d128e4b3b0c299d83e987816cc5fec0978",
+          "fa7e6104b032cecf7e0a275179ffcfaf57c7372e21a3ca3b4cd5353be35066ec",
+          "cb53119a8bf12ac94cb336a83e3d17f240b02370f9c4b74f633a7cff6cfb0b2a",
+          "cb7a9dd920c94c43ea3aeb2986861ec6f4d7ed04a9f9c4571473031fb7c1d700",
+          "d8bf4e0595f4fab5b2e3365a6bb96454e8e797846d5e8144092071e4c6b61913",
+          "5d0e073c9e29071deedd873f01e662e132c5a7709cab95f950aeca6890b164db",
+          "19621246d2c55a2aceed7c5047d83fc2e23f35387e4e54368925312fe4464834"
+        ]
+      }
+    },
+    {
+      "id": "Samoyed/White",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Samoyed/White/Grown_Overgrown.p0.png",
+      "sha256": "4e1fed134d5596b9664704650a4d83803a1305223b81981b6ff4c3634cbc2be7",
+      "sniffEdge": 265,
+      "sleepEdge": 273,
+      "awakeFile": "Room/Samoyed/White/Grown_Overgrown_awake.png",
+      "awakeSha256": "3f2243fd5b742970edab21fd5d3380b9ddfc273ab72b8e3a5b1fee09bf80c1f7",
+      "sleepFile": "Room/Samoyed/White/Grown_Overgrown_sleep.png",
+      "sleepSha256": "1cfc3e8e8f83f7d567b52a8035aa2710b1de16e4e887f822e8315c99bf404d9b",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Samoyed/White/Grown_Overgrown.png",
+          "sha256": "b8933b67116ee4a3d6c2c3d90e77ece41f719964b6d106570cbeca9b821e7b71"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Samoyed/White/Grown_Overgrown.p0.png",
+          "map": "Sheets/Samoyed/White/Grown_Overgrown.p0.json",
+          "mapSha256": "c227bf5b4161cec30919d55cd6b127deb7d1c8a5299d2ff8d3964423364cd20b",
+          "width": 2046,
+          "height": 2048,
+          "sha256": "4e1fed134d5596b9664704650a4d83803a1305223b81981b6ff4c3634cbc2be7"
+        }
+      ],
+      "decodedBytes": 16760832,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "a9da26a5b2b03be98ed835e058a399502f938868702b4e6b12be2dd9ad7b5d81",
+          "0d1be79305740897dbfae54b7137226ef350830508a067a49928cd8e29ed454c",
+          "c96cafa5d7e7ec262f9e48e271f783d3d03dd1fc0eec1c8a6241ace22ad06499",
+          "458ac5d394d6dfccff8940ae1884b98254e5041232326534ee0637c338c67970",
+          "9ab0413cca3ebb2ae8579c3525193cd10836342d56e5b2ee38291b0ff7630693",
+          "c0b79fae2df27fe01b0822c3bd9529fed55279998d2324cfaa4540fd20b919dd",
+          "afcdfbd8072df227d024404cfcb5e4681efa741f0821a6e155a3588b1b49a3bc",
+          "6c7c999ba542c54a26e9007fc62c3b305a253f0dffa93727747536528b7a4516",
+          "446a05ea85eb4d701d37c9cc5bba7fca14d2856e08c735404e76de1f96a4c0c4",
+          "ff472332a364df55f7f1106b77f7f4055f1a2404059a9720a1dfabb4a4cbe244",
+          "57d96a6919ef0a8bce812624692c0e5e330c55827d540fb6835bdd9ad23388c9",
+          "d7dc1cbf4cd77e28c290c048d6928ac95f33dc553eda39572a7159e2a409a7b9",
+          "c65d7a39be14c9a00dcf1a6ff9a328d48c6e62d29f157dd35946feb1b106ba8c",
+          "75614f1fa636db4d6d5892ba751e399d3bf8780e4d0e51c05ae66fbeb193ab43",
+          "2ae518c889780e692fc2cc1ee59913ba6371a9a3a60d933e5c2c83b075122244",
+          "164bcf49023d53ed2f8a84f06bbd79434e0a87f5d8b0511fe329329d504769f9",
+          "764f88668db413cb6321f863091802a821c8e37b57060c48c9136b0de916352b",
+          "1aa978d5c512aa08809ebef98cf4f3fb6580c8aa7a7ae8584355a19e5b19d784",
+          "b3eb77787b294985291a1b391f90e941bbc5e9755d0cdfad5c4b1acf99a22a70",
+          "abc30ce8420c9e1cef734534ed32b25da674ab41e1b027a76fd3ac2f4f42a5c7",
+          "fdb01fc0a2f19049ace5e077ebd909833ad13cae84130ffd8d884fc014c234d6",
+          "0b731f0e4318854a1b983ba2f189031a2b8883f4cf6d9f98262dc4a42198907d",
+          "9b02372dd1725beccbf991a4caa341281245cf5958ab23074dd471d2524912ba",
+          "cec7a2f8609fa1ffbf372e894ce8792870111d5984ebb055151e2b960e3a0651",
+          "1e7f028ae1c63103c9f589b2d01eafaa65719bf3465eb9a593bd38c2dbfe3dbf",
+          "8457e5a9e49a8a4fca58e6a0ba7a909b3e2f6d4647dd6b54cf72cb22b0d6a979",
+          "99ff7088533bc3d9d6878b220f73d666bada73f8ad36e7a0f432e27e4eea118c",
+          "a72bb3c574effa8de70d3439fcb964581ec506039a267f1e3943275700cedf06",
+          "c0cd43dcf56e6885d14d80f68c9b6e4cca0ffed7ecca4e1711308298d3448240",
+          "cfb6ddf37e609e35f1ff5c08797ed85b11aba9c6c40b2b0efabfc80f4d355c38",
+          "5f5010debb8aa24e8406385d727e3c2bea9369b9e6a36ad4cee401286c759284",
+          "c58470186498ba02f4e94a2e7fe1c14198a4974d4f5aea3b2ed2d5d9bbd9bcec"
+        ]
+      }
     }
   ],
   "scale": 2,
