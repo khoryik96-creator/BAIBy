@@ -1,5 +1,5 @@
 {
-  "total": 8192,
+  "total": 8832,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -2304,6 +2304,186 @@
       "maxCentroidShift1xPx": 0.0113,
       "minAlphaIoU": 0.994014,
       "maxMeanRGB": 3.2089
+    },
+    {
+      "id": "FrenchBulldog/Blue/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.8151,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.99491,
+      "maxMeanRGB": 2.8356
+    },
+    {
+      "id": "FrenchBulldog/Blue/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0101,
+      "minAlphaIoU": 0.99385,
+      "maxMeanRGB": 2.4642
+    },
+    {
+      "id": "FrenchBulldog/Brindle/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.8151,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.99491,
+      "maxMeanRGB": 2.2616
+    },
+    {
+      "id": "FrenchBulldog/Brindle/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0101,
+      "minAlphaIoU": 0.99385,
+      "maxMeanRGB": 1.9984
+    },
+    {
+      "id": "FrenchBulldog/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.8151,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.99491,
+      "maxMeanRGB": 3.9054
+    },
+    {
+      "id": "FrenchBulldog/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0101,
+      "minAlphaIoU": 0.99385,
+      "maxMeanRGB": 3.2703
+    },
+    {
+      "id": "FrenchBulldog/Fawn/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.8151,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.99491,
+      "maxMeanRGB": 3.4334
+    },
+    {
+      "id": "FrenchBulldog/Fawn/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0101,
+      "minAlphaIoU": 0.99385,
+      "maxMeanRGB": 2.9317
+    },
+    {
+      "id": "Pekingese/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.7445,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.016,
+      "minAlphaIoU": 0.994582,
+      "maxMeanRGB": 1.5583
+    },
+    {
+      "id": "Pekingese/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.1956,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0141,
+      "minAlphaIoU": 0.994081,
+      "maxMeanRGB": 1.4979
+    },
+    {
+      "id": "Pekingese/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.7445,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.016,
+      "minAlphaIoU": 0.994582,
+      "maxMeanRGB": 3.7429
+    },
+    {
+      "id": "Pekingese/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.1956,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0141,
+      "minAlphaIoU": 0.994081,
+      "maxMeanRGB": 3.116
+    },
+    {
+      "id": "Pekingese/Red/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.7445,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.016,
+      "minAlphaIoU": 0.994582,
+      "maxMeanRGB": 2.5505
+    },
+    {
+      "id": "Pekingese/Red/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.1956,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0141,
+      "minAlphaIoU": 0.994081,
+      "maxMeanRGB": 2.1428
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.9712,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0102,
+      "minAlphaIoU": 0.995054,
+      "maxMeanRGB": 3.656
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.3193,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0095,
+      "minAlphaIoU": 0.994251,
+      "maxMeanRGB": 3.4199
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.9712,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0102,
+      "minAlphaIoU": 0.995054,
+      "maxMeanRGB": 3.751
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.3193,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0095,
+      "minAlphaIoU": 0.994251,
+      "maxMeanRGB": 3.3516
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.9712,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0102,
+      "minAlphaIoU": 0.995054,
+      "maxMeanRGB": 3.4854
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.3193,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0095,
+      "minAlphaIoU": 0.994251,
+      "maxMeanRGB": 3.202
     }
   ]
 }

@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 256 sets
+# BAIBy · dog motion · 2× · 276 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -266,6 +266,26 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | ShihTzu/GoldAndWhite/Grown/Fluffy | 1 | 12.22 | 21 |
 | ShihTzu/LiverAndWhite/Young/Fluffy | 1 | 13.37 | 1 |
 | ShihTzu/LiverAndWhite/Grown/Fluffy | 1 | 12.22 | 21 |
+| FrenchBulldog/Blue/Young/Overgrown | 1 | 12.82 | 1 |
+| FrenchBulldog/Blue/Grown/Overgrown | 1 | 15.05 | 1 |
+| FrenchBulldog/Brindle/Young/Overgrown | 1 | 12.82 | 1 |
+| FrenchBulldog/Brindle/Grown/Overgrown | 1 | 15.05 | 1 |
+| FrenchBulldog/Cream/Young/Overgrown | 1 | 12.82 | 1 |
+| FrenchBulldog/Cream/Grown/Overgrown | 1 | 15.05 | 1 |
+| FrenchBulldog/Fawn/Young/Overgrown | 1 | 12.82 | 1 |
+| FrenchBulldog/Fawn/Grown/Overgrown | 1 | 15.05 | 1 |
+| Pekingese/Black/Young/Overgrown | 1 | 11.74 | 1 |
+| Pekingese/Black/Grown/Overgrown | 1 | 15.20 | 1 |
+| Pekingese/Cream/Young/Overgrown | 1 | 11.74 | 1 |
+| Pekingese/Cream/Grown/Overgrown | 1 | 15.20 | 1 |
+| Pekingese/Red/Young/Overgrown | 1 | 11.74 | 1 |
+| Pekingese/Red/Grown/Overgrown | 1 | 15.20 | 1 |
+| ShihTzu/BlackAndWhite/Young/Overgrown | 1 | 12.97 | 1 |
+| ShihTzu/BlackAndWhite/Grown/Overgrown | 1 | 15.32 | 1 |
+| ShihTzu/GoldAndWhite/Young/Overgrown | 1 | 12.97 | 1 |
+| ShihTzu/GoldAndWhite/Grown/Overgrown | 1 | 15.32 | 1 |
+| ShihTzu/LiverAndWhite/Young/Overgrown | 1 | 12.97 | 1 |
+| ShihTzu/LiverAndWhite/Grown/Overgrown | 1 | 15.32 | 1 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 

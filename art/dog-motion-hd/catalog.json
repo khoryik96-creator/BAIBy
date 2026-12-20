@@ -18218,6 +18218,1426 @@
           "7ada75dbf1f443e2288e5ff3cfd61cd01e432b5b4c39921b8560f3176f0d9de2"
         ]
       }
+    },
+    {
+      "id": "FrenchBulldog/Blue",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Blue/Young_Overgrown.p0.png",
+      "sha256": "cf3fecf4d11f29c47bd33f897f1c66e1cec5c5f02a9138993549e0a6790a6ddf",
+      "sniffEdge": 245,
+      "sleepEdge": 245,
+      "awakeFile": "Room/FrenchBulldog/Blue/Young_Overgrown_awake.png",
+      "awakeSha256": "d212e87d575663c061df8f39b407325efcf9fd03292664f01f90e96e6c077e68",
+      "sleepFile": "Room/FrenchBulldog/Blue/Young_Overgrown_sleep.png",
+      "sleepSha256": "92ad7e3c4ffa8cc440c6f2b71fcbd3f61c04446aa900c078672df108da62e87d",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Blue/Young_Overgrown.png",
+          "sha256": "b1172fabee3668c7b58d9d60e730357688a8d1c1a1c52d6ba04e4329deba36e3"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Blue/Young_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Blue/Young_Overgrown.p0.json",
+          "mapSha256": "5a85f1bf145aa80760bdc62fee5611bc2a0ec907ff7e02e636c2e42181686bd1",
+          "width": 2036,
+          "height": 1650,
+          "sha256": "cf3fecf4d11f29c47bd33f897f1c66e1cec5c5f02a9138993549e0a6790a6ddf"
+        }
+      ],
+      "decodedBytes": 13437600,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "6f74a2b9401d6e773ff13d1920caf31a1aeca9b041b9f66fe2b210b2479a3e5f",
+          "3ef84ad676e49be2938241df45c09879ef35b3977a6193ead6afd8bdadfbf155",
+          "0ddc5806dae1e47362b19c1aebbdd61e6b7903d630ab5b3843af30bd24bb9f58",
+          "d5be5e56bd01cf0ce991d0e54830e9fde38bca4e051680afd90438e4f4b0a9ad",
+          "a97d6a3146d8468519753f83e5a3a369aecad6af9f2ef22c16fda676bcd0272b",
+          "89cdd986c4a2b24b23ff4c62a2e4431bc59f3c1ae0b08188f29a142f8bd381c1",
+          "e700bb162366252c1a0d35907dc3d3ec8f029c04690f9fce0c45cfaca2d780f7",
+          "a3cc26b58771ed4d577bc907bb3de05dd8350a9796166805cb9b2b357e587432",
+          "38e9c53ae20aeb42bddb68015f0d24a63150f3b3045283cd1e6f84929e2825fa",
+          "984f4d33c499e0b462dd7fd6d3614690c8ab79e4ae97f7b7a5d7b6d368853867",
+          "c2e3b22263efd4f41271585c5751352378e54616e031d59edb2ef1ce903d3cbb",
+          "ca208e9653f38eef9fcccc2aa6e8aa6ed9f142fe6cd7cadc03534fb1f4c561c8",
+          "a58e3337055f6c843571bdd40b2ffbe5c5aca392b7d77aef8616fe7372fe6197",
+          "9e8791ea430f78b40cc32db3bedb80e13dee6e72aafc4f60f645a1dbe3f2acff",
+          "a38b3ef03379abba46134ccfd28f03d37a00c5769bde0a74f3e3bc96ed5c8965",
+          "b1272b296e6c749c1f8a3c8af939d9b7940f2920eee5725f4df8f407b73d723a",
+          "549d7b2386b7e5f8a1826c12331021ab41e8183be3b56c03d4d005a83ce87cf1",
+          "81c1a65ca91b672460ad1243f0d8492d945d119a42695007cb48461ba9ba0eb9",
+          "ebcac10211e428f53b9c8e884a046bf2311d3861481c95709598a193da1d76e4",
+          "2d7d5b02f4ec511ab6ba599c882b82cfe62e7566bbabe599d0ecbf2b9c720ddd",
+          "9226b1463a7a18abffb56545ab2cfc333f456f2958607637cba5f5f6d51ffbf2",
+          "8c5061fdb69694352b8b3d6df16bc8deafd02f09258be3f538370d0ce31ad020",
+          "485fd63ed72187b44d743d5fcd37e0233e74a89aeb62bfed8dcb6452cef86f06",
+          "82e736de0005b971fe919a980a0fb0886f57718784d598784976e68d50c7fd5e",
+          "6f85c5140c6e3969e716f6ed24278dd634edcb68f8ee75323d7e160d76451d32",
+          "55ce6f0ff1c3f0c70dc37e77d5aeba70a7fa9e17c267a7ea3610b83680ef24d1",
+          "e515cce7fc99a71f3d237d38e99c19ebaaf6963bf36addba8d12098c521257d7",
+          "3da9d74eebd0571e596cc3ca379cd585bae30acc2726296516473774eb780d5f",
+          "7e6bcea45aed545fbe203e0e42c680d3e64ed5800909c79262b5f19328bfdd56",
+          "667f7d6d302491141345586ad5fefe79437d032c46eb2aa430653643e0649673",
+          "de77f34a00a6baa46d4dbdb5a6e4a848cc808213d5dfb2dec5cff6a3c39a7958",
+          "488a3f10ab64d205edd509e99f54f8fa7c9c13dfd26452994b4ecd7ed2375c81"
+        ]
+      }
+    },
+    {
+      "id": "FrenchBulldog/Blue",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Blue/Grown_Overgrown.p0.png",
+      "sha256": "46862c0782a43ab2fd3609e74b5d7c8685de3e651a2946a5e47cc00d43eb84ec",
+      "sniffEdge": 261,
+      "sleepEdge": 264,
+      "awakeFile": "Room/FrenchBulldog/Blue/Grown_Overgrown_awake.png",
+      "awakeSha256": "26f3e68ead34229aa0a15d3a6e7ed67a1a9f450bdd2479f8d19419c5f9ececda",
+      "sleepFile": "Room/FrenchBulldog/Blue/Grown_Overgrown_sleep.png",
+      "sleepSha256": "657f312f84f854d24d4f2ad218e5a60798b2105e385eaf0771656d63c354b543",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Blue/Grown_Overgrown.png",
+          "sha256": "59f5e9072f7c74190120fca805a3ee5cfb96d3cd5bcbffe2d003d61bf78bc903"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Blue/Grown_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Blue/Grown_Overgrown.p0.json",
+          "mapSha256": "0d6dc1b9753bab15f67d9d58d6eaa65a2cc77cbe64070e8666fa444d96fca57f",
+          "width": 1986,
+          "height": 1986,
+          "sha256": "46862c0782a43ab2fd3609e74b5d7c8685de3e651a2946a5e47cc00d43eb84ec"
+        }
+      ],
+      "decodedBytes": 15776784,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "0e71fac4e449c35a4759851d6a53948a11be4f5b5ef5ab1d3952fa2c88bbf82c",
+          "b0b7737d7ca2153acfd52d0455049290703f67fe64ed42725843902e30e1b47e",
+          "52753663d026697d51150d669722e06f340fc06ddb9f80b8478bc39fcd3ac463",
+          "a4d0867524a8a992c986e407a012e495ce57aacf01cfda23598a88f343a0fd5e",
+          "f99ca94b87a7fc18207a9d7290ad61b875e82501db31cf19262e538fd353ec1f",
+          "c885179692f1c5a9eacdad21e389d594d0e8171b95b71ab7eb518ba9ee195ebd",
+          "044087e5627dc11fed72348b406d51aade325490b091a3e68199e227f404f816",
+          "359319ba4552d502e21e590a2c050d82e5d0d3a6beb26b14a382fbd86230b251",
+          "6fce9a1694fa2a6b51cc6a8bcf9dbcf8b23ebc2dc4267cdc138b7868c6efc5f6",
+          "66e54cc68ce92519e79d636e25c1459c78efeac2e33620bb6a3bd8726fbcfdac",
+          "5d8d95a15240cd29bf2134da5cec50f6b566bf109ddcbf4d19707d193717fd92",
+          "3568dae6b3861f745d962ae6331cdb30a7edbc348eb3d7662ea818807f8b8f32",
+          "47c1e20cd85171b6f62966ad96c5a495fd43426f8ece613955c69c57e40b57fb",
+          "cf4053ada8945dfe0ee253484e264047ce31002d448037a3858df4da04a6b7e5",
+          "549496e63d1e7b5b60edd69589ad62a64945fdaaf8da67887f95009588110f15",
+          "8b17b9b9c19f18cb572d4baaba7c0720e1062b08be20a980df07186843915a00",
+          "c001b0f9c37a7f2826b1efc108b23d7a329b520a024e8621ecdc30dbf5f231f4",
+          "46806f6a17d1d4d4b5b2fe1d09a970406b280f666b5b58c749fd3737281961c2",
+          "723e4355001f209032d044d9fae9db6676b82941d7f8ec637221ee4e19f40549",
+          "1acdec06782961ae77027ccfaf9dbde6ced11179d633e42143d34cde26e0e8ee",
+          "b0585286ce614fd6947cbe4eef5eca2d97d3b09fce9809f3aa867962450d40e5",
+          "4872fdb6442658e3a5a41dabb300a235c266312508f1f09f5a5c0b30ca15176a",
+          "ae638be61e5ca432997bff4e6a576ae0fae36ffd84fe304f55f0ce98b85454f8",
+          "8aa98dfb6d1553f3e323ae2b90b937979965aeb273ebd20356f37051564dfa04",
+          "3c1f32eceb7208c9381c5d5ed628b8af07d75e3f19283d3ad3af81a7db33b729",
+          "5df2414b79cc81d35baa99e1a45022cb1ad20b0ad1d427d941448ffaec9e6565",
+          "0e95747e809407d982cdc23e9c6d7e065b5f84bc8f1bd44114fee72ef13c42f9",
+          "180d184799be64c528660d571a1f31ecd4a859921b4ceba6cbfbd290b6faa738",
+          "84e71e9768c2efbf725101de02d5255887344194dab3fbc8bb07224c4851a947",
+          "3fd22989a95f428b211023ebb2f2d8a585b111e054b9fa2340c166bd3fb906fe",
+          "427eb12baf0754cbf2f2e0591482fc6345aec4719ef23878a6e3a4c369b2c948",
+          "eed602d6b2b8df5961dd9047ca32d3208560d7b8cc144aff472b72bed19dfd28"
+        ]
+      }
+    },
+    {
+      "id": "FrenchBulldog/Brindle",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Brindle/Young_Overgrown.p0.png",
+      "sha256": "86ea0f877486e6d815ba6b61681e25115a040e194bc07693b044f4dd2f952dae",
+      "sniffEdge": 245,
+      "sleepEdge": 245,
+      "awakeFile": "Room/FrenchBulldog/Brindle/Young_Overgrown_awake.png",
+      "awakeSha256": "77e98928deadb2444f8ba414a01f03a702677ff1b55d5ff79991f57f971443f6",
+      "sleepFile": "Room/FrenchBulldog/Brindle/Young_Overgrown_sleep.png",
+      "sleepSha256": "19514d04e49cd8d4291dc22f35078e2fa2e62852a34e15fdc1d313d9d2cef095",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Brindle/Young_Overgrown.png",
+          "sha256": "41d25d092870a978839073b0422b294c4cdcdc35a5df553a564afc3bd1ce71dd"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Brindle/Young_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Brindle/Young_Overgrown.p0.json",
+          "mapSha256": "d27f4bdea9992afce00e9870e70d737eb5f6c17991b14443af89af2a97f342ce",
+          "width": 2036,
+          "height": 1650,
+          "sha256": "86ea0f877486e6d815ba6b61681e25115a040e194bc07693b044f4dd2f952dae"
+        }
+      ],
+      "decodedBytes": 13437600,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "47cd499a21fe5517a138a3f1b77dcdc69d6b94be6a29be89dfb5fb4035f5b8a8",
+          "f8533b795ece94fc80aa9e131c273d8df09515a829ea8d9bc2475aa437326bca",
+          "74d5194e2d17253ac67f8d5fe53b21a9646b521e3c18e72e10904f537d7835de",
+          "a5c5a4cf8aba5fcaed7f65ec19a4c4b0626b4e616a1f0b252ab3132ef3d023fb",
+          "3bdab2a4779517f14ab8a5bb9ee402ff88917520fb942ff47b413406782107b2",
+          "4629c0399a7b30df30b5308f9d88a1dd29aac5642edde082892268d050005bc7",
+          "8024ef237ef084155d419baf06518428ba6d512c83005c8e5da6cf9ebf41ecfd",
+          "b17b5a644965906fa1c48ca41b0e82c2ae48f87d42420a246a4f83253d2c4483",
+          "79db7e0b49a066b47d15b44d2356cf966a0e60c96cbdf4f8db037146ce27fc43",
+          "97771df17d9c6b0882f8cc769675f313f549226110cbb68c224328e655376023",
+          "682a2bc5e43f0adee5c99eb71172f8aeebddf793e2cc8913845e8fc6af780841",
+          "457d9c5232dea4bab587880844b6ad368dffd3f7d1905889fb2af9ae3fd8aecd",
+          "952bd3169ba5b33b9ddeb9236a29526fd0cbf46e7d9a0e88fd1a7f79503f8d11",
+          "a8a51e7005012562fb4b799645656a8e63eb9e0d3e3818627383d514baad1a61",
+          "ec75c3e3510dd928291d8f2f9ec5ab80203aabd9c9235bc0b21537a20f8e427a",
+          "5d7a2297f55f2439407eb0f8c31269a29a959c8fc48cfe1fb2438cdd189589b6",
+          "fc42321ebcd39e1c00f50223641d4ea878dc8c03af025274ba28211d635b5f1d",
+          "7619ab394e60fd523f859e065cf7c95b0b726a8a7b2efad84428ca6858294f66",
+          "1da69c5c29f7b487323b6d46bc3e811db534a144fe2ea7351f809b0b1c16e60d",
+          "ffddb6dbfcf7417c9c330c3d1abaec1a98774644ad50add9d3d56cfd851298b2",
+          "3531d6ed7da41c51922d6641adeff7a79b8d0d3281034938a6ea0d2544aa38f9",
+          "942328aec717b0364f7bb027feff1953a627fbe01ea2ab9fb4b7f3fbb9e59e60",
+          "b5ca0bea49e0861bf431de0dd5db987d7849372021f3b9eaf7e0880be0f055be",
+          "0f695f4114929867c3a7ef71a6b2714533ddac3dd0125e90067445351e9b7fa0",
+          "dd3d913e591a00d4972378bb2ebbc675317044f6dc5d38e8b64647619d82a1f6",
+          "9addec08570368ae5583191f29126f468d5e36c27e0af85a0c9fb3942b6f94fa",
+          "7077d47546065f1989d97a67ef98dc62553723478bf43bdc82243cf704cfc609",
+          "f408435739b73d9f27939ab513bd478790111262a81001798efd0b05af0a01ba",
+          "0bd2e52757c00b24271a667cf66ca3dd082bf40f35754d7eda1f45dd8965cb6b",
+          "01aef9730ff581a54b2444f4b8af76fc4cd4f802ed2a4fbef1b1e48c960d12c0",
+          "0b916d22607d4e70b4bf75f4bbf5a723271d46850e15394edabc2d59ab78a5ea",
+          "2cc48124b45b28f427e81877d1259a11d892260026be4c8301f206f77da65564"
+        ]
+      }
+    },
+    {
+      "id": "FrenchBulldog/Brindle",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Brindle/Grown_Overgrown.p0.png",
+      "sha256": "b4e244265d1416b9d46f90217639a60497b3d356bd051d0680c85201ef9eedc3",
+      "sniffEdge": 261,
+      "sleepEdge": 264,
+      "awakeFile": "Room/FrenchBulldog/Brindle/Grown_Overgrown_awake.png",
+      "awakeSha256": "d974813b8b63e31c768ac1e07514b52e06607c9a886701dbfc451869ab532efe",
+      "sleepFile": "Room/FrenchBulldog/Brindle/Grown_Overgrown_sleep.png",
+      "sleepSha256": "f3f52dfe67bf356459d8c70a15b2f1fd0f554af889bc307bd9cb72e6e0833f8a",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Brindle/Grown_Overgrown.png",
+          "sha256": "689ec7ea8123b4260698f33aea729b666b9b56604dbff40d78b787e8820af3fe"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Brindle/Grown_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Brindle/Grown_Overgrown.p0.json",
+          "mapSha256": "3b9b1bc855b7743f89333fbedccd2da7c1a705a2b4297296f8fd4049b683f192",
+          "width": 1986,
+          "height": 1986,
+          "sha256": "b4e244265d1416b9d46f90217639a60497b3d356bd051d0680c85201ef9eedc3"
+        }
+      ],
+      "decodedBytes": 15776784,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "eaae64e6f73b3a75ecd82b8dfbaa3b230863fd1ea48ab4becdf0477355b66f39",
+          "fcc6201d7baf9dde1be8e11accc84152589d5c7f5b39b3fab3dc5b776b973317",
+          "3a9679e06b06759971c1f56025870e1d70f3ab1e8af20e33fa931b22589a79dd",
+          "edb2395390d352208f92f25abdcc6e54e46db6a935baacf3f8228755e9c15cec",
+          "15ad90ce475d9173a3f71529e8edba30a133b41526d222301710b7197a06cb52",
+          "bb7645e22c7611b9f0181ac7054d8b181a6440e8447f48d6fb9d21f39257fe11",
+          "b9a4f281a68425b334ab12ccba84dd69689319c2ae7dac8e9d25f4c916b4793c",
+          "3782974e2e731890ce2939217753d0021d507ad0ac9163d142a82f62fd269a3c",
+          "ddf18d2c9154a888ac276eabb93e7c999d8dba93ed86adac96fbda84bdb5700e",
+          "7f2ab777af19d1d6b042d932af672998be4cfe5699b3fd0428b72bb0db2ad15f",
+          "7b65f3c6a40ccc1521145fe6681be0a0cf3b18350813b55a17c6aaafb5d72675",
+          "1eff83955a4945633f8e238b5ca35382bfb5ef3fba879685f4176f93e366ed4f",
+          "ee5c1179623bbd7ad11461530c173e8c7152473a5d3a6b6fbd3b3501905d7bcb",
+          "145f8a99bd9d61fb38a21bb90f7b079d715a42b132b3fe9653c31b30e6cb17d2",
+          "afefa4a98ca9d9bed4968f52a319e88232b05bac89a190d1f0677f9066e2ba08",
+          "36154f0289c3d074386479d525da03b61c5c4ebd2c6a15b74404f5c2bd97fceb",
+          "1fcfeac24ccc8a00d0abc7d7a32ffe9322f2ebeaf14b4265c3968fd274ff279c",
+          "725b1eb52aaa6661d74d2675d564966a576a118ac33f34d19d8b2f30161cc423",
+          "1a27faebf124a9bc18dfcf93098444296c9f07a0c95b4d8f16cecc217e92bd34",
+          "5d6e9ccc01abe8f10252f287686a72c1905d6bde6dde2bd1ed9d185056fdbade",
+          "c6d437a91b6f44bab0ed55e2fcd4d70fa0a49d0609d0bc5da61f259b1c82773b",
+          "e2630cc3233823dc4aa1e7aa3e211e1508fee7d7a57e878240ef00cf22b887f0",
+          "1a9bc1c42dae74bd04a307533cfdba9f19fe0c27dfa6752eb2496bbb059fbf04",
+          "a242892f0fa0fb4456162d6c321a58d644284e2d8f3f7ba45beb8828467a4a2b",
+          "434196d350d21b3c04d6e759e6805712f0935babea9af0ae786de4605cf1a2db",
+          "be2a699f31b9af3cf35bd657075a19bfd1d047bf3bdc238303bd0bf593083795",
+          "d97640e2db8c750b0d0dbcedb77dbed84901602f593fecb83f39708b498b01b0",
+          "8ea6c2f27a53ad725e268164abfcbcc2713c64858c0464665a99cba4a6777fdc",
+          "22b259a63834aa45de31e32c15ad05a2db829508757659c0e28bf981eb13adb4",
+          "ee9b0191bc59ec15e2b05d93f1f370f31a4d6f3fcfb2e6ac29e85aced92543ec",
+          "ae8f4b88d990b1dcc8240d53073d8c21b133e177f21b68f0c051a87820952f52",
+          "b746fe251f4dd3cb9e0097fbf3f98062d3b51620cfb020823ed923858d98e8c7"
+        ]
+      }
+    },
+    {
+      "id": "FrenchBulldog/Cream",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Cream/Young_Overgrown.p0.png",
+      "sha256": "d8e38409702f8fd909f0797b5e1e8d4e07042fb840374342846228844290be77",
+      "sniffEdge": 245,
+      "sleepEdge": 245,
+      "awakeFile": "Room/FrenchBulldog/Cream/Young_Overgrown_awake.png",
+      "awakeSha256": "cebe143a8a53b372c0e1aa395454110d46e2e074d93e53bed4e2fb096366f113",
+      "sleepFile": "Room/FrenchBulldog/Cream/Young_Overgrown_sleep.png",
+      "sleepSha256": "e177c9dd1c6398be2fe87af38199a21c0ac2774fce90e1825a0dc95065d9a2bf",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Cream/Young_Overgrown.png",
+          "sha256": "3c21062d6725ec69b3bd094c440bd6335b8f0233758af17222b89dbc8b31020a"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Cream/Young_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Cream/Young_Overgrown.p0.json",
+          "mapSha256": "66613964550c3dc512f5705320f93de9dacfad32b11ef5e8b33f4edcc9f92f20",
+          "width": 2036,
+          "height": 1650,
+          "sha256": "d8e38409702f8fd909f0797b5e1e8d4e07042fb840374342846228844290be77"
+        }
+      ],
+      "decodedBytes": 13437600,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "f29f9ebf60e27bd796be8e291e8f9ae9307e022e8a311c3c0ad90e1fad423d96",
+          "4d11e47ea8e93140031eedfd585b2b3fd86e6738a32b8973d6a5bc55c4b815e1",
+          "96eda82219f87d44c9d284abc80f9d94d970b28cab046ffe1f75a7845709c988",
+          "297351613f33cc8083f572e403a8d095057833cdadf25b4072186133f6d5d250",
+          "ccdad2f1d4e806aa1413a37e9800717b07e5bc76b475484986976707babe8e17",
+          "c1086d34324f8f7d924e4f2a3c8a1b1dacec4ef4eb8a23002443baad94180b28",
+          "7ac25a44aa6e41c4e93c54ed1893cf3f1cd444cd2fae3b84be061464057168e3",
+          "2d32aee008a3410aeef3ef77e5c9ab34b3de4f1b58b79de6cd04c8378802eaa0",
+          "d64e835b143c7bcd7ee19a426c273f8b4993ed99525388b433e1cf108bc61dfa",
+          "87ae3814b89ff0cc81743b89b4baaf69755624bea253a44136254030238fe8ee",
+          "36911e86e77fe54ba664f9a80678186252213b5e5a2e86364a216cbbd412b1cd",
+          "729e25bfbc64ce7796d03d65c7577ad54533a91049e3fe3a6a44b2eef0ec26be",
+          "d7bede9afc320f5260455db041a402d251f59826bc629eaec88980fdaa49bf82",
+          "5a7e1d8ca09b2acbb173cf10ed618b51342bbea0bd747b0cb518c51dff7d0421",
+          "9723d0df714b7ae44bab3a65789cc0e21d2e9d16a61057cbaa8c958fabcbf9b7",
+          "040fd8bd553334792f319a821605ce84882aceba42a312a059a9925561447beb",
+          "62d213bbb71364fd8b2d3dcf3c9b57b646a775029f65c03c9762b9185cbb7915",
+          "c891a14765550293f54c860f104e051bdf401149beba484371d1853153d55acd",
+          "7a32a50279ea70e43cd672cbd9cb4e75cbceed36aa62c15468b7b884821c703e",
+          "69f7d74185d3db6cc210d6a48e12b806a217d2a665c8609112ac9c9d63484afe",
+          "2b1793b1025fefae7e354bdd62f1cc61e46dd8ea07da124b029e6fbafa356238",
+          "3e3eb79b9d3ca3bb5db147081f3e9c36d5285f181f43aedbe076c5077cc8c0b9",
+          "577f2bbd3c2eb727dc8a9597159038cd399284c123d51acc2754ad4bc77c5cc7",
+          "7a1a1d28db3eb7a212fd70beb3b136c60463fb40528bc7dec8cb65fe656d4d6d",
+          "fd30537cf6e990e1cc3729835fdba19acc09a342922895a1220264e24826606d",
+          "b9788d16d9bd99351ad72639c0fb2a0e6ffb5a1c047236a5002a00f53128735a",
+          "b1d38f602d57f433166d5a91d68be66b6e0e4da7f9c0f9d433d470771e6f3c99",
+          "f80aabb686d36f9d1a6449409b9589a81ed2c49ac03177ce96db1935441d4951",
+          "9ef528c6b38aa7d8b147f68e07ede810fc8de304055944f1c92ba215a5d12bba",
+          "d0315c757bff01e0fde5a3c85f1f4be76769cd4e31892987c870957aac9184f9",
+          "ec1a372f6cab3d72a1d502f8c24284d5fbeef7015f19fd25f513c548ac291fdd",
+          "204dda1783e749b1c2a566ccbf3e0c462a199d3fa6918b0c268a694e846be556"
+        ]
+      }
+    },
+    {
+      "id": "FrenchBulldog/Cream",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Cream/Grown_Overgrown.p0.png",
+      "sha256": "3128ff5e11ee6f3c691b7abe646a169ed2117a32e82d6dd7e85b9f91d0fee117",
+      "sniffEdge": 261,
+      "sleepEdge": 264,
+      "awakeFile": "Room/FrenchBulldog/Cream/Grown_Overgrown_awake.png",
+      "awakeSha256": "0b83bd9ab618539c39a135f21e4d594f3df968120cdb76a8479cac42b6ef28c5",
+      "sleepFile": "Room/FrenchBulldog/Cream/Grown_Overgrown_sleep.png",
+      "sleepSha256": "76827815ca6269d9ed7f78dda7c8a927873b4481eead74e40940c94649e959cb",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Cream/Grown_Overgrown.png",
+          "sha256": "6f0bce4989204222ba2abead2ccba52724597423fd2dcad345756be1b69f5d8c"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Cream/Grown_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Cream/Grown_Overgrown.p0.json",
+          "mapSha256": "808f2f1b5c1bb019a241b6212cc947adea8ece50901a9a1a0c6ccef754951b95",
+          "width": 1986,
+          "height": 1986,
+          "sha256": "3128ff5e11ee6f3c691b7abe646a169ed2117a32e82d6dd7e85b9f91d0fee117"
+        }
+      ],
+      "decodedBytes": 15776784,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "9b877fce2179b3af02fbd388c9912eee9ab4442d437def1b16f9d1583cba6726",
+          "a5f8a8ec8104084df53488f63ae1fc50ed95b3a9ec6def0c1691294511448fc2",
+          "170e2c53553f32594f3d58ff547a504038adc080c720adbc4c2b01f917075002",
+          "b744b585635160cec32ef7b414bf3ed16c066437ece7db450c18f7ce994fd39e",
+          "3bf97d3ca78f0d6d2d163f54d3c30612723dcb92ab6de405b1cbf573969a847c",
+          "2b94e7a9077f65e864afdc713b5880f8b2ef741021c54c63f64346658a1afec8",
+          "d238227bdffab9b34a40660a6aba80fc520c3e08b06d69a4dbf1f7e2803af2f8",
+          "7f40a3d76f96d391634d042dec82b46bb429e7c48be586d2dffa7606288b649f",
+          "4f888cddc2e139890389f454d55d66e35a29775a65c9af9d1e820f7cb307d678",
+          "75e77579cc30eba0efbfcf6c8ef58b52fea3124795b779ef4450e99bc39cb2bf",
+          "0ce0f82f4f67bbb55be54fb2c53ff04d33d0a90b486ee20d14f598ab6d54df07",
+          "ccc0dfefed8273de84e06bc775094e598c144a11437a008fc103dda2c2755337",
+          "bb63f05dbc7bb82dda91a11b11fcd76cf685798eb258148a43181bacb928c649",
+          "5f507d010d2e1d4d115f17cc668d52d7030d10667ca3bd43fcb9e72c6d300150",
+          "98694d1ca724a1d5c4679e2fc1778e59f04072ed711a8407f4c20d3e9d3fcf57",
+          "2dadb2395ae3e498dd2179decb663e3b572661ba19c38a7c7fd1e769fcfd39bb",
+          "eaaf503d6a119c59edbeb2f9ce3098804ea925c93e7d711e97bbc0be8ea5ec42",
+          "da204bdf535929ead80d285b68083bfeeccd66857ef46487cd59522f55bd718a",
+          "ebbf41041842a22cd6c1183f69d2c34cc7a3b82324b63f8eb9c54764864e5f69",
+          "ddaa47047889ba4fe4543d342f4898ae698f9b0be226f7974a2fc41ae4c4e939",
+          "db946880a93c5ea4cb66b3223a09542361a58214a2a7b96da85bf7593a9fef92",
+          "b56cc8cc66b587f57f005a48740daf7d168f15292e66ff438ccc26083a79c26a",
+          "310f25d4a25fce88875433c6021681389e4a454e6dd27817ffb88d66ff90a942",
+          "e1db8d08dccafc535f950321e3cf85ac7f11d4d8f5203cd07a33db545431e63b",
+          "e50788610d42c687244aea8b25bed3e560bdc9094f2b6011a64d6ba017a242d6",
+          "4c29237ddf73ae86b267e74efafc7a914889b0bc9da4fc8bb6017ea6b62c1608",
+          "4939ccaf0867e453d7611551a17c6d65d155d15308b49579d4f0aadf330f5b23",
+          "5974fbe5b2ac210f0ac52be4768fbeca05a54c471489ba353e1a2fc8814b8fdf",
+          "7a3478fd0904073272e14f8ff52d9bb09d14bf85f6399fd2db52a1859b7e2976",
+          "35b541fbfc07cc82342b91dab8430f545daf8787e7bf6780adc8c1662d596455",
+          "4943820c64d1bc6c0da05975c23974da70d8de97f5bf71849c9e18673fec70a5",
+          "c24eafe6013de190766a3eb2b404f55eb3e35381d63e8859846ad649d5189398"
+        ]
+      }
+    },
+    {
+      "id": "FrenchBulldog/Fawn",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Fawn/Young_Overgrown.p0.png",
+      "sha256": "57c50dde18c7422eb77bde6135345da7513c679dc3469e32454491e5128bfb49",
+      "sniffEdge": 245,
+      "sleepEdge": 245,
+      "awakeFile": "Room/FrenchBulldog/Fawn/Young_Overgrown_awake.png",
+      "awakeSha256": "531d57da3a3bf86b33150f73977f42f8f95199b819c85c5b9c0eea1106641ce9",
+      "sleepFile": "Room/FrenchBulldog/Fawn/Young_Overgrown_sleep.png",
+      "sleepSha256": "a0de41534dcb588def724f83fdfe31f0154207a21c2883324390dd522dd98bf9",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Fawn/Young_Overgrown.png",
+          "sha256": "7c28cf424d29cb827bd40cc54318756e2cfb97b7d37128f40f4768f04e2925c1"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Fawn/Young_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Fawn/Young_Overgrown.p0.json",
+          "mapSha256": "0cf4f217970d63112dc47e6853369bcbc0ae3e66c90f70a3971a283b6a9f89f0",
+          "width": 2036,
+          "height": 1650,
+          "sha256": "57c50dde18c7422eb77bde6135345da7513c679dc3469e32454491e5128bfb49"
+        }
+      ],
+      "decodedBytes": 13437600,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "ec15d8677aca534105edb5ea6ece52dab80066d020199048b6ba6fc568429362",
+          "68e39f139cef9e9debbf35b219aa71c16cf36c6045171e5d7e96c0cba43ab272",
+          "7b7379be078054125958a1b9a8a31ac8d3c9dfb56fe07c5782b9d221e2d9796d",
+          "3e3b0bd23542b3f1e33be24e8b2a07470c2b501a88272cf7992ae05f8916c4a2",
+          "4c552241945dd899e965514ec458d748ed61aa4958b90997e6c884b82ddf594b",
+          "6adeff3f8d21f280c1a1abe46a2dd017a70e16f51ad5286b3541b3d8f07dbcab",
+          "d6fc91f0ff0f7a3c87264ae0fc9122ea26b8c4332c4ddffad8e55975ca983d87",
+          "52fa005544440a7106d8088c6f38023f2286f918cb8296ca6aa29c1d7b73a2b9",
+          "c913a87738f29fc590a4adb1b91ad4da91c230e61a6b882560df6f87b6429baf",
+          "6914ff667177e06d2dfebee5abf2e3f4f4ca99b9677439c14f4bf1df8c32da32",
+          "2d7c1a1925f8e05b48b1570acd2d7606d7b012d1e5cdfbd560fca134c406d468",
+          "b2376396dd384b6ba6bcc198e520b468038e5e11d150dcf2b9b4e31a1a343971",
+          "03dfb994b2c26c11eef0d0e13b9cf772129ed5934061b211eff68fa5db6f163a",
+          "3c6de24fe4a003b8a8fbf39d3b6d91c17440cf914fb8ba115eeff258fe0c6079",
+          "7309af12b53df8fff3b20cebffa60072c6475a1174612f5e697f6ac107238fad",
+          "4b4c2ef92d447242fe1011bd8041c2e456c66ecb38903eeebc041b07b5df090e",
+          "e7044539818803202d32488d58e461423cbd1d230b60b875f4fdccf123e71080",
+          "87ec3d254f1e465bdd85db9316d3bff1bf4080fe7751769571a45c378c780d9c",
+          "97b32966f7f39422b1f44c70ae5ad675e0c03a02f2c4907cfa847fe31fa95e8f",
+          "e1f281ee1b0015d8b1cde15a2bee190864acba38b3a13592844819771c2c8b33",
+          "f419b336e2f0cc5a2a3706d059dfaac6bf3a3563c09d3fa53924af502540734b",
+          "a164b33db610d56fa0b8608f124cfac3cd5e063b2d29442a06dae09258a5a0aa",
+          "b64fc3900146a9df773b3d7be9d506eb8c0b2443c95feaba70fa0ecec3163d7b",
+          "a769fe83c14e184c968b16c7bef6a0115024f3f098c815f149e2f299bfdc3751",
+          "7c2c4a11a679d5bd90ebd09953ea61b8c265614fb9d761faa9800f4c3ed985ea",
+          "7e444e749fe92bc7075159e311b91c9e4a88f95d3df77d5c54acabfd440176db",
+          "e9e13a49de49e8c6cfbdfc6bbb47a9164afa8004c9dbcec675140523e2a24ad2",
+          "8aa5fbf86078e0f7146431a977956cf80c3a87e5a656e85f35186388cd153c4c",
+          "ef88e98a3f84a606f02d4babd80d1a4013bbd30d2562e583330a0b398e8d8ea8",
+          "ecc779cc53314a6d3499ba5dfeee7a927963b8e09db3260a4968ebc921779cdb",
+          "dff06714d37b2676680b4f0f284536328bc27651513f7da681bebda59368f067",
+          "fc953e55fc956201fd45d141973c17b916faa010c67649ee14338a7c59067846"
+        ]
+      }
+    },
+    {
+      "id": "FrenchBulldog/Fawn",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/FrenchBulldog/Fawn/Grown_Overgrown.p0.png",
+      "sha256": "e72479dff53597986ba78b50f76c5dddc17f9e5f98559457821e03c0c801ccee",
+      "sniffEdge": 261,
+      "sleepEdge": 264,
+      "awakeFile": "Room/FrenchBulldog/Fawn/Grown_Overgrown_awake.png",
+      "awakeSha256": "b19a747e995288fa4f35956002eed8e4669f2e15a78c5c65e78d19fa2c179e36",
+      "sleepFile": "Room/FrenchBulldog/Fawn/Grown_Overgrown_sleep.png",
+      "sleepSha256": "18920721d9c72ce305fd19b5f92ad1bc6c90183bfb55665c39e54ad58e4c719d",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/FrenchBulldog/Fawn/Grown_Overgrown.png",
+          "sha256": "e343c913964e602e99275025626a3f6c8d8fb2cee6f6cc20868e6db9a79efb29"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/FrenchBulldog/Fawn/Grown_Overgrown.p0.png",
+          "map": "Sheets/FrenchBulldog/Fawn/Grown_Overgrown.p0.json",
+          "mapSha256": "74f01fdce9a7726baba874f81b44321a2e8ebd6f4c2e1a128b1e45c725b81074",
+          "width": 1986,
+          "height": 1986,
+          "sha256": "e72479dff53597986ba78b50f76c5dddc17f9e5f98559457821e03c0c801ccee"
+        }
+      ],
+      "decodedBytes": 15776784,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "3625d6c2a6ceb2bd68f2c1021e568daf84ce6c2d03e287d674306ae8affe1231",
+          "cd477c150ff99a896fb9485d5089a897950cceec9fa219c6b65ea2c3167b9719",
+          "42f2a138c57765e5635a293189f8f3b243e589e4df0300ed9066ce2de219b7e7",
+          "a78e99f41fc0bb5826385299ef97770f3dd1091d4d2f84298ec2b9ed1b72edc4",
+          "a06eb80ecf30a05e35418c44c45e1d6f27ae19e8d8e9b4de54dfa1c68c90d6cc",
+          "d9704e584a16bb48101a0798eba4f7addad48e7c3a289e0f1acffd57cb439b1f",
+          "3c9320912eba828677e3faa9121c16e5275203e3f6b900f1900abb3fe65db98f",
+          "034a5c627893b4033341f1b63c08b0155656a65591e47140bbe3b1381f9a1719",
+          "7d3529ab7dd453f95dbed5ce80410c612a74792c2fa01f6624304c1f634ebc55",
+          "613fe25d7333afdd064fce2d918c59eb5a77314da750c59ccb37c265df98ba52",
+          "f3ecf24aa3461a112f9dd85f9c1cab6eb5b572d086223305cf29baaff9d737a4",
+          "4eea3f5b67d124855efa1a57188fc822d69d0f7a6f3b7c60ca54eb492a7f1f5e",
+          "796b2551ff0aac8ebf21de319570d5ea4dc1b9f40964511ccbedca7f0409b975",
+          "321e9b7cd56c656d74c1e18475fdf596fd6552d630b07a0290e9bd1e1698303a",
+          "98bcbe2e80ad7f555327f91fa6872c79b9c2bbf1cb2eb1ce0432304574080621",
+          "bc16539f48126598b7b5902587ca07f825e8b64027ad6274ac6110cdd830e227",
+          "893b8cb27fd46fe90208b3e72c718f9c128172722f2cff3ed5cd4813537dc96d",
+          "865583abfb14cbe3004c1081f9de341d453af7b1323e3a6b6a9c22893b4521aa",
+          "9b2477ea55ffdbe0401c2948035f80e408f523c22013f24e899f6cafaf97e2d6",
+          "4c384a65b2567fbd060b2f1a91cba5ca20b68c56ec51604ce72b55ea1c381e49",
+          "bded5dafbcea090340f833dc741ad2bbc9145d30b725cd9f1cd2215df5dbf754",
+          "e79688f5f3bfed2161737e79994d55643d1e7567bde804c8e58b4f3dd8758ae5",
+          "f10dc323767a4167f60f6c7b2353585d6c04960d6f510f6644a026b9e8aa2fe4",
+          "8fd7c84c5467c8124d2cb89139773285025dee88ab81937accefa952d14bfdbe",
+          "f131cee9581cd0ee5d08a4a346107b532c4e599fe24d0893809c28aece898a07",
+          "235412c3df1bcf5238815bbede22877a6bcdebd6e6881821b034394db8f2731c",
+          "6914a9f08030deccd122556652943a48be10496c679a2ad6677caa551e07a319",
+          "497401d7f45de90c6439ecf3a8894e5e6898d139e9c19930f35c812bc022985e",
+          "36cc84f7b0c9aaf789377d350d5691a7ed61c76fc3945cd0328a6719e38b0ee4",
+          "940b881350d7d6feb6f6463ebe4ca62c53050ffba29e6bb03e8c6dee3a224a1c",
+          "6224f77d7f3d0ff653ecb3a73f1b3d6dcb1a58f8dac5c9b6fb0f24501cb847b1",
+          "4081d3d3a6859125893ce8e57b3fb01a1d0ef2b4cdbbb36b91293ae603e39106"
+        ]
+      }
+    },
+    {
+      "id": "Pekingese/Black",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Pekingese/Black/Young_Overgrown.p0.png",
+      "sha256": "54d60751380c06c346b96236ce0538f31fe74f78c48b503d323619f0d63d0f0b",
+      "sniffEdge": 242,
+      "sleepEdge": 254,
+      "awakeFile": "Room/Pekingese/Black/Young_Overgrown_awake.png",
+      "awakeSha256": "31ef571788b4bb8ce211322c83513e780e58ea2b200708a67b03ef73b69b693d",
+      "sleepFile": "Room/Pekingese/Black/Young_Overgrown_sleep.png",
+      "sleepSha256": "73163248d1238c438a3be9d137a6b33dbdf477c6995fdbb4af43e91bf7d3f710",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pekingese/Black/Young_Overgrown.png",
+          "sha256": "1acb58e685c2146ee67b576f5267f61de8362a21da89404d499e0fb68ab63e13"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pekingese/Black/Young_Overgrown.p0.png",
+          "map": "Sheets/Pekingese/Black/Young_Overgrown.p0.json",
+          "mapSha256": "08ec378074b99901a2ab521939003e513e82ad53a3fbf6da897bc4069ad7c4e0",
+          "width": 1966,
+          "height": 1566,
+          "sha256": "54d60751380c06c346b96236ce0538f31fe74f78c48b503d323619f0d63d0f0b"
+        }
+      ],
+      "decodedBytes": 12315024,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "e521300eeae783d46487d7a19234e0a9fe03b98c501f0408b88935d5c86b0ce5",
+          "a805263ef8baf7d71a554683d0a83adbeb1f6e6cefdb02ef0cc37c7db8977519",
+          "19b1d6e2891c54ed24bdea8341ae66e5a15300ca27f42e94fa8406e59f498ba0",
+          "2f8ff453ef245a51c7b2782555527893a5c97b85e48c0f9fdd3946e2be870f7d",
+          "bdcf3fdaed733a72ed0f0efe4b4a510e30bad61d14b94078d0cda7e616a4bd31",
+          "9beb10bc53953d2a2fd2068d383451c1ea4c3e2047307a05ec6f9da331aaa119",
+          "e283beab4d614fd01bf04119da9d3a08d1099d464a4a954d40b6adb3e30c20f1",
+          "7cce707ba60a4c308ad9f52b055541823df002adaaec49fad0160ed63fbda185",
+          "daa07d3342cf2e79172e8375e0b63427bc8e23bd0fab365522a845fa95e4765f",
+          "f5d94ebf954b1cfd13101491db1634ffabbaf69e7e086ba190de76e730e2d1d8",
+          "78638c0a9f9e9f20026a58d35b63ba706a5b78409b0c03a27880eccbbde56ac3",
+          "6aa32a9edd4a56023c3bf801c1169ffbac5ffc843ebc7c5e18e5437ff3fd4639",
+          "4c642ba3b870d5716983608a0d167544fc8de5f7c5f7d48b4c649079990bda89",
+          "4bf043b24135860b4f3bc03888851c55305057c177d45f697df78350192357e3",
+          "ea169e243a784ee90d36e53d62c922cc20d786f5d0d0b82156b22a0ccc873ce0",
+          "f4482bdac2c1440e16205d3f9205c91beb9161834d3e472c2e87c5eb17aea87f",
+          "5615fe9ce19b17f3132772573bd68320cecf75c3b7b64e8c833bba4a9a8b4487",
+          "fe2d66baecf81c00301f97c3058cece82687109e0724d23a3b3f4c4a5d61d9ba",
+          "db50eff773cb3c90d7f5ef552fa104e2c8191a58e63623a45acbec81b5183aa7",
+          "53ede044dbf9e062b104d3e1f1ddc5e05b7857dedcd714f2cae02afefa4cf5fd",
+          "a12a0e0db96ae14e2cda9bc3fc9d6620bbe4b0a793160b8a19189aaecb2d34f0",
+          "ed5201e8bb158c02528da3f95a1cb7726d1a41a1ca58afc8935ffbae97ea7195",
+          "07402d5cacbc59b5e1da7ebd0459c2c2042d3c535c716c2136ec02be67894fa9",
+          "7d255e71476019e958d5df0e65b03ff5308f7d66d260d7513c9862a1c8b64e83",
+          "60f6bb99012cbefa5180c6ac48621dab4257471e2b4763ed2838eaad50032a17",
+          "308e21be394d96f3bdcc1bb27231bc00025f1a3eea36bf8cac1ade000fce3af8",
+          "1890621b42fe16bcdc58a4d1177fe536374c6390296b94f85075d1490dc57f16",
+          "d37519c6b040160038c8290da9e3d348cd6e386eb45126c2e00a6a5167a7e3a4",
+          "54ca94d04040ef1fc176407ff88e0ac979a5bd51a17e1a2e01ed721e4c1a1d19",
+          "ebd335491beb9aabd33f648b97125284cf263b126f654d6a4ed8ccd1457d08c4",
+          "c30988979d39345efac52137f0b3aff6b1571e8fc28b9558ff8f3b556b73de55",
+          "9cd5c8f21f7ec4e17c05c4653d457382e00c13c36b7360be24632edf61656152"
+        ]
+      }
+    },
+    {
+      "id": "Pekingese/Black",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Pekingese/Black/Grown_Overgrown.p0.png",
+      "sha256": "75f86ea476e185a37a0c9fbd589be504a742bee21534fc64a8b67012630a6400",
+      "sniffEdge": 256,
+      "sleepEdge": 281,
+      "awakeFile": "Room/Pekingese/Black/Grown_Overgrown_awake.png",
+      "awakeSha256": "4acc21534cf3acdb260a14f133caf9f2f2c04796f0d48fcb08a4e456373d73fe",
+      "sleepFile": "Room/Pekingese/Black/Grown_Overgrown_sleep.png",
+      "sleepSha256": "5444f95cc650d305e627cc48b337d333b37891f6832fe1c974bf8147a91923fc",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pekingese/Black/Grown_Overgrown.png",
+          "sha256": "ac31477c4cf15326f089f94c963113dd7b2f11f18395f72c0c65cb6eee66f549"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pekingese/Black/Grown_Overgrown.p0.png",
+          "map": "Sheets/Pekingese/Black/Grown_Overgrown.p0.json",
+          "mapSha256": "27946b5b5ae6f18748d4529203f5ba59097d5696156aab2f07ded364cf8f3acb",
+          "width": 1972,
+          "height": 2020,
+          "sha256": "75f86ea476e185a37a0c9fbd589be504a742bee21534fc64a8b67012630a6400"
+        }
+      ],
+      "decodedBytes": 15933760,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "6ae0ba45d6c62248732920edd40956deefab2cec736de8ef1cc6dd8ee8f00e86",
+          "e606cfd5236cbfe04ccceb1fc8248a3c96dde87a237bba3ab40b57b44846025b",
+          "8206a9c636981b485541d235e13b7556db090bd144fee6ec0fc098690d4e0bf5",
+          "af20a1396126ced80113dd649257c7285b72205e115a3b971a54aec1cec20321",
+          "f709d7880df9dff2dfafffe534ac41076314903605d76cfe8bdc24e5341b4b74",
+          "022d4d922a0f5958a7a236276f2288cd16eec60be05a06fe153acd95970db951",
+          "361c9c1824bc21e0ea7db7310c44df980647b5d1764f62d0c33c1a46ff3c6360",
+          "38db9b7d914ba1c74edf682402efa11b713fb3a962baba5ba89a194773335373",
+          "993035574b593212496c8d8d55c3ffb7d3b103e1d9ff942631cc370d8b572877",
+          "3e27df0678b60466fa85f3a6406ea8c5c75bb2a5ce9dad11399217680fcb3afa",
+          "d1d8108d70718506820baaf6ced9cd9216993a0c23c1822776a5c70855b65a30",
+          "cc2fa23d56b996c1e918ead6f82c207300abb6616839d6d9ef15c8cd9dc4fcd7",
+          "ef30d796d7f985743f968a99d0773508bd862200ca9141bf88393eeb4d01bbed",
+          "74500caf2a97e2e3b114291892bdc2908a7163540c906054b6b48b1460440ba9",
+          "3a75d5f16fcefe1c9831f1199d1a15ac8b47c2c101e430c33f742b3b90fa3c87",
+          "fd3d97b51e7879f7b96a711c81cd638a3814d5ad421d76cdef070c5255512d15",
+          "1adbc4af91c1467048df7fb8e1eca3fc77ee0955d3edecbabc7934ee61b5fd54",
+          "34bd0916e46ddaa4d0be0f5fb0571d9051934612acbb8cd67f21c9565f802189",
+          "1062cf96618c9aedb251e397b9ec6c07ecec514e93abc542d533711bd9983d42",
+          "02df661feff375b3f1f45321083148fce511ad754002e96640aba4562d697eb2",
+          "19b483943083664dfe61d0413aa9668475cf4c2ef4f3586c2fba77e02518d52e",
+          "23d6ec184c57036d24c40a7627d5a5678add9dba2bd825f8a3b96f4fd3f539bd",
+          "6591f349a6c9938725efce12d02bfca1657e5065b54a809b2ac6e18669ba9d38",
+          "a77c021f13dc8da3468c6c1ceb5e46d86a316a38b0c0bb7615d08627822b69d8",
+          "26499019972930d712e5df08eea2d353d01f50a9f598d0da2d918c042e56b669",
+          "aaefa6d0a03d24d7118e1929e5facf613caa059652be98d6b26181d1035cf66f",
+          "4a83b5a37f2ae3b352583dbe18ab076850eb46fdab331b96dfff3a40ba04f065",
+          "3cd340c7c6538ab7594b2b4cfd346d60fc6fa75c268a0a1cde8537a15469f928",
+          "80aeb3b504174889932f77470906d327c283578004d4273603250383340ed30f",
+          "de8c82a9d637fc03125b988a1cbe90c36485ea65d79e4a42d2f500e450acbb65",
+          "ba6117df37199377d08a135cc4bc8c0e3a06bd92d899258a35491a83c222f730",
+          "3b72d68c2d8957ee33216585ccc6c0294f8071a283708e4647e0e7d407138c63"
+        ]
+      }
+    },
+    {
+      "id": "Pekingese/Cream",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Pekingese/Cream/Young_Overgrown.p0.png",
+      "sha256": "70026311ac97979adf63187a0212dc44d436c2cb671acb6bea88104337585850",
+      "sniffEdge": 242,
+      "sleepEdge": 254,
+      "awakeFile": "Room/Pekingese/Cream/Young_Overgrown_awake.png",
+      "awakeSha256": "3492ed80db35636d5f9fdaa5e05a89e9c271be448155c4a867f91340e583f256",
+      "sleepFile": "Room/Pekingese/Cream/Young_Overgrown_sleep.png",
+      "sleepSha256": "7ff9dd613ed4df25a7e0eda37a249a0c392bf38fc461395fdec9485633d227bf",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pekingese/Cream/Young_Overgrown.png",
+          "sha256": "f2e4b8ea5022be1a51ae5050853b167c805888cd0d2fa0b7c078f410ae723f3a"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pekingese/Cream/Young_Overgrown.p0.png",
+          "map": "Sheets/Pekingese/Cream/Young_Overgrown.p0.json",
+          "mapSha256": "5037972f78c747aeacb2dcc5f44e8809561f7d0f0cc27bb0d0f67cd716a1f8b9",
+          "width": 1966,
+          "height": 1566,
+          "sha256": "70026311ac97979adf63187a0212dc44d436c2cb671acb6bea88104337585850"
+        }
+      ],
+      "decodedBytes": 12315024,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "1e095ba56203aa53994f540eae501c5b82f0366fa4e8d219d4824758d7e45f3c",
+          "95a7fee9433feacf193384b59b3c478d49f00d44c7246bb0ab3e20f9e2a42058",
+          "66a6dc7b601bc5da312361791a041aac433cd1d9ecb5a5758853c5006d9f5594",
+          "0e7aa0caa6bde1c5a973abb416ed286e1ff11c73cc8db4d9ef87c0b8cdadd255",
+          "062f00e95c6267916c00eef08406b87b8e0875db55c9b5faec1cf21c56caf074",
+          "e0276719edab4081b304873eefbca335c40927b355dfd7abc970d56158027fc0",
+          "143dfbacb635ff46f1fecae609e8d9973e2e7502313f1f405594ec7130e612b0",
+          "c351bb0154dec0d9b12bc76b39cb68b919104387fbb2b7b549426d062cbff3d2",
+          "ee0611a62544e6753ac14bc900895427322d796d0d2cae4ba0c7c21929b9a3c9",
+          "0eb601dad82bb8d0f50e2cae82b6d78b850f963886884b5028a152711c811b83",
+          "0f2fea3c76e2c0430d8a8bad5ad46a1a8ff1e218e7b972920f8ed62e864deef0",
+          "87169ed68ab4b1f71bf173518b4f29ecebc482ee49676ab9c9e6370998318461",
+          "a24789587aaa2568b0656c81469e0ed7114e20cae5199a26da79ac071a8501a9",
+          "e462d7cf85e9342f1eac1423635a7690bd7379e8696d3cdb7e0e3a20a4ff2307",
+          "02473bf2de409d6beecc86ea6897560cace6a44f39f31d60d451233ccd6a7b42",
+          "bd9248dda3a6bf577cfca61df132e6d3b5d939c5730babbeb395bc67a1fec0c4",
+          "e84b6bb7c0d0c49874cf83897fb03ae34a1452825aa92db7cc3d02a128e5ce32",
+          "97fc6f9cc81663962f3bf7828b6889c19629f289acfc994c46d16eda04fc0131",
+          "f202a7b90cc0fa0186d2b3595a8935883d9693ab12d50ad15b0952598490cc92",
+          "22c125ed6ff56c1598c94159fe8f3a9bfc0faa42e47f875cfa9216ddc142c392",
+          "643539ff3143796a8cc40dd05f46f2e66a9dddc4d0c728aee7289f196f3906a4",
+          "b11e2e56ce721b9a6843c27ed091c523bffd39285e94dde18052bbde4610f134",
+          "faa40eddea25be1a4ad549b78a23dbf3f5254b8dd5f2e7b4c6f42285c317ef6a",
+          "a7c18c89f11376b71d56144d920323c32b9aef1614dfaff060cc70018a0ed989",
+          "f55979365aadc6bbdedc95baea2e9c4e976663f43d48fa934bd953915abdf5e1",
+          "5deede7145a278f0c45edbe4543f14aee898e7319fd9e55f630d490cc3d4af86",
+          "db09b3a0441a9a24f40ee53e26a60017eebf1c6b3d4b0db4cd50a0f9bb6a13e5",
+          "e96d3f50841f1339527de35696eea3eede1683243e196ab8eadd17078481ec4c",
+          "0dcaaea44f84b9688c48e740619d8bddc06b835d9a67447d3077911f9de70e81",
+          "2f6150e58edda6071b021ef9cdef3d00f9364420671942bb43700094dd23aec7",
+          "b4982f4a03a5f949946fc74e74cce664ccdec1495b603496cce7cdb5bf1d6c66",
+          "69b0c026505319c3d5dee7f6967f6f5ebf71e9e3a531eaef996f06f7b238b8d4"
+        ]
+      }
+    },
+    {
+      "id": "Pekingese/Cream",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Pekingese/Cream/Grown_Overgrown.p0.png",
+      "sha256": "1f79c38ae52679e89d7534019b646eb93f7e9af94e2274e9005f830596278a1a",
+      "sniffEdge": 256,
+      "sleepEdge": 281,
+      "awakeFile": "Room/Pekingese/Cream/Grown_Overgrown_awake.png",
+      "awakeSha256": "f1bbf38f5b209b4a72f7b7c83de288f8a828b7ca1f1e5fc78751689850fad836",
+      "sleepFile": "Room/Pekingese/Cream/Grown_Overgrown_sleep.png",
+      "sleepSha256": "046ee124d886030da707584cab2878f8642d512093275624deeedc9380525ff0",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pekingese/Cream/Grown_Overgrown.png",
+          "sha256": "e5a7c833a3d96e2e99698fb8f4d0cb4de2817c495a3eb00270a70c0210a67364"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pekingese/Cream/Grown_Overgrown.p0.png",
+          "map": "Sheets/Pekingese/Cream/Grown_Overgrown.p0.json",
+          "mapSha256": "5a940cea325a4bfdac041101c343cf7528df7814b6a8f103ade4318a0e82951e",
+          "width": 1972,
+          "height": 2020,
+          "sha256": "1f79c38ae52679e89d7534019b646eb93f7e9af94e2274e9005f830596278a1a"
+        }
+      ],
+      "decodedBytes": 15933760,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "d498008af14d27f22067c9f6d2cc9f7927690510035eb2af8004f1a4ff3e44a3",
+          "d687361bde5954f927b5552b363eceb07ff9eb81ecfb0d1db3d00e76af174413",
+          "aedc71e846c887c75175c4d840fb5a5c0a6b61ab0b3bba296d6a1710cf4f502b",
+          "6f5a46770f3c624f0d1914f4601d44de7aed82db7799d648092095337dc7b36c",
+          "f5e0ca47811f140de6e609513d59e0a6d01b65d916afacf366e6ddb212b5a8ab",
+          "a38a176c70b2b6b4786b6356cd407221b90ab57a74013d81bf1691c97ed332f6",
+          "ed8e2fb714a42872291d6bdf4599213233dcba0445faa561a4514b488dc89b32",
+          "1e6c77a368670dc44feb78b5200327653fe7fcc2cbfc90b5f8488332eead4bab",
+          "d2cad9507f33131e7523014de9e0d8ca3f5bf9cfe15ea02b8fcd2398cd033d98",
+          "3bd8013ffe9e7f518294e5e1ac09ab3428ce7d47f1566a02fe623fb996e9f4ae",
+          "fd4d04ebc9ff3800673603bae68361c93d0410cd68c28be92baedce42a34e46d",
+          "ea5cb248667375bdda17502e526be5780ca189148239dcd78b7658e5e3de9ee5",
+          "b8efa1a50e9c27087a2557114946e4d7119072dad5b3678c8e8e09459d276a4c",
+          "2ce86800027c7f426e455a89a13bb3ed296dba3076c4ad8b6936a775c32daabc",
+          "227e538c0aa8829f86a255f7856fd881881589aeb8dfb0fd790dfb662abb034a",
+          "0d95886f9cf7aa220207c66fec17150505b5b7f6d5590663cbce82f829734b39",
+          "8ea119309f82f92438df66871279467395a1f17038ab84b1be13a16b9d2faf21",
+          "8f054e074dc1ca5327e9433d488057eb5c4c038ec3d68085cfe10c33962813e9",
+          "28e90c585cd91f58f59dcadbba5f57d637324d67d661e3ed431b766930187e7d",
+          "0c315f908e7513eb5033cc5d5dd0fdc3268d006dc48939459f335c28b0a129c8",
+          "8b11c583e1fafe3987520ccb5d0e6ed4c8bdbcad1603081d619d52adee7a97b3",
+          "5858deb63cf652e7a36bb5a36ba531cfbd5dba547d7814881dec54908a3cedc3",
+          "bd3c34fc8c4310f0a95df0a78cadd2f1347992a99296c9fa737f7c0af1e504a9",
+          "de8aa7fa41e904c018256bc8b03707b195bda9fe2c6acfedbb0decd2cd9512d9",
+          "9697670a4d35d4706acd00e5ab527c3212889d3f87d79964f2eeb3d587589e69",
+          "22c712c79ecbc3cd73b3428f740dbb3bae2a41725f966d01350e2e23ab64b88f",
+          "9555136ef9e1f19426f3a245721d4411cb064bb1759520f71c9a5f5b1a72135d",
+          "a8f9dd3dcb03ac7ddfafa4974fd0f3b7ab649cb6267e346f80e9a5ffda002524",
+          "0458f4e748affade49d85e1b4b49589ab41b3cbe557421dfe92e2bb1a79ac2a5",
+          "5eaabbd9db6f6bc2fc69076319a143bab5efb900f2a93c96a9fabcc967a32618",
+          "6693417614c26542b9cabe604675662cbb64fa0ff463893d54f5cb80e0d7d3c1",
+          "0919fa680a8ee694dd0eee1c080895d2cbdbff5121e6d014b9b6eadfdb043a6e"
+        ]
+      }
+    },
+    {
+      "id": "Pekingese/Red",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/Pekingese/Red/Young_Overgrown.p0.png",
+      "sha256": "8f5d97e5cdf8dcbe19e3b30431086e833cade4792c2d1890ab85d1bf0feefc0a",
+      "sniffEdge": 242,
+      "sleepEdge": 254,
+      "awakeFile": "Room/Pekingese/Red/Young_Overgrown_awake.png",
+      "awakeSha256": "ae571a0aa7eb406e8e044ac78c3e765a54c383ded71bb85e9294d02b8f921ccf",
+      "sleepFile": "Room/Pekingese/Red/Young_Overgrown_sleep.png",
+      "sleepSha256": "1d719035722b913623e97e89555cb5cdc18114ee2c0f36a82d600eb677edc565",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pekingese/Red/Young_Overgrown.png",
+          "sha256": "dba3218f083645dbf4bbaa4a66bb23ed93733940742b23844325d7f285484d78"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pekingese/Red/Young_Overgrown.p0.png",
+          "map": "Sheets/Pekingese/Red/Young_Overgrown.p0.json",
+          "mapSha256": "d4f396b3d151d83d9fa2d0998016031f1b764edad9439244d5006d642fbd31b0",
+          "width": 1966,
+          "height": 1566,
+          "sha256": "8f5d97e5cdf8dcbe19e3b30431086e833cade4792c2d1890ab85d1bf0feefc0a"
+        }
+      ],
+      "decodedBytes": 12315024,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "5033cfc955b915f4fc767a6cf0d7246ea89156c61b3ea9a676929e90280b5fc9",
+          "5bf5de745024dc51f86e908ad97051dea2b8c36cc3e15d4540f8a7655e1a9678",
+          "12beff25292882e427a37d4f97c9a41b29150b05ede8ef0cde3122c3bb2d9121",
+          "bb4e3f39094ce3b1039dc83e7c54bb8767f16dadd819544872ac0a7d7e9c63d4",
+          "c7667a4c4f345b83d8fa1d1eb6165f8b9661017e9f1ae51b06003c2252551a43",
+          "33d50c6dd411aee02e260f0c4b52bec892340a9a372ee3427729a06e6329e49c",
+          "0f4367c8b914a8c16dbbe12ecdefb8efdc136b0cf51d310dac5e592e36b2cced",
+          "ce145924ea5544622c33a98fe783975c7f5a7e2182cae12649e2c7b6cff19230",
+          "e667375f5ed603b4aa2e9a5507166a013c19ead311add329fe966d7176200a11",
+          "25fa34c071a9600ac70de77683dcae43d41ab65909f0c23367f757b70878c4f6",
+          "f925db71d8b09642abc12c52617ee406dcdda489381cea86bec978c5722367d7",
+          "a9568d8ab8a438ac915dd25c8b62b27c9fad54c2e57f4df24e7d0009179ad8ff",
+          "5e296fa6db864858068270b556708d478956d919ac424c2404ebe6354a525034",
+          "5d3f9685702644c87ac9dd15a8fd817d3045aa865a54e75af7bf5686b6e8f73f",
+          "8def7bb88ad029015b449fd8a200ef22ad831a3a950769aa047d11a9107915f6",
+          "6531940c4d10ef8cba688188065e28bb4a40a57ad4bb1bd1ab9a45e945dbaf26",
+          "1b6b449b3b3266bf4d63c14619405d85246ebbe3161c6767428a1267df265871",
+          "a5e611396c5b3cbeaef7d0575f2e67cabce30bb9c32c02170db187a3696116bb",
+          "d8fb326f61bde4cc3620a3016b552199e4521e5edd7e10549c2ca8840a4dc32d",
+          "bb8c91aa5226c932361fc8286f8930ddaa189c193e4a825cf994cfb8813b5943",
+          "c781ae1909bc7101e304feeb43552bac1eedad491891b9b41415080aba48af70",
+          "196e26f87be3dedb3f96bcd62ef14175750362ec69b4469e7b0628f593c70da4",
+          "fd61f898aa0f0bc2b32825c7486beefd6a1f468f05c8c5a429144f3f5bf8ba45",
+          "029ea539b39f9de4fee331676d1639ee69aa2d536231ce657d0ac688431024c5",
+          "3289941b61cdce7c9fb527a75466d96964045485f35676cf420096aeeeb74909",
+          "62a417486a95acbc15e24c0e86a72d6d6dce7638feddcabf87612bf8b988ff83",
+          "1a876d552014b8cb6988a2d6ac87d6f407e59c13520d91c2b747ebcc5206fd5a",
+          "fb244d88c3c2756d76392ba5f4bb787d9bc879ec7bda507f0622cb83160ac24b",
+          "740e8f9ccd292b81f961338c0f1bcabb1e2a4dd55b1e862a5f163f19b6c4329b",
+          "0bc3de20ad30477e73a6f430c18660d284791ef0c0dbf5ddf051c80b2d63cc3f",
+          "1cbeddecc7e57ca5bfca78029a18ea97fe7f776ce58327e0fd39f4394e4ebc7e",
+          "a5f99a8c307598052b0071d7f7fc868f70641c0f27094ef5ca0991d739e69792"
+        ]
+      }
+    },
+    {
+      "id": "Pekingese/Red",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/Pekingese/Red/Grown_Overgrown.p0.png",
+      "sha256": "5b75361c04ff9c638498b340a98304359a9120257a281bbf5fa25cab50b3b550",
+      "sniffEdge": 256,
+      "sleepEdge": 281,
+      "awakeFile": "Room/Pekingese/Red/Grown_Overgrown_awake.png",
+      "awakeSha256": "13582204fea92f797890ead650e1adaecacd9c0b8e1c3f7f14dbc1e920a70ce0",
+      "sleepFile": "Room/Pekingese/Red/Grown_Overgrown_sleep.png",
+      "sleepSha256": "e359f6f5398d1f30a84867b54dc24f85a4aafe6ef25482d55cee71d979806a25",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Pekingese/Red/Grown_Overgrown.png",
+          "sha256": "8d2200f0ebe720b319e47cfbd9c4dcde43ad418a9913f8a31d6e5fd2a6bc3aa5"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Pekingese/Red/Grown_Overgrown.p0.png",
+          "map": "Sheets/Pekingese/Red/Grown_Overgrown.p0.json",
+          "mapSha256": "016a1a466bca7f78373aa52d12103f40f4417e12bd9fdd9ddeee6d50909e9ffa",
+          "width": 1972,
+          "height": 2020,
+          "sha256": "5b75361c04ff9c638498b340a98304359a9120257a281bbf5fa25cab50b3b550"
+        }
+      ],
+      "decodedBytes": 15933760,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "06133a854fa74da02c2a466c48a611be795de6bd45b6e8ced669283ac8d39737",
+          "afd6675a99375aa0537e20afccf8203ab87fa4be788d467e1d869547a19c17a3",
+          "11c91633c9b32e2ba1271221ddbdb9e8afad83fcd0df0ebb566759afc572eb97",
+          "08aa75320a02b58e2c9a9660b4ee8d2332fb92f58f9e6c9fb5fb6488bbaadc21",
+          "12cb3e8e1b095afc03aa254c333d4d84b93a238677bf52ad4da3bfedf6f67b73",
+          "31e1b21eabbe66374c71e1354076682a29df87ea8e72dcb27a3d1f90e7e340d8",
+          "0e92316e3f74a82a112eeaa99963af472ff5405f75a7e172089a1a0a3cfc7770",
+          "7055be66252fe49cb8ca67963c28714783dfcba34a783abec2de0ba3103b9fe4",
+          "2d8ff769a4d374ee5e2b09f73257f042e4a228ce716d19f412e14d2fc8c1ff74",
+          "165da179453e9390a02063a33d794ead9e773c78641275546fed7698e000ea78",
+          "045054c9a3ee57cb20d3c43e553462704d04f6891735b54dcf3dfff582f85a7c",
+          "4958b2856d8047fb0c9a9a29c8ee6e16c3e355d7de9c7ecc7c4eff0a60b77aa6",
+          "775c671e5487df5c257d626e061f1cde0aacd7f14c8e4251395844972f63114a",
+          "bc101a7f59fde15cd09851006fcec26a44aab24ae83917730ace12504b5d0e55",
+          "9533d3552d093b4c4b28547fc96abdb0bec38f096d419d448c0c83f1a034aa74",
+          "3f9a7bad92ebc54dca617a12e3c9f335e922c6cd0d807374b3aed97833d8efae",
+          "e2bee0eb1482edb031ec2304bb10fab0211e92e90936d586c19d9acc881f7a8c",
+          "2bcea27906088869dd4085b57e5e4bd9dda51cc5095ed8f5753213a54a6f7886",
+          "943e021fc082f88a24e5d4f7db92125f395829817aa111dc51aaf49108a5c199",
+          "521bcd5ed2842221335f047518dd34b5557458ab54d5ce683e1129d9abcbb1f6",
+          "3fcf336fb9d996e1a52c9cefdd6added1c64fc4d22159df0543486f92c2916dc",
+          "a61fa424d3e7a0648518ccbd97e2d7c0ef27b44d1860a855c355a1783a8df6ea",
+          "bde4254d04c04b079330a1006c6a098edaf3e81d84801035ee674c94053e6f8a",
+          "f168a32c61be9cf17290f6360250f27eaf0136499952419515e0317c8041a6a7",
+          "6201522e5068887f611817b0bd522637c8566c66c6f9724008e21674eaf93554",
+          "7e01ddd781091baf316a9e96a9c859df6a86e0a08110a65056c8a57ce9f1190a",
+          "86e0f626c80cc1723a370afb1ffa45892323f4a714836baf4671ff239d1acd5d",
+          "1659ff873af381527af92cc6cbb99426a7202cd3a85346d90cbb174e06287819",
+          "868291bbfde4159d64377739f59cad96d1cc284462f71de752894462c46df2c3",
+          "6f0ca4b14656f63e517a0c03731505a7339ac226cb83a7caabe37bb6810a297f",
+          "d28ed1cace8c31780f2f547202a8d0d7feffe867cd797084d3a57cbae21f7367",
+          "81dc825ba776557451c0e8b2c4ca6e5e1ae1ddeee28fbc2c1be02e24523f9a7b"
+        ]
+      }
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/ShihTzu/BlackAndWhite/Young_Overgrown.p0.png",
+      "sha256": "7b7b4c62f8ab8ca86d476a9816200d9aedbd6706d5dceebbdafa6a8a432da3ca",
+      "sniffEdge": 245,
+      "sleepEdge": 244,
+      "awakeFile": "Room/ShihTzu/BlackAndWhite/Young_Overgrown_awake.png",
+      "awakeSha256": "15c712305f6cac839953f95d43ec447f058b94ae961c98547514a28f1e001a48",
+      "sleepFile": "Room/ShihTzu/BlackAndWhite/Young_Overgrown_sleep.png",
+      "sleepSha256": "126ba12601fa63b66124e13c86370cd5d23905dff294972d104bda6020516c43",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/ShihTzu/BlackAndWhite/Young_Overgrown.png",
+          "sha256": "3f7d12cc9912e095cae805ec3bb27f2f899394d772848b2430522c387896cdda"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/ShihTzu/BlackAndWhite/Young_Overgrown.p0.png",
+          "map": "Sheets/ShihTzu/BlackAndWhite/Young_Overgrown.p0.json",
+          "mapSha256": "26cb0a40f2454cd51d8accc9b2d1ab86f11a1a26725cc3bbc2effde420ed1b69",
+          "width": 1840,
+          "height": 1848,
+          "sha256": "7b7b4c62f8ab8ca86d476a9816200d9aedbd6706d5dceebbdafa6a8a432da3ca"
+        }
+      ],
+      "decodedBytes": 13601280,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "85ab8fcfed34c50f99f1bd307fe25594911e0d93e8716f6716cc31c47c8b4c8f",
+          "cefedb9b998bb1f5d30f70811111760041b9ff52f8822377eaa6b2b51c334973",
+          "377ef328e5e8181b9df5b84021776183050e5869a700d5ffd6e862e55f5b7ac6",
+          "4e87a90a4d312467f1e1344b8d77ffe6cef5c9b88c1d30075e93baa19c473f7e",
+          "839c904e58c90dc0c68e44bbc3b62e75e2fc55e2db35b5f0e2256d0df12e2e98",
+          "4dcabfecc24323decdf1ba4a04eec9cd44041bd3bde63e808c13906a27d533a8",
+          "edaca24b852fc97750c835b824e1720fd7c29155f47fc05e6569a28649604eea",
+          "daad85201e3b85f3dc2ba931830caf1593265480e1649746c0d75b4d2a33c3e0",
+          "54d4b8fbaf712f9853090b8d72d7f66b0248fdb1acb213c2b3fcb61a23129c8e",
+          "d62bdbc1b13a5dce6e36286bde93f0c81a2a83494da1c12c9844ff3c40ee5b4e",
+          "d6b5dd9cda291b52357103574d397f46e44bc3b89c5396f36aebd565b636f479",
+          "365ea61d745299b1fb51d0607235c13031570437659ff08b058a135bb25f7b16",
+          "b513fd379e2ea757ef98cdd449380472a7dca9ee5e20a5b39c89d7d7ee73b2ec",
+          "5e5944c916712bf78346635d75d7d09008907e27d493ac131abdb59213935302",
+          "2611185c5f658df07b17535965320d7c500701735e8fea3560037c2f81bd15ed",
+          "d1e1010e4631e96dcbf7e7812c0f0eaaa303437198acf7e091653c700215b419",
+          "f008690d7e335ecf6e24482946001e99eb6e5510082471787d7dfe1f7d0dd21e",
+          "f899cc0818fec9a708b5c41221d6e165f8bee76c9312ec0a2ab8ff024a31df7d",
+          "a2c1d4bafd89307f320edacd43061787e500d86cca71834a6af6a1d6a6ef6399",
+          "99aacc80a83653e2a7ca176d65299886abf49adc2b7be281a11954c0a3acdbfb",
+          "30bc9b78f0b2b26416b0f67a09064e58170100d3e1cb175e6934ed4bcedbf3b5",
+          "d2db0da228ba39c6ad0d631a8c56ee8fad98bdefd2aa4b01738e2edba8647f65",
+          "ef13db0e1e8f0caca23ff5893be90e380f4cd90531daff4157525dd196ef0e95",
+          "2420e84bc2156cdb8f95ef353f84aa8bcbc7ecf6284b9a1285a272b6495855af",
+          "f61ff0953c1f6d41f28897a56f8588e055a9723f0ba1b95d9baea1f0b6ad832a",
+          "8e54a52244db72d72490b47e4e401b0dcd97f084c95a8d4d9b57de1f7456f799",
+          "7b0b71c0ccba3680b46bed053b0d5985e23f5356bdea94b19b9a36b80e2b8d70",
+          "45e7ee84a72e3105e536fc3489f13f6de74c16b18a341d215466412b1ed3a842",
+          "1ec92d3d71493b5a9296764075d4b94718fade45e73cae033dfec94678d952ee",
+          "1ef666c5b8255036e57455c3dfcd8c280f6996ea5d1a8a4f102605a494eb444e",
+          "dd5af27e69900ff0799543ac6a8b190e61d771a09b0bce114ed806025153a04a",
+          "91bb14d8a9ebd6259745ee4e36eea4c327c8e226e51f19fc101b55d32d66b7ca"
+        ]
+      }
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/ShihTzu/BlackAndWhite/Grown_Overgrown.p0.png",
+      "sha256": "b4702fada5c8c6c016c746c48049588c502c885b98a598f8a29020ec51cfcfb2",
+      "sniffEdge": 261,
+      "sleepEdge": 281,
+      "awakeFile": "Room/ShihTzu/BlackAndWhite/Grown_Overgrown_awake.png",
+      "awakeSha256": "ac2258cfddb52d699810277005cd47388749a24931a400876e39ffdaf6202924",
+      "sleepFile": "Room/ShihTzu/BlackAndWhite/Grown_Overgrown_sleep.png",
+      "sleepSha256": "b96112323c3f71d81ac0fa734ca973c90f5da87f806b91effe6d4579cfc52606",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/ShihTzu/BlackAndWhite/Grown_Overgrown.png",
+          "sha256": "9a379486dbe88d3d3691a37f7537bc68c4c6d4315ff57ed071ee25d3004dc66b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/ShihTzu/BlackAndWhite/Grown_Overgrown.p0.png",
+          "map": "Sheets/ShihTzu/BlackAndWhite/Grown_Overgrown.p0.json",
+          "mapSha256": "0cc94d3d5ee2fc4430d050a893847500562a5fe24be8f83b092badb58153ba6c",
+          "width": 1992,
+          "height": 2016,
+          "sha256": "b4702fada5c8c6c016c746c48049588c502c885b98a598f8a29020ec51cfcfb2"
+        }
+      ],
+      "decodedBytes": 16063488,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "ae781ad44f2458498bbbb2cc6765dff0e8612008c5d78d4ec3ee28e9f7d74c18",
+          "2bfa08429e5a7d24ad6036d0e0b1c4a4de310c0bad401647b11880990e8974b1",
+          "9cf263802f9ac87d77a4d201f05fbaa814302d45954be1bb5fabcb307d414e65",
+          "a6bb1374b6c299a6b21f9b0fdffa8996a276649e351fe228f48d5b11334f0bf3",
+          "af963129affe84183e7b8bf9e277c4b2846945db52f694c3a49bdf0d94fcdaaa",
+          "73accf619e9621d838ddc2be589d5ac996ae4b26ba1ab493550b420c744cb1b9",
+          "d18e3796173bbdebca8398b0bda54ef6dae86ef20d2a50beeddb8244df06f20b",
+          "805951e730ff7b4743d8e4ca37b5eb00798417e5c0aafcf3ef67f8c126c6872a",
+          "ebd8250ae71775bbbd160a784574cb7e18fa99152fd067eb2d7db2eb43c3ca01",
+          "5aea268af668e4e20db200d324aa024bca877795bff188b9b637aab9bb4b9652",
+          "1b8865988e6034ff6209199fcf7b53ef72d30f5fd53d65657e0bf839f9d5dd9e",
+          "15ad7d1426144873be2bab3fcde7538f64634ecb06dbfbccb4041976ee7d368d",
+          "3750283ebbb1bea283fd46025c4c7a2b92b7c253fa3cb824dfe9a4c3b1b6ef57",
+          "5b5c14bb5ddd6e150e740b2519aa2744c5148e93fd91955c30ba25a9da780fec",
+          "f662bd98f2acf71c2e25af39d92aac00fb4ceb15344fbc8bf89791dbcbd2c111",
+          "cd4d7bde3ca03237a3b6af0cb9b18182a5fd5649d5522c50d0931cfcafa9e85b",
+          "5e7309ef1cc34dd87eb6b6a1d76073198700b6f7a8fc9347a6b153d0f0c49018",
+          "e39e2a3d942108486b214aa5bfc02319f935af6e5ba2e189279862a534e83fdf",
+          "9cee53be2ccc91026b984e14790d4ae5e4ab3826b2cbca6d40c78ae8b578a308",
+          "c435a487632eb3df4ff395f7a686fa49e32b1aa6fea7b2b18f990b528a73f052",
+          "05867dc9575533d622483a568f8fcffe9732999224b9094d235ac59457812664",
+          "56ae7df89fe9150a13ed05f2c8a62221ab40073ac5883726b23855bc90744051",
+          "8a1ad1b7ac177968e015efc71df9ff3fff618ee334629a5cb99de30cc0dd296c",
+          "87f8aee112c78b628ff8cb113d2249ffff7cd61881fb1c794caa5e77f19959e3",
+          "101716a6f16d70791c237db3528c78cede2ad8ec5b838c07d034f7a8ec18863c",
+          "dcf6fc12ab65124e11c067965dbf91e0525b253232c80d6925de591d97ece578",
+          "4ebf8a59dab9ada59d967f17055407630c23364240c1266b42e075dd1a0c32b2",
+          "51286903e1b3e647c09e08baed29c4cbd86fcdb8d6de30a9740273a6d59d4e06",
+          "465554e8a65ffbe557d1da962091ea73a403908ae2345c6ad830ef0a539187fe",
+          "9b4e2397ad424bb3e67f6a0c1c7601522c75b63e5b9a3660b169b32518fbf067",
+          "309a7adc3ee8728c4c6e2c4b09e3c225596aae6efeabfad285b0312e36b6870f",
+          "2a8c02a8fc4ee9ddaa877de119bf500c9d545d9974d5102e88354790ef1c1876"
+        ]
+      }
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/ShihTzu/GoldAndWhite/Young_Overgrown.p0.png",
+      "sha256": "a6c759e1e35cdd53ccada44eae7c3fb5255071f82afc6f25a20fad076e226275",
+      "sniffEdge": 245,
+      "sleepEdge": 244,
+      "awakeFile": "Room/ShihTzu/GoldAndWhite/Young_Overgrown_awake.png",
+      "awakeSha256": "afa7913be3c11b342976a1ae62b923167ed41fb901bec03fe194444ac90a8dc2",
+      "sleepFile": "Room/ShihTzu/GoldAndWhite/Young_Overgrown_sleep.png",
+      "sleepSha256": "5a30d4f51f93c22a0f5d8a7c8191990f99d2ca6a3eded6b4534ceec0098229df",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/ShihTzu/GoldAndWhite/Young_Overgrown.png",
+          "sha256": "4d1d8af99864ea4759434315f73c3721b0e5db32479c7ff64fa78e1ffa23e518"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/ShihTzu/GoldAndWhite/Young_Overgrown.p0.png",
+          "map": "Sheets/ShihTzu/GoldAndWhite/Young_Overgrown.p0.json",
+          "mapSha256": "6756f88907e468aa07f26665865aedd496aca80b0c171f27f88f5053861c55e1",
+          "width": 1840,
+          "height": 1848,
+          "sha256": "a6c759e1e35cdd53ccada44eae7c3fb5255071f82afc6f25a20fad076e226275"
+        }
+      ],
+      "decodedBytes": 13601280,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "1503869180288e2d22905c8af459982528d8143ba06719cf3e0eaf81005e707d",
+          "3a69667132d6d9db582ba20177fd31f1bda95d7d1443db8f689d5be2865667d0",
+          "02280b50f58dedffe84df33346ae59a810706bd462a0b26a200f187f9fbe62b8",
+          "6b91165214ccdda6a912fe514a6f6838f2d4fbd6dabcc90a12b1e162df725f0e",
+          "a7bb4e15c48a537227db0bb2a49f5f1fbba4a312bd83e36ac36f7a2329ea5a33",
+          "0b4bc19f37b376d21f99e8d8a3bb2bf1e6ce8bd6a211d6ce8c7fda1fd3b150cd",
+          "165def9d33aecd04a1ceb817506adec6f9f4fce1190437640e31136c3df3c7ea",
+          "c4639c3ff7cc407d88b7476f5458eb0a9d3bfd476cfead14a3361ec8f2b07f8a",
+          "3e708bdf6a61a9c4adac4101007447bca36dc6a0fb161acab6c4af8c30debc49",
+          "f390a75ed227d4c247c8d2d99631b361127e3fa65a25717a95a1db1270e9a4d6",
+          "56b155fddb7fdce48bffb71d68f6361c8647c4c126cae4588c39b83f8b22eaeb",
+          "880fb4a0245556e517ef73c483af0dfc8dad32d5f9c5dd46ca00f39d0e56e61e",
+          "8a2b7d40be0883c7c051810c67f422dde157cae24fb0b689fd60b19036c908a7",
+          "1b894885fe00be4737d30045d2513e96934d973e5c446d7f88e4695ee3c856c5",
+          "f38a3809ce60fd27f28165492eec0b2c436a732d79009a0cdae0e6fdc8584fc1",
+          "35a2ccfe2dedc56bc49867c0fed01bcbc7ac2edf6ed6172891561993137b37ac",
+          "1f15f2d1751612ef146988e659c1a2c1088547d8bf660712ba0e4b11dba4988c",
+          "4ce4bb7850898a85289bb2031e12c9defa89af51729a8968610203f08ae769bd",
+          "4ffebf22bd79fd8c355b75b08db3aec33350114b371cb21d2ea4014965f604bb",
+          "0fbf7093dd77225c9321b67c124f76b490cb9ddf9f628a81ff2c993d6b09ff9e",
+          "223d07d1bac8439b25cb33cc10a22ed568fc90c6daffe977a69dd8dc3f84fe66",
+          "119a40d109ce5a39d7091fb79d838346be3285f84209d9ef6774e4ac56ed4e6f",
+          "f26f93f157ff2b0f2253135eb43bc48966bc492c2a2dcdf3e147994ff80f9dac",
+          "d3ae724c5a5be3d85f516391d3e14d78f54e5ed7a93eadcd483607e746b71e0c",
+          "5f84d173f0461e82f7b07aab427bc6005453bde43901dcff231f1f95e41a8197",
+          "38a842f0b0b0019fa6fed9092b0cb7389bd37c64651a580cfe4e001a4480902c",
+          "687051f8a294bb8fe8f954d3490ed99590274897d22271d77630e0b08398bf5a",
+          "e47ff16ff8b4af12de77a759c7a418e7ccb3dddb24ca0a693f9999a7417d3770",
+          "88725c7af4d31c2d50b5f6953b712a79aa0b9ebe59298e38297675549316fd53",
+          "404e7af07dc7d748b238740c10212f69d05bb34fa137d8e5e6b444f43b22e141",
+          "fa4a5c64b8bfcb48b380246fbd5282df514fa5d0decc6a0e94c8e8e5e893c68d",
+          "2c9cdb9e4bb18ae87dfe28795ea1326b3d01f446fd5d2ac650588fa4f2c3fd3b"
+        ]
+      }
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/ShihTzu/GoldAndWhite/Grown_Overgrown.p0.png",
+      "sha256": "720a44c8cff090b4047446079694684441f5c6c8a2842d587bb4090dfe1dcd0a",
+      "sniffEdge": 261,
+      "sleepEdge": 281,
+      "awakeFile": "Room/ShihTzu/GoldAndWhite/Grown_Overgrown_awake.png",
+      "awakeSha256": "fbdf889f4d9d46bfb097fbb81eccf52daf888fbd70df7697c6f9b3c3155a5fba",
+      "sleepFile": "Room/ShihTzu/GoldAndWhite/Grown_Overgrown_sleep.png",
+      "sleepSha256": "f7d5ffd64f0a9fcde375b271bef019d9765d636ed9ed05882877d6e3ef8e5c03",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/ShihTzu/GoldAndWhite/Grown_Overgrown.png",
+          "sha256": "f353d2c9278bf9403fedc03cce11de8f11f7c0b76d0e0c7e77b0743ac327d539"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/ShihTzu/GoldAndWhite/Grown_Overgrown.p0.png",
+          "map": "Sheets/ShihTzu/GoldAndWhite/Grown_Overgrown.p0.json",
+          "mapSha256": "6a73c75cd507075e90d424b988cfd81fdfd38146be17dd8df3bbfb2d009904d8",
+          "width": 1992,
+          "height": 2016,
+          "sha256": "720a44c8cff090b4047446079694684441f5c6c8a2842d587bb4090dfe1dcd0a"
+        }
+      ],
+      "decodedBytes": 16063488,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "137c77ad8b7baf272f71d5fa8b2cbc85c5e304548f975b3d8ea8b539cd063831",
+          "d8a8bde52316f0effbf0e5f46d0cbd34be8b9e6f66f22cf79ceafdcfa679d469",
+          "eb93f5a6ab7089bc642e3e38a991d7fb7388d6eed10ee08f7913013f0e6fa78d",
+          "ecc2f2f4dc3d3895a76ceb993a8015b7eaf038ef14bfcfe579d36462a0df7a38",
+          "16d0db9fced830ef70001a903d9f52f9ab0800fb5251653fac697652c8f80bbd",
+          "12add969fe08987aa3ff309a1030feb5662119d217585448faaf48e10e1bb715",
+          "7c528d5396456e1758af5f5ced7069ee21b9e914b274657bb11228d9f92c7757",
+          "ff0884ed0acb4ce67b42c138d9798c733eae16d2b393e5fa01875c0d243e2691",
+          "24315291a6f29d017a8aef7a99f43f6e05406f33972282d0081c93dcbc0673ef",
+          "2bd09bd91f91b2c9000d72b69376c2c2380f299802ad5d8fbe9dc219b425c1b7",
+          "74dd66d9a3a9cebc753c33cc4c7e03c49ac898a9d154749ac01cd7088326ab53",
+          "572c78e8e90f848122d86d1e31d1b47f36487c2838daf204583eada2f03976e1",
+          "dae59350f7fc9821e7c3187cc180412f8208f631fcabf68ffebd41a3879b977b",
+          "4d10f91ec9d7d26b2a2658f30a776c058d00d40990d11d629ef87ab22dee1e67",
+          "fd6e98f73acc884a534eb4cb53e1cb831b7beae90bc3b4fa96e227da78b8c0c5",
+          "977b81f5fb6d03903f51979c591acfb419fffaa912d092b752de5ef4ea554439",
+          "ff83ddb05d3ff6c2315289559c89fb42b0fc8213164da08a781eb435dd4fa0ff",
+          "f55ae4b21d2d04f2934d75efd70290b6bb74d7062edae9bb805d195c3794377a",
+          "3501f6956308556fd8ab62250b1dc37c9ca1b5af07b308293764592669316a4b",
+          "d55193bc22c893251a5a47cfe4708d584d6385180e97ca1ad101faccf91fe9ba",
+          "7c1c14221215989c86eebb5e26b213be8ce3b01f4e221eec2f71a5d69f7b4ada",
+          "5d7ca924317579de3dbd90e7070009b6a75e28743535a745cd7bb4c27c128094",
+          "50addfa9e22ece087520886649b328aac2c8cbc8c957bb07f69a8b0dea9612f6",
+          "31c264c6eca0a958baa3655b70ed888e7508f51cca9629df96f61b7b782b0efa",
+          "e093fdc14a9857faeae6679b1a1c6e7119fc6fb7335ca07410771a26844f169e",
+          "02f61d75de7f5650d9efff89f0f722faf12d7c7cf7bfbc392e6789573c88c80c",
+          "995b77fae469895c4511e81fc32ef7e39000945368e080e9e7d78bcdfe92aaf9",
+          "2ac54c2550e0db13fb169a1020041327b9abbb0ab8518809d67b5c5d8a2be46f",
+          "38cae42cd47b6b058ccc1cd5f163b3baa148919c4126a94b230a04d43edffd80",
+          "d302b800e5d310f3bb6cf0c8ed644cd8876fec049b1f50869850e68d83e788be",
+          "d4bfd3c529d1962b042c5f9a6381681817478a95ca9e4d4cf8da706082b970e0",
+          "fceaa77a9788a70e309a49c55dd1131bec735ac7bc9dd55cc25a6f5aa5612468"
+        ]
+      }
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/ShihTzu/LiverAndWhite/Young_Overgrown.p0.png",
+      "sha256": "3de4195f14aef7baff32806f8578cb33d05b5f310fdadaafe5cb25447aead71c",
+      "sniffEdge": 245,
+      "sleepEdge": 244,
+      "awakeFile": "Room/ShihTzu/LiverAndWhite/Young_Overgrown_awake.png",
+      "awakeSha256": "211f25fe4aa718960edb35cdba39112a94f925f55bf8a3628874c7ed1ff984ce",
+      "sleepFile": "Room/ShihTzu/LiverAndWhite/Young_Overgrown_sleep.png",
+      "sleepSha256": "3a3de56158c7d341f3431973c8f44c8a2157d1674b540184def4ae448a3eb425",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/ShihTzu/LiverAndWhite/Young_Overgrown.png",
+          "sha256": "f4ea51d6d7db13335f0ac7ecdff9f4b9fecbb19cafe0dd71505c415891b4f2fd"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/ShihTzu/LiverAndWhite/Young_Overgrown.p0.png",
+          "map": "Sheets/ShihTzu/LiverAndWhite/Young_Overgrown.p0.json",
+          "mapSha256": "2e6be8a0f71334079d42e43c12f87d527b8cfd369e4a2a01802acd874f54fe78",
+          "width": 1840,
+          "height": 1848,
+          "sha256": "3de4195f14aef7baff32806f8578cb33d05b5f310fdadaafe5cb25447aead71c"
+        }
+      ],
+      "decodedBytes": 13601280,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "f5465a93baf56e6ad55577836e74233d4ffd704503f09a911ffcb15b3f588943",
+          "bba2949918a01dc3f152cd69976dc13f32c7452cb2147c9f96fbc8e7f390ddca",
+          "20c2ef646ed966fcef3db1d00efc3de299416e4c7e49630e521eaf7e5e3317b3",
+          "824558e5359e3dbc5b6184d44922aea1237a0a72c5e2afbebfe36ec83ccde688",
+          "5c8790add3cc245202e03eb4a4cf901f6a3860e1d95d6277e0d1220b8c9d39d0",
+          "093dc5bd845a0bcbdb900ec10d8dcf87760efe30d8c0c924893ecdcea8a6c03f",
+          "e5c02e961c6425d3b0bce019d4461111b38f8fbeefb8ff46fa9dbfba0a726418",
+          "f1dbf7fb60a4af637c5ba1935db4f9b6b9330cbf199b04d090becec94384b58f",
+          "4945334d2cbe1b7aa91514b924ce7db4f3da56b0cc3d98878427629e79747cd2",
+          "a0829ebc8b7cd8ec1f085c772ce49f41a3299541700a5dc12cc60323b65182a4",
+          "417db24b95f3d45ff8b1b51bfb5d8b35c8629465fdea74bc6f0bd0613f2a0ec3",
+          "be086a3411925035ab841d246b6c77757b44acdc488e5352e2d5053d36ecf5a7",
+          "658cb11d70579d0719d8891d9eae996747a63d3aa0e6d1424b78fe663ee34948",
+          "4ec4046c2c04b7c12271e025ae5e49c1827ba98490f76a336e27d42abd916d9c",
+          "e8bcd2e23c0d4158ae62ed32dfffe53b55abbdfbe01fb183a36ca4ad36bd8f2c",
+          "fbcddbd90f4a5428cf920418b0b0cd6fb56c13174ca3d137f4c2735aff6e7db0",
+          "c817192cab35769af7df0f64f4395a8e2d9cb8223b906c896a538f1b12639ed9",
+          "9a825508f236eae1ef8231b718d0e272738da6cf257d3a0f56ef64f18df8e93a",
+          "a77b19f52a258fd880dcd66098b637d33da6523aa78b0212ea63183291492e31",
+          "9555286e0a79c0508e1ef731fa77888d0d0cb3278897042cf1e5683370c9c2ab",
+          "bbee25f987df8b8f77d37eeacc1e17b482a3ebdb6f738cb77dad96bba4bcfb77",
+          "2ababb46414cfbbf4172e7e265a00910f4f7402a9eeae59da03e7f520fb258da",
+          "e12954b7c58176f39802d25bfa3f9b5ba14e2472c059e19a1b40d8d89164b04b",
+          "99bb48423cc9d9483bd6746d0af00d59433ff7344923eb7249e63d6dff00e73d",
+          "d31679be853ee6181a410e50095688e99d53dbfb78ab40df6d9f2d67d48a1653",
+          "ad266d2be460a3782a4f14af3a1577f4c1d0c4fd0fd7226a90cde8bfbc5d47d9",
+          "22e8d05e1d2bfdc3ff06ab542df0cba68b59975e2824be6fe2721ffbc71389aa",
+          "db50bc417af6c00c4199ac5e8ca6c30a8ac4d9229ff585be61a1f27dc270edb6",
+          "49e99b83182d54b29dc7e883071c8dc6174cd9817bbfc336e35d09da96485648",
+          "3b3859c512527f15bf22bb102f1f635a3e3f8f6fdf8fde6bcc769d02e0f7eda6",
+          "5a6d84494521ae76d53fb4a48817f730f9b0ad099b37ab13af39248b629a7f24",
+          "aad35d4705ac6a7ddd18f4be8c50a6c7b42d6b0a005647366f6773a76a993078"
+        ]
+      }
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/ShihTzu/LiverAndWhite/Grown_Overgrown.p0.png",
+      "sha256": "211b43d8e05cf9b66edd3edb79208a13f35d165a455e65b660c08e66abc8ed66",
+      "sniffEdge": 261,
+      "sleepEdge": 281,
+      "awakeFile": "Room/ShihTzu/LiverAndWhite/Grown_Overgrown_awake.png",
+      "awakeSha256": "675ec4368d7db9b328557741b79b185df6dcbf71939c1350248d02a05671f6f7",
+      "sleepFile": "Room/ShihTzu/LiverAndWhite/Grown_Overgrown_sleep.png",
+      "sleepSha256": "7e1f0a2a1fd74003896842acb01e16b817e555a9fd22c362626f7125ca52638e",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/ShihTzu/LiverAndWhite/Grown_Overgrown.png",
+          "sha256": "0169bea51ac8f89b30cfb4564b8fa05c0f398d06d1414f3c00362a154d86ee4d"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/ShihTzu/LiverAndWhite/Grown_Overgrown.p0.png",
+          "map": "Sheets/ShihTzu/LiverAndWhite/Grown_Overgrown.p0.json",
+          "mapSha256": "03b309a2cf28add87e2b962a58ddc29a8cbbf92dd71f19fe38882ad539ae7af5",
+          "width": 1992,
+          "height": 2016,
+          "sha256": "211b43d8e05cf9b66edd3edb79208a13f35d165a455e65b660c08e66abc8ed66"
+        }
+      ],
+      "decodedBytes": 16063488,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "f034575fe7ee860545193350bbbd4c671d5afb037c662cb0279f0e8266fa850a",
+          "324eb6e33bb54eca206a08535612035a222f40e0777ad30c9d828f3c58fd4e55",
+          "8cd8239e10cf23a4b56b781d6349ec76d40428efc9fd14f10fd6e3697d0d2225",
+          "7be86fffb68096898a6a782c8f38b991ed741af181ab77839b9aff8fe45e85db",
+          "c33c3be9fe1c4fa899bb6448eee10222bebce5b6bd6242b408399d8cf365d684",
+          "15ad3ade055e739ca89b0efd15a6eaef1ced3712e475a401487ec7d07c681d47",
+          "831a918a3edc1cb4422f461fd9972247be7a85ec1d604de4a25e1875f52079d2",
+          "341a21757818524b41c3f137e3a97fc3bab2a7f9c42878f26d73d0d04709f194",
+          "e814793f0c7c48b2ac3020b2b442e5db21a307a742f7629083055a9cee89ed08",
+          "870d21ba0652f341c01e0319880a8d97891e8973b354f8f2a9fa10783e0785b9",
+          "609099e3ec5a71eb49f31c7265f5c4623cc5e3e9319454a22205f908c61e4b57",
+          "7e40e2ad8685a44ae56ef62efebae7e176f847e433b09f6e5a53354466501bd6",
+          "ad5221100fb7642cfb2f66480bd9055eacc6cfa7899dab0fdb3e2cfcd6bf1929",
+          "6fb714965c8adb23c30935af18c7d218bce51cc00c59bb131a86a499a5d49e33",
+          "69eb7dcc4de81c2e4aec756985a1e5db2b4009fabae6c2ffaadfb044533434af",
+          "73bc7798c5c8aa1b22de85b454b7f026f5f7dfaa413861abdff6a53bbef62b3c",
+          "2b43fdbb2225f45b5ff639140b804b235ac398ec557159b2d77798ad498e2cc7",
+          "fe434746be74666791973998add8b10a2702e9e7e0d3c707bffc5876abf33534",
+          "db0bdebdc07849a16ba6e005a72f31df2a0f43ac2376a05fc4530c3a79aea91d",
+          "90e4b16486ccea3fa69f4ecff991125e28617acac83d4bf2b333061b3ca9143c",
+          "043ea388aac1bf63f144a49d5aa62aad75426008a0be68143e5c6b81dd4bfff5",
+          "952f68d1f7c8baa39d6a2f9a55eae59befa8db0523dea552b1335476ae862424",
+          "0ed05552e8e5f6b76f6b728acb94162a31ecc8e3f697b2e2e07a1253ee911818",
+          "5559f97ce4906261f3bc0c727b165fe24c20511e607ae8ddf6456375bf796abe",
+          "b90721fed36b5a6240c05d9848a011962ed35a52e635762ac8847593e5fee80d",
+          "c26b04d6ea6cd4c1b80f26fdd848641b95234068df5fa84a19d18c9914a94380",
+          "48676ebef31879d550d48787da3fec57cf379bfea1bc0ed5495ecef2af48cd21",
+          "aab76693b02d14c76cb787172dc7337df23e28b951e208f62e595dbbf869abfb",
+          "56e23ae0f47c3ad30057f19242ed735e0837b9e1e0a886e49d7ee5daf077119a",
+          "cc59904d2661f0c9b2a3ff14fda5c99c662d139da564a63b123a5565e4eb49c6",
+          "adcaff50c8caa83143e96b772d75b4c46786ff364bb111c69143090d690ce4c0",
+          "d72e75ceff7787e7afb8e723f6d36c457f9c2d4bab99eb1ad7dfa0c756d34019"
+        ]
+      }
     }
   ],
   "scale": 2,
