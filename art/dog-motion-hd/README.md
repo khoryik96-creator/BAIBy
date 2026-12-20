@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 148 sets
+# BAIBy · dog motion · 2× · 192 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -158,6 +158,50 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Samoyed/Cream/Grown/Neat | 1 | 15.57 | 25 |
 | Samoyed/White/Young/Neat | 1 | 13.89 | 1 |
 | Samoyed/White/Grown/Neat | 1 | 15.57 | 25 |
+| BorderCollie/Black/Young/Fluffy | 1 | 13.87 | 1 |
+| BorderCollie/Black/Grown/Fluffy | 1 | 15.75 | 27 |
+| BorderCollie/Blue/Young/Fluffy | 1 | 13.87 | 1 |
+| BorderCollie/Blue/Grown/Fluffy | 1 | 15.75 | 27 |
+| BorderCollie/Red/Young/Fluffy | 1 | 13.87 | 1 |
+| BorderCollie/Red/Grown/Fluffy | 1 | 15.75 | 27 |
+| Corgi/Red/Young/Fluffy | 1 | 9.38 | 1 |
+| Corgi/Red/Grown/Fluffy | 1 | 13.80 | 1 |
+| Corgi/Sable/Young/Fluffy | 1 | 8.96 | 1 |
+| Corgi/Sable/Grown/Fluffy | 1 | 13.51 | 1 |
+| Corgi/Tricolor/Young/Fluffy | 1 | 9.37 | 1 |
+| Corgi/Tricolor/Grown/Fluffy | 1 | 14.31 | 1 |
+| Dachshund/Black/Young/Fluffy | 1 | 8.20 | 1 |
+| Dachshund/Black/Grown/Fluffy | 1 | 12.93 | 1 |
+| Dachshund/Chocolate/Young/Fluffy | 1 | 8.41 | 1 |
+| Dachshund/Chocolate/Grown/Fluffy | 1 | 13.58 | 1 |
+| Dachshund/Red/Young/Fluffy | 1 | 8.41 | 1 |
+| Dachshund/Red/Grown/Fluffy | 1 | 13.58 | 1 |
+| Dalmatian/White/Young/Fluffy | 1 | 14.09 | 1 |
+| Dalmatian/White/Grown/Fluffy | 1 | 15.63 | 27 |
+| Husky/Black/Young/Fluffy | 1 | 13.71 | 1 |
+| Husky/Black/Grown/Fluffy | 1 | 15.47 | 25 |
+| Husky/Gray/Young/Fluffy | 1 | 13.71 | 1 |
+| Husky/Gray/Grown/Fluffy | 1 | 15.47 | 25 |
+| Husky/Red/Young/Fluffy | 1 | 13.71 | 1 |
+| Husky/Red/Grown/Fluffy | 1 | 15.47 | 25 |
+| Pomeranian/Black/Young/Fluffy | 1 | 9.46 | 1 |
+| Pomeranian/Black/Grown/Fluffy | 1 | 14.40 | 1 |
+| Pomeranian/Cream/Young/Fluffy | 1 | 9.82 | 1 |
+| Pomeranian/Cream/Grown/Fluffy | 1 | 13.55 | 1 |
+| Pomeranian/Orange/Young/Fluffy | 1 | 9.82 | 1 |
+| Pomeranian/Orange/Grown/Fluffy | 1 | 13.55 | 1 |
+| Poodle/Black/Young/Fluffy | 1 | 13.50 | 1 |
+| Poodle/Black/Grown/Fluffy | 1 | 14.49 | 28 |
+| Poodle/Chocolate/Young/Fluffy | 1 | 12.45 | 1 |
+| Poodle/Chocolate/Grown/Fluffy | 1 | 13.49 | 25 |
+| Poodle/Cream/Young/Fluffy | 1 | 11.64 | 1 |
+| Poodle/Cream/Grown/Fluffy | 1 | 13.24 | 24 |
+| Poodle/White/Young/Fluffy | 1 | 11.64 | 1 |
+| Poodle/White/Grown/Fluffy | 1 | 13.24 | 24 |
+| Samoyed/Cream/Young/Fluffy | 1 | 13.38 | 1 |
+| Samoyed/Cream/Grown/Fluffy | 1 | 15.72 | 24 |
+| Samoyed/White/Young/Fluffy | 1 | 13.38 | 1 |
+| Samoyed/White/Grown/Fluffy | 1 | 15.72 | 24 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
