@@ -780,7 +780,7 @@ namespace BAIby.Character
             return true;
         }
 
-        // Tapped too often: the cat gets cross, and this time it swats or bites at each tap (CatSwat.Answer).
+        // Tapped too often: the cat gets cross, and this time it swats or bites at each tap (CatTap.Answer).
         public void Annoy(bool bites)
         {
             angerBites = bites;

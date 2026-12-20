@@ -203,9 +203,9 @@ namespace BAIby.Presentation
                     var tapped = FindCompanion(petSlot)?.PetState;
                     if (tapped != null && tapped.Species == BAIby.Simulation.Pets.Species.Cat)
                     {
-                        // A chance, and closer friends are likelier to enjoy it (CatSwat.Answer): mostly a cross cat that
+                        // A chance, and closer friends are likelier to enjoy it (CatTap.Answer): mostly a cross cat that
                         // swats or bites at each tap for a moment, sometimes a cat that wants to play.
-                        var answer = BAIby.Character.CatSwat.Answer(tapped.Bond, tapRandom.NextDouble(), tapRandom.NextDouble());
+                        var answer = BAIby.Character.CatTap.Answer(tapped.Bond, tapRandom.NextDouble(), tapRandom.NextDouble());
                         if (answer == BAIby.Character.CatTapAnswer.Play)
                         {
                             if (!petStage.PlayWithYou())
