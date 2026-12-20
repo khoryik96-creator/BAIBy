@@ -1,5 +1,5 @@
 {
-  "total": 2176,
+  "total": 2816,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -612,6 +612,186 @@
       "maxCentroidShift1xPx": 0.0167,
       "minAlphaIoU": 0.992587,
       "maxMeanRGB": 2.6049
+    },
+    {
+      "id": "FrenchBulldog/Blue/Young/Neat",
+      "pages": 1,
+      "MiB": 11.3261,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.995429,
+      "maxMeanRGB": 2.9241
+    },
+    {
+      "id": "FrenchBulldog/Blue/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0119,
+      "minAlphaIoU": 0.994436,
+      "maxMeanRGB": 2.513
+    },
+    {
+      "id": "FrenchBulldog/Brindle/Young/Neat",
+      "pages": 1,
+      "MiB": 11.3261,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.995429,
+      "maxMeanRGB": 2.3386
+    },
+    {
+      "id": "FrenchBulldog/Brindle/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0119,
+      "minAlphaIoU": 0.994436,
+      "maxMeanRGB": 2.0811
+    },
+    {
+      "id": "FrenchBulldog/Cream/Young/Neat",
+      "pages": 1,
+      "MiB": 11.3261,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.995429,
+      "maxMeanRGB": 4.021
+    },
+    {
+      "id": "FrenchBulldog/Cream/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0119,
+      "minAlphaIoU": 0.994436,
+      "maxMeanRGB": 3.3327
+    },
+    {
+      "id": "FrenchBulldog/Fawn/Young/Neat",
+      "pages": 1,
+      "MiB": 11.3261,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.995429,
+      "maxMeanRGB": 3.5322
+    },
+    {
+      "id": "FrenchBulldog/Fawn/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0119,
+      "minAlphaIoU": 0.994436,
+      "maxMeanRGB": 2.9891
+    },
+    {
+      "id": "Pekingese/Black/Young/Neat",
+      "pages": 1,
+      "MiB": 11.9971,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0162,
+      "minAlphaIoU": 0.994461,
+      "maxMeanRGB": 1.5861
+    },
+    {
+      "id": "Pekingese/Black/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.2249,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0146,
+      "minAlphaIoU": 0.994086,
+      "maxMeanRGB": 1.5239
+    },
+    {
+      "id": "Pekingese/Cream/Young/Neat",
+      "pages": 1,
+      "MiB": 11.9971,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0162,
+      "minAlphaIoU": 0.994461,
+      "maxMeanRGB": 3.8125
+    },
+    {
+      "id": "Pekingese/Cream/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.2249,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0146,
+      "minAlphaIoU": 0.994086,
+      "maxMeanRGB": 3.1896
+    },
+    {
+      "id": "Pekingese/Red/Young/Neat",
+      "pages": 1,
+      "MiB": 11.9971,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0162,
+      "minAlphaIoU": 0.994461,
+      "maxMeanRGB": 2.5648
+    },
+    {
+      "id": "Pekingese/Red/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.2249,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0146,
+      "minAlphaIoU": 0.994086,
+      "maxMeanRGB": 2.1663
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite/Young/Neat",
+      "pages": 1,
+      "MiB": 13.4659,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.011,
+      "minAlphaIoU": 0.995116,
+      "maxMeanRGB": 3.775
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.3317,
+      "peakParts": 20,
+      "maxCentroidShift1xPx": 0.0089,
+      "minAlphaIoU": 0.994363,
+      "maxMeanRGB": 3.5208
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite/Young/Neat",
+      "pages": 1,
+      "MiB": 13.4659,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.011,
+      "minAlphaIoU": 0.995116,
+      "maxMeanRGB": 3.8346
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.3317,
+      "peakParts": 20,
+      "maxCentroidShift1xPx": 0.0089,
+      "minAlphaIoU": 0.994363,
+      "maxMeanRGB": 3.4662
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite/Young/Neat",
+      "pages": 1,
+      "MiB": 13.4659,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.011,
+      "minAlphaIoU": 0.995116,
+      "maxMeanRGB": 3.5866
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.3317,
+      "peakParts": 20,
+      "maxCentroidShift1xPx": 0.0089,
+      "minAlphaIoU": 0.994363,
+      "maxMeanRGB": 3.296
     }
   ]
 }

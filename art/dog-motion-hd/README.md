@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 68 sets
+# BAIBy · dog motion · 2× · 88 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -78,6 +78,26 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Shiba/Red/Grown/Fluffy | 1 | 13.74 | 23 |
 | Shiba/Sable/Young/Fluffy | 1 | 11.46 | 1 |
 | Shiba/Sable/Grown/Fluffy | 1 | 12.50 | 22 |
+| FrenchBulldog/Blue/Young/Neat | 1 | 11.33 | 1 |
+| FrenchBulldog/Blue/Grown/Neat | 1 | 15.05 | 1 |
+| FrenchBulldog/Brindle/Young/Neat | 1 | 11.33 | 1 |
+| FrenchBulldog/Brindle/Grown/Neat | 1 | 15.05 | 1 |
+| FrenchBulldog/Cream/Young/Neat | 1 | 11.33 | 1 |
+| FrenchBulldog/Cream/Grown/Neat | 1 | 15.05 | 1 |
+| FrenchBulldog/Fawn/Young/Neat | 1 | 11.33 | 1 |
+| FrenchBulldog/Fawn/Grown/Neat | 1 | 15.05 | 1 |
+| Pekingese/Black/Young/Neat | 1 | 12.00 | 1 |
+| Pekingese/Black/Grown/Neat | 1 | 15.22 | 1 |
+| Pekingese/Cream/Young/Neat | 1 | 12.00 | 1 |
+| Pekingese/Cream/Grown/Neat | 1 | 15.22 | 1 |
+| Pekingese/Red/Young/Neat | 1 | 12.00 | 1 |
+| Pekingese/Red/Grown/Neat | 1 | 15.22 | 1 |
+| ShihTzu/BlackAndWhite/Young/Neat | 1 | 13.47 | 1 |
+| ShihTzu/BlackAndWhite/Grown/Neat | 1 | 12.33 | 20 |
+| ShihTzu/GoldAndWhite/Young/Neat | 1 | 13.47 | 1 |
+| ShihTzu/GoldAndWhite/Grown/Neat | 1 | 12.33 | 20 |
+| ShihTzu/LiverAndWhite/Young/Neat | 1 | 13.47 | 1 |
+| ShihTzu/LiverAndWhite/Grown/Neat | 1 | 12.33 | 20 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
