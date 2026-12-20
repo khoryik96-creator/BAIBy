@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 88 sets
+# BAIBy · dog motion · 2× · 106 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -98,6 +98,24 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | ShihTzu/GoldAndWhite/Grown/Neat | 1 | 12.33 | 20 |
 | ShihTzu/LiverAndWhite/Young/Neat | 1 | 13.47 | 1 |
 | ShihTzu/LiverAndWhite/Grown/Neat | 1 | 12.33 | 20 |
+| Beagle/Tan/Young/Overgrown | 1 | 11.68 | 1 |
+| Beagle/Tan/Grown/Overgrown | 1 | 13.08 | 26 |
+| Beagle/Tricolor/Young/Overgrown | 1 | 11.68 | 1 |
+| Beagle/Tricolor/Grown/Overgrown | 1 | 13.08 | 26 |
+| Golden/Cream/Young/Overgrown | 1 | 15.12 | 1 |
+| Golden/Cream/Grown/Overgrown | 1 | 16.00 | 27 |
+| Golden/Golden/Young/Overgrown | 1 | 15.12 | 1 |
+| Golden/Golden/Grown/Overgrown | 1 | 16.00 | 27 |
+| Golden/Red/Young/Overgrown | 1 | 15.12 | 1 |
+| Golden/Red/Grown/Overgrown | 1 | 16.00 | 27 |
+| Shiba/Black/Young/Overgrown | 1 | 11.24 | 1 |
+| Shiba/Black/Grown/Overgrown | 1 | 14.37 | 25 |
+| Shiba/Cream/Young/Overgrown | 1 | 11.64 | 1 |
+| Shiba/Cream/Grown/Overgrown | 1 | 13.27 | 21 |
+| Shiba/Red/Young/Overgrown | 1 | 11.64 | 1 |
+| Shiba/Red/Grown/Overgrown | 1 | 13.27 | 21 |
+| Shiba/Sable/Young/Overgrown | 1 | 12.06 | 1 |
+| Shiba/Sable/Grown/Overgrown | 1 | 15.92 | 1 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 

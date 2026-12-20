@@ -1,5 +1,5 @@
 {
-  "total": 2816,
+  "total": 3392,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -792,6 +792,168 @@
       "maxCentroidShift1xPx": 0.0089,
       "minAlphaIoU": 0.994363,
       "maxMeanRGB": 3.296
+    },
+    {
+      "id": "Beagle/Tan/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.6788,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.992587,
+      "maxMeanRGB": 3.1449
+    },
+    {
+      "id": "Beagle/Tan/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.0768,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.0133,
+      "minAlphaIoU": 0.992556,
+      "maxMeanRGB": 2.4553
+    },
+    {
+      "id": "Beagle/Tricolor/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.6788,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0134,
+      "minAlphaIoU": 0.992555,
+      "maxMeanRGB": 2.9889
+    },
+    {
+      "id": "Beagle/Tricolor/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.0768,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.0133,
+      "minAlphaIoU": 0.992559,
+      "maxMeanRGB": 2.4196
+    },
+    {
+      "id": "Golden/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 15.1176,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0095,
+      "minAlphaIoU": 0.992558,
+      "maxMeanRGB": 3.2778
+    },
+    {
+      "id": "Golden/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 16,
+      "peakParts": 27,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.992585,
+      "maxMeanRGB": 2.7634
+    },
+    {
+      "id": "Golden/Golden/Young/Overgrown",
+      "pages": 1,
+      "MiB": 15.1176,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0095,
+      "minAlphaIoU": 0.992574,
+      "maxMeanRGB": 2.8332
+    },
+    {
+      "id": "Golden/Golden/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 16,
+      "peakParts": 27,
+      "maxCentroidShift1xPx": 0.0119,
+      "minAlphaIoU": 0.992611,
+      "maxMeanRGB": 2.4085
+    },
+    {
+      "id": "Golden/Red/Young/Overgrown",
+      "pages": 1,
+      "MiB": 15.1176,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0098,
+      "minAlphaIoU": 0.992588,
+      "maxMeanRGB": 2.3179
+    },
+    {
+      "id": "Golden/Red/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 16,
+      "peakParts": 27,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.992615,
+      "maxMeanRGB": 2.0099
+    },
+    {
+      "id": "Shiba/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.2351,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0133,
+      "minAlphaIoU": 0.992564,
+      "maxMeanRGB": 3.2307
+    },
+    {
+      "id": "Shiba/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 14.3668,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0154,
+      "minAlphaIoU": 0.992608,
+      "maxMeanRGB": 2.6214
+    },
+    {
+      "id": "Shiba/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.6364,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0153,
+      "minAlphaIoU": 0.992541,
+      "maxMeanRGB": 3.1201
+    },
+    {
+      "id": "Shiba/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.2656,
+      "peakParts": 21,
+      "maxCentroidShift1xPx": 0.0147,
+      "minAlphaIoU": 0.992604,
+      "maxMeanRGB": 2.619
+    },
+    {
+      "id": "Shiba/Red/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.6364,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0154,
+      "minAlphaIoU": 0.992537,
+      "maxMeanRGB": 3.0005
+    },
+    {
+      "id": "Shiba/Red/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.2656,
+      "peakParts": 21,
+      "maxCentroidShift1xPx": 0.0149,
+      "minAlphaIoU": 0.99259,
+      "maxMeanRGB": 2.4418
+    },
+    {
+      "id": "Shiba/Sable/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.0622,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0122,
+      "minAlphaIoU": 0.992545,
+      "maxMeanRGB": 3.1388
+    },
+    {
+      "id": "Shiba/Sable/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 15.922,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0128,
+      "minAlphaIoU": 0.992592,
+      "maxMeanRGB": 2.3846
     }
   ]
 }
