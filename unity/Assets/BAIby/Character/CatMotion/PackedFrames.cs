@@ -52,6 +52,9 @@ namespace BAIby.Character
 
         public bool Has(int index) => index >= 0 && index < sprites.Length && sprites[index] != null;
 
+        // While loading, before the frames are unpacked: the maps listed parts for this frame.
+        private bool HasParts(int index) => index >= 0 && index < parts.Length && parts[index] != null;
+
         // All of the frames from `first` up to `first + count` are there.
         public bool HasAll(int first, int count)
         {
@@ -119,6 +122,14 @@ namespace BAIby.Character
             }
 
             built.ReleasePages();
+            if (built.StandHeight <= 0 || built.StandLength <= 0)
+            {
+                Debug.LogWarning("The HD motion art for " + entry.id + " has no standing pose to size it by.");
+                built.Dispose();
+                done(null);
+                yield break;
+            }
+
             done(built);
         }
 
@@ -262,7 +273,7 @@ namespace BAIby.Character
 
         private void Measure(int stand, int seat, Color32[] cell)
         {
-            if (Has(stand))
+            if (HasParts(stand))
             {
                 Assemble(stand, cell);
                 var size = Bounds(cell);
@@ -270,7 +281,7 @@ namespace BAIby.Character
                 StandHeight = size.y;
             }
 
-            if (Has(seat))
+            if (HasParts(seat))
             {
                 Assemble(seat, cell);
                 SeatHeight = Bounds(cell).y;
