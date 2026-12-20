@@ -90,3 +90,26 @@ Persian, Norwegian Forest Cat, French Bulldog, Shih Tzu, Pekingese) and all dog 
 On new branches with the same folder layout as today: `art/cat-motion-hd` (folder `art/cat-motion-hd`) and
 `art/dog-motion-hd` (folder `art/dog-motion-hd`), each with an updated README and check script. Keep the 1× sets
 unchanged: the game keeps them as a fallback until the 2× sets are loaded.
+
+## Status: pilot delivered and in the game
+
+The pilot arrived on `art/cat-motion-hd` (commit `be4bd140`: cream British Shorthair, kitten and grown, neat and
+overgrown) and `art/dog-motion-hd` (commit `1208dc65`: red Corgi, puppy and grown). Both are copied into this branch
+under `art/` and checked by `tests/motion-hd.test.mjs`. What we checked:
+
+- Every page and map matches its hash; pages are at most 2048 px; the sets take 38–47 MiB (cat) and 9–14 MiB (dog).
+- Every frame of every atlas is present. Put back together and halved, each frame overlays its 1× frame (alpha overlap
+  at least 0.996 for the cats, 0.9997 for the Corgi; colour within 6 levels on average). Stride, paw and edge
+  measurements are unchanged.
+- The outlines are clean at 2× (see `art/cat-motion-hd/Comparison.png`).
+
+The frames are made with super-resolution from the 1× drawings, so they still have the belly cut-out that the game
+mends at 1×. The game now mends them at 2× as well (SheetRepair at scale 2), so the belly fix carries over.
+
+The game loads these sets through `PackedFrames`: the pages stay on the graphics card and each frame is assembled there
+when shown, into one of three reused 680 × 480 textures. Every other look, a device that can't copy textures on the
+graphics card, and any page that fails its hash keep the 1× sheets. The moment props (mouse, quilt, butterfly, yarn,
+ball) now ship at 2×.
+
+**Next:** if the pilot looks right on a phone, the same treatment for the rest of the cat and dog sets, on the same
+branches.

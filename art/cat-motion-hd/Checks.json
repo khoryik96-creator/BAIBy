@@ -1,0 +1,37 @@
+{
+  "total": 404,
+  "results": [
+    {
+      "id": "BritishShorthair/Cream/Grown/Neat",
+      "pages": 3,
+      "MiB": 47.2109,
+      "peakParts": 52,
+      "maxCentroidShift1xPx": 0.0329,
+      "minAlphaIoU": 0.99174
+    },
+    {
+      "id": "BritishShorthair/Cream/Young/Neat",
+      "pages": 3,
+      "MiB": 38.2268,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0175,
+      "minAlphaIoU": 0.99099
+    },
+    {
+      "id": "BritishShorthair/Cream/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 47.2031,
+      "peakParts": 53,
+      "maxCentroidShift1xPx": 0.0217,
+      "minAlphaIoU": 0.99213
+    },
+    {
+      "id": "BritishShorthair/Cream/Young/Overgrown",
+      "pages": 3,
+      "MiB": 39.3585,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0188,
+      "minAlphaIoU": 0.99155
+    }
+  ]
+}

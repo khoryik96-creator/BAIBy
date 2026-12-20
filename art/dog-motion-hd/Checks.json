@@ -1,0 +1,21 @@
+{
+  "total": 64,
+  "results": [
+    {
+      "id": "Corgi/Red/Grown/Neat",
+      "pages": 1,
+      "MiB": 13.6977,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0067,
+      "minAlphaIoU": 0.99652
+    },
+    {
+      "id": "Corgi/Red/Young/Neat",
+      "pages": 1,
+      "MiB": 9.25,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0091,
+      "minAlphaIoU": 0.99423
+    }
+  ]
+}

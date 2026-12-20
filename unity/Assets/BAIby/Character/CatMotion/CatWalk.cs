@@ -27,6 +27,13 @@ namespace BAIby.Character
         // The dog motion pack (art/dog-motion): one sheet of 32 poses per dog, four across, pinned the same way.
         public const string DogRemoteBase =
             "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/99bc352eabd7166195d8640cc0edca9c725c4223/art/dog-motion/";
+        // The 2x motion art (PackedFrames), for the looks it covers so far (a pilot: the cream British Shorthair and the
+        // red Corgi). Pinned to the commits that delivered it. Every other look, and any device or load where it fails,
+        // keeps the 1x sheets above.
+        public const string CatHdBase =
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/be4bd140bd1813fb3d3f683aaa0ab4e48ba26fb3/art/cat-motion-hd/";
+        public const string DogHdBase =
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/1208dc65ad9288d317ad26f6191158de0d385c8f/art/dog-motion-hd/";
         public const int DogFrames = 32;
         private const int DogColumns = 4;
         public const int Cell = 340;
@@ -45,6 +52,8 @@ namespace BAIby.Character
 
         private static Dictionary<string, Entry> catalog;
         private static Dictionary<string, Entry> dogCatalog;
+        private static Dictionary<string, PackedFrames.PackedEntry> hdCatalog;
+        private static Dictionary<string, PackedFrames.PackedEntry> dogHdCatalog;
 
         private readonly MonoBehaviour host;
         private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames + MomentFrames + StepFrames];
@@ -52,6 +61,8 @@ namespace BAIby.Character
         private static readonly Dictionary<string, Sprite> props = new Dictionary<string, Sprite>();
         private string key;
         private Coroutine loading;
+        // The loaded look's 2x frames, when it has them (then `frames` stays empty).
+        private PackedFrames packed;
 
         public CatWalk(MonoBehaviour host, Transform parent, int order)
         {
@@ -149,14 +160,19 @@ namespace BAIby.Character
         // The seated pose's height in pixels (frame 34, drawn from the front portrait), for matching the portrait's size.
         public float SeatHeight { get; private set; }
 
-        public Sprite Frame(int index) => Ready && index >= 0 && index < (Shown != null && Shown.dog ? DogFrames : FirstStep) ? frames[index] : null;
+        public Sprite Frame(int index) => Ready && index >= 0 && index < (Shown != null && Shown.dog ? DogFrames : FirstStep) ? At(index) : null;
+
+        // The loaded look is drawn at 2x (PackedFrames).
+        public bool IsHd => Ready && packed != null;
+
+        private Sprite At(int index) => packed != null ? packed.Get(index) : frames[index];
 
         // The loaded sheet is a dog's (DogMotion's 32 poses), not a cat's.
         public bool IsDog => Ready && Shown != null && Shown.dog;
 
         // A frame from CatMotion: a walk frame's in-between drawing when it asks for the half step and it is loaded.
         public Sprite Frame(int index, bool halfStep) =>
-            halfStep && HasSteps && index >= 0 && index < StepFrames ? frames[FirstStep + index] : Frame(index);
+            halfStep && HasSteps && index >= 0 && index < StepFrames ? At(FirstStep + index) : Frame(index);
 
         // Asks for the sheets of a look: a cat breed's coat at a stage and fur. Anything else clears them.
         public void Want(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
@@ -179,7 +195,21 @@ namespace BAIby.Character
             Clear();
             key = nextKey;
             if (next != null && host != null && host.isActiveAndEnabled)
-                loading = host.StartCoroutine(next.dog ? LoadDog(next, nextKey) : Load(next, nextKey));
+                loading = host.StartCoroutine(Begin(next, nextKey));
+        }
+
+        // The 2x frames when the look has them and the device can put them together, else (or when they fail) the 1x.
+        private IEnumerator Begin(Entry entry, string wanted)
+        {
+            var hd = PackedFrames.Supported ? FindHd(entry) : null;
+            if (hd != null)
+            {
+                yield return LoadPacked(entry, hd, wanted);
+                if (key != wanted || Ready)
+                    yield break;
+            }
+
+            yield return entry.dog ? LoadDog(entry, wanted) : Load(entry, wanted);
         }
 
         // Frees the sheets and the renderers too (a visitor that has gone).
@@ -206,7 +236,7 @@ namespace BAIby.Character
                 return;
             var entry = Find(key);
             if (entry != null)
-                loading = host.StartCoroutine(entry.dog ? LoadDog(entry, key) : Load(entry, key));
+                loading = host.StartCoroutine(Begin(entry, key));
         }
 
         public void Clear()
@@ -223,9 +253,80 @@ namespace BAIby.Character
             HasMoments = false;
             HasSteps = false;
             Array.Clear(frames, 0, frames.Length);
+            packed?.Dispose();
+            packed = null;
             foreach (var asset in assets)
                 UnityEngine.Object.Destroy(asset);
             assets.Clear();
+        }
+
+        // The 2x pages and maps of a look, put together by PackedFrames. Leaves Ready false when anything is missing or
+        // wrong, so Begin falls back to the 1x sheets.
+        private IEnumerator LoadPacked(Entry entry, PackedFrames.PackedEntry hd, string wanted)
+        {
+            var count = hd.pages.Length;
+            var pages = new byte[count][];
+            var maps = new byte[count][];
+            for (var p = 0; p < count; p++)
+            {
+                var page = p;
+                yield return Fetch(hd.pages[p].map, bytes => maps[page] = bytes, entry.dog, true);
+                if (key != wanted || maps[p] == null)
+                    yield break;
+                yield return Fetch(hd.pages[p].file, bytes => pages[page] = bytes, entry.dog, true);
+                if (key != wanted || pages[p] == null)
+                    yield break;
+            }
+
+            PackedFrames built = null;
+            if (entry.dog)
+                yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, Array.Empty<int>(), 4, 20, made => built = made);
+            else
+                yield return PackedFrames.Build(hd, pages, maps, FirstStep + StepFrames, CatAtlases, CatMended, StandFrame, 34,
+                    made => built = made);
+            if (key != wanted || built == null || !built.HasAll(0, entry.dog ? DogFrames : FirstMoment))
+            {
+                built?.Dispose();
+                yield break;
+            }
+
+            packed = built;
+            StandHeight = built.StandHeight;
+            StandLength = built.StandLength;
+            SeatHeight = built.SeatHeight;
+            HasMoments = !entry.dog && built.HasAll(FirstMoment, MomentFrames);
+            HasSteps = !entry.dog && built.HasAll(FirstStep, StepFrames);
+            Shown = entry;
+            Ready = true;
+            loading = null;
+            Debug.Log("HD motion art in use for " + entry.id + " (" + entry.stage + ", " + entry.fur + ").");
+        }
+
+        // Where each of the 2x maps' atlases sits among the frames (the same numbering as the 1x sheets).
+        private static readonly Dictionary<string, (int first, int count)> CatAtlases = new Dictionary<string, (int, int)>
+        {
+            { "Sheets", (0, BaseFrames) },
+            { "Actions", (BaseFrames, ActionFrames) },
+            { "Moments", (FirstMoment, MomentFrames) },
+            { "Steps", (FirstStep, StepFrames) },
+        };
+
+        private static readonly Dictionary<string, (int first, int count)> DogAtlases = new Dictionary<string, (int, int)>
+        {
+            { "Sheets", (0, DogFrames) },
+        };
+
+        // The walk and stand drawings and the in-between steps: the ones SheetRepair mends at 1x.
+        private static readonly int[] CatMended = MendedFrames();
+
+        private static int[] MendedFrames()
+        {
+            var list = new List<int>();
+            for (var i = 0; i <= StandFrame; i++)
+                list.Add(i);
+            for (var i = 0; i < StepFrames; i++)
+                list.Add(FirstStep + i);
+            return list.ToArray();
         }
 
         // A dog's single sheet: 32 poses, four across, on the same 340 by 240 cells and floor line as the cats'.
@@ -316,18 +417,18 @@ namespace BAIby.Character
             }
         }
 
-        private static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false)
+        private static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false, bool hd = false)
         {
 #if UNITY_EDITOR
             var local = System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath,
-                dog ? "../../art/dog-motion" : "../../art/cat-motion", file));
+                "../../art/" + (dog ? "dog-motion" : "cat-motion") + (hd ? "-hd" : ""), file));
             if (System.IO.File.Exists(local))
             {
                 done(System.IO.File.ReadAllBytes(local));
                 yield break;
             }
 #endif
-            using (var request = UnityWebRequest.Get((dog ? DogRemoteBase : RemoteBase) + file))
+            using (var request = UnityWebRequest.Get((hd ? dog ? DogHdBase : CatHdBase : dog ? DogRemoteBase : RemoteBase) + file))
             {
                 yield return request.SendWebRequest();
                 if (request.result == UnityWebRequest.Result.Success)
@@ -418,6 +519,37 @@ namespace BAIby.Character
         }
 
         private static string Key(string id, PetStage stage, CoatState fur) => id + "|" + stage + "|" + fur;
+
+        private static PackedFrames.PackedEntry FindHd(Entry entry)
+        {
+            var all = entry.dog ? dogHdCatalog ?? (dogHdCatalog = ReadHdCatalog("BAIby/DogMotion/hd"))
+                : hdCatalog ?? (hdCatalog = ReadHdCatalog("BAIby/CatMotion/hd"));
+            return all.TryGetValue(entry.id + "|" + entry.stage + "|" + entry.fur, out var hd) ? hd : null;
+        }
+
+        // The 2x catalog: only a scale-2 trimmed-parts-v1 catalog is understood; anything else is left out.
+        private static Dictionary<string, PackedFrames.PackedEntry> ReadHdCatalog(string path)
+        {
+            var catalog = new Dictionary<string, PackedFrames.PackedEntry>();
+            var asset = Resources.Load<TextAsset>(path);
+            if (asset == null)
+                return catalog;
+            try
+            {
+                var file = JsonUtility.FromJson<PackedFrames.PackedCatalog>(asset.text);
+                if (file != null && file.scale == PackedFrames.Scale && file.format == PackedFrames.Format)
+                    foreach (var entry in file.entries ?? Array.Empty<PackedFrames.PackedEntry>())
+                        if (entry?.pages != null && entry.pages.Length > 0)
+                            catalog[entry.id + "|" + entry.stage + "|" + entry.fur] = entry;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("The HD motion catalog " + path + " could not be read: " + error.Message);
+            }
+
+            Resources.UnloadAsset(asset);
+            return catalog;
+        }
 
         private static Dictionary<string, Entry> Catalog() => catalog ?? (catalog = ReadCatalog("BAIby/CatMotion/catalog", false));
 

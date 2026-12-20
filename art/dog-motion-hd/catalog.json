@@ -1,0 +1,221 @@
+{
+  "version": 3,
+  "columns": 4,
+  "rows": 8,
+  "width": 680,
+  "height": 480,
+  "pivot": [
+    340,
+    426
+  ],
+  "frames": [
+    "Stride",
+    "Pass",
+    "Reverse",
+    "Lift",
+    "Stand",
+    "Sniff",
+    "Bow",
+    "Sit",
+    "Run",
+    "Gather",
+    "Leap",
+    "Paw",
+    "Lie",
+    "Sleep",
+    "Roll",
+    "Scratch",
+    "Carry",
+    "Bound",
+    "Tuck",
+    "Return",
+    "Watch",
+    "TiltRight",
+    "TiltLeft",
+    "Beg",
+    "Yawn",
+    "Lick",
+    "Rub",
+    "Howl",
+    "Gnaw",
+    "Bite",
+    "ShakeLeft",
+    "ShakeRight"
+  ],
+  "entries": [
+    {
+      "id": "Corgi/Red",
+      "stage": "Grown",
+      "fur": "Neat",
+      "file": "Sheets/Corgi/Red/Grown_Neat.p0.png",
+      "sha256": "2eae4a00ede408f9958f64b0e4557a601c7ea7102d91a02487bea25d35016aa5",
+      "sniffEdge": 261,
+      "sleepEdge": 254,
+      "awakeFile": "Room/Corgi/Red/Grown_Neat_awake.png",
+      "awakeSha256": "32707f3640cb13fe452210dc63410ba9ebcbf0c92189f60e78b7eee667e02aec",
+      "sleepFile": "Room/Corgi/Red/Grown_Neat_sleep.png",
+      "sleepSha256": "11312a939ffab966dd4c095668656788a32f803d4ab9fc4412f159372310f32c",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Red/Grown_Neat.png",
+          "sha256": "14a44f6bd717f5f811b2f3faf35531c5cd8e47cf68e6c30137927a2ba4d7b90b"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Red/Grown_Neat.p0.png",
+          "sha256": "2eae4a00ede408f9958f64b0e4557a601c7ea7102d91a02487bea25d35016aa5",
+          "map": "Sheets/Corgi/Red/Grown_Neat.p0.json",
+          "mapSha256": "4aff2efe4ceb32fb81b8bb524b15bc283a9caa4848512a8f5c50b9b4070c28d3",
+          "width": 1849,
+          "height": 1942
+        }
+      ],
+      "decodedBytes": 14363032,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "6f5caee3c8e4c1cbb251ac49c51354aa0c9e963331b2607a84750cb0d6c1fe31",
+          "2df6b75c6ef046ac3768c465309aaba1b6085d90376af8232b5e1b29fd371548",
+          "7bc40cc978682d34ed9492849c25d0d73071132d598d28da256114f029288235",
+          "050ae620eec49f37c405a2256bbded71fbaa6c98f096f8547bf04b8a86ffa5de",
+          "0a651003706570f2ca65a6b85dee289cd77f916c7d7eb9924df1530a7b8d72c2",
+          "559415be7a19b66e1a5e8d5e8bd381831de09d6915e5f842d6bbc0144851e5df",
+          "4ecabb7ab42983e88ae6d8e7d06153d6459879eeb58c88e7dba895fd4b7e6a1e",
+          "e8a8fdf50cbda17d7c37600addd136e4a369ebb86723a244ade96060be9f58f2",
+          "9f8b36d61a33909feb17f4a3b9d761d7c8685562e2ab1a6c9f588e00f54b3de5",
+          "2f206678c6a5b6e5a2da166a1af5dce007de1729c44146fe5a637bab69aa7b7f",
+          "3e355a5ec48cccd9a62c5e51d6ed07bd71661ac28776c566dfd9331338027a18",
+          "0353f092f6567cd8969fdc2f7667524d3fd269542e513700f5dc4a0b2a65dbff",
+          "0a3335ed8ca80b5eb9e9c0ccc967b0acceab1d6301b00164dae1a262097f5c87",
+          "f67ef4d1d3fcd8d5471b54173d0a60ce52c8b8277da110469ce6b7524209f113",
+          "7a767368397e435f07d1b82b2dbe974aa8ea5090063e3c077ac84e871d175b59",
+          "7130954c2271bcd43e36b99bf67cc79bf8b70b1aba5485c7d37ea2070264338c",
+          "4b263a811bf3470d93ace1e19838f485f59978d59e704b153e1aa34645c5bc26",
+          "5f2187e7837ff6c51e296c5cd1b440caf31dc8955485ca5bd031b1081672a266",
+          "3cb06d354b3dc3105bc6cddd504516a4dd7949b73791f4ebdd103f4b831b1e9f",
+          "47ec9e807c42b9c5aa0595aa1d4fe158a3d9441cb30a84e142e2974148c9f33a",
+          "b67a872295afd79677add1a5e16170a5b5c9435db84c2c6ac45a90c90a96b7d6",
+          "5d22f1d9431836b8dd3234a4c2edf239dfbc4e65f49714b26abbe30b0eb9f99c",
+          "39a00be5a42198e5308664f81937bf9e6322db60a8af84b48bb142796105f744",
+          "6e36362524b0fff2217dfba25db931cef04622d41ac2f271bcca44a154a0a9a3",
+          "1e4dde4b19d89af4ebf377ec433983fc37d2ff195158d1347ba3f34e26332975",
+          "91c56b0be75d9336805545bbf32a5784b7be142924bc15f74276dfa8a3d7a832",
+          "2ca4329399bfb2cdfa4b0b9f3b1e790c97142fb7f424ca199587b01b71d9ad18",
+          "2b70765d8a2fafb2df47c8ea164272bb356996722328164b401a6ffc2d7f2381",
+          "8853ba9a622c0634e0cb7d4363de63c2dfead0aede39849451c60b53c4572b02",
+          "2a6cb97407775ffb8604e2e77e3eaa49326ce7885a361567dcc29ab707ebce45",
+          "b43313a52ef550041eb9afcb4f88f945258ac65aec60dd93e13f09a25fb98d2c",
+          "903f28b008d9a3108c0bbb6f2c5bfede31c2b5ba21aa83cba3b2d0bd5b65ccb0"
+        ]
+      }
+    },
+    {
+      "id": "Corgi/Red",
+      "stage": "Young",
+      "fur": "Neat",
+      "file": "Sheets/Corgi/Red/Young_Neat.p0.png",
+      "sha256": "5d33f0be7211f019d89cfd3b301f885baaabe37ee953f8fbeab8a43ae62a9160",
+      "sniffEdge": 243,
+      "sleepEdge": 234,
+      "awakeFile": "Room/Corgi/Red/Young_Neat_awake.png",
+      "awakeSha256": "038cf3815a58d86a141f3c3a63e59fbed0051a570ce2638fdca657f6a7ad0efc",
+      "sleepFile": "Room/Corgi/Red/Young_Neat_sleep.png",
+      "sleepSha256": "5c9d3852d137a84fc4a6037d33dc5607ebeaecf275a2da5993c24f4aae924d29",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/Corgi/Red/Young_Neat.png",
+          "sha256": "c17021dd89c53e48f29594b6170b13e0a7c1a6814d4382e1711700cf1bb1118c"
+        }
+      },
+      "atlasPages": {
+        "Sheets": [
+          0
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/Corgi/Red/Young_Neat.p0.png",
+          "sha256": "5d33f0be7211f019d89cfd3b301f885baaabe37ee953f8fbeab8a43ae62a9160",
+          "map": "Sheets/Corgi/Red/Young_Neat.p0.json",
+          "mapSha256": "2ce1baec40ee89df0cd0cc092b2e06ad1d15c1435b177a821572745c0011e968",
+          "width": 2004,
+          "height": 1210
+        }
+      ],
+      "decodedBytes": 9699360,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "b762c05b4191673836fcef6787681d8cff5a12981aeea40857e1d694007c83ef",
+          "a7fb7566eeece6c670a8feab6c456553d0bc503b97d6fbe027d1743601ffe1a2",
+          "e2abec9075ced33a623f7af51f73ad7302f1f796324d9904fd9405bf9c1c7116",
+          "7d387e2f76578323ab7d2040a21418f551565181e0a210013badd06aa9678a72",
+          "44b2a0dfdb43186ac1aadebe1df1345c92890e967601d2f28dccb623df4dc2d8",
+          "2563d95f51d9baf04aff721d5843bfad0d493a4d0d48bdfb1e47690e398332c6",
+          "d35ffba95863a70e68dcc7e8a691607eadf48204b4f91fa9aa799a4238e99d5b",
+          "ae61b0bdea669b1eda63bdc28debece94ba5ea875057b03f069cf58b3332eee0",
+          "de439bd1014d73571967ab4478faee40e13d39793ea8948942a977e30553d656",
+          "69b53e4792ee85a814c382961dbcd62ab71a480e08fc08e55274efa8a7b12b2b",
+          "8674ad959bef981c5a209dc34ed5c9e3be9bd403adc8801a56385599772bf338",
+          "b589934087ff6ad87d4daa8947c76e4b528aecb419f6b514174aa4baae0510ce",
+          "145cb7828e5c90c985060324448742c99346bc3ead12a96b80c815fa9f13c2f8",
+          "d447dac05d7cb358d3d8d7c6e015b3a6ac2386ca000943f008b772fedd0573c6",
+          "f989f89cf79aa042d330d6b47ac0bd7f715fdcd5fc2e3d7335bf7427938142f1",
+          "6fa086c9fbd069408380df702a989c4eb6f0a9bd6403451573867d3176d4a1b3",
+          "437e903704d8f30422fdae62be414e43106977e5c33c77555be3efbcd591a6b8",
+          "215cea3686fd04c27a4ef9254b42c48afc1a953ee42402e53567ea615eb2de38",
+          "ae388f7761e006ba036309c290f6deeec24daa26de3d8e922bd187bfba62d9fd",
+          "39631e7db34a0173977a398f55fca58403bc3f2ceae37721319d809d1d78fc02",
+          "60519a58e71739cc959e351667ee022619b3f93e6819bd7c4e012ad50b3d295a",
+          "b1cddc93c8b91e9a7ea087545f8590da40266be15fa9c0f530487298bd75dd63",
+          "81d4fcfeabb6563c824e9b4bdcdd55f31268f2a7126a8e296319ceddddc4a010",
+          "b3ecc127ee7b24d0f38dcdd31b9b5808bab1245102a886b71e25e9901fa7e696",
+          "ba9f07a207ae2058ef395fe665efe7c4f4a179ddf1cc387de2a1bcee7e6f70e1",
+          "433a54b11ce0f08ab9233203455225e7781acd6bdd1f3183983bed59b1a808b7",
+          "05141071ffa1ae54f10f07df545d87fddcd7b6bdc15e60756eb3e4a42825a287",
+          "299447b978bba4f59b231b400e6604ff0efdb751c8698c0e9d1f40550f7d0046",
+          "27e780822fadcdb55af53488fae074eb35cae52637f4fde9227a33fc8411553e",
+          "7486178536c5fcc1b98f3f9f869878fa6c8179944fa3ac691f8a3b45e7e8bf8c",
+          "9d9ef36ec3a24fd63430da5d61693624247ab022590c5d6f04c4bf42b2256200",
+          "e4e97b4330f8629940f2f1ead481174e545a4a9c86b690c25099b60eb5569d05"
+        ]
+      }
+    }
+  ],
+  "scale": 2,
+  "frameWidth": 680,
+  "frameHeight": 480,
+  "floorFromBottom": 54,
+  "format": "trimmed-parts-v1",
+  "padding": 2,
+  "props": [
+    {
+      "file": "Props/Ball.png",
+      "sha256": "169961160e64f495655148317b79df4fc551270183ff4e20477dd7190c75491c",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "Props/Bassinet.png",
+      "sha256": "cde2fe04ba19fbbcfd53646e0dadc79113fd77f477acdcb61b0642e4cdc8f85e",
+      "width": 952,
+      "height": 558
+    },
+    {
+      "file": "Props/Folded.png",
+      "sha256": "8dc3e7d4e5acc375e08e331d1f7001e87eba6a26dac53cea4f3a65fcb3402e94",
+      "width": 192,
+      "height": 228
+    },
+    {
+      "file": "Props/Open.png",
+      "sha256": "ef114c32aaf9a96c0e21ac379ed331d5a75248e4cf95a438caa954e1dc23a74d",
+      "width": 256,
+      "height": 196
+    }
+  ]
+}

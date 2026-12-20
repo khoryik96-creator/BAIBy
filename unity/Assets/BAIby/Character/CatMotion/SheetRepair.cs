@@ -36,7 +36,7 @@ namespace BAIby.Character
                 // The cell, top row first.
                 for (var y = 0; y < cellHeight; y++)
                     Array.Copy(pixels, (y0 + cellHeight - 1 - y) * width + x0, cell, y * cellWidth, cellWidth);
-                if (!MendCell(cell, cellWidth, cellHeight))
+                if (!MendCell(cell, cellWidth, cellHeight, 1))
                     continue;
                 for (var y = 0; y < cellHeight; y++)
                     Array.Copy(cell, y * cellWidth, pixels, (y0 + cellHeight - 1 - y) * width + x0, cellWidth);
@@ -47,8 +47,11 @@ namespace BAIby.Character
                 texture.SetPixels32(pixels);
         }
 
-        private static bool MendCell(Color32[] px, int w, int h)
+        // Mends one cell, top row first, drawn at `scale` times the 340 by 240 cell (the HD sheets are 2): every distance
+        // below is in 1x pixels and scales with it. True when it changed anything.
+        public static bool MendCell(Color32[] px, int w, int h, int scale)
         {
+            var s = Mathf.Max(1, scale);
             var op = new bool[w * h];
             var floor = -1;
             for (var i = 0; i < op.Length; i++)
@@ -58,11 +61,11 @@ namespace BAIby.Character
                     floor = i / w;
             }
 
-            if (floor < 12)
+            if (floor < 12 * s)
                 return false;
 
             // The feet, just above the floor: the widest gap between two of them is under the belly.
-            var footRow = floor - 3;
+            var footRow = floor - 3 * s;
             int gapStart = -1, gapEnd = -1, lastFoot = -1;
             for (var x = 0; x < w; x++)
             {
@@ -77,7 +80,7 @@ namespace BAIby.Character
                 lastFoot = x;
             }
 
-            if (gapStart < 0 || gapEnd - gapStart < 8)
+            if (gapStart < 0 || gapEnd - gapStart < 8 * s)
                 return false;
 
             // The underside over the gap, column by column.
@@ -143,7 +146,7 @@ namespace BAIby.Character
             for (var x = xa; x <= xb; x++)
             {
                 var y = under[x - gapStart];
-                for (var yy = Mathf.Max(0, y - 9); y >= 0 && yy <= y - 5; yy++)
+                for (var yy = Mathf.Max(0, y - 9 * s); y >= 0 && yy <= y - 5 * s; yy++)
                 {
                     if (op[yy * w + x])
                         band.Add(px[yy * w + x]);
@@ -156,15 +159,16 @@ namespace BAIby.Character
             var fillLuma = Luma(fill);
 
             // Work inside a box round the gap.
-            var bx = Mathf.Max(0, gapStart - Round - 2);
-            var by = Mathf.Max(0, top - Round - 4);
-            var bw = Mathf.Min(w, gapEnd + Round + 3) - bx;
+            var round = Round * s;
+            var bx = Mathf.Max(0, gapStart - round - 2 * s);
+            var by = Mathf.Max(0, top - round - 4 * s);
+            var bw = Mathf.Min(w, gapEnd + round + 3 * s) - bx;
             var bh = floor + 1 - by;
             var n = bw * bh;
             var opaque = new bool[n];
             var want = new bool[n];
             var zone = new bool[n];
-            var zoneBottom = Mathf.Min(floor, (int)lowest + Round - 1);
+            var zoneBottom = Mathf.Min(floor, (int)lowest + round - s);
             for (var y = 0; y < bh; y++)
             {
                 for (var x = 0; x < bw; x++)
@@ -172,7 +176,7 @@ namespace BAIby.Character
                     var gx = bx + x;
                     var gy = by + y;
                     opaque[y * bw + x] = op[gy * w + gx];
-                    zone[y * bw + x] = gx >= gapStart && gx <= gapEnd && gy >= top - 2 && gy <= zoneBottom;
+                    zone[y * bw + x] = gx >= gapStart && gx <= gapEnd && gy >= top - 2 * s && gy <= zoneBottom;
                 }
             }
 
@@ -189,7 +193,7 @@ namespace BAIby.Character
             var body = new bool[n];
             for (var i = 0; i < n; i++)
                 body[i] = opaque[i] || want[i];
-            var closed = Shrink(Grow(body, bw, bh, Round), bw, bh, Round);
+            var closed = Shrink(Grow(body, bw, bh, round), bw, bh, round);
             for (var i = 0; i < n; i++)
                 want[i] |= closed[i] && !opaque[i] && zone[i];
 
@@ -197,9 +201,11 @@ namespace BAIby.Character
             for (var x = xa; x <= xb; x++)
             {
                 var y0 = under[x - gapStart];
-                for (var y = Mathf.Max(by, y0 - 3); y0 >= 0 && y <= y0; y++)
+                for (var y = Mathf.Max(by, y0 - 3 * s); y0 >= 0 && y <= y0; y++)
                 {
-                    if (Luma(px[y * w + x]) < fillLuma - 40)
+                    // At 2x the old edge fades out over more pixels and has a pale rim inside it: those go under too.
+                    var luma = Luma(px[y * w + x]);
+                    if (s == 1 ? luma < fillLuma - 40 : Math.Abs(luma - fillLuma) > 12)
                         want[(y - by) * bw + x - bx] = true;
                 }
             }
@@ -265,8 +271,8 @@ namespace BAIby.Character
             var outlineLuma = Luma(outline);
 
             // The line, drawn inwards along the belly's new edge where it is not dark already.
-            var lineTop = top - 2;
-            var lineBottom = (int)lowest + 2;
+            var lineTop = top - 2 * s;
+            var lineBottom = (int)lowest + 2 * s;
             var seed = new bool[n];
             var stroke = new bool[n];
             for (var y = 0; y < bh; y++)
@@ -275,13 +281,13 @@ namespace BAIby.Character
                 {
                     var gx = bx + x;
                     var gy = by + y;
-                    stroke[y * bw + x] = gx >= xa - 2 && gx <= xb + 2 && gy >= lineTop && gy <= lineBottom;
+                    stroke[y * bw + x] = gx >= xa - 2 * s && gx <= xb + 2 * s && gy >= lineTop && gy <= lineBottom;
                     seed[y * bw + x] = stroke[y * bw + x] && Edge(px, w, h, gx, gy) &&
                         Luma(px[gy * w + gx]) > outlineLuma + 40;
                 }
             }
 
-            var grown = Grow(seed, bw, bh, LineWidth - 1);
+            var grown = Grow(seed, bw, bh, LineWidth * s - 1);
             var touched = new bool[n];
             for (var i = 0; i < n; i++)
             {
@@ -292,6 +298,8 @@ namespace BAIby.Character
                 touched[i] = true;
             }
 
+            // One 3 by 3 smoothing at any scale: it only takes the steps off, and at 2x more would blur the line against
+            // the drawing's crisp ones.
             Soften(px, w, h, bx, by, bw, bh, Grow(touched, bw, bh, 1));
             return true;
         }
