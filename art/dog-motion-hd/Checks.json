@@ -1,5 +1,5 @@
 {
-  "total": 1024,
+  "total": 1600,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -288,6 +288,168 @@
       "maxCentroidShift1xPx": 0.0123,
       "minAlphaIoU": 0.99259,
       "maxMeanRGB": 3.0415
+    },
+    {
+      "id": "Beagle/Tan/Young/Neat",
+      "pages": 1,
+      "MiB": 10.8723,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.018,
+      "minAlphaIoU": 0.992564,
+      "maxMeanRGB": 3.2198
+    },
+    {
+      "id": "Beagle/Tan/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.8596,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0113,
+      "minAlphaIoU": 0.995269,
+      "maxMeanRGB": 3.1846
+    },
+    {
+      "id": "Beagle/Tricolor/Young/Neat",
+      "pages": 1,
+      "MiB": 10.8723,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0182,
+      "minAlphaIoU": 0.992595,
+      "maxMeanRGB": 3.244
+    },
+    {
+      "id": "Beagle/Tricolor/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.8596,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0115,
+      "minAlphaIoU": 0.995273,
+      "maxMeanRGB": 3.1228
+    },
+    {
+      "id": "Golden/Cream/Young/Neat",
+      "pages": 1,
+      "MiB": 14.9093,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0106,
+      "minAlphaIoU": 0.99256,
+      "maxMeanRGB": 3.2692
+    },
+    {
+      "id": "Golden/Cream/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 28,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.994525,
+      "maxMeanRGB": 3.335
+    },
+    {
+      "id": "Golden/Golden/Young/Neat",
+      "pages": 1,
+      "MiB": 14.9093,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0107,
+      "minAlphaIoU": 0.992576,
+      "maxMeanRGB": 2.8148
+    },
+    {
+      "id": "Golden/Golden/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 28,
+      "maxCentroidShift1xPx": 0.0132,
+      "minAlphaIoU": 0.994566,
+      "maxMeanRGB": 2.7711
+    },
+    {
+      "id": "Golden/Red/Young/Neat",
+      "pages": 1,
+      "MiB": 14.9093,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0106,
+      "minAlphaIoU": 0.992534,
+      "maxMeanRGB": 2.3202
+    },
+    {
+      "id": "Golden/Red/Grown/Neat",
+      "pages": 1,
+      "MiB": 15.75,
+      "peakParts": 28,
+      "maxCentroidShift1xPx": 0.0135,
+      "minAlphaIoU": 0.994564,
+      "maxMeanRGB": 2.3414
+    },
+    {
+      "id": "Shiba/Black/Young/Neat",
+      "pages": 1,
+      "MiB": 11.4439,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0152,
+      "minAlphaIoU": 0.992588,
+      "maxMeanRGB": 3.2721
+    },
+    {
+      "id": "Shiba/Black/Grown/Neat",
+      "pages": 1,
+      "MiB": 13.2846,
+      "peakParts": 26,
+      "maxCentroidShift1xPx": 0.01,
+      "minAlphaIoU": 0.995637,
+      "maxMeanRGB": 3.197
+    },
+    {
+      "id": "Shiba/Cream/Young/Neat",
+      "pages": 1,
+      "MiB": 11.2289,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0156,
+      "minAlphaIoU": 0.99259,
+      "maxMeanRGB": 3.3088
+    },
+    {
+      "id": "Shiba/Cream/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.2813,
+      "peakParts": 22,
+      "maxCentroidShift1xPx": 0.0116,
+      "minAlphaIoU": 0.995453,
+      "maxMeanRGB": 3.2637
+    },
+    {
+      "id": "Shiba/Red/Young/Neat",
+      "pages": 1,
+      "MiB": 11.2289,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0158,
+      "minAlphaIoU": 0.99259,
+      "maxMeanRGB": 3.1637
+    },
+    {
+      "id": "Shiba/Red/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.2813,
+      "peakParts": 22,
+      "maxCentroidShift1xPx": 0.0114,
+      "minAlphaIoU": 0.995504,
+      "maxMeanRGB": 3.1741
+    },
+    {
+      "id": "Shiba/Sable/Young/Neat",
+      "pages": 1,
+      "MiB": 10.3608,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0121,
+      "minAlphaIoU": 0.992571,
+      "maxMeanRGB": 3.257
+    },
+    {
+      "id": "Shiba/Sable/Grown/Neat",
+      "pages": 1,
+      "MiB": 12.3473,
+      "peakParts": 24,
+      "maxCentroidShift1xPx": 0.0106,
+      "minAlphaIoU": 0.995241,
+      "maxMeanRGB": 3.1063
     }
   ]
 }
