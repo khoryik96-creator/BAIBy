@@ -754,18 +754,18 @@ namespace BAIby.Presentation
                 namePlaceholder = Label("Pet Name Placeholder", field, "Name", 30, Secondary, TextAnchor.MiddleLeft,
                     new Vector2(26, 0), Vector2.one, new Vector2(-26, 0));
                 NameField.placeholder = namePlaceholder;
-                // What the pet wears and its colour, each a soft button that steps on.
+                // What the pet wears and its colour, each a soft button that steps on, tall enough for the picture to read.
                 // Each shows its choice as a picture: the pet wearing it, and the colour as a swatch.
                 var wear = ActionButton("Pet collar", nameGroup, 0, 0.29f, 0, 0, () => cycleWear(false), Mist, Ink);
                 wearPicture = new PictureCaption(wear);
-                PlaceFromTop((RectTransform)wear.transform, 0, 0.29f, 200, 278, 0, 5);
+                PlaceFromTop((RectTransform)wear.transform, 0, 0.29f, 200, 306, 0, 5);
                 var colour = ActionButton("Pet collar colour", nameGroup, 0.29f, 0.58f, 0, 0, () => cycleWear(true), Mist, Ink);
                 colourPicture = new PictureCaption(colour);
-                PlaceFromTop((RectTransform)colour.transform, 0.29f, 0.58f, 200, 278, 5, 5);
+                PlaceFromTop((RectTransform)colour.transform, 0.29f, 0.58f, 200, 306, 5, 5);
                 this.adopt = ActionButton("Adopt pet", nameGroup, 0.58f, 1, 0, 0, adopt, Fern, Color.white);
                 this.adopt.GetComponentInChildren<Text>().text = "Welcome home";
                 FitText(this.adopt.GetComponentInChildren<Text>(), 18, 26);
-                PlaceFromTop((RectTransform)this.adopt.transform, 0.58f, 1, 200, 278, 5, 0);
+                PlaceFromTop((RectTransform)this.adopt.transform, 0.58f, 1, 200, 306, 5, 0);
 
                 Feedback = Label("Pet Adoption Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero);
@@ -848,7 +848,7 @@ namespace BAIby.Presentation
                 var extra = Page == 1 ? breedExtra : 0;
                 sheetRoot.offsetMax = new Vector2(sheetRoot.offsetMax.x, baseSheetTop + extra);
                 if (Feedback != null)
-                    PlaceFromTop(Feedback.rectTransform, 0, Page == 1 ? 0.49f : 1, Page == 2 ? 288 : 314 + extra, 378 + extra);
+                    PlaceFromTop(Feedback.rectTransform, 0, Page == 1 ? 0.49f : 1, Page == 2 ? 312 : 314 + extra, 378 + extra);
             }
 
             public void ShowBreeds(Species species, IReadOnlyList<BreedDefinition> breeds, IReadOnlyList<string> statuses,
@@ -1016,10 +1016,13 @@ namespace BAIby.Presentation
                     label.alignment = TextAnchor.MiddleCenter;
                     label.rectTransform.anchorMin = Vector2.zero;
                     label.rectTransform.anchorMax = new Vector2(1, 0);
-                    label.rectTransform.offsetMin = new Vector2(2, 3);
-                    label.rectTransform.offsetMax = new Vector2(-2, 23);
-                    FitText(label, 10, 15);
-                    var frame = Box(name + " Picture", Button.transform, Vector2.zero, Vector2.one, new Vector2(4, 24), new Vector2(-4, -4));
+                    label.rectTransform.offsetMin = new Vector2(2, 2);
+                    label.rectTransform.offsetMax = new Vector2(-2, 26);
+                    // A long name (Domestic shorthair, Norwegian forest cat) takes two lines rather than spilling out.
+                    label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    label.lineSpacing = 0.85f;
+                    FitText(label, 8, 15);
+                    var frame = Box(name + " Picture", Button.transform, Vector2.zero, Vector2.one, new Vector2(4, 26), new Vector2(-4, -4));
                     picture = Surface(frame, Color.white);
                     picture.preserveAspect = true;
                     picture.raycastTarget = false;
