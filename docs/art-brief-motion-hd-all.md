@@ -3,7 +3,8 @@
 **For:** the artist who made the 2× pilot (`art/cat-motion-hd` at `be4bd140`, `art/dog-motion-hd` at `1208dc65`).
 **Why:** the pilot is in the game and the moving cream kitten is now as crisp as its portrait. Every other pet
 still walks on the 1× sheets. On a phone those sheets are stretched about 3.6 times, so their outlines look jagged and
-soft. This brief asks for the same 2× treatment for every other set, plus one change: **draw the belly properly.**
+soft. This brief asks for the same 2× treatment for every other set, plus one change for the cats: **draw the belly
+properly.**
 
 Everything in [the pilot brief](art-brief-motion-hd.md) still applies: same frames, order, timing, pivots, facing and
 measurements, outlines twice as wide with clean anti-aliased edges, and the same packed format, catalog and budget.
@@ -11,8 +12,8 @@ This page lists only what is new.
 
 ## 1. Draw the belly, don't keep the cut-out
 
-The 1× walk and stand frames had the background cut away between the legs with a rough scoop, so the underside of
-the body is a jagged notch. The pilot was made from those frames, so it kept the same arch (cleanly outlined, but
+The 1× cat walk and stand frames had the background cut away between the legs with a rough scoop, so the underside of
+the body is a jagged notch. The cat pilot was made from those frames, so it kept the same arch (cleanly outlined, but
 still a scoop rather than a belly). In this round:
 
 - **The underside is drawn as a belly:** a soft, natural curve from the front legs to the back legs, with the same
@@ -23,10 +24,10 @@ still a scoop rather than a belly). In this round:
 - **The far legs** are drawn behind the body and joined to it, not clipped off where the old cut-out was.
 - **Fur stages:** a Fluffy or Overgrown belly hangs a little lower with soft fur tufts along the outline, but follows
   the same rules.
-- Kittens and puppies matter most: their round bodies make the old scoop most obvious.
+- Kittens matter most: their round bodies make the old scoop most obvious.
 
-This applies to every walk, step and stand frame (cat Sheets and Steps, dog Sheets). Sitting, lying, sleeping and
-moment frames already have a drawn underside: keep them as they are, just sharper.
+This applies to the cats' walk, step and stand frames (Sheets and Steps). Sitting, lying, sleeping and moment frames
+already have a drawn underside, and so do all the dog frames: keep those as they are, just sharper.
 
 ## 2. Redraw at 2×, or upscale and then fix the belly
 
@@ -85,8 +86,8 @@ Overgrown, except Sphynx, Street and Neighborhood, which are Neat only:
 | Shiba | Black, Cream, Red, Sable |
 | Shih Tzu | BlackAndWhite, GoldAndWhite, LiverAndWhite |
 
-**Redo the six pilot sets as well**, with the belly drawn (British Shorthair Cream kitten and grown, Neat and Overgrown;
-Corgi Red puppy and grown, Neat). Only their walk, step and stand frames change.
+**Redo the four cat pilot sets as well**, with the belly drawn (British Shorthair Cream kitten and grown, Neat and
+Overgrown). Only their walk, step and stand frames change. The Corgi pilot sets are fine as they are.
 
 Room stills (cat seated and asleep, dog awake and asleep) at 2× for every design, as in the pilot.
 
@@ -104,11 +105,12 @@ Room stills (cat seated and asleep, dog awake and asleep) at 2× for every desig
 ## Deliver in batches
 
 There are a lot of sets, so send them in batches on the same branches (`art/cat-motion-hd`, `art/dog-motion-hd`), each
-batch a commit that passes `Check.cjs`. The game picks up a set as soon as it is in the catalog. Suggested order, most
+batch a commit that passes `Check.cjs`. Each batch is brought into the game once it lands, so it doesn't have to wait
+for the rest. Suggested order, most
 seen first:
 
 1. **Free pets and the pilot:** Domestic Shorthair, the Street cats and Mixed Breed (every new player starts with one
-   of these), then the redone pilot sets with the belly drawn.
+   of these), then the four redone cat pilot sets.
 2. **Earned breeds:** Tabby, Tuxedo, Siamese, Calico; Golden, Beagle, Shiba. Then the Neighborhood visitors.
 3. **Premium breeds:** Ragdoll, Maine Coon, Bengal, the rest of British Shorthair, Russian Blue, Sphynx, Persian,
    Norwegian Forest Cat; the rest of Corgi, Poodle, Dachshund, Husky, Samoyed, Pomeranian, Dalmatian, Border Collie,
@@ -122,8 +124,8 @@ As for the pilot, with the belly exception:
 
 - Every hash matches, every frame number is present, pages are at most 2048 px and each set is within budget.
 - Put back together and halved, each frame overlays its 1× frame: same pose, place and floor line, alpha overlap at
-  least 0.99 and colour within 6 levels on average. **On walk, step and stand frames the region between the legs
-  under the body is left out of the overlap**, since the belly there is now drawn where the 1× frame had a cut-out.
+  least 0.99 and colour within 6 levels on average. **On the cats' walk, step and stand frames the region between
+  the legs under the body is left out of the overlap**, since the belly there is now drawn where the 1× frame had a cut-out.
 - Played as a walk cycle at 3× zoom, the belly keeps one smooth shape from frame to frame, with no notch or flicker.
 - Outlines are as clean as the portraits', with no halo on light or dark backgrounds.
 - `Review.html` and `Moments.html` (cats) and `Review.html` (dogs) play every new set.
