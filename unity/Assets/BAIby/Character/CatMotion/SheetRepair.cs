@@ -14,7 +14,7 @@ namespace BAIby.Character
         private const byte Opaque = 100;
         private const int LineWidth = 4;
 
-        // Mends the first `count` cells of a sheet `columns` wide, read from its top left.
+        // Tidies the first `count` cells of a sheet `columns` wide, read from its top left.
         public static void Mend(Texture2D texture, int columns, int cellWidth, int cellHeight, int count)
         {
             var pixels = texture.GetPixels32();
@@ -43,52 +43,46 @@ namespace BAIby.Character
                 texture.SetPixels32(pixels);
         }
 
-        // Keeps the drawn arch under the belly, which is how a belly looks from the
-        // side, and only tidies its edge. The cut left that edge jagged, with no outline and a step where the back leg
-        // begins. Per cell: follow the arch's edge across the gap between the legs, smooth it with a moving average (only
-        // ever downwards, so the step fills in and the body is never cut into), fill the sliver down to it in the belly's
-        // colour and draw the outline along it. The arch keeps its own shape from frame to frame, so the belly moves with
-        // the drawing instead of being redrawn differently each frame. True when it changed anything.
-        public static bool TidyCell(Color32[] px, int w, int h)
+        // The gap between the legs on the floor and the arch's edge over it: for each column, the lowest body pixel above
+        // the gap (-1 over a far leg). False when the cell has no such gap.
+        private static bool FindArch(Color32[] px, int w, int h, out int floor, out int footRow, out int gapStart,
+            out int[] under, out bool[] leg)
         {
-            var op = new bool[w * h];
-            var floor = -1;
-            for (var i = 0; i < op.Length; i++)
-            {
-                op[i] = px[i].a >= Opaque;
-                if (op[i])
+            floor = -1;
+            footRow = gapStart = 0;
+            under = null;
+            leg = null;
+            for (var i = 0; i < px.Length; i++)
+                if (px[i].a >= Opaque)
                     floor = i / w;
-            }
-
             if (floor < 12)
                 return false;
-            var footRow = floor - 3;
-            int gapStart = -1, gapEnd = -1, lastFoot = -1;
+            footRow = floor - 3;
+            int start = -1, end = -1, lastFoot = -1;
             for (var x = 0; x < w; x++)
             {
-                if (!op[footRow * w + x])
+                if (px[footRow * w + x].a < Opaque)
                     continue;
-                if (lastFoot >= 0 && x - lastFoot - 1 > gapEnd - gapStart + 1)
+                if (lastFoot >= 0 && x - lastFoot - 1 > end - start + 1)
                 {
-                    gapStart = lastFoot + 1;
-                    gapEnd = x - 1;
+                    start = lastFoot + 1;
+                    end = x - 1;
                 }
 
                 lastFoot = x;
             }
 
-            if (gapStart < 0 || gapEnd - gapStart < 8)
+            if (start < 0 || end - start < 8)
                 return false;
-
-            // The arch's edge over the gap: the lowest body pixel above each column.
-            var n = gapEnd - gapStart + 1;
-            var under = new int[n];
-            for (var x = gapStart; x <= gapEnd; x++)
+            gapStart = start;
+            var n = end - start + 1;
+            under = new int[n];
+            for (var x = start; x <= end; x++)
             {
                 var y = footRow;
-                while (y > 0 && !op[y * w + x])
+                while (y > 0 && px[y * w + x].a < Opaque)
                     y--;
-                under[x - gapStart] = y > 0 ? y : -1;
+                under[x - start] = y > 0 ? y : -1;
             }
 
             // A far leg (drawn behind) that hangs into the gap reads as an edge far below the arch's: those columns take the
@@ -102,7 +96,7 @@ namespace BAIby.Character
             valid.Sort();
             var middle = valid[valid.Count / 2];
             var limit = middle + Mathf.Max(3, (footRow - middle) / 3);
-            var leg = new bool[n];
+            leg = new bool[n];
             for (var i = 0; i < n; i++)
             {
                 if (under[i] > limit)
@@ -111,6 +105,36 @@ namespace BAIby.Character
                     under[i] = -1;
                 }
             }
+
+            return true;
+        }
+
+        // Keeps the drawn arch under the belly, which is how a belly looks from the side, and only tidies its edge. The cut
+        // left that edge jagged and without its outline. Per cell: follow the top of the arch across the gap between the
+        // legs, smooth it with a moving average (only ever downwards, so notches fill in and the body is never cut into),
+        // fill the sliver down to it in the belly's colour and draw the outline along it. Lower down, the arch's sides are
+        // legs and lifted paws, drawn as they should be, and are left alone, so no line is drawn across one. The arch keeps its own shape from frame to frame, so the belly moves with
+        // the drawing instead of being redrawn differently each frame. True when it changed anything.
+        public static bool TidyCell(Color32[] px, int w, int h)
+        {
+            if (!FindArch(px, w, h, out var floor, out var footRow, out var gapStart, out var drawn, out var leg))
+                return false;
+            var op = new bool[w * h];
+            for (var i = 0; i < op.Length; i++)
+                op[i] = px[i].a >= Opaque;
+            var n = drawn.Length;
+            var under = (int[])drawn.Clone();
+
+            // Only the top of the arch is belly. Lower down, the edge is a leg's inner side or a lifted paw, drawn as it
+            // should be: leave those columns alone, so no line is drawn across a leg or a paw.
+            var apex = int.MaxValue;
+            foreach (var y in under)
+                if (y >= 0)
+                    apex = Mathf.Min(apex, y);
+            var depth = apex + Mathf.Max(5, (floor - apex) / 6);
+            for (var i = 0; i < n; i++)
+                if (under[i] > depth)
+                    under[i] = drawn[i] = -1;
 
             int first = -1, lastValid = -1;
             for (var i = 0; i < n; i++)
@@ -165,7 +189,7 @@ namespace BAIby.Character
             var band = new List<Color32>();
             for (var i = 0; i < n; i++)
             {
-                var y = under[i];
+                var y = drawn[i];
                 for (var yy = Mathf.Max(0, y - 9); y >= 0 && yy <= y - 5; yy++)
                     if (op[yy * w + gapStart + i])
                         band.Add(px[yy * w + gapStart + i]);
@@ -186,7 +210,7 @@ namespace BAIby.Character
             {
                 if (edge[i] < 0)
                     continue;
-                top = Mathf.Min(top, leg[i] ? (int)edge[i] : under[i]);
+                top = Mathf.Min(top, leg[i] ? (int)edge[i] : drawn[i]);
                 bottom = Mathf.Max(bottom, (int)edge[i] + 1);
             }
 
@@ -205,7 +229,7 @@ namespace BAIby.Character
                 var e = edge[i];
                 var last = (int)e;
                 // Down to the smoothed edge in the belly's colour (over a far leg, only the line).
-                for (var y = leg[i] ? last + 1 : under[i] + 1; y <= last; y++)
+                for (var y = leg[i] ? last + 1 : drawn[i] + 1; y <= last; y++)
                 {
                     px[y * w + x] = fill;
                     touched[(y - by) * bw + i] = true;
