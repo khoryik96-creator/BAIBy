@@ -28,8 +28,8 @@ namespace BAIby.Character
         public const string DogRemoteBase =
             "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/99bc352eabd7166195d8640cc0edca9c725c4223/art/dog-motion/";
         // The 2x motion art (PackedFrames), for the looks it covers so far (a pilot: the cream British Shorthair and the
-        // red Corgi). Pinned to the commits that delivered it. Every other look, and any device or load where it fails,
-        // keeps the 1x sheets above.
+        // red Corgi). Pinned to the commits that delivered it. Every other look, and any load where it fails, keeps the
+        // 1x sheets above.
         public const string CatHdBase =
             "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/be4bd140bd1813fb3d3f683aaa0ab4e48ba26fb3/art/cat-motion-hd/";
         public const string DogHdBase =
@@ -167,6 +167,21 @@ namespace BAIby.Character
 
         private Sprite At(int index) => packed != null ? packed.Get(index) : frames[index];
 
+        // Where the shown frame's whole 340 by 240 cell is in the world. A 2x frame is cropped to its drawing, so its
+        // renderer's own bounds are smaller than a 1x frame's; this keeps what is placed against the pet (the thought
+        // bubble, hints) where it is for every look.
+        public Bounds CellBounds()
+        {
+            var t = Renderer.transform;
+            float left = -Cell / 2f / PixelsPerUnit, right = Cell / 2f / PixelsPerUnit;
+            float bottom = -Floor / PixelsPerUnit, top = (CellHeight - Floor) / PixelsPerUnit;
+            var bounds = new Bounds(t.TransformPoint(new Vector3(left, bottom, 0)), Vector3.zero);
+            bounds.Encapsulate(t.TransformPoint(new Vector3(right, bottom, 0)));
+            bounds.Encapsulate(t.TransformPoint(new Vector3(left, top, 0)));
+            bounds.Encapsulate(t.TransformPoint(new Vector3(right, top, 0)));
+            return bounds;
+        }
+
         // The loaded sheet is a dog's (DogMotion's 32 poses), not a cat's.
         public bool IsDog => Ready && Shown != null && Shown.dog;
 
@@ -198,10 +213,10 @@ namespace BAIby.Character
                 loading = host.StartCoroutine(Begin(next, nextKey));
         }
 
-        // The 2x frames when the look has them and the device can put them together, else (or when they fail) the 1x.
+        // The 2x frames when the look has them, else (or when they fail) the 1x.
         private IEnumerator Begin(Entry entry, string wanted)
         {
-            var hd = PackedFrames.Supported ? FindHd(entry) : null;
+            var hd = FindHd(entry);
             if (hd != null)
             {
                 yield return LoadPacked(entry, hd, wanted);

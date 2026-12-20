@@ -243,7 +243,7 @@ namespace BAIby.Character
             var shown = side >= .5f && catWalk != null ? catWalk.Renderer : restBlend >= 0.5f ? rest : awake;
             if (room == null || shown == null || shown.sprite == null || !gameObject.activeInHierarchy)
                 return false;
-            var bounds = shown.bounds;
+            var bounds = catWalk != null && shown == catWalk.Renderer && catWalk.IsHd ? catWalk.CellBounds() : shown.bounds;
             var min = room.ToScreen(bounds.min);
             var max = room.ToScreen(bounds.max);
             if (!min.HasValue || !max.HasValue)

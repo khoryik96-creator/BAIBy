@@ -106,9 +106,11 @@ under `art/` and checked by `tests/motion-hd.test.mjs`. What we checked:
 The frames are made with super-resolution from the 1× drawings, so they still have the belly cut-out that the game
 mends at 1×. The game now mends them at 2× as well (SheetRepair at scale 2), so the belly fix carries over.
 
-The game loads these sets through `PackedFrames`: the pages stay on the graphics card and each frame is assembled there
-when shown, into one of three reused 680 × 480 textures. Every other look, a device that can't copy textures on the
-graphics card, and any page that fails its hash keep the 1× sheets. The moment props (mouse, quilt, butterfly, yarn,
+The game loads these sets through `PackedFrames`: on load every frame is put back together in memory, mended, cropped
+to the drawing and kept as its own texture, and the pages are let go. Assembling frames on the graphics card instead
+would need texture copies, which WebGL and many Android phones can't do. Cropped frames take up to about 59 MiB for a
+grown cat and 11 MiB for a Corgi (a 1× cat takes about 34 MiB); while a set loads, its pages take their 38–47 MiB on
+top for a moment. Every other look, and any page that fails its hash, keeps the 1× sheets. The moment props (mouse, quilt, butterfly, yarn,
 ball) now ship at 2×.
 
 **Next:** if the pilot looks right on a phone, the same treatment for the rest of the cat and dog sets, on the same

@@ -9,13 +9,13 @@ namespace BAIby.Character
 {
     // The 2x motion art (art/cat-motion-hd, art/dog-motion-hd, format trimmed-parts-v1). Each 680 by 480 frame is cut
     // into tight parts packed onto a few pages of at most 2048 pixels; a grown cat's frame can be fifty parts across
-    // three pages. The pages stay on the graphics card, and a frame is put together there when it is shown: the parts are
-    // copied onto a cleared frame texture (Graphics.CopyTexture), one of a few kept for the frames shown last, so the
-    // walk's next step costs a few copies and no new memory. The pages of one set fit in 48 MiB for a cat and 16 MiB for
-    // a dog (docs/art-brief-motion-hd.md).
+    // three pages. On load every frame is put back together in memory and kept as its own texture, cropped to the drawing
+    // (up to about 59 MiB for a grown cat and 11 MiB for a dog, against about 34 MiB for a 1x cat), and the pages
+    // are let go. Putting frames together on the graphics card instead would need texture copies, which WebGL and many
+    // Android phones can't do.
     //
-    // The cut-out took the same scoop out of the walk drawings' bellies as at 1x, so those frames are put together once
-    // on load, mended (SheetRepair at scale 2), and what changed is kept as one more small part laid over the rest.
+    // The cut-out took the same scoop out of the walk drawings' bellies as at 1x, so those frames are mended as they are
+    // put together (SheetRepair at scale 2).
     internal sealed class PackedFrames
     {
         public const int Scale = 2;
@@ -23,29 +23,24 @@ namespace BAIby.Character
         public const int Height = 480;
         public const string Format = "trimmed-parts-v1";
         private const int Floor = 54;
-        private const int Slots = 3;
+        // Clear pixels round each cropped frame, so smoothing at its edge blends into nothing.
+        private const int Pad = 2;
 
         private struct Part
         {
             public Texture2D source;
-            // In texture pixels from the bottom left, as CopyTexture counts.
+            // In texture pixels from the bottom left.
             public int sx, sy, w, h, dx, dy;
         }
 
         private readonly List<Part>[] parts;
+        private readonly Sprite[] sprites;
         private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
-        private readonly Texture2D[] slotTextures = new Texture2D[Slots];
-        private readonly Sprite[] slotSprites = new Sprite[Slots];
-        private readonly int[] slotFrames = new int[Slots];
-        private readonly int[] slotUsed = new int[Slots];
-        private Texture2D blank;
-        private int clock;
 
         private PackedFrames(int frameCount)
         {
             parts = new List<Part>[frameCount];
-            for (var i = 0; i < Slots; i++)
-                slotFrames[i] = -1;
+            sprites = new Sprite[frameCount];
         }
 
         // The standing and seated poses' drawn size, in 1x pixels (as CatWalk measures its 1x sheets).
@@ -53,10 +48,7 @@ namespace BAIby.Character
         public float StandLength { get; private set; }
         public float SeatHeight { get; private set; }
 
-        // This device can copy between textures on the graphics card (WebGL 2, OpenGL ES 3, Metal, Vulkan all can).
-        public static bool Supported => (SystemInfo.copyTextureSupport & UnityEngine.Rendering.CopyTextureSupport.Basic) != 0;
-
-        public bool Has(int index) => index >= 0 && index < parts.Length && parts[index] != null;
+        public bool Has(int index) => index >= 0 && index < sprites.Length && sprites[index] != null;
 
         // All of the frames from `first` up to `first + count` are there.
         public bool HasAll(int first, int count)
@@ -67,34 +59,9 @@ namespace BAIby.Character
             return true;
         }
 
-        // A frame put together on one of the frame textures, at 200 pixels per unit (the same size as a 1x frame), pivoted
-        // on the floor line; null when the set has no such frame. The sprite stays this frame until a few other frames
-        // have been asked for, which is all a renderer that asks for its frame every update needs.
-        public Sprite Get(int index)
-        {
-            if (!Has(index))
-                return null;
-            var slot = 0;
-            for (var i = 0; i < Slots; i++)
-            {
-                if (slotFrames[i] == index)
-                {
-                    slotUsed[i] = ++clock;
-                    return slotSprites[i];
-                }
-
-                if (slotUsed[i] < slotUsed[slot])
-                    slot = i;
-            }
-
-            var target = slotTextures[slot];
-            Graphics.CopyTexture(blank, target);
-            foreach (var part in parts[index])
-                Graphics.CopyTexture(part.source, 0, 0, part.sx, part.sy, part.w, part.h, target, 0, 0, part.dx, part.dy);
-            slotFrames[slot] = index;
-            slotUsed[slot] = ++clock;
-            return slotSprites[slot];
-        }
+        // A frame at 200 pixels per unit (the same size on screen as a 1x frame), pivoted on the floor line at the cell's
+        // middle like a 1x frame; null when the set has no such frame.
+        public Sprite Get(int index) => Has(index) ? sprites[index] : null;
 
         public void Dispose()
         {
@@ -102,60 +69,55 @@ namespace BAIby.Character
                 if (asset != null)
                     UnityEngine.Object.Destroy(asset);
             assets.Clear();
+            Array.Clear(sprites, 0, sprites.Length);
         }
 
         // Builds a set from its fetched pages and maps (bytes in the catalog's order), checking each against its hash.
         // `atlases` gives each logical atlas's first frame index and count; `mend` lists the frame indices to mend and
         // `stand`, `seat` the poses to measure. Hands back null (and logs why) when anything does not add up, so the 1x
-        // sheets can be used instead. A coroutine: it pauses between frames while mending.
+        // sheets can be used instead. A coroutine: it pauses every few frames.
         public static IEnumerator Build(PackedEntry entry, byte[][] pages, byte[][] maps, int frameCount,
             IReadOnlyDictionary<string, (int first, int count)> atlases, int[] mend, int stand, int seat,
             Action<PackedFrames> done)
         {
-            PackedFrames built = null;
+            var built = new PackedFrames(frameCount);
+            var cell = new Color32[Width * Height];
             try
             {
-                built = new PackedFrames(frameCount);
                 built.Read(entry, pages, maps, atlases);
-                // Measured before mending: a mend's part is not kept in memory, and the belly does not change the size.
-                built.Measure(stand, seat, new Color32[Width * Height]);
+                built.Measure(stand, seat, cell);
             }
             catch (Exception error)
             {
                 Debug.LogWarning("The HD motion art for " + entry.id + " could not be used: " + error.Message);
-                built?.Dispose();
+                built.Dispose();
                 done(null);
                 yield break;
             }
 
-            var cell = new Color32[Width * Height];
-            var before = new Color32[Width * Height];
-            for (var k = 0; k < mend.Length; k++)
+            var mended = new HashSet<int>(mend);
+            for (var index = 0; index < frameCount; index++)
             {
+                if (built.parts[index] == null)
+                    continue;
                 try
                 {
-                    built.Mend(mend[k], cell, before);
+                    built.Unpack(index, cell, mended.Contains(index));
                 }
                 catch (Exception error)
                 {
-                    Debug.LogWarning("An HD frame for " + entry.id + " could not be mended: " + error.Message);
+                    Debug.LogWarning("The HD motion art for " + entry.id + " could not be unpacked: " + error.Message);
+                    built.Dispose();
+                    done(null);
+                    yield break;
                 }
 
-                if (k % 4 == 3)
+                if (index % 6 == 5)
                     yield return null;
             }
 
-            try
-            {
-                built.Finish();
-                done(built);
-            }
-            catch (Exception error)
-            {
-                Debug.LogWarning("The HD motion art for " + entry.id + " could not be finished: " + error.Message);
-                built.Dispose();
-                done(null);
-            }
+            built.ReleasePages();
+            done(built);
         }
 
         private readonly List<Texture2D> pageTextures = new List<Texture2D>();
@@ -173,7 +135,7 @@ namespace BAIby.Character
                     throw new InvalidOperationException(page.file + " does not match its hash.");
                 var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "HD motion " + page.file };
                 assets.Add(texture);
-                // Readable for now: the walk frames are mended from it, then Finish lets the copy in memory go.
+                // Readable: the frames are put together from its pixels, then it goes (ReleasePages).
                 if (!texture.LoadImage(pages[p], false))
                     throw new InvalidOperationException(page.file + " is not a readable PNG.");
                 if (texture.format != TextureFormat.RGBA32 || texture.width != page.width || texture.height != page.height)
@@ -207,8 +169,7 @@ namespace BAIby.Character
             }
         }
 
-        // Puts a frame together in memory, top row first (as SheetRepair reads a cell), from the pages while they are
-        // still readable (before Finish, and before the frame has a mend's part).
+        // Puts a frame together in memory, top row first (as SheetRepair reads a cell).
         private void Assemble(int index, Color32[] cell)
         {
             Array.Clear(cell, 0, cell.Length);
@@ -226,42 +187,67 @@ namespace BAIby.Character
             }
         }
 
-        private void Mend(int index, Color32[] cell, Color32[] before)
+        // Puts a frame together (mending its belly when asked), crops it to the drawing and keeps it as a sprite.
+        private void Unpack(int index, Color32[] cell, bool mend)
         {
-            if (!Has(index))
-                return;
             Assemble(index, cell);
-            Array.Copy(cell, before, cell.Length);
-            if (!SheetRepair.MendCell(cell, Width, Height, Scale))
-                return;
+            if (mend)
+                SheetRepair.MendCell(cell, Width, Height, Scale);
             int left = Width, right = -1, top = Height, bottom = -1;
             for (var y = 0; y < Height; y++)
             {
+                var row = y * Width;
                 for (var x = 0; x < Width; x++)
                 {
-                    var a = cell[y * Width + x];
-                    var b = before[y * Width + x];
-                    if (a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a)
+                    if (cell[row + x].a == 0)
                         continue;
-                    left = Mathf.Min(left, x);
-                    right = Mathf.Max(right, x);
-                    top = Mathf.Min(top, y);
-                    bottom = Mathf.Max(bottom, y);
+                    if (x < left) left = x;
+                    if (x > right) right = x;
+                    if (y < top) top = y;
+                    bottom = y;
                 }
             }
 
             if (right < 0)
-                return;
+                left = right = top = bottom = 0;
+            left = Mathf.Max(0, left - Pad);
+            top = Mathf.Max(0, top - Pad);
+            right = Mathf.Min(Width - 1, right + Pad);
+            bottom = Mathf.Min(Height - 1, bottom + Pad);
             int w = right - left + 1, h = bottom - top + 1;
-            var patch = new Color32[w * h];
+            var pixels = new Color32[w * h];
+            // Texture rows run bottom up.
             for (var row = 0; row < h; row++)
-                Array.Copy(cell, (bottom - row) * Width + left, patch, row * w, w);
-            var texture = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "HD motion mend " + index };
+                Array.Copy(cell, (bottom - row) * Width + left, pixels, row * w, w);
+            var texture = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                name = "HD motion " + index,
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
             assets.Add(texture);
-            texture.SetPixelData(patch, 0);
+            texture.SetPixelData(pixels, 0);
             texture.Apply(false, true);
-            // Laid over the frame's other parts, so it goes last.
-            parts[index].Add(new Part { source = texture, sx = 0, sy = 0, w = w, h = h, dx = left, dy = Height - 1 - bottom });
+            // The cell's floor point (the middle, 54 pixels up), measured from the crop's bottom left.
+            var pivot = new Vector2((Width / 2f - left) / w, (Floor - (Height - 1 - bottom)) / (float)h);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, w, h), pivot, CatWalk.PixelsPerUnit * Scale, 0,
+                SpriteMeshType.FullRect);
+            sprite.name = texture.name;
+            assets.Add(sprite);
+            sprites[index] = sprite;
+        }
+
+        // The pages are only needed while the frames are put together.
+        private void ReleasePages()
+        {
+            foreach (var page in pageTextures)
+            {
+                assets.Remove(page);
+                UnityEngine.Object.Destroy(page);
+            }
+
+            pageTextures.Clear();
+            Array.Clear(parts, 0, parts.Length);
         }
 
         private void Measure(int stand, int seat, Color32[] cell)
@@ -301,42 +287,6 @@ namespace BAIby.Character
 
             return new Vector2(right < 0 ? 220 : (right - left) / (float)Scale,
                 top < 0 ? 150 : (top - Mathf.Max(bottom, Floor - 4 * Scale)) / (float)Scale);
-        }
-
-        // The memory copies of the pages go (they live on the graphics card from here), and the frame textures are made.
-        private void Finish()
-        {
-            foreach (var page in pageTextures)
-                page.Apply(false, true);
-
-            pageTextures.Clear();
-            blank = NewFrameTexture("HD motion blank");
-            blank.SetPixelData(new Color32[Width * Height], 0);
-            blank.Apply(false, true);
-            for (var i = 0; i < Slots; i++)
-            {
-                var texture = NewFrameTexture("HD motion frame " + i);
-                texture.SetPixelData(new Color32[Width * Height], 0);
-                texture.Apply(false, true);
-                slotTextures[i] = texture;
-                var sprite = Sprite.Create(texture, new Rect(0, 0, Width, Height), new Vector2(.5f, Floor / (float)Height),
-                    CatWalk.PixelsPerUnit * Scale, 0, SpriteMeshType.FullRect);
-                sprite.name = texture.name;
-                assets.Add(sprite);
-                slotSprites[i] = sprite;
-            }
-        }
-
-        private Texture2D NewFrameTexture(string name)
-        {
-            var texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false)
-            {
-                name = name,
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear,
-            };
-            assets.Add(texture);
-            return texture;
         }
 
         private static bool Matches(byte[] bytes, string sha256)
