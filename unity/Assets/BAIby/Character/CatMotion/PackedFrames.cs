@@ -29,6 +29,8 @@ namespace BAIby.Character
         private struct Part
         {
             public Texture2D source;
+            // The page decoded as ARGB32 (WebGL does), so each pixel's bytes are a, r, g, b.
+            public bool argb;
             // In texture pixels from the bottom left.
             public int sx, sy, w, h, dx, dy;
         }
@@ -138,9 +140,10 @@ namespace BAIby.Character
                 // Readable: the frames are put together from its pixels, then it goes (ReleasePages).
                 if (!texture.LoadImage(pages[p], false))
                     throw new InvalidOperationException(page.file + " is not a readable PNG.");
-                if (texture.format != TextureFormat.RGBA32 || texture.width != page.width || texture.height != page.height)
+                var argb = texture.format == TextureFormat.ARGB32;
+                if (!argb && texture.format != TextureFormat.RGBA32 || texture.width != page.width || texture.height != page.height)
                     throw new InvalidOperationException(page.file + " is " + texture.width + " by " + texture.height + " " +
-                        texture.format + ", not " + page.width + " by " + page.height + " RGBA32.");
+                        texture.format + ", not " + page.width + " by " + page.height + " RGBA32 or ARGB32.");
                 texture.wrapMode = TextureWrapMode.Clamp;
                 texture.filterMode = FilterMode.Bilinear;
                 pageTextures.Add(texture);
@@ -158,6 +161,7 @@ namespace BAIby.Character
                     (parts[index] ?? (parts[index] = new List<Part>())).Add(new Part
                     {
                         source = texture,
+                        argb = argb,
                         sx = rect.x,
                         sy = texture.height - rect.y - rect.h,
                         w = rect.w,
@@ -183,6 +187,12 @@ namespace BAIby.Character
                     var from = (part.sy + part.h - 1 - row) * width + part.sx;
                     var to = (Height - 1 - (part.dy + part.h - 1 - row)) * Width + part.dx;
                     Unity.Collections.NativeArray<Color32>.Copy(data, from, cell, to, part.w);
+                    if (part.argb)
+                        for (var x = to; x < to + part.w; x++)
+                        {
+                            var c = cell[x];
+                            cell[x] = new Color32(c.g, c.b, c.a, c.r);
+                        }
                 }
             }
         }
