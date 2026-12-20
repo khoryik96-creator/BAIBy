@@ -222,6 +222,13 @@ namespace BAIby.Presentation
             if (companion?.PetState == null)
                 return;
 
+            if (petSlot != companion.Slot)
+            {
+                petTouch = false;
+                boopTimes.Clear();
+                petStage?.ResetState();
+            }
+
             petSlot = companion.Slot;
             shownSpecies = companion.PetState.Species;
             view = HouseholdView.PetRoom;

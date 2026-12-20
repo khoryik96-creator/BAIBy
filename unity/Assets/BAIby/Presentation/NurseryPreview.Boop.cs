@@ -142,14 +142,17 @@ namespace BAIby.Presentation
             lastBoop = now;
             if (petTouchOnPet)
             {
+                if (petStage.TrySwat(at))
+                    return;
                 boopTimes.Enqueue(now);
                 while (boopTimes.Count > 0 && now - boopTimes.Peek() > BoopWindow)
                     boopTimes.Dequeue();
                 if (boopTimes.Count >= BoopsTooMany && petStage.Feeling == BAIby.Character.PetFeeling.None)
                 {
                     boopTimes.Clear();
-                    petStage.Boop();
                     petStage.Feel(BAIby.Character.PetFeeling.Angry, 2.6f);
+                    if (!petStage.TrySwat(at))
+                        petStage.Boop();
                     return;
                 }
 

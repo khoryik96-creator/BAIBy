@@ -12,5 +12,6 @@
     <Compile Include="../../unity/Assets/BAIby/Simulation/Care/*.cs" />
     <Compile Include="../../unity/Assets/BAIby/Simulation/Pets/*.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/Appearance/*.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatSwat.cs" />
   </ItemGroup>
 </Project>
