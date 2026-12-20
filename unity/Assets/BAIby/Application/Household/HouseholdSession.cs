@@ -111,6 +111,7 @@ namespace BAIby.Application
         private int homeBuilt;
         private int neighboursMet;
         private ShelterRecord shelter = ShelterRecord.Empty;
+        private WishRecord wish;
         private JourneyRecord journey = JourneyRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
         private readonly Dictionary<int, TraitRecord> traits = new Dictionary<int, TraitRecord>();
@@ -923,6 +924,92 @@ namespace BAIby.Application
             return area;
         }
 
+        // Pet Wish (PetWish, docs/gacha.md): the household's record. Until its welcome or first pull is saved it is a fresh
+        // one with a new seed; from then on the saved seed and pull count decide every draw.
+        public WishRecord Wish => wish ?? (wish = WishRecord.Start(NewWishSeed()));
+
+        private ulong NewWishSeed() => unchecked((ulong)now().UtcTicks * 0x9E3779B97F4A7C15UL ^ (ulong)Guid.NewGuid().GetHashCode());
+
+        // The welcome draw: one pet from a shortlist of 1 Super premium, 1 Exotic and 3 Rare (PetWish.ShortlistProblem
+        // says why one can't be used). The result is saved before it is returned, so closing the app can't redraw it.
+        public PetBreed WishWelcome(IReadOnlyList<PetBreed> shortlist)
+        {
+            var (next, breed) = PetWish.Welcome(Wish, pets.Catalog, shortlist);
+            CommitWish(next, progress);
+            return breed;
+        }
+
+        // Pulls once or ten times with stars (50 a pull, 450 for ten). Saved before the results are returned.
+        public WishPull PullWithStars(bool ten)
+        {
+            if (!Wish.WelcomeDone)
+                return new WishPull(WishPullStatus.NoWelcome, Array.Empty<WishResult>());
+            var cost = ten ? PetWish.StarsPerTenPulls : PetWish.StarsPerPull;
+            var current = ProgressRules.On(progress, PetCareDays.DayNumber(now()));
+            if (current.Stars < cost)
+                return new WishPull(WishPullStatus.NotEnoughStars, Array.Empty<WishResult>());
+            var paid = new CarerProgress(current.Stars - cost, current.LifetimeStars, current.Day, current.CareStarsToday,
+                current.Goals, current.BonusTaken, current.PlayStarsToday);
+            IReadOnlyList<WishResult> results;
+            WishRecord next;
+            if (ten)
+            {
+                (next, results) = PetWish.PullTen(Wish, pets.Catalog);
+            }
+            else
+            {
+                var (one, result) = PetWish.Pull(Wish, pets.Catalog);
+                next = one;
+                results = new[] { result };
+            }
+
+            CommitWish(next, paid);
+            return new WishPull(WishPullStatus.Done, results);
+        }
+
+        // Spends Paw sparkles on a Wish pet the household doesn't have, or on the next coat of one it does. Null when it
+        // can't (too few sparkles, every coat owned, or not a Wish breed).
+        public WishResult ExchangeSparkles(PetBreed breed)
+        {
+            var exchanged = PetWish.Exchange(Wish, pets.Catalog, breed);
+            if (exchanged == null)
+                return null;
+            CommitWish(exchanged.Value.Record, progress);
+            return exchanged.Value.Result;
+        }
+
+        // The coats the household can dress a pet of this breed in: a Wish breed's unlocked skins, or every coat of others.
+        public IReadOnlyList<PetCoat> CoatsFor(PetBreed breed)
+        {
+            if (!pets.Catalog.TryGet(breed, out var definition))
+                return Array.Empty<PetCoat>();
+            return IsWishOnly(breed) ? PetWish.Skins(Wish, definition) : definition.Coats;
+        }
+
+        // A Wish breed the household didn't unlock the old way (progress or a purchase). Such a pet comes home in its
+        // unlocked coats and wears nothing; a breed unlocked the old way keeps every choice it had (docs/gacha.md).
+        public bool IsWishOnly(PetBreed breed) =>
+            PetWish.IsWish(breed) &&
+            !PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts());
+
+        private void CommitWish(WishRecord next, CarerProgress paid)
+        {
+            var wishBefore = wish;
+            var progressBefore = progress;
+            wish = next;
+            progress = paid;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                wish = wishBefore;
+                progress = progressBefore;
+                throw;
+            }
+        }
+
         // Volunteering at Little Paws Rescue (Shelter): the record, and whether today's visit is still to come.
         public ShelterRecord Shelter => shelter;
         public bool CanVisitShelter => Simulation.Pets.Shelter.CanVisit(shelter, PetCareDays.DayNumber(now()));
@@ -1525,12 +1612,14 @@ namespace BAIby.Application
 
         // Owned or earned, whether or not the art has shipped.
         public bool IsBreedUnlocked(PetBreed breed) =>
-            PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts());
+            PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts()) ||
+            PetWish.IsWish(breed) && Wish.Owns(breed);
 
         // Unlocked and its art is available now.
         public bool CanAdoptBreed(PetBreed breed) =>
             PetIds.IsDefined(breed) && pets.Catalog.TryGet(breed, out _) &&
-            PetUnlocks.CanAdopt(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts());
+            (PetUnlocks.CanAdopt(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts()) ||
+                PetWish.IsWish(breed) && Wish.Owns(breed));
 
         // Every goal met while developer mode unlocks earned breeds; otherwise the household's real progress.
         private SpeciesGoalProgress UnlockProgress(Species species) =>
@@ -2268,6 +2357,7 @@ namespace BAIby.Application
             homeBuilt = manifest.HomeBuilt;
             neighboursMet = manifest.NeighboursMet;
             shelter = manifest.Shelter;
+            wish = manifest.Wish;
             journey = manifest.Journey;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
@@ -2449,6 +2539,8 @@ namespace BAIby.Application
                 manifest = manifest.WithNeighboursMet(neighboursMet);
             if (!shelter.IsEmpty)
                 manifest = manifest.WithShelter(shelter);
+            if (wish != null && !wish.IsEmpty)
+                manifest = manifest.WithWish(wish);
             if (!journey.IsEmpty)
                 manifest = manifest.WithJourney(journey);
             var keptMinds = new Dictionary<int, Personality>();

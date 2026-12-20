@@ -134,6 +134,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Rescue:
                     RescueBack();
                     break;
+                case HouseholdView.Wish:
+                    WishBack();
+                    break;
                 case HouseholdView.Shop:
                     ShowGoals();
                     break;

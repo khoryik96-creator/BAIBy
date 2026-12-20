@@ -37,7 +37,8 @@ namespace BAIby.Character
     {
         private const string Art = "BAIby/Pets/";
         private const float PixelsPerUnit = 100;
-        private const int CachedPortraits = 12;
+        // Enough for the Pet Wish shortlist's cards (14 today) and a few more.
+        private const int CachedPortraits = 18;
         private const float CueDuration = 2.2f;
         private const float NapDuration = 3.6f;
 

@@ -673,5 +673,11 @@
     "ToyBox": 1,
     "StarJar": 2,
     "CuddleCushion": 3
+  },
+  "WishTier": {
+    "Basic": 0,
+    "Rare": 1,
+    "Exotic": 2,
+    "SuperPremium": 3
   }
 }
