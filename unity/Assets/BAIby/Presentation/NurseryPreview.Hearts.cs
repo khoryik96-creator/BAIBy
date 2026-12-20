@@ -20,7 +20,8 @@ namespace BAIby.Presentation
 
             var colour = icon == "Star" ? new Color(0.96f, 0.72f, 0.2f, 1) : new Color(0.93f, 0.45f, 0.55f, 1);
             // From the pet's head wherever it has walked to; from the middle of the room for the baby.
-            var petShown = view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.Certificate;
+            var petShown = view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.Certificate ||
+                view == HouseholdView.Wish;
             var origin = petShown && petStage != null && petStage.TryGetScreenRect(out var pet)
                 ? HintLocal(new Vector2(pet.center.x, pet.yMax - pet.height * 0.2f))
                 : HintPoint(new Vector2(0.5f, 0.55f));

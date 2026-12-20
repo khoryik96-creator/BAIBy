@@ -94,7 +94,14 @@ namespace BAIby.Presentation
                 draftCoat = household.PetCatalog.Get(draftBreed).DefaultCoat;
             }
 
-            // Little Paws Rescue first; its "choose a breed yourself" opens the breed picker.
+            // A household's first cat or dog starts with the Pet Wish welcome (docs/gacha.md); otherwise Little Paws Rescue
+            // first, whose "choose a breed yourself" opens the breed picker.
+            if ((species == Species.Cat || species == Species.Dog) && !household.Wish.WelcomeDone)
+            {
+                ShowWish(fromAdoption: true);
+                return;
+            }
+
             ShowRescue(species);
         }
 
@@ -115,6 +122,12 @@ namespace BAIby.Presentation
 
         private void CycleAdoptionWear(bool colour)
         {
+            if (household.IsWishOnly(draftBreed))
+            {
+                petAdoption.Feedback.text = "Pets from Pet Wish come home in their basic look. New coats come from finding them again.";
+                return;
+            }
+
             var next = colour ? NextAccent(DraftLook()) : NextWear(DraftLook(), household.PetCatalog);
             draftWear = next.Accessory;
             draftAccent = next.AccessoryAccent;
@@ -163,7 +176,13 @@ namespace BAIby.Presentation
 
             petAdoption.ShowSpecies(draftSpecies);
             petAdoption.ShowBreeds(draftSpecies, breeds, statuses, unlocked, draftBreed);
-            petAdoption.ShowCoats(catalog.Get(draftBreed).Coats, draftCoat);
+            // A Wish pet offers only the coats the household has unlocked (its basic coat at first).
+            var coats = household.CoatsFor(draftBreed);
+            if (coats.Count == 0)
+                coats = new[] { catalog.Get(draftBreed).DefaultCoat };
+            if (IndexOfCoat(coats, draftCoat) < 0)
+                draftCoat = coats[0];
+            petAdoption.ShowCoats(coats, draftCoat);
             var adoptable = household.CanAdoptBreed(draftBreed);
             petAdoption.ShowBreedDetail(DescribeBreed(catalog.Get(draftBreed), adoptable), adoptable);
             var look = DraftLook();
@@ -188,7 +207,9 @@ namespace BAIby.Presentation
 
         private PetAppearance DraftLook()
         {
-            var wear = household.PetCatalog.Get(PetIds.SpeciesOf(draftBreed)).Offers(draftWear) ? draftWear : PetAccessory.None;
+            // A Wish pet comes home with nothing to wear (docs/gacha.md).
+            var wear = !household.IsWishOnly(draftBreed) && household.PetCatalog.Get(PetIds.SpeciesOf(draftBreed)).Offers(draftWear)
+                ? draftWear : PetAccessory.None;
             return new PetAppearance(draftBreed, draftCoat, null, wear, draftAccent);
         }
 
@@ -287,6 +308,7 @@ namespace BAIby.Presentation
             choice.Root.SetActive(view == HouseholdView.Choose);
             petAdoption.Root.SetActive(view == HouseholdView.PetAdoption);
             rescue.Root.SetActive(view == HouseholdView.Rescue);
+            wishPanel?.Root.SetActive(view == HouseholdView.Wish);
             homeReady.Root.SetActive(view == HouseholdView.HomeReady);
             certificate.Root.SetActive(view == HouseholdView.Certificate);
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);
@@ -301,7 +323,7 @@ namespace BAIby.Presentation
             // The certificate always shows the pet it is for: the draft while it is signed, then the adopted pet (never the
             // household's active pet, which may be another one).
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady || view == HouseholdView.Certificate;
+                view == HouseholdView.HomeReady || view == HouseholdView.Certificate || view == HouseholdView.Wish;
             var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)
@@ -324,7 +346,7 @@ namespace BAIby.Presentation
                     petStage.Show(ShownPet(certified.Appearance), household.PetCatalog, certified.Stage, false, FurOf(petSlot));
             }
             // Portraits stay while Home, the pet picker or a pet's journal (its photos) is on screen.
-            if (view != HouseholdView.Home && view != HouseholdView.Journal && view != HouseholdView.PetAdoption &&
+            if (view != HouseholdView.Home && view != HouseholdView.Journal && view != HouseholdView.PetAdoption && view != HouseholdView.Wish &&
                 !(view == HouseholdView.PetRoom && petPanel == PetPanel.Journal))
                 petStage.ReleasePortraits();
             if (petInRoom)
@@ -346,10 +368,20 @@ namespace BAIby.Presentation
         private Sprite PetPortrait(PetState state) =>
             state == null || household == null ? null : petStage.PortraitFor(ShownPet(state.Appearance), household.PetCatalog, state.Stage);
 
+        private static int IndexOfCoat(IReadOnlyList<PetCoat> coats, PetCoat coat)
+        {
+            for (var i = 0; i < coats.Count; i++)
+                if (coats[i] == coat)
+                    return i;
+            return -1;
+        }
+
         private string BreedStatus(BreedDefinition breed, bool unlocked)
         {
             if (!breed.AvailableNow)
                 return "Soon";
+            if (household.IsWishOnly(breed.Breed))
+                return unlocked ? "Owned" : "Wish";
             switch (breed.Unlock)
             {
                 case BreedUnlock.Free: return "Free";
@@ -363,6 +395,10 @@ namespace BAIby.Presentation
             var name = BreedName(breed.Breed);
             if (!breed.AvailableNow)
                 return $"{name} · Arriving soon. Its long, low body needs new art, so it's still on its way.";
+            if (household.IsWishOnly(breed.Breed) && PetWish.TierOf(breed.Breed) is WishTier tier)
+                return adoptable
+                    ? $"{name} · {TierName(tier)}, from Pet Wish. New coats come from finding it again."
+                    : $"{name} · {TierName(tier)}. Find it with Pet Wish, in a room's Play tab.";
             switch (breed.Unlock)
             {
                 case BreedUnlock.Free:

@@ -383,6 +383,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The household's Pet Wish (PetWish): its draw seed, pulls, guarantees, copies and sparkles. Saved once it starts.
+        public WishRecord Wish { get; private set; }
+
+        public HouseholdManifest WithWish(WishRecord wish)
+        {
+            var copy = Copy();
+            copy.Wish = wish;
+            return copy;
+        }
+
         // The household's volunteering at Little Paws Rescue (Shelter). Saved once it starts.
         public ShelterRecord Shelter { get; private set; } = ShelterRecord.Empty;
 
@@ -508,6 +518,7 @@ namespace BAIby.Application
                 Palettes = Palettes,
                 Upgrades = Upgrades,
                 HomeBuilt = HomeBuilt,
+                Wish = Wish,
                 Shelter = Shelter,
                 Journey = Journey,
                 Personalities = Personalities,
