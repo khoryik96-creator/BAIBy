@@ -18,16 +18,45 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         private PremiumPanel premiumPanel;
+        // Where the shop's Done goes: Settings when it was opened there, else the Home or room its Shop button is on.
+        private HouseholdView premiumReturn = HouseholdView.Settings;
 
         private void BuildPremiumPanel() =>
-            premiumPanel = new PremiumPanel(Tray("Premium Panel", false, PremiumPanel.Height), ShowSettings, TapPremium, RestorePremium,
+            premiumPanel = new PremiumPanel(Tray("Premium Panel", false, PremiumPanel.Height), ClosePremium, TapPremium, RestorePremium,
                 ShopPortrait);
 
-        private void ShowPremium()
+        private void ShowPremium() => ShowPremiumFrom(HouseholdView.Settings);
+
+        // The Shop buttons on Home and in a room's Style tab: the grown-up's sum first, then back to that screen.
+        private void OpenShop()
+        {
+            var back = view;
+            RequestGate(() => ShowPremiumFrom(back));
+        }
+
+        // The Tricks sheet's Showtime button: the shop opens on the species' pets, where its Showtime pack is.
+        private void OpenShopAt(Species species)
+        {
+            premiumPanel.Aim(ShopShelf.Pets, species);
+            OpenShop();
+        }
+
+        private void ClosePremium()
+        {
+            var back = premiumReturn;
+            premiumReturn = HouseholdView.Settings;
+            if (back == HouseholdView.Settings)
+                ShowSettings();
+            else
+                ReturnTo(back);
+        }
+
+        private void ShowPremiumFrom(HouseholdView back)
         {
             if (household == null)
                 return;
 
+            premiumReturn = back;
             view = HouseholdView.Premium;
             ApplyHouseholdView();
             premiumPanel.Show(Owned, household.PetCatalog, playtest);
@@ -58,7 +87,7 @@ namespace BAIby.Presentation
             if (premiumPanel.InDetail)
                 premiumPanel.CloseDetail();
             else
-                ShowSettings();
+                ClosePremium();
         }
 
         // The item page's button.
@@ -80,7 +109,7 @@ namespace BAIby.Presentation
             // and something really owned stays.
             if (ownership == ShopOwnership.Included)
             {
-                premiumPanel.Feedback.text = $"Already in your {PremiumCatalog.IncludedIn(Owned, offer, catalog)?.Title}.";
+                premiumPanel.Feedback.text = $"Already in your {PremiumCatalog.IncludedIn(Owned, offer, catalog)?.Title ?? "earlier purchase"}.";
                 return;
             }
 
@@ -168,6 +197,7 @@ namespace BAIby.Presentation
             private IPlaytestUnlocks playtest;
             private int shelf;
             private int speciesIndex;
+            private Species? aimSpecies;
             private IReadOnlyList<PremiumOffer> shown = Array.Empty<PremiumOffer>();
 
             public GameObject Root { get; }
@@ -253,12 +283,30 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
+            // The next Show opens on this shelf (and species, on Pets).
+            public void Aim(ShopShelf target, Species? kind)
+            {
+                shelf = (int)target;
+                aimSpecies = kind;
+            }
+
             public void Show(IEntitlements owned, PetCatalog catalog, IPlaytestUnlocks playtest)
             {
                 this.owned = owned;
                 this.catalog = catalog;
                 this.playtest = playtest;
                 species = PremiumCatalog.PetSpecies(catalog);
+                if (aimSpecies is Species aimed)
+                {
+                    var at = -1;
+                    for (var i = 0; i < species.Count; i++)
+                        if (species[i] == aimed)
+                            at = i;
+                    if (at >= 0)
+                        speciesIndex = at;
+                    aimSpecies = null;
+                }
+
                 BuildChips();
                 page.Root.SetActive(false);
                 shelfPage.SetActive(true);
@@ -539,7 +587,7 @@ namespace BAIby.Presentation
                         buttonLabel.text = testBuild && playtest.Owns(offer.ProductId) ? "Remove (test)" : monthly ? "Active" : "Owned";
                         break;
                     case ShopOwnership.Included:
-                        buttonLabel.text = "In your " + included?.Title;
+                        buttonLabel.text = "In your " + (included?.Title ?? "earlier purchase");
                         break;
                     default:
                         buttonLabel.text = (monthly ? "Start plan · " : "Get it · ") + offer.PriceLine;
@@ -613,6 +661,15 @@ namespace BAIby.Presentation
                     case ShopArt.Slots:
                         Disc(Paper, 0.5f, 0.5f, big ? 180 : 110);
                         Icon("HomeAdd", FernDeep, 0.5f, 0.5f, big ? 100 : 60);
+                        break;
+                    case ShopArt.Tricks:
+                        // A free breed of the species, with a star for the show.
+                        if (offer.Breeds.Count > 0)
+                            Fit(portrait(offer.Breeds[0], PetAccessory.None, Outfit.Sage), 0.04f, 0.02f, 0.78f, 0.98f);
+                        Disc(EnergyRing, 0.8f, 0.72f, big ? 96 : 58);
+                        Icon("Star", Color.white, 0.8f, 0.72f, big ? 58 : 34);
+                        Disc(Paper, 0.84f, 0.3f, big ? 76 : 46);
+                        Icon("Paw", FernDeep, 0.84f, 0.3f, big ? 46 : 28);
                         break;
                 }
 

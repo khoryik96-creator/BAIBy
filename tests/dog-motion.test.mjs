@@ -32,5 +32,5 @@ test('the ball for fetch ships with the props, and the game fetches the pack fro
   assert.ok(existsSync(ball) && existsSync(new URL('Ball.bytes.meta', ball)));
   assert.equal(readFileSync(ball).subarray(1, 4).toString(), 'PNG');
   const walk = readFileSync(new URL('../unity/Assets/BAIby/Character/CatMotion/CatWalk.cs', import.meta.url), 'utf8');
-  assert.match(walk, /BAIBy\/b50c4561dc74eea1eba12b1c1cb8828cb6e646ba\/art\/dog-motion\//);
+  assert.match(walk, /BAIBy\/99bc352eabd7166195d8640cc0edca9c725c4223\/art\/dog-motion\//);
 });

@@ -76,7 +76,8 @@
       companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
       productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
       productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      // Render at the screen's own density (up to 3x) so outlines and text stay sharp on phones.
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 3),
     };
 
     function showFailure(error) {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using System.Text;
 using BAIby.Simulation;
@@ -13,8 +14,8 @@ namespace BAIby.Application
     public enum ShopBilling { Once, Monthly }
 
     // How a card is drawn: a helper's machine, one breed's portrait, a few breeds, outfit colours, a pet in its wear, a
-    // room or a few rooms, the Founder pack or more home rooms.
-    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots }
+    // room or a few rooms, the Founder pack, more home rooms, or a pet showing off a Showtime trick.
+    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks }
 
     public enum ShopOwnership { NotOwned, Owned, Included }
 
@@ -70,6 +71,7 @@ namespace BAIby.Application
         public const int BreedCents = 199;
         public const int SpeciesPackCents = 499;
         public const int AllBreedsCents = 1499;
+        public const int ShowtimeCents = 199;
         // An item page shows at most this many lines of what is inside.
         public const int MaxInside = 5;
 
@@ -127,7 +129,18 @@ namespace BAIby.Application
                 return ShopOwnership.NotOwned;
             if (entitlements.Owns(item.ProductId))
                 return ShopOwnership.Owned;
-            return IncludedIn(entitlements, item, catalog) != null ? ShopOwnership.Included : ShopOwnership.NotOwned;
+            if (IncludedIn(entitlements, item, catalog) != null)
+                return ShopOwnership.Included;
+            // A retired bundle the household bought (Every breed) still covers what it held.
+            catalog = catalog ?? PetCatalog.Default;
+            var everyBreed = entitlements.Owns(PetIds.AllBreedsPackProductId);
+            if (everyBreed && item.Art == ShopArt.Breeds && item.ProductId != PetIds.AllBreedsPackProductId)
+                return ShopOwnership.Included;
+            if (item.Art == ShopArt.Breed && item.Breeds.Count == 1)
+                foreach (var product in catalog.ProductsGranting(item.Breeds[0]))
+                    if (product != item.ProductId && entitlements.Owns(product))
+                        return ShopOwnership.Included;
+            return ShopOwnership.NotOwned;
         }
 
         // The bundle or pack the household owns that already holds this item, or null.
@@ -216,11 +229,23 @@ namespace BAIby.Application
             foreach (var product in known)
             {
                 var breed = BreedFor(catalog, product);
-                if (!seen.Contains(product) && (breed == null || breed.AvailableNow))
+                if (!seen.Contains(product) && (breed == null || breed.AvailableNow) && !Retired(catalog, product))
                     problems.Add($"{product} is sold but not in the shop.");
             }
 
             return problems.AsReadOnly();
+        }
+
+        // A product no longer sold that still counts for a household that bought it: a premium cat or dog, their packs and
+        // "Every breed" (they come from Pet Wish now, docs/gacha.md).
+        public static bool Retired(PetCatalog catalog, string product)
+        {
+            catalog = catalog ?? PetCatalog.Default;
+            if (product == PetIds.AllBreedsPackProductId || product == PetIds.BreedPackProductId(Species.Cat) ||
+                product == PetIds.BreedPackProductId(Species.Dog))
+                return true;
+            var breed = BreedFor(catalog, product);
+            return breed != null && PetWish.IsWish(breed.Breed);
         }
 
         private static BreedDefinition BreedFor(PetCatalog catalog, string product)
@@ -255,19 +280,22 @@ namespace BAIby.Application
                 { Helper = HelperKind.Rest },
             };
 
-            // Pets: each species' pack, then its premium breeds.
+            // Pets: each species' pack, its Showtime tricks (dogs and cats), then its premium breeds. Premium cats and dogs
+            // come from Pet Wish (docs/gacha.md), so their breeds and packs are no longer sold: a household that bought one
+            // keeps it, and their shelf holds the Showtime tricks.
             foreach (var species in PetShelfOrder)
             {
+                var wished = species == Species.Cat || species == Species.Dog;
                 var breeds = new List<BreedDefinition>();
                 foreach (var breed in catalog.BreedsOf(species))
-                    if (breed.Unlock == BreedUnlock.Premium && breed.ProductId != null && breed.AvailableNow)
+                    if (breed.Unlock == BreedUnlock.Premium && breed.ProductId != null && breed.AvailableNow && !PetWish.IsWish(breed.Breed))
                         breeds.Add(breed);
-                if (breeds.Count == 0)
+                if (breeds.Count == 0 && !wished)
                     continue;
 
                 foreach (var pack in catalog.AllPacks)
                 {
-                    if (pack?.ProductId == null || pack.Species != species)
+                    if (wished || pack?.ProductId == null || pack.Species != species)
                         continue;
                     var names = new List<string>();
                     foreach (var breed in pack.Breeds)
@@ -281,6 +309,30 @@ namespace BAIby.Application
                             "Breeds added later are sold on their own", "Yours to keep",
                         }, save > 0 ? "Save " + Money(save) : null)
                     { Species = species, Breeds = pack.Breeds });
+                }
+
+                var showtime = PetProfile.ShowtimeProduct(species);
+                if (showtime != null)
+                {
+                    var names = new List<string>();
+                    foreach (var trick in PetProfile.TricksFor(species, true))
+                        names.Add(trick.Name);
+                    BreedDefinition face = null;
+                    foreach (var breed in catalog.BreedsOf(species))
+                        if (breed.Unlock == BreedUnlock.Free && breed.AvailableNow)
+                        {
+                            face = breed;
+                            break;
+                        }
+
+                    items.Add(new PremiumOffer(showtime, ShopShelf.Pets, ShopArt.Tricks, "Showtime tricks",
+                        $"{names.Count} new tricks for every {SpeciesWord(species)}", ShowtimeCents, ShopBilling.Once,
+                        new[]
+                        {
+                            string.Join(", ", names), $"Teach them in Tricks, like every other trick",
+                            $"For every {SpeciesWord(species)} in your home", "Yours to keep",
+                        }, "New")
+                    { Species = species, Breeds = face != null ? new[] { face.Breed } : Array.Empty<PetBreed>() });
                 }
 
                 foreach (var breed in breeds)
@@ -330,18 +382,8 @@ namespace BAIby.Application
                 HelperSetCents, ShopBilling.Monthly,
                 new[] { "The auto feeder, ball launcher and tidy robot", "The cosy bed is sold on its own", Care, Monthly },
                 "Save " + Money(setSave)));
-            var all = catalog.AllPacks;
-            foreach (var pack in all)
-            {
-                if (pack?.ProductId != PetIds.AllBreedsPackProductId)
-                    continue;
-                var save = pack.Breeds.Count * BreedCents - AllBreedsCents;
-                items.Add(new PremiumOffer(pack.ProductId, ShopShelf.Bundles, ShopArt.Breeds, "Every breed", $"All {pack.Breeds.Count} premium pets",
-                    AllBreedsCents, ShopBilling.Once,
-                    new[] { "Every premium cat, dog, rabbit, hamster and fish", "Adopt as many as you like", "Breeds added later are sold on their own",
-                        "Yours to keep" }, save > 0 ? "Save " + Money(save) : null)
-                { Breeds = pack.Breeds });
-            }
+            // "Every breed" held the premium cats and dogs, which now come from Pet Wish, so it is no longer sold; a household
+            // that bought it keeps every breed in it.
 
             items.Add(new PremiumOffer(CosmeticCatalog.Founder, ShopShelf.Bundles, ShopArt.Founder, "Founder pack", "Support the game", 499,
                 ShopBilling.Once,

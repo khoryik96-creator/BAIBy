@@ -143,6 +143,10 @@ static class PetChecks
         }
     }
 
+    // Premium breeds added after the species packs were published (art/pet-wish-five): sold singly, in no pack.
+    private static readonly PetBreed[] LaterBreeds =
+        { PetBreed.Persian, PetBreed.NorwegianForestCat, PetBreed.FrenchBulldog, PetBreed.ShihTzu, PetBreed.Pekingese };
+
     private static void BreedTable()
     {
         // The free starters, and the cats' free street cats (hand-drawn, each coat a cat of its own).
@@ -164,6 +168,11 @@ static class PetChecks
             [PetBreed.BritishShorthair] = ("breed.cat.british_shorthair", BreedArtTier.Recolor),
             [PetBreed.RussianBlue] = ("breed.cat.russian_blue", BreedArtTier.Recolor),
             [PetBreed.Sphynx] = ("breed.cat.sphynx", BreedArtTier.NewSilhouette),
+            [PetBreed.Persian] = ("breed.cat.persian", BreedArtTier.NewSilhouette),
+            [PetBreed.NorwegianForestCat] = ("breed.cat.norwegian_forest_cat", BreedArtTier.NewSilhouette),
+            [PetBreed.FrenchBulldog] = ("breed.dog.french_bulldog", BreedArtTier.NewSilhouette),
+            [PetBreed.ShihTzu] = ("breed.dog.shih_tzu", BreedArtTier.NewSilhouette),
+            [PetBreed.Pekingese] = ("breed.dog.pekingese", BreedArtTier.NewSilhouette),
             [PetBreed.Corgi] = ("breed.dog.corgi", BreedArtTier.NewSilhouette),
             [PetBreed.Poodle] = ("breed.dog.poodle", BreedArtTier.Overlay),
             [PetBreed.Dachshund] = ("breed.dog.dachshund", BreedArtTier.NewSilhouette),
@@ -218,11 +227,12 @@ static class PetChecks
                 // fish, drawn procedurally with the fish (P4), the Neon tetra school on its own base, and every rabbit (P5),
                 // the Lionhead's mane and Angora's fluff as overlays and the Flemish giant on a larger base. The Ragdoll and
                 // Maine Coon ship with their markings overlays (colour points, lynx tufts).
-                // The Sphynx and Dachshund arrived with the hand-drawn art (DrawnPetArt).
+                // The Sphynx and Dachshund arrived with the hand-drawn art (DrawnPetArt), the Persian and Norwegian Forest
+                // Cat with theirs (art/pet-wish-five).
                 var shipsWithSpecies = breed.Breed == PetBreed.TeddyBear ||
                     breed.Species == Species.Dog || breed.Species == Species.Fish ||
                     breed.Species == Species.Rabbit || breed.Breed == PetBreed.Ragdoll || breed.Breed == PetBreed.MaineCoon ||
-                    breed.Breed == PetBreed.Sphynx;
+                    breed.Breed == PetBreed.Sphynx || breed.Breed == PetBreed.Persian || breed.Breed == PetBreed.NorwegianForestCat;
                 Equal(expected.Art == BreedArtTier.Recolor || shipsWithSpecies, breed.AvailableNow,
                     $"{name} availability follows its art tier");
                 Equal<EarnedGoal?>(null, breed.Goal, $"{name} needs no goal");
@@ -236,8 +246,10 @@ static class PetChecks
 
         foreach (var species in Catalog.AllSpecies)
         {
-            var count = Catalog.BreedsOf(species.Species).Count(breed => breed.Unlock == BreedUnlock.Premium);
-            Equal(true, count >= 4 && count <= 8, $"{species.Species} has 4 to 8 premium breeds");
+            // The first release (the species pack) has 4 to 8; breeds added later (the Pet Wish breeds) are sold on their own.
+            var pack = Catalog.AllPacks.First(candidate => candidate.Species == species.Species);
+            var count = Catalog.BreedsOf(species.Species).Count(breed => breed.Unlock == BreedUnlock.Premium && pack.Breeds.Contains(breed.Breed));
+            Equal(true, count >= 4 && count <= 8, $"{species.Species} first released 4 to 8 premium breeds");
         }
     }
 
@@ -290,7 +302,8 @@ static class PetChecks
         Equal("DomesticShorthair,StreetCat,Tabby,Ragdoll,Bengal", string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat,
             ProgressFor(EarnedGoal.FirstFullCareDay), new[] { "breed.cat.bengal", "breed.cat.ragdoll", "breed.dog.husky" })),
             "earned and owned shipped breeds are adoptable");
-        Equal("DomesticShorthair,StreetCat,Tabby,Tuxedo,Siamese,Calico,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx",
+        Equal("DomesticShorthair,StreetCat,Tabby,Tuxedo,Siamese,Calico,Ragdoll,MaineCoon,Bengal,BritishShorthair,RussianBlue,Sphynx," +
+              "Persian,NorwegianForestCat",
             string.Join(",", PetUnlocks.AdoptableBreeds(Catalog, Species.Cat, full, everything)), "everything shipped is adoptable");
 
         var merged = new SpeciesGoalProgress(1, 45, false, 2).Merge(new SpeciesGoalProgress(0, 20, true, 7));
@@ -350,6 +363,17 @@ static class PetChecks
                     Equal(false, PetUnlocks.IsUnlocked(Catalog, breed.Breed, SpeciesGoalProgress.None, new[] { speciesPack, "breedpack.all" }),
                         $"{name} is never unlocked by a pack");
                 Equal(0, Catalog.ProductsGranting(breed.Breed).Count, $"{name} is sold by nothing");
+                continue;
+            }
+
+            // A breed added after the packs were published (the Pet Wish breeds) is sold on its own only.
+            if (Array.IndexOf(LaterBreeds, breed.Breed) >= 0)
+            {
+                Equal(false, PetUnlocks.IsUnlocked(Catalog, breed.Breed, full, new[] { speciesPack, "breedpack.all" }),
+                    $"{name} is in no pack");
+                Equal(true, PetUnlocks.CanAdopt(Catalog, breed.Breed, SpeciesGoalProgress.None, new[] { breed.ProductId }),
+                    $"{name} is adoptable once bought");
+                Equal(breed.ProductId, string.Join(",", Catalog.ProductsGranting(breed.Breed)), $"{name} is sold singly");
                 continue;
             }
 

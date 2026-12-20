@@ -1,0 +1,3206 @@
+{
+  "relativeTo": "art",
+  "insideArchive": "reactions",
+  "entries": [
+    {
+      "key": "DomesticShorthair/Ginger/Neat/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Ginger.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Ginger/Neat/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Ginger/Neat/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Ginger/Neat/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Ginger/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Ginger/Neat/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Ginger/Neat/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Ginger/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Ginger/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Ginger/Neat/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Ginger.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Ginger/Neat/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Ginger/Neat/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Ginger/Neat/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Ginger/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Ginger/Neat/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Ginger/Neat/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Ginger/Neat/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Ginger/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Ginger/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Ginger.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Ginger/Fluffy/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Ginger/Fluffy/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Ginger/Fluffy/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Ginger/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Ginger/Fluffy/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Ginger.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Ginger/Fluffy/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Ginger/Fluffy/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Ginger/Fluffy/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Ginger/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Ginger/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Ginger/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Ginger.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Ginger/Overgrown/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Ginger/Overgrown/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Ginger/Overgrown/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Ginger/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Ginger/Overgrown/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Ginger.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Ginger/Overgrown/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Ginger/Overgrown/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Ginger/Overgrown/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Ginger/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Ginger/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Gray/Neat/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Gray.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Gray/Neat/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Gray/Neat/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Gray/Neat/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Gray/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Gray/Neat/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Gray/Neat/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Gray/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Gray/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Gray/Neat/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Gray.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Gray/Neat/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Gray/Neat/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Gray/Neat/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Gray/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Gray/Neat/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Gray/Neat/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Gray/Neat/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Gray/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Gray/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Gray.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Gray/Fluffy/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Gray/Fluffy/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Gray/Fluffy/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Gray/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Gray/Fluffy/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Gray/Fluffy/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Gray/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Gray/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Gray/Fluffy/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Gray.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Gray/Fluffy/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Gray/Fluffy/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Gray/Fluffy/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Gray/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Gray/Fluffy/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Gray/Fluffy/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Gray/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Gray/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Gray/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Gray.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Gray/Overgrown/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Gray/Overgrown/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Gray/Overgrown/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Gray/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Gray/Overgrown/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Gray/Overgrown/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Gray/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Gray/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Gray/Overgrown/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Gray.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Gray/Overgrown/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Gray/Overgrown/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Gray/Overgrown/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Gray/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Gray/Overgrown/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Gray/Overgrown/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Gray/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Gray/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Black/Neat/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Black.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Black/Neat/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Black/Neat/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Black/Neat/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Black/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Black/Neat/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Black/Neat/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Black/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Black/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Black/Neat/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Black.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Black/Neat/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Black/Neat/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Black/Neat/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Black/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Black/Neat/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Black/Neat/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Black/Neat/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Black/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Black/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Black.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Black/Fluffy/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Black/Fluffy/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Black/Fluffy/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Black/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Black/Fluffy/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Black/Fluffy/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Black/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Black/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Black/Fluffy/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Black.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Black/Fluffy/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Black/Fluffy/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Black/Fluffy/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Black/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Black/Fluffy/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Black/Fluffy/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Black/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Black/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Black/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Black.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Black/Overgrown/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Black/Overgrown/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Black/Overgrown/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Black/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Black/Overgrown/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Black/Overgrown/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Black/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Black/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Black/Overgrown/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Black.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Black/Overgrown/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Black/Overgrown/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Black/Overgrown/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Black/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Black/Overgrown/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Black/Overgrown/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Black/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Black/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Cream/Neat/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Cream.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Cream/Neat/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Cream/Neat/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Cream/Neat/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Cream/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Cream/Neat/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Cream/Neat/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Cream/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Cream/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Cream/Neat/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Cream.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Cream/Neat/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Cream/Neat/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Cream/Neat/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Cream/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Cream/Neat/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Cream/Neat/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Cream/Neat/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Cream/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Cream/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Cream.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Cream/Fluffy/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Cream/Fluffy/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Cream/Fluffy/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Cream/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Cream/Fluffy/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Cream/Fluffy/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Cream/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Cream/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Cream/Fluffy/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Cream.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Cream/Fluffy/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Cream/Fluffy/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Cream/Fluffy/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Cream/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Cream/Fluffy/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Cream/Fluffy/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Cream/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Cream/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Cream/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Cream.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Cream/Overgrown/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/Cream/Overgrown/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/Cream/Overgrown/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/Cream/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Cream/Overgrown/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/Cream/Overgrown/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/Cream/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Cream/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/Cream/Overgrown/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-Cream.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/Cream/Overgrown/Young.png",
+        "cat-motion/Steps/DomesticShorthair/Cream/Overgrown/Young.png",
+        "cat-motion/Actions/DomesticShorthair/Cream/Overgrown/Young.png",
+        "cat-motion/Moments/DomesticShorthair/Cream/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/Cream/Overgrown/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/Cream/Overgrown/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/Cream/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/Cream/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/White/Neat/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-White.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/White/Neat/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/White/Neat/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/White/Neat/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/White/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/White/Neat/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/White/Neat/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/White/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/White/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/White/Neat/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-White.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/White/Neat/Young.png",
+        "cat-motion/Steps/DomesticShorthair/White/Neat/Young.png",
+        "cat-motion/Actions/DomesticShorthair/White/Neat/Young.png",
+        "cat-motion/Moments/DomesticShorthair/White/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/White/Neat/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/White/Neat/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/White/Neat/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/White/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/White/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-White.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/White/Fluffy/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/White/Fluffy/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/White/Fluffy/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/White/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/White/Fluffy/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/White/Fluffy/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/White/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/White/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/White/Fluffy/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-White.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/White/Fluffy/Young.png",
+        "cat-motion/Steps/DomesticShorthair/White/Fluffy/Young.png",
+        "cat-motion/Actions/DomesticShorthair/White/Fluffy/Young.png",
+        "cat-motion/Moments/DomesticShorthair/White/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/White/Fluffy/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/White/Fluffy/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/White/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/White/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/White/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/DomesticShorthair-White.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/White/Overgrown/Grown.png",
+        "cat-motion/Steps/DomesticShorthair/White/Overgrown/Grown.png",
+        "cat-motion/Actions/DomesticShorthair/White/Overgrown/Grown.png",
+        "cat-motion/Moments/DomesticShorthair/White/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/White/Overgrown/Grown/Standing-Six.png",
+        "Sheets/DomesticShorthair/White/Overgrown/Grown/High-Pounce.png",
+        "Sheets/DomesticShorthair/White/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/White/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "DomesticShorthair/White/Overgrown/Young",
+      "archive": "cat-reactions/Packs/DomesticShorthair-White.zip",
+      "motion": [
+        "cat-motion/Sheets/DomesticShorthair/White/Overgrown/Young.png",
+        "cat-motion/Steps/DomesticShorthair/White/Overgrown/Young.png",
+        "cat-motion/Actions/DomesticShorthair/White/Overgrown/Young.png",
+        "cat-motion/Moments/DomesticShorthair/White/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/DomesticShorthair/White/Overgrown/Young/Standing-Six.png",
+        "Sheets/DomesticShorthair/White/Overgrown/Young/High-Pounce.png",
+        "Sheets/DomesticShorthair/White/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/DomesticShorthair/White/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Brown/Neat/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Brown/Neat/Grown.png",
+        "cat-motion/Steps/Tabby/Brown/Neat/Grown.png",
+        "cat-motion/Actions/Tabby/Brown/Neat/Grown.png",
+        "cat-motion/Moments/Tabby/Brown/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Brown/Neat/Grown/Standing-Six.png",
+        "Sheets/Tabby/Brown/Neat/Grown/High-Pounce.png",
+        "Sheets/Tabby/Brown/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Brown/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Brown/Neat/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Brown/Neat/Young.png",
+        "cat-motion/Steps/Tabby/Brown/Neat/Young.png",
+        "cat-motion/Actions/Tabby/Brown/Neat/Young.png",
+        "cat-motion/Moments/Tabby/Brown/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Brown/Neat/Young/Standing-Six.png",
+        "Sheets/Tabby/Brown/Neat/Young/High-Pounce.png",
+        "Sheets/Tabby/Brown/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Brown/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Brown/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Brown/Fluffy/Grown.png",
+        "cat-motion/Steps/Tabby/Brown/Fluffy/Grown.png",
+        "cat-motion/Actions/Tabby/Brown/Fluffy/Grown.png",
+        "cat-motion/Moments/Tabby/Brown/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Brown/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Tabby/Brown/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Tabby/Brown/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Brown/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Brown/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Brown/Fluffy/Young.png",
+        "cat-motion/Steps/Tabby/Brown/Fluffy/Young.png",
+        "cat-motion/Actions/Tabby/Brown/Fluffy/Young.png",
+        "cat-motion/Moments/Tabby/Brown/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Brown/Fluffy/Young/Standing-Six.png",
+        "Sheets/Tabby/Brown/Fluffy/Young/High-Pounce.png",
+        "Sheets/Tabby/Brown/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Brown/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Brown/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Brown/Overgrown/Grown.png",
+        "cat-motion/Steps/Tabby/Brown/Overgrown/Grown.png",
+        "cat-motion/Actions/Tabby/Brown/Overgrown/Grown.png",
+        "cat-motion/Moments/Tabby/Brown/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Brown/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Tabby/Brown/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Tabby/Brown/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Brown/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Brown/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Brown/Overgrown/Young.png",
+        "cat-motion/Steps/Tabby/Brown/Overgrown/Young.png",
+        "cat-motion/Actions/Tabby/Brown/Overgrown/Young.png",
+        "cat-motion/Moments/Tabby/Brown/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Brown/Overgrown/Young/Standing-Six.png",
+        "Sheets/Tabby/Brown/Overgrown/Young/High-Pounce.png",
+        "Sheets/Tabby/Brown/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Brown/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Ginger/Neat/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Ginger/Neat/Grown.png",
+        "cat-motion/Steps/Tabby/Ginger/Neat/Grown.png",
+        "cat-motion/Actions/Tabby/Ginger/Neat/Grown.png",
+        "cat-motion/Moments/Tabby/Ginger/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Ginger/Neat/Grown/Standing-Six.png",
+        "Sheets/Tabby/Ginger/Neat/Grown/High-Pounce.png",
+        "Sheets/Tabby/Ginger/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Ginger/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Ginger/Neat/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Ginger/Neat/Young.png",
+        "cat-motion/Steps/Tabby/Ginger/Neat/Young.png",
+        "cat-motion/Actions/Tabby/Ginger/Neat/Young.png",
+        "cat-motion/Moments/Tabby/Ginger/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Ginger/Neat/Young/Standing-Six.png",
+        "Sheets/Tabby/Ginger/Neat/Young/High-Pounce.png",
+        "Sheets/Tabby/Ginger/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Ginger/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Ginger/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Ginger/Fluffy/Grown.png",
+        "cat-motion/Steps/Tabby/Ginger/Fluffy/Grown.png",
+        "cat-motion/Actions/Tabby/Ginger/Fluffy/Grown.png",
+        "cat-motion/Moments/Tabby/Ginger/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Ginger/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Tabby/Ginger/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Tabby/Ginger/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Ginger/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Ginger/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Ginger/Fluffy/Young.png",
+        "cat-motion/Steps/Tabby/Ginger/Fluffy/Young.png",
+        "cat-motion/Actions/Tabby/Ginger/Fluffy/Young.png",
+        "cat-motion/Moments/Tabby/Ginger/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Ginger/Fluffy/Young/Standing-Six.png",
+        "Sheets/Tabby/Ginger/Fluffy/Young/High-Pounce.png",
+        "Sheets/Tabby/Ginger/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Ginger/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Ginger/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Ginger/Overgrown/Grown.png",
+        "cat-motion/Steps/Tabby/Ginger/Overgrown/Grown.png",
+        "cat-motion/Actions/Tabby/Ginger/Overgrown/Grown.png",
+        "cat-motion/Moments/Tabby/Ginger/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Ginger/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Tabby/Ginger/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Tabby/Ginger/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Ginger/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Ginger/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Ginger/Overgrown/Young.png",
+        "cat-motion/Steps/Tabby/Ginger/Overgrown/Young.png",
+        "cat-motion/Actions/Tabby/Ginger/Overgrown/Young.png",
+        "cat-motion/Moments/Tabby/Ginger/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Ginger/Overgrown/Young/Standing-Six.png",
+        "Sheets/Tabby/Ginger/Overgrown/Young/High-Pounce.png",
+        "Sheets/Tabby/Ginger/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Ginger/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Silver/Neat/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Silver/Neat/Grown.png",
+        "cat-motion/Steps/Tabby/Silver/Neat/Grown.png",
+        "cat-motion/Actions/Tabby/Silver/Neat/Grown.png",
+        "cat-motion/Moments/Tabby/Silver/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Silver/Neat/Grown/Standing-Six.png",
+        "Sheets/Tabby/Silver/Neat/Grown/High-Pounce.png",
+        "Sheets/Tabby/Silver/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Silver/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Silver/Neat/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Silver/Neat/Young.png",
+        "cat-motion/Steps/Tabby/Silver/Neat/Young.png",
+        "cat-motion/Actions/Tabby/Silver/Neat/Young.png",
+        "cat-motion/Moments/Tabby/Silver/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Silver/Neat/Young/Standing-Six.png",
+        "Sheets/Tabby/Silver/Neat/Young/High-Pounce.png",
+        "Sheets/Tabby/Silver/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Silver/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Silver/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Silver/Fluffy/Grown.png",
+        "cat-motion/Steps/Tabby/Silver/Fluffy/Grown.png",
+        "cat-motion/Actions/Tabby/Silver/Fluffy/Grown.png",
+        "cat-motion/Moments/Tabby/Silver/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Silver/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Tabby/Silver/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Tabby/Silver/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Silver/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Silver/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Silver/Fluffy/Young.png",
+        "cat-motion/Steps/Tabby/Silver/Fluffy/Young.png",
+        "cat-motion/Actions/Tabby/Silver/Fluffy/Young.png",
+        "cat-motion/Moments/Tabby/Silver/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Silver/Fluffy/Young/Standing-Six.png",
+        "Sheets/Tabby/Silver/Fluffy/Young/High-Pounce.png",
+        "Sheets/Tabby/Silver/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Silver/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Silver/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Silver/Overgrown/Grown.png",
+        "cat-motion/Steps/Tabby/Silver/Overgrown/Grown.png",
+        "cat-motion/Actions/Tabby/Silver/Overgrown/Grown.png",
+        "cat-motion/Moments/Tabby/Silver/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Silver/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Tabby/Silver/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Tabby/Silver/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Tabby/Silver/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tabby/Silver/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Tabby.zip",
+      "motion": [
+        "cat-motion/Sheets/Tabby/Silver/Overgrown/Young.png",
+        "cat-motion/Steps/Tabby/Silver/Overgrown/Young.png",
+        "cat-motion/Actions/Tabby/Silver/Overgrown/Young.png",
+        "cat-motion/Moments/Tabby/Silver/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tabby/Silver/Overgrown/Young/Standing-Six.png",
+        "Sheets/Tabby/Silver/Overgrown/Young/High-Pounce.png",
+        "Sheets/Tabby/Silver/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Tabby/Silver/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Black/Neat/Grown",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Black/Neat/Grown.png",
+        "cat-motion/Steps/Tuxedo/Black/Neat/Grown.png",
+        "cat-motion/Actions/Tuxedo/Black/Neat/Grown.png",
+        "cat-motion/Moments/Tuxedo/Black/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Black/Neat/Grown/Standing-Six.png",
+        "Sheets/Tuxedo/Black/Neat/Grown/High-Pounce.png",
+        "Sheets/Tuxedo/Black/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Black/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Black/Neat/Young",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Black/Neat/Young.png",
+        "cat-motion/Steps/Tuxedo/Black/Neat/Young.png",
+        "cat-motion/Actions/Tuxedo/Black/Neat/Young.png",
+        "cat-motion/Moments/Tuxedo/Black/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Black/Neat/Young/Standing-Six.png",
+        "Sheets/Tuxedo/Black/Neat/Young/High-Pounce.png",
+        "Sheets/Tuxedo/Black/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Black/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Black/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Black/Fluffy/Grown.png",
+        "cat-motion/Steps/Tuxedo/Black/Fluffy/Grown.png",
+        "cat-motion/Actions/Tuxedo/Black/Fluffy/Grown.png",
+        "cat-motion/Moments/Tuxedo/Black/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Black/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Tuxedo/Black/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Tuxedo/Black/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Black/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Black/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Black/Fluffy/Young.png",
+        "cat-motion/Steps/Tuxedo/Black/Fluffy/Young.png",
+        "cat-motion/Actions/Tuxedo/Black/Fluffy/Young.png",
+        "cat-motion/Moments/Tuxedo/Black/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Black/Fluffy/Young/Standing-Six.png",
+        "Sheets/Tuxedo/Black/Fluffy/Young/High-Pounce.png",
+        "Sheets/Tuxedo/Black/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Black/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Black/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Black/Overgrown/Grown.png",
+        "cat-motion/Steps/Tuxedo/Black/Overgrown/Grown.png",
+        "cat-motion/Actions/Tuxedo/Black/Overgrown/Grown.png",
+        "cat-motion/Moments/Tuxedo/Black/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Black/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Tuxedo/Black/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Tuxedo/Black/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Black/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Black/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Black/Overgrown/Young.png",
+        "cat-motion/Steps/Tuxedo/Black/Overgrown/Young.png",
+        "cat-motion/Actions/Tuxedo/Black/Overgrown/Young.png",
+        "cat-motion/Moments/Tuxedo/Black/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Black/Overgrown/Young/Standing-Six.png",
+        "Sheets/Tuxedo/Black/Overgrown/Young/High-Pounce.png",
+        "Sheets/Tuxedo/Black/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Black/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Gray/Neat/Grown",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Gray/Neat/Grown.png",
+        "cat-motion/Steps/Tuxedo/Gray/Neat/Grown.png",
+        "cat-motion/Actions/Tuxedo/Gray/Neat/Grown.png",
+        "cat-motion/Moments/Tuxedo/Gray/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Gray/Neat/Grown/Standing-Six.png",
+        "Sheets/Tuxedo/Gray/Neat/Grown/High-Pounce.png",
+        "Sheets/Tuxedo/Gray/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Gray/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Gray/Neat/Young",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Gray/Neat/Young.png",
+        "cat-motion/Steps/Tuxedo/Gray/Neat/Young.png",
+        "cat-motion/Actions/Tuxedo/Gray/Neat/Young.png",
+        "cat-motion/Moments/Tuxedo/Gray/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Gray/Neat/Young/Standing-Six.png",
+        "Sheets/Tuxedo/Gray/Neat/Young/High-Pounce.png",
+        "Sheets/Tuxedo/Gray/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Gray/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Gray/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Gray/Fluffy/Grown.png",
+        "cat-motion/Steps/Tuxedo/Gray/Fluffy/Grown.png",
+        "cat-motion/Actions/Tuxedo/Gray/Fluffy/Grown.png",
+        "cat-motion/Moments/Tuxedo/Gray/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Gray/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Tuxedo/Gray/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Tuxedo/Gray/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Gray/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Gray/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Gray/Fluffy/Young.png",
+        "cat-motion/Steps/Tuxedo/Gray/Fluffy/Young.png",
+        "cat-motion/Actions/Tuxedo/Gray/Fluffy/Young.png",
+        "cat-motion/Moments/Tuxedo/Gray/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Gray/Fluffy/Young/Standing-Six.png",
+        "Sheets/Tuxedo/Gray/Fluffy/Young/High-Pounce.png",
+        "Sheets/Tuxedo/Gray/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Gray/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Gray/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Gray/Overgrown/Grown.png",
+        "cat-motion/Steps/Tuxedo/Gray/Overgrown/Grown.png",
+        "cat-motion/Actions/Tuxedo/Gray/Overgrown/Grown.png",
+        "cat-motion/Moments/Tuxedo/Gray/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Gray/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Tuxedo/Gray/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Tuxedo/Gray/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Gray/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Tuxedo/Gray/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Tuxedo.zip",
+      "motion": [
+        "cat-motion/Sheets/Tuxedo/Gray/Overgrown/Young.png",
+        "cat-motion/Steps/Tuxedo/Gray/Overgrown/Young.png",
+        "cat-motion/Actions/Tuxedo/Gray/Overgrown/Young.png",
+        "cat-motion/Moments/Tuxedo/Gray/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Tuxedo/Gray/Overgrown/Young/Standing-Six.png",
+        "Sheets/Tuxedo/Gray/Overgrown/Young/High-Pounce.png",
+        "Sheets/Tuxedo/Gray/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Tuxedo/Gray/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Seal/Neat/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Seal/Neat/Grown.png",
+        "cat-motion/Steps/Siamese/Seal/Neat/Grown.png",
+        "cat-motion/Actions/Siamese/Seal/Neat/Grown.png",
+        "cat-motion/Moments/Siamese/Seal/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Seal/Neat/Grown/Standing-Six.png",
+        "Sheets/Siamese/Seal/Neat/Grown/High-Pounce.png",
+        "Sheets/Siamese/Seal/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Seal/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Seal/Neat/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Seal/Neat/Young.png",
+        "cat-motion/Steps/Siamese/Seal/Neat/Young.png",
+        "cat-motion/Actions/Siamese/Seal/Neat/Young.png",
+        "cat-motion/Moments/Siamese/Seal/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Seal/Neat/Young/Standing-Six.png",
+        "Sheets/Siamese/Seal/Neat/Young/High-Pounce.png",
+        "Sheets/Siamese/Seal/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Seal/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Seal/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Seal/Fluffy/Grown.png",
+        "cat-motion/Steps/Siamese/Seal/Fluffy/Grown.png",
+        "cat-motion/Actions/Siamese/Seal/Fluffy/Grown.png",
+        "cat-motion/Moments/Siamese/Seal/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Seal/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Siamese/Seal/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Siamese/Seal/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Seal/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Seal/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Seal/Fluffy/Young.png",
+        "cat-motion/Steps/Siamese/Seal/Fluffy/Young.png",
+        "cat-motion/Actions/Siamese/Seal/Fluffy/Young.png",
+        "cat-motion/Moments/Siamese/Seal/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Seal/Fluffy/Young/Standing-Six.png",
+        "Sheets/Siamese/Seal/Fluffy/Young/High-Pounce.png",
+        "Sheets/Siamese/Seal/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Seal/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Seal/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Seal/Overgrown/Grown.png",
+        "cat-motion/Steps/Siamese/Seal/Overgrown/Grown.png",
+        "cat-motion/Actions/Siamese/Seal/Overgrown/Grown.png",
+        "cat-motion/Moments/Siamese/Seal/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Seal/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Siamese/Seal/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Siamese/Seal/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Seal/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Seal/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Seal/Overgrown/Young.png",
+        "cat-motion/Steps/Siamese/Seal/Overgrown/Young.png",
+        "cat-motion/Actions/Siamese/Seal/Overgrown/Young.png",
+        "cat-motion/Moments/Siamese/Seal/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Seal/Overgrown/Young/Standing-Six.png",
+        "Sheets/Siamese/Seal/Overgrown/Young/High-Pounce.png",
+        "Sheets/Siamese/Seal/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Seal/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Blue/Neat/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Blue/Neat/Grown.png",
+        "cat-motion/Steps/Siamese/Blue/Neat/Grown.png",
+        "cat-motion/Actions/Siamese/Blue/Neat/Grown.png",
+        "cat-motion/Moments/Siamese/Blue/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Blue/Neat/Grown/Standing-Six.png",
+        "Sheets/Siamese/Blue/Neat/Grown/High-Pounce.png",
+        "Sheets/Siamese/Blue/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Blue/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Blue/Neat/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Blue/Neat/Young.png",
+        "cat-motion/Steps/Siamese/Blue/Neat/Young.png",
+        "cat-motion/Actions/Siamese/Blue/Neat/Young.png",
+        "cat-motion/Moments/Siamese/Blue/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Blue/Neat/Young/Standing-Six.png",
+        "Sheets/Siamese/Blue/Neat/Young/High-Pounce.png",
+        "Sheets/Siamese/Blue/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Blue/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Blue/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Blue/Fluffy/Grown.png",
+        "cat-motion/Steps/Siamese/Blue/Fluffy/Grown.png",
+        "cat-motion/Actions/Siamese/Blue/Fluffy/Grown.png",
+        "cat-motion/Moments/Siamese/Blue/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Blue/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Siamese/Blue/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Siamese/Blue/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Blue/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Blue/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Blue/Fluffy/Young.png",
+        "cat-motion/Steps/Siamese/Blue/Fluffy/Young.png",
+        "cat-motion/Actions/Siamese/Blue/Fluffy/Young.png",
+        "cat-motion/Moments/Siamese/Blue/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Blue/Fluffy/Young/Standing-Six.png",
+        "Sheets/Siamese/Blue/Fluffy/Young/High-Pounce.png",
+        "Sheets/Siamese/Blue/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Blue/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Blue/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Blue/Overgrown/Grown.png",
+        "cat-motion/Steps/Siamese/Blue/Overgrown/Grown.png",
+        "cat-motion/Actions/Siamese/Blue/Overgrown/Grown.png",
+        "cat-motion/Moments/Siamese/Blue/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Blue/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Siamese/Blue/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Siamese/Blue/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Blue/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Blue/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Blue/Overgrown/Young.png",
+        "cat-motion/Steps/Siamese/Blue/Overgrown/Young.png",
+        "cat-motion/Actions/Siamese/Blue/Overgrown/Young.png",
+        "cat-motion/Moments/Siamese/Blue/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Blue/Overgrown/Young/Standing-Six.png",
+        "Sheets/Siamese/Blue/Overgrown/Young/High-Pounce.png",
+        "Sheets/Siamese/Blue/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Blue/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Lilac/Neat/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Lilac/Neat/Grown.png",
+        "cat-motion/Steps/Siamese/Lilac/Neat/Grown.png",
+        "cat-motion/Actions/Siamese/Lilac/Neat/Grown.png",
+        "cat-motion/Moments/Siamese/Lilac/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Lilac/Neat/Grown/Standing-Six.png",
+        "Sheets/Siamese/Lilac/Neat/Grown/High-Pounce.png",
+        "Sheets/Siamese/Lilac/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Lilac/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Lilac/Neat/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Lilac/Neat/Young.png",
+        "cat-motion/Steps/Siamese/Lilac/Neat/Young.png",
+        "cat-motion/Actions/Siamese/Lilac/Neat/Young.png",
+        "cat-motion/Moments/Siamese/Lilac/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Lilac/Neat/Young/Standing-Six.png",
+        "Sheets/Siamese/Lilac/Neat/Young/High-Pounce.png",
+        "Sheets/Siamese/Lilac/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Lilac/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Lilac/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Lilac/Fluffy/Grown.png",
+        "cat-motion/Steps/Siamese/Lilac/Fluffy/Grown.png",
+        "cat-motion/Actions/Siamese/Lilac/Fluffy/Grown.png",
+        "cat-motion/Moments/Siamese/Lilac/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Lilac/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Siamese/Lilac/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Siamese/Lilac/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Lilac/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Lilac/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Lilac/Fluffy/Young.png",
+        "cat-motion/Steps/Siamese/Lilac/Fluffy/Young.png",
+        "cat-motion/Actions/Siamese/Lilac/Fluffy/Young.png",
+        "cat-motion/Moments/Siamese/Lilac/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Lilac/Fluffy/Young/Standing-Six.png",
+        "Sheets/Siamese/Lilac/Fluffy/Young/High-Pounce.png",
+        "Sheets/Siamese/Lilac/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Lilac/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Lilac/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Lilac/Overgrown/Grown.png",
+        "cat-motion/Steps/Siamese/Lilac/Overgrown/Grown.png",
+        "cat-motion/Actions/Siamese/Lilac/Overgrown/Grown.png",
+        "cat-motion/Moments/Siamese/Lilac/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Lilac/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Siamese/Lilac/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Siamese/Lilac/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Siamese/Lilac/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Siamese/Lilac/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Siamese.zip",
+      "motion": [
+        "cat-motion/Sheets/Siamese/Lilac/Overgrown/Young.png",
+        "cat-motion/Steps/Siamese/Lilac/Overgrown/Young.png",
+        "cat-motion/Actions/Siamese/Lilac/Overgrown/Young.png",
+        "cat-motion/Moments/Siamese/Lilac/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Siamese/Lilac/Overgrown/Young/Standing-Six.png",
+        "Sheets/Siamese/Lilac/Overgrown/Young/High-Pounce.png",
+        "Sheets/Siamese/Lilac/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Siamese/Lilac/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Tricolor/Neat/Grown",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Tricolor/Neat/Grown.png",
+        "cat-motion/Steps/Calico/Tricolor/Neat/Grown.png",
+        "cat-motion/Actions/Calico/Tricolor/Neat/Grown.png",
+        "cat-motion/Moments/Calico/Tricolor/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Tricolor/Neat/Grown/Standing-Six.png",
+        "Sheets/Calico/Tricolor/Neat/Grown/High-Pounce.png",
+        "Sheets/Calico/Tricolor/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Calico/Tricolor/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Tricolor/Neat/Young",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Tricolor/Neat/Young.png",
+        "cat-motion/Steps/Calico/Tricolor/Neat/Young.png",
+        "cat-motion/Actions/Calico/Tricolor/Neat/Young.png",
+        "cat-motion/Moments/Calico/Tricolor/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Tricolor/Neat/Young/Standing-Six.png",
+        "Sheets/Calico/Tricolor/Neat/Young/High-Pounce.png",
+        "Sheets/Calico/Tricolor/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Calico/Tricolor/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Tricolor/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Tricolor/Fluffy/Grown.png",
+        "cat-motion/Steps/Calico/Tricolor/Fluffy/Grown.png",
+        "cat-motion/Actions/Calico/Tricolor/Fluffy/Grown.png",
+        "cat-motion/Moments/Calico/Tricolor/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Tricolor/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Calico/Tricolor/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Calico/Tricolor/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Calico/Tricolor/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Tricolor/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Tricolor/Fluffy/Young.png",
+        "cat-motion/Steps/Calico/Tricolor/Fluffy/Young.png",
+        "cat-motion/Actions/Calico/Tricolor/Fluffy/Young.png",
+        "cat-motion/Moments/Calico/Tricolor/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Tricolor/Fluffy/Young/Standing-Six.png",
+        "Sheets/Calico/Tricolor/Fluffy/Young/High-Pounce.png",
+        "Sheets/Calico/Tricolor/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Calico/Tricolor/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Tricolor/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Tricolor/Overgrown/Grown.png",
+        "cat-motion/Steps/Calico/Tricolor/Overgrown/Grown.png",
+        "cat-motion/Actions/Calico/Tricolor/Overgrown/Grown.png",
+        "cat-motion/Moments/Calico/Tricolor/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Tricolor/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Calico/Tricolor/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Calico/Tricolor/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Calico/Tricolor/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Tricolor/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Tricolor/Overgrown/Young.png",
+        "cat-motion/Steps/Calico/Tricolor/Overgrown/Young.png",
+        "cat-motion/Actions/Calico/Tricolor/Overgrown/Young.png",
+        "cat-motion/Moments/Calico/Tricolor/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Tricolor/Overgrown/Young/Standing-Six.png",
+        "Sheets/Calico/Tricolor/Overgrown/Young/High-Pounce.png",
+        "Sheets/Calico/Tricolor/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Calico/Tricolor/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Cream/Neat/Grown",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Cream/Neat/Grown.png",
+        "cat-motion/Steps/Calico/Cream/Neat/Grown.png",
+        "cat-motion/Actions/Calico/Cream/Neat/Grown.png",
+        "cat-motion/Moments/Calico/Cream/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Cream/Neat/Grown/Standing-Six.png",
+        "Sheets/Calico/Cream/Neat/Grown/High-Pounce.png",
+        "Sheets/Calico/Cream/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Calico/Cream/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Cream/Neat/Young",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Cream/Neat/Young.png",
+        "cat-motion/Steps/Calico/Cream/Neat/Young.png",
+        "cat-motion/Actions/Calico/Cream/Neat/Young.png",
+        "cat-motion/Moments/Calico/Cream/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Cream/Neat/Young/Standing-Six.png",
+        "Sheets/Calico/Cream/Neat/Young/High-Pounce.png",
+        "Sheets/Calico/Cream/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Calico/Cream/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Cream/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Cream/Fluffy/Grown.png",
+        "cat-motion/Steps/Calico/Cream/Fluffy/Grown.png",
+        "cat-motion/Actions/Calico/Cream/Fluffy/Grown.png",
+        "cat-motion/Moments/Calico/Cream/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Cream/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Calico/Cream/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Calico/Cream/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Calico/Cream/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Cream/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Cream/Fluffy/Young.png",
+        "cat-motion/Steps/Calico/Cream/Fluffy/Young.png",
+        "cat-motion/Actions/Calico/Cream/Fluffy/Young.png",
+        "cat-motion/Moments/Calico/Cream/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Cream/Fluffy/Young/Standing-Six.png",
+        "Sheets/Calico/Cream/Fluffy/Young/High-Pounce.png",
+        "Sheets/Calico/Cream/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Calico/Cream/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Cream/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Cream/Overgrown/Grown.png",
+        "cat-motion/Steps/Calico/Cream/Overgrown/Grown.png",
+        "cat-motion/Actions/Calico/Cream/Overgrown/Grown.png",
+        "cat-motion/Moments/Calico/Cream/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Cream/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Calico/Cream/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Calico/Cream/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Calico/Cream/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Calico/Cream/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Calico.zip",
+      "motion": [
+        "cat-motion/Sheets/Calico/Cream/Overgrown/Young.png",
+        "cat-motion/Steps/Calico/Cream/Overgrown/Young.png",
+        "cat-motion/Actions/Calico/Cream/Overgrown/Young.png",
+        "cat-motion/Moments/Calico/Cream/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Calico/Cream/Overgrown/Young/Standing-Six.png",
+        "Sheets/Calico/Cream/Overgrown/Young/High-Pounce.png",
+        "Sheets/Calico/Cream/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Calico/Cream/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Seal/Neat/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Seal/Neat/Grown.png",
+        "cat-motion/Steps/Ragdoll/Seal/Neat/Grown.png",
+        "cat-motion/Actions/Ragdoll/Seal/Neat/Grown.png",
+        "cat-motion/Moments/Ragdoll/Seal/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Seal/Neat/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Seal/Neat/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Seal/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Seal/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Seal/Neat/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Seal/Neat/Young.png",
+        "cat-motion/Steps/Ragdoll/Seal/Neat/Young.png",
+        "cat-motion/Actions/Ragdoll/Seal/Neat/Young.png",
+        "cat-motion/Moments/Ragdoll/Seal/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Seal/Neat/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Seal/Neat/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Seal/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Seal/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Seal/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Seal/Fluffy/Grown.png",
+        "cat-motion/Steps/Ragdoll/Seal/Fluffy/Grown.png",
+        "cat-motion/Actions/Ragdoll/Seal/Fluffy/Grown.png",
+        "cat-motion/Moments/Ragdoll/Seal/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Seal/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Seal/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Seal/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Seal/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Seal/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Seal/Fluffy/Young.png",
+        "cat-motion/Steps/Ragdoll/Seal/Fluffy/Young.png",
+        "cat-motion/Actions/Ragdoll/Seal/Fluffy/Young.png",
+        "cat-motion/Moments/Ragdoll/Seal/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Seal/Fluffy/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Seal/Fluffy/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Seal/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Seal/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Seal/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Seal/Overgrown/Grown.png",
+        "cat-motion/Steps/Ragdoll/Seal/Overgrown/Grown.png",
+        "cat-motion/Actions/Ragdoll/Seal/Overgrown/Grown.png",
+        "cat-motion/Moments/Ragdoll/Seal/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Seal/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Seal/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Seal/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Seal/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Seal/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Seal/Overgrown/Young.png",
+        "cat-motion/Steps/Ragdoll/Seal/Overgrown/Young.png",
+        "cat-motion/Actions/Ragdoll/Seal/Overgrown/Young.png",
+        "cat-motion/Moments/Ragdoll/Seal/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Seal/Overgrown/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Seal/Overgrown/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Seal/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Seal/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Blue/Neat/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Blue/Neat/Grown.png",
+        "cat-motion/Steps/Ragdoll/Blue/Neat/Grown.png",
+        "cat-motion/Actions/Ragdoll/Blue/Neat/Grown.png",
+        "cat-motion/Moments/Ragdoll/Blue/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Blue/Neat/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Blue/Neat/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Blue/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Blue/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Blue/Neat/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Blue/Neat/Young.png",
+        "cat-motion/Steps/Ragdoll/Blue/Neat/Young.png",
+        "cat-motion/Actions/Ragdoll/Blue/Neat/Young.png",
+        "cat-motion/Moments/Ragdoll/Blue/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Blue/Neat/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Blue/Neat/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Blue/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Blue/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Blue/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Blue/Fluffy/Grown.png",
+        "cat-motion/Steps/Ragdoll/Blue/Fluffy/Grown.png",
+        "cat-motion/Actions/Ragdoll/Blue/Fluffy/Grown.png",
+        "cat-motion/Moments/Ragdoll/Blue/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Blue/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Blue/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Blue/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Blue/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Blue/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Blue/Fluffy/Young.png",
+        "cat-motion/Steps/Ragdoll/Blue/Fluffy/Young.png",
+        "cat-motion/Actions/Ragdoll/Blue/Fluffy/Young.png",
+        "cat-motion/Moments/Ragdoll/Blue/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Blue/Fluffy/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Blue/Fluffy/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Blue/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Blue/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Blue/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Blue/Overgrown/Grown.png",
+        "cat-motion/Steps/Ragdoll/Blue/Overgrown/Grown.png",
+        "cat-motion/Actions/Ragdoll/Blue/Overgrown/Grown.png",
+        "cat-motion/Moments/Ragdoll/Blue/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Blue/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Blue/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Blue/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Blue/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Blue/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Blue/Overgrown/Young.png",
+        "cat-motion/Steps/Ragdoll/Blue/Overgrown/Young.png",
+        "cat-motion/Actions/Ragdoll/Blue/Overgrown/Young.png",
+        "cat-motion/Moments/Ragdoll/Blue/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Blue/Overgrown/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Blue/Overgrown/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Blue/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Blue/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Lilac/Neat/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Lilac/Neat/Grown.png",
+        "cat-motion/Steps/Ragdoll/Lilac/Neat/Grown.png",
+        "cat-motion/Actions/Ragdoll/Lilac/Neat/Grown.png",
+        "cat-motion/Moments/Ragdoll/Lilac/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Lilac/Neat/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Lilac/Neat/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Lilac/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Lilac/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Lilac/Neat/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Lilac/Neat/Young.png",
+        "cat-motion/Steps/Ragdoll/Lilac/Neat/Young.png",
+        "cat-motion/Actions/Ragdoll/Lilac/Neat/Young.png",
+        "cat-motion/Moments/Ragdoll/Lilac/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Lilac/Neat/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Lilac/Neat/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Lilac/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Lilac/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Lilac/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Lilac/Fluffy/Grown.png",
+        "cat-motion/Steps/Ragdoll/Lilac/Fluffy/Grown.png",
+        "cat-motion/Actions/Ragdoll/Lilac/Fluffy/Grown.png",
+        "cat-motion/Moments/Ragdoll/Lilac/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Lilac/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Lilac/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Lilac/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Lilac/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Lilac/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Lilac/Fluffy/Young.png",
+        "cat-motion/Steps/Ragdoll/Lilac/Fluffy/Young.png",
+        "cat-motion/Actions/Ragdoll/Lilac/Fluffy/Young.png",
+        "cat-motion/Moments/Ragdoll/Lilac/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Lilac/Fluffy/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Lilac/Fluffy/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Lilac/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Lilac/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Lilac/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Lilac/Overgrown/Grown.png",
+        "cat-motion/Steps/Ragdoll/Lilac/Overgrown/Grown.png",
+        "cat-motion/Actions/Ragdoll/Lilac/Overgrown/Grown.png",
+        "cat-motion/Moments/Ragdoll/Lilac/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Lilac/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Ragdoll/Lilac/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Ragdoll/Lilac/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Lilac/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Ragdoll/Lilac/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Ragdoll.zip",
+      "motion": [
+        "cat-motion/Sheets/Ragdoll/Lilac/Overgrown/Young.png",
+        "cat-motion/Steps/Ragdoll/Lilac/Overgrown/Young.png",
+        "cat-motion/Actions/Ragdoll/Lilac/Overgrown/Young.png",
+        "cat-motion/Moments/Ragdoll/Lilac/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Ragdoll/Lilac/Overgrown/Young/Standing-Six.png",
+        "Sheets/Ragdoll/Lilac/Overgrown/Young/High-Pounce.png",
+        "Sheets/Ragdoll/Lilac/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Ragdoll/Lilac/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Brown/Neat/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Brown/Neat/Grown.png",
+        "cat-motion/Steps/MaineCoon/Brown/Neat/Grown.png",
+        "cat-motion/Actions/MaineCoon/Brown/Neat/Grown.png",
+        "cat-motion/Moments/MaineCoon/Brown/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Brown/Neat/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Brown/Neat/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Brown/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Brown/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Brown/Neat/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Brown/Neat/Young.png",
+        "cat-motion/Steps/MaineCoon/Brown/Neat/Young.png",
+        "cat-motion/Actions/MaineCoon/Brown/Neat/Young.png",
+        "cat-motion/Moments/MaineCoon/Brown/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Brown/Neat/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Brown/Neat/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Brown/Neat/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Brown/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Brown/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Brown/Fluffy/Grown.png",
+        "cat-motion/Steps/MaineCoon/Brown/Fluffy/Grown.png",
+        "cat-motion/Actions/MaineCoon/Brown/Fluffy/Grown.png",
+        "cat-motion/Moments/MaineCoon/Brown/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Brown/Fluffy/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Brown/Fluffy/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Brown/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Brown/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Brown/Fluffy/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Brown/Fluffy/Young.png",
+        "cat-motion/Steps/MaineCoon/Brown/Fluffy/Young.png",
+        "cat-motion/Actions/MaineCoon/Brown/Fluffy/Young.png",
+        "cat-motion/Moments/MaineCoon/Brown/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Brown/Fluffy/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Brown/Fluffy/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Brown/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Brown/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Brown/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Brown/Overgrown/Grown.png",
+        "cat-motion/Steps/MaineCoon/Brown/Overgrown/Grown.png",
+        "cat-motion/Actions/MaineCoon/Brown/Overgrown/Grown.png",
+        "cat-motion/Moments/MaineCoon/Brown/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Brown/Overgrown/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Brown/Overgrown/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Brown/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Brown/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Brown/Overgrown/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Brown/Overgrown/Young.png",
+        "cat-motion/Steps/MaineCoon/Brown/Overgrown/Young.png",
+        "cat-motion/Actions/MaineCoon/Brown/Overgrown/Young.png",
+        "cat-motion/Moments/MaineCoon/Brown/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Brown/Overgrown/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Brown/Overgrown/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Brown/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Brown/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Red/Neat/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Red/Neat/Grown.png",
+        "cat-motion/Steps/MaineCoon/Red/Neat/Grown.png",
+        "cat-motion/Actions/MaineCoon/Red/Neat/Grown.png",
+        "cat-motion/Moments/MaineCoon/Red/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Red/Neat/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Red/Neat/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Red/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Red/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Red/Neat/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Red/Neat/Young.png",
+        "cat-motion/Steps/MaineCoon/Red/Neat/Young.png",
+        "cat-motion/Actions/MaineCoon/Red/Neat/Young.png",
+        "cat-motion/Moments/MaineCoon/Red/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Red/Neat/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Red/Neat/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Red/Neat/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Red/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Red/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Red/Fluffy/Grown.png",
+        "cat-motion/Steps/MaineCoon/Red/Fluffy/Grown.png",
+        "cat-motion/Actions/MaineCoon/Red/Fluffy/Grown.png",
+        "cat-motion/Moments/MaineCoon/Red/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Red/Fluffy/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Red/Fluffy/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Red/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Red/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Red/Fluffy/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Red/Fluffy/Young.png",
+        "cat-motion/Steps/MaineCoon/Red/Fluffy/Young.png",
+        "cat-motion/Actions/MaineCoon/Red/Fluffy/Young.png",
+        "cat-motion/Moments/MaineCoon/Red/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Red/Fluffy/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Red/Fluffy/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Red/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Red/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Red/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Red/Overgrown/Grown.png",
+        "cat-motion/Steps/MaineCoon/Red/Overgrown/Grown.png",
+        "cat-motion/Actions/MaineCoon/Red/Overgrown/Grown.png",
+        "cat-motion/Moments/MaineCoon/Red/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Red/Overgrown/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Red/Overgrown/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Red/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Red/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Red/Overgrown/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Red/Overgrown/Young.png",
+        "cat-motion/Steps/MaineCoon/Red/Overgrown/Young.png",
+        "cat-motion/Actions/MaineCoon/Red/Overgrown/Young.png",
+        "cat-motion/Moments/MaineCoon/Red/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Red/Overgrown/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Red/Overgrown/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Red/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Red/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Silver/Neat/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Silver/Neat/Grown.png",
+        "cat-motion/Steps/MaineCoon/Silver/Neat/Grown.png",
+        "cat-motion/Actions/MaineCoon/Silver/Neat/Grown.png",
+        "cat-motion/Moments/MaineCoon/Silver/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Silver/Neat/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Silver/Neat/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Silver/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Silver/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Silver/Neat/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Silver/Neat/Young.png",
+        "cat-motion/Steps/MaineCoon/Silver/Neat/Young.png",
+        "cat-motion/Actions/MaineCoon/Silver/Neat/Young.png",
+        "cat-motion/Moments/MaineCoon/Silver/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Silver/Neat/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Silver/Neat/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Silver/Neat/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Silver/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Silver/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Silver/Fluffy/Grown.png",
+        "cat-motion/Steps/MaineCoon/Silver/Fluffy/Grown.png",
+        "cat-motion/Actions/MaineCoon/Silver/Fluffy/Grown.png",
+        "cat-motion/Moments/MaineCoon/Silver/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Silver/Fluffy/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Silver/Fluffy/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Silver/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Silver/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Silver/Fluffy/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Silver/Fluffy/Young.png",
+        "cat-motion/Steps/MaineCoon/Silver/Fluffy/Young.png",
+        "cat-motion/Actions/MaineCoon/Silver/Fluffy/Young.png",
+        "cat-motion/Moments/MaineCoon/Silver/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Silver/Fluffy/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Silver/Fluffy/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Silver/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Silver/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Silver/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Silver/Overgrown/Grown.png",
+        "cat-motion/Steps/MaineCoon/Silver/Overgrown/Grown.png",
+        "cat-motion/Actions/MaineCoon/Silver/Overgrown/Grown.png",
+        "cat-motion/Moments/MaineCoon/Silver/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Silver/Overgrown/Grown/Standing-Six.png",
+        "Sheets/MaineCoon/Silver/Overgrown/Grown/High-Pounce.png",
+        "Sheets/MaineCoon/Silver/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Silver/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "MaineCoon/Silver/Overgrown/Young",
+      "archive": "cat-reactions/Packs/MaineCoon.zip",
+      "motion": [
+        "cat-motion/Sheets/MaineCoon/Silver/Overgrown/Young.png",
+        "cat-motion/Steps/MaineCoon/Silver/Overgrown/Young.png",
+        "cat-motion/Actions/MaineCoon/Silver/Overgrown/Young.png",
+        "cat-motion/Moments/MaineCoon/Silver/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/MaineCoon/Silver/Overgrown/Young/Standing-Six.png",
+        "Sheets/MaineCoon/Silver/Overgrown/Young/High-Pounce.png",
+        "Sheets/MaineCoon/Silver/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/MaineCoon/Silver/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Golden/Neat/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Golden/Neat/Grown.png",
+        "cat-motion/Steps/Bengal/Golden/Neat/Grown.png",
+        "cat-motion/Actions/Bengal/Golden/Neat/Grown.png",
+        "cat-motion/Moments/Bengal/Golden/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Golden/Neat/Grown/Standing-Six.png",
+        "Sheets/Bengal/Golden/Neat/Grown/High-Pounce.png",
+        "Sheets/Bengal/Golden/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Golden/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Golden/Neat/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Golden/Neat/Young.png",
+        "cat-motion/Steps/Bengal/Golden/Neat/Young.png",
+        "cat-motion/Actions/Bengal/Golden/Neat/Young.png",
+        "cat-motion/Moments/Bengal/Golden/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Golden/Neat/Young/Standing-Six.png",
+        "Sheets/Bengal/Golden/Neat/Young/High-Pounce.png",
+        "Sheets/Bengal/Golden/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Golden/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Golden/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Golden/Fluffy/Grown.png",
+        "cat-motion/Steps/Bengal/Golden/Fluffy/Grown.png",
+        "cat-motion/Actions/Bengal/Golden/Fluffy/Grown.png",
+        "cat-motion/Moments/Bengal/Golden/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Golden/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Bengal/Golden/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Bengal/Golden/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Golden/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Golden/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Golden/Fluffy/Young.png",
+        "cat-motion/Steps/Bengal/Golden/Fluffy/Young.png",
+        "cat-motion/Actions/Bengal/Golden/Fluffy/Young.png",
+        "cat-motion/Moments/Bengal/Golden/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Golden/Fluffy/Young/Standing-Six.png",
+        "Sheets/Bengal/Golden/Fluffy/Young/High-Pounce.png",
+        "Sheets/Bengal/Golden/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Golden/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Golden/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Golden/Overgrown/Grown.png",
+        "cat-motion/Steps/Bengal/Golden/Overgrown/Grown.png",
+        "cat-motion/Actions/Bengal/Golden/Overgrown/Grown.png",
+        "cat-motion/Moments/Bengal/Golden/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Golden/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Bengal/Golden/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Bengal/Golden/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Golden/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Golden/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Golden/Overgrown/Young.png",
+        "cat-motion/Steps/Bengal/Golden/Overgrown/Young.png",
+        "cat-motion/Actions/Bengal/Golden/Overgrown/Young.png",
+        "cat-motion/Moments/Bengal/Golden/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Golden/Overgrown/Young/Standing-Six.png",
+        "Sheets/Bengal/Golden/Overgrown/Young/High-Pounce.png",
+        "Sheets/Bengal/Golden/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Golden/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Brown/Neat/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Brown/Neat/Grown.png",
+        "cat-motion/Steps/Bengal/Brown/Neat/Grown.png",
+        "cat-motion/Actions/Bengal/Brown/Neat/Grown.png",
+        "cat-motion/Moments/Bengal/Brown/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Brown/Neat/Grown/Standing-Six.png",
+        "Sheets/Bengal/Brown/Neat/Grown/High-Pounce.png",
+        "Sheets/Bengal/Brown/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Brown/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Brown/Neat/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Brown/Neat/Young.png",
+        "cat-motion/Steps/Bengal/Brown/Neat/Young.png",
+        "cat-motion/Actions/Bengal/Brown/Neat/Young.png",
+        "cat-motion/Moments/Bengal/Brown/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Brown/Neat/Young/Standing-Six.png",
+        "Sheets/Bengal/Brown/Neat/Young/High-Pounce.png",
+        "Sheets/Bengal/Brown/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Brown/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Brown/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Brown/Fluffy/Grown.png",
+        "cat-motion/Steps/Bengal/Brown/Fluffy/Grown.png",
+        "cat-motion/Actions/Bengal/Brown/Fluffy/Grown.png",
+        "cat-motion/Moments/Bengal/Brown/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Brown/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Bengal/Brown/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Bengal/Brown/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Brown/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Brown/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Brown/Fluffy/Young.png",
+        "cat-motion/Steps/Bengal/Brown/Fluffy/Young.png",
+        "cat-motion/Actions/Bengal/Brown/Fluffy/Young.png",
+        "cat-motion/Moments/Bengal/Brown/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Brown/Fluffy/Young/Standing-Six.png",
+        "Sheets/Bengal/Brown/Fluffy/Young/High-Pounce.png",
+        "Sheets/Bengal/Brown/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Brown/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Brown/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Brown/Overgrown/Grown.png",
+        "cat-motion/Steps/Bengal/Brown/Overgrown/Grown.png",
+        "cat-motion/Actions/Bengal/Brown/Overgrown/Grown.png",
+        "cat-motion/Moments/Bengal/Brown/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Brown/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Bengal/Brown/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Bengal/Brown/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Brown/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Brown/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Brown/Overgrown/Young.png",
+        "cat-motion/Steps/Bengal/Brown/Overgrown/Young.png",
+        "cat-motion/Actions/Bengal/Brown/Overgrown/Young.png",
+        "cat-motion/Moments/Bengal/Brown/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Brown/Overgrown/Young/Standing-Six.png",
+        "Sheets/Bengal/Brown/Overgrown/Young/High-Pounce.png",
+        "Sheets/Bengal/Brown/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Brown/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Silver/Neat/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Silver/Neat/Grown.png",
+        "cat-motion/Steps/Bengal/Silver/Neat/Grown.png",
+        "cat-motion/Actions/Bengal/Silver/Neat/Grown.png",
+        "cat-motion/Moments/Bengal/Silver/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Silver/Neat/Grown/Standing-Six.png",
+        "Sheets/Bengal/Silver/Neat/Grown/High-Pounce.png",
+        "Sheets/Bengal/Silver/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Silver/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Silver/Neat/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Silver/Neat/Young.png",
+        "cat-motion/Steps/Bengal/Silver/Neat/Young.png",
+        "cat-motion/Actions/Bengal/Silver/Neat/Young.png",
+        "cat-motion/Moments/Bengal/Silver/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Silver/Neat/Young/Standing-Six.png",
+        "Sheets/Bengal/Silver/Neat/Young/High-Pounce.png",
+        "Sheets/Bengal/Silver/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Silver/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Silver/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Silver/Fluffy/Grown.png",
+        "cat-motion/Steps/Bengal/Silver/Fluffy/Grown.png",
+        "cat-motion/Actions/Bengal/Silver/Fluffy/Grown.png",
+        "cat-motion/Moments/Bengal/Silver/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Silver/Fluffy/Grown/Standing-Six.png",
+        "Sheets/Bengal/Silver/Fluffy/Grown/High-Pounce.png",
+        "Sheets/Bengal/Silver/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Silver/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Silver/Fluffy/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Silver/Fluffy/Young.png",
+        "cat-motion/Steps/Bengal/Silver/Fluffy/Young.png",
+        "cat-motion/Actions/Bengal/Silver/Fluffy/Young.png",
+        "cat-motion/Moments/Bengal/Silver/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Silver/Fluffy/Young/Standing-Six.png",
+        "Sheets/Bengal/Silver/Fluffy/Young/High-Pounce.png",
+        "Sheets/Bengal/Silver/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Silver/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Silver/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Silver/Overgrown/Grown.png",
+        "cat-motion/Steps/Bengal/Silver/Overgrown/Grown.png",
+        "cat-motion/Actions/Bengal/Silver/Overgrown/Grown.png",
+        "cat-motion/Moments/Bengal/Silver/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Silver/Overgrown/Grown/Standing-Six.png",
+        "Sheets/Bengal/Silver/Overgrown/Grown/High-Pounce.png",
+        "Sheets/Bengal/Silver/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/Bengal/Silver/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Bengal/Silver/Overgrown/Young",
+      "archive": "cat-reactions/Packs/Bengal.zip",
+      "motion": [
+        "cat-motion/Sheets/Bengal/Silver/Overgrown/Young.png",
+        "cat-motion/Steps/Bengal/Silver/Overgrown/Young.png",
+        "cat-motion/Actions/Bengal/Silver/Overgrown/Young.png",
+        "cat-motion/Moments/Bengal/Silver/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Bengal/Silver/Overgrown/Young/Standing-Six.png",
+        "Sheets/Bengal/Silver/Overgrown/Young/High-Pounce.png",
+        "Sheets/Bengal/Silver/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/Bengal/Silver/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Blue/Neat/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Blue/Neat/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Blue/Neat/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Blue/Neat/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Blue/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Blue/Neat/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Blue/Neat/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Blue/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Blue/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Blue/Neat/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Blue/Neat/Young.png",
+        "cat-motion/Steps/BritishShorthair/Blue/Neat/Young.png",
+        "cat-motion/Actions/BritishShorthair/Blue/Neat/Young.png",
+        "cat-motion/Moments/BritishShorthair/Blue/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Blue/Neat/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Blue/Neat/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Blue/Neat/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Blue/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Blue/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Blue/Fluffy/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Blue/Fluffy/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Blue/Fluffy/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Blue/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Blue/Fluffy/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Blue/Fluffy/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Blue/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Blue/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Blue/Fluffy/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Blue/Fluffy/Young.png",
+        "cat-motion/Steps/BritishShorthair/Blue/Fluffy/Young.png",
+        "cat-motion/Actions/BritishShorthair/Blue/Fluffy/Young.png",
+        "cat-motion/Moments/BritishShorthair/Blue/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Blue/Fluffy/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Blue/Fluffy/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Blue/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Blue/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Blue/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Blue/Overgrown/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Blue/Overgrown/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Blue/Overgrown/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Blue/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Blue/Overgrown/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Blue/Overgrown/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Blue/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Blue/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Blue/Overgrown/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Blue/Overgrown/Young.png",
+        "cat-motion/Steps/BritishShorthair/Blue/Overgrown/Young.png",
+        "cat-motion/Actions/BritishShorthair/Blue/Overgrown/Young.png",
+        "cat-motion/Moments/BritishShorthair/Blue/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Blue/Overgrown/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Blue/Overgrown/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Blue/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Blue/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Cream/Neat/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Cream/Neat/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Cream/Neat/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Cream/Neat/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Cream/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Cream/Neat/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Cream/Neat/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Cream/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Cream/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Cream/Neat/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Cream/Neat/Young.png",
+        "cat-motion/Steps/BritishShorthair/Cream/Neat/Young.png",
+        "cat-motion/Actions/BritishShorthair/Cream/Neat/Young.png",
+        "cat-motion/Moments/BritishShorthair/Cream/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Cream/Neat/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Cream/Neat/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Cream/Neat/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Cream/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Cream/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Cream/Fluffy/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Cream/Fluffy/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Cream/Fluffy/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Cream/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Cream/Fluffy/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Cream/Fluffy/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Cream/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Cream/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Cream/Fluffy/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Cream/Fluffy/Young.png",
+        "cat-motion/Steps/BritishShorthair/Cream/Fluffy/Young.png",
+        "cat-motion/Actions/BritishShorthair/Cream/Fluffy/Young.png",
+        "cat-motion/Moments/BritishShorthair/Cream/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Cream/Fluffy/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Cream/Fluffy/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Cream/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Cream/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Cream/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Cream/Overgrown/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Cream/Overgrown/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Cream/Overgrown/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Cream/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Cream/Overgrown/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Cream/Overgrown/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Cream/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Cream/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Cream/Overgrown/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Cream/Overgrown/Young.png",
+        "cat-motion/Steps/BritishShorthair/Cream/Overgrown/Young.png",
+        "cat-motion/Actions/BritishShorthair/Cream/Overgrown/Young.png",
+        "cat-motion/Moments/BritishShorthair/Cream/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Cream/Overgrown/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Cream/Overgrown/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Cream/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Cream/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Silver/Neat/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Silver/Neat/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Silver/Neat/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Silver/Neat/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Silver/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Silver/Neat/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Silver/Neat/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Silver/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Silver/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Silver/Neat/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Silver/Neat/Young.png",
+        "cat-motion/Steps/BritishShorthair/Silver/Neat/Young.png",
+        "cat-motion/Actions/BritishShorthair/Silver/Neat/Young.png",
+        "cat-motion/Moments/BritishShorthair/Silver/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Silver/Neat/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Silver/Neat/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Silver/Neat/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Silver/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Silver/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Silver/Fluffy/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Silver/Fluffy/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Silver/Fluffy/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Silver/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Silver/Fluffy/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Silver/Fluffy/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Silver/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Silver/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Silver/Fluffy/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Silver/Fluffy/Young.png",
+        "cat-motion/Steps/BritishShorthair/Silver/Fluffy/Young.png",
+        "cat-motion/Actions/BritishShorthair/Silver/Fluffy/Young.png",
+        "cat-motion/Moments/BritishShorthair/Silver/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Silver/Fluffy/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Silver/Fluffy/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Silver/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Silver/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Silver/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Silver/Overgrown/Grown.png",
+        "cat-motion/Steps/BritishShorthair/Silver/Overgrown/Grown.png",
+        "cat-motion/Actions/BritishShorthair/Silver/Overgrown/Grown.png",
+        "cat-motion/Moments/BritishShorthair/Silver/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Silver/Overgrown/Grown/Standing-Six.png",
+        "Sheets/BritishShorthair/Silver/Overgrown/Grown/High-Pounce.png",
+        "Sheets/BritishShorthair/Silver/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Silver/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "BritishShorthair/Silver/Overgrown/Young",
+      "archive": "cat-reactions/Packs/BritishShorthair.zip",
+      "motion": [
+        "cat-motion/Sheets/BritishShorthair/Silver/Overgrown/Young.png",
+        "cat-motion/Steps/BritishShorthair/Silver/Overgrown/Young.png",
+        "cat-motion/Actions/BritishShorthair/Silver/Overgrown/Young.png",
+        "cat-motion/Moments/BritishShorthair/Silver/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/BritishShorthair/Silver/Overgrown/Young/Standing-Six.png",
+        "Sheets/BritishShorthair/Silver/Overgrown/Young/High-Pounce.png",
+        "Sheets/BritishShorthair/Silver/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/BritishShorthair/Silver/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "RussianBlue/Blue/Neat/Grown",
+      "archive": "cat-reactions/Packs/RussianBlue.zip",
+      "motion": [
+        "cat-motion/Sheets/RussianBlue/Blue/Neat/Grown.png",
+        "cat-motion/Steps/RussianBlue/Blue/Neat/Grown.png",
+        "cat-motion/Actions/RussianBlue/Blue/Neat/Grown.png",
+        "cat-motion/Moments/RussianBlue/Blue/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/RussianBlue/Blue/Neat/Grown/Standing-Six.png",
+        "Sheets/RussianBlue/Blue/Neat/Grown/High-Pounce.png",
+        "Sheets/RussianBlue/Blue/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/RussianBlue/Blue/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "RussianBlue/Blue/Neat/Young",
+      "archive": "cat-reactions/Packs/RussianBlue.zip",
+      "motion": [
+        "cat-motion/Sheets/RussianBlue/Blue/Neat/Young.png",
+        "cat-motion/Steps/RussianBlue/Blue/Neat/Young.png",
+        "cat-motion/Actions/RussianBlue/Blue/Neat/Young.png",
+        "cat-motion/Moments/RussianBlue/Blue/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/RussianBlue/Blue/Neat/Young/Standing-Six.png",
+        "Sheets/RussianBlue/Blue/Neat/Young/High-Pounce.png",
+        "Sheets/RussianBlue/Blue/Neat/Young/Wiggle-Dash.png",
+        "Sheets/RussianBlue/Blue/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "RussianBlue/Blue/Fluffy/Grown",
+      "archive": "cat-reactions/Packs/RussianBlue.zip",
+      "motion": [
+        "cat-motion/Sheets/RussianBlue/Blue/Fluffy/Grown.png",
+        "cat-motion/Steps/RussianBlue/Blue/Fluffy/Grown.png",
+        "cat-motion/Actions/RussianBlue/Blue/Fluffy/Grown.png",
+        "cat-motion/Moments/RussianBlue/Blue/Fluffy/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/RussianBlue/Blue/Fluffy/Grown/Standing-Six.png",
+        "Sheets/RussianBlue/Blue/Fluffy/Grown/High-Pounce.png",
+        "Sheets/RussianBlue/Blue/Fluffy/Grown/Wiggle-Dash.png",
+        "Sheets/RussianBlue/Blue/Fluffy/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "RussianBlue/Blue/Fluffy/Young",
+      "archive": "cat-reactions/Packs/RussianBlue.zip",
+      "motion": [
+        "cat-motion/Sheets/RussianBlue/Blue/Fluffy/Young.png",
+        "cat-motion/Steps/RussianBlue/Blue/Fluffy/Young.png",
+        "cat-motion/Actions/RussianBlue/Blue/Fluffy/Young.png",
+        "cat-motion/Moments/RussianBlue/Blue/Fluffy/Young.png"
+      ],
+      "reactions": [
+        "Sheets/RussianBlue/Blue/Fluffy/Young/Standing-Six.png",
+        "Sheets/RussianBlue/Blue/Fluffy/Young/High-Pounce.png",
+        "Sheets/RussianBlue/Blue/Fluffy/Young/Wiggle-Dash.png",
+        "Sheets/RussianBlue/Blue/Fluffy/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "RussianBlue/Blue/Overgrown/Grown",
+      "archive": "cat-reactions/Packs/RussianBlue.zip",
+      "motion": [
+        "cat-motion/Sheets/RussianBlue/Blue/Overgrown/Grown.png",
+        "cat-motion/Steps/RussianBlue/Blue/Overgrown/Grown.png",
+        "cat-motion/Actions/RussianBlue/Blue/Overgrown/Grown.png",
+        "cat-motion/Moments/RussianBlue/Blue/Overgrown/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/RussianBlue/Blue/Overgrown/Grown/Standing-Six.png",
+        "Sheets/RussianBlue/Blue/Overgrown/Grown/High-Pounce.png",
+        "Sheets/RussianBlue/Blue/Overgrown/Grown/Wiggle-Dash.png",
+        "Sheets/RussianBlue/Blue/Overgrown/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "RussianBlue/Blue/Overgrown/Young",
+      "archive": "cat-reactions/Packs/RussianBlue.zip",
+      "motion": [
+        "cat-motion/Sheets/RussianBlue/Blue/Overgrown/Young.png",
+        "cat-motion/Steps/RussianBlue/Blue/Overgrown/Young.png",
+        "cat-motion/Actions/RussianBlue/Blue/Overgrown/Young.png",
+        "cat-motion/Moments/RussianBlue/Blue/Overgrown/Young.png"
+      ],
+      "reactions": [
+        "Sheets/RussianBlue/Blue/Overgrown/Young/Standing-Six.png",
+        "Sheets/RussianBlue/Blue/Overgrown/Young/High-Pounce.png",
+        "Sheets/RussianBlue/Blue/Overgrown/Young/Wiggle-Dash.png",
+        "Sheets/RussianBlue/Blue/Overgrown/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Sphynx/Cream/Neat/Grown",
+      "archive": "cat-reactions/Packs/Sphynx.zip",
+      "motion": [
+        "cat-motion/Sheets/Sphynx/Cream/Neat/Grown.png",
+        "cat-motion/Steps/Sphynx/Cream/Neat/Grown.png",
+        "cat-motion/Actions/Sphynx/Cream/Neat/Grown.png",
+        "cat-motion/Moments/Sphynx/Cream/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Sphynx/Cream/Neat/Grown/Standing-Six.png",
+        "Sheets/Sphynx/Cream/Neat/Grown/High-Pounce.png",
+        "Sheets/Sphynx/Cream/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Sphynx/Cream/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Sphynx/Cream/Neat/Young",
+      "archive": "cat-reactions/Packs/Sphynx.zip",
+      "motion": [
+        "cat-motion/Sheets/Sphynx/Cream/Neat/Young.png",
+        "cat-motion/Steps/Sphynx/Cream/Neat/Young.png",
+        "cat-motion/Actions/Sphynx/Cream/Neat/Young.png",
+        "cat-motion/Moments/Sphynx/Cream/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Sphynx/Cream/Neat/Young/Standing-Six.png",
+        "Sheets/Sphynx/Cream/Neat/Young/High-Pounce.png",
+        "Sheets/Sphynx/Cream/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Sphynx/Cream/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Sphynx/Gray/Neat/Grown",
+      "archive": "cat-reactions/Packs/Sphynx.zip",
+      "motion": [
+        "cat-motion/Sheets/Sphynx/Gray/Neat/Grown.png",
+        "cat-motion/Steps/Sphynx/Gray/Neat/Grown.png",
+        "cat-motion/Actions/Sphynx/Gray/Neat/Grown.png",
+        "cat-motion/Moments/Sphynx/Gray/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Sphynx/Gray/Neat/Grown/Standing-Six.png",
+        "Sheets/Sphynx/Gray/Neat/Grown/High-Pounce.png",
+        "Sheets/Sphynx/Gray/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Sphynx/Gray/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Sphynx/Gray/Neat/Young",
+      "archive": "cat-reactions/Packs/Sphynx.zip",
+      "motion": [
+        "cat-motion/Sheets/Sphynx/Gray/Neat/Young.png",
+        "cat-motion/Steps/Sphynx/Gray/Neat/Young.png",
+        "cat-motion/Actions/Sphynx/Gray/Neat/Young.png",
+        "cat-motion/Moments/Sphynx/Gray/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Sphynx/Gray/Neat/Young/Standing-Six.png",
+        "Sheets/Sphynx/Gray/Neat/Young/High-Pounce.png",
+        "Sheets/Sphynx/Gray/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Sphynx/Gray/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Sphynx/Black/Neat/Grown",
+      "archive": "cat-reactions/Packs/Sphynx.zip",
+      "motion": [
+        "cat-motion/Sheets/Sphynx/Black/Neat/Grown.png",
+        "cat-motion/Steps/Sphynx/Black/Neat/Grown.png",
+        "cat-motion/Actions/Sphynx/Black/Neat/Grown.png",
+        "cat-motion/Moments/Sphynx/Black/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Sphynx/Black/Neat/Grown/Standing-Six.png",
+        "Sheets/Sphynx/Black/Neat/Grown/High-Pounce.png",
+        "Sheets/Sphynx/Black/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Sphynx/Black/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Sphynx/Black/Neat/Young",
+      "archive": "cat-reactions/Packs/Sphynx.zip",
+      "motion": [
+        "cat-motion/Sheets/Sphynx/Black/Neat/Young.png",
+        "cat-motion/Steps/Sphynx/Black/Neat/Young.png",
+        "cat-motion/Actions/Sphynx/Black/Neat/Young.png",
+        "cat-motion/Moments/Sphynx/Black/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Sphynx/Black/Neat/Young/Standing-Six.png",
+        "Sheets/Sphynx/Black/Neat/Young/High-Pounce.png",
+        "Sheets/Sphynx/Black/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Sphynx/Black/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Oyen/Neat/Grown",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Oyen/Neat/Grown.png",
+        "cat-motion/Steps/Street/Oyen/Neat/Grown.png",
+        "cat-motion/Actions/Street/Oyen/Neat/Grown.png",
+        "cat-motion/Moments/Street/Oyen/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Oyen/Neat/Grown/Standing-Six.png",
+        "Sheets/Street/Oyen/Neat/Grown/High-Pounce.png",
+        "Sheets/Street/Oyen/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Street/Oyen/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Oyen/Neat/Young",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Oyen/Neat/Young.png",
+        "cat-motion/Steps/Street/Oyen/Neat/Young.png",
+        "cat-motion/Actions/Street/Oyen/Neat/Young.png",
+        "cat-motion/Moments/Street/Oyen/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Oyen/Neat/Young/Standing-Six.png",
+        "Sheets/Street/Oyen/Neat/Young/High-Pounce.png",
+        "Sheets/Street/Oyen/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Street/Oyen/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/OyenLean/Neat/Grown",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/OyenLean/Neat/Grown.png",
+        "cat-motion/Steps/Street/OyenLean/Neat/Grown.png",
+        "cat-motion/Actions/Street/OyenLean/Neat/Grown.png",
+        "cat-motion/Moments/Street/OyenLean/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Street/OyenLean/Neat/Grown/Standing-Six.png",
+        "Sheets/Street/OyenLean/Neat/Grown/High-Pounce.png",
+        "Sheets/Street/OyenLean/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Street/OyenLean/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/OyenLean/Neat/Young",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/OyenLean/Neat/Young.png",
+        "cat-motion/Steps/Street/OyenLean/Neat/Young.png",
+        "cat-motion/Actions/Street/OyenLean/Neat/Young.png",
+        "cat-motion/Moments/Street/OyenLean/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Street/OyenLean/Neat/Young/Standing-Six.png",
+        "Sheets/Street/OyenLean/Neat/Young/High-Pounce.png",
+        "Sheets/Street/OyenLean/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Street/OyenLean/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Biskut/Neat/Grown",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Biskut/Neat/Grown.png",
+        "cat-motion/Steps/Street/Biskut/Neat/Grown.png",
+        "cat-motion/Actions/Street/Biskut/Neat/Grown.png",
+        "cat-motion/Moments/Street/Biskut/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Biskut/Neat/Grown/Standing-Six.png",
+        "Sheets/Street/Biskut/Neat/Grown/High-Pounce.png",
+        "Sheets/Street/Biskut/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Street/Biskut/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Biskut/Neat/Young",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Biskut/Neat/Young.png",
+        "cat-motion/Steps/Street/Biskut/Neat/Young.png",
+        "cat-motion/Actions/Street/Biskut/Neat/Young.png",
+        "cat-motion/Moments/Street/Biskut/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Biskut/Neat/Young/Standing-Six.png",
+        "Sheets/Street/Biskut/Neat/Young/High-Pounce.png",
+        "Sheets/Street/Biskut/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Street/Biskut/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Susu/Neat/Grown",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Susu/Neat/Grown.png",
+        "cat-motion/Steps/Street/Susu/Neat/Grown.png",
+        "cat-motion/Actions/Street/Susu/Neat/Grown.png",
+        "cat-motion/Moments/Street/Susu/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Susu/Neat/Grown/Standing-Six.png",
+        "Sheets/Street/Susu/Neat/Grown/High-Pounce.png",
+        "Sheets/Street/Susu/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Street/Susu/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Susu/Neat/Young",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Susu/Neat/Young.png",
+        "cat-motion/Steps/Street/Susu/Neat/Young.png",
+        "cat-motion/Actions/Street/Susu/Neat/Young.png",
+        "cat-motion/Moments/Street/Susu/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Susu/Neat/Young/Standing-Six.png",
+        "Sheets/Street/Susu/Neat/Young/High-Pounce.png",
+        "Sheets/Street/Susu/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Street/Susu/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Bara/Neat/Grown",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Bara/Neat/Grown.png",
+        "cat-motion/Steps/Street/Bara/Neat/Grown.png",
+        "cat-motion/Actions/Street/Bara/Neat/Grown.png",
+        "cat-motion/Moments/Street/Bara/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Bara/Neat/Grown/Standing-Six.png",
+        "Sheets/Street/Bara/Neat/Grown/High-Pounce.png",
+        "Sheets/Street/Bara/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Street/Bara/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Street/Bara/Neat/Young",
+      "archive": "cat-reactions/Packs/Street.zip",
+      "motion": [
+        "cat-motion/Sheets/Street/Bara/Neat/Young.png",
+        "cat-motion/Steps/Street/Bara/Neat/Young.png",
+        "cat-motion/Actions/Street/Bara/Neat/Young.png",
+        "cat-motion/Moments/Street/Bara/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Street/Bara/Neat/Young/Standing-Six.png",
+        "Sheets/Street/Bara/Neat/Young/High-Pounce.png",
+        "Sheets/Street/Bara/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Street/Bara/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Bean/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Bean/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Bean/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Bean/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Bean/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Bean/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Bean/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Bean/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Bean/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Bean/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Bean/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Bean/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Bean/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Bean/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Bean/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Bean/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Bean/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Bean/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Kopi/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Kopi/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Kopi/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Kopi/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Kopi/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Kopi/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Kopi/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Kopi/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Kopi/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Kopi/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Kopi/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Kopi/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Kopi/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Kopi/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Kopi/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Kopi/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Kopi/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Kopi/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Marble/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Marble/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Marble/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Marble/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Marble/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Marble/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Marble/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Marble/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Marble/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Marble/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Marble/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Marble/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Marble/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Marble/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Marble/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Marble/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Marble/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Marble/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Noodle/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Noodle/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Noodle/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Noodle/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Noodle/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Noodle/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Noodle/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Noodle/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Noodle/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Noodle/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Noodle/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Noodle/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Noodle/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Noodle/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Noodle/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Noodle/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Noodle/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Noodle/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Pipit/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Pipit/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Pipit/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Pipit/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Pipit/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Pipit/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Pipit/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Pipit/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Pipit/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Pipit/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Pipit/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Pipit/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Pipit/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Pipit/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Pipit/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Pipit/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Pipit/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Pipit/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Socks/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Socks/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Socks/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Socks/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Socks/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Socks/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Socks/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Socks/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Socks/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Socks/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Socks/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Socks/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Socks/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Socks/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Socks/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Socks/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Socks/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Socks/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Soot/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Soot/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Soot/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Soot/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Soot/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Soot/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Soot/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Soot/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Soot/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Soot/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Soot/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Soot/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Soot/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Soot/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Soot/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Soot/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Soot/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Soot/Neat/Young/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Toast/Neat/Grown",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Toast/Neat/Grown.png",
+        "cat-motion/Steps/Neighborhood/Toast/Neat/Grown.png",
+        "cat-motion/Actions/Neighborhood/Toast/Neat/Grown.png",
+        "cat-motion/Moments/Neighborhood/Toast/Neat/Grown.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Toast/Neat/Grown/Standing-Six.png",
+        "Sheets/Neighborhood/Toast/Neat/Grown/High-Pounce.png",
+        "Sheets/Neighborhood/Toast/Neat/Grown/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Toast/Neat/Grown/Seated-Triple.png"
+      ]
+    },
+    {
+      "key": "Neighborhood/Toast/Neat/Young",
+      "archive": "cat-reactions/Packs/Neighborhood.zip",
+      "motion": [
+        "cat-motion/Sheets/Neighborhood/Toast/Neat/Young.png",
+        "cat-motion/Steps/Neighborhood/Toast/Neat/Young.png",
+        "cat-motion/Actions/Neighborhood/Toast/Neat/Young.png",
+        "cat-motion/Moments/Neighborhood/Toast/Neat/Young.png"
+      ],
+      "reactions": [
+        "Sheets/Neighborhood/Toast/Neat/Young/Standing-Six.png",
+        "Sheets/Neighborhood/Toast/Neat/Young/High-Pounce.png",
+        "Sheets/Neighborhood/Toast/Neat/Young/Wiggle-Dash.png",
+        "Sheets/Neighborhood/Toast/Neat/Young/Seated-Triple.png"
+      ]
+    }
+  ]
+}

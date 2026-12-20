@@ -366,9 +366,11 @@ The included character is a prototype asset for checking animation and game feed
 | **Play** tab | **Photo** shows "3 left", then "2 left"…; after the third photo a grey badge counts to midnight. |
 | A pet's room, watching for half a minute | The pet walks about: its feet swing out on each step and it leans into the walk, while its head stays steady. Standing still, its chest rises and falls; a head tilt turns only the head, and the paws stay on the floor. Lying down, its belly rises and falls. |
 | Stroke the pet, then tap it | Its eyes squint happily ("^ ^"), it leans its head into your hand and squishes a little under your finger; a tap gives a happy hop with the same squint. |
+| With a cat, tap it six times within a few seconds, then tap it again while it is cross | It gets angry: it flattens and leans away instead of hopping, and a tap now gets a swat: a paw on a foreleg in its own fur colour reaches out towards your finger on that side and pulls back. Taps during the swat don't restart it; care or switching pets cancels it. |
 | Let a pet's Energy fall below 45 (but not under 30) | Its lids hang heavy, and every few seconds its head drops as it nods off, then lifts. |
 | Play **Wand** or **Fetch** with a pet, or come back after a while away | Its eyes go wide with a big white sparkle in each while it plays or bounces to greet you. |
 | Let a need run low until the pet is fussy (a thought bubble asks for it) | It frowns: lids slanting down toward the nose, brows drawn down. Answering the need clears it. |
+| Let a need drop below 60 (playtest **Next day** or wait) | A thought bubble over the pet with the care's icon and a word under it: **Hungry**, **Sleepy**, **Lonely**, **Messy**, **Walk time**, **Hay, please** or **Cloudy water**. The matching tile wears a breathing green ring; when that tile is in another tab (a walk or play is in **Play**), that tab shows a red dot. Below 30 the bubble turns red and wobbles now and then, and the need's ring is red. A poorly pet's bubble reads **Poorly** with the doctor and opens the vet. Tapping the bubble does the care. |
 | Let the pet's lowest bar fall under about 30, or leave it upset | Its lids droop toward the outer corners and its brows lift in the middle (sad). Care brings its eyes back. |
 | Watch any drawn pet blink (Tabby, Hamster, Dutch rabbit, Panda hamster) | The closed lid is the fur around the eye carried across it, with a soft curved lash line; no ring of the eye's outline or a patch of iris colour is left, and a panda hamster keeps its dark eye patches. |
 | Grown-ups → Helpers with the helper set (`?ent=helper.set`), then a cat or dog room | A mint auto feeder stands on the right, its window full of kibble, and wobbles when it fills the bowl; a yellow ball launcher on the left puffs now and then; a little blue tidy robot trundles to and fro along the front of the floor. With `helper.rest` too, a lilac bed with a moon night light sits at the back. Switching a helper off takes its machine away. Nothing asks you to fill the feeder. |
@@ -426,7 +428,12 @@ The included character is a prototype asset for checking animation and game feed
 | **Nap** (or wait for night) | It lies down to sleep in its own drawn rest pose, crossfading from awake. |
 | Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
 | Room → **Style** → **Room**, step **Wears** and **Colour** | A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
+| **A pet** → a species → **Or choose a breed yourself** | Picture cards, five across: each breed is its portrait (the chosen one in the chosen coat), with its name small underneath and its status (Free, Earned, Locked, Owned, Premium, Soon) as a chip over the picture; locked breeds are faded. The coats under them are small portraits of that breed in each coat. On the name page and in **Decor**, the wear button shows the pet wearing it, the colour button a colour swatch and the coat button the pet in that coat, each with a one-word caption. |
+| Adopt a cream British Shorthair (or a red Corgi) and watch it walk, play and nap | The browser console says "HD motion art in use for BritishShorthair/Cream" (or Corgi/Red). The moving pet's outline is as sharp as its sitting portrait's, with no seams in the body, and the belly under a walking cat is a clean outlined arch that keeps its shape from step to step. Other breeds walk as before, their belly arch smoothed and outlined rather than filled in. |
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
+| Breed picker (cats, with Developer mode) | **Persian** and **Norwegian forest cat** are listed, each with its drawn coats (Persian: White, Cream, Blue, Black). In the room each walks, sits and naps with its own side-view drawings. |
+| Breed picker (dogs, with Developer mode) | **French bulldog**, **Shih tzu** and **Pekingese**; the Shih Tzu's coats read **Gold and white**, **Black and white** and **Liver and white**. |
+| Shop → **Pets** → Cats or Dogs | Only the **Showtime tricks** pack at $1.99: no breeds and no pack, since cat and dog breeds come from Pet Wish. Rabbits, hamsters and fish still show their pack and breeds. **Bundles** no longer lists Every breed. |
 
 ## Reminders
 
@@ -459,7 +466,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Home → gear → parental gate → **Premium shop** | Every paid item with its planned price or Owned: Auto-feeder (hunger bar), Auto-play (happy bar), Auto-groom & tidy (clean bar), Auto-rest (energy bar), Helper set, More rooms, Every breed, Cozy knits, Garden party, Cloud nursery, Starlight, Founder pack. |
+| Home → gear → parental gate → **Premium shop** | Every paid item with its planned price or Owned: Auto-feeder (hunger bar), Auto-play (happy bar), Auto-groom & tidy (clean bar), Auto-rest (energy bar), Helper set, More rooms, Cozy knits, Garden party, Cloud nursery, Starlight, Founder pack. |
 | Tap an item in a test build | It is added for testing (Owned) or removed; More rooms opens the rooms sheet. Outside test builds it says the item opens with the app store release. |
 | Grown-ups → **Helpers** | Four toggles in two rows: Feeding, Play, Tidy and Rest. |
 
@@ -614,6 +621,34 @@ The included character is a prototype asset for checking animation and game feed
 | Open a dog's room and leave it alone a little | The dog walks about side-on in the same cartoon style as its portrait, then does something: sniffs along the floor, scratches an ear, chews a bone, says hello with head tilts, shakes off, gives a paw, sits pretty, howls, licks a paw, rolls over, play-bows, does zoomies or chases a butterfly. Stopped, it sits facing you at its portrait's size. **Fetch** sends it running after a ball and bringing it back when there is room. |
 | Stay in an awake cat's room about a minute (or add `?visit=1` to the Web preview URL for a visit after a few seconds, then every half minute) | A neighbourhood cat walks in from the side, and the line under the pet says "A neighbourhood cat has come to see Toffee! Tap the visitor to say hi." It settles on its own side of the room (the pet walks off if it stood there, and keeps to the other side), does something and walks back out. |
 | Tap the visitor | Hearts and "You met Bean! ... Cat friends: 1 of 8 neighbours." It rolls over or stays a little longer. Journey > Album shows a **Cat friends** page (street cats you have and neighbours met, out of 13). |
+
+## Tricks and profiles (Rescue & Raise, part 1)
+
+| Step | Expected |
+| --- | --- |
+| Open a dog's or cat's room, **Grow → Tricks** | "{Name}'s tricks": Girl or Boy, its trait and how many tricks it knows; Smarts, Energy and Charm as one to five stars (a new pet has one or two, and its trait's stat starts at two); then its tricks. A trick it has the stars for shows practice (0/5), one it hasn't shows the stat and stars it needs and a lock. |
+| Pick a trick and **Train · 3 left** | The command shows big ("Paw!") over a bar. Tap **Treat!** in the green: "Good girl!" (or boy) and the pet does the move side-on. Three tries, then "+N Smarts" or the trick's practice. |
+| Train the same trick until 5/5 | "{Name} learned Paw! +10 stars", stars float and the star toast shows. The trick gets a tick; **Show me** makes the pet do it any time. |
+| Train three times in a day | The button says **Tomorrow**. **Next day** (playtests) brings three more. Show me still works. |
+| Leave a dog alone after it learns Paw, Beg, Roll over or Sing | It does that move now and then on its own; before learning, it never does. Cats keep all their own moves. |
+| Hamster, rabbit or fish | No Tricks tile. |
+| Reload | The profile, stars, practice and today's sessions come back. A pet never trained keeps the same profile every time. |
+| Tricks → **Showtime** tab, without the pack (`?dev=1` off) | Six tricks with a shop mark; the line says "Showtime: 6 tricks for every cat, $1.99 in the shop." The button says **See in shop**: after the grown-up's sum, the shop opens on Pets with the pet's species picked, the **Showtime tricks** card second. |
+| Get the pack (test build: "Get it", or `?ent=tricks.cat.showtime` / `tricks.dog.showtime`), back to Tricks → Showtime | The tricks are ready to learn (0/5) and train like the others; learned ones show with **Show me**. Until their own art arrives each uses the nearest drawn move (Play dead rolls over, Spin chases its tail or plays, High five and Wave paw or bat, Dance begs, Sit pretty and Peekaboo groom). The pack is per species: the cat pack does nothing for a dog. |
+| Remove the test pack | Showtime goes back to the shop marks; what the pet learned comes back if the pack does. |
+
+## Pet Wish
+
+Start with an empty household (no `?dev=1`, or Developer mode off).
+
+| Step | Expected |
+| --- | --- |
+| **+ Adopt** → **A pet** → **Cat** (or **Dog**) | The first cat or dog opens **Choose five to wish for**: 19 cards, five across, each with its tier (Rare, Exotic, Super premium); the Persian, Norwegian forest cat, French bulldog, Shih tzu and Pekingese are Super premium. The line counts "Super premium 0/1 · Exotic 0/1 · Rare 0/3". **Or adopt a free pet for now** goes back to the rescue page. |
+| Pick 1 Super premium, 1 Exotic and 3 Rare → **Make my wish** | The reveal: "Your wish found a …!" with the pet in its basic coat, then **Bring … home** opens the adoption page in that coat only. Closing and reopening the app can't redraw it. |
+| Room → **Play** → **Pet wish** | The wish page: stars and Paw sparkles, both guarantees, the Wish list (the other four), the one-wish button reading **Free wish today**, **Wish ×10 · 450 stars** and **See the chances** (which ends with the free-wish rule). |
+| Tap **Free wish today** | One pet revealed; no stars are spent. Back on the wish page the button reads **Wish · 50 stars**. A day later (device clock) it reads **Free wish today** again; after missing two days, **Free wish · 3 waiting** at most. |
+| **Wish · 50 stars** with too few stars | "That needs 50 stars. Care, goals, presents and the Arcade earn more." Nothing is drawn. |
+| With `?dev=1`, **Wish ×10** | Ten pets, five across, at least one Exotic or better; repeats show **New coat** or **+10** sparkles. |
 
 ## Sound
 

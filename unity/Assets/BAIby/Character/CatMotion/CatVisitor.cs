@@ -70,7 +70,7 @@ namespace BAIby.Character
 
         public void Leave()
         {
-            // Still loading: it never arrives, and its sheets and renderers are freed now.
+            // Still on its way: stop its download and free its renderers now, as nothing will Tick it again.
             if (step == Step.Loading)
                 Clear();
             else if (step != Step.Gone)

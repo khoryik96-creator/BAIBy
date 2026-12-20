@@ -1,0 +1,14 @@
+{
+  "sets": 200,
+  "designs": 44,
+  "uniqueStills": 400,
+  "rgbaAtlases": 1600,
+  "unpackedPngBytes": 1283352577,
+  "dailyAtlases": 800,
+  "dailyCells": 20200,
+  "reactionAtlases": 800,
+  "reactionCells": 66000,
+  "occupiedCells": 86200,
+  "matchingPortraits": 200,
+  "deviceTested": false
+}

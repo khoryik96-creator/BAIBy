@@ -183,6 +183,11 @@ namespace BAIby.Presentation
             if (IndexOfCoat(coats, draftCoat) < 0)
                 draftCoat = coats[0];
             petAdoption.ShowCoats(coats, draftCoat);
+            // Every card shows the pet itself: each breed in its first coat (the chosen breed in the chosen coat), and
+            // each coat on the chosen breed.
+            petAdoption.ShowPictures(
+                breed => PickerPortrait(breed, breed == draftBreed ? draftCoat : catalog.Get(breed).DefaultCoat),
+                coat => PickerPortrait(draftBreed, coat));
             var adoptable = household.CanAdoptBreed(draftBreed);
             petAdoption.ShowBreedDetail(DescribeBreed(catalog.Get(draftBreed), adoptable), adoptable);
             var look = DraftLook();
@@ -190,8 +195,8 @@ namespace BAIby.Presentation
                 !Owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, look.Accessory));
             var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(Owned, look.AccessoryAccent);
             petAdoption.ShowName(SpeciesName(draftSpecies),
-                "Wears: " + WearName(look.Accessory) + (wearLocked ? " · Special" : string.Empty),
-                "Colour: " + OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty));
+                WearName(look.Accessory) + (wearLocked ? " · Special" : string.Empty), WearPortrait(look, PetStage.Young),
+                OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty), AccentColor(look.AccessoryAccent));
             var locked = CosmeticCatalog.LockedPack(look, Owned);
             if (locked != null)
                 petAdoption.Feedback.text = CosmeticCatalog.LockedLine(locked);
@@ -207,10 +212,8 @@ namespace BAIby.Presentation
 
         private PetAppearance DraftLook()
         {
-            // A street cat has nothing drawn to wear yet (StreetCats.HasWear), and a Wish pet comes home with nothing to wear
-            // (docs/gacha.md), so either comes home without neck wear.
-            var wear = StreetCats.HasWear(draftBreed) && !household.IsWishOnly(draftBreed) &&
-                household.PetCatalog.Get(PetIds.SpeciesOf(draftBreed)).Offers(draftWear)
+            // A Wish pet comes home with nothing to wear (docs/gacha.md).
+            var wear = !household.IsWishOnly(draftBreed) && household.PetCatalog.Get(PetIds.SpeciesOf(draftBreed)).Offers(draftWear)
                 ? draftWear : PetAccessory.None;
             return new PetAppearance(draftBreed, draftCoat, null, wear, draftAccent);
         }
@@ -460,7 +463,7 @@ namespace BAIby.Presentation
         // "DomesticShorthair" reads as "Domestic shorthair".
         // A coat's name; a street cat's coat is the cat itself (Oyen, Susu, ...).
         private static string CoatName(PetBreed breed, PetCoat coat) =>
-            breed == PetBreed.StreetCat && StreetCats.Name(coat) != null ? StreetCats.Name(coat) : coat.ToString();
+            breed == PetBreed.StreetCat && StreetCats.Name(coat) != null ? StreetCats.Name(coat) : PremiumCatalog.Words(coat.ToString());
 
         private static string BreedName(PetBreed breed)
         {
@@ -484,6 +487,37 @@ namespace BAIby.Presentation
         }
 
         // The paw line icon, filling the given square.
+        // A portrait of a look as it is (what it wears included) for a wear or coat button; null when it can't be drawn.
+        private Sprite WearPortrait(PetAppearance look, PetStage stage)
+        {
+            try
+            {
+                return look == null ? null : petStage.PortraitFor(look, household.PetCatalog, stage);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("No wear portrait: " + error.Message);
+                return null;
+            }
+        }
+
+        private static Color AccentColor(Outfit outfit) => ToColor(AppearancePalette.OutfitAccent(outfit, SageAccent));
+
+        // A young portrait of a breed in a coat for the picker's cards; null when it can't be drawn.
+        private Sprite PickerPortrait(PetBreed breed, PetCoat coat)
+        {
+            try
+            {
+                return petStage.PortraitFor(new PetAppearance(breed, coat, null, PetAccessory.None, Outfit.Sage), household.PetCatalog,
+                    PetStage.Young);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning($"No portrait for {breed} {coat}: {error.Message}");
+                return null;
+            }
+        }
+
         // Each species' first breed in its first coat, young, on the species tiles.
         private void ShowSpeciesPortraits()
         {
@@ -587,7 +621,7 @@ namespace BAIby.Presentation
 
         private sealed class PetAdoptionPanel
         {
-            private const int BreedColumns = 4;
+            private const int BreedColumns = 5;
 
             private readonly RectTransform speciesGroup;
             private readonly RectTransform breedGroup;
@@ -599,8 +633,8 @@ namespace BAIby.Presentation
             private readonly Button back;
             private readonly Button next;
             private readonly Button adopt;
-            private readonly Text wearLabel;
-            private readonly Text colourLabel;
+            private readonly PictureCaption wearPicture;
+            private readonly PictureCaption colourPicture;
             private readonly Text nameHeading;
             private readonly Text namePlaceholder;
             private readonly Action<PetBreed> chooseBreed;
@@ -612,10 +646,12 @@ namespace BAIby.Presentation
             private readonly List<PickerTile> coatTiles = new List<PickerTile>();
             private Species? builtSpecies;
             private PetBreed? builtCoatsFor;
-            // The sheet's height before a third breed row adds to it, and the row height that addition uses.
+            // The sheet's height before the breed cards add to it, and the heights of a row of breed cards and of the
+            // coat row: every choice is a picture of the pet, with its name small underneath.
             private readonly RectTransform sheetRoot;
             private readonly float baseSheetTop;
-            private const float BreedRow = 64;
+            private const float BreedRow = 104;
+            private const float CoatRowHeight = 88;
             private float breedExtra;
 
             public GameObject Root { get; }
@@ -718,19 +754,18 @@ namespace BAIby.Presentation
                 namePlaceholder = Label("Pet Name Placeholder", field, "Name", 30, Secondary, TextAnchor.MiddleLeft,
                     new Vector2(26, 0), Vector2.one, new Vector2(-26, 0));
                 NameField.placeholder = namePlaceholder;
-                // What the pet wears and its colour, each a soft button that steps on.
+                // What the pet wears and its colour, each a soft button that steps on, tall enough for the picture to read.
+                // Each shows its choice as a picture: the pet wearing it, and the colour as a swatch.
                 var wear = ActionButton("Pet collar", nameGroup, 0, 0.29f, 0, 0, () => cycleWear(false), Mist, Ink);
-                wearLabel = wear.GetComponentInChildren<Text>();
-                FitText(wearLabel, 13, 21);
-                PlaceFromTop((RectTransform)wear.transform, 0, 0.29f, 200, 278, 0, 5);
+                wearPicture = new PictureCaption(wear);
+                PlaceFromTop((RectTransform)wear.transform, 0, 0.29f, 200, 306, 0, 5);
                 var colour = ActionButton("Pet collar colour", nameGroup, 0.29f, 0.58f, 0, 0, () => cycleWear(true), Mist, Ink);
-                colourLabel = colour.GetComponentInChildren<Text>();
-                FitText(colourLabel, 13, 21);
-                PlaceFromTop((RectTransform)colour.transform, 0.29f, 0.58f, 200, 278, 5, 5);
+                colourPicture = new PictureCaption(colour);
+                PlaceFromTop((RectTransform)colour.transform, 0.29f, 0.58f, 200, 306, 5, 5);
                 this.adopt = ActionButton("Adopt pet", nameGroup, 0.58f, 1, 0, 0, adopt, Fern, Color.white);
                 this.adopt.GetComponentInChildren<Text>().text = "Welcome home";
                 FitText(this.adopt.GetComponentInChildren<Text>(), 18, 26);
-                PlaceFromTop((RectTransform)this.adopt.transform, 0.58f, 1, 200, 278, 5, 0);
+                PlaceFromTop((RectTransform)this.adopt.transform, 0.58f, 1, 200, 306, 5, 0);
 
                 Feedback = Label("Pet Adoption Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero);
@@ -781,17 +816,30 @@ namespace BAIby.Presentation
                     pair.Value.image.color = pair.Key == species ? Peach : Mist;
             }
 
-            // Two breed rows fit the standard sheet; each further row (the dog's twelve breeds need three) makes the
-            // grid one row taller and the sheet grows with it, so every tile keeps room for its name and status.
+            // Rows of breed cards, then the coat cards, the line about the breed and Next. The sheet grows with the rows
+            // (the cats' and dogs' breeds take three), so every card keeps room for its picture, name and status.
             private void PlaceBreedPage(int rows)
             {
-                var extra = Mathf.Max(0, rows - 2) * BreedRow;
-                PlaceFromTop(breedGrid, 0, 1, 66, 194 + extra);
-                PlaceFromTop(coatRow, 0, 1, 198 + extra, 252 + extra);
-                PlaceFromTop(breedDetail.rectTransform, 0, 1, 256 + extra, 306 + extra);
-                PlaceFromTop((RectTransform)next.transform, 0.5f, 1, 312 + extra, 378 + extra, 3, 0);
+                var gridBottom = 66 + rows * BreedRow;
+                var coatBottom = gridBottom + 4 + CoatRowHeight;
+                var detailBottom = coatBottom + 50;
+                var nextTop = Mathf.Max(312, detailBottom + 6);
+                var extra = Mathf.Max(0, nextTop - 312);
+                PlaceFromTop(breedGrid, 0, 1, 66, gridBottom);
+                PlaceFromTop(coatRow, 0, 1, gridBottom + 4, coatBottom);
+                PlaceFromTop(breedDetail.rectTransform, 0, 1, coatBottom + 2, detailBottom);
+                PlaceFromTop((RectTransform)next.transform, 0.5f, 1, nextTop, nextTop + 66, 3, 0);
                 breedExtra = extra;
                 FitSheet();
+            }
+
+            // The pictures on the cards: a portrait for each breed card (by its value) and each coat card.
+            public void ShowPictures(Func<PetBreed, Sprite> breedPicture, Func<PetCoat, Sprite> coatPicture)
+            {
+                foreach (var tile in breedTiles)
+                    tile.SetPicture(breedPicture((PetBreed)tile.Value));
+                foreach (var tile in coatTiles)
+                    tile.SetPicture(coatPicture((PetCoat)tile.Value));
             }
 
             // Only the breed page is taller; the species and name pages keep the standard sheet.
@@ -800,7 +848,7 @@ namespace BAIby.Presentation
                 var extra = Page == 1 ? breedExtra : 0;
                 sheetRoot.offsetMax = new Vector2(sheetRoot.offsetMax.x, baseSheetTop + extra);
                 if (Feedback != null)
-                    PlaceFromTop(Feedback.rectTransform, 0, Page == 1 ? 0.49f : 1, Page == 2 ? 288 : 314 + extra, 378 + extra);
+                    PlaceFromTop(Feedback.rectTransform, 0, Page == 1 ? 0.49f : 1, Page == 2 ? 312 : 314 + extra, 378 + extra);
             }
 
             public void ShowBreeds(Species species, IReadOnlyList<BreedDefinition> breeds, IReadOnlyList<string> statuses,
@@ -819,7 +867,7 @@ namespace BAIby.Presentation
                         var row = i / BreedColumns;
                         var tile = new PickerTile("Breed " + BreedName(breed), BreedName(breed), breedGrid,
                             new Vector2(column / (float)BreedColumns, 1 - (row + 1) / (float)rows),
-                            new Vector2((column + 1) / (float)BreedColumns, 1 - row / (float)rows), () => chooseBreed(breed), null);
+                            new Vector2((column + 1) / (float)BreedColumns, 1 - row / (float)rows), () => chooseBreed(breed), null, true);
                         tile.Value = (int)breed;
                         breedTiles.Add(tile);
                     }
@@ -834,7 +882,11 @@ namespace BAIby.Presentation
             public void ShowCoats(IReadOnlyList<PetCoat> coats, PetCoat selected)
             {
                 var forBreed = breedTiles.Find(tile => tile.Selected)?.Value;
-                if (builtCoatsFor == null || forBreed == null || (int)builtCoatsFor.Value != forBreed.Value)
+                // A Wish pet's coats grow as its skins unlock, so the same breed can offer a different list.
+                var sameCoats = coatTiles.Count == coats.Count;
+                for (var i = 0; sameCoats && i < coats.Count; i++)
+                    sameCoats = coatTiles[i].Value == (int)coats[i];
+                if (builtCoatsFor == null || forBreed == null || (int)builtCoatsFor.Value != forBreed.Value || !sameCoats)
                 {
                     Clear(coatRow, coatTiles);
                     var count = Mathf.Max(5, coats.Count);
@@ -843,7 +895,7 @@ namespace BAIby.Presentation
                         var coat = coats[i];
                         var tile = new PickerTile("Coat " + coat, CoatName(forBreed.HasValue ? (PetBreed)forBreed.Value : default, coat), coatRow,
                             new Vector2(i / (float)count, 0), new Vector2((i + 1) / (float)count, 1), () => chooseCoat(coat),
-                            ToColor(PetPalette.FallbackCoat(coat)));
+                            ToColor(PetPalette.FallbackCoat(coat)), true);
                         tile.Value = (int)coat;
                         coatTiles.Add(tile);
                     }
@@ -862,12 +914,12 @@ namespace BAIby.Presentation
                 next.GetComponentInChildren<Text>().text = adoptable ? "Choose a name" : "Locked";
             }
 
-            public void ShowName(string species, string wearText, string colourText)
+            public void ShowName(string species, string wearText, Sprite wearSprite, string colourText, Color colour)
             {
                 nameHeading.text = $"What's your {species.ToLowerInvariant()}'s name?";
                 namePlaceholder.text = species + " name";
-                wearLabel.text = wearText;
-                colourLabel.text = colourText;
+                wearPicture.Show(wearText, wearSprite, null);
+                colourPicture.Show(colourText, null, colour);
             }
 
             private static RectTransform Group(string name, RectTransform content) =>
@@ -886,8 +938,53 @@ namespace BAIby.Presentation
             }
         }
 
+        // A soft button that shows its choice as a picture (a portrait, or a colour as a round swatch) with a short caption
+        // under it, so a choice reads at a glance rather than as words.
+        private sealed class PictureCaption
+        {
+            private readonly Image picture;
+            private readonly Image swatch;
+            private readonly Text caption;
+
+            public PictureCaption(Button button)
+            {
+                caption = button.GetComponentInChildren<Text>();
+                caption.alignment = TextAnchor.MiddleCenter;
+                caption.rectTransform.anchorMin = Vector2.zero;
+                caption.rectTransform.anchorMax = new Vector2(1, 0);
+                caption.rectTransform.offsetMin = new Vector2(4, 2);
+                caption.rectTransform.offsetMax = new Vector2(-4, 24);
+                FitText(caption, 10, 17);
+                var frame = Box(button.name + " Picture", button.transform, Vector2.zero, Vector2.one, new Vector2(6, 24), new Vector2(-6, -3));
+                picture = Surface(frame, Color.white);
+                picture.preserveAspect = true;
+                picture.raycastTarget = false;
+                picture.enabled = false;
+                var disc = Box(button.name + " Swatch", button.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(-17, -6), new Vector2(17, 28));
+                swatch = Surface(disc, Color.white);
+                SoftShapes.Disc(swatch);
+                swatch.raycastTarget = false;
+                SoftShapes.Edge(Surface(Box(button.name + " Swatch Edge", disc, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                    WithAlpha(ShadowInk, 0.16f)));
+                disc.gameObject.SetActive(false);
+            }
+
+            public void Show(string text, Sprite sprite, Color? colour)
+            {
+                caption.text = text;
+                picture.sprite = sprite;
+                picture.enabled = sprite != null && colour == null;
+                swatch.gameObject.SetActive(colour.HasValue);
+                if (colour is Color shade)
+                    swatch.color = shade;
+            }
+        }
+
         // One rounded choice in the pet picker: a breed tile (with its unlock status as a small chip) or a coat pill
-        // (with a colour disc). The chosen one turns soft sage with a sage outline.
+        // (with a colour disc). The chosen one turns soft sage with a sage outline. A picture card shows the pet itself:
+        // its portrait fills the card, with the name small underneath (and a breed's status as a chip over the picture;
+        // a coat's colour disc stands in until its portrait is drawn).
         private sealed class PickerTile
         {
             private readonly Image ring;
@@ -895,9 +992,12 @@ namespace BAIby.Presentation
             private readonly Image statusChip;
             private readonly Text status;
             private readonly Image lockMark;
+            private readonly Image picture;
+            private readonly GameObject swatchDisc;
+            private bool unlockedShown = true;
 
             public PickerTile(string name, string title, RectTransform parent, Vector2 anchorMin, Vector2 anchorMax, Action choose,
-                Color? chip)
+                Color? chip, bool pictureCard = false)
             {
                 Button = ActionButton(name, parent, 0, 1, 0, 0, choose, Mist, Ink);
                 var rect = (RectTransform)Button.transform;
@@ -908,8 +1008,48 @@ namespace BAIby.Presentation
                 label = Button.GetComponentInChildren<Text>();
                 label.text = title;
                 FitText(label, 13, 21);
-                var radius = chip.HasValue ? 26f : Px(16);
-                if (chip is Color color)
+                var radius = chip.HasValue && !pictureCard ? 26f : Px(16);
+                if (pictureCard)
+                {
+                    SoftShapes.Radius(Button.image, radius);
+                    // The name, small, along the bottom; the picture above it.
+                    label.alignment = TextAnchor.MiddleCenter;
+                    label.rectTransform.anchorMin = Vector2.zero;
+                    label.rectTransform.anchorMax = new Vector2(1, 0);
+                    label.rectTransform.offsetMin = new Vector2(2, 2);
+                    label.rectTransform.offsetMax = new Vector2(-2, 26);
+                    // A long name (Domestic shorthair, Norwegian forest cat) takes two lines rather than spilling out.
+                    label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    label.lineSpacing = 0.85f;
+                    FitText(label, 8, 15);
+                    var frame = Box(name + " Picture", Button.transform, Vector2.zero, Vector2.one, new Vector2(4, 26), new Vector2(-4, -4));
+                    picture = Surface(frame, Color.white);
+                    picture.preserveAspect = true;
+                    picture.raycastTarget = false;
+                    picture.enabled = false;
+                    if (chip is Color disc)
+                    {
+                        var swatch = Box(name + " Color", Button.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                            new Vector2(-15, -3), new Vector2(15, 27));
+                        SoftShapes.Disc(Surface(swatch, disc));
+                        SoftShapes.Edge(Surface(Box(name + " Edge", swatch, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                            WithAlpha(ShadowInk, 0.16f)));
+                        swatchDisc = swatch.gameObject;
+                    }
+                    else
+                    {
+                        // The status (Free, Earned, Locked...) as a small chip over the top of the picture.
+                        var chipRect = Box(name + " Status Chip", Button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
+                            new Vector2(-34, -22), new Vector2(34, -3));
+                        statusChip = Surface(chipRect, Paper);
+                        SoftShapes.Pill(statusChip);
+                        status = Label(name + " Status", chipRect, "", 12, Secondary, TextAnchor.MiddleCenter,
+                            new Vector2(4, 0), Vector2.one, new Vector2(-4, 0), FontStyle.Bold);
+                        FitText(status, 9, 12);
+                        lockMark = IconAt(name + " Lock", chipRect, "Lock", Muted, new Vector2(0, 0.5f), new Vector2(9, 0), 12);
+                    }
+                }
+                else if (chip is Color color)
                 {
                     SoftShapes.Pill(Button.image);
                     label.rectTransform.anchorMin = Vector2.zero;
@@ -947,9 +1087,24 @@ namespace BAIby.Presentation
             public int Value { get; set; }
             public bool Selected { get; private set; }
 
+            // A picture card's portrait; null keeps what stands in for it (the colour disc, or nothing).
+            public void SetPicture(Sprite sprite)
+            {
+                if (picture == null)
+                    return;
+                picture.sprite = sprite;
+                picture.enabled = sprite != null;
+                if (swatchDisc != null)
+                    swatchDisc.SetActive(sprite == null);
+                picture.color = unlockedShown ? Color.white : new Color(1, 1, 1, 0.55f);
+            }
+
             public void Show(bool selected, string statusText, bool unlocked)
             {
                 Selected = selected;
+                unlockedShown = unlocked;
+                if (picture != null)
+                    picture.color = unlocked ? Color.white : new Color(1, 1, 1, 0.55f);
                 ring.gameObject.SetActive(selected);
                 Button.image.color = selected ? FernSoft : Mist;
                 SetRole(label, selected ? TextRole.Strong : TextRole.Body);
@@ -962,7 +1117,8 @@ namespace BAIby.Presentation
                 statusChip.color = premium ? Butter : unlocked ? Paper : new Color(1, 1, 1, 0.7f);
                 status.color = premium ? ButterInk : unlocked ? Muted : Muted;
                 lockMark.gameObject.SetActive(!unlocked && !premium);
-                status.rectTransform.offsetMin = new Vector2(lockMark.gameObject.activeSelf ? 22 : 6, 0);
+                var inset = picture != null ? 4 : 6;
+                status.rectTransform.offsetMin = new Vector2(lockMark.gameObject.activeSelf ? (picture != null ? 16 : 22) : inset, 0);
             }
         }
     }

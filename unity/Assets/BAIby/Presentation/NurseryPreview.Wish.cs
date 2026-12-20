@@ -78,8 +78,6 @@ namespace BAIby.Presentation
             wishMode = WishMode.Shortlist;
             var pool = WishPool();
             wishPanel.ShowShortlist(pool, wishShortlist, b => WishPortrait(b), ShortlistLine(), wishFromAdoption);
-            if (wishShortlist.Count == 0)
-                wishPanel.Feedback.text = "Pick 1 Super premium, 1 Exotic and 3 Rare pets. One wish brings one of them home.";
             PreviewWishPet(wishShortlist.Count > 0 ? wishShortlist[wishShortlist.Count - 1] : pool[0].Breed);
         }
 
@@ -141,11 +139,10 @@ namespace BAIby.Presentation
         private void ShowWishHome()
         {
             wishMode = WishMode.Home;
-            wishPanel.Feedback.text = string.Empty;
             var record = household.Wish;
             var listed = record.WishList.Count == 0 ? "none yet" : string.Join(", ", record.WishList.Select(BreedName));
             wishPanel.ShowHome(household.Progress.Stars, record.Sparkles, PetWish.SuperWithin(record), PetWish.ExoticWithin(record),
-                listed, wishChancesShown ? ChancesText() : null);
+                listed, wishChancesShown ? ChancesText() : null, household.FreeWishes);
             var shown = record.WishList.FirstOrDefault(b => household.PetCatalog.TryGet(b, out _));
             PreviewWishPet(record.WishList.Count > 0 ? shown : WishPool()[0].Breed);
         }
@@ -154,7 +151,8 @@ namespace BAIby.Presentation
             "Each wish: Rare 80%, Exotic 17%, Super premium 3%, shared equally by the pets in a tier. " +
             "Pets on your Wish list get half of their tier's chance. Every 10th wish is Exotic or better. " +
             "After 44 wishes without a Super premium its chance grows by 6% a wish, and the 60th is always one. " +
-            "Every 5 repeats of a pet unlock its next coat; after its last coat, a repeat gives 10 Paw sparkles.";
+            "Every 5 repeats of a pet unlock its next coat; after its last coat, a repeat gives 10 Paw sparkles. " +
+            "One wish a day is free, and up to 3 wait for you if you miss a day.";
 
         private void ToggleWishChances()
         {
@@ -167,7 +165,7 @@ namespace BAIby.Presentation
             WishPull pull;
             try
             {
-                pull = household.PullWithStars(ten);
+                pull = !ten && household.FreeWishes > 0 ? household.PullFree() : household.PullWithStars(ten);
             }
             catch (Exception error)
             {
@@ -184,6 +182,9 @@ namespace BAIby.Presentation
                 case WishPullStatus.NoWelcome:
                     ShowShortlist();
                     return;
+                case WishPullStatus.NoFreeWish:
+                    ShowWishHome();
+                    return;
             }
 
             UpdateStarPill();
@@ -194,7 +195,6 @@ namespace BAIby.Presentation
         private void ShowReveal(IReadOnlyList<WishResult> results, bool welcome)
         {
             wishMode = WishMode.Reveal;
-            wishPanel.Feedback.text = string.Empty;
             wishShown = results;
             wishFocus = 0;
             for (var i = 1; i < results.Count; i++)
@@ -231,11 +231,14 @@ namespace BAIby.Presentation
             var result = wishShown[index];
             PreviewWishPet(result.Breed, result.NewSkin, true);
             var canBring = result.IsNew && household.CanAdoptPet && household.CanAdoptBreed(result.Breed);
-            wishPanel.ShowFocus(index, ResultLine(result), canBring ? $"Bring {BreedName(result.Breed)} home" : null);
+            wishPanel.ShowFocus(index, ResultLine(index), canBring ? $"Bring {BreedName(result.Breed)} home" : null);
         }
 
-        private string ResultLine(WishResult result)
+        // The line for one found pet. Its coat progress is as it stood right after that draw: the household's copies now,
+        // less the copies the later draws in the same reveal added.
+        private string ResultLine(int index)
         {
+            var result = wishShown[index];
             var name = BreedName(result.Breed);
             var tier = TierName(result.Tier);
             if (result.IsNew)
@@ -247,8 +250,14 @@ namespace BAIby.Presentation
             if (result.Sparkles > 0)
                 return $"{name} again! Every coat is yours, so it gives {result.Sparkles} Paw sparkles.";
             var definition = household.PetCatalog.Get(result.Breed);
-            var left = PetWish.CopiesToNextSkin(household.Wish, definition);
-            var skins = PetWish.SkinsUnlocked(household.Wish.CopiesOf(result.Breed), definition.Coats.Count);
+            var copies = household.Wish.CopiesOf(result.Breed);
+            for (var i = index + 1; i < wishShown.Count; i++)
+                if (wishShown[i].Breed == result.Breed)
+                    copies--;
+            var skins = PetWish.SkinsUnlocked(copies, definition.Coats.Count);
+            var left = copies <= 0 || skins >= definition.Coats.Count
+                ? 0
+                : PetWish.CopiesPerSkin - (copies - 1) % PetWish.CopiesPerSkin;
             return left > 0 && skins < definition.Coats.Count
                 ? $"{name} again! {left} more to unlock its {definition.Coats[skins]} coat."
                 : $"{name} again!";
@@ -333,10 +342,10 @@ namespace BAIby.Presentation
         private sealed class WishPanel
         {
             public const float Height = 860;
-            private const int Columns = 4;
-            private const int MaxCards = 16;
+            private const int Columns = 5;
+            private const int MaxCards = 20;
             private const float GridTop = 122;
-            private const float CardHeight = 140;
+            private const float CardHeight = 136;
             private const float CardGap = 6;
             private const int ResultColumns = 5;
 
@@ -363,6 +372,7 @@ namespace BAIby.Presentation
             private readonly Text chances;
             private readonly Button chancesButton;
             private readonly Text chancesLabel;
+            private readonly Text oneLabel;
 
             private readonly RectTransform reveal;
             private readonly Button[] results = new Button[10];
@@ -395,7 +405,7 @@ namespace BAIby.Presentation
                 FitText(line, 16, 24);
                 PlaceFromTop(line.rectTransform, 0, 1, 70, 114);
 
-                // The shortlist: up to 16 cards, four across.
+                // The shortlist: up to 20 cards, five across.
                 shortlist = Group("Wish Shortlist", content);
                 for (var i = 0; i < MaxCards; i++)
                 {
@@ -443,7 +453,8 @@ namespace BAIby.Presentation
                 guarantees = Info("Guarantees", home, 176, 250, 22, Secondary);
                 wishList = Info("Wish list", home, 256, 300, 22, Secondary);
                 var one = BigButton($"Wish · {PetWish.StarsPerPull} stars", home, () => pull(false), 320, Butter, WithAlpha(ShadowInk, 0.18f));
-                one.GetComponentInChildren<Text>().color = ButterInk;
+                oneLabel = one.GetComponentInChildren<Text>();
+                oneLabel.color = ButterInk;
                 BigButton($"Wish ×10 · {PetWish.StarsPerTenPulls} stars", home, () => pull(true), 432, Coral, CoralEdge);
                 chancesButton = ActionButton("Wish chances", home, 0, 1, 0, 0, toggleChances, Color.clear, Fern);
                 chancesLabel = chancesButton.GetComponentInChildren<Text>();
@@ -555,8 +566,13 @@ namespace BAIby.Presentation
                 makeWish.image.color = ready ? Coral : Mist;
             }
 
-            public void ShowHome(int starCount, int sparkles, int superWithin, int exoticWithin, string listed, string chanceText)
+            public void ShowHome(int starCount, int sparkles, int superWithin, int exoticWithin, string listed, string chanceText,
+                int freeWishes)
             {
+                // A free wish waiting turns the one-wish button into it; otherwise it costs stars.
+                oneLabel.text = freeWishes > 0
+                    ? (freeWishes > 1 ? $"Free wish · {freeWishes} waiting" : "Free wish today")
+                    : $"Wish · {PetWish.StarsPerPull} stars";
                 Only(home);
                 heading.text = "Pet Wish";
                 line.gameObject.SetActive(true);
@@ -571,15 +587,11 @@ namespace BAIby.Presentation
             public void ShowReveal(IReadOnlyList<WishResult> found, Func<WishResult, Sprite> portrait, string title, bool welcome)
             {
                 Only(reveal);
+                Feedback.text = string.Empty;
                 tiers = found.Select(r => r.Tier).ToArray();
                 heading.text = title;
-                // One wish's heading already names the tier; the welcome's doesn't.
-                line.gameObject.SetActive(found.Count > 1 || welcome);
+                line.gameObject.SetActive(true);
                 line.text = found.Count > 1 ? "Tap a pet to see it in the room." : TierName(found[0].Tier);
-                // A single pet stands in the middle of the row.
-                var first = found.Count == 1 ? ResultColumns / 2 : 0;
-                PlaceFromTop((RectTransform)results[0].transform, first / (float)ResultColumns, (first + 1) / (float)ResultColumns,
-                    GridTop, GridTop + 160, 4, 4);
                 wishAgain.gameObject.SetActive(!welcome);
                 for (var i = 0; i < results.Length; i++)
                 {
@@ -590,8 +602,7 @@ namespace BAIby.Presentation
                     var result = found[i];
                     resultPictures[i].sprite = portrait(result);
                     resultPictures[i].enabled = resultPictures[i].sprite != null;
-                    resultTags[i].text = result.IsNew ? "New!" : result.NewSkin.HasValue ? "New coat"
-                        : result.Sparkles > 0 ? $"+{result.Sparkles} sparkles" : "Again";
+                    resultTags[i].text = result.IsNew ? "New!" : result.NewSkin.HasValue ? "New coat" : result.Sparkles > 0 ? $"+{result.Sparkles}" : TierName(result.Tier);
                     resultTags[i].color = TileInk(TierTint(result.Tier));
                 }
             }
@@ -602,9 +613,7 @@ namespace BAIby.Presentation
                 {
                     if (!results[i].gameObject.activeSelf)
                         continue;
-                    // Every tile wears its tier's colour, softly; the one in focus fully.
-                    var tint = TierTint(PetTierOf(i));
-                    resultGrounds[i].color = i == index ? tint : Color.Lerp(Color.white, tint, 0.3f);
+                    resultGrounds[i].color = i == index ? TierTint(PetTierOf(i)) : Color.white;
                 }
 
                 resultLine.text = text;

@@ -122,6 +122,7 @@ namespace BAIby.Presentation
             // Style: outfits and the room.
             styleButton = CareTile("Style", careActions, "Outfit", "Style", Blush, () => ShowPanel(NurseryPanel.Style));
             decorButton = CareTile("Decor", careActions, "Room", "Decor", Sky, OpenDecor);
+            var shopTile = CareTile("Shop", careActions, "Shop", "Shop", Butter, OpenShop);
             careTiles.AddRange(careActions.GetComponentsInChildren<Button>(true));
             talkButton.gameObject.SetActive(false);
             foreach (var tile in new[] { rattle, plush, talkButton, photoButton, arcadeTile })
@@ -131,6 +132,7 @@ namespace BAIby.Presentation
             Tab(upgradesTile, RoomTab.Grow);
             Tab(styleButton, RoomTab.Style);
             Tab(decorButton, RoomTab.Style);
+            Tab(shopTile, RoomTab.Style);
             careTabBar = new TabBar("Care Tabs", panel, PickRoomTab);
             careTabBar.Show(roomTab);
 

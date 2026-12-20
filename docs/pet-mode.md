@@ -63,12 +63,12 @@ A breed sets:
 
 No breed is harder or worse. Health-linked traits such as flat faces are not exaggerated, and mixed breeds are first-class choices.
 
-Breeds unlock three ways. Each species has a free starter breed at adoption. Cats also have the free **street cats** (Oyen, Oyen Lean, Biskut, Susu and Bara), hand-drawn as five different cats, one per coat. Other breeds are **earned** by meeting a visible goal, or bought directly as **premium** breeds. Nothing is random, and every requirement and price is shown before the player commits. Unlocks are household-wide and permanent. A premium breed looks special but is never stronger; it follows the same care rules, tendencies range and Bond curve as any other breed.
+Breeds unlock three ways. Each species has a free starter breed at adoption. Cats also have the free **street cats** (Oyen, Oyen Lean, Biskut, Susu and Bara), hand-drawn as five different cats, one per coat. Other breeds are **earned** by meeting a visible goal, or bought directly as **premium** breeds. For **cats and dogs** the premium breeds (and the Persian, Norwegian Forest Cat, French Bulldog, Shih Tzu and Pekingese) are no longer sold: they are **Wish** breeds, found in [Pet Wish](gacha.md) with stars or a free daily wish, so their three ways are Basic, Earned and Wish. For the other species nothing is random, and every requirement and price is shown before the player commits. Unlocks are household-wide and permanent. A premium breed looks special but is never stronger; it follows the same care rules, tendencies range and Bond curve as any other breed.
 
 | Species | Free starter | Earned | Premium |
 | --- | --- | --- | --- |
-| Cat | Domestic shorthair (and the street cats) | Tabby, Tuxedo, Siamese, Calico | Ragdoll, Maine Coon, Bengal, British Shorthair, Russian Blue, Sphynx |
-| Dog | Mixed breed | Golden, Beagle, Shiba | Corgi, Poodle, Dachshund, Husky, Samoyed, Pomeranian, Dalmatian, Border Collie |
+| Cat | Domestic shorthair (and the street cats) | Tabby, Tuxedo, Siamese, Calico | Wish: Ragdoll, Maine Coon, Bengal, British Shorthair, Russian Blue, Sphynx, Persian, Norwegian Forest Cat |
+| Dog | Mixed breed | Golden, Beagle, Shiba | Wish: Corgi, Poodle, Dachshund, Husky, Samoyed, Pomeranian, Dalmatian, Border Collie, French Bulldog, Shih Tzu, Pekingese |
 | Hamster | Syrian golden | Winter white, Roborovski | Teddy bear, Panda, Sapphire, Campbell's |
 | Fish | Goldfish | Guppy, Betta | Neon tetra school, Angelfish, Koi, Clownfish, Discus |
 | Rabbit | Dutch | Netherland dwarf, Holland lop | Lionhead, Angora, Rex, Flemish giant, Harlequin |

@@ -27,9 +27,9 @@ It merges an economy proposal and a policy review with the user's decisions: pai
 | Product | Does | Does not | Placeholder |
 | --- | --- | --- | --- |
 | `home.rooms2` "More rooms" | +2 household slots (4 total) | Speed growth or unlock species or breeds | $2.99 |
-| `breed.<species>.<breed>` premium breed (for example `breed.dog.corgi`) | Unlocks one premium breed for adoption, household-wide, as listed in [pet mode](pet-mode.md) | Change care rules, tendencies or Bond, or skip any earned-breed goal | $1.99 |
-| `breedpack.<species>` | Every current premium breed of one species | Include breeds added later | $4.99 |
-| `breedpack.all` "Every breed" | Every current premium breed of every shipped species | Include breeds added later | $14.99 |
+| `breed.<species>.<breed>` premium breed (for example `breed.rabbit.angora`) | Unlocks one premium breed for adoption, household-wide, as listed in [pet mode](pet-mode.md). **Retired for cats and dogs**: their premium breeds come from [Pet Wish](gacha.md) | Change care rules, tendencies or Bond, or skip any earned-breed goal | $1.99 |
+| `breedpack.<species>` | Every current premium breed of one species (`breedpack.cat` and `breedpack.dog` retired) | Include breeds added later | $4.99 |
+| `breedpack.all` "Every breed" (retired) | Every current premium breed of every shipped species. No longer sold; an earlier purchase still unlocks what it covered | Include breeds added later | $14.99 |
 | `helper.feeder` | When Satiety (Fullness) reaches its floor, serves one portion up to a ceiling below full. A monthly plan: it keeps itself filled, so there is nothing to stock. | Give on-time, preference, milestone or streak credit | $2.99 a month |
 | `helper.play` | When Comfort (Calm for fish) reaches its floor, a small top-up, at most 3 times per 24 h | Change familiarity, Connection, Bond, favorites, development counts or tricks | $2.99 a month |
 | `helper.rest` (sold on its own; not in `helper.set`) | When Energy (Hay for a rabbit) reaches 40 while awake, back to 65, at most 3 times per care day; never at night. A cosy bed, a night light (fish) or a hay top-up (rabbit) | Change familiarity, Bond, development or the rhythm | $2.99 a month |
@@ -53,6 +53,7 @@ These widen what players can buy without touching growth speed, development or c
 | `sound.<pack>` lullaby and music pack | Extra lullabies, music-box songs and ambient room sounds | Change Comfort or sleep rules | $0.99 |
 | `album.<pack>` photo frames and stickers | Frames, stickers and backgrounds for the growth journal and shareable keepsake cards | Add new journal moments | $0.99 |
 | `species.<pack>` extra species pack (later: Birds, Guinea pig, Turtle) | A new species with its own care loop and a free starter breed inside the pack | Lock any species from the five launch species | $3.99 |
+| `tricks.dog.showtime`, `tricks.cat.showtime` Showtime tricks (built, shop side) | Six more tricks for every dog, or every cat (Play dead, Spin, High five, Wave, Dance or Sit pretty, Peekaboo), taught in **Grow → Tricks** like the everyday ones; their own animations come from new art (docs/art/premium-tricks.md), and until then each uses the nearest drawn move | Skip training, raise stats faster, or gate any everyday trick | $1.99 |
 | `supporter.founder` Founder pack (built) | A small set of exclusive looks, a room theme and a Founder badge on the household card, for players who want to support the game | Give gameplay advantages | $4.99 |
 
 Declined lines. These would undermine the care loop or the audience rules: paid growth or milestone skips, paid later life stages for an existing baby, paid consequence removal beyond Helpers, energy or wait timers, season passes, daily login rewards tied to spending, randomized bundles, and ads (including rewarded ads).
@@ -85,9 +86,11 @@ Grown-ups → **Premium shop** (behind the parental gate) is one place for every
 `PremiumCatalog` (Application, engine-free and checked), and the screen in `NurseryPreview.Premium`.
 
 - **Five shelves** under a segmented control: **Helpers** (auto feeder, ball launcher, tidy robot, cosy bed, each
-  $2.99 a month), **Pets** (a species chip row; each species' pack first, then every premium breed at $1.99), **Looks**
+  $2.99 a month), **Pets** (a species chip row; for dogs and cats only their **Showtime tricks** at $1.99, since
+  their breeds come from Pet Wish; for the other species the pack first, then every premium breed at $1.99), **Looks**
   (Cozy knits, Garden party, cat bandanas & bows), **Rooms** (Cloud nursery, Starlight, Storybook rooms, More rooms)
-  and **Bundles** (Helper set, Every breed, Founder pack).
+  and **Bundles** (Helper set, Founder pack). Retired products (`PremiumCatalog.Retired`) are never shown, but an
+  earlier purchase keeps unlocking them and still marks what it covers **Included**.
 - **Cards show the game's own art:** the helper's machine, the breed's portrait, the outfit colours as swatches, a cat
   in its bandana, and the room's painting. A bundle shows its saving ("Save $2.98"); an owned item a tick and
   **Owned**, **Active** (a plan) or **Included** (held by a bundle or pack).
@@ -130,7 +133,7 @@ What shipped, and where it differs from the plan above:
 
 ## Rare and seasonal cosmetics
 
-- **No randomized paid rewards.** No loot boxes, gacha, mystery packs, random eggs or rerolls, bought with money or anything money buys. Every paid item is named and previewed.
+- **No randomized paid rewards.** No loot boxes, gacha, mystery packs, random eggs or rerolls, bought with money or anything money buys. Every paid item is named and previewed. **Exception under playtest:** [Pet Wish](gacha.md), the cat and dog gacha, which in this build costs only stars and a free daily wish, with the odds and both guarantees shown. Real-money tickets stay undecided until the safeguards in that doc (spending limit, region gating, store ratings) are built.
 - **Earned rarity.** Rare looks come only from hands-on milestones and are never sold: First Steps booties, storybook pajamas after 10 stories, a "best friends" coat.
 - **Wording.** Store copy says "special" or "collector", not "rare". No rarity tiers, glow or comparison.
 - **Seasonal.** Each season has one free item earned through an in-season care activity and an optional paid pack. Both return every year and say so ("Back every winter"). Once owned, usable all year. No countdowns, "last chance" or stock limits.
@@ -226,4 +229,4 @@ The product owner delegated these choices on 2026-11-23. Revisit them with playt
 11. **Revocation:** only an explicit refund or revocation from the store locks extra rooms. A missing item in a store query does not.
 12. **Store listing:** no Kids Category listing at launch; publish as a family-friendly app that follows the child rules above. An external legal and store-policy review is required before M1 ships, and the product owner arranges it.
 13. **More premium lines:** add room and habitat themes, furniture sets, pet accessory packs, premium toys that add no development credit, lullaby packs, album frames and stickers, later species packs, and a Founder supporter pack, with the rollout above. Paid growth, timers, season passes, randomized bundles and ads stay out.
-14. **Premium breeds:** 4 to 8 premium breeds per species as listed in [pet mode](pet-mode.md), at $1.99 each, $4.99 per species pack, or $14.99 for every current breed. Low-cost recolor breeds ship with each species; overlay and new-silhouette breeds follow as their art is ready.
+14. **Premium breeds:** 4 to 8 premium breeds per species as listed in [pet mode](pet-mode.md), at $1.99 each, $4.99 per species pack, or $14.99 for every current breed. Low-cost recolor breeds ship with each species; overlay and new-silhouette breeds follow as their art is ready. Cat and dog breeds are no longer sold: they come from [Pet Wish](gacha.md), together with the five newer breeds (Persian, Norwegian Forest Cat, French Bulldog, Shih Tzu and Pekingese), and their packs and Every breed are retired. Earlier purchases keep their breeds.

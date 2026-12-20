@@ -122,6 +122,7 @@ namespace BAIby.Application
         private bool teenCrush;
         private readonly Dictionary<int, LifePath> paths = new Dictionary<int, LifePath>();
         private readonly Dictionary<int, PetJourneyRecord> petJourneys = new Dictionary<int, PetJourneyRecord>();
+        private readonly Dictionary<int, PetProfile> profiles = new Dictionary<int, PetProfile>();
         private readonly Dictionary<int, Dictionary<int, FriendRecord>> friends = new Dictionary<int, Dictionary<int, FriendRecord>>();
         private readonly Dictionary<int, long> wantsMet = new Dictionary<int, long>();
         private ProgressNews pendingNews;
@@ -307,6 +308,94 @@ namespace BAIby.Application
             }
 
             return goals;
+        }
+
+        // A dog's or cat's profile (PetProfile): the saved one, or the one its adoption gave it. Null for a baby, another
+        // species or an empty slot.
+        public PetProfile ProfileOf(int slot)
+        {
+            var companion = Find(slot);
+            var state = companion?.PetState;
+            if (state == null || !PetProfile.HasTricks(state.Species))
+                return null;
+            return profiles.TryGetValue(slot, out var saved) ? saved : PetProfile.Born(PetProfile.SeedFor(companion.AdoptedAt, slot));
+        }
+
+        // The pet's training day (its clock, so a preview's next day is a new day for training too).
+        public long TrainingDay(int slot) => PetCareDays.DayNumber(PetNow(slot));
+
+        // A Showtime trick needs its species' pack (an entitlement, never saved in a record); everyday tricks are free. A
+        // refund stops the pet doing them, and the practice it had stays for if the pack comes back.
+        public bool OwnsTrick(PetTrick trick)
+        {
+            var info = PetProfile.Find(trick);
+            return info != null && (!info.Premium || entitlements.Owns(info.ProductId));
+        }
+
+        public bool OwnsShowtime(Species species)
+        {
+            var product = PetProfile.ShowtimeProduct(species);
+            return product != null && entitlements.Owns(product);
+        }
+
+        // The tricks the slot's pet knows and may do: learned, and owned.
+        public IReadOnlyList<PetTrick> KnownTricks(int slot)
+        {
+            var state = Find(slot)?.PetState;
+            var profile = ProfileOf(slot);
+            var known = new List<PetTrick>();
+            if (state == null || profile == null)
+                return known;
+            foreach (var trick in profile.Known(state.Species))
+                if (OwnsTrick(trick))
+                    known.Add(trick);
+            return known;
+        }
+
+        // A training session: good tries on one trick. Saves the profile; a trick newly learned pays TrickStars.
+        // Null when there is no profile, no session left today, the trick is another species', or it is a Showtime trick
+        // the household does not own.
+        public const int TrickStars = 10;
+
+        public TrainingResult Train(int slot, PetTrick trick, int good)
+        {
+            var profile = ProfileOf(slot);
+            var state = Find(slot)?.PetState;
+            if (profile == null || state == null || !OwnsTrick(trick))
+                return null;
+            var result = profile.Train(state.Species, trick, good, TrainingDay(slot));
+            if (result == null)
+                return null;
+            var had = profiles.TryGetValue(slot, out var before);
+            var progressBefore = progress;
+            var newsBefore = pendingNews;
+            profiles[slot] = result.Profile;
+            if (result.Learned)
+            {
+                var (gained, news) = ProgressRules.Award(progress, PetCareDays.DayNumber(now()), TrickStars);
+                var levelBefore = pendingNews?.LevelBefore ?? progress.Level;
+                pendingNews = new ProgressNews(news.StarsGained + (pendingNews?.StarsGained ?? 0),
+                    pendingNews?.GoalsCompleted ?? Array.Empty<GoalKind>(), pendingNews?.AllGoalsDone ?? false, levelBefore,
+                    gained.Level);
+                progress = gained;
+            }
+
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                if (had)
+                    profiles[slot] = before;
+                else
+                    profiles.Remove(slot);
+                progress = progressBefore;
+                pendingNews = newsBefore;
+                throw;
+            }
+
+            return result;
         }
 
         // The teen chapter (TeenChapter): whether the slot's child is a teen, its chapter, celebrating what its moments
@@ -965,6 +1054,20 @@ namespace BAIby.Application
 
             CommitWish(next, paid);
             return new WishPull(WishPullStatus.Done, results);
+        }
+
+        // Free wishes waiting today, and one pull with one of them (saved before it is returned).
+        public int FreeWishes => PetWish.FreeWishes(Wish, PetCareDays.DayNumber(now()));
+
+        public WishPull PullFree()
+        {
+            if (!Wish.WelcomeDone)
+                return new WishPull(WishPullStatus.NoWelcome, Array.Empty<WishResult>());
+            var pulled = PetWish.PullFree(Wish, pets.Catalog, PetCareDays.DayNumber(now()));
+            if (pulled == null)
+                return new WishPull(WishPullStatus.NoFreeWish, Array.Empty<WishResult>());
+            CommitWish(pulled.Value.Record, progress);
+            return new WishPull(WishPullStatus.Done, new[] { pulled.Value.Result });
         }
 
         // Spends Paw sparkles on a Wish pet the household doesn't have, or on the next coat of one it does. Null when it
@@ -1793,6 +1896,7 @@ namespace BAIby.Application
             teens.Remove(slot);
             paths.Remove(slot);
             petJourneys.Remove(slot);
+            profiles.Remove(slot);
             friends.Remove(slot);
             wantsMet.Remove(slot);
             gifts.RemoveAll(gift => gift.Slot == slot);
@@ -2344,6 +2448,9 @@ namespace BAIby.Application
             petJourneys.Clear();
             foreach (var pair in manifest.PetJourneys)
                 petJourneys[pair.Key] = pair.Value;
+            profiles.Clear();
+            foreach (var pair in manifest.Profiles)
+                profiles[pair.Key] = pair.Value;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2615,6 +2722,15 @@ namespace BAIby.Application
 
             if (keptJourneys.Count > 0)
                 manifest = manifest.WithPetJourneys(keptJourneys);
+            var keptProfiles = new Dictionary<int, PetProfile>();
+            foreach (var pair in profiles)
+            {
+                if (companions.Exists(c => c.Slot == pair.Key))
+                    keptProfiles[pair.Key] = pair.Value;
+            }
+
+            if (keptProfiles.Count > 0)
+                manifest = manifest.WithProfiles(keptProfiles);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {

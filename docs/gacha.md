@@ -4,7 +4,13 @@
 `HouseholdSession`'s welcome, star pulls and sparkle exchange, with `tests/Simulation/PetWishChecks.cs`. The screens are
 `Presentation/NurseryPreview.Wish.cs`: the welcome shortlist, the wish page (stars, guarantees, Wish ×1 and ×10, the
 chances) and the reveal, which brings a found pet home through the adoption page in its unlocked coats. It opens from
-the Wish tile in a room's Play tab, and from adopting a first cat or dog. No tickets or store yet. Numbers are placeholders for playtesting. Cats and dogs come first; the other
+the Wish tile in a room's Play tab, and from adopting a first cat or dog. The five new breeds (Persian, Norwegian
+Forest Cat, French Bulldog, Shih Tzu, Pekingese) are in the game and in the Super premium tier, so the pool is 7 Rare,
+5 Exotic and 7 Super premium. The **free daily wish** is built: the one-wish button reads "Free wish today" (or "Free
+wish · 2 waiting") while one is waiting, a household gets its first right after the welcome, and missed days wait, up
+to 3. The Premium shop no longer sells cat or dog breeds or the breed packs (`PremiumCatalog.Retired`); earlier
+purchases and Developer mode still unlock them. No tickets, spending limit or store yet: draws cost stars only.
+Numbers are placeholders for playtesting. Cats and dogs come first; the other
 species keep today's adoption rules until this design proves out.
 
 ## Decided: pulls cost stars or real money
@@ -60,7 +66,7 @@ curve (this does not change).
 | **Exotic** | purple, 2 stars | Maine Coon, Sphynx | Husky, Border Collie, Samoyed |
 | **Super premium** | gold, 3 stars, sparkle | Bengal, Persian\*, Norwegian Forest Cat\* | Corgi, French Bulldog\*, Shih Tzu\*, Pekingese\* |
 
-\* New breeds, not in the game yet (see "New Super premium breeds").
+\* The five new breeds (see "New Super premium breeds"), now in the game.
 
 That makes 7 Rare, 5 Exotic and 7 Super premium. The Bengal and the Corgi stay (decided), and the Corgi is the flagship
 because it already has the fullest art (feelings for every coat). When a breed is added later, it gets a tier in the
@@ -86,7 +92,8 @@ Each one needs what the other drawn breeds have before it joins the pool:
 - the eye and mouth lines for the feeling faces;
 - the side-view motion sheets (`art/cat-motion`, `art/dog-motion`).
 
-A new breed joins the pool the day its art ships; until then the tier has its two current pets. The catalog needs new
+A new breed joins the pool the day its art ships. All five shipped together, with their room art, wear, faces and
+motion sheets. The catalog needs new
 `PetBreed` IDs (cats 112 and 113, after the street cats' 111; dogs 212 to 214), new `PetCoat` IDs for coats the game lacks (Brindle, and the two-colour Shih Tzu coats) and content IDs.
 
 ## The welcome: shortlist five, then wish
@@ -202,7 +209,7 @@ Still to do here: a premium breed they adopted but never bought (a helper or res
 
 ## What has to change elsewhere
 
-- `docs/monetization.md`:
+- `docs/monetization.md` (done for cats and dogs: their breed products, packs and Every breed are retired):
   - retire the premium-breed products and breed packs (`breed.*`, `breedpack.*`);
   - add the ticket packs, the spending limit and the safeguards above;
   - rewrite principles 3 and 5;
@@ -213,8 +220,8 @@ Still to do here: a premium breed they adopted but never bought (a helper or res
   - redo the store-category decision (see the safeguards).
 - The store code (`BAIby.Store`): consumable tickets, region gating and the spending limit, on top of the planned
   Unity IAP work.
-- `docs/pet-mode.md`: the three unlock ways become Basic, Earned and Wish.
-- The adoption page, the breed picker, the Premium shop's breed shelf, and the album.
+- `docs/pet-mode.md`: the three unlock ways become Basic, Earned and Wish (done for cats and dogs).
+- The adoption page, the breed picker and the Premium shop's breed shelf (done); the album (not yet).
 
 ## Open questions
 

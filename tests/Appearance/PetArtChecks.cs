@@ -20,6 +20,9 @@ namespace BAIby.Tests.Appearance
         private static readonly string DogFolder = Path.GetFullPath(Path.Combine(CatFolder, "..", "Dog"));
         private static readonly string FishFolder = Path.GetFullPath(Path.Combine(CatFolder, "..", "Fish"));
         private static readonly string RabbitFolder = Path.GetFullPath(Path.Combine(CatFolder, "..", "Rabbit"));
+        // Dogs drawn by hand only, with no composed (procedural) art.
+        private static readonly PetBreed[] DrawnOnlyDogs =
+            { PetBreed.Dachshund, PetBreed.FrenchBulldog, PetBreed.ShihTzu, PetBreed.Pekingese };
 
         public static void Run(Action<bool, string> check)
         {
@@ -389,8 +392,8 @@ namespace BAIby.Tests.Appearance
                 }
             }
 
-            check(drawn == 556, "556 drawn poses (" + drawn + ")");
-            check(furDrawn == 0 || furDrawn == 512, "all 512 grown-out fur poses or none (" + furDrawn + ")");
+            check(drawn == 624, "624 drawn poses (" + drawn + ")");
+            check(furDrawn == 0 || furDrawn == 648, "all 648 grown-out fur poses or none (" + furDrawn + ")");
             check(wearChecked > 300, "wear laid on every drawn breed (" + wearChecked + ")");
         }
 
@@ -589,12 +592,14 @@ namespace BAIby.Tests.Appearance
             };
             foreach (var breed in PetCatalog.Default.BreedsOf(Species.Dog))
             {
-                // The Dachshund has no composed art; it ships with its hand-drawn art (DrawnArt checks it).
-                var shipped = breed.Breed != PetBreed.Dachshund;
+                // The Dachshund and the Pet Wish dogs have no composed art; they ship with their hand-drawn art (DrawnArt
+                // checks it).
+                var shipped = Array.IndexOf(DrawnOnlyDogs, breed.Breed) < 0;
                 check(breed.AvailableNow, breed.Breed + " ships with the dog");
                 if (!shipped)
                 {
-                    check(!layout.TryGetOverlay(PetLayout.MarkingsPath(breed.Breed, "YoungAwake"), out _), "the Dachshund has no art yet");
+                    check(!layout.TryGetOverlay(PetLayout.MarkingsPath(breed.Breed, "YoungAwake"), out _),
+                        "the " + breed.Breed + " has no composed art");
                     continue;
                 }
 

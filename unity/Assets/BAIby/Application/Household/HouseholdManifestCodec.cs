@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -145,6 +146,22 @@ namespace BAIby.Application
                 root.Add(journeys);
             }
 
+            if (manifest.Profiles.Count > 0)
+            {
+                var profiles = new XElement("profiles");
+                foreach (var pair in manifest.Profiles)
+                {
+                    var p = pair.Value;
+                    profiles.Add(new XElement("profile", new XAttribute("slot", pair.Key), new XAttribute("sex", (int)p.Sex),
+                        new XAttribute("trait", (int)p.Trait), new XAttribute("smarts", p.Points(PetStat.Smarts)),
+                        new XAttribute("energy", p.Points(PetStat.Energy)), new XAttribute("charm", p.Points(PetStat.Charm)),
+                        new XAttribute("day", p.TrainedDay), new XAttribute("sessions", p.SessionsThatDay),
+                        new XAttribute("practice", string.Join(" ", p.Practice.Select(t => (int)t.Key + ":" + t.Value)))));
+                }
+
+                root.Add(profiles);
+            }
+
             if (manifest.Paths.Count > 0)
             {
                 var paths = new XElement("paths");
@@ -257,6 +274,7 @@ namespace BAIby.Application
                     new XAttribute("super", wish.SinceSuper), new XAttribute("exotic", wish.SinceExotic),
                     new XAttribute("sparkles", wish.Sparkles), new XAttribute("welcome", wish.WelcomeDone ? 1 : 0),
                     new XAttribute("list", string.Join(" ", wish.WishList.Select(b => (int)b))),
+                    new XAttribute("freeday", wish.FreeDay), new XAttribute("freebank", wish.FreeBank),
                     wish.Copies.Select(pair => new XElement("pet", new XAttribute("breed", (int)pair.Key), new XAttribute("copies", pair.Value)))));
             }
 
@@ -459,6 +477,41 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithPetJourneys(journeys);
+                }
+
+                var profilesElement = root.Element("profiles");
+                if (profilesElement != null)
+                {
+                    // A profile that does not read is dropped: the pet goes back to the one it was born with.
+                    var profiles = new Dictionary<int, PetProfile>();
+                    foreach (var element in profilesElement.Elements("profile"))
+                    {
+                        var slot = OptionalInt(element, "slot");
+                        var sex = OptionalInt(element, "sex");
+                        var trait = OptionalInt(element, "trait");
+                        var smarts = OptionalInt(element, "smarts");
+                        var energy = OptionalInt(element, "energy");
+                        var charm = OptionalInt(element, "charm");
+                        var sessions = OptionalInt(element, "sessions");
+                        if (!slot.HasValue || !sex.HasValue || !Enum.IsDefined(typeof(PetSex), sex.Value) || !trait.HasValue ||
+                            !Enum.IsDefined(typeof(Trait), trait.Value) || !smarts.HasValue || !energy.HasValue || !charm.HasValue ||
+                            !long.TryParse((string)element.Attribute("day"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var day))
+                            continue;
+                        var practice = new Dictionary<PetTrick, int>();
+                        foreach (var part in ((string)element.Attribute("practice") ?? string.Empty).Split(' '))
+                        {
+                            var bits = part.Split(':');
+                            if (bits.Length == 2 && int.TryParse(bits[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) &&
+                                int.TryParse(bits[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var steps) &&
+                                Enum.IsDefined(typeof(PetTrick), id))
+                                practice[(PetTrick)id] = steps;
+                        }
+
+                        profiles[slot.Value] = new PetProfile((PetSex)sex.Value, (Trait)trait.Value, smarts.Value, energy.Value,
+                            charm.Value, practice, day, sessions ?? 0);
+                    }
+
+                    manifest = manifest.WithProfiles(profiles);
                 }
 
                 var pathsElement = root.Element("paths");
@@ -743,7 +796,10 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithWish(WishRecord.Restore(wishSeed, pulls, WishNumber("super"), WishNumber("exotic"), copies,
-                        WishNumber("sparkles"), list, WishNumber("welcome") == 1));
+                        WishNumber("sparkles"), list, WishNumber("welcome") == 1,
+                        long.TryParse((string)wished.Attribute("freeday"), System.Globalization.NumberStyles.None,
+                            System.Globalization.CultureInfo.InvariantCulture, out var freeDay) ? freeDay : 0,
+                        WishNumber("freebank")));
                 }
 
                 // Volunteering: numbers that do not read count as none; a photo of a breed this build does not know is dropped.

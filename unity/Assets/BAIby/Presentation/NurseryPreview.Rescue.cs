@@ -35,17 +35,19 @@ namespace BAIby.Presentation
             var adoptable = new List<BreedDefinition>();
             foreach (var breed in household.PetCatalog.BreedsOf(species))
             {
-                if (household.CanAdoptBreed(breed.Breed))
+                // A Wish pet comes home from its reveal or the breed picker, in the coats it has unlocked, not from the rescue.
+                if (household.CanAdoptBreed(breed.Breed) && !household.IsWishOnly(breed.Breed))
                     adoptable.Add(breed);
             }
 
             var seed = PetCareDays.DayNumber(household.Now) * 31L + household.Companions.Count * 7L + (int)species;
-            // The street cats already home, by their coat (which is who they are), whatever the household has named them.
             var taken = new List<string>();
             foreach (var companion in household.Companions)
             {
-                var pet = companion.PetState;
-                if (pet != null && pet.Breed == PetBreed.StreetCat && StreetCats.Name(pet.Appearance.Coat) is string own)
+                taken.Add(companion.Name);
+                // A street cat renamed at adoption is still that cat: its own name counts as taken too.
+                var petLook = companion.PetState?.Appearance;
+                if (petLook != null && petLook.Breed == PetBreed.StreetCat && StreetCats.Name(petLook.Coat) is string own)
                     taken.Add(own);
             }
             rescueCandidates = Rescue.CandidatesFor(species, adoptable, seed, taken);

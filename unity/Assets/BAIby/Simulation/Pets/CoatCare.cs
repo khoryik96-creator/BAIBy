@@ -27,6 +27,10 @@ namespace BAIby.Simulation.Pets
                 case PetBreed.Samoyed:
                 case PetBreed.Pomeranian:
                 case PetBreed.BorderCollie:
+                case PetBreed.Persian:
+                case PetBreed.NorwegianForestCat:
+                case PetBreed.ShihTzu:
+                case PetBreed.Pekingese:
                     return CoatLength.Long;
                 case PetBreed.MixedBreed:
                 case PetBreed.Shiba:

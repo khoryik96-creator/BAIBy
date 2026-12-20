@@ -36,12 +36,13 @@ test('every street cat has motion sheets with moments for both stages', () => {
         `${name} ${stage}`);
 });
 
-test('the cat activity props and swat paw ship in Resources', () => {
+test('the props the cat moments, the yarn play and the angry swat use ship in Resources', () => {
   for (const name of ['Mouse', 'Quilt', 'Open', 'Folded', 'Yarn', 'Swat']) {
     const file = new URL(`../unity/Assets/Resources/BAIby/CatMotion/Props/${name}.bytes`, import.meta.url);
     assert.ok(existsSync(file) && existsSync(new URL(`${name}.bytes.meta`, file)), name);
     assert.equal(readFileSync(file).subarray(1, 4).toString(), 'PNG', name);
     if (name === 'Swat') {
+      // The swat paw is read at 192 by 192 RGBA (PetVisuals.PreparePaw).
       const png = readFileSync(file);
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), png[25]], [192, 192, 6]);
     }
@@ -62,5 +63,5 @@ test('the game fetches the motion art from the commit its catalog came from', ()
   const walk = readFileSync(new URL('../unity/Assets/BAIby/Character/CatMotion/CatWalk.cs', import.meta.url), 'utf8');
   const pinned = walk.match(/BAIBy\/([0-9a-f]{40})\/art\/cat-motion\//);
   assert.ok(pinned, 'RemoteBase names a commit');
-  assert.equal(pinned[1], '9fbb8485c53cd795e6997671a02229f93a1540cb');
+  assert.equal(pinned[1], '99bc352eabd7166195d8640cc0edca9c725c4223');
 });

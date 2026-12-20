@@ -21,9 +21,17 @@ static class PremiumShopChecks
         foreach (var species in PremiumCatalog.PetSpecies(catalog))
         {
             var shelf = PremiumCatalog.Shelf(catalog, ShopShelf.Pets, species);
+            // Premium cats and dogs come from Pet Wish (docs/gacha.md): their shelf is the Showtime tricks alone.
+            if (species == Species.Dog || species == Species.Cat)
+            {
+                Ensure(shelf.Count == 1 && shelf[0].Art == ShopArt.Tricks && shelf[0].Price == "$1.99",
+                    species + ": only Showtime tricks, the breeds come from Pet Wish");
+                continue;
+            }
+
             Ensure(shelf[0].Art == ShopArt.Breeds && shelf.Skip(1).All(item => item.Art == ShopArt.Breed && item.Breeds.Count == 1),
                 species + ": the pack first, then each breed");
-            Ensure(shelf.Count <= 10, species + " fits one shelf");
+            Ensure(shelf.Count <= 14, species + " fits one shelf");
         }
 
         Ensure(PremiumCatalog.Money(299) == "$2.99" && PremiumCatalog.Money(1499) == "$14.99" &&
@@ -40,15 +48,23 @@ static class PremiumShopChecks
                PremiumCatalog.IncludedIn(set, feeder, catalog).ProductId == ProductIds.HelperSet &&
                PremiumCatalog.Ownership(set, bed, catalog) == ShopOwnership.NotOwned, "the set covers its three helpers, not the bed");
 
-        var cats = PremiumCatalog.Shelf(catalog, ShopShelf.Pets, Species.Cat);
-        var catPack = cats[0];
-        var ragdoll = cats.First(item => item.Art == ShopArt.Breed && item.Breeds[0] == PetBreed.Ragdoll);
-        Ensure(PremiumCatalog.Ownership(new FakeEntitlements(catPack.ProductId), ragdoll, catalog) == ShopOwnership.Included,
-            "the cat pack covers the Ragdoll");
+        var rabbits = PremiumCatalog.Shelf(catalog, ShopShelf.Pets, Species.Rabbit);
+        var rabbitPack = rabbits[0];
+        var angora = rabbits.First(item => item.Art == ShopArt.Breed && item.Breeds[0] == PetBreed.Angora);
+        Ensure(PremiumCatalog.Ownership(new FakeEntitlements(rabbitPack.ProductId), angora, catalog) == ShopOwnership.Included,
+            "the rabbit pack covers the Angora");
         var all = new FakeEntitlements(PetIds.AllBreedsPackProductId);
-        Ensure(PremiumCatalog.Ownership(all, ragdoll, catalog) == ShopOwnership.Included &&
-               PremiumCatalog.Ownership(all, catPack, catalog) == ShopOwnership.Included, "every breed covers breeds and packs");
-        Ensure(PremiumCatalog.Words("BorderCollie") == "Border collie" && ragdoll.Inside[0].StartsWith("Coats: "), "names read as words");
+        Ensure(PremiumCatalog.Ownership(all, angora, catalog) == ShopOwnership.Included &&
+               PremiumCatalog.Ownership(all, rabbitPack, catalog) == ShopOwnership.Included, "an old every-breed purchase covers breeds and packs");
+        Ensure(PremiumCatalog.Words("BorderCollie") == "Border collie" && angora.Inside[0].StartsWith("Coats: "), "names read as words");
+
+        // The premium cats and dogs, their packs and "Every breed" are retired: not in the shop, but still granted.
+        foreach (var product in new[] { "breed.cat.ragdoll", "breed.dog.corgi", "breed.cat.persian", "breedpack.cat", "breedpack.dog",
+                     PetIds.AllBreedsPackProductId })
+            Ensure(PremiumCatalog.Find(catalog, product) == null && PremiumCatalog.Retired(catalog, product) &&
+                   DeveloperUnlocks.Products(catalog).Contains(product), product + " is retired but still granted");
+        Ensure(!PremiumCatalog.Retired(catalog, "breed.rabbit.angora") && !PremiumCatalog.Retired(catalog, "breedpack.rabbit"),
+            "other species' breeds are still sold");
         Console.WriteLine("Premium shop checks passed.");
     }
 
