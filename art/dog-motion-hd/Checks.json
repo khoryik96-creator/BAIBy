@@ -1,5 +1,5 @@
 {
-  "total": 704,
+  "total": 1024,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -198,6 +198,96 @@
       "maxCentroidShift1xPx": 0.0118,
       "minAlphaIoU": 0.992591,
       "maxMeanRGB": 3.1349
+    },
+    {
+      "id": "MixedBreed/Black/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.6621,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.018,
+      "minAlphaIoU": 0.992572,
+      "maxMeanRGB": 2.9803
+    },
+    {
+      "id": "MixedBreed/Black/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.2839,
+      "peakParts": 22,
+      "maxCentroidShift1xPx": 0.0107,
+      "minAlphaIoU": 0.992595,
+      "maxMeanRGB": 2.452
+    },
+    {
+      "id": "MixedBreed/Brown/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.9528,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0114,
+      "minAlphaIoU": 0.992577,
+      "maxMeanRGB": 2.9306
+    },
+    {
+      "id": "MixedBreed/Brown/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.3594,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0154,
+      "minAlphaIoU": 0.992586,
+      "maxMeanRGB": 2.3196
+    },
+    {
+      "id": "MixedBreed/Cream/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.9142,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0145,
+      "minAlphaIoU": 0.992578,
+      "maxMeanRGB": 3.7795
+    },
+    {
+      "id": "MixedBreed/Cream/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.7969,
+      "peakParts": 24,
+      "maxCentroidShift1xPx": 0.0123,
+      "minAlphaIoU": 0.992593,
+      "maxMeanRGB": 2.9954
+    },
+    {
+      "id": "MixedBreed/Tan/Young/Overgrown",
+      "pages": 1,
+      "MiB": 12.9528,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0115,
+      "minAlphaIoU": 0.992574,
+      "maxMeanRGB": 3.2097
+    },
+    {
+      "id": "MixedBreed/Tan/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.3594,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0153,
+      "minAlphaIoU": 0.992597,
+      "maxMeanRGB": 2.6377
+    },
+    {
+      "id": "MixedBreed/White/Young/Overgrown",
+      "pages": 1,
+      "MiB": 11.9142,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0147,
+      "minAlphaIoU": 0.99257,
+      "maxMeanRGB": 3.763
+    },
+    {
+      "id": "MixedBreed/White/Grown/Overgrown",
+      "pages": 1,
+      "MiB": 13.7969,
+      "peakParts": 24,
+      "maxCentroidShift1xPx": 0.0123,
+      "minAlphaIoU": 0.99259,
+      "maxMeanRGB": 3.0415
     }
   ]
 }
