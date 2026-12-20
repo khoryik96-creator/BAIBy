@@ -49,15 +49,12 @@ namespace BAIby.Tests.Appearance
             var closedChecked = 0;
             foreach (var pair in eyes)
             {
-                var parts = pair.Key.Split('/');
-                var breedFolder = Path.Combine(root, parts[0], parts[1]);
-                var coats = Directory.Exists(breedFolder)
-                    ? Directory.GetDirectories(breedFolder).Where(d => Path.GetFileName(d) != "Wear").ToArray()
-                    : new string[0];
-                check(parts.Length == 3 && parts[2].EndsWith("Awake") && coats.Length > 0, pair.Key + " is a drawn awake pose");
+                var (parts, coats) = PoseOf(root, pair.Key);
+                var pose = parts[parts.Length - 1];
+                check(pose.EndsWith("Awake") && coats.Length > 0, pair.Key + " is a drawn awake pose");
                 if (coats.Length == 0)
                     continue;
-                var file = Path.Combine(coats[0], parts[2] + ".bytes");
+                var file = Path.Combine(coats[0], pose + ".bytes");
                 var size = Png.Size(file);
                 var (left, right) = (pair.Value[0], pair.Value[1]);
                 check(left.Right < right.Left && left.Left >= 0 && left.Top >= 0 && right.Right < size.Width &&
@@ -189,6 +186,22 @@ namespace BAIby.Tests.Appearance
             }
         }
 
+        // A face line's key, split, and the coat folders it covers: "Species/Breed/Pose" is every coat of the breed (in
+        // name order), "Species/Breed/Coat/Pose" one coat drawn as a cat of its own (the street cats).
+        private static (string[] Parts, string[] Coats) PoseOf(string root, string key)
+        {
+            var parts = key.Split('/');
+            if (parts.Length != 3 && parts.Length != 4)
+                return (parts, new string[0]);
+            var breedFolder = Path.Combine(root, parts[0], parts[1]);
+            var coats = parts.Length == 4
+                ? new[] { Path.Combine(breedFolder, parts[2]) }.Where(Directory.Exists).ToArray()
+                : Directory.Exists(breedFolder)
+                    ? Directory.GetDirectories(breedFolder).Where(d => Path.GetFileName(d) != "Wear").OrderBy(d => d).ToArray()
+                    : new string[0];
+            return (parts, coats);
+        }
+
         // Feeling mouths (PetMouths): every listed breed and awake pose has drawings and known eyes, its mouth and nose
         // sit on the canvas under the eyes, every species with mouths has a drawn mouth for each feeling, and painting
         // one changes only the muzzle, never the nose, in either row order.
@@ -215,17 +228,13 @@ namespace BAIby.Tests.Appearance
             var painted = 0;
             foreach (var pair in mouths)
             {
-                var parts = pair.Key.Split('/');
+                var (parts, coats) = PoseOf(root, pair.Key);
                 var spot = pair.Value;
                 check(eyes.TryGetValue(pair.Key, out var box), pair.Key + " has known eyes");
-                var breedFolder = Path.Combine(root, parts[0], parts[1]);
-                var coats = Directory.Exists(breedFolder)
-                    ? Directory.GetDirectories(breedFolder).Where(d => Path.GetFileName(d) != "Wear").OrderBy(d => d).ToArray()
-                    : new string[0];
                 check(coats.Length > 0, pair.Key + " is a drawn pose");
                 if (coats.Length == 0 || box == null)
                     continue;
-                var file = Path.Combine(coats[0], parts[2] + ".bytes");
+                var file = Path.Combine(coats[0], parts[parts.Length - 1] + ".bytes");
                 var size = Png.Size(file);
                 check(spot.Right < size.Width && spot.Bottom < size.Height && spot.Top > Math.Max(box[0].Top, box[1].Top) &&
                     spot.NoseLeft < spot.NoseRight && spot.NoseTop < spot.NoseBottom && spot.NoseLeft >= spot.Left - 20 &&
@@ -350,7 +359,8 @@ namespace BAIby.Tests.Appearance
                                     furDrawn++;
                                 }
                             }
-                            if (coat != breed.Coats[0] && !(breed.Breed == PetBreed.DomesticShorthair))
+                            // The street cats have no wear drawn yet (StreetCats.HasWear), so none is offered them.
+                            if (coat != breed.Coats[0] && !(breed.Breed == PetBreed.DomesticShorthair) || !StreetCats.HasWear(breed.Breed))
                                 continue;
                             foreach (var accessory in offers)
                             {
@@ -379,7 +389,7 @@ namespace BAIby.Tests.Appearance
                 }
             }
 
-            check(drawn == 536, "536 drawn poses (" + drawn + ")");
+            check(drawn == 556, "556 drawn poses (" + drawn + ")");
             check(furDrawn == 0 || furDrawn == 512, "all 512 grown-out fur poses or none (" + furDrawn + ")");
             check(wearChecked > 300, "wear laid on every drawn breed (" + wearChecked + ")");
         }
@@ -753,7 +763,8 @@ namespace BAIby.Tests.Appearance
             check(PetLayout.AccessoryPath(PetAccessory.None, "YoungAwake") == null, "no accessory has no art path");
             foreach (var breed in PetCatalog.Default.BreedsOf(Species.Cat))
             {
-                if (breed.Unlock == BreedUnlock.Premium)
+                // Premium breeds and hand-drawn ones (the street cats) need no procedural palette.
+                if (breed.Unlock == BreedUnlock.Premium || breed.Art == BreedArtTier.NewSilhouette)
                     continue;
                 foreach (var coat in breed.Coats)
                     check(layout.TryGetCoat(breed.Breed, coat, out _), "the palette lists " + breed.Breed + " " + coat);

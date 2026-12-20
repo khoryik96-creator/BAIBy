@@ -65,7 +65,8 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
 
 | Question | Answer | Where in the code |
 | --- | --- | --- |
-| Data collected | **None** | No network calls, analytics, ads or identifiers anywhere in `unity/Assets`. |
+| Data collected | **None** | No analytics, ads or identifiers anywhere in `unity/Assets`. |
+| Network requests | **Art downloads only** | `CatWalk.Fetch` downloads the cat and dog motion sheets from `raw.githubusercontent.com` (pinned commits). Nothing is sent but the file request, but GitHub sees the device's IP address. Without a connection, pets keep their front-facing drawings. Bundle the sheets in the build before submission, or declare this. |
 | Where saves live | On the device only | `PlayerPrefsHouseholdStore` and `PlayerPrefsBabySaveStore`. |
 | Talk time typing | Off by default, gated, **never saved** | Words stay on screen only (see `docs/care-and-growth.md`, Talk time). |
 | Third-party SDKs | None | `unity/Packages/manifest.json` has Unity modules, uGUI and Unity's Mobile Notifications (local only, no push token). |
@@ -73,7 +74,7 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
 | Purchases | Through the store only, with restore | See "To build" below; the receipt stays on the device. |
 
 - **Apple App Privacy label:** "Data Not Collected".
-- **Google Data safety:** "No data collected" and "No data shared". "Data is encrypted in transit" does not apply, because nothing leaves the device.
+- **Google Data safety:** "No data collected" and "No data shared". "Data is encrypted in transit" does not apply, because no user data leaves the device (the motion art downloads send none; see Network requests).
 - **Privacy policy:** Apple's Kids Category and Google's Families programme both require one, hosted at a public URL. Short draft:
 
 > BAIby does not collect, store on any server, or share any personal information. Your household's progress is

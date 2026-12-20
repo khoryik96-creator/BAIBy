@@ -983,6 +983,7 @@ ActionClockChecks.Run();
 UpgradeChecks.Run();
 JourneyChecks.Run();
 DreamHomeChecks.Run();
+NeighbourCatChecks.Run();
 PetWishChecks.Run();
 ShelterChecks.Run();
 PremiumShopChecks.Run();

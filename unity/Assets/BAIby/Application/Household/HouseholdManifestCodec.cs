@@ -247,6 +247,8 @@ namespace BAIby.Application
 
             if (manifest.HomeBuilt > 0)
                 root.Add(new XElement("dreamhome", new XAttribute("built", manifest.HomeBuilt)));
+            if (manifest.NeighboursMet > 0)
+                root.Add(new XElement("neighbours", new XAttribute("met", manifest.NeighboursMet)));
 
             if (manifest.Wish != null && !manifest.Wish.IsEmpty)
             {
@@ -709,6 +711,10 @@ namespace BAIby.Application
                 if (int.TryParse((string)root.Element("dreamhome")?.Attribute("built"), System.Globalization.NumberStyles.None,
                         System.Globalization.CultureInfo.InvariantCulture, out var homeBuilt))
                     manifest = manifest.WithHomeBuilt(homeBuilt);
+                // The neighbourhood cats met: a mask that does not read is none; cats a newer build added are dropped.
+                if (int.TryParse((string)root.Element("neighbours")?.Attribute("met"), System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out var neighboursMet))
+                    manifest = manifest.WithNeighboursMet(neighboursMet);
 
                 // Pet Wish: a record without a seed that reads is not used (a fresh one starts); numbers that do not read count as
                 // none, and breeds this build does not know, or that are not Wish breeds, are dropped.

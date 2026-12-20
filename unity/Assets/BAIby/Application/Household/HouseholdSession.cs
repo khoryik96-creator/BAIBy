@@ -109,6 +109,7 @@ namespace BAIby.Application
         private readonly List<PetCoat> palettes = new List<PetCoat>();
         private UpgradeRecord upgrades = UpgradeRecord.Empty;
         private int homeBuilt;
+        private int neighboursMet;
         private ShelterRecord shelter = ShelterRecord.Empty;
         private WishRecord wish;
         private JourneyRecord journey = JourneyRecord.Empty;
@@ -872,6 +873,30 @@ namespace BAIby.Application
         public UpgradeRecord Upgrades => Simulation.Upgrades.Settle(upgrades, now());
 
         public int Upgrade(UpgradeItem item) => Upgrades.LevelOf(item);
+
+        // The neighbourhood cats the household has said hello to (NeighbourCats), a bit each.
+        public int NeighboursMet => neighboursMet;
+
+        // Says hello to a neighbourhood cat; true the first time (then it is saved), false for one met before or unknown.
+        public bool MeetNeighbour(string name)
+        {
+            var index = NeighbourCats.IndexOf(name);
+            if (index < 0 || (neighboursMet & (1 << index)) != 0)
+                return false;
+            var before = neighboursMet;
+            neighboursMet |= 1 << index;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                neighboursMet = before;
+                throw;
+            }
+
+            return true;
+        }
 
         // The dream home: areas built, the daily goals met over the household's life, and the area waiting to be built.
         public int HomeBuilt => homeBuilt;
@@ -2330,6 +2355,7 @@ namespace BAIby.Application
             palettes.AddRange(manifest.Palettes);
             upgrades = manifest.Upgrades;
             homeBuilt = manifest.HomeBuilt;
+            neighboursMet = manifest.NeighboursMet;
             shelter = manifest.Shelter;
             wish = manifest.Wish;
             journey = manifest.Journey;
@@ -2509,6 +2535,8 @@ namespace BAIby.Application
                 manifest = manifest.WithUpgrades(upgrades);
             if (homeBuilt > 0)
                 manifest = manifest.WithHomeBuilt(homeBuilt);
+            if (neighboursMet > 0)
+                manifest = manifest.WithNeighboursMet(neighboursMet);
             if (!shelter.IsEmpty)
                 manifest = manifest.WithShelter(shelter);
             if (wish != null && !wish.IsEmpty)

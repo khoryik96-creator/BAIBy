@@ -1,0 +1,477 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using BAIby.Simulation;
+using BAIby.Simulation.Pets;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace BAIby.Character
+{
+    // Side-view motion for a drawn cat (the cat motion collection, art/cat-motion): the shown cat's walk sheet (a walk
+    // cycle, stand, sit, lie down, sleep and a wash), its action sheet (an ear scratch, batting a toy, a stretch, a yawn
+    // and a loaf) and its moments sheet (a pounce, a belly roll, kneading, chasing its tail, zoomies, watching a
+    // butterfly), sliced into sprites at the pose art's 100 pixels per unit, on the cell's floor line. Also the small
+    // props the moments use (a toy mouse, a quilt, a butterfly) and the yarn ball, shipped in Resources.
+    //
+    // The sheets are large (two of them are about 19 MB decoded), so only the shown cat's are loaded, on demand, and a
+    // new look frees the old. They are not in the build: the Editor reads them from the repository's art folder, and a
+    // build fetches them from the public repository (RemoteBase). Until they arrive, or when there is no sheet for the
+    // look (a palette coat, a dog), Ready stays false and the pet keeps its front-facing drawing.
+    internal sealed class CatWalk
+    {
+        // Pinned to the commit that added the collection, so a build never meets sheets that changed under its catalog.
+        public const string RemoteBase =
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/9fbb8485c53cd795e6997671a02229f93a1540cb/art/cat-motion/";
+        // The dog motion pack (art/dog-motion): one sheet of 32 poses per dog, four across, pinned the same way.
+        public const string DogRemoteBase =
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/b50c4561dc74eea1eba12b1c1cb8828cb6e646ba/art/dog-motion/";
+        public const int DogFrames = 32;
+        private const int DogColumns = 4;
+        public const int Cell = 340;
+        public const int CellHeight = 240;
+        private const int Floor = 27;
+        private const int BaseFrames = 44;
+        private const int ActionFrames = 9;
+        private const int MomentFrames = 16;
+        public const int FirstMoment = BaseFrames + ActionFrames;
+        // The in-between walk drawings (Steps): StepFrames more, one between each pair of walk frames.
+        private const int StepFrames = 32;
+        private const int FirstStep = FirstMoment + MomentFrames;
+        public const float PixelsPerUnit = 100;
+
+        private static Dictionary<string, Entry> catalog;
+        private static Dictionary<string, Entry> dogCatalog;
+
+        private readonly MonoBehaviour host;
+        private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames + MomentFrames + StepFrames];
+        private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
+        private static readonly Dictionary<string, Sprite> props = new Dictionary<string, Sprite>();
+        private string key;
+        private Coroutine loading;
+
+        public CatWalk(MonoBehaviour host, Transform parent, int order)
+        {
+            this.host = host;
+            Renderer = new GameObject("Cat walk artwork").AddComponent<SpriteRenderer>();
+            Renderer.transform.SetParent(parent, false);
+            Renderer.sortingOrder = order;
+            Renderer.enabled = false;
+            Prop = Sibling("Cat moment prop", parent, order - 1);
+            Cord = Sibling("Yarn cord", parent, order + 1);
+            Stick = Sibling("Yarn wand cord", parent, order + 1);
+            Toy = Sibling("Yarn ball", parent, order + 2);
+        }
+
+        public SpriteRenderer Renderer { get; }
+
+        // A moment's prop (behind the cat), and the yarn ball on its cord (in front).
+        public SpriteRenderer Prop { get; }
+        public SpriteRenderer Toy { get; }
+        public SpriteRenderer Cord { get; }
+        public SpriteRenderer Stick { get; }
+
+        // The moments sheet arrived too (a cat without one keeps to the walk and the actions).
+        public bool HasMoments { get; private set; }
+
+        // The in-between walk drawings arrived too (smoother walking; without them the walk keeps its 32 frames).
+        public bool HasSteps { get; private set; }
+
+        private static SpriteRenderer Sibling(string name, Transform parent, int order)
+        {
+            var renderer = new GameObject(name).AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(parent, false);
+            renderer.sortingOrder = order;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        // A prop drawing (Mouse, Quilt, Open, Folded or Yarn) at 100 pixels per unit, pivoted at its bottom centre (the
+        // yarn ball at its centre); null when it is missing. Loaded once and kept: they are small.
+        public static Sprite PropSprite(string name)
+        {
+            if (props.TryGetValue(name, out var known))
+                return known;
+            Sprite sprite = null;
+            var asset = Resources.Load<TextAsset>("BAIby/CatMotion/Props/" + name);
+            if (asset != null)
+            {
+                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "Cat prop " + name };
+                if (texture.LoadImage(asset.bytes, true))
+                {
+                    texture.wrapMode = TextureWrapMode.Clamp;
+                    texture.filterMode = FilterMode.Bilinear;
+                    sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                        name == "Yarn" ? new Vector2(.5f, .5f) : new Vector2(.5f, 0), PixelsPerUnit, 0, SpriteMeshType.FullRect);
+                    sprite.name = "Cat prop " + name;
+                }
+                else
+                {
+                    UnityEngine.Object.Destroy(texture);
+                }
+
+                Resources.UnloadAsset(asset);
+            }
+
+            props[name] = sprite;
+            return sprite;
+        }
+
+        // One white texel, one unit across, pivoted at its bottom centre: a line stretched along its local up.
+        public static Sprite Line
+        {
+            get
+            {
+                if (props.TryGetValue("", out var known) && known != null)
+                    return known;
+                var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "Cat line" };
+                texture.SetPixel(0, 0, Color.white);
+                texture.Apply(false, true);
+                var sprite = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(.5f, 0), 1);
+                props[""] = sprite;
+                return sprite;
+            }
+        }
+
+        // Both sheets are sliced and ready to show.
+        public bool Ready { get; private set; }
+
+        // The catalog entry of the loaded sheets (paw contact and stride).
+        public Entry Shown { get; private set; }
+
+        // The standing cat's height and length in pixels (frame 32's drawn bounds), for sizing it against the portrait.
+        public float StandHeight { get; private set; }
+        public float StandLength { get; private set; }
+
+        // The seated pose's height in pixels (frame 34, drawn from the front portrait), for matching the portrait's size.
+        public float SeatHeight { get; private set; }
+
+        public Sprite Frame(int index) => Ready && index >= 0 && index < (Shown != null && Shown.dog ? DogFrames : FirstStep) ? frames[index] : null;
+
+        // The loaded sheet is a dog's (DogMotion's 32 poses), not a cat's.
+        public bool IsDog => Ready && Shown != null && Shown.dog;
+
+        // A frame from CatMotion: a walk frame's in-between drawing when it asks for the half step and it is loaded.
+        public Sprite Frame(int index, bool halfStep) =>
+            halfStep && HasSteps && index >= 0 && index < StepFrames ? frames[FirstStep + index] : Frame(index);
+
+        // Asks for the sheets of a look: a cat breed's coat at a stage and fur. Anything else clears them.
+        public void Want(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
+        {
+            // Each street cat is its own design (Street/Oyen and so on); other breeds are listed as Breed/Coat.
+            var id = breed == PetBreed.StreetCat ? StreetCats.MotionId(coat) : breed + "/" + coat;
+            var next = species == Species.Cat ? Lookup(id, stage, fur)
+                : species == Species.Dog ? LookupIn(DogCatalog(), breed + "/" + coat, stage, fur) : null;
+            Request(next);
+        }
+
+        // Asks for a grown cat's neat sheets by its design id (a neighbourhood cat: Neighborhood/Bean and so on).
+        public void WantDesign(string id) => Request(Lookup(id, PetStage.Grown, CoatState.Neat));
+
+        private void Request(Entry next)
+        {
+            var nextKey = next == null ? null : next.file;
+            if (nextKey == key)
+                return;
+            Clear();
+            key = nextKey;
+            if (next != null && host != null && host.isActiveAndEnabled)
+                loading = host.StartCoroutine(next.dog ? LoadDog(next, nextKey) : Load(next, nextKey));
+        }
+
+        // Frees the sheets and the renderers too (a visitor that has gone).
+        public void Dispose()
+        {
+            Clear();
+            foreach (var renderer in new[] { Renderer, Prop, Toy, Cord, Stick })
+                if (renderer != null)
+                    UnityEngine.Object.Destroy(renderer.gameObject);
+        }
+
+        // The pet is hidden: Unity stops its coroutines, so a download under way is dropped here and Resume starts it again.
+        public void Pause()
+        {
+            if (loading != null && host != null)
+                host.StopCoroutine(loading);
+            loading = null;
+        }
+
+        // A look that was asked for while the pet was hidden (or whose download a hide cut short) starts loading when it shows.
+        public void Resume()
+        {
+            if (key == null || Ready || loading != null || host == null || !host.isActiveAndEnabled)
+                return;
+            var entry = Find(key);
+            if (entry != null)
+                loading = host.StartCoroutine(entry.dog ? LoadDog(entry, key) : Load(entry, key));
+        }
+
+        public void Clear()
+        {
+            if (loading != null && host != null)
+                host.StopCoroutine(loading);
+            loading = null;
+            key = null;
+            Ready = false;
+            Shown = null;
+            Renderer.sprite = null;
+            Renderer.enabled = false;
+            Prop.enabled = Toy.enabled = Cord.enabled = Stick.enabled = false;
+            HasMoments = false;
+            HasSteps = false;
+            Array.Clear(frames, 0, frames.Length);
+            foreach (var asset in assets)
+                UnityEngine.Object.Destroy(asset);
+            assets.Clear();
+        }
+
+        // A dog's single sheet: 32 poses, four across, on the same 340 by 240 cells and floor line as the cats'.
+        private IEnumerator LoadDog(Entry entry, string wanted)
+        {
+            byte[] sheet = null;
+            yield return Fetch(entry.file, bytes => sheet = bytes, true);
+            loading = null;
+            if (key != wanted || sheet == null)
+                yield break;
+            try
+            {
+                var texture = Decode(sheet, entry.file);
+                var stand = Bounds(texture, 4, DogColumns);
+                StandHeight = stand.height;
+                StandLength = stand.width;
+                SeatHeight = Bounds(texture, 20, DogColumns).height;
+                Slice(texture, DogColumns, DogFrames, 0);
+                texture.Apply(false, true);
+                HasMoments = HasSteps = false;
+                Shown = entry;
+                Ready = true;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("The dog motion sheet for " + entry.id + " could not be used: " + error.Message);
+                foreach (var asset in assets)
+                    UnityEngine.Object.Destroy(asset);
+                assets.Clear();
+                Array.Clear(frames, 0, frames.Length);
+            }
+        }
+
+        private IEnumerator Load(Entry entry, string wanted)
+        {
+            byte[] sheet = null, actions = null, moments = null, steps = null;
+            yield return Fetch(entry.file, bytes => sheet = bytes);
+            if (sheet != null && !string.IsNullOrEmpty(entry.actionFile))
+                yield return Fetch(entry.actionFile, bytes => actions = bytes);
+            if (actions != null && !string.IsNullOrEmpty(entry.momentFile))
+                yield return Fetch(entry.momentFile, bytes => moments = bytes);
+            if (actions != null && !string.IsNullOrEmpty(entry.stepFile))
+                yield return Fetch(entry.stepFile, bytes => steps = bytes);
+            loading = null;
+            if (key != wanted || sheet == null || actions == null)
+                yield break;
+            try
+            {
+                var baseTexture = Decode(sheet, entry.file);
+                var actionTexture = Decode(actions, entry.actionFile);
+                Measure(baseTexture);
+                SeatHeight = Bounds(baseTexture, 34, 6).height;
+                Slice(baseTexture, 6, BaseFrames, 0);
+                Slice(actionTexture, 3, ActionFrames, BaseFrames);
+                baseTexture.Apply(false, true);
+                actionTexture.Apply(false, true);
+                HasMoments = false;
+                if (moments != null)
+                {
+                    var momentTexture = Decode(moments, entry.momentFile);
+                    Slice(momentTexture, 4, MomentFrames, FirstMoment);
+                    momentTexture.Apply(false, true);
+                    HasMoments = true;
+                }
+
+                HasSteps = false;
+                if (steps != null)
+                {
+                    var stepTexture = Decode(steps, entry.stepFile);
+                    Slice(stepTexture, 6, StepFrames, FirstStep);
+                    stepTexture.Apply(false, true);
+                    HasSteps = true;
+                }
+
+                Shown = entry;
+                Ready = true;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("The cat motion sheets for " + entry.id + " could not be used: " + error.Message);
+                foreach (var asset in assets)
+                    UnityEngine.Object.Destroy(asset);
+                assets.Clear();
+                Array.Clear(frames, 0, frames.Length);
+            }
+        }
+
+        private static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false)
+        {
+#if UNITY_EDITOR
+            var local = System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath,
+                dog ? "../../art/dog-motion" : "../../art/cat-motion", file));
+            if (System.IO.File.Exists(local))
+            {
+                done(System.IO.File.ReadAllBytes(local));
+                yield break;
+            }
+#endif
+            using (var request = UnityWebRequest.Get((dog ? DogRemoteBase : RemoteBase) + file))
+            {
+                yield return request.SendWebRequest();
+                if (request.result == UnityWebRequest.Result.Success)
+                    done(request.downloadHandler.data);
+                else
+                    Debug.LogWarning("Cat motion art " + file + " could not be fetched: " + request.error);
+            }
+        }
+
+        private Texture2D Decode(byte[] bytes, string name)
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            assets.Add(texture);
+            texture.name = "Cat motion " + name;
+            if (!texture.LoadImage(bytes, false))
+                throw new InvalidOperationException(name + " is not a readable PNG.");
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            return texture;
+        }
+
+        // Slices a sheet's cells from its top left, each pivoted on the floor line.
+        private void Slice(Texture2D texture, int columns, int count, int first)
+        {
+            int rows = (count + columns - 1) / columns;
+            if (texture.width < columns * Cell || texture.height < rows * CellHeight)
+                throw new InvalidOperationException("a sheet is smaller than its " + columns + " columns and " + rows + " rows.");
+            for (int i = 0; i < count; i++)
+            {
+                var rect = new Rect(i % columns * Cell, texture.height - (i / columns + 1) * CellHeight, Cell, CellHeight);
+                var sprite = Sprite.Create(texture, rect, new Vector2(.5f, Floor / (float)CellHeight), PixelsPerUnit, 0,
+                    SpriteMeshType.FullRect);
+                sprite.name = "Cat motion " + (first + i);
+                assets.Add(sprite);
+                frames[first + i] = sprite;
+            }
+        }
+
+        // The drawn bounds of the standing pose (frame 32: column 2, row 5).
+        private void Measure(Texture2D texture)
+        {
+            var stand = Bounds(texture, 32, 6);
+            StandHeight = stand.height;
+            StandLength = stand.width;
+        }
+
+        // A base frame's drawn width and height above the floor line, in pixels.
+        private static (int width, int height) Bounds(Texture2D texture, int frame, int columns)
+        {
+            int x0 = frame % columns * Cell, y0 = texture.height - (frame / columns + 1) * CellHeight;
+            var pixels = texture.GetPixels(x0, y0, Cell, CellHeight);
+            int top = -1, left = Cell, right = -1, bottom = CellHeight;
+            for (int y = 0; y < CellHeight; y++)
+            {
+                for (int x = 0; x < Cell; x++)
+                {
+                    if (pixels[y * Cell + x].a < .4f)
+                        continue;
+                    top = Mathf.Max(top, y);
+                    bottom = Mathf.Min(bottom, y);
+                    left = Mathf.Min(left, x);
+                    right = Mathf.Max(right, x);
+                }
+            }
+
+            return (right < 0 ? 220 : right - left, top < 0 ? 150 : top - Mathf.Max(bottom, Floor - 4));
+        }
+
+        private static Entry Lookup(string id, PetStage stage, CoatState fur) => LookupIn(Catalog(), id, stage, fur);
+
+        private static Entry LookupIn(Dictionary<string, Entry> all, string id, PetStage stage, CoatState fur)
+        {
+            // A hairless cat (Sphynx) and the street cats have only a neat coat.
+            if (all.TryGetValue(Key(id, stage, fur), out var entry) || all.TryGetValue(Key(id, stage, CoatState.Neat), out entry))
+                return entry;
+            return null;
+        }
+
+        private static Entry Find(string file)
+        {
+            foreach (var entry in Catalog().Values)
+                if (entry.file == file)
+                    return entry;
+            foreach (var entry in DogCatalog().Values)
+                if (entry.file == file)
+                    return entry;
+            return null;
+        }
+
+        private static string Key(string id, PetStage stage, CoatState fur) => id + "|" + stage + "|" + fur;
+
+        private static Dictionary<string, Entry> Catalog() => catalog ?? (catalog = ReadCatalog("BAIby/CatMotion/catalog", false));
+
+        private static Dictionary<string, Entry> DogCatalog() => dogCatalog ?? (dogCatalog = ReadCatalog("BAIby/DogMotion/catalog", true));
+
+        private static Dictionary<string, Entry> ReadCatalog(string path, bool dog)
+        {
+            var catalog = new Dictionary<string, Entry>();
+            var asset = Resources.Load<TextAsset>(path);
+            if (asset == null)
+            {
+                Debug.LogWarning("The " + (dog ? "dog" : "cat") + " motion catalog is missing, so they keep their front-facing drawings.");
+                return catalog;
+            }
+
+            try
+            {
+                var file = JsonUtility.FromJson<CatalogFile>(asset.text);
+                foreach (var entry in file.entries ?? Array.Empty<Entry>())
+                    if (Enum.TryParse<PetStage>(entry.stage, out var stage) && Enum.TryParse<CoatState>(entry.fur, out var fur))
+                    {
+                        entry.dog = dog;
+                        catalog[Key(entry.id, stage, fur)] = entry;
+                    }
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("The " + (dog ? "dog" : "cat") + " motion catalog could not be read: " + error.Message);
+            }
+
+            Resources.UnloadAsset(asset);
+            return catalog;
+        }
+
+        [Serializable]
+        private sealed class CatalogFile
+        {
+            public Entry[] entries;
+        }
+
+        [Serializable]
+        public sealed class Entry
+        {
+            public string id;
+            public string stage;
+            public string fur;
+            public string file;
+            public int stridePx;
+            public string actionFile;
+            public int pawX;
+            public int pawY;
+            public string momentFile;
+            public int landingX;
+            public int cheekX;
+            public int curlEdge;
+            public string stepFile;
+            // A dog's (DogMotion): where its nose and its sleeping back end, in cell pixels.
+            public int sniffEdge;
+            public int sleepEdge;
+            [NonSerialized] public bool dog;
+        }
+    }
+}

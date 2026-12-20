@@ -24,6 +24,17 @@ Cat/Tabby/GrownAwake 177 184 231 213 nose=193,172,215,183
 Cat/Tabby/YoungAwake 171 252 244 291 nose=181,233,213,251
 Cat/Tuxedo/GrownAwake 195 210 254 231 nose=211,196,238,209
 Cat/Tuxedo/YoungAwake 185 246 253 272 nose=203,231,235,245
+# The street cats are each drawn as a different cat, so they are measured per coat: Species/Breed/Coat/Pose.
+Cat/StreetCat/Ginger/YoungAwake 160 308 226 355 nose=184,300,202,310
+Cat/StreetCat/Ginger/GrownAwake 184 268 247 303 nose=210,262,221,269
+Cat/StreetCat/Orange/YoungAwake 169 257 232 297 nose=190,247,210,257
+Cat/StreetCat/Orange/GrownAwake 157 237 226 291 nose=181,226,203,237
+Cat/StreetCat/Brown/YoungAwake 186 308 236 326 nose=201,296,222,308
+Cat/StreetCat/Brown/GrownAwake 167 248 238 300 nose=191,238,216,248
+Cat/StreetCat/White/YoungAwake 216 311 261 326 nose=225,294,247,312
+Cat/StreetCat/White/GrownAwake 223 203 264 220 nose=233,192,252,204
+Cat/StreetCat/Tricolor/YoungAwake 167 292 227 313 nose=186,279,206,292
+Cat/StreetCat/Tricolor/GrownAwake 199 275 255 299 nose=218,269,235,276
 Dog/Beagle/GrownAwake 118 190 205 246 nose=132,163,178,184
 Dog/Beagle/YoungAwake 208 312 289 370 nose=223,288,271,313
 Dog/BorderCollie/GrownAwake 132 255 190 288 nose=144,236,175,255

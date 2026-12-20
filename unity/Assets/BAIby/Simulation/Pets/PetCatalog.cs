@@ -292,7 +292,9 @@ namespace BAIby.Simulation.Pets
 
                 if (!Enum.IsDefined(typeof(BreedArtTier), breed.Art))
                     problems.Add($"Breed {name} has an undefined art tier.");
-                if (breed.Unlock != BreedUnlock.Premium && (breed.Art == BreedArtTier.NewSilhouette || !breed.AvailableNow))
+                // A free or earned breed ships with its species: recoloured or overlaid on the species' art, or hand-drawn
+                // (DrawnPetArt) like the street cats.
+                if (breed.Unlock != BreedUnlock.Premium && !breed.AvailableNow)
                     problems.Add($"Breed {name} is free or earned, so its art must ship with the species.");
                 if (breed.Unlock == BreedUnlock.Premium && breed.Art == BreedArtTier.Recolor && !breed.AvailableNow)
                     problems.Add($"Premium recolor breed {name} ships with its species.");
@@ -385,8 +387,9 @@ namespace BAIby.Simulation.Pets
         private void ValidateSpeciesBreeds(Species species, List<string> problems)
         {
             var breeds = BreedsOf(species);
-            if (breeds.Count(breed => breed.Unlock == BreedUnlock.Free) != 1)
-                problems.Add($"{species} needs exactly one free starter breed.");
+            // The first breed is the species' free starter (the cats also have the free street cats after it).
+            if (breeds.Count == 0 || breeds[0].Unlock != BreedUnlock.Free)
+                problems.Add($"{species} needs its free starter breed first.");
 
             // The n-th earned breed follows the n-th goal of the ladder.
             var earned = breeds.Where(breed => breed.Unlock == BreedUnlock.Earned).ToArray();
@@ -523,6 +526,9 @@ namespace BAIby.Simulation.Pets
             {
                 Free(PetBreed.DomesticShorthair, recolor, Coats(PetCoat.Ginger, PetCoat.Gray, PetCoat.Black, PetCoat.Cream, PetCoat.White),
                     Trade(PetMeter.Energy, 10, PetMeter.Comfort, 15), 5, 5),
+                // The street cats (StreetCats): free to rescue, each coat a cat of its own.
+                Free(PetBreed.StreetCat, silhouette, StreetCats.Coats.ToArray(),
+                    Trade(PetMeter.Fullness, 12, PetMeter.Energy, 14), 5, 0),
                 Earned(PetBreed.Tabby, EarnedGoal.FirstFullCareDay, recolor, Coats(PetCoat.Brown, PetCoat.Ginger, PetCoat.Silver),
                     Trade(PetMeter.Energy, 14, PetMeter.Fullness, 12), 10, 5),
                 Earned(PetBreed.Tuxedo, EarnedGoal.Bond40, recolor, Coats(PetCoat.Black, PetCoat.Gray),

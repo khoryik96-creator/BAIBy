@@ -383,6 +383,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The neighbourhood cats the household has said hello to (NeighbourCats), a bit each. Saved once it has met one.
+        public int NeighboursMet { get; private set; }
+
+        public HouseholdManifest WithNeighboursMet(int met)
+        {
+            var copy = Copy();
+            copy.NeighboursMet = met & NeighbourCats.All;
+            return copy;
+        }
+
         // The household's Pet Wish (PetWish): its draw seed, pulls, guarantees, copies and sparkles. Saved once it starts.
         public WishRecord Wish { get; private set; }
 
@@ -518,6 +528,7 @@ namespace BAIby.Application
                 Palettes = Palettes,
                 Upgrades = Upgrades,
                 HomeBuilt = HomeBuilt,
+                NeighboursMet = NeighboursMet,
                 Wish = Wish,
                 Shelter = Shelter,
                 Journey = Journey,
