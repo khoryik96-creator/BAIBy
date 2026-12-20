@@ -149,7 +149,7 @@ namespace BAIby.Presentation
             private readonly Button again;
             private readonly List<(Button Button, RectTransform Rect, float Speed, bool Golden)> bubbles =
                 new List<(Button, RectTransform, float, bool)>();
-            private readonly System.Random random = new System.Random();
+            private readonly System.Random random = BAIby.Character.Dice.New();
 
             private bool running;
             private float clock;

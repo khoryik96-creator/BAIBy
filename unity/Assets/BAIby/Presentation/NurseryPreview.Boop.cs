@@ -26,7 +26,7 @@ namespace BAIby.Presentation
 
         // Recent boops on the pet: a few are fun, but tapping on and on makes it cross (be gentle!).
         private readonly Queue<float> boopTimes = new Queue<float>();
-        private readonly System.Random tapRandom = new System.Random();
+        private readonly System.Random tapRandom = BAIby.Character.Dice.New();
         private readonly List<(RectTransform Rect, float Born)> bites = new List<(RectTransform, float)>();
 
         // A bite: "Chomp!" pops up where the finger was and fades (UpdateBites).

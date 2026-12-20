@@ -128,7 +128,7 @@ namespace BAIby.Presentation
             private readonly Button now;
             private readonly RectTransform field;
             private readonly List<Button> bubbles = new List<Button>();
-            private readonly System.Random random = new System.Random();
+            private readonly System.Random random = BAIby.Character.Dice.New();
 
             private MiniGameKind kind;
             private bool running;

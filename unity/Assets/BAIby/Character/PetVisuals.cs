@@ -140,7 +140,7 @@ namespace BAIby.Character
         // How it feels (-1 low: needs going unmet; 1 happy: everything looked after). A low pet droops, moves slowly
         // and sighs; a happy one sways, bounces in its steps and potters about more.
         private float mood;
-        private readonly System.Random idleRandom = new System.Random();
+        private readonly System.Random idleRandom = Dice.New();
         private float reunionStarted = -100;
         private int reunionBounces;
         private float reunionHeight;

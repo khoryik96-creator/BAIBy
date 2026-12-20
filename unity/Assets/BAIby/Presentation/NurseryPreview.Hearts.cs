@@ -11,7 +11,7 @@ namespace BAIby.Presentation
         private const float HeartLife = 1.5f;
         private readonly List<(RectTransform Rect, Image Image, float Born, float Drift)> hearts =
             new List<(RectTransform, Image, float, float)>();
-        private readonly System.Random heartRandom = new System.Random();
+        private readonly System.Random heartRandom = BAIby.Character.Dice.New();
 
         private void FloatHearts(int count = 4, string icon = "Heart")
         {

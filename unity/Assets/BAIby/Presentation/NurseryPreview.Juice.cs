@@ -16,7 +16,7 @@ namespace BAIby.Presentation
         private RectTransform levelCard;
         private Text levelCardText;
         private float levelCardAt = -10;
-        private readonly System.Random juiceRandom = new System.Random();
+        private readonly System.Random juiceRandom = BAIby.Character.Dice.New();
         private const float StarFlight = 0.7f;
         private const float ConfettiLife = 2.4f;
 
