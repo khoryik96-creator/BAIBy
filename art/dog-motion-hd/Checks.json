@@ -1,5 +1,5 @@
 {
-  "total": 7552,
+  "total": 8192,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -2124,6 +2124,186 @@
       "maxCentroidShift1xPx": 0.0119,
       "minAlphaIoU": 0.99304,
       "maxMeanRGB": 2.4687
+    },
+    {
+      "id": "FrenchBulldog/Blue/Young/Fluffy",
+      "pages": 1,
+      "MiB": 12.8654,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0134,
+      "minAlphaIoU": 0.994886,
+      "maxMeanRGB": 2.8502
+    },
+    {
+      "id": "FrenchBulldog/Blue/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0097,
+      "minAlphaIoU": 0.993793,
+      "maxMeanRGB": 2.4767
+    },
+    {
+      "id": "FrenchBulldog/Brindle/Young/Fluffy",
+      "pages": 1,
+      "MiB": 12.8654,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0134,
+      "minAlphaIoU": 0.994886,
+      "maxMeanRGB": 2.2746
+    },
+    {
+      "id": "FrenchBulldog/Brindle/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0097,
+      "minAlphaIoU": 0.993793,
+      "maxMeanRGB": 2.0065
+    },
+    {
+      "id": "FrenchBulldog/Cream/Young/Fluffy",
+      "pages": 1,
+      "MiB": 12.8654,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0134,
+      "minAlphaIoU": 0.994886,
+      "maxMeanRGB": 3.9369
+    },
+    {
+      "id": "FrenchBulldog/Cream/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0097,
+      "minAlphaIoU": 0.993793,
+      "maxMeanRGB": 3.2918
+    },
+    {
+      "id": "FrenchBulldog/Fawn/Young/Fluffy",
+      "pages": 1,
+      "MiB": 12.8654,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0134,
+      "minAlphaIoU": 0.994886,
+      "maxMeanRGB": 3.4534
+    },
+    {
+      "id": "FrenchBulldog/Fawn/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 15.0459,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0097,
+      "minAlphaIoU": 0.993793,
+      "maxMeanRGB": 2.9534
+    },
+    {
+      "id": "Pekingese/Black/Young/Fluffy",
+      "pages": 1,
+      "MiB": 11.7295,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0156,
+      "minAlphaIoU": 0.994343,
+      "maxMeanRGB": 1.5537
+    },
+    {
+      "id": "Pekingese/Black/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 15.1956,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0122,
+      "minAlphaIoU": 0.993927,
+      "maxMeanRGB": 1.4884
+    },
+    {
+      "id": "Pekingese/Cream/Young/Fluffy",
+      "pages": 1,
+      "MiB": 11.7295,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0156,
+      "minAlphaIoU": 0.994343,
+      "maxMeanRGB": 3.7038
+    },
+    {
+      "id": "Pekingese/Cream/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 15.1956,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0122,
+      "minAlphaIoU": 0.993927,
+      "maxMeanRGB": 3.1021
+    },
+    {
+      "id": "Pekingese/Red/Young/Fluffy",
+      "pages": 1,
+      "MiB": 11.7295,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0156,
+      "minAlphaIoU": 0.994343,
+      "maxMeanRGB": 2.5174
+    },
+    {
+      "id": "Pekingese/Red/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 15.1956,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0122,
+      "minAlphaIoU": 0.993927,
+      "maxMeanRGB": 2.1165
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite/Young/Fluffy",
+      "pages": 1,
+      "MiB": 13.3669,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0114,
+      "minAlphaIoU": 0.994808,
+      "maxMeanRGB": 3.6757
+    },
+    {
+      "id": "ShihTzu/BlackAndWhite/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 12.2188,
+      "peakParts": 21,
+      "maxCentroidShift1xPx": 0.0113,
+      "minAlphaIoU": 0.994014,
+      "maxMeanRGB": 3.4286
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite/Young/Fluffy",
+      "pages": 1,
+      "MiB": 13.3669,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0114,
+      "minAlphaIoU": 0.994808,
+      "maxMeanRGB": 3.7305
+    },
+    {
+      "id": "ShihTzu/GoldAndWhite/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 12.2188,
+      "peakParts": 21,
+      "maxCentroidShift1xPx": 0.0113,
+      "minAlphaIoU": 0.994014,
+      "maxMeanRGB": 3.3583
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite/Young/Fluffy",
+      "pages": 1,
+      "MiB": 13.3669,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0114,
+      "minAlphaIoU": 0.994808,
+      "maxMeanRGB": 3.5
+    },
+    {
+      "id": "ShihTzu/LiverAndWhite/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 12.2188,
+      "peakParts": 21,
+      "maxCentroidShift1xPx": 0.0113,
+      "minAlphaIoU": 0.994014,
+      "maxMeanRGB": 3.2089
     }
   ]
 }

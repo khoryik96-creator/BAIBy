@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 236 sets
+# BAIBy · dog motion · 2× · 256 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -246,6 +246,26 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Samoyed/Cream/Grown/Overgrown | 1 | 15.98 | 26 |
 | Samoyed/White/Young/Overgrown | 1 | 13.84 | 1 |
 | Samoyed/White/Grown/Overgrown | 1 | 15.98 | 26 |
+| FrenchBulldog/Blue/Young/Fluffy | 1 | 12.87 | 1 |
+| FrenchBulldog/Blue/Grown/Fluffy | 1 | 15.05 | 1 |
+| FrenchBulldog/Brindle/Young/Fluffy | 1 | 12.87 | 1 |
+| FrenchBulldog/Brindle/Grown/Fluffy | 1 | 15.05 | 1 |
+| FrenchBulldog/Cream/Young/Fluffy | 1 | 12.87 | 1 |
+| FrenchBulldog/Cream/Grown/Fluffy | 1 | 15.05 | 1 |
+| FrenchBulldog/Fawn/Young/Fluffy | 1 | 12.87 | 1 |
+| FrenchBulldog/Fawn/Grown/Fluffy | 1 | 15.05 | 1 |
+| Pekingese/Black/Young/Fluffy | 1 | 11.73 | 1 |
+| Pekingese/Black/Grown/Fluffy | 1 | 15.20 | 1 |
+| Pekingese/Cream/Young/Fluffy | 1 | 11.73 | 1 |
+| Pekingese/Cream/Grown/Fluffy | 1 | 15.20 | 1 |
+| Pekingese/Red/Young/Fluffy | 1 | 11.73 | 1 |
+| Pekingese/Red/Grown/Fluffy | 1 | 15.20 | 1 |
+| ShihTzu/BlackAndWhite/Young/Fluffy | 1 | 13.37 | 1 |
+| ShihTzu/BlackAndWhite/Grown/Fluffy | 1 | 12.22 | 21 |
+| ShihTzu/GoldAndWhite/Young/Fluffy | 1 | 13.37 | 1 |
+| ShihTzu/GoldAndWhite/Grown/Fluffy | 1 | 12.22 | 21 |
+| ShihTzu/LiverAndWhite/Young/Fluffy | 1 | 13.37 | 1 |
+| ShihTzu/LiverAndWhite/Grown/Fluffy | 1 | 12.22 | 21 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
