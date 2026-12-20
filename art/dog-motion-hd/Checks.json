@@ -1,5 +1,5 @@
 {
-  "total": 384,
+  "total": 704,
   "results": [
     {
       "id": "Corgi/Red/Grown/Neat",
@@ -108,6 +108,96 @@
       "maxCentroidShift1xPx": 0.0183,
       "minAlphaIoU": 0.993277,
       "maxMeanRGB": 4.0819
+    },
+    {
+      "id": "MixedBreed/Black/Young/Fluffy",
+      "pages": 1,
+      "MiB": 11.7784,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0143,
+      "minAlphaIoU": 0.992539,
+      "maxMeanRGB": 3.0598
+    },
+    {
+      "id": "MixedBreed/Black/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 12.8594,
+      "peakParts": 23,
+      "maxCentroidShift1xPx": 0.0111,
+      "minAlphaIoU": 0.992582,
+      "maxMeanRGB": 2.5447
+    },
+    {
+      "id": "MixedBreed/Brown/Young/Fluffy",
+      "pages": 1,
+      "MiB": 12.1994,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0113,
+      "minAlphaIoU": 0.992568,
+      "maxMeanRGB": 3.0435
+    },
+    {
+      "id": "MixedBreed/Brown/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 13.5313,
+      "peakParts": 22,
+      "maxCentroidShift1xPx": 0.0113,
+      "minAlphaIoU": 0.992587,
+      "maxMeanRGB": 2.3577
+    },
+    {
+      "id": "MixedBreed/Cream/Young/Fluffy",
+      "pages": 1,
+      "MiB": 11.2934,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0197,
+      "minAlphaIoU": 0.99257,
+      "maxMeanRGB": 3.9577
+    },
+    {
+      "id": "MixedBreed/Cream/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 12.2344,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0117,
+      "minAlphaIoU": 0.992603,
+      "maxMeanRGB": 3.0971
+    },
+    {
+      "id": "MixedBreed/Tan/Young/Fluffy",
+      "pages": 1,
+      "MiB": 12.1994,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0109,
+      "minAlphaIoU": 0.992585,
+      "maxMeanRGB": 3.2857
+    },
+    {
+      "id": "MixedBreed/Tan/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 13.5313,
+      "peakParts": 22,
+      "maxCentroidShift1xPx": 0.0118,
+      "minAlphaIoU": 0.992589,
+      "maxMeanRGB": 2.6612
+    },
+    {
+      "id": "MixedBreed/White/Young/Fluffy",
+      "pages": 1,
+      "MiB": 11.2934,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0199,
+      "minAlphaIoU": 0.99258,
+      "maxMeanRGB": 3.9514
+    },
+    {
+      "id": "MixedBreed/White/Grown/Fluffy",
+      "pages": 1,
+      "MiB": 12.2344,
+      "peakParts": 25,
+      "maxCentroidShift1xPx": 0.0118,
+      "minAlphaIoU": 0.992591,
+      "maxMeanRGB": 3.1349
     }
   ]
 }

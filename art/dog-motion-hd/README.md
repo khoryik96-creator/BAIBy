@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 12 sets
+# BAIBy · dog motion · 2× · 22 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -22,6 +22,16 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | MixedBreed/Tan/Grown/Neat | 1 | 12.08 | 20 |
 | MixedBreed/White/Young/Neat | 1 | 11.31 | 1 |
 | MixedBreed/White/Grown/Neat | 1 | 12.43 | 23 |
+| MixedBreed/Black/Young/Fluffy | 1 | 11.78 | 1 |
+| MixedBreed/Black/Grown/Fluffy | 1 | 12.86 | 23 |
+| MixedBreed/Brown/Young/Fluffy | 1 | 12.20 | 1 |
+| MixedBreed/Brown/Grown/Fluffy | 1 | 13.53 | 22 |
+| MixedBreed/Cream/Young/Fluffy | 1 | 11.29 | 1 |
+| MixedBreed/Cream/Grown/Fluffy | 1 | 12.23 | 25 |
+| MixedBreed/Tan/Young/Fluffy | 1 | 12.20 | 1 |
+| MixedBreed/Tan/Grown/Fluffy | 1 | 13.53 | 22 |
+| MixedBreed/White/Young/Fluffy | 1 | 11.29 | 1 |
+| MixedBreed/White/Grown/Fluffy | 1 | 12.23 | 25 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
