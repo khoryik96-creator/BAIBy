@@ -296,13 +296,16 @@ namespace BAIby.Presentation
             private readonly Text heading;
             private readonly ThemeChoice[] choices = new ThemeChoice[Themes.Length];
             private readonly GameObject wearRow;
-            private readonly Text wearLabel;
-            private readonly Text colourLabel;
-            private readonly Text coatLabel;
+            private readonly PictureCaption wearPicture;
+            private readonly PictureCaption colourPicture;
+            private readonly PictureCaption coatPicture;
             private readonly Button wear;
 
             public GameObject Root { get; }
             public Text Feedback { get; }
+
+            // Draws a portrait of a look for the wear and coat buttons (set by the game once the pet stage exists).
+            public Func<PetAppearance, Sprite> Portrait { get; set; }
 
             public DecorPanel(RectTransform content, Action close, Action<NurseryTheme> choose, Action<bool> cycleWear, Action cycleCoat)
             {
@@ -328,16 +331,14 @@ namespace BAIby.Presentation
                 var rowBox = Box("Decor Wear Row", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(rowBox, 0, 1, wearTop, wearTop + 82);
                 wearRow = rowBox.gameObject;
+                // Each shows its choice as a picture: the pet wearing it, the colour as a swatch, the pet in its coat.
                 wear = ActionButton("Pet wear", rowBox, 0, 0.34f, 0, 82, () => cycleWear(false), Mist, Ink);
-                wearLabel = wear.GetComponentInChildren<Text>();
-                FitText(wearLabel, 13, 21);
+                wearPicture = new PictureCaption(wear);
                 var colour = ActionButton("Pet wear colour", rowBox, 0.34f, 0.67f, 0, 82, () => cycleWear(true), Mist, Ink);
-                colourLabel = colour.GetComponentInChildren<Text>();
-                FitText(colourLabel, 13, 21);
+                colourPicture = new PictureCaption(colour);
                 // The coat: the breed's own colours and any palette coats from rare presents.
                 var coat = ActionButton("Pet coat", rowBox, 0.67f, 1, 0, 82, cycleCoat, Mist, Ink);
-                coatLabel = coat.GetComponentInChildren<Text>();
-                FitText(coatLabel, 13, 21);
+                coatPicture = new PictureCaption(coat);
 
                 Feedback = Label("Decor Feedback", content, "", 23, Muted, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero);
@@ -383,10 +384,14 @@ namespace BAIby.Presentation
                     return;
                 var wearLocked = look.Accessory != PetAccessory.None &&
                     !owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, look.Accessory));
-                wearLabel.text = "Wears: " + WearName(look.Accessory) + (wearLocked ? " · Special" : string.Empty);
+                var portrait = Portrait?.Invoke(look);
+                wearPicture.Show(WearName(look.Accessory) + (wearLocked ? " · Special" : string.Empty), portrait, null);
                 var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(owned, look.AccessoryAccent);
-                colourLabel.text = "Colour: " + OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty);
-                coatLabel.text = "Coat: " + (Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat));
+                colourPicture.Show(OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty), null,
+                    AccentColor(look.AccessoryAccent));
+                // The coat's picture leaves out what it wears, so the coat itself shows.
+                coatPicture.Show(Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat),
+                    Portrait?.Invoke(look.WithAccessory(PetAccessory.None)), null);
             }
 
             // A room theme card: a rounded colour preview, its name, and "Selected" with a sage outline when chosen, or a

@@ -37,8 +37,10 @@ namespace BAIby.Character
     {
         private const string Art = "BAIby/Pets/";
         private const float PixelsPerUnit = 100;
-        // Enough for the Pet Wish shortlist's cards (19 today) and a few more.
-        private const int CachedPortraits = 24;
+        // Enough for the Pet Wish shortlist's cards (19 today) or the breed picker's cards (up to 15 breeds and 5 coats),
+        // with Home's cards beside them. Screens that show portraits ask for them again each time they repaint, which
+        // keeps theirs the newest, so only pictures no longer on screen are let go.
+        private const int CachedPortraits = 48;
         private const float CueDuration = 2.2f;
         private const float NapDuration = 3.6f;
 

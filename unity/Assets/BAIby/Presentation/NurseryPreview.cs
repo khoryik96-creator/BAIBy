@@ -624,6 +624,7 @@ namespace BAIby.Presentation
             diaper = new DiaperPanel(Tray("Diaper Panel", false, 378),
                 () => ShowPanel(NurseryPanel.Hygiene), CompleteDiaper);
             decor = new DecorPanel(Tray("Decor Panel", false, 360), CloseDecor, ChooseRoomTheme, CyclePetWear, CyclePetCoat);
+            decor.Portrait = look => WearPortrait(look, FindCompanion(petSlot)?.PetState?.Stage ?? BAIby.Simulation.Pets.PetStage.Young);
             style = new StylePanel(Tray("Style Panel", false, 378), () => ShowPanel(NurseryPanel.Care), ChooseAppearance);
             BuildHealth(panel);
             BuildTalk();
