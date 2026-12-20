@@ -1,4 +1,4 @@
-# BAIBy · dog motion · 2× · 106 sets
+# BAIBy · dog motion · 2× · 148 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -116,6 +116,48 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Shiba/Red/Grown/Overgrown | 1 | 13.27 | 21 |
 | Shiba/Sable/Young/Overgrown | 1 | 12.06 | 1 |
 | Shiba/Sable/Grown/Overgrown | 1 | 15.92 | 1 |
+| BorderCollie/Black/Young/Neat | 1 | 13.48 | 1 |
+| BorderCollie/Black/Grown/Neat | 1 | 14.77 | 23 |
+| BorderCollie/Blue/Young/Neat | 1 | 13.48 | 1 |
+| BorderCollie/Blue/Grown/Neat | 1 | 14.83 | 23 |
+| BorderCollie/Red/Young/Neat | 1 | 13.48 | 1 |
+| BorderCollie/Red/Grown/Neat | 1 | 14.77 | 23 |
+| Corgi/Sable/Young/Neat | 1 | 8.80 | 1 |
+| Corgi/Sable/Grown/Neat | 1 | 14.32 | 1 |
+| Corgi/Tricolor/Young/Neat | 1 | 9.13 | 1 |
+| Corgi/Tricolor/Grown/Neat | 1 | 14.34 | 1 |
+| Dachshund/Black/Young/Neat | 1 | 7.87 | 1 |
+| Dachshund/Black/Grown/Neat | 1 | 13.10 | 1 |
+| Dachshund/Chocolate/Young/Neat | 1 | 8.52 | 1 |
+| Dachshund/Chocolate/Grown/Neat | 1 | 12.92 | 1 |
+| Dachshund/Red/Young/Neat | 1 | 8.52 | 1 |
+| Dachshund/Red/Grown/Neat | 1 | 12.92 | 1 |
+| Dalmatian/White/Young/Neat | 1 | 13.51 | 1 |
+| Dalmatian/White/Grown/Neat | 1 | 15.25 | 26 |
+| Husky/Black/Young/Neat | 1 | 13.74 | 1 |
+| Husky/Black/Grown/Neat | 1 | 14.63 | 28 |
+| Husky/Gray/Young/Neat | 1 | 13.74 | 1 |
+| Husky/Gray/Grown/Neat | 1 | 14.63 | 28 |
+| Husky/Red/Young/Neat | 1 | 13.74 | 1 |
+| Husky/Red/Grown/Neat | 1 | 14.63 | 28 |
+| Pomeranian/Black/Young/Neat | 1 | 8.98 | 1 |
+| Pomeranian/Black/Grown/Neat | 1 | 13.96 | 1 |
+| Pomeranian/Cream/Young/Neat | 1 | 8.74 | 1 |
+| Pomeranian/Cream/Grown/Neat | 1 | 13.89 | 1 |
+| Pomeranian/Orange/Young/Neat | 1 | 8.74 | 1 |
+| Pomeranian/Orange/Grown/Neat | 1 | 13.89 | 1 |
+| Poodle/Black/Young/Neat | 1 | 12.70 | 1 |
+| Poodle/Black/Grown/Neat | 1 | 14.88 | 24 |
+| Poodle/Chocolate/Young/Neat | 1 | 12.52 | 1 |
+| Poodle/Chocolate/Grown/Neat | 1 | 13.57 | 24 |
+| Poodle/Cream/Young/Neat | 1 | 11.69 | 1 |
+| Poodle/Cream/Grown/Neat | 1 | 12.34 | 23 |
+| Poodle/White/Young/Neat | 1 | 11.69 | 1 |
+| Poodle/White/Grown/Neat | 1 | 12.34 | 23 |
+| Samoyed/Cream/Young/Neat | 1 | 13.89 | 1 |
+| Samoyed/Cream/Grown/Neat | 1 | 15.57 | 25 |
+| Samoyed/White/Young/Neat | 1 | 13.89 | 1 |
+| Samoyed/White/Grown/Neat | 1 | 15.57 | 25 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 16 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
