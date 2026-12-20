@@ -1,0 +1,905 @@
+{
+  "version": 9,
+  "frameWidth": 680,
+  "frameHeight": 480,
+  "columns": 6,
+  "rows": 8,
+  "frameCount": 44,
+  "floorFromBottom": 54,
+  "entries": [
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "fur": "Neat",
+      "file": "Sheets/BritishShorthair/Cream/Neat/Grown.p0.png",
+      "stridePx": 56,
+      "sha256": "682af00f42f78951bffc8145fe94fb0b86e039ffd28ecebe57789516cbda20b1",
+      "actionFile": "Sheets/BritishShorthair/Cream/Neat/Grown.p0.png",
+      "actionSha256": "682af00f42f78951bffc8145fe94fb0b86e039ffd28ecebe57789516cbda20b1",
+      "pawX": 265,
+      "pawY": 115,
+      "momentFile": "Sheets/BritishShorthair/Cream/Neat/Grown.p0.png",
+      "momentSha256": "682af00f42f78951bffc8145fe94fb0b86e039ffd28ecebe57789516cbda20b1",
+      "landingX": 290,
+      "cheekX": 293,
+      "curlEdge": 295,
+      "stepFile": "Sheets/BritishShorthair/Cream/Neat/Grown.p0.png",
+      "stepSha256": "682af00f42f78951bffc8145fe94fb0b86e039ffd28ecebe57789516cbda20b1",
+      "seatedFile": "RoomStill/BritishShorthair/Cream/Neat/GrownAwake.png",
+      "sleepFile": "RoomStill/BritishShorthair/Cream/Neat/GrownRest.png",
+      "seatedSha256": "ff90e4b449d099218993a70972a6d4c07281dba2aa95c724fb2a67151acdce5f",
+      "sleepSha256": "d791b2e5c12e25c3673683212e28c9e760901c4e6380a7a02ba80c5dbc522376",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Grown.png",
+          "sha256": "79d0af12001d602aad11817c9fe2353084590b0336c69224a3130c4539863523"
+        },
+        "Steps": {
+          "file": "Steps/BritishShorthair/Cream/Neat/Grown.png",
+          "sha256": "0264e4b86b33dd655a7e5215fc93af535f03fa35bce6197c860c868766f4cc37"
+        },
+        "Actions": {
+          "file": "Actions/BritishShorthair/Cream/Neat/Grown.png",
+          "sha256": "4b2e8f9317da569e7e9318018d4b968e481b0cf636bb58c1f210c848b783a3c0"
+        },
+        "Moments": {
+          "file": "Moments/BritishShorthair/Cream/Neat/Grown.png",
+          "sha256": "87fcc595cacf292180d6327a77f16c6945b761f1a859e1679f9f7c75fd6d8774"
+        }
+      },
+      "atlasPages": {
+        "Actions": [
+          0,
+          1,
+          2
+        ],
+        "Moments": [
+          0,
+          1,
+          2
+        ],
+        "Sheets": [
+          0,
+          1,
+          2
+        ],
+        "Steps": [
+          0,
+          1,
+          2
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Grown.p0.png",
+          "sha256": "682af00f42f78951bffc8145fe94fb0b86e039ffd28ecebe57789516cbda20b1",
+          "map": "Sheets/BritishShorthair/Cream/Neat/Grown.p0.json",
+          "mapSha256": "a11933ba601ac5cfdef6a8a056364504ad77d83710a17226fdcbe605bff88952",
+          "width": 2015,
+          "height": 2048
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Grown.p1.png",
+          "sha256": "760f81b95e16d5788ffd1ef9182213e1ffb002931e945efed544176525fc4b9e",
+          "map": "Sheets/BritishShorthair/Cream/Neat/Grown.p1.json",
+          "mapSha256": "fd429ca8bcbadd423cde28c40d6747cc542401d8e2b3d19c04e1338ce281decd",
+          "width": 2013,
+          "height": 2048
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Grown.p2.png",
+          "sha256": "6b2effe19b0b13785dd6d23ecb55b86c3fe889bfa3c01d76514e09f25b56d705",
+          "map": "Sheets/BritishShorthair/Cream/Neat/Grown.p2.json",
+          "mapSha256": "f7b95214a363fe631782bc596f2aadf7762e5b29f6b981c597c5323c835d0e13",
+          "width": 2015,
+          "height": 2048
+        }
+      ],
+      "decodedBytes": 49504256,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "ce6d40f2878eb754441f6ecd751fb340bdcea455bd690bb42efa55b0e7d32c8e",
+          "4b94dcb481a43df1280df7891c11db1c1a79d2cf68739caaed321ed0eaa2a2f4",
+          "0f4d7435264efc9d9846492f8796e475a86f01d480364c5604117370ef63314a",
+          "c291d83609a3ac252eb970c3f5cae0b53b71e6d94a61986405449fb01b1bb191",
+          "d50be276cb4343e55f87c954c5b198574e50a70c1e6a0cdce86632a8f139680e",
+          "bcb7534a2cda0cfa227a3398e306c3e578f1dac4c204c912cfb51bac05b15d87",
+          "49640133806d41f74a4427b94b92ea0bdf11d68e5541ce2ac9a1672cf77497cf",
+          "c8a2aa9b17b2b0cea27698d9fd9a295c4bf67baf8868f5d2bce09099b46be751",
+          "e381615fdb8c9826172d049800844d5ccf6042365ca2ff5e0a9eea9f43c004c6",
+          "f70e9834cf2e72bbb5e461d125bcc452b74ee417396b922748c10bbf9fea476f",
+          "9864f0308ee715355e3a48c16fa80158217e825803207776b5b86c10f3c73b60",
+          "0dd5918bc6748a7e3086aefb75250f9d92cb4828e7135fe6dd919eae73e194f0",
+          "b7b3b1ce4bf84fb500600815589cf9dec4aad2026c2bf8ec3e290bb222da1e59",
+          "118992eb59934a2cb0d72c8b0ee8c8f54707e844bec58342ca8ce7719b44b532",
+          "a531d6c6d3461a2af44b259baf2f2e745a3b46ceb7924f07edc4f0b07871cda3",
+          "5fea2f43cd755f20bb5eb03c0adad4d8c9fa13fd029944cbac3aa6a6b11a7e80",
+          "f55fea5e87514c1dc3063d0e9f6e54bd81d38b804cecaa2fffef5072293cd598",
+          "e9d45225f3017743f910b826b88492f98fe85691044caf14c2f9674f1f07a358",
+          "295174fe7b5f0a8fdc6835c8f98d53d2634bdb58f156dca7fb65287e1ab1ebf1",
+          "b068f8aa0a3284a929549153c0b9ecdf354f40e871b9134e21fd3cd44ce58597",
+          "4f4ddcbd8bc076dcf8f7ef53d4ee2def0781f5c3e08e8597bc954505608c930f",
+          "c8939b948c3ffaef09684f32480f5444c43ed31a0eb750678482251e9c056dc1",
+          "c76bd013da432ea1c9baf894dbe1469a9d111e18426e13cf0b25b513b929785c",
+          "3f18248893aabe62f41920ae27a31ee032edf66fbf011c3d3fe8b299a3527ade",
+          "fffb992f3ce1d9a4da733754bb295b0309cfcfaf651a6ba1473695c0510231a4",
+          "9580d3618d8114630ad082224a4c587d8126ac5740aeba36d773cdd594e67030",
+          "2f249223a70b9d47d8eb5e9c46666876bd078e3269a18bbb187666038576ebd7",
+          "1bda1d62f2b553bf90b06dc5b62febea6e73798842bebea22127d471fdadea78",
+          "dbcda9360938191cb3b9d2a5a3efb7c66a785aae663d4e457f743f54b0598578",
+          "aa7b5c7403598053bb3d258e89b01643a3c388f9ac7df0875edc09272626f97b",
+          "a20b3e7069119353a8c2c982f509306d74a6effc812ebd611c6a77889e8d2603",
+          "80b38c759cd1d869d1fc53e2983166fcd07c5dbd887aafc61f7d61d9e3fbc1b5",
+          "1a2dd560f019a92c0bbdc8b508531f800ce407ba5071780a3b5ea19b4aae9555",
+          "764b9b0b556b43c6722b679a38935d24c57531cfc4519b2fc214682d84ca1c2e",
+          "7754faafe9fcb9b125fbc80d953b0ebce541b92204bf1fc57898f64434f6d9f5",
+          "152593cc49239246ec0e5eb753f8c5e83a6100f5f8c0b587bca99bcf913d6a4f",
+          "8c78687f770b643a44d5e502fdeaded76883293d15ac761f4541c328b59b4622",
+          "1ca36c616c945e192ab37726e7151cf47a4d56ffe033a1c556fae03037a66c7c",
+          "4cd92e59f55c58c1d24891daf254e85c6726300dec916ecb7ece2e2fe681919b",
+          "10afa775e8ce370da91377e25154cbdaea182dda647f2dd01bd6e8fbc99827c4",
+          "4ba629a4e43ee683ea1a71a4e061c10fab69babca257af02f4abd5dc638ea28a",
+          "fe5128eff9ab5dbc30149373a5de8a0180b520bbc40e60e84265a272e13eb92f",
+          "5673039b2c6c33938157ee1a4f09d9851ba6726b5de66420cc9bfbd51388ad38",
+          "4a844d1247a86dc6e06544b531852e641fa621a0b06c7e5ecbe6c37dcecd6860"
+        ],
+        "Steps": [
+          "77dd52ca0f2dcc4de2647cbee827ba1ee69774c425a6f445c83b356e7e43cde1",
+          "b2d1edc93d253ddc068faad7a6dd6e86419c8b3c5beccdfcaf7bc2c7a1127671",
+          "f6a8efe5c5c789b1defbe8e470cf0f5dc99f9cb875e6deba5ac7c0a86c125a17",
+          "d8a90636ebb3bd302fe38922d8b0243ddcce3e4e057da67d811617a5515cea5f",
+          "d6135273a0b79c8b96594de938aa1563794978064fdaaa3150fc6603fc31ecd1",
+          "bd74cc98d888cce7dfa570f27810dd960e05f8b5c8492908569ef200bf9b33f1",
+          "5ad1c7c93f224f070053540e143b16cc9d3174bf1fb421505845cb341bfc9e70",
+          "7236e614fffc3153363da3726d56da4254842c3d977c7542411254c91007b95c",
+          "13ebb517a16140d9504974bfac0de9b0c156a60163101b4a6f11acd04d798cb9",
+          "95ab19680d3b178dba4ca9636ee1bdd32a56b1117a54040d0662e5e2020c7ee4",
+          "a83fa106446bf25b6de3a6ac3d2a6212b82e3ffe9c460b08290ad830d1cff16f",
+          "e47babcb6a96c8c5fd39f66d1aef653f058589a7401537024fa18f8faf878a90",
+          "c89583a050b97a41e38d09be50dc0a4bcfbb28ccfc19415480fdfeed019aa16d",
+          "aec6909d1fd51d72053f7df796f564ecefb6af4b62c210986573ec4e386ba614",
+          "e7f8ba9e3f2373c57311399d26855e8b735d00a7cabb06e6a3f5830a1e547891",
+          "262a9133ccce70a5310be19a434bb150e98d8ac486d9696f274de9a74249dad3",
+          "48b89a421c1929b9f0cc0c708b26ace9bc875e375b4ec147176ade33533f5a8a",
+          "a4a38d96dbc23240221c61a432bfa189d743cb5af8d951f760ecfe058f2efab6",
+          "bdf1b0a87690e7d8c1322a35e3d9bf1e6f5a6e6839560eec75ada0e40a3d6390",
+          "50363fec80f71c713d30df591f5091894e7a827ff6101bf8e21bdfeb0b58cfff",
+          "a379478c1733e6cd4c6edc0976d60a5740fe4c6c4e40644a683f1116e66aef21",
+          "05765df7a3d17025342057f15f398faf39415b92cff59f7e861d5c2bc73f334e",
+          "4168ca894f991e8b3d882ae0823d6e4e1c377f530b84e0cadd0de798bf4b7a5e",
+          "9a33e4ee7fb03f5c2d30bf4c236c81b0c7d784f842bb2d1a65afa4f2721e31f3",
+          "962f869c812f098beaca875280352f225641d376fbdedd3344c36d8eb5ddf51e",
+          "0a22f067151401e6ed6f151c2fed20de392f42ba711cb668cebee32b0f922e8d",
+          "02e426751122fc8eda1beb65df2980ee5d130bae199245f83d6e6ebcbaf282e8",
+          "34393408f8008188a5b4824e02bb970230d70570d827cfd9cdfe7995471365ec",
+          "a4414a0e04953c954984a17aa63039193a9cb6e3872eb08bed2da3a8070d2f43",
+          "83845e65d36a05329ff4e3ad49af46c62d98db54cea0004ce9b70cd7e11f31ca",
+          "1a46713b050a3ce868f937b8f4bf4a67f14c47508a156100826ddf498d71b6a3",
+          "bd151ee32c9895a17abafced3324f3691fa79dc0ab0d4a435fe9430ce2e2802f"
+        ],
+        "Actions": [
+          "4e28c8a14e3797c5ff50d81beea916a77f59d79f4d57dd2b90d35ada562ad62b",
+          "35c8828ad6eae3f00b34967d44a5c02f694c8c9c439e032e4294b79d69b81ce0",
+          "a221047c19579349cdcb87ceb73cf99f68b76ddd0dad553d0e46eefa8014a64f",
+          "d47a90efa886b280716d7dedd11137a5fc1c7e25a174b12e33eb65c5ebce3370",
+          "32640f80a01182e45cd832f3a5a7528071c0f5a46b88b6933bb394b4bcae08e9",
+          "494ba532573c21aa6f159adfb69817d9172804f346529f4988f027b472557149",
+          "c51c79b90e585412411b7efd0e2a78503c9e6500075855801f757c79d41d8813",
+          "7c008ac58402bde6c124524373f196106693109954db803d5db8c45cfd26cbe3",
+          "c60f4815d4824a94569c6065ec21a1f02f4a4aac5efcb99b4bc5afaa35b2938e"
+        ],
+        "Moments": [
+          "d9b00859275abb07924a61c076ae6e6a31b386285ac538f3e1fbb6640b0a0119",
+          "342e89c241933091ad045bfa426efe620496029a7dcf222ce5967aecb4a50a3b",
+          "e975a61775a5a48506738fec781f6a7ab1a20fbdfdc4551dea7830e055b96e37",
+          "e645e8cfaf0e5a45de3c1702812a73a8fe5dbb78f5d2e4f35f36bcfb43af8c4a",
+          "3039fcd763886f9b3d97f1c20da3ef5da9f0e7f33a0051daa16daa0f28f66119",
+          "bcc59a3dd8a74e56aff05643ceb47673ae85919227e3e48a65c669a046f41903",
+          "308a1ad804982231fbad21bc4248f0b0d8db0a63e3e50b1e75355c413d047b0d",
+          "6be00a30f3845de2ea434f279ea925c56d84a137122f09b89324b721e01e51a6",
+          "00e73abd64331ae5ea4b8056f94db206945e24935f5389c3373c220c3d6b6957",
+          "9a0eafccc712716f335d988ee75bda2f715286b2a47591f242498ec086c0562c",
+          "c87c56fc7449be654f71d9fe9c19929fe78462030080544fb46dcef89741b4be",
+          "fb47253e643cfea7500bbfc1c901ea86d9e14bb632c580c1891278005eae36fe",
+          "ece359bc92f59445d12e69ca72e8a89897e9990b065b051d138b308f1716f534",
+          "fa977b0a9c55c612511bf215bd91d0c20193765459ae15d0769cf07b8de9e344",
+          "b36ba2c3f6270080403047e5ffffced223bf9f4a9e8cb78016d39a501a5bc086",
+          "6ab8653760ac97b1daa35266742feae6f2684318bac65a318c4b27ed9fe4ebc8"
+        ]
+      }
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Young",
+      "fur": "Neat",
+      "file": "Sheets/BritishShorthair/Cream/Neat/Young.p0.png",
+      "stridePx": 45,
+      "sha256": "e5cca96cf4c7ce76fa2e787fab5b7633e72407d86f0d31e18007bc6ea5a09d6b",
+      "actionFile": "Sheets/BritishShorthair/Cream/Neat/Young.p2.png",
+      "actionSha256": "df8507becf23f4cc7e55da09e1b07016a5f588420187d1b7d62e573deea6f97d",
+      "pawX": 249,
+      "pawY": 138,
+      "momentFile": "Sheets/BritishShorthair/Cream/Neat/Young.p0.png",
+      "momentSha256": "e5cca96cf4c7ce76fa2e787fab5b7633e72407d86f0d31e18007bc6ea5a09d6b",
+      "landingX": 265,
+      "cheekX": 267,
+      "curlEdge": 237,
+      "stepFile": "Sheets/BritishShorthair/Cream/Neat/Young.p0.png",
+      "stepSha256": "e5cca96cf4c7ce76fa2e787fab5b7633e72407d86f0d31e18007bc6ea5a09d6b",
+      "seatedFile": "RoomStill/BritishShorthair/Cream/Neat/YoungAwake.png",
+      "sleepFile": "RoomStill/BritishShorthair/Cream/Neat/YoungRest.png",
+      "seatedSha256": "aa25d6c8d972267a9b97bf035e66065977a52d07e81b51f32b9b57607f3e6db6",
+      "sleepSha256": "efaaed1f6d22b5f25b518eb8ce559ee7668bd8eb3fe74f3f7321c2e026467624",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Young.png",
+          "sha256": "4f67ee8301105db58215df7390d2588760c8d30288c6e4f27bb3b1a75cf36f06"
+        },
+        "Steps": {
+          "file": "Steps/BritishShorthair/Cream/Neat/Young.png",
+          "sha256": "d13af9a7c60019358d42a8bf82c435eee093cc6b0e7e1c1075ddd00b760296dd"
+        },
+        "Actions": {
+          "file": "Actions/BritishShorthair/Cream/Neat/Young.png",
+          "sha256": "2d4861c1b450ba0c0e49aadabfdfc7d531a4d459445466229336c558a50a9b28"
+        },
+        "Moments": {
+          "file": "Moments/BritishShorthair/Cream/Neat/Young.png",
+          "sha256": "4b33566927cf017a4bd08ca52a799b3dd11b398b050a59e6eb66b59790728fcd"
+        }
+      },
+      "atlasPages": {
+        "Moments": [
+          0,
+          1,
+          2
+        ],
+        "Sheets": [
+          0,
+          1,
+          2
+        ],
+        "Steps": [
+          0,
+          1,
+          2
+        ],
+        "Actions": [
+          2
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Young.p0.png",
+          "sha256": "e5cca96cf4c7ce76fa2e787fab5b7633e72407d86f0d31e18007bc6ea5a09d6b",
+          "map": "Sheets/BritishShorthair/Cream/Neat/Young.p0.json",
+          "mapSha256": "fa23dd2bad46a7394fc5b4ded6bf954937b29b30c172f6876a099e05b14dcb26",
+          "width": 1905,
+          "height": 1855
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Young.p1.png",
+          "sha256": "5365fb8c42b4fd7dea23816703da0baa642a7644a798b72c00af4a58a2769990",
+          "map": "Sheets/BritishShorthair/Cream/Neat/Young.p1.json",
+          "mapSha256": "6cd3f5f1595bebad1e67a0a96e153f24f5e17b8d68c547d17e067643c24653a0",
+          "width": 1807,
+          "height": 1844
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Neat/Young.p2.png",
+          "sha256": "df8507becf23f4cc7e55da09e1b07016a5f588420187d1b7d62e573deea6f97d",
+          "map": "Sheets/BritishShorthair/Cream/Neat/Young.p2.json",
+          "mapSha256": "ba043b217acd9a2dafec1277ddb07d569e62822804a0d5b0ac9ad1479264a55b",
+          "width": 2016,
+          "height": 1565
+        }
+      ],
+      "decodedBytes": 40083692,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "25176634ed6c2548a6a2ad5bb867d5490f1f629a54b0f42d324f0322fefd9ba5",
+          "f6582e17dd871fabff10c520142999f25220d402208e98f4227aa20f8235745c",
+          "c6279b25953fa07118f31a90d1a1d90e684510fc8d6163a13e44fabf1fe6c2e4",
+          "4b99af899543c1c2406348ad767e032d647cd399424bf5db757881adcbe11595",
+          "8b85738dce24180e7be3ab3965683775bfe7fe60381c32ca3a6e12a2b497f033",
+          "f6df02bf206e4538af5835a701325c8ad78a8698957af2eb83a3932be5cf2265",
+          "0b312eef97841fdafb59968164f619da70c21f3111fbce76e161ee2e0da35dfd",
+          "53433664f713f233f482bb91b6e80e631700f14fbc86455a8e02b60b4ddd04ea",
+          "a29bce90466f88ea330ec3e696f303d7de06a25b301bf5c7867045e1bdd35afc",
+          "1020d56e2692aeccd9f5a81998e3ab557c326a49e67e3481eb76bdedb32f69eb",
+          "4413592f826418bb87adb66e5a1ec577a86539ca50408dea0d47e8fd066671e5",
+          "e3f02acc616206afb8bdfc3156ef090b5425d7b3a48fdbe319b988d431ac5f31",
+          "1cbd78ca234f5ca260ca674d1fd2913afd5d269f36ee63435a373b7d680b42b5",
+          "3c0ecd337105a86973a996717caab3fb9cb89ad3530a2846bc752bf3f2ad0ef5",
+          "84219bb0ae325ec913446b09c36e976e1d487807e1fa73d82ffb854604471e5a",
+          "1b32673702225b0cfcf682a0563744b93c295e5d6a66ece18256d610f620da72",
+          "2174ad30571178e8ef7a2d70d48165d626f710496f0b7076818add69bc743597",
+          "e58a50a302ad88fa0db284cd55cf09a2fa52268fea2f2b6172cadb08e7503a81",
+          "502b6af0bb7839da3a351cc5719431ac629d0b5f9f0dc57f86be1353227af5cb",
+          "bdcb5085e447035e5034b4cf3c3a0e69af9312ce506cae3a86f2818c8459f557",
+          "481cfda54f0052f8080127863e128eb1392e49efd86803c7cb78b5800192f38a",
+          "f5b0e8fe22a82a236255967c1ac8761a522f95233a214ceeafaae754e90cd61c",
+          "59b59aae9981f9def4a84db74ca9915ecaf6ccbb082d55547999e617540be958",
+          "47e427b7ec3985f56fc491647192a6ce0a7fd7a3c633f5cc965cd3ded5fb44ed",
+          "dfa404fdfe0cf093d1ff03835f71c6182316c80db1c55683d3affb3f7c0dde5f",
+          "63fff2943bc7e096b8b0d7c715082a75ca43b0d47a3c12ce43bdc6192d0c01a0",
+          "7104769c75c5516e94c158ab484b6670ef6f46e5c3a08a8597243c7025e5755d",
+          "6f74dbf245d87820dc6a217afcb999d09cf31a72cb6c69f0c72346827cd928f8",
+          "b1450cd74e732cb59dcaaa5e984669ac1284d7fb9ed3f751b0fc9accc57a2ff5",
+          "5a07255d8800be31fd0a474223f26145af175687010014c8a3888039c0b1d806",
+          "418648934046d8834d7ecb7261b79578959601f711279e621d560006543fd2d0",
+          "cd87a1ca1ea1586a0676b6229cdc48b0c86896f67efecdc03bc3e48e2e3010d6",
+          "d98ede14d85339bc0a3bebc7a9e7446d16c787961a41e62a2ce748b63bfc703c",
+          "1f14c1ec2a2f5a56889e297c5b74c0779894968c1ad6c004c012d3271a117c7b",
+          "9aab0bab731b8da263e8ee6c0eb4cbc67f2e30b7764450b1b7cedd21f1a97f22",
+          "68e4cfa9dfa9ea503698d6d75b9f6928298f6fe3b4f00f3ca1528ca903dee2ae",
+          "587760a3e65b6228b0d058071625a660e5cb58715d9954b2a19c643d7e8b08c8",
+          "227f45b96763e0120a164586dae76d0549df5804d6f83088298f6d50b0465c05",
+          "09bf7afc7529853b47f6544d49812fed4b05771650afb45485a868bc176608b8",
+          "3290453a3d94da8d4c63cf147b2f236d27dbc3db72ade3ac7afb76dedf38bf84",
+          "554978087e6318914fe3a92e1d284a683b8a29a86853f565a380bd936c1f2eb8",
+          "391ef54233ab2175149e9416d4b3eeff394beeb5cad3c0f19ae1afaa3a289274",
+          "c4a8961bcb60655adce40a0ead8f4936a8114cb4f8988201458c3cbcb9564637",
+          "81105850892d0b5727708d3f46edbd4648905d155612dc57397b254996fd63b3"
+        ],
+        "Steps": [
+          "ac5ff1ad6352ba8ab665dcdf9a7d24e99d84b0464f72a4bdd2b4099321b054b8",
+          "1e3cb4e2b911aab760e856f65cfff3afb7d8ed4f9751c2ac24e7f04aeb03feee",
+          "57a6223f3e7bee5c4c1cddcc10f99f304d89afa1767e13907fc27c82e191bfd2",
+          "e26aa9fe0ef2b61cf562814a7146f14bf7f16ab243615a1827f136d3680af3e9",
+          "4a35a52917d5f59b0cf9cac94f153ecb02b4d0a29b0b015f63a7b4915aefcdc7",
+          "b6264e08f411ad0348949efc663b644b2544e9e500bdb8ea8cebe6690bb59e3e",
+          "f1edfaf6e5e7aa830f15417decac0297dec8a5aae1debc5ef86ecc2932c950e5",
+          "a7421049bdcf64387472f9d4a54d7b42409742e1111e3217d5393cbbd5452a37",
+          "23c3b8e5065b9a8987b7753b216cbce185b8f7514fa8fb99c60eb0f79ea8f2bd",
+          "a32e180cf6ab2d325baf3c2cc19504dcf311498860029acf8db285b9e5fb058e",
+          "64bc8e304b107a14f1292921edc63ad9d5184596611856892928adc00d60a4c3",
+          "8ae513cb906d130d1cb23657801bdaf37f9f63f2f00ee8c1c455808ba18b80e1",
+          "660de85624c4630d1685f203c5cd33562c88f093ce88df780653287df8461699",
+          "dbce3d8b41cb7146efaaaafa54370a095a2ea8d661f491a5d7f45bb55ab596df",
+          "e5d024fe0460f42bad6592cd07f51ac8b52a66384ffa434caacab6efb7c7c35b",
+          "6e07df6e580a2a3f6bcc41b97d3abdaa1d2732658ac93f2528343e986e07669d",
+          "1494d2c2e8aa85d96302746dc2f63fa4f2374156de8621a1591b70e789518453",
+          "029c5a9b6093107a7f739be606ec53605b60506b06c4ee7d72f0324c5cd0cf31",
+          "94d6bd75889c8843f91b340a58150128a4b1ce46ebd40edb225690cf27686047",
+          "0f383b9e4d8c2cf3c1f31742ee0a6c0304a6a791e2e711dc09febd1bfefda933",
+          "0b584e8370116b3ffa09b2a939a10a3561725bea2929b689b3e3f402cf356389",
+          "d079400fd8bcab3052fb4e4229d44fcf33ff709992c5019d0998e5d9506a2a49",
+          "1d0e06fbf8ec6897335149cf2029b4f1a299469524de02d8135d44930bc41d94",
+          "f5ada886121181b5c9cd7d3c4e5f7fa8e57ff600035f5f48ee929448aa9cb7d1",
+          "34fbead195f40209fb160d5e4b43eaf63abea4934102f838fb227e3fb0132075",
+          "f5ab9f26fe56ebd69b2fcb01cfb7929c6f62d29eebbb6d0eedf32c36fa318d92",
+          "d4310439eb6b556642c82cc6d7bbac5941f0566757c224b787ca335c2a1a0d2f",
+          "da3cf9d729efcd719386aa890d0418f9232e2bd169b87e4d2179702d1db4c749",
+          "4328fd7912c204ea92cb1cd3cb3649da752ce9fc5075e3314832dcd49d8d6b5c",
+          "2a4c685f43f3b7af4b693f093a7d42cf71b05880f21a4d00f55b6fdd12e0dbc2",
+          "824d25a6a4833a055cb4e92ee1b5b1f98e1c03ee9a5e4c44c0eb932dff3b6c38",
+          "6bf60831a56a4b9637dc57263b27852ad1b719821ae615f93e61e2781359ad17"
+        ],
+        "Actions": [
+          "eec07940e140f1388e16d2dc19568e178f48d0a9855b6640eec70a87792aa8c7",
+          "795a30c96746028375dfd99b9f1a59beaf272d3aab2572a9a2bc608189624683",
+          "201a201c38790ff7f77a0c2dc8a2f083fd5e9adcbd13a233d2cc674ac8d99998",
+          "2de122bb9576c0a503dc896246ea74fe0e66d0d9b1cb51ea1623f727a8dafc9b",
+          "a3e28ab9494fc022025a7e1d8706083335c238feacd0fe258031218943e92309",
+          "0a8833e088b64f536cfa44fd134860edd2a6b406f8eac3b9b9690bfac115db7b",
+          "819d206180ef97dcb0408226fb715374f93301f34fa656a5e895d1fee0574142",
+          "358fbad277ef984ecdb77812995891dbca33948de3b4311df797d70c99e6a1db",
+          "35a1f2c28ffc2401d66d8b2d5fd5007a698b6d069e5ba8c39aac693e06ca72d4"
+        ],
+        "Moments": [
+          "a0de470cf13db97e10dcc4e01627df7665b979d959f8f839816b6dd204d5ba9e",
+          "7d0930cf4eea157023c0901dea57068908e2cd8ce3096fe8b3a38db62972824e",
+          "282f9c5059f53feb500c444e2436109073d519a5034062847f00e489127634b9",
+          "f8b6a6e102ef74492362dd6e6827c98bbe8c5bfe965b2bcd9805b216925ca505",
+          "189d70328f28c9a9621251cd48992cebbcfd917379bab1a37813da6a5bf2788c",
+          "7af1aa5a18957d3a827a21124f40809dba62167683d4728ff40d4dad332836cb",
+          "844fcb5407b3c92d0f77f3013dddc4413c028ae53f6ae1e79288e25dfee29eb8",
+          "5b1f585c52cc92d0f6bfc7d2859a4e4358f550a37aba47435bf7689053f73f3e",
+          "00a96eac1158399cf82e181a2c9288b1eb6a77cf55b3ab12221ff3d134f627eb",
+          "9a8081f6aa2afa6f73365feccb8468c215b03bd3d0fac14d73f61bcc8adeb278",
+          "30efd88c496ee50432d1556990b411c412091f77b133b80b6702df36965f00e0",
+          "145bcc88cb7843b29782cb9dd2e9364579ef3a1488ffb6e488f5c35ec7dcbe3b",
+          "a7e53a5229b7d68ccadf765cd2fbf27032df5b92aab16647d45f221be66a983d",
+          "f79c86a696826546b74acffd85abfe12aef50fabf697b86eef99378755fffae9",
+          "a286f0062a90674c5550a029c45a7b9754654904b843f5d94003f577e5d62fc6",
+          "59e856c03cb3e5709748c79960fc13e515438b641d56becb840b764fbecf4db4"
+        ]
+      }
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Grown",
+      "fur": "Overgrown",
+      "file": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p0.png",
+      "stridePx": 56,
+      "sha256": "2be939d5b6bbbe3cc53dc242bf3cf394c547b2d83ca94bb5fa41681462ed8dbb",
+      "actionFile": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p0.png",
+      "actionSha256": "2be939d5b6bbbe3cc53dc242bf3cf394c547b2d83ca94bb5fa41681462ed8dbb",
+      "pawX": 279,
+      "pawY": 119,
+      "momentFile": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p0.png",
+      "momentSha256": "2be939d5b6bbbe3cc53dc242bf3cf394c547b2d83ca94bb5fa41681462ed8dbb",
+      "landingX": 290,
+      "cheekX": 293,
+      "curlEdge": 295,
+      "stepFile": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p0.png",
+      "stepSha256": "2be939d5b6bbbe3cc53dc242bf3cf394c547b2d83ca94bb5fa41681462ed8dbb",
+      "seatedFile": "RoomStill/BritishShorthair/Cream/Overgrown/GrownAwake.png",
+      "sleepFile": "RoomStill/BritishShorthair/Cream/Overgrown/GrownRest.png",
+      "seatedSha256": "ee283287e8d488145e8460ee74e1c6a19fdabbaa37d4ae8c1a446e4d7807c8f3",
+      "sleepSha256": "a72e346e80f1ba5ba8648e460734f1443f34a5534413b429b31e86d97359a5dd",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Grown.png",
+          "sha256": "1701b088258e744878868059d947ecd71449e1a4d5e20e476dcb7cc98095e455"
+        },
+        "Steps": {
+          "file": "Steps/BritishShorthair/Cream/Overgrown/Grown.png",
+          "sha256": "96bc40250ed5e4be8ed1a0322a0c53c32e44a95aa0453baf0de07cd0c4ce59b1"
+        },
+        "Actions": {
+          "file": "Actions/BritishShorthair/Cream/Overgrown/Grown.png",
+          "sha256": "3908a228da62dafb477f92f009871ea087b633e12a5cd3ce3a983aa2407f2c42"
+        },
+        "Moments": {
+          "file": "Moments/BritishShorthair/Cream/Overgrown/Grown.png",
+          "sha256": "39bec800616e1cc1adeaedea3b2986f26672a0e80536994e73b5043ddadb4d97"
+        }
+      },
+      "atlasPages": {
+        "Actions": [
+          0,
+          1,
+          2
+        ],
+        "Moments": [
+          0,
+          1,
+          2
+        ],
+        "Sheets": [
+          0,
+          1,
+          2
+        ],
+        "Steps": [
+          0,
+          1,
+          2
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p0.png",
+          "sha256": "2be939d5b6bbbe3cc53dc242bf3cf394c547b2d83ca94bb5fa41681462ed8dbb",
+          "map": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p0.json",
+          "mapSha256": "f41cb67553da8d3c032af307231918a89956675064e087118df12cb454bcbaa1",
+          "width": 2014,
+          "height": 2048
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p1.png",
+          "sha256": "b6b7679edc673cead1a09c51febffcce91acb40a147229405fb9696547ea7ba3",
+          "map": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p1.json",
+          "mapSha256": "13571f0ac085904c83ba06bcbb703de8e4abb990541870631f0d9333786f4e66",
+          "width": 2012,
+          "height": 2048
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p2.png",
+          "sha256": "678b8c7c74c00d7b5d86113234e3cd4bbea9951e1a65a926bae222bf43eda064",
+          "map": "Sheets/BritishShorthair/Cream/Overgrown/Grown.p2.json",
+          "mapSha256": "24ea978546566bfb8c672245d349cbddc6df6d348ce886276c2388fee3f54faa",
+          "width": 2016,
+          "height": 2048
+        }
+      ],
+      "decodedBytes": 49496064,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "d83711a32b10e8c8a22432e0f6f6dfd68cb000ad3c03398e6e96386fa3c9af2d",
+          "7d889cb29c2383ccbeb05847b83bca33c318ef0094b62a9e5054fa5f2b46dcb8",
+          "0b3a2045e0b7cdf1f09b283db29dac2d343aa3ced70e52f5e9747fa5eb0ae745",
+          "91538e034acacd30ead7a0cc6e288a7ede7e58b8a6011ae849ffb3fa06ac45f2",
+          "cdfce70d03daeafa794837518226ce3386c48f6d3ffcd92c0f451b274d6399b6",
+          "7a8948f65180e8027d84177e5d2b8fabe28d30fb14578bf8dd22c7b50d046a68",
+          "023176d4b3f31cafba5a4b6766b96d99407f454610f7420e82488772be5eec8b",
+          "1a02c149c548285548d9a06e717a4f50a9a8ef55e490a1e6803194f253a2bcaa",
+          "efc035cf0f28b4ad2ba39db0a1f5681c05651e4b08d458fd59b4a437466b983d",
+          "caf51274034d876d13e5fbfe9c0136698b449b80837c057b0927f89b332f7995",
+          "3d87c5989fc7d693422b7b3999452aea0ac12ee017d8e1a42b45c07a967a1384",
+          "8aac85cf63fad348c9cb7d09a75060cb2554a197a8f3802b87c1385e3619fce6",
+          "4c7882c1cf55249defc029cf8ca85407c800c41823cad6f6e7d7e37b2ac9a258",
+          "324e6611edd86a746016bbdf5d81b37094240176a9e304dff9a7e62518118168",
+          "f5a5f06385082a07562674fdfadcec9231fc45adf13b7c95a42392725289d8e8",
+          "321c32dccb322371422ea5b6e738d76d080d66077438d27836825f431a47da22",
+          "cc1fac199bc4c591781aba337caf3a10eea9902be358500f3be23c9ed6105658",
+          "a944225d2e1473a644f5e396041e62684e59ac3018a538bb7ea6b545947f0c41",
+          "1f190c2b6b963e23b7f61219b0350525069c44d1e350517eb926401b82aec9cf",
+          "b98d8eae3bbc46f19a06ca09a3bff466726725b1ffdd47bef1a2989654f4e2f6",
+          "a577bb7f73a03706cfad4de7db01676f4ab3fc0bbc3cae128eb05fa37b565753",
+          "336a508d46562b94bde1731631084ecd058f8d95cc684095474dac363dc80de0",
+          "5e2566c3ee37c7617a14bc09b76c68b5e95ae448fa549011999192aee7bc3a77",
+          "284bc1c652259de948d1b2552e60a033a6fb1ff66391bfdbc1f304d1dcdba2ce",
+          "d840970f55c5d39a25eda8037982b65692e2850cbcec64ef331661f4a08f868a",
+          "8a5df0dc4bbe3f2cf54ba111eed461e1fb8313369853981b79c124693867bb4c",
+          "5ba910ad81afa72eac77d07fc61b14c6d21428ef26863cd8bd427c1a87dca3bf",
+          "33c7f8dfcf4a00368ef95f5bb6d539001009f12f6ab27ea079c9dcc324486f0d",
+          "8f6f3f2ace019044218e461e965bff9793b392256c5c2b0ed86d9fc5e999ca2f",
+          "000a5c22dd8e276881ec424104156a639aba74b5ede3665a720de82396fe7115",
+          "4ab6eb8e8104622c79d6135a6c9f5ac41de7832c526c74e7a7e67e042857369b",
+          "77480dd08659d79898e2e0dab3db32a4a40df7ca62bca4d3917a732ebae7d77a",
+          "86160866cf12df2905b9d25a72249863721d51c671c1e29d9e7634af9d70e15b",
+          "c5036a6c40d8c6c1765fc2548f32f84271b24e1e039c3eedd323405f6630f39e",
+          "6a038fa4753927d7b1640ccca68be0cbe23f74e5758404293cef18c0d847206e",
+          "c42f083b2f1e674840ccb9c232ad86a9512de87a5640d8f40d6cf2f4a33d593e",
+          "975f7db9e9d65e2a15a924902a81a4ec58ca6657d821e6ba887ef570c8db20b4",
+          "04995fbc7ca603b520d1dbca7357117acc8df9c88a6a69d3a8de88bfa3821f3d",
+          "906eef772cc207cb93c53fddc0b8689ea189945d7db21c02444a9efa81903e09",
+          "e5113affc0b0676450e58e3e236ea25b72365115ade0e45795b36c5414b3e502",
+          "47988fe3078426bca8144769d7ddd97186642e3dde7d19628e79855b88fc5cf4",
+          "0ea898be790fac95a743f371ccba4d6b6094d0e1f2a5e924e976572d4559af25",
+          "f2f3e72c689e62b4ea49880bab5bd3805db694ec683be76e4c4ec620516f4814",
+          "eee5418a9e0ddecdb6331bd9c63fc342637c01cfb8dccb60360e66044398ddb0"
+        ],
+        "Steps": [
+          "16e2037e59bd043e2e15fec6fa461ea5f5b9e4bc1c864acee0a65f21c949bfb9",
+          "e15fe9b19ad2f6af84006410a2cb0f7215cbd24187bf8a6fa40a981d0db3c04e",
+          "12b80bd9d2c59a1c9b35824bfbfc8b6207488217ad9e35a4c66fa4c20751c5c5",
+          "b4e45cf5e84d6d186134bb2011f672e0779142386e248be5a46106ebbdd676ae",
+          "2f293dd6d6de8cdccea62a7a4f427ee75d3ee963259c1c324cc674a266f69f7f",
+          "e0ef4f2b60d3aa2c1fbe10637e0fbfaaedd4f9ab7d843d76589c6b24c8f1f9b9",
+          "74ae0af4b642ed1eb0b4bd30c0378f6899db411dc8b7c14033b33b037f844251",
+          "de3948523c2abd2abf8f41d4209eb79428b6df90316f1ba786167d5d62214496",
+          "65b76eea62897a2575792ef0e16341384b3602073e6e69c522fd8d7d395cd5c0",
+          "1850caa01baea1784af0a5aa0e0b7addf56bb4df74538f054d35ac563efe9477",
+          "5ff112ea090fb919227455f2d450dbb9e6c4ce8ca4ea270b0905cd56761a8e36",
+          "dd9832f7320a3600330e9d11f3f9995614a647a3be0c8aa56c5cb49520660c86",
+          "b623cbf13e52b4346c3fedda93371a03e254ead3a31e94254f06593759bb9b38",
+          "b8a17dbfcfdf52c40cc17700a9e1b3f92e5b67db70914a20bf1998536af1ef46",
+          "93dab73d54095e8e850b6efc602196530d5b04a3452b870861976a24056f4894",
+          "270de742d6615ef5e4452ac74048cce6ff01fa4aa67b9d8513ce65bfe5d08be9",
+          "fc51b9f6627506ee2854b20e1065c491a50ca5919a0f868e1fee7cb35d18276d",
+          "1a9f7a1f2459645367aabbfe73b36da7e248666502171bd87778c8d169e70e91",
+          "5431c643d30d5c2284caf831d427ef162d26bdbae639b2f755d97831c76577a8",
+          "3a4521b0e58cb004acadcfa0e960c5758ca1e4fe66ea6947fad732afbe664afc",
+          "b45ce9e39df29e02e0dd6812e2b36fe17332ba43ae00953b6db5c1283f47bcf8",
+          "d65d317b660d3cb3c523936c90c363ee47ee225f6d7433785e8e3f31c152c8a0",
+          "82fa4bf7ae55f3e44f85af46d4f6bd27c436ae1bc27cb4a1cd1373d9c79a1212",
+          "58784c63c948a178f4d16a3b5330f026d48a4b6614d73230f653d295ee90bf63",
+          "6dada1b02e77033ec97c65212897f4bdb074a89c662d973fa8bcda3fa08b44e7",
+          "bad849f6ae2ccb7d55dbfde35b91b2535fdbfd66e5e5305010992fe04b29f47a",
+          "5f33571488c2163dfc961c79a1ddf60d7e92884b62b4e9b7fed190c6bd2218b4",
+          "f8fbed297a802fcd199d1307b2df11f8b24c430764f1baad1369fc084fd2a60a",
+          "0de68ad1dd4f2a5bee8bb5c243b543a96f4b00461e7bd99abd14912770697b7d",
+          "7ef0df870c73aa0268da1a4f30eecbfba60c700ee714249ce53f8f41b9a3c449",
+          "d7b39548746ebc7ad313be9ae426df1212e53ced1d4a4fb7af76d560724ce640",
+          "8471cd72c9b5bd43b97acce94a0059c91d274d0ccd6c3e6ea87548643b314275"
+        ],
+        "Actions": [
+          "bc26d680202131f36930333fd51c268cb2a6425470f396df035227f2b7a84cb5",
+          "40957531024f38ae3c9e41f67169f39d8e8bd4786dccc868d9e606d103d75dfb",
+          "c76262de9185dd66476e3ab9ab4ea79d522958ae1ea898ac2a35a827e204d2b5",
+          "26a46d5a9662d0e75f6acbbe813cfad0bad2c2e11bafedc5cef4a6e11992e689",
+          "778181c5c399d5e620238701521c1ec1918d2bd7dd89f0ce62590e2cae81c514",
+          "adc98482ccb7dd76569584c336de5e71fc926834e6fc3dcb7bc5d3f886bf6499",
+          "ed13c0a2e34e08f138fb251bed479b33ee9a68ae9a1a8f3a35b0efc09d06b072",
+          "24858039430ca0cb290cb7c3c9c440b5b407d5a93691005b286f4dfba60952d9",
+          "4f348be3af5b1f5a0f2b690d6e3de21e9b461703acd03cada89c26cf729b56e5"
+        ],
+        "Moments": [
+          "cd57f7d7439db59bdb0980a6e4d4e6aef77e100e5b9dbca8e69235bc764512a7",
+          "09664f71ac0aafa090f0936480fe6fa1181b1464b6b8bc8d711c77a503cf56a5",
+          "e4c9b21f659045ce889f6366c368beb697649298ae8f1ad0c05f334abf149d85",
+          "046a24cde76f72febd936818e2942d835f0420f688b3c7ee16af8d346aa75d0c",
+          "156e8d67e817f626843673e656e8f12463dd9d13e5d3d30c92a8bf5862443fef",
+          "c5622ddd42ae48abbacc64353dc532ef5ecd8bb5b8e66c2340a889db9aea7e2c",
+          "c38dcf1da9b96b86d44799739b55742bf601f774e580094742cfe63a6fe976df",
+          "07d286ab87a1c055de88bd611541eb5bb391194e8da579284afd52ff278f302a",
+          "fae9c72d16e48bf91f88e7882edc747865f3f5bcb878566238cd666cd0c11341",
+          "a0209950f479dbcbc3ff63d6691f5fd774d6b1cc3e07f4241d49748cbb6675b6",
+          "1c4949a917f24f5d1d17de917eab2d3bd79eee9e9c7cbc4f5b88a97a5f3dcb91",
+          "ba5ebfd250c37d2193e0fe06afa31646fe9a67b8c8cea320d42b5814ee4e822e",
+          "545650127c5b85210c48a10b88a8abb9d8e1e4d5c349473a8819b3095094dc60",
+          "4b03bc9de55b9b6fea3b3beade8c0e90583e722996a05dff8d4d8b12c32d2845",
+          "c5000fb1483afd20ee96060a5d7d7c91eb8dfa756e8796c5bf1e7b4e522f938b",
+          "9fbd24e6a762c1d0aac859e57596a0c440b08a84358d7dbb93417bb094bf3117"
+        ]
+      }
+    },
+    {
+      "id": "BritishShorthair/Cream",
+      "stage": "Young",
+      "fur": "Overgrown",
+      "file": "Sheets/BritishShorthair/Cream/Overgrown/Young.p0.png",
+      "stridePx": 45,
+      "sha256": "dc3d6b96b959999e55017afb8e9e80370d53c5d6966c1c1c286bdd4fc564fa9e",
+      "actionFile": "Sheets/BritishShorthair/Cream/Overgrown/Young.p2.png",
+      "actionSha256": "b6ff12cfdc622c8ddb6eab87c5ed418e4d143dde9f6f540128a45fac4b9cf2dd",
+      "pawX": 261,
+      "pawY": 140,
+      "momentFile": "Sheets/BritishShorthair/Cream/Overgrown/Young.p0.png",
+      "momentSha256": "dc3d6b96b959999e55017afb8e9e80370d53c5d6966c1c1c286bdd4fc564fa9e",
+      "landingX": 265,
+      "cheekX": 267,
+      "curlEdge": 239,
+      "stepFile": "Sheets/BritishShorthair/Cream/Overgrown/Young.p0.png",
+      "stepSha256": "dc3d6b96b959999e55017afb8e9e80370d53c5d6966c1c1c286bdd4fc564fa9e",
+      "seatedFile": "RoomStill/BritishShorthair/Cream/Overgrown/YoungAwake.png",
+      "sleepFile": "RoomStill/BritishShorthair/Cream/Overgrown/YoungRest.png",
+      "seatedSha256": "8f04decf3d1ce3a2e0e9278730a6c38b3bf2cb8168945f4258c858618c27dfd6",
+      "sleepSha256": "88f34e1ade0a48e9e73488e6f2dd4d675e03ed1a64c90ff2a160d8b438685a63",
+      "source": {
+        "Sheets": {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Young.png",
+          "sha256": "affb24812abb39708aba62c9fda200fb969556df4435dc21ec6ddc0accbfbdaf"
+        },
+        "Steps": {
+          "file": "Steps/BritishShorthair/Cream/Overgrown/Young.png",
+          "sha256": "3ed5fef56ab33498737fd12ac76f6ac3866418746b4ade524e11ab69824476de"
+        },
+        "Actions": {
+          "file": "Actions/BritishShorthair/Cream/Overgrown/Young.png",
+          "sha256": "049f390af5aedeee26951f4d9c5908079780c558e2d138ce692c36d0e1c36e8f"
+        },
+        "Moments": {
+          "file": "Moments/BritishShorthair/Cream/Overgrown/Young.png",
+          "sha256": "e044b5b682a614033f5fce1f047158799f9e46aebc5a1ce62af995ef7d051d84"
+        }
+      },
+      "atlasPages": {
+        "Moments": [
+          0,
+          1,
+          2
+        ],
+        "Sheets": [
+          0,
+          1,
+          2
+        ],
+        "Steps": [
+          0,
+          1,
+          2
+        ],
+        "Actions": [
+          2
+        ]
+      },
+      "pages": [
+        {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Young.p0.png",
+          "sha256": "dc3d6b96b959999e55017afb8e9e80370d53c5d6966c1c1c286bdd4fc564fa9e",
+          "map": "Sheets/BritishShorthair/Cream/Overgrown/Young.p0.json",
+          "mapSha256": "e64a11c9900f97c5dca2dae669082d7a71429e8cd0d6dd74552afaba84a8f921",
+          "width": 1983,
+          "height": 1858
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Young.p1.png",
+          "sha256": "95d0bfa6d036d0675f68fe9d111c8a3317d774bb050923376c48c96dee5dd470",
+          "map": "Sheets/BritishShorthair/Cream/Overgrown/Young.p1.json",
+          "mapSha256": "a13e66f8351d9b986b8b20116167bf86ec0aa8d4117e35d9775848faf14c890e",
+          "width": 1814,
+          "height": 1848
+        },
+        {
+          "file": "Sheets/BritishShorthair/Cream/Overgrown/Young.p2.png",
+          "sha256": "b6ff12cfdc622c8ddb6eab87c5ed418e4d143dde9f6f540128a45fac4b9cf2dd",
+          "map": "Sheets/BritishShorthair/Cream/Overgrown/Young.p2.json",
+          "mapSha256": "a14760d894b1ffa00d384d3b885b1557fc6bcca75152e87c362f8051a9dc638f",
+          "width": 2048,
+          "height": 1602
+        }
+      ],
+      "decodedBytes": 41270328,
+      "frameRgbaSha256": {
+        "Sheets": [
+          "a540fa31b19e5a8ba95ec18b227019a9551862218b47e9579fe1931b0b74cdbb",
+          "ba6d7968f2ee16241591b05ba2d1341b0d751f34b37f3474b3199860b970b427",
+          "0287c592cd2f30a0e5b746c07bf002392ad99f64179e760282f8cb42f828ff9f",
+          "45132b9424cfb955e8817634e868a93a887f4851e414dba0fe60b1285fca1507",
+          "306b7251cd42afdbfebe0836b5c71a1443523d2a4f02c686aab67a77c2b631b4",
+          "8e5600951dd53c93f4be78926f65a2e6f1590f8d85e6a175f62fcd2d7e46ef8e",
+          "c6bd973c4fad3bee065a3af39e2db8e01c9cc793f4fcce186061e775e6a9849c",
+          "2692ff018ef05127e3a804bb98f16392e153c2327f0543331cbe43e6fa1b8c78",
+          "46359d11eae92ff9d4ec3b179485f00bd2c9c5510b2c7356ad64791d809ab009",
+          "105d725b688776175f21c53a9a3238805bd87505e156bee72ba0e0a89b158d59",
+          "e38ae7c9d6bdc33851fef6c4fe8cc93767ece131b2fadf4614366e2c10b86f85",
+          "63d422dbc0402c62a10013c383c7a2b0b9a6d8c50f1b9d28ca0e4458ec26fccd",
+          "e4bc07c5516e8fa8c231056134b0fd0835094ce3e2008a179dc853877a84d1d9",
+          "006af4338b55742180a91e4073c760880ecf48013028da055966517ca4b5d5eb",
+          "d7ac4bdf5c0032d4d13b034d8823f61835a89ee616eb5342ac26899438f22660",
+          "3c9bffe0854d24f12764c072741e672e2473eaa1f4d9e331eabe34d228284571",
+          "0ddb83e0158b17c58c642b29787a16d863a2d077c8636224c30a460c4e6f2a32",
+          "d1bbd418ec75cf8c151b599d05b61b0138e04d9f9f1abc44d4808bfdd77ab888",
+          "196fd2fbac09c75151da2ab2ed17a2741bad0501e817dce557b65165bcb44958",
+          "5104139ff50e938dc40e701f2951283ceaf6b8373d6cc818d5ba98392498a9d6",
+          "846876944db49814ac89ba97129df32c7681f15fe6e356703f29bb0b28f5f21d",
+          "6b8b117983ffe8d5da1e02c7656eef212e0a99f178b4ae689dcd70172ecc4ce1",
+          "46b6429bcf1d0e7bbeedadeb2cf18fb31dcdd71ba01e03e859fa3c71ccaf6a0c",
+          "b5f5877fc2c1254f7c293068d94b909967846ccecc101bf1c733e02a86eda3a5",
+          "f180a0540ac7778c16cc5978d89237503037f3ed5268de3aaeced91fd5ceedfd",
+          "a1b2d1e9372a18b287b05b65631c9314d2143c1dbcf68a9d7f6e9db51df8a063",
+          "5d58dc0254cb48b79b891ebe3211e5a9f1b72755724438fba3934b2412dd3ee7",
+          "42ab88da1179787018f7ca5f33a698f53930104d3676fba6f6c6b96ce0bdfa64",
+          "dd16a7da72e6edb0800c2f5111ee8c15a60df18435f7368ad441f95cc6f5c76a",
+          "0a22ccda6b31b35b8fea42c868089a72700b7c9d8110877ffbf27c3167c51634",
+          "b7489cbf288e841298b0c8c01d44e1945a6d83bcc47662cf941b01de15d53c34",
+          "de965c93a8743f32263d5f1f41bd8610c2ccabe1241bd8ed9972b4a73efb99cd",
+          "40bbf3ae7ae420444d918489a6176195932288ca469ebf9d0fe2cf42daa1dd25",
+          "cb1d6cf18cd077a4be7e4921d0ac1cc2beb809396c208d8b406a45b0e369ba6d",
+          "574f3118eb9452b844929c554820707d8853d2d2fb676ee43c7e2dbafda19781",
+          "621b63166135569dc64c2d5b54d182d88ee7eda98a60bda1d5b787ac59c276cd",
+          "2b4dbf548c785ebd0f15d011995771d2ea931ae06a2ffbdd6924fe0db2761c99",
+          "5853f49ce285b624f79e9e7f327456669284e1e9795e87bb8a930873a4094847",
+          "34f1de5c3fc811b5a42e05311fcadcd2d4550cc1f2adc01995223c6bbdfd192e",
+          "a2549fe22b08bca2bb851eab18a1686bffb90095b0fc24cbdb096bd5e5511b2f",
+          "b9204303e24e77d88d5b6e287d2695fbb88a2f666d261dfd7bedb14f7863cdfa",
+          "9c1b8622e2493b97132f2a748f2da7db865efe41c9c0420c09964f0d90ae5b08",
+          "0c2eb20afd06ae68a5e9733d86453f7e7e04380763a18c298b4cee3c043099f4",
+          "6dd9eecb597f62f170df4c3f8d4ebbab071cae722a23e4fbf99cc14d5cad84d0"
+        ],
+        "Steps": [
+          "2081a446a63195af81433a0840529fa47e947c0f6456214dce7e3563254f30ef",
+          "e4eff192c64d6dd7bdffb7f8b2c348561c28c5dc0c60d63aee81c5d999f86603",
+          "219c95830581a6cd8d6d73eb677e4f13c4cc10f16a9fbfa59c38f18d54cc0e73",
+          "1a5a5a17ab768fb6094e4bc5dcebd37fe9de8b041d87e10970ae39b807c6edcb",
+          "a8402f4faf5663d13b849dc00983328899f40f86d382739ecc2f7c3b33d4ea87",
+          "6122a1c0e2c09283d78eebd1f23915b1df4abc8fd4abdaae8585931b421f8c81",
+          "dba1e57037ff26739117c9c267820bcbb33742586032266a75e5fa93601c3b7e",
+          "41d86f4f2765e6557b9eb05876c490076f4446c8fc25d16fd1d4acd7243dfb8e",
+          "c02741489bc0cd4c81bfa05467b002a8cc2a7cd3eb0d2b345a3a69607b892556",
+          "8e27519bd72cc3ee5b47cddcc80f0c6977fd52f9ad6786234d6fc81b9da437f3",
+          "0cfec7bc4ef23727a522280f3794527ed7327c38e894daa7062b8a42ecad9375",
+          "b19085599e3cb916c9b5f220595111ed7b1d2c88fa46125ae86efbdf2a4f2a01",
+          "0c6ccb951de1030406f53933bb880d670b650dfd37698db1d5460a258aaa1581",
+          "f59738a35b746eee6232571e211b9d266c400821b7da4fc300ac2a3e80903946",
+          "2d1176af8ecc3d7bf49eca01d12430be1d7ae0c3dcfa67d2b58cc391fe1b669c",
+          "479d8f72801ed80081c5100054a6d2509a824efd892d16827a7b3649b491cb2b",
+          "0c69fa8047107dd29d40849d2e8a8d6eb9a4ee36c65ee590069530d528719cc8",
+          "b26bbdfbca625e914ac2745cd389742d4269c9d301e5b3b8175aadd8fc1d4474",
+          "38704d81d01ec5b5239315f7fc83a74e0904f47ad7cf8c1afbb9ffc828460b57",
+          "9768f07fc5291c6e7813bea02230dfb7653ce1f9fd78baf34dd06db58cc5121a",
+          "515486e0e03c7787cc14bdf2ca6a2147d6a816195e977e7b5c5ffdc2dc7a74b5",
+          "df03ae29947574aa9b1ec891a2b825e4c6cf22a9405211ccbcb750239eb6994d",
+          "6839e9ac0898ca3631b1a0e8e7d6d29dadf25b093b5843996f4b656b8e9d4c12",
+          "9a3eaf4a6c008622af3e8cd7d5ab7456963baec121104ef82466d8e049a8ff45",
+          "520694cf2aa44010be6a1e7c816c02c106a8f40152e2e2abb274015d02793bf6",
+          "6a31c4ec6bcf16f18633a286676517411090c51510149dace77e8e595ef81e8a",
+          "dba0325dc256afd4a587add77a27014b0c1d0bcebdf89a5da9e5cd514f56ab04",
+          "c550726d0344ec671db5e802be6e47970d55343f348fbac1b049286f3a3c0818",
+          "0bab9fc8fde1a3f2b720708ac18e3a0e2c1119e6735967e9023c43b6def1a71b",
+          "c2b398d9e59f58d8f5f720a3cb232ac4c20a73333322b75b4d2669e7b7cc34e0",
+          "1ac0d58b9ef4c086ec37f064eafb771486d1894e185e60b222a5717a26fe6a51",
+          "1ec55d8cf5a700b2256d69198d7057b1c048f15655794b107e2f7f1baa530bcc"
+        ],
+        "Actions": [
+          "99142b4138b83ddc3c9510ec792216748aea5c0f675fac34a42bb44ee3aad5dc",
+          "967a9e072736953143d22c78f3c9a65fcdca5b26e7e2577d4616b3d98b6d2872",
+          "00830b992e90f8ada7dca3e9719405b5829b5e6ce61fd7a7f20d1a5664c7d03d",
+          "09263c8c54d701dbfba84859b1b26f57fc6e552449779b92d9df785a4678d988",
+          "4a7d0375c380fd98c7c8368ea680ea61b32b0bf25105a14aa343d180b2f96257",
+          "56065579bf1c9df80e24ff6f56a1570b9772cc130817dd3060e11ca3f7b1c774",
+          "c4de29f02d2cf417e06f925435cc4974e1118dd3fa72af2c7b2fa2caeadbd457",
+          "53906dc2bb4fd981597e337b8101355d32edeb39b05d22666b426e5a8f6420a4",
+          "e8dd3e7e688a30c0b8724dbe226934831a7e276dd1be62eebdc8f370176f6475"
+        ],
+        "Moments": [
+          "6b1c94514d5a4516cae3ad3224d6e1fff1010d6bd69692b0922b866189eb650f",
+          "60af541837785b5683332ca1cfd85c369fd7aec15bac2fc5a4cbb389a29c2498",
+          "ee5a646096900a93a063372a8e813223b5a6a54c47ae6128432230baea7f99fd",
+          "d7a59458cb81b8142012681569449e6fa024ab2793e8783b9a7052cc1f3dec31",
+          "8747c5fe46db0cc8fb4e929cad9c2c33471ffb1e78eeca502df687c93792637c",
+          "5f430a33022a4753be16bf05618a436af21e3884375b11fad12fa9ab638e1c40",
+          "f4e4df6279779e1d09c09afda5b269a2b132f17928f43bd742fff32611c4d073",
+          "720d68b33f53bfbda8f598207fb63693625214bcaf4c28a54dcf2c761470fa87",
+          "1d1397c67de1418d3e34d2a38bfc62099411fd7013f68b2461c5af5569f025e7",
+          "200dbb035c5c7e735abc5b05fe772fae108cf36ef1a2e5c611e88eb4052942e9",
+          "99497edd79e0747d26a9219a592dbc94ec85f3fe1e21f4d5671d06b3a600c04d",
+          "e8d0b2098d8e71562f491f28104e067a4497af537344d7b03d2d75f87650b827",
+          "d347fd6f9a66a14f5366eee9b2ae6d730b454cfaf446ce7863586a4d18a8c565",
+          "2cab16fad93c44db11b1d8a376a7f66aec5d5b9ce222ce836fa432325f8300f8",
+          "46e2d85e6f0d4815809e996acf8a7784ac20f8ccdface3cebba423ceafbe57a7",
+          "9fe237eb08021296d0c1b1e79bb69106ef3b0c28f35af377e7bd887876f49fe3"
+        ]
+      }
+    }
+  ],
+  "actions": {
+    "columns": 3,
+    "rows": 3,
+    "frameCount": 9,
+    "toyFile": "Yarn.png",
+    "names": [
+      "Lift hind paw",
+      "Scratch up",
+      "Scratch down",
+      "Cock paw",
+      "Reach",
+      "Bat",
+      "Stretch",
+      "Yawn",
+      "Loaf"
+    ]
+  },
+  "moments": {
+    "columns": 4,
+    "rows": 4,
+    "frameCount": 16,
+    "names": [
+      "Stalk",
+      "Crouch",
+      "Pounce",
+      "Catch",
+      "Sprint",
+      "Gather",
+      "Look back",
+      "Twirl",
+      "Rest on side",
+      "Belly up",
+      "Knead up",
+      "Knead down",
+      "Cheek rub",
+      "Look up",
+      "Reach high",
+      "Curl up"
+    ]
+  },
+  "steps": {
+    "columns": 6,
+    "rows": 6,
+    "frameCount": 32,
+    "cyclePhases": 64
+  },
+  "fullColourSets": 4,
+  "scale": 2,
+  "format": "trimmed-parts-v1",
+  "padding": 2,
+  "props": [
+    {
+      "file": "Props/Bassinet.png",
+      "sha256": "5a0d3d624cad8f1ba954fc5595699f1d80facafba4bd1d1832b086ec141e9fd2",
+      "width": 952,
+      "height": 558
+    },
+    {
+      "file": "Props/Folded.png",
+      "sha256": "aa8b16aadd7b4b76d122611fad9a51b97572892b86b4e7c1a36f43631d001925",
+      "width": 192,
+      "height": 228
+    },
+    {
+      "file": "Props/Mouse.png",
+      "sha256": "7f0be70e4dddfd658a87bb93906d0680260d3956d0a2c50b1f39d68c2e60c4b9",
+      "width": 320,
+      "height": 158
+    },
+    {
+      "file": "Props/Open.png",
+      "sha256": "ef114c32aaf9a96c0e21ac379ed331d5a75248e4cf95a438caa954e1dc23a74d",
+      "width": 256,
+      "height": 196
+    },
+    {
+      "file": "Props/Quilt.png",
+      "sha256": "8dfe03ccf3f177478c7e2c6098982faa3edac1feba19d89ed368da2f45e345b9",
+      "width": 980,
+      "height": 268
+    },
+    {
+      "file": "Props/Stool.png",
+      "sha256": "d6c4cd57be24ba9cfe0fb7454d398b5c9cbc9207c14f5665100f9f9b97854224",
+      "width": 600,
+      "height": 630
+    },
+    {
+      "file": "Yarn.png",
+      "sha256": "bc22b9d395f0b3f242f97a70eb788a4ad96152816d2e2d535936628734f16719",
+      "width": 400,
+      "height": 400
+    }
+  ]
+}
