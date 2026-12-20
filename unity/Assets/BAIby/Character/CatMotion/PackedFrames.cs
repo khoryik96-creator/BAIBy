@@ -14,8 +14,7 @@ namespace BAIby.Character
     // are let go. Putting frames together on the graphics card instead would need texture copies, which WebGL and many
     // Android phones can't do.
     //
-    // The cut-out took the same scoop out of the walk drawings' bellies as at 1x, so those frames are mended as they are
-    // put together (SheetRepair at scale 2).
+    // The 2x drawings have a clean outlined edge under the belly, so they are not tidied like the 1x ones (SheetRepair).
     internal sealed class PackedFrames
     {
         public const int Scale = 2;
@@ -78,11 +77,10 @@ namespace BAIby.Character
         }
 
         // Builds a set from its fetched pages and maps (bytes in the catalog's order), checking each against its hash.
-        // `atlases` gives each logical atlas's first frame index and count; `mend` lists the frame indices to mend and
-        // `stand`, `seat` the poses to measure. Hands back null (and logs why) when anything does not add up, so the 1x
+        // `atlases` gives each logical atlas's first frame index and count; `stand`, `seat` are the poses to measure. Hands back null (and logs why) when anything does not add up, so the 1x
         // sheets can be used instead. A coroutine: it pauses every few frames.
         public static IEnumerator Build(PackedEntry entry, byte[][] pages, byte[][] maps, int frameCount,
-            IReadOnlyDictionary<string, (int first, int count)> atlases, int[] mend, int stand, int seat,
+            IReadOnlyDictionary<string, (int first, int count)> atlases, int stand, int seat,
             Action<PackedFrames> done)
         {
             var built = new PackedFrames(frameCount);
@@ -100,14 +98,13 @@ namespace BAIby.Character
                 yield break;
             }
 
-            var mended = new HashSet<int>(mend);
             for (var index = 0; index < frameCount; index++)
             {
                 if (built.parts[index] == null)
                     continue;
                 try
                 {
-                    built.Unpack(index, cell, mended.Contains(index));
+                    built.Unpack(index, cell);
                 }
                 catch (Exception error)
                 {
@@ -184,7 +181,7 @@ namespace BAIby.Character
             }
         }
 
-        // Puts a frame together in memory, top row first (as SheetRepair reads a cell).
+        // Puts a frame together in memory, top row first.
         private void Assemble(int index, Color32[] cell)
         {
             Array.Clear(cell, 0, cell.Length);
@@ -208,12 +205,10 @@ namespace BAIby.Character
             }
         }
 
-        // Puts a frame together (mending its belly when asked), crops it to the drawing and keeps it as a sprite.
-        private void Unpack(int index, Color32[] cell, bool mend)
+        // Puts a frame together, crops it to the drawing and keeps it as a sprite.
+        private void Unpack(int index, Color32[] cell)
         {
             Assemble(index, cell);
-            if (mend)
-                SheetRepair.MendCell(cell, Width, Height, Scale);
             int left = Width, right = -1, top = Height, bottom = -1;
             for (var y = 0; y < Height; y++)
             {

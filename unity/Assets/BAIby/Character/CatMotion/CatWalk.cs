@@ -295,9 +295,9 @@ namespace BAIby.Character
 
             PackedFrames built = null;
             if (entry.dog)
-                yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, Array.Empty<int>(), 4, 20, made => built = made);
+                yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, 4, 20, made => built = made);
             else
-                yield return PackedFrames.Build(hd, pages, maps, FirstStep + StepFrames, CatAtlases, CatMended, StandFrame, 34,
+                yield return PackedFrames.Build(hd, pages, maps, FirstStep + StepFrames, CatAtlases, StandFrame, 34,
                     made => built = made);
             if (key != wanted || built == null || !built.HasAll(0, entry.dog ? DogFrames : FirstMoment))
             {
@@ -330,19 +330,6 @@ namespace BAIby.Character
         {
             { "Sheets", (0, DogFrames) },
         };
-
-        // The walk and stand drawings and the in-between steps: the ones SheetRepair mends at 1x.
-        private static readonly int[] CatMended = MendedFrames();
-
-        private static int[] MendedFrames()
-        {
-            var list = new List<int>();
-            for (var i = 0; i <= StandFrame; i++)
-                list.Add(i);
-            for (var i = 0; i < StepFrames; i++)
-                list.Add(FirstStep + i);
-            return list.ToArray();
-        }
 
         // A dog's single sheet: 32 poses, four across, on the same 340 by 240 cells and floor line as the cats'.
         private IEnumerator LoadDog(Entry entry, string wanted)
@@ -392,7 +379,7 @@ namespace BAIby.Character
             {
                 var baseTexture = Decode(sheet, entry.file);
                 var actionTexture = Decode(actions, entry.actionFile);
-                // The background cut-out took a scoop out of each walk and stand drawing's belly: fill it (SheetRepair).
+                // The background cut-out left the edge under each walk and stand drawing's belly jagged: tidy it (SheetRepair).
                 SheetRepair.Mend(baseTexture, 6, Cell, CellHeight, StandFrame + 1);
                 Measure(baseTexture);
                 SeatHeight = Bounds(baseTexture, 34, 6).height;
