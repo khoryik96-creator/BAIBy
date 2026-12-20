@@ -429,7 +429,7 @@ The included character is a prototype asset for checking animation and game feed
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
 | Breed picker (cats, with Developer mode) | **Persian** and **Norwegian forest cat** are listed, each with its drawn coats (Persian: White, Cream, Blue, Black). In the room each walks, sits and naps with its own side-view drawings. |
 | Breed picker (dogs, with Developer mode) | **French bulldog**, **Shih tzu** and **Pekingese**; the Shih Tzu's coats read **Gold and white**, **Black and white** and **Liver and white**. |
-| Shop → **Pets** → Cats or Dogs | After the pack and Showtime tricks, the new breeds come first, each tagged **New** at $1.99. The cat and dog packs still list only their first breeds ("Breeds added later are sold on their own"). |
+| Shop → **Pets** → Cats or Dogs | Only the **Showtime tricks** pack at $1.99: no breeds and no pack, since cat and dog breeds come from Pet Wish. Rabbits, hamsters and fish still show their pack and breeds. **Bundles** no longer lists Every breed. |
 
 ## Reminders
 
@@ -462,7 +462,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Home → gear → parental gate → **Premium shop** | Every paid item with its planned price or Owned: Auto-feeder (hunger bar), Auto-play (happy bar), Auto-groom & tidy (clean bar), Auto-rest (energy bar), Helper set, More rooms, Every breed, Cozy knits, Garden party, Cloud nursery, Starlight, Founder pack. |
+| Home → gear → parental gate → **Premium shop** | Every paid item with its planned price or Owned: Auto-feeder (hunger bar), Auto-play (happy bar), Auto-groom & tidy (clean bar), Auto-rest (energy bar), Helper set, More rooms, Cozy knits, Garden party, Cloud nursery, Starlight, Founder pack. |
 | Tap an item in a test build | It is added for testing (Owned) or removed; More rooms opens the rooms sheet. Outside test builds it says the item opens with the app store release. |
 | Grown-ups → **Helpers** | Four toggles in two rows: Feeding, Play, Tidy and Rest. |
 
@@ -632,6 +632,19 @@ The included character is a prototype asset for checking animation and game feed
 | Tricks → **Showtime** tab, without the pack (`?dev=1` off) | Six tricks with a shop mark; the line says "Showtime: 6 tricks for every cat, $1.99 in the shop." The button says **See in shop**: after the grown-up's sum, the shop opens on Pets with the pet's species picked, the **Showtime tricks** card second. |
 | Get the pack (test build: "Get it", or `?ent=tricks.cat.showtime` / `tricks.dog.showtime`), back to Tricks → Showtime | The tricks are ready to learn (0/5) and train like the others; learned ones show with **Show me**. Until their own art arrives each uses the nearest drawn move (Play dead rolls over, Spin chases its tail or plays, High five and Wave paw or bat, Dance begs, Sit pretty and Peekaboo groom). The pack is per species: the cat pack does nothing for a dog. |
 | Remove the test pack | Showtime goes back to the shop marks; what the pet learned comes back if the pack does. |
+
+## Pet Wish
+
+Start with an empty household (no `?dev=1`, or Developer mode off).
+
+| Step | Expected |
+| --- | --- |
+| **+ Adopt** → **A pet** → **Cat** (or **Dog**) | The first cat or dog opens **Choose five to wish for**: 19 cards, five across, each with its tier (Rare, Exotic, Super premium); the Persian, Norwegian forest cat, French bulldog, Shih tzu and Pekingese are Super premium. The line counts "Super premium 0/1 · Exotic 0/1 · Rare 0/3". **Or adopt a free pet for now** goes back to the rescue page. |
+| Pick 1 Super premium, 1 Exotic and 3 Rare → **Make my wish** | The reveal: "Your wish found a …!" with the pet in its basic coat, then **Bring … home** opens the adoption page in that coat only. Closing and reopening the app can't redraw it. |
+| Room → **Play** → **Pet wish** | The wish page: stars and Paw sparkles, both guarantees, the Wish list (the other four), the one-wish button reading **Free wish today**, **Wish ×10 · 450 stars** and **See the chances** (which ends with the free-wish rule). |
+| Tap **Free wish today** | One pet revealed; no stars are spent. Back on the wish page the button reads **Wish · 50 stars**. A day later (device clock) it reads **Free wish today** again; after missing two days, **Free wish · 3 waiting** at most. |
+| **Wish · 50 stars** with too few stars | "That needs 50 stars. Care, goals, presents and the Arcade earn more." Nothing is drawn. |
+| With `?dev=1`, **Wish ×10** | Ten pets, five across, at least one Exotic or better; repeats show **New coat** or **+10** sparkles. |
 
 ## Sound
 

@@ -274,6 +274,7 @@ namespace BAIby.Application
                     new XAttribute("super", wish.SinceSuper), new XAttribute("exotic", wish.SinceExotic),
                     new XAttribute("sparkles", wish.Sparkles), new XAttribute("welcome", wish.WelcomeDone ? 1 : 0),
                     new XAttribute("list", string.Join(" ", wish.WishList.Select(b => (int)b))),
+                    new XAttribute("freeday", wish.FreeDay), new XAttribute("freebank", wish.FreeBank),
                     wish.Copies.Select(pair => new XElement("pet", new XAttribute("breed", (int)pair.Key), new XAttribute("copies", pair.Value)))));
             }
 
@@ -795,7 +796,10 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithWish(WishRecord.Restore(wishSeed, pulls, WishNumber("super"), WishNumber("exotic"), copies,
-                        WishNumber("sparkles"), list, WishNumber("welcome") == 1));
+                        WishNumber("sparkles"), list, WishNumber("welcome") == 1,
+                        long.TryParse((string)wished.Attribute("freeday"), System.Globalization.NumberStyles.None,
+                            System.Globalization.CultureInfo.InvariantCulture, out var freeDay) ? freeDay : 0,
+                        WishNumber("freebank")));
                 }
 
                 // Volunteering: numbers that do not read count as none; a photo of a breed this build does not know is dropped.

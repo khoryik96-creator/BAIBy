@@ -1056,6 +1056,20 @@ namespace BAIby.Application
             return new WishPull(WishPullStatus.Done, results);
         }
 
+        // Free wishes waiting today, and one pull with one of them (saved before it is returned).
+        public int FreeWishes => PetWish.FreeWishes(Wish, PetCareDays.DayNumber(now()));
+
+        public WishPull PullFree()
+        {
+            if (!Wish.WelcomeDone)
+                return new WishPull(WishPullStatus.NoWelcome, Array.Empty<WishResult>());
+            var pulled = PetWish.PullFree(Wish, pets.Catalog, PetCareDays.DayNumber(now()));
+            if (pulled == null)
+                return new WishPull(WishPullStatus.NoFreeWish, Array.Empty<WishResult>());
+            CommitWish(pulled.Value.Record, progress);
+            return new WishPull(WishPullStatus.Done, new[] { pulled.Value.Result });
+        }
+
         // Spends Paw sparkles on a Wish pet the household doesn't have, or on the next coat of one it does. Null when it
         // can't (too few sparkles, every coat owned, or not a Wish breed).
         public WishResult ExchangeSparkles(PetBreed breed)

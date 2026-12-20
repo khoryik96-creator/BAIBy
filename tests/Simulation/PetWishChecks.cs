@@ -24,6 +24,7 @@ static class PetWishChecks
         Exchange();
         Saves();
         Household();
+        FreeWish();
         Console.WriteLine("Pet Wish checks passed.");
     }
 
@@ -31,8 +32,8 @@ static class PetWishChecks
     {
         var pool = PetWish.Pool(Catalog);
         int Count(WishTier tier) => pool.Count(b => PetWish.TierOf(b.Breed) == tier);
-        Ensure(Count(WishTier.Rare) == 7 && Count(WishTier.Exotic) == 5 && Count(WishTier.SuperPremium) == 2,
-            "7 Rare, 5 Exotic and 2 Super premium shipped (" + string.Join(",", pool.Select(b => b.Breed)) + ")");
+        Ensure(Count(WishTier.Rare) == 7 && Count(WishTier.Exotic) == 5 && Count(WishTier.SuperPremium) == 7,
+            "7 Rare, 5 Exotic and 7 Super premium shipped (" + string.Join(",", pool.Select(b => b.Breed)) + ")");
         Ensure(pool.All(b => b.Species == Species.Cat || b.Species == Species.Dog), "cats and dogs only");
         Ensure(PetWish.TierOf(PetBreed.DomesticShorthair) == WishTier.Basic && PetWish.TierOf(PetBreed.MixedBreed) == WishTier.Basic &&
             !PetWish.IsWish(PetBreed.MixedBreed), "the starters are Basic");
@@ -322,6 +323,39 @@ static class PetWishChecks
         store.FailManifestWrites = true;
         Ensure(Throws(() => after.PullWithStars(false)) && after.Progress.Stars == 500 && after.Wish.Pulls == 11,
             "a pull that can't be saved takes nothing and gives nothing");
+    }
+
+    private static void FreeWish()
+    {
+        Ensure(PetWish.FreeWishes(WishRecord.Start(1), 100) == 0, "no free wish before the welcome");
+        var welcomed = PetWish.Welcome(WishRecord.Start(1), Catalog, Good).Record;
+        Ensure(PetWish.FreeWishes(welcomed, 100) == 1, "one free wish right after the welcome");
+        var used = PetWish.PullFree(welcomed, Catalog, 100).Value.Record;
+        Ensure(used.Pulls == welcomed.Pulls + 1 && PetWish.FreeWishes(used, 100) == 0 && PetWish.PullFree(used, Catalog, 100) == null,
+            "one a day");
+        Ensure(PetWish.FreeWishes(used, 101) == 1 && PetWish.FreeWishes(used, 102) == 2 && PetWish.FreeWishes(used, 103) == 3 &&
+            PetWish.FreeWishes(used, 130) == PetWish.FreeWishBank, "missed days wait, up to 3");
+        var banked = PetWish.PullFree(used, Catalog, 110).Value.Record;
+        Ensure(PetWish.FreeWishes(banked, 110) == 2, "using one of three leaves two");
+        var saved = HouseholdManifestCodec.Decode(HouseholdManifestCodec.Encode(HouseholdManifestCodec.Decode(
+            "<household version=\"1\" active=\"1\"><companions><companion slot=\"1\" adopted=\"639028224000000000\" /></companions><celebrations /><keepsakes /></household>").WithWish(banked))).Wish;
+        Ensure(saved.FreeDay == 110 && saved.FreeBank == 2, "the free-wish bank is saved");
+
+        var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(8), TimeSpan.FromDays(7), TimeSpan.FromDays(14));
+        var pets = new PetSimulation();
+        var now = new DateTimeOffset(2026, 3, 4, 9, 0, 0, TimeSpan.Zero);
+        var store = new MemoryHouseholdStore();
+        var household = new HouseholdSession(game, pets, store, () => now, null);
+        household.AdoptPet("Biscuit", PetAppearance.Default(Catalog, PetBreed.MixedBreed));
+        Ensure(household.FreeWishes == 0 && household.PullFree().Status == WishPullStatus.NoWelcome, "free wishes wait for the welcome");
+        household.WishWelcome(Good);
+        var free = household.PullFree();
+        Ensure(free.Status == WishPullStatus.Done && free.Results.Count == 1 && household.Progress.Stars == 0 && household.FreeWishes == 0,
+            "a free wish costs no stars");
+        Ensure(household.PullFree().Status == WishPullStatus.NoFreeWish, "and the next waits for tomorrow");
+        now = now.AddDays(1);
+        var tomorrow = new HouseholdSession(game, pets, store, () => now, null);
+        Ensure(tomorrow.FreeWishes == 1 && tomorrow.Wish.Pulls == 1, "a new free wish the next day, and the first is saved");
     }
 
     private static void Near(int count, int of, double expected, string description)

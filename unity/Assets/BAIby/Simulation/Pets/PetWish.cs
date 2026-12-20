@@ -6,7 +6,7 @@ namespace BAIby.Simulation.Pets
 {
     // Pet Wish (docs/gacha.md): the gacha for cats and dogs. Wish breeds are ranked Rare, Exotic or Super premium and come
     // only from draws; Basic breeds stay free to adopt and earned breeds come from play. A household shortlists five for a
-    // welcome draw (one pet), then pulls with stars or tickets. Every 10th pull is at least Exotic, a Super premium's
+    // welcome draw (one pet), then pulls with stars or a free daily wish. Every 10th pull is at least Exotic, a Super premium's
     // chance climbs from the 45th pull without one and the 60th is one. Duplicates unlock a breed's next coat every five,
     // then turn into Paw sparkles that buy any Wish pet or skin.
     //
@@ -40,6 +40,9 @@ namespace BAIby.Simulation.Pets
         public const int CopiesPerSkin = 5;
         public const int SparklesPerSpare = 10;
 
+        // Free daily wish: one a day, kept for up to this many days if missed.
+        public const int FreeWishBank = 3;
+
         // The shortlist: 1 Super premium, 1 Exotic and 3 Rare cats or dogs.
         public const int ShortlistSize = 5;
 
@@ -67,6 +70,11 @@ namespace BAIby.Simulation.Pets
                     return WishTier.Exotic;
                 case PetBreed.Bengal:
                 case PetBreed.Corgi:
+                case PetBreed.Persian:
+                case PetBreed.NorwegianForestCat:
+                case PetBreed.FrenchBulldog:
+                case PetBreed.ShihTzu:
+                case PetBreed.Pekingese:
                     return WishTier.SuperPremium;
                 default:
                     return null;
@@ -188,6 +196,28 @@ namespace BAIby.Simulation.Pets
             return (next, new WishResult(breed.Breed, tier, before == 0, newSkin, sparkles));
         }
 
+        // Free wishes waiting on this day (PetCareDays.DayNumber): none before the welcome, one when none was ever used,
+        // otherwise one more each day since the last, up to FreeWishBank.
+        public static int FreeWishes(WishRecord record, long day)
+        {
+            if (record == null || !record.WelcomeDone)
+                return 0;
+            if (record.FreeDay <= 0)
+                return 1;
+            var waited = Math.Max(0L, day - record.FreeDay);
+            return (int)Math.Min(FreeWishBank, record.FreeBank + waited);
+        }
+
+        // One pull with a free wish; null when none is waiting.
+        public static (WishRecord Record, WishResult Result)? PullFree(WishRecord record, PetCatalog catalog, long day)
+        {
+            var waiting = FreeWishes(record, day);
+            if (waiting <= 0)
+                return null;
+            var (next, result) = Pull(record, catalog);
+            return (next.With(freeDay: Math.Max(1L, day), freeBank: waiting - 1), result);
+        }
+
         // Ten pulls in a row, as one result list.
         public static (WishRecord Record, IReadOnlyList<WishResult> Results) PullTen(WishRecord record, PetCatalog catalog)
         {
@@ -292,7 +322,7 @@ namespace BAIby.Simulation.Pets
         }
     }
 
-    public enum WishPullStatus { Done, NotEnoughStars, NoWelcome }
+    public enum WishPullStatus { Done, NotEnoughStars, NoWelcome, NoFreeWish }
 
     // A pull's outcome: whether it happened, and what each draw gave.
     public sealed class WishPull
@@ -332,10 +362,10 @@ namespace BAIby.Simulation.Pets
     public sealed class WishRecord
     {
         public static WishRecord Start(ulong seed) => new WishRecord(seed, 0, 0, 0,
-            new SortedDictionary<PetBreed, int>(), 0, Array.Empty<PetBreed>(), false);
+            new SortedDictionary<PetBreed, int>(), 0, Array.Empty<PetBreed>(), false, 0, 0);
 
         private WishRecord(ulong seed, long pulls, int sinceSuper, int sinceExotic, IDictionary<PetBreed, int> copies, int sparkles,
-            IReadOnlyList<PetBreed> wishList, bool welcomeDone)
+            IReadOnlyList<PetBreed> wishList, bool welcomeDone, long freeDay, int freeBank)
         {
             Seed = seed;
             Pulls = Math.Max(0, pulls);
@@ -349,6 +379,8 @@ namespace BAIby.Simulation.Pets
             Sparkles = Math.Max(0, sparkles);
             WishList = wishList.Where(PetWish.IsWish).Distinct().Take(PetWish.ShortlistSize).ToArray();
             WelcomeDone = welcomeDone;
+            FreeDay = Math.Max(0L, freeDay);
+            FreeBank = Math.Max(0, Math.Min(PetWish.FreeWishBank, freeBank));
         }
 
         public ulong Seed { get; }
@@ -360,6 +392,10 @@ namespace BAIby.Simulation.Pets
         public IReadOnlyList<PetBreed> WishList { get; }
         public bool WelcomeDone { get; }
 
+        // The day a free wish was last used (0: never) and how many were left waiting that day.
+        public long FreeDay { get; }
+        public int FreeBank { get; }
+
         // Nothing to save yet: no welcome, pull or copy.
         public bool IsEmpty => !WelcomeDone && Pulls == 0 && Copies.Count == 0 && Sparkles == 0;
 
@@ -369,9 +405,9 @@ namespace BAIby.Simulation.Pets
 
         // Reads a saved record back, keeping only what makes sense (unknown breeds and bad numbers are dropped).
         public static WishRecord Restore(ulong seed, long pulls, int sinceSuper, int sinceExotic, IDictionary<PetBreed, int> copies,
-            int sparkles, IReadOnlyList<PetBreed> wishList, bool welcomeDone) =>
+            int sparkles, IReadOnlyList<PetBreed> wishList, bool welcomeDone, long freeDay = 0, int freeBank = 0) =>
             new WishRecord(seed, pulls, sinceSuper, sinceExotic, copies ?? new Dictionary<PetBreed, int>(), sparkles,
-                wishList ?? Array.Empty<PetBreed>(), welcomeDone);
+                wishList ?? Array.Empty<PetBreed>(), welcomeDone, freeDay, freeBank);
 
         internal IDictionary<PetBreed, int> WithCopy(PetBreed breed)
         {
@@ -381,9 +417,10 @@ namespace BAIby.Simulation.Pets
         }
 
         internal WishRecord With(long? pulls = null, int? sinceSuper = null, int? sinceExotic = null, IDictionary<PetBreed, int> copies = null,
-            int? sparkles = null, IReadOnlyList<PetBreed> wishList = null, bool? welcomeDone = null) =>
+            int? sparkles = null, IReadOnlyList<PetBreed> wishList = null, bool? welcomeDone = null, long? freeDay = null,
+            int? freeBank = null) =>
             new WishRecord(Seed, pulls ?? Pulls, sinceSuper ?? SinceSuper, sinceExotic ?? SinceExotic,
                 copies ?? Copies.ToDictionary(p => p.Key, p => p.Value), sparkles ?? Sparkles, wishList ?? WishList,
-                welcomeDone ?? WelcomeDone);
+                welcomeDone ?? WelcomeDone, freeDay ?? FreeDay, freeBank ?? FreeBank);
     }
 }

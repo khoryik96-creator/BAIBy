@@ -109,7 +109,7 @@ namespace BAIby.Presentation
             // and something really owned stays.
             if (ownership == ShopOwnership.Included)
             {
-                premiumPanel.Feedback.text = $"Already in your {PremiumCatalog.IncludedIn(Owned, offer, catalog)?.Title}.";
+                premiumPanel.Feedback.text = $"Already in your {PremiumCatalog.IncludedIn(Owned, offer, catalog)?.Title ?? "earlier purchase"}.";
                 return;
             }
 
@@ -587,7 +587,7 @@ namespace BAIby.Presentation
                         buttonLabel.text = testBuild && playtest.Owns(offer.ProductId) ? "Remove (test)" : monthly ? "Active" : "Owned";
                         break;
                     case ShopOwnership.Included:
-                        buttonLabel.text = "In your " + included?.Title;
+                        buttonLabel.text = "In your " + (included?.Title ?? "earlier purchase");
                         break;
                     default:
                         buttonLabel.text = (monthly ? "Start plan · " : "Get it · ") + offer.PriceLine;
