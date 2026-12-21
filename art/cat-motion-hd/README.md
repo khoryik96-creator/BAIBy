@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 214 sets
+# BAIBy · cat motion · 2× · 228 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -224,6 +224,20 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Persian/Cream/Grown/Neat | 3 | 40.98 | 28 |
 | Persian/White/Young/Neat | 3 | 35.18 | 1 |
 | Persian/White/Grown/Neat | 3 | 40.98 | 28 |
+| NorwegianForestCat/Brown/Young/Fluffy | 3 | 40.07 | 1 |
+| NorwegianForestCat/Brown/Grown/Fluffy | 3 | 44.99 | 32 |
+| NorwegianForestCat/Red/Young/Fluffy | 3 | 40.07 | 1 |
+| NorwegianForestCat/Red/Grown/Fluffy | 3 | 44.99 | 32 |
+| NorwegianForestCat/Silver/Young/Fluffy | 3 | 40.07 | 1 |
+| NorwegianForestCat/Silver/Grown/Fluffy | 3 | 44.99 | 32 |
+| Persian/Black/Young/Fluffy | 3 | 35.22 | 1 |
+| Persian/Black/Grown/Fluffy | 3 | 41.67 | 26 |
+| Persian/Blue/Young/Fluffy | 3 | 35.22 | 1 |
+| Persian/Blue/Grown/Fluffy | 3 | 41.67 | 26 |
+| Persian/Cream/Young/Fluffy | 3 | 35.22 | 1 |
+| Persian/Cream/Grown/Fluffy | 3 | 41.67 | 26 |
+| Persian/White/Young/Fluffy | 3 | 35.22 | 1 |
+| Persian/White/Grown/Fluffy | 3 | 41.67 | 26 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
