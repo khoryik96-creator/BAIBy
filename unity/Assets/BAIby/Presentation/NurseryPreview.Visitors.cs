@@ -11,7 +11,7 @@ namespace BAIby.Presentation
     {
         private float nextVisitAt = -1;
         private string visitorHinted;
-        private readonly System.Random visitRandom = new System.Random();
+        private readonly System.Random visitRandom = BAIby.Character.Dice.New();
 
         // The first visit comes a little while after you sit with your cat; then one every few minutes.
         private const float FirstVisit = 40;

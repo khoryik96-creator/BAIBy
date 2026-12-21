@@ -26,6 +26,51 @@ namespace BAIby.Presentation
 
         // Recent boops on the pet: a few are fun, but tapping on and on makes it cross (be gentle!).
         private readonly Queue<float> boopTimes = new Queue<float>();
+        private readonly System.Random tapRandom = BAIby.Character.Dice.New();
+        private readonly List<(RectTransform Rect, float Born)> bites = new List<(RectTransform, float)>();
+
+        // A bite: "Chomp!" pops up where the finger was and fades (UpdateBites).
+        private void ShowBite(Vector2 screen)
+        {
+            if (safeArea == null)
+                return;
+            var rect = Box("Bite", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-60, -20),
+                new Vector2(60, 20));
+            var word = Label("Chomp", rect, "Chomp!", 30, new Color(0.86f, 0.3f, 0.3f, 1), TextAnchor.MiddleCenter,
+                Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+            word.raycastTarget = false;
+            var outline = word.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(2, -2);
+            rect.anchoredPosition = HintLocal(screen) + new Vector2(0, 40);
+            bites.Add((rect, Time.unscaledTime));
+        }
+
+        private void UpdateBites(float now)
+        {
+            for (var i = bites.Count - 1; i >= 0; i--)
+            {
+                var (rect, born) = bites[i];
+                var t = (now - born) / 0.9f;
+                if (rect == null || t >= 1)
+                {
+                    if (rect != null)
+                        Destroy(rect.gameObject);
+                    bites.RemoveAt(i);
+                    continue;
+                }
+
+                // A quick pop, a small rise, then a fade.
+                rect.localScale = Vector3.one * (t < 0.15f ? 0.6f + t / 0.15f * 0.5f : 1.1f - Mathf.Min(0.1f, (t - 0.15f)));
+                rect.anchoredPosition += new Vector2(0, Time.unscaledDeltaTime * 30);
+                foreach (var g in rect.GetComponentsInChildren<UnityEngine.UI.Graphic>())
+                {
+                    var c = g.color;
+                    c.a = t < 0.6f ? 1 : 1 - (t - 0.6f) / 0.4f;
+                    g.color = c;
+                }
+            }
+        }
         private const int BoopsTooMany = 6;
         private const float BoopWindow = 3.5f;
 
@@ -142,17 +187,44 @@ namespace BAIby.Presentation
             lastBoop = now;
             if (petTouchOnPet)
             {
-                if (petStage.TrySwat(at))
+                if (petStage.TrySwat(at, out var bitAgain))
+                {
+                    if (bitAgain)
+                        ShowBite(at);
                     return;
+                }
+
                 boopTimes.Enqueue(now);
                 while (boopTimes.Count > 0 && now - boopTimes.Peek() > BoopWindow)
                     boopTimes.Dequeue();
                 if (boopTimes.Count >= BoopsTooMany && petStage.Feeling == BAIby.Character.PetFeeling.None)
                 {
                     boopTimes.Clear();
+                    var tapped = FindCompanion(petSlot)?.PetState;
+                    if (tapped != null && tapped.Species == BAIby.Simulation.Pets.Species.Cat)
+                    {
+                        // A chance, and closer friends are likelier to enjoy it (CatTap.Answer): mostly a cross cat that
+                        // swats or bites at each tap for a moment, sometimes a cat that wants to play.
+                        var answer = BAIby.Character.CatTap.Answer(tapped.Bond, tapRandom.NextDouble(), tapRandom.NextDouble());
+                        if (answer == BAIby.Character.CatTapAnswer.Play)
+                        {
+                            if (!petStage.PlayWithYou())
+                                petStage.Boop();
+                            FloatHearts(3);
+                            PetVoice(tapped.Species);
+                            NoteTapHeart();
+                            PetBooped();
+                            return;
+                        }
+
+                        petStage.Annoy(answer == BAIby.Character.CatTapAnswer.Bite);
+                        if (petStage.TrySwat(at, out var bit) && bit)
+                            ShowBite(at);
+                        return;
+                    }
+
                     petStage.Feel(BAIby.Character.PetFeeling.Angry, 2.6f);
-                    if (!petStage.TrySwat(at))
-                        petStage.Boop();
+                    petStage.Boop();
                     return;
                 }
 

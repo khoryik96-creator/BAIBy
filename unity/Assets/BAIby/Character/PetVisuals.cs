@@ -140,7 +140,7 @@ namespace BAIby.Character
         // How it feels (-1 low: needs going unmet; 1 happy: everything looked after). A low pet droops, moves slowly
         // and sighs; a happy one sways, bounces in its steps and potters about more.
         private float mood;
-        private readonly System.Random idleRandom = new System.Random();
+        private readonly System.Random idleRandom = Dice.New();
         private float reunionStarted = -100;
         private int reunionBounces;
         private float reunionHeight;
@@ -749,22 +749,74 @@ namespace BAIby.Character
         private bool AngryCat => look != null && look.Species == Species.Cat && Feeling == PetFeeling.Angry;
 
         // Taps during recoil are consumed too, without more hearts or a fresh angry timer.
-        public bool TrySwat(Vector2 tap)
+        public bool TrySwat(Vector2 tap) => TrySwat(tap, out _);
+
+        // As TrySwat; `bit` is true when the cat bit at the tap instead of swatting (Annoy chose a biting mood).
+        public bool TrySwat(Vector2 tap, out bool bit)
         {
+            bit = false;
             if (!AngryCat)
                 return false;
             boopStarted = followUntil = -100;
             idleMove = IdleMove.None;
             hopOnArrival = false;
             EndRoutine();
-            if (!wantsRest && restBlend < .05f && Time.unscaledTime - feelings.Started <= feelings.Length - .6f)
-                swat.Start(Time.unscaledTime, TryGetScreenRect(out var rect) && tap.x < rect.center.x);
+            var now = Time.unscaledTime;
+            if (wantsRest || restBlend >= .05f || now - feelings.Started > feelings.Length - .6f)
+                return true;
+            if (angerBites)
+            {
+                if (now - biteStarted >= BiteCooldown)
+                {
+                    biteStarted = now;
+                    bit = true;
+                }
+            }
+            else
+            {
+                swat.Start(now, TryGetScreenRect(out var rect) && tap.x < rect.center.x);
+            }
+
+            return true;
+        }
+
+        // Tapped too often: the cat gets cross, and this time it swats or bites at each tap (CatTap.Answer).
+        public void Annoy(bool bites)
+        {
+            angerBites = bites;
+            Feel(PetFeeling.Angry, 2.6f);
+        }
+
+        private const float BiteCooldown = .8f;
+        private const float BiteLength = .42f;
+        private bool angerBites;
+        private float biteStarted = -100;
+
+        // A bite: a quick lunge at the finger, bigger and lower, then back (0 to 1 to 0 over BiteLength).
+        private float BiteLunge(float now)
+        {
+            var t = (now - biteStarted) / BiteLength;
+            return t <= 0 || t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI);
+        }
+
+        // Tapped too often, but this cat likes it: it bats its yarn ball with you, the same side-view play as the wand
+        // (the wand's cue also keeps it from wandering off meanwhile). False when it can't (no side view, resting, shy
+        // or cross), so the caller falls back to a happy hop.
+        public bool PlayWithYou()
+        {
+            if (look == null || look.Species != Species.Cat || !SideReady || catActivity == null || restBlend > .05f ||
+                wantsRest || shy || AngryCat)
+                return false;
+            boopStarted = perkStarted = -100;
+            idleMove = IdleMove.None;
+            PlayCue(PetVerb.Wand);
             return true;
         }
 
         private void CancelSwat()
         {
             swat.Cancel();
+            biteStarted = -100;
             if (swatPaw != null)
                 swatPaw.enabled = swatArm.enabled = false;
         }
@@ -1684,8 +1736,9 @@ namespace BAIby.Character
                         if (angryCat)
                         {
                             hop = 0;
-                            feelWide += .035f * feel;
-                            feelTall -= .04f * feel;
+                            var lunge = BiteLunge(now);
+                            feelWide += .035f * feel + .11f * lunge;
+                            feelTall -= .04f * feel - .08f * lunge;
                             headTurn -= artFacing * 5f * feel;
                             break;
                         }
@@ -1859,7 +1912,7 @@ namespace BAIby.Character
             }
             else if (wand && playedCue != cueStarted && catActivity != null)
             {
-                // The wand: it sits and bats at the yarn ball.
+                // The wand (or a cat that liked being tapped, PlayWithYou): it sits and bats at the yarn ball.
                 playedCue = cueStarted;
                 EndRoutine();
                 Begin(Routine.Play, now);

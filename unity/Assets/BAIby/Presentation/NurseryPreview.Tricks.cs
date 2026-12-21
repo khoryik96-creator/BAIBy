@@ -140,7 +140,7 @@ namespace BAIby.Presentation
             private readonly RectTransform zone;
             private readonly RectTransform marker;
             private readonly Button now;
-            private readonly System.Random random = new System.Random();
+            private readonly System.Random random = BAIby.Character.Dice.New();
 
             private string petName;
             private Species species;

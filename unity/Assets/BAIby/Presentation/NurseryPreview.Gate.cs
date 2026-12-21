@@ -9,7 +9,7 @@ namespace BAIby.Presentation
     {
         private GatePanel gate;
         private Action afterGate;
-        private readonly System.Random gateRandom = new System.Random();
+        private readonly System.Random gateRandom = BAIby.Character.Dice.New();
         // One gate for the whole session, so each opening draws a number different from the last one shown.
         private ParentalGate parentalGate;
 

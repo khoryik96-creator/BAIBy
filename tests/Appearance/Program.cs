@@ -29,6 +29,27 @@ namespace BAIby.Tests.Appearance
             swat.Cancel();
             Check(swat.Sample(3.26f).Alpha == 0, "care or pet change cancels the swat");
 
+            // Too many taps: a chance, which a closer bond tips towards play.
+            Check(Math.Abs(CatTap.AnnoyedChance(0) - .85f) < 1e-4 && Math.Abs(CatTap.AnnoyedChance(40) - .69f) < 1e-4 &&
+                Math.Abs(CatTap.AnnoyedChance(75) - .55f) < 1e-4, "annoyed 85% for a stranger, about 70% trusting, 55% best friends");
+            Check(CatTap.AnnoyedChance(-5) == CatTap.AnnoyedChance(0) && CatTap.AnnoyedChance(150) == CatTap.AnnoyedChance(100),
+                "Bond outside 0 to 100 is clamped");
+            Check(CatTap.Answer(40, .5, .2) == CatTapAnswer.Swat && CatTap.Answer(40, .5, .8) == CatTapAnswer.Bite &&
+                CatTap.Answer(40, .7, .2) == CatTapAnswer.Play, "swat, bite or play from the rolls");
+            var dice = new Random(7);
+            int annoyed = 0, bites = 0;
+            for (var i = 0; i < 20000; i++)
+            {
+                var answer = CatTap.Answer(40, dice.NextDouble(), dice.NextDouble());
+                if (answer != CatTapAnswer.Play)
+                    annoyed++;
+                if (answer == CatTapAnswer.Bite)
+                    bites++;
+            }
+
+            Check(annoyed > 13400 && annoyed < 14200 && bites > annoyed * .26 && bites < annoyed * .34,
+                "a trusting cat is annoyed about 70% of the time, and bites in about 3 of 10 of those (" + annoyed + ", " + bites + ")");
+
             var body = new byte[32 * 32 * 4];
             for (int i = 0; i < body.Length; i += 4)
             {

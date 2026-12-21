@@ -988,7 +988,7 @@ namespace BAIby.Character
         private float idleStarted = -100;
         private float idleNext = 2.5f;
         private float idleSide = 1;
-        private readonly System.Random idleRandom = new System.Random();
+        private readonly System.Random idleRandom = Dice.New();
 
         private void Update()
         {
