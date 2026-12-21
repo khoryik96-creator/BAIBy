@@ -126,7 +126,7 @@ namespace BAIby.Presentation
             if (present.gameObject.activeSelf)
             {
                 // Found while the pet's drawing was still loading: it goes beside the pet once the pet is there.
-                if (presentWantsPet && petStage != null && petStage.TryGetScreenRect(out _))
+                if (presentWantsPet && petStage != null && petStage.TryGetBodyScreenRect(out _))
                     PlacePresent();
                 var t = Time.unscaledTime;
                 var rect = (RectTransform)present.transform;
@@ -142,7 +142,7 @@ namespace BAIby.Presentation
         // The pet walks about, so the present slides aside whenever the pet would stand on it.
         private void KeepPresentBesidePet()
         {
-            if (!presentSpot.HasValue || petStage == null || !petStage.TryGetScreenRect(out var pet))
+            if (!presentSpot.HasValue || petStage == null || !petStage.TryGetBodyScreenRect(out var pet))
                 return;
             petStage.PropScreenRects(presentProps);
             var spot = presentSpot.Value;
@@ -166,17 +166,14 @@ namespace BAIby.Presentation
             // while it is over the pet, so it never hides the pet.
             var half = ScreenPx(36);
             var box = new Rect(spot.x - half, spot.y - half, half * 2, half * 2);
-            var bodyHalf = Mathf.Min(pet.width, pet.height * 0.85f) * 0.3f;
-            var body = Rect.MinMaxRect(pet.center.x - bodyHalf, pet.yMin, pet.center.x + bodyHalf, pet.yMax - pet.height * 0.15f);
+            var body = Rect.MinMaxRect(pet.xMin + pet.width * 0.15f, pet.yMin, pet.xMax - pet.width * 0.15f, pet.yMax - pet.height * 0.1f);
             var color = presentBox.color;
             color.a = Mathf.MoveTowards(color.a, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
             presentBox.color = color;
         }
 
-        // How far from the pet's middle the present stands so it is beside the pet, not on it.
-        // The pet's rect can be a whole drawing cell (HD side view, with room for a leap), so the body's width is taken as
-        // no more than its height allows.
-        private static float PresentClear(Rect pet) => Mathf.Min(pet.width, pet.height * 0.85f) * 0.42f + ScreenPx(44);
+        // How far from the pet's middle (its body, TryGetBodyScreenRect) the present stands so it is beside the pet, not on it.
+        private static float PresentClear(Rect pet) => pet.width * 0.42f + ScreenPx(44);
 
         // The present's box at x, y would sit on a machine standing in the room (feeder, ball launcher).
         private bool OnProp(float x, float y)
@@ -200,7 +197,7 @@ namespace BAIby.Presentation
             var rect = (RectTransform)present.transform;
             var state = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
             presentWantsPet = state != null && state.Species != Species.Fish;
-            if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetScreenRect(out var pet))
+            if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetBodyScreenRect(out var pet))
             {
                 var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + ScreenPx(28), Screen.height * 0.34f, Screen.height * 0.78f);
                 // On the far side of the pet, at the first spot along the floor that is clear of the pet and the machines.
@@ -226,7 +223,6 @@ namespace BAIby.Presentation
                 }
 
                 presentSpot = new Vector2(x, y);
-                Debug.Log($"DIAG present pet={pet} props={string.Join(";", presentProps)} x={x} found={found} W={Screen.width}");
                 presentWantsPet = false;
                 // It trots up and stops beside the box, not on it: just outside the distance the box keeps from the pet, so
                 // the box does not slide away and lead it on a chase.
