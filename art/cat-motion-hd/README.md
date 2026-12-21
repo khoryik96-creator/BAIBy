@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 120 sets
+# BAIBy · cat motion · 2× · 150 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -130,6 +130,36 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Tuxedo/Black/Grown/Overgrown | 3 | 45.61 | 40 |
 | Tuxedo/Gray/Young/Overgrown | 3 | 37.84 | 1 |
 | Tuxedo/Gray/Grown/Overgrown | 3 | 45.36 | 41 |
+| Bengal/Brown/Young/Neat | 3 | 34.53 | 1 |
+| Bengal/Brown/Grown/Neat | 3 | 44.19 | 37 |
+| Bengal/Golden/Young/Neat | 3 | 32.93 | 1 |
+| Bengal/Golden/Grown/Neat | 3 | 39.01 | 38 |
+| Bengal/Silver/Young/Neat | 3 | 34.75 | 1 |
+| Bengal/Silver/Grown/Neat | 3 | 44.45 | 38 |
+| BritishShorthair/Blue/Young/Neat | 3 | 37.73 | 1 |
+| BritishShorthair/Blue/Grown/Neat | 3 | 47.98 | 43 |
+| BritishShorthair/Silver/Young/Neat | 3 | 38.36 | 1 |
+| BritishShorthair/Silver/Grown/Neat | 3 | 47.98 | 42 |
+| MaineCoon/Brown/Young/Neat | 3 | 38.29 | 1 |
+| MaineCoon/Brown/Grown/Neat | 3 | 46.88 | 46 |
+| MaineCoon/Red/Young/Neat | 3 | 37.97 | 1 |
+| MaineCoon/Red/Grown/Neat | 3 | 46.81 | 45 |
+| MaineCoon/Silver/Young/Neat | 3 | 38.10 | 1 |
+| MaineCoon/Silver/Grown/Neat | 3 | 46.84 | 47 |
+| Ragdoll/Blue/Young/Neat | 3 | 34.13 | 1 |
+| Ragdoll/Blue/Grown/Neat | 3 | 46.84 | 36 |
+| Ragdoll/Lilac/Young/Neat | 3 | 33.82 | 1 |
+| Ragdoll/Lilac/Grown/Neat | 3 | 45.70 | 34 |
+| Ragdoll/Seal/Young/Neat | 3 | 35.04 | 1 |
+| Ragdoll/Seal/Grown/Neat | 3 | 46.81 | 37 |
+| RussianBlue/Blue/Young/Neat | 3 | 31.22 | 1 |
+| RussianBlue/Blue/Grown/Neat | 3 | 34.69 | 37 |
+| Sphynx/Black/Young/Neat | 3 | 31.72 | 1 |
+| Sphynx/Black/Grown/Neat | 3 | 36.19 | 39 |
+| Sphynx/Cream/Young/Neat | 3 | 31.60 | 1 |
+| Sphynx/Cream/Grown/Neat | 3 | 36.33 | 42 |
+| Sphynx/Gray/Young/Neat | 3 | 31.53 | 1 |
+| Sphynx/Gray/Grown/Neat | 3 | 37.43 | 39 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
