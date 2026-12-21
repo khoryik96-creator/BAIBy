@@ -459,9 +459,10 @@ namespace BAIby.Character
         // gentle, a curious sniff or bat). False when there is no side view to do it in.
         public bool ActOut(Trait trait)
         {
-            if (!SideReady || Resting)
+            // Its side view may still be loading (a choice made as the room opens): the move waits for it a little.
+            if (catWalk == null || Resting || look == null || look.Species != Species.Cat && look.Species != Species.Dog)
                 return false;
-            if (DogSide)
+            if (look.Species == Species.Dog)
             {
                 pendingDogKind = trait switch
                 {
@@ -486,9 +487,10 @@ namespace BAIby.Character
 
         private bool ActOutTrick(PetTrick trick)
         {
-            if (!PerformTrick(trick))
-                return false;
-            pendingTrickWait = 6f;
+            pendingTrick = trick;
+            pendingTrickAt = Time.unscaledTime;
+            pendingTrickWait = SideReady ? 6f : 12f;
+            idleMove = IdleMove.None;
             return true;
         }
 
