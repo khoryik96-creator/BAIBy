@@ -1693,9 +1693,11 @@ namespace BAIby.Character
 
             if (idleMove != IdleMove.None && (idleT >= 1 || busy))
             {
-                if (idleMove == IdleMove.Wander && idleT >= 1 && hopOnArrival)
+                // Arriving, it hops or picks something to do, unless it is already doing something (a trick or a life-event
+                // move asked for on the way).
+                if (idleMove == IdleMove.Wander && idleT >= 1 && hopOnArrival && routine == Routine.None)
                     boopStarted = now;
-                else if (idleMove == IdleMove.Wander && idleT >= 1 && side > .5f)
+                else if (idleMove == IdleMove.Wander && idleT >= 1 && side > .5f && routine == Routine.None)
                     StartRoutine(now);
                 hopOnArrival = false;
                 idleMove = IdleMove.None;
