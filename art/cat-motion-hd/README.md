@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 80 sets
+# BAIBy · cat motion · 2× · 100 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -90,6 +90,26 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Tuxedo/Black/Grown/Neat | 3 | 45.90 | 39 |
 | Tuxedo/Gray/Young/Neat | 3 | 37.20 | 1 |
 | Tuxedo/Gray/Grown/Neat | 3 | 44.53 | 37 |
+| Calico/Cream/Young/Fluffy | 3 | 35.17 | 1 |
+| Calico/Cream/Grown/Fluffy | 3 | 44.85 | 35 |
+| Calico/Tricolor/Young/Fluffy | 3 | 34.96 | 1 |
+| Calico/Tricolor/Grown/Fluffy | 3 | 43.81 | 41 |
+| Siamese/Blue/Young/Fluffy | 3 | 35.39 | 1 |
+| Siamese/Blue/Grown/Fluffy | 3 | 37.09 | 39 |
+| Siamese/Lilac/Young/Fluffy | 3 | 35.84 | 1 |
+| Siamese/Lilac/Grown/Fluffy | 3 | 36.55 | 41 |
+| Siamese/Seal/Young/Fluffy | 3 | 35.10 | 1 |
+| Siamese/Seal/Grown/Fluffy | 3 | 37.00 | 39 |
+| Tabby/Brown/Young/Fluffy | 3 | 35.06 | 1 |
+| Tabby/Brown/Grown/Fluffy | 3 | 42.82 | 40 |
+| Tabby/Ginger/Young/Fluffy | 3 | 35.55 | 1 |
+| Tabby/Ginger/Grown/Fluffy | 3 | 42.70 | 37 |
+| Tabby/Silver/Young/Fluffy | 3 | 34.74 | 1 |
+| Tabby/Silver/Grown/Fluffy | 3 | 41.55 | 36 |
+| Tuxedo/Black/Young/Fluffy | 3 | 36.80 | 1 |
+| Tuxedo/Black/Grown/Fluffy | 3 | 43.39 | 39 |
+| Tuxedo/Gray/Young/Fluffy | 3 | 38.24 | 1 |
+| Tuxedo/Gray/Grown/Fluffy | 3 | 43.67 | 40 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
