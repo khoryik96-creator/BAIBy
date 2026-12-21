@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 100 sets
+# BAIBy · cat motion · 2× · 120 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -110,6 +110,26 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Tuxedo/Black/Grown/Fluffy | 3 | 43.39 | 39 |
 | Tuxedo/Gray/Young/Fluffy | 3 | 38.24 | 1 |
 | Tuxedo/Gray/Grown/Fluffy | 3 | 43.67 | 40 |
+| Calico/Cream/Young/Overgrown | 3 | 36.21 | 1 |
+| Calico/Cream/Grown/Overgrown | 3 | 46.05 | 35 |
+| Calico/Tricolor/Young/Overgrown | 3 | 35.61 | 1 |
+| Calico/Tricolor/Grown/Overgrown | 3 | 46.84 | 38 |
+| Siamese/Blue/Young/Overgrown | 3 | 35.51 | 1 |
+| Siamese/Blue/Grown/Overgrown | 3 | 36.97 | 39 |
+| Siamese/Lilac/Young/Overgrown | 3 | 35.33 | 1 |
+| Siamese/Lilac/Grown/Overgrown | 3 | 37.52 | 39 |
+| Siamese/Seal/Young/Overgrown | 3 | 35.45 | 1 |
+| Siamese/Seal/Grown/Overgrown | 3 | 37.18 | 40 |
+| Tabby/Brown/Young/Overgrown | 3 | 35.99 | 1 |
+| Tabby/Brown/Grown/Overgrown | 3 | 43.26 | 37 |
+| Tabby/Ginger/Young/Overgrown | 3 | 35.44 | 1 |
+| Tabby/Ginger/Grown/Overgrown | 3 | 43.15 | 37 |
+| Tabby/Silver/Young/Overgrown | 3 | 35.94 | 1 |
+| Tabby/Silver/Grown/Overgrown | 3 | 42.90 | 36 |
+| Tuxedo/Black/Young/Overgrown | 3 | 38.00 | 1 |
+| Tuxedo/Black/Grown/Overgrown | 3 | 45.61 | 40 |
+| Tuxedo/Gray/Young/Overgrown | 3 | 37.84 | 1 |
+| Tuxedo/Gray/Grown/Overgrown | 3 | 45.36 | 41 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
