@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 4 sets
+# BAIBy · cat motion · 2× · 24 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -14,6 +14,26 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | BritishShorthair/Cream/Young/Neat | 3 | 38.23 | 1 |
 | BritishShorthair/Cream/Grown/Overgrown | 3 | 47.98 | 39 |
 | BritishShorthair/Cream/Young/Overgrown | 3 | 39.36 | 1 |
+| DomesticShorthair/Black/Young/Neat | 3 | 34.13 | 1 |
+| DomesticShorthair/Black/Grown/Neat | 3 | 38.94 | 41 |
+| DomesticShorthair/Cream/Young/Neat | 3 | 32.27 | 1 |
+| DomesticShorthair/Cream/Grown/Neat | 3 | 37.90 | 41 |
+| DomesticShorthair/Ginger/Young/Neat | 3 | 35.83 | 1 |
+| DomesticShorthair/Ginger/Grown/Neat | 3 | 38.43 | 39 |
+| DomesticShorthair/Gray/Young/Neat | 3 | 36.68 | 1 |
+| DomesticShorthair/Gray/Grown/Neat | 3 | 39.16 | 39 |
+| DomesticShorthair/White/Young/Neat | 3 | 33.21 | 1 |
+| DomesticShorthair/White/Grown/Neat | 3 | 37.70 | 39 |
+| Street/Bara/Young/Neat | 3 | 34.87 | 1 |
+| Street/Bara/Grown/Neat | 3 | 45.27 | 35 |
+| Street/Biskut/Young/Neat | 3 | 32.98 | 1 |
+| Street/Biskut/Grown/Neat | 3 | 38.74 | 35 |
+| Street/Oyen/Young/Neat | 3 | 36.47 | 1 |
+| Street/Oyen/Grown/Neat | 3 | 46.86 | 31 |
+| Street/OyenLean/Young/Neat | 3 | 34.91 | 1 |
+| Street/OyenLean/Grown/Neat | 3 | 43.32 | 40 |
+| Street/Susu/Young/Neat | 2 | 27.89 | 1 |
+| Street/Susu/Grown/Neat | 3 | 44.72 | 1 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
