@@ -227,9 +227,10 @@ namespace BAIby.Presentation
 
                 presentSpot = new Vector2(x, y);
                 presentWantsPet = false;
-                // It trots up and stops beside the box, not on it.
+                // It trots up and stops beside the box, not on it: just outside the distance the box keeps from the pet, so
+                // the box does not slide away and lead it on a chase.
                 var beside = x > pet.center.x ? -1 : 1;
-                petStage.WalkToward(new Vector2(x + beside * (Mathf.Min(pet.width, pet.height * 0.85f) * 0.5f + ScreenPx(34)), y));
+                petStage.WalkToward(new Vector2(x + beside * (PresentClear(pet) + ScreenPx(8)), y));
             }
 
             var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);
