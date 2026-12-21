@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 44 sets
+# BAIBy · cat motion · 2× · 80 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -54,6 +54,42 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | DomesticShorthair/Gray/Grown/Overgrown | 3 | 39.63 | 40 |
 | DomesticShorthair/White/Young/Overgrown | 3 | 34.82 | 1 |
 | DomesticShorthair/White/Grown/Overgrown | 3 | 38.22 | 38 |
+| Calico/Cream/Young/Neat | 3 | 34.76 | 1 |
+| Calico/Cream/Grown/Neat | 3 | 44.32 | 35 |
+| Calico/Tricolor/Young/Neat | 3 | 34.65 | 1 |
+| Calico/Tricolor/Grown/Neat | 3 | 42.73 | 40 |
+| Neighborhood/Bean/Young/Neat | 3 | 33.13 | 1 |
+| Neighborhood/Bean/Grown/Neat | 3 | 42.12 | 37 |
+| Neighborhood/Kopi/Young/Neat | 3 | 35.17 | 1 |
+| Neighborhood/Kopi/Grown/Neat | 3 | 45.57 | 35 |
+| Neighborhood/Marble/Young/Neat | 3 | 31.55 | 1 |
+| Neighborhood/Marble/Grown/Neat | 3 | 34.26 | 38 |
+| Neighborhood/Noodle/Young/Neat | 3 | 33.75 | 1 |
+| Neighborhood/Noodle/Grown/Neat | 3 | 33.33 | 42 |
+| Neighborhood/Pipit/Young/Neat | 3 | 31.56 | 1 |
+| Neighborhood/Pipit/Grown/Neat | 3 | 33.89 | 36 |
+| Neighborhood/Socks/Young/Neat | 3 | 31.39 | 1 |
+| Neighborhood/Socks/Grown/Neat | 3 | 32.70 | 36 |
+| Neighborhood/Soot/Young/Neat | 3 | 36.11 | 1 |
+| Neighborhood/Soot/Grown/Neat | 3 | 46.88 | 41 |
+| Neighborhood/Toast/Young/Neat | 3 | 34.54 | 1 |
+| Neighborhood/Toast/Grown/Neat | 3 | 36.03 | 41 |
+| Siamese/Blue/Young/Neat | 3 | 35.09 | 1 |
+| Siamese/Blue/Grown/Neat | 3 | 35.70 | 40 |
+| Siamese/Lilac/Young/Neat | 3 | 34.20 | 1 |
+| Siamese/Lilac/Grown/Neat | 3 | 36.60 | 41 |
+| Siamese/Seal/Young/Neat | 3 | 32.54 | 1 |
+| Siamese/Seal/Grown/Neat | 3 | 36.30 | 39 |
+| Tabby/Brown/Young/Neat | 3 | 35.16 | 1 |
+| Tabby/Brown/Grown/Neat | 3 | 41.41 | 41 |
+| Tabby/Ginger/Young/Neat | 3 | 34.98 | 1 |
+| Tabby/Ginger/Grown/Neat | 3 | 44.22 | 37 |
+| Tabby/Silver/Young/Neat | 3 | 34.80 | 1 |
+| Tabby/Silver/Grown/Neat | 3 | 41.36 | 39 |
+| Tuxedo/Black/Young/Neat | 3 | 37.18 | 1 |
+| Tuxedo/Black/Grown/Neat | 3 | 45.90 | 39 |
+| Tuxedo/Gray/Young/Neat | 3 | 37.20 | 1 |
+| Tuxedo/Gray/Grown/Neat | 3 | 44.53 | 37 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
