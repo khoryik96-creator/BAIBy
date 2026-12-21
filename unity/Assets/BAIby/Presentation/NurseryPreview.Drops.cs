@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BAIby.Application;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
@@ -26,6 +27,7 @@ namespace BAIby.Presentation
         // brought it); this is that spot on screen, or null for the old place at the side of the room.
         private Vector2? presentSpot;
         private bool presentWantsPet;
+        private readonly List<Rect> presentProps = new List<Rect>(); // the machines' screen rects, kept off
         // "+5" and a star that spring up from an opened present and float away: the reward without a sentence.
         private readonly System.Collections.Generic.List<(RectTransform Rect, CanvasGroup Fade, float Born)> giftPops =
             new System.Collections.Generic.List<(RectTransform, CanvasGroup, float)>();
@@ -142,29 +144,87 @@ namespace BAIby.Presentation
         {
             if (!presentSpot.HasValue || petStage == null || !petStage.TryGetScreenRect(out var pet))
                 return;
+            petStage.PropScreenRects(presentProps);
             var spot = presentSpot.Value;
-            var clear = pet.width * 0.42f + ScreenPx(44);
+            var clear = PresentClear(pet);
             var gap = spot.x - pet.center.x;
-            if (Mathf.Abs(gap) >= clear)
-                return;
-            var side = gap >= 0 ? 1 : -1;
-            var target = pet.center.x + side * clear;
-            if (target < Screen.width * 0.1f || target > Screen.width * 0.9f)
-                target = pet.center.x - side * clear;
-            spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f), ScreenPx(240) * Time.unscaledDeltaTime);
-            presentSpot = spot;
+            if (Mathf.Abs(gap) < clear || OnProp(spot.x, spot.y))
+            {
+                // Aside to the nearer free side of the pet, or the other side when that one is off the floor or on a machine.
+                var side = gap >= 0 ? 1 : -1;
+                var target = pet.center.x + side * clear;
+                if (!PresentFits(target, spot.y, pet))
+                {
+                    var other = pet.center.x - side * clear;
+                    if (PresentFits(other, spot.y, pet) || target < Screen.width * 0.1f || target > Screen.width * 0.9f)
+                        target = other;
+                }
+
+                spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f),
+                    ScreenPx(240) * Time.unscaledDeltaTime);
+                presentSpot = spot;
+            }
+
+            // Whatever is left over (the pet passing right by, a big pet on a narrow screen): the box goes see-through
+            // while it is over the pet, so it never hides the pet.
+            var half = ScreenPx(36);
+            var box = new Rect(spot.x - half, spot.y - half, half * 2, half * 2);
+            var body = Rect.MinMaxRect(pet.xMin + pet.width * 0.2f, pet.yMin, pet.xMax - pet.width * 0.2f, pet.yMax - pet.height * 0.15f);
+            var color = presentBox.color;
+            color.a = Mathf.MoveTowards(color.a, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
+            presentBox.color = color;
         }
+
+        // How far from the pet's middle the present stands so it is beside the pet, not on it.
+        private static float PresentClear(Rect pet) => pet.width * 0.42f + ScreenPx(44);
+
+        // The present's box at x, y would sit on a machine standing in the room (feeder, ball launcher).
+        private bool OnProp(float x, float y)
+        {
+            var half = ScreenPx(40);
+            var box = new Rect(x - half, y - half, half * 2, half * 2);
+            foreach (var prop in presentProps)
+                if (box.Overlaps(prop))
+                    return true;
+            return false;
+        }
+
+        // On the floor, clear of the pet and of the machines.
+        private bool PresentFits(float x, float y, Rect pet) =>
+            x >= Screen.width * 0.1f && x <= Screen.width * 0.9f && Mathf.Abs(x - pet.center.x) >= PresentClear(pet) && !OnProp(x, y);
 
         private void PlacePresent()
         {
             presentSpot = null;
+            presentBox.color = Color.white;
             var rect = (RectTransform)present.transform;
             var state = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
             presentWantsPet = state != null && state.Species != Species.Fish;
             if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetScreenRect(out var pet))
             {
-                var x = pet.center.x < Screen.width * 0.5f ? Screen.width * 0.74f : Screen.width * 0.26f;
                 var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + ScreenPx(28), Screen.height * 0.34f, Screen.height * 0.78f);
+                // On the far side of the pet, at the first spot along the floor that is clear of the pet and the machines.
+                petStage.PropScreenRects(presentProps);
+                var far = pet.center.x < Screen.width * 0.5f ? 1 : -1;
+                var x = far > 0 ? Screen.width * 0.74f : Screen.width * 0.26f;
+                var found = false;
+                foreach (var side in new[] { far, -far })
+                {
+                    foreach (var at in PresentSpots)
+                    {
+                        var candidate = side > 0 ? Screen.width * at : Screen.width * (1 - at);
+                        if (PresentFits(candidate, y, pet))
+                        {
+                            x = candidate;
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (found)
+                        break;
+                }
+
                 presentSpot = new Vector2(x, y);
                 presentWantsPet = false;
                 // It trots up and stops beside the box, not on it.
@@ -175,6 +235,10 @@ namespace BAIby.Presentation
             var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);
             rect.anchorMin = rect.anchorMax = anchor;
         }
+
+        // Where along the floor a present may go on the pet's right, as fractions of the screen's width (mirrored for the
+        // left), the usual spot first.
+        private static readonly float[] PresentSpots = { 0.74f, 0.66f, 0.82f, 0.58f, 0.88f };
 
         private void ShowGiftPop(int stars)
         {

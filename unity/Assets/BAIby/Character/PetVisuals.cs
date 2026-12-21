@@ -187,6 +187,7 @@ namespace BAIby.Character
         private DogMotion.Kind dogKind;
         // A trick asked for (training or Show me), and when: done as soon as the side view can, or dropped if it cannot soon.
         private PetTrick? pendingTrick;
+        private DogMotion.Kind? pendingDogKind; // a dog move asked for by ActOut that no trick draws (a sniff)
         private float pendingTrickAt;
         // The tricks the pet knows (PetProfile): a dog does Paw, Beg, Roll over and Sing on its own only once it knows them.
         private readonly HashSet<PetTrick> knownTricks = new HashSet<PetTrick>();
@@ -250,6 +251,26 @@ namespace BAIby.Character
                 return false;
             rect = Rect.MinMaxRect(min.Value.x, min.Value.y, max.Value.x, max.Value.y);
             return rect.width > 1 && rect.height > 1;
+        }
+
+        private readonly List<Bounds> standing = new List<Bounds>();
+
+        // The screen rectangles of the helper machines standing on the floor (feeder, ball launcher), so the room's
+        // overlays (a present) can keep off them.
+        public void PropScreenRects(List<Rect> into)
+        {
+            into.Clear();
+            if (room == null || machines == null || !gameObject.activeInHierarchy)
+                return;
+            standing.Clear();
+            machines.AddStanding(standing);
+            foreach (var bounds in standing)
+            {
+                var min = room.ToScreen(bounds.min);
+                var max = room.ToScreen(bounds.max);
+                if (min.HasValue && max.HasValue)
+                    into.Add(Rect.MinMaxRect(min.Value.x, min.Value.y, max.Value.x, max.Value.y));
+            }
         }
 
         // A neighbourhood cat visiting (CatVisitor), or null.
@@ -402,6 +423,35 @@ namespace BAIby.Character
             pendingTrickAt = Time.unscaledTime;
             idleMove = IdleMove.None;
             return true;
+        }
+
+        // A life-event choice, acted out: a move that fits the trait it builds (a pounce for playful, kneading for
+        // gentle, a curious sniff or bat). False when there is no side view to do it in.
+        public bool ActOut(Trait trait)
+        {
+            if (!SideReady || Resting)
+                return false;
+            if (DogSide)
+            {
+                pendingDogKind = trait switch
+                {
+                    Trait.Playful => DogMotion.Kind.Zoomies,
+                    Trait.Gentle => DogMotion.Kind.Roll,
+                    Trait.Friendly => DogMotion.Kind.Paw,
+                    Trait.Curious => DogMotion.Kind.Sniff,
+                    _ => DogMotion.Kind.Play,
+                };
+                return PerformTrick(PetTrick.DogSit);
+            }
+
+            return PerformTrick(trait switch
+            {
+                Trait.Playful => PetTrick.CatPounce,
+                Trait.Gentle => PetTrick.CatKnead,
+                Trait.Friendly => PetTrick.CatRoll,
+                Trait.Curious => PetTrick.CatCatch,
+                _ => PetTrick.CatZoomies,
+            });
         }
 
         private float Low => Mathf.Max(0, -mood);
@@ -1907,8 +1957,13 @@ namespace BAIby.Character
                 playedCue = cueStarted;
                 EndRoutine();
                 dogKind = DogMotion.Kind.Fetch;
+                // With no room to run for it, a play bow at the ball instead.
+                if (!FitMoment(Routine.Dog))
+                    dogKind = DogMotion.Kind.Play;
                 if (FitMoment(Routine.Dog))
                     Begin(Routine.Dog, now);
+                else
+                    sideHoldUntil = now + 2.5f;
             }
             else if (wand && playedCue != cueStarted && catActivity != null)
             {
@@ -1928,6 +1983,8 @@ namespace BAIby.Character
             // A trick asked for while something else was on (care, a feeling) is dropped after a moment.
             if (pendingTrick.HasValue && now - pendingTrickAt > 2f)
                 pendingTrick = null;
+            if (!pendingTrick.HasValue)
+                pendingDogKind = null;
 
             bool walking = can && !interrupted && moving > 0;
             bool wanted = can && !interrupted && (walking || routine != Routine.None || now < sideHoldUntil);
@@ -2130,8 +2187,9 @@ namespace BAIby.Character
             float limit = sideHome + edge * visibleWidth;
             float unit = SideSize() / CatWalk.PixelsPerUnit;
             float reach = SideReach();
-            // Where it ends, the front drawing takes over (a tap, care): that spot stays within the walk about's range.
-            float walk = WalkRange() * visibleWidth;
+            // Where it ends, the front drawing takes over (a tap, care): that spot stays within the walk about's range, or
+            // no further out than the pet already is (a dog by the side of the room still runs for its ball and comes back).
+            float walk = Mathf.Max(WalkRange() * visibleWidth, Mathf.Abs(sideShownX - sideHome) + .001f);
             foreach (var left in new[] { sideLeft, !sideLeft })
             {
                 float sign = left ? -1 : 1;
@@ -2285,7 +2343,9 @@ namespace BAIby.Character
         {
             if (DogSide)
             {
-                dogKind = trick switch
+                var asked = pendingDogKind;
+                pendingDogKind = null;
+                dogKind = asked ?? trick switch
                 {
                     PetTrick.DogPaw => DogMotion.Kind.Paw,
                     PetTrick.DogShake => DogMotion.Kind.Shake,
