@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 176 sets
+# BAIBy · cat motion · 2× · 200 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -186,6 +186,30 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Ragdoll/Seal/Grown/Fluffy | 3 | 47.22 | 34 |
 | RussianBlue/Blue/Young/Fluffy | 3 | 32.14 | 1 |
 | RussianBlue/Blue/Grown/Fluffy | 3 | 34.70 | 36 |
+| Bengal/Brown/Young/Overgrown | 3 | 35.28 | 1 |
+| Bengal/Brown/Grown/Overgrown | 3 | 42.73 | 37 |
+| Bengal/Golden/Young/Overgrown | 3 | 35.15 | 1 |
+| Bengal/Golden/Grown/Overgrown | 3 | 39.60 | 35 |
+| Bengal/Silver/Young/Overgrown | 3 | 34.79 | 1 |
+| Bengal/Silver/Grown/Overgrown | 3 | 43.37 | 40 |
+| BritishShorthair/Blue/Young/Overgrown | 3 | 39.51 | 1 |
+| BritishShorthair/Blue/Grown/Overgrown | 3 | 47.97 | 38 |
+| BritishShorthair/Silver/Young/Overgrown | 3 | 38.30 | 1 |
+| BritishShorthair/Silver/Grown/Overgrown | 3 | 47.16 | 38 |
+| MaineCoon/Brown/Young/Overgrown | 3 | 38.11 | 1 |
+| MaineCoon/Brown/Grown/Overgrown | 3 | 47.97 | 44 |
+| MaineCoon/Red/Young/Overgrown | 3 | 37.94 | 1 |
+| MaineCoon/Red/Grown/Overgrown | 3 | 47.25 | 44 |
+| MaineCoon/Silver/Young/Overgrown | 3 | 38.02 | 1 |
+| MaineCoon/Silver/Grown/Overgrown | 3 | 47.63 | 46 |
+| Ragdoll/Blue/Young/Overgrown | 3 | 35.23 | 1 |
+| Ragdoll/Blue/Grown/Overgrown | 3 | 46.84 | 34 |
+| Ragdoll/Lilac/Young/Overgrown | 3 | 35.61 | 1 |
+| Ragdoll/Lilac/Grown/Overgrown | 3 | 46.81 | 33 |
+| Ragdoll/Seal/Young/Overgrown | 3 | 36.17 | 1 |
+| Ragdoll/Seal/Grown/Overgrown | 3 | 46.84 | 37 |
+| RussianBlue/Blue/Young/Overgrown | 3 | 32.86 | 1 |
+| RussianBlue/Blue/Grown/Overgrown | 3 | 35.14 | 38 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 

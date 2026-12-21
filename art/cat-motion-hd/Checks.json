@@ -1,5 +1,5 @@
 {
-  "total": 17776,
+  "total": 20200,
   "results": [
     {
       "id": "BritishShorthair/Cream/Grown/Neat",
@@ -1584,6 +1584,222 @@
       "maxCentroidShift1xPx": 0.0435,
       "minAlphaIoU": 0.9926,
       "maxMeanRGB": 3.7529
+    },
+    {
+      "id": "Bengal/Brown/Young/Overgrown",
+      "pages": 3,
+      "MiB": 35.2754,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.042,
+      "minAlphaIoU": 0.992603,
+      "maxMeanRGB": 3.6129
+    },
+    {
+      "id": "Bengal/Brown/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 42.7344,
+      "peakParts": 37,
+      "maxCentroidShift1xPx": 0.0297,
+      "minAlphaIoU": 0.992528,
+      "maxMeanRGB": 3.15
+    },
+    {
+      "id": "Bengal/Golden/Young/Overgrown",
+      "pages": 3,
+      "MiB": 35.1504,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0386,
+      "minAlphaIoU": 0.992578,
+      "maxMeanRGB": 4.1317
+    },
+    {
+      "id": "Bengal/Golden/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 39.6016,
+      "peakParts": 35,
+      "maxCentroidShift1xPx": 0.0376,
+      "minAlphaIoU": 0.992593,
+      "maxMeanRGB": 3.5508
+    },
+    {
+      "id": "Bengal/Silver/Young/Overgrown",
+      "pages": 3,
+      "MiB": 34.7918,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.042,
+      "minAlphaIoU": 0.992576,
+      "maxMeanRGB": 4.4549
+    },
+    {
+      "id": "Bengal/Silver/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 43.3738,
+      "peakParts": 40,
+      "maxCentroidShift1xPx": 0.0413,
+      "minAlphaIoU": 0.992593,
+      "maxMeanRGB": 3.886
+    },
+    {
+      "id": "BritishShorthair/Blue/Young/Overgrown",
+      "pages": 3,
+      "MiB": 39.5088,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0241,
+      "minAlphaIoU": 0.992586,
+      "maxMeanRGB": 2.5541
+    },
+    {
+      "id": "BritishShorthair/Blue/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 47.9688,
+      "peakParts": 38,
+      "maxCentroidShift1xPx": 0.0244,
+      "minAlphaIoU": 0.992597,
+      "maxMeanRGB": 2.347
+    },
+    {
+      "id": "BritishShorthair/Silver/Young/Overgrown",
+      "pages": 3,
+      "MiB": 38.2974,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0265,
+      "minAlphaIoU": 0.992591,
+      "maxMeanRGB": 2.9409
+    },
+    {
+      "id": "BritishShorthair/Silver/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 47.1641,
+      "peakParts": 38,
+      "maxCentroidShift1xPx": 0.0224,
+      "minAlphaIoU": 0.992597,
+      "maxMeanRGB": 2.9876
+    },
+    {
+      "id": "MaineCoon/Brown/Young/Overgrown",
+      "pages": 3,
+      "MiB": 38.1102,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0218,
+      "minAlphaIoU": 0.991743,
+      "maxMeanRGB": 4.4656
+    },
+    {
+      "id": "MaineCoon/Brown/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 47.9688,
+      "peakParts": 44,
+      "maxCentroidShift1xPx": 0.0605,
+      "minAlphaIoU": 0.992063,
+      "maxMeanRGB": 4.1464
+    },
+    {
+      "id": "MaineCoon/Red/Young/Overgrown",
+      "pages": 3,
+      "MiB": 37.938,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0199,
+      "minAlphaIoU": 0.991727,
+      "maxMeanRGB": 4.5
+    },
+    {
+      "id": "MaineCoon/Red/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 47.25,
+      "peakParts": 44,
+      "maxCentroidShift1xPx": 0.0225,
+      "minAlphaIoU": 0.992029,
+      "maxMeanRGB": 4.37
+    },
+    {
+      "id": "MaineCoon/Silver/Young/Overgrown",
+      "pages": 3,
+      "MiB": 38.0221,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0214,
+      "minAlphaIoU": 0.991716,
+      "maxMeanRGB": 5.4837
+    },
+    {
+      "id": "MaineCoon/Silver/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 47.625,
+      "peakParts": 46,
+      "maxCentroidShift1xPx": 0.0208,
+      "minAlphaIoU": 0.991965,
+      "maxMeanRGB": 5.2213
+    },
+    {
+      "id": "Ragdoll/Blue/Young/Overgrown",
+      "pages": 3,
+      "MiB": 35.2261,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0241,
+      "minAlphaIoU": 0.992597,
+      "maxMeanRGB": 4.0233
+    },
+    {
+      "id": "Ragdoll/Blue/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 46.8438,
+      "peakParts": 34,
+      "maxCentroidShift1xPx": 0.0336,
+      "minAlphaIoU": 0.992575,
+      "maxMeanRGB": 3.6008
+    },
+    {
+      "id": "Ragdoll/Lilac/Young/Overgrown",
+      "pages": 3,
+      "MiB": 35.6132,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0203,
+      "minAlphaIoU": 0.992558,
+      "maxMeanRGB": 4.2352
+    },
+    {
+      "id": "Ragdoll/Lilac/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 46.8125,
+      "peakParts": 33,
+      "maxCentroidShift1xPx": 0.0361,
+      "minAlphaIoU": 0.992567,
+      "maxMeanRGB": 3.9308
+    },
+    {
+      "id": "Ragdoll/Seal/Young/Overgrown",
+      "pages": 3,
+      "MiB": 36.1715,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0188,
+      "minAlphaIoU": 0.99255,
+      "maxMeanRGB": 4.1926
+    },
+    {
+      "id": "Ragdoll/Seal/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 46.8438,
+      "peakParts": 37,
+      "maxCentroidShift1xPx": 0.0298,
+      "minAlphaIoU": 0.992549,
+      "maxMeanRGB": 3.8418
+    },
+    {
+      "id": "RussianBlue/Blue/Young/Overgrown",
+      "pages": 3,
+      "MiB": 32.8592,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0455,
+      "minAlphaIoU": 0.992148,
+      "maxMeanRGB": 4.1714
+    },
+    {
+      "id": "RussianBlue/Blue/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 35.1406,
+      "peakParts": 38,
+      "maxCentroidShift1xPx": 0.0483,
+      "minAlphaIoU": 0.992548,
+      "maxMeanRGB": 4.1271
     }
   ]
 }
