@@ -1,5 +1,5 @@
 {
-  "total": 3434,
+  "total": 4444,
   "results": [
     {
       "id": "BritishShorthair/Cream/Grown/Neat",
@@ -306,6 +306,96 @@
       "maxCentroidShift1xPx": 0.0346,
       "minAlphaIoU": 0.991791,
       "maxMeanRGB": 2.4557
+    },
+    {
+      "id": "DomesticShorthair/Black/Young/Overgrown",
+      "pages": 3,
+      "MiB": 36.851,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0299,
+      "minAlphaIoU": 0.992592,
+      "maxMeanRGB": 2.0605
+    },
+    {
+      "id": "DomesticShorthair/Black/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 40.5391,
+      "peakParts": 42,
+      "maxCentroidShift1xPx": 0.0359,
+      "minAlphaIoU": 0.992568,
+      "maxMeanRGB": 1.8656
+    },
+    {
+      "id": "DomesticShorthair/Cream/Young/Overgrown",
+      "pages": 3,
+      "MiB": 34.6736,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0406,
+      "minAlphaIoU": 0.992381,
+      "maxMeanRGB": 3.2233
+    },
+    {
+      "id": "DomesticShorthair/Cream/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 38.3987,
+      "peakParts": 38,
+      "maxCentroidShift1xPx": 0.0393,
+      "minAlphaIoU": 0.992298,
+      "maxMeanRGB": 2.5649
+    },
+    {
+      "id": "DomesticShorthair/Ginger/Young/Overgrown",
+      "pages": 3,
+      "MiB": 37.3234,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0332,
+      "minAlphaIoU": 0.992585,
+      "maxMeanRGB": 2.6283
+    },
+    {
+      "id": "DomesticShorthair/Ginger/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 39.9926,
+      "peakParts": 43,
+      "maxCentroidShift1xPx": 0.0421,
+      "minAlphaIoU": 0.992552,
+      "maxMeanRGB": 2.4075
+    },
+    {
+      "id": "DomesticShorthair/Gray/Young/Overgrown",
+      "pages": 3,
+      "MiB": 36.5401,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0375,
+      "minAlphaIoU": 0.992594,
+      "maxMeanRGB": 2.4654
+    },
+    {
+      "id": "DomesticShorthair/Gray/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 39.634,
+      "peakParts": 40,
+      "maxCentroidShift1xPx": 0.0384,
+      "minAlphaIoU": 0.992535,
+      "maxMeanRGB": 2.103
+    },
+    {
+      "id": "DomesticShorthair/White/Young/Overgrown",
+      "pages": 3,
+      "MiB": 34.8151,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0366,
+      "minAlphaIoU": 0.991954,
+      "maxMeanRGB": 3.1387
+    },
+    {
+      "id": "DomesticShorthair/White/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 38.2229,
+      "peakParts": 38,
+      "maxCentroidShift1xPx": 0.0381,
+      "minAlphaIoU": 0.991901,
+      "maxMeanRGB": 2.5212
     }
   ]
 }

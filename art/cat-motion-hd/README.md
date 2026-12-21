@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 34 sets
+# BAIBy · cat motion · 2× · 44 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -44,6 +44,16 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | DomesticShorthair/Gray/Grown/Fluffy | 3 | 39.49 | 39 |
 | DomesticShorthair/White/Young/Fluffy | 3 | 34.55 | 1 |
 | DomesticShorthair/White/Grown/Fluffy | 3 | 38.40 | 40 |
+| DomesticShorthair/Black/Young/Overgrown | 3 | 36.85 | 1 |
+| DomesticShorthair/Black/Grown/Overgrown | 3 | 40.54 | 42 |
+| DomesticShorthair/Cream/Young/Overgrown | 3 | 34.67 | 1 |
+| DomesticShorthair/Cream/Grown/Overgrown | 3 | 38.40 | 38 |
+| DomesticShorthair/Ginger/Young/Overgrown | 3 | 37.32 | 1 |
+| DomesticShorthair/Ginger/Grown/Overgrown | 3 | 39.99 | 43 |
+| DomesticShorthair/Gray/Young/Overgrown | 3 | 36.54 | 1 |
+| DomesticShorthair/Gray/Grown/Overgrown | 3 | 39.63 | 40 |
+| DomesticShorthair/White/Young/Overgrown | 3 | 34.82 | 1 |
+| DomesticShorthair/White/Grown/Overgrown | 3 | 38.22 | 38 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
