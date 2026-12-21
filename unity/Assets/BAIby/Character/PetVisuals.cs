@@ -1821,7 +1821,10 @@ namespace BAIby.Character
                 sinceCue < CueDuration && !shy;
             bool sideBusy = (sinceCue < CueDuration && !wand) || resting > .05f || now - reunionStarted < 2f ||
                 now - binkyStarted < 4f;
-            float sideShown = UpdateSideView(now, x, x - roamX * visibleWidth, moving, sideBusy, wand, swims, penned);
+            // The ball or yarn may wait a moment for a happy feeling (the sparkle after a game) to finish first.
+            bool ball = (cue == PetVerb.Wand || cue == PetVerb.Fetch && look != null && look.Species == Species.Dog) &&
+                sinceCue < CueDuration + 3f && !shy;
+            float sideShown = UpdateSideView(now, x, x - roamX * visibleWidth, moving, sideBusy, ball, swims, penned);
             if (visitor != null)
             {
                 // A visitor is a grown cat: it is drawn at the grown scale beside a kitten too.
