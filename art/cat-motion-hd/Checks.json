@@ -49,7 +49,7 @@
     {
       "id": "DomesticShorthair/Black/Grown/Neat",
       "pages": 3,
-      "MiB": 38.9404,
+      "MiB": 38.8146,
       "peakParts": 41,
       "maxCentroidShift1xPx": 0.034,
       "minAlphaIoU": 0.992543,
@@ -60,14 +60,14 @@
       "pages": 3,
       "MiB": 32.2745,
       "peakParts": 1,
-      "maxCentroidShift1xPx": 0.0459,
+      "maxCentroidShift1xPx": 0.0449,
       "minAlphaIoU": 0.992569,
-      "maxMeanRGB": 3.1633
+      "maxMeanRGB": 3.154
     },
     {
       "id": "DomesticShorthair/Cream/Grown/Neat",
       "pages": 3,
-      "MiB": 37.8984,
+      "MiB": 38.063,
       "peakParts": 41,
       "maxCentroidShift1xPx": 0.0424,
       "minAlphaIoU": 0.992033,
@@ -85,7 +85,7 @@
     {
       "id": "DomesticShorthair/Ginger/Grown/Neat",
       "pages": 3,
-      "MiB": 38.4285,
+      "MiB": 39.0327,
       "peakParts": 39,
       "maxCentroidShift1xPx": 0.0389,
       "minAlphaIoU": 0.992581,
@@ -103,7 +103,7 @@
     {
       "id": "DomesticShorthair/Gray/Grown/Neat",
       "pages": 3,
-      "MiB": 39.1563,
+      "MiB": 39.1484,
       "peakParts": 39,
       "maxCentroidShift1xPx": 0.0353,
       "minAlphaIoU": 0.992557,
@@ -116,12 +116,12 @@
       "peakParts": 1,
       "maxCentroidShift1xPx": 0.0391,
       "minAlphaIoU": 0.99258,
-      "maxMeanRGB": 3.0347
+      "maxMeanRGB": 3.0305
     },
     {
       "id": "DomesticShorthair/White/Grown/Neat",
       "pages": 3,
-      "MiB": 37.7045,
+      "MiB": 38.0249,
       "peakParts": 39,
       "maxCentroidShift1xPx": 0.0345,
       "minAlphaIoU": 0.991729,
@@ -139,7 +139,7 @@
     {
       "id": "Street/Bara/Grown/Neat",
       "pages": 3,
-      "MiB": 45.2656,
+      "MiB": 45.7755,
       "peakParts": 35,
       "maxCentroidShift1xPx": 0.043,
       "minAlphaIoU": 0.992613,
@@ -157,7 +157,7 @@
     {
       "id": "Street/Biskut/Grown/Neat",
       "pages": 3,
-      "MiB": 38.744,
+      "MiB": 38.9829,
       "peakParts": 35,
       "maxCentroidShift1xPx": 0.0469,
       "minAlphaIoU": 0.992554,
@@ -193,7 +193,7 @@
     {
       "id": "Street/OyenLean/Grown/Neat",
       "pages": 3,
-      "MiB": 43.3177,
+      "MiB": 43.9863,
       "peakParts": 40,
       "maxCentroidShift1xPx": 0.0239,
       "minAlphaIoU": 0.992595,
@@ -204,9 +204,9 @@
       "pages": 2,
       "MiB": 27.8851,
       "peakParts": 1,
-      "maxCentroidShift1xPx": 0.0362,
+      "maxCentroidShift1xPx": 0.0361,
       "minAlphaIoU": 0.992438,
-      "maxMeanRGB": 3.8687
+      "maxMeanRGB": 3.8639
     },
     {
       "id": "Street/Susu/Grown/Neat",
