@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 200 sets
+# BAIBy · cat motion · 2× · 214 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -210,6 +210,20 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Ragdoll/Seal/Grown/Overgrown | 3 | 46.84 | 37 |
 | RussianBlue/Blue/Young/Overgrown | 3 | 32.86 | 1 |
 | RussianBlue/Blue/Grown/Overgrown | 3 | 35.14 | 38 |
+| NorwegianForestCat/Brown/Young/Neat | 3 | 40.38 | 1 |
+| NorwegianForestCat/Brown/Grown/Neat | 3 | 44.94 | 33 |
+| NorwegianForestCat/Red/Young/Neat | 3 | 40.38 | 1 |
+| NorwegianForestCat/Red/Grown/Neat | 3 | 44.94 | 33 |
+| NorwegianForestCat/Silver/Young/Neat | 3 | 40.38 | 1 |
+| NorwegianForestCat/Silver/Grown/Neat | 3 | 44.94 | 33 |
+| Persian/Black/Young/Neat | 3 | 35.18 | 1 |
+| Persian/Black/Grown/Neat | 3 | 40.98 | 28 |
+| Persian/Blue/Young/Neat | 3 | 35.18 | 1 |
+| Persian/Blue/Grown/Neat | 3 | 40.98 | 28 |
+| Persian/Cream/Young/Neat | 3 | 35.18 | 1 |
+| Persian/Cream/Grown/Neat | 3 | 40.98 | 28 |
+| Persian/White/Young/Neat | 3 | 35.18 | 1 |
+| Persian/White/Grown/Neat | 3 | 40.98 | 28 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
