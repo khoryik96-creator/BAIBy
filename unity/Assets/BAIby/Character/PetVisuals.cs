@@ -189,6 +189,9 @@ namespace BAIby.Character
         private PetTrick? pendingTrick;
         private DogMotion.Kind? pendingDogKind; // a dog move asked for by ActOut that no trick draws (a sniff)
         private float pendingTrickAt;
+        // How long an asked-for move waits for a feeling or care to finish: a trick briefly, a life-event choice longer
+        // (the choice's own happy feeling plays first).
+        private float pendingTrickWait = 2f;
         // The tricks the pet knows (PetProfile): a dog does Paw, Beg, Roll over and Sing on its own only once it knows them.
         private readonly HashSet<PetTrick> knownTricks = new HashSet<PetTrick>();
         // How far a dog has walked, in its sheet's pixels, for its walk frames.
@@ -447,6 +450,7 @@ namespace BAIby.Character
                 return false;
             pendingTrick = trick;
             pendingTrickAt = Time.unscaledTime;
+            pendingTrickWait = 2f;
             idleMove = IdleMove.None;
             return true;
         }
@@ -467,10 +471,10 @@ namespace BAIby.Character
                     Trait.Curious => DogMotion.Kind.Sniff,
                     _ => DogMotion.Kind.Play,
                 };
-                return PerformTrick(PetTrick.DogSit);
+                return ActOutTrick(PetTrick.DogSit);
             }
 
-            return PerformTrick(trait switch
+            return ActOutTrick(trait switch
             {
                 Trait.Playful => PetTrick.CatPounce,
                 Trait.Gentle => PetTrick.CatKnead,
@@ -478,6 +482,14 @@ namespace BAIby.Character
                 Trait.Curious => PetTrick.CatCatch,
                 _ => PetTrick.CatZoomies,
             });
+        }
+
+        private bool ActOutTrick(PetTrick trick)
+        {
+            if (!PerformTrick(trick))
+                return false;
+            pendingTrickWait = 6f;
+            return true;
         }
 
         private float Low => Mathf.Max(0, -mood);
@@ -2010,7 +2022,7 @@ namespace BAIby.Character
             }
 
             // A trick asked for while something else was on (care, a feeling) is dropped after a moment.
-            if (pendingTrick.HasValue && now - pendingTrickAt > 2f)
+            if (pendingTrick.HasValue && now - pendingTrickAt > pendingTrickWait)
                 pendingTrick = null;
             if (!pendingTrick.HasValue)
                 pendingDogKind = null;
