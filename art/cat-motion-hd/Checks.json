@@ -4,26 +4,29 @@
     {
       "id": "BritishShorthair/Cream/Grown/Neat",
       "pages": 3,
-      "MiB": 47.2109,
-      "peakParts": 52,
+      "MiB": 47.25,
+      "peakParts": 41,
       "maxCentroidShift1xPx": 0.0329,
-      "minAlphaIoU": 0.99174
+      "minAlphaIoU": 0.991739,
+      "maxMeanRGB": 5.0303
     },
     {
       "id": "BritishShorthair/Cream/Young/Neat",
       "pages": 3,
       "MiB": 38.2268,
       "peakParts": 1,
-      "maxCentroidShift1xPx": 0.0175,
-      "minAlphaIoU": 0.99099
+      "maxCentroidShift1xPx": 0.0203,
+      "minAlphaIoU": 0.99099,
+      "maxMeanRGB": 5.3184
     },
     {
       "id": "BritishShorthair/Cream/Grown/Overgrown",
       "pages": 3,
-      "MiB": 47.2031,
-      "peakParts": 53,
+      "MiB": 47.9766,
+      "peakParts": 39,
       "maxCentroidShift1xPx": 0.0217,
-      "minAlphaIoU": 0.99213
+      "minAlphaIoU": 0.99213,
+      "maxMeanRGB": 5.1005
     },
     {
       "id": "BritishShorthair/Cream/Young/Overgrown",
@@ -31,7 +34,8 @@
       "MiB": 39.3585,
       "peakParts": 1,
       "maxCentroidShift1xPx": 0.0188,
-      "minAlphaIoU": 0.99155
+      "minAlphaIoU": 0.991553,
+      "maxMeanRGB": 5.2724
     }
   ]
 }

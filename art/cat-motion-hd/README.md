@@ -1,4 +1,4 @@
-# BAIBy · Cream British Shorthair · 2× motion pilot
+# BAIBy · cat motion · 2× · 4 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -6,13 +6,13 @@
 
 Open **Review.html** from an extracted copy of this directory. Keep Packed.js, Sheets and Props alongside it. Use **Moments.html** for the eight extra activities. Yarn.png is used by the main viewer. The offline viewers use the existing timing tracks and a 3× canvas. Test both directions and backgrounds. The comparison uses the same walking pose at equal display size. The portrait on the right is a separate reference drawing.
 
-This is a review branch. The Unity loader, live game and 1× graphics are unchanged. The pilot only covers the sets below. Keep 1× active for all other choices and until HD loading completes.
+This is a review branch. The Unity loader, live game and 1× graphics are unchanged. This cumulative delivery covers the sets below. The comparison is from the original pilot. Keep 1× active for all other choices and until HD loading completes.
 
 | Set | Pages | RGBA32 MiB | Most pieces in a frame |
 | --- | ---: | ---: | ---: |
-| BritishShorthair/Cream/Grown/Neat | 3 | 47.21 | 52 |
+| BritishShorthair/Cream/Grown/Neat | 3 | 47.25 | 41 |
 | BritishShorthair/Cream/Young/Neat | 3 | 38.23 | 1 |
-| BritishShorthair/Cream/Grown/Overgrown | 3 | 47.20 | 53 |
+| BritishShorthair/Cream/Grown/Overgrown | 3 | 47.98 | 39 |
 | BritishShorthair/Cream/Young/Overgrown | 3 | 39.36 | 1 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
@@ -22,7 +22,7 @@ Page memory is the sum of width × height × 4, once per page of one active set.
 1. Choose the exact id, stage and fur from catalog.json. Stage Young means kitten. Source revision [1× cat v9](https://github.com/khoryik96-creator/BAIBy/tree/a219a19d62136872ca6430e8608dcdcd0326e0a7/art/cat-motion).
 2. Require scale 2 and format trimmed-parts-v1. Load each entry in pages once. Each gives file, sha256, map, mapSha256, width and height. atlasPages lists zero-based page indices by logical atlas. Legacy file fields point to the first contributing PNG for each atlas. Multiple atlases can share one PNG. Use pages and the maps to locate frames. The source field records the old sheet paths and hashes.
 3. Each adjacent JSON contains frames. Group records from every contributing page by (atlas, frame). Both page and cell coordinates start at top left. Copy x, y, w, h to offsetX, offsetY on a cleared 680 × 480 cell. Use integer copies without filtering or rotation. Each rectangle has a separate two-pixel transparent gutter outside the reported bounds.
-4. **A grown cat frame has multiple rectangles.** One tight box per frame would take more than 57 MiB before packing. Copy all parts, including any on other pages. They occupy disjoint regions in the destination. The Young frames use a single rectangle when possible. Apply scaling, mirroring and bilinear filtering to the assembled sprite to avoid seams. See hdDraw in Packed.js.
+4. A frame may be made of multiple rectangles, including parts on different pages. Assemble all parts on a cleared cell before transforming, mirroring or filtering to avoid seams.
 5. The pivot in cell pixels is (340, 426) from top left or (0.5, 0.1125) normalized from bottom left. The floor is 54 pixels from bottom. Draw at 340 × 240 logical units after dividing pixel dimensions by scale once. Preserve stridePx, pawX, pawY, landingX, cheekX and curlEdge in their original 1× units. Do not divide them again.
 6. Validate all hashes before switching sets. A missing page or map should leave the fallback active. Packed.js includes the same maps in the offline viewer to avoid a local JSON fetch. Game code can use the adjacent JSON directly.
 
@@ -34,4 +34,7 @@ Frame numbers in the maps are local to an atlas. Sheets 0–43 use their origina
 
 Run `node Check.cjs ../cat-motion` from here with Node 22+ and sharp 0.35 available. Without the sibling source, `node Check.cjs` still checks page and map hashes, props, bounds, transparent gutters, budget, frame completeness, pixel reconstruction and still equality. frameRgbaSha256 covers unpremultiplied row-major RGBA bytes for the entire cell before packing. The source check also compares alpha coverage and centroids against each original frame, plus contact measurements. See Checks.json for observed results.
 
-The HD export uses [Real-ESRGAN animevideov3](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) super-resolution, integrating its 4× residuals at 2×. Edge colour is extended before inference. Alpha is reconstructed separately with subpixel coverage. Fine lines and highlights are inferred from the 1× source and can vary slightly. Inspect motion at target size on a phone before wider production. No runtime model is needed.
+The approved Corgi and Cream British Shorthair pilot used Real-ESRGAN animevideov3. The rest use edge-directed reconstruction with a local gradient tensor, colour extension and independent subpixel silhouette coverage. No runtime model is needed. The five Pet Wish breeds use their corresponding individual 1× catalogs and folders. For source checks, extract their motion folders alongside the base 1× catalogs.
+
+The walking and standing cats use a fitted underside. For these frames only, bellyBounds1x specifies the comparison exclusion in original cell coordinates [left, top, right exclusive, bottom exclusive]. Other frames use the complete cell.
+With sources the check measures alpha intersection over union using fractional coverage and average absolute RGB difference on jointly opaque areas (alpha at least 200).
