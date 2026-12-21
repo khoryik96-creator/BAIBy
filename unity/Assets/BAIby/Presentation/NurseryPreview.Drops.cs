@@ -25,6 +25,7 @@ namespace BAIby.Presentation
         // In a pet's room the present sits on the floor beside the pet (which trots over to it, as if it had just
         // brought it); this is that spot on screen, or null for the old place at the side of the room.
         private Vector2? presentSpot;
+        private bool presentWantsPet;
         // "+5" and a star that spring up from an opened present and float away: the reward without a sentence.
         private readonly System.Collections.Generic.List<(RectTransform Rect, CanvasGroup Fade, float Born)> giftPops =
             new System.Collections.Generic.List<(RectTransform, CanvasGroup, float)>();
@@ -122,6 +123,9 @@ namespace BAIby.Presentation
 
             if (present.gameObject.activeSelf)
             {
+                // Found while the pet's drawing was still loading: it goes beside the pet once the pet is there.
+                if (presentWantsPet && petStage != null && petStage.TryGetScreenRect(out _))
+                    PlacePresent();
                 var t = Time.unscaledTime;
                 var rect = (RectTransform)present.transform;
                 var hop = new Vector2(0, Mathf.Abs(Mathf.Sin(t * 2.4f)) * Px(10));
@@ -156,11 +160,13 @@ namespace BAIby.Presentation
             presentSpot = null;
             var rect = (RectTransform)present.transform;
             var state = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
+            presentWantsPet = state != null && state.Species != Species.Fish;
             if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetScreenRect(out var pet))
             {
                 var x = pet.center.x < Screen.width * 0.5f ? Screen.width * 0.74f : Screen.width * 0.26f;
                 var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + ScreenPx(28), Screen.height * 0.34f, Screen.height * 0.78f);
                 presentSpot = new Vector2(x, y);
+                presentWantsPet = false;
                 // It trots up and stops beside the box, not on it.
                 var beside = x > pet.center.x ? -1 : 1;
                 petStage.WalkToward(new Vector2(x + beside * (pet.width * 0.5f + ScreenPx(34)), y));

@@ -124,10 +124,29 @@ namespace BAIby.Presentation
             reminderHint.Mark.enabled = reminderHint.Mark.sprite != null;
             var width = Mathf.Min(PillWidth(reminderHint.Label, Px(10) + 36) + Px(12), ((RectTransform)safeArea).rect.width - Px(32));
             root.sizeDelta = new Vector2(width, Px(44));
-            root.anchoredPosition = new Vector2(0, -Px(10));
+            root.anchoredPosition = new Vector2(0, -TopHintTop());
             root.SetAsLastSibling();
             root.gameObject.SetActive(true);
             reminderHintSince = Time.unscaledTime;
+        }
+
+        // How far down the top toast sits: below the room's header and need meters when they show (on the same white,
+        // a toast over the header ran into the name), else near the top.
+        private float TopHintTop()
+        {
+            var area = (RectTransform)safeArea;
+            var top = Px(10);
+            var corners = new Vector3[4];
+            foreach (var card in new[] { headerCard, needsCard })
+            {
+                if (card == null || !card.gameObject.activeInHierarchy)
+                    continue;
+                card.GetWorldCorners(corners);
+                var bottom = area.InverseTransformPoint(corners[0]).y;
+                top = Mathf.Max(top, area.rect.yMax - bottom + Px(8));
+            }
+
+            return top;
         }
 
         // A care toast goes after a few seconds; a reminder stays about a minute (checked every frame).
