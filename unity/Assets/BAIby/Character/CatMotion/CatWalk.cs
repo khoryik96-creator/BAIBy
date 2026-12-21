@@ -27,13 +27,13 @@ namespace BAIby.Character
         // The dog motion pack (art/dog-motion): one sheet of 32 poses per dog, four across, pinned the same way.
         public const string DogRemoteBase =
             "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/99bc352eabd7166195d8640cc0edca9c725c4223/art/dog-motion/";
-        // The 2x motion art (PackedFrames), for the looks it covers so far (a pilot: the cream British Shorthair and the
-        // red Corgi). Pinned to the commits that delivered it. Every other look, and any load where it fails, keeps the
-        // 1x sheets above.
+        // The 2x motion art (PackedFrames) for every cat and dog look, pinned to the commits that delivered the full sets
+        // (art/cat-motion-hd, art/dog-motion-hd). A look missing from its catalog, a device without texture copies, or
+        // any load where it fails keeps the 1x sheets above.
         public const string CatHdBase =
-            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/be4bd140bd1813fb3d3f683aaa0ab4e48ba26fb3/art/cat-motion-hd/";
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/79817f69a63648bd8ceea8251e724d76df78019f/art/cat-motion-hd/";
         public const string DogHdBase =
-            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/1208dc65ad9288d317ad26f6191158de0d385c8f/art/dog-motion-hd/";
+            "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/d43f8e164424aa77f9aa96defc8f7cf43cb882b0/art/dog-motion-hd/";
         public const int DogFrames = 32;
         private const int DogColumns = 4;
         public const int Cell = 340;

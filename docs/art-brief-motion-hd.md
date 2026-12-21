@@ -115,4 +115,15 @@ grown cat and 11 MiB for a Corgi (a 1× cat takes about 34 MiB); while a set loa
 top for a moment. Every other look, and any page that fails its hash, keeps the 1× sheets. The moment props (mouse, quilt, butterfly, yarn,
 ball) now ship at 2×.
 
-**Next:** every other cat and dog set, briefed in [art-brief-motion-hd-all.md](art-brief-motion-hd-all.md).
+## Status: every set delivered and in the game
+
+The rest, briefed in [art-brief-motion-hd-all.md](art-brief-motion-hd-all.md), arrived on the same branches: all 242
+cat sets (`art/cat-motion-hd` at `79817f69`) and all 276 dog sets (`art/dog-motion-hd` at `d43f8e16`), the pilot sets
+redone among them. Every page and map (2,002 files) matches its catalog hash, every page fits 2048 px, and every set
+is within budget (cats up to 48 MiB, dogs up to 16 MiB). The artist's checks put each frame within 0.03 px of its 1×
+frame with an alpha overlap of at least 0.99.
+
+The art is 2.4 GiB, so it stays on the art branches: the game fetches the pages from those commits (`CatWalk`), and
+`art/cat-motion-hd` and `art/dog-motion-hd` here keep only the catalogs (shipped unchanged as `hd.json`) and the
+artist's `Checks.json`. `tests/motion-hd.test.mjs` checks that every 1× look has 2× art and checks a sample of
+pages against the pinned commits when the clone has them. A neighbourhood cat visiting loads its own 2× set as well.

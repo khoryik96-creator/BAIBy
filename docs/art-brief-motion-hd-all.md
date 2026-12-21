@@ -1,5 +1,8 @@
 # Art brief: every cat and dog at 2× (after the pilot)
 
+> **Delivered:** all 242 cat sets (`art/cat-motion-hd` at `79817f69`) and all 276 dog sets (`art/dog-motion-hd` at
+> `d43f8e16`) are in the game. See the status in [the pilot brief](art-brief-motion-hd.md).
+
 **For:** the artist who made the 2× pilot (`art/cat-motion-hd` at `be4bd140`, `art/dog-motion-hd` at `1208dc65`).
 **Why:** the pilot is in the game and the moving cream kitten is now as crisp as its portrait. Every other pet
 still walks on the 1× sheets. On a phone those sheets are stretched about 3.6 times, so their outlines look jagged and
