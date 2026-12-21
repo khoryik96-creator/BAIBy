@@ -226,6 +226,7 @@ namespace BAIby.Presentation
                 }
 
                 presentSpot = new Vector2(x, y);
+                Debug.Log($"DIAG present pet={pet} props={string.Join(";", presentProps)} x={x} found={found} W={Screen.width}");
                 presentWantsPet = false;
                 // It trots up and stops beside the box, not on it: just outside the distance the box keeps from the pet, so
                 // the box does not slide away and lead it on a chase.

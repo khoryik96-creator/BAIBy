@@ -264,6 +264,7 @@ namespace BAIby.Character
                 return;
             standing.Clear();
             machines.AddStanding(standing);
+            if (Time.frameCount % 90 == 0) Debug.Log($"DIAG props {standing.Count} {string.Join(";", standing)}");
             foreach (var bounds in standing)
             {
                 var min = room.ToScreen(bounds.min);
@@ -588,6 +589,7 @@ namespace BAIby.Character
             CancelSwat();
             cue = verb;
             cueStarted = Time.unscaledTime;
+            Debug.Log($"DIAG cue {verb} shy={shy} side={SideReady} dog={DogSide} feeling={Feeling}");
             // A pet that doesn't know you yet is shy about a stroke or a cuddle, though it likes it.
             if ((verb == PetVerb.Pet || verb == PetVerb.GentleHold) && trust == 0)
                 Feel(PetFeeling.Shy);
@@ -1949,6 +1951,8 @@ namespace BAIby.Character
             sideHome = home;
             bool interrupted = busy || Feeling != PetFeeling.None || now - perkStarted < .35f || now - purrStarted < 1f ||
                 now - boopStarted < .7f || reunionBounces > 0 && now - reunionStarted < 2f;
+            if (wand && playedCue != cueStarted && (!can || interrupted) && Time.frameCount % 15 == 0)
+                Debug.Log($"DIAG ball blocked can={can} busy={busy} feeling={Feeling} perk={now - perkStarted} purr={now - purrStarted} boop={now - boopStarted}");
             if (!can || interrupted)
             {
                 EndRoutine();
@@ -1960,6 +1964,7 @@ namespace BAIby.Character
                 playedCue = cueStarted;
                 EndRoutine();
                 dogKind = DogMotion.Kind.Fetch;
+                Debug.Log($"DIAG fetch fit={FitMoment(Routine.Dog)} x={sideShownX} home={sideHome} reach={SideReach()} walk={WalkRange() * visibleWidth} unit={SideSize() / CatWalk.PixelsPerUnit}");
                 // With no room to run for it, a play bow at the ball instead.
                 if (!FitMoment(Routine.Dog))
                     dogKind = DogMotion.Kind.Play;

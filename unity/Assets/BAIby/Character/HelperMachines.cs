@@ -76,6 +76,7 @@ namespace BAIby.Character
         // placed in the room (a present) off them. The bed is at the back and the robot keeps moving, so they are left out.
         public void AddStanding(List<Bounds> into)
         {
+            if (Time.frameCount % 90 == 0) Debug.Log($"DIAG machines feeder={feeder.gameObject.activeSelf}/{feederBody.sprite != null} launcher={launcher.gameObject.activeSelf}/{launcherArt.sprite != null}");
             if (feeder.gameObject.activeSelf && feederBody.sprite != null)
                 into.Add(feederBody.bounds);
             if (launcher.gameObject.activeSelf && launcherArt.sprite != null)
