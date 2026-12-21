@@ -100,6 +100,9 @@ namespace BAIby.Presentation
             petPanel = PetPanel.Care;
             var journey = NotePetJourney(companion);
             PaintPetRoom(journey != null && line != null ? line + " " + journey : line ?? journey);
+            // The pet acts the choice out: a pounce for the hidden toy, kneading for the blanket, a curious bat.
+            if (companion.Slot == petSlot && petStage != null)
+                petStage.ActOut(trait);
         }
 
         // "Friends: Biscuit (good friend), Pepper (new friend)." for Growth (empty before the first playdate).

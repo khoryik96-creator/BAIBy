@@ -72,6 +72,16 @@ namespace BAIby.Character
             feederFood.sprite = level;
         }
 
+        // The world bounds of the machines standing on the floor (the feeder and the ball launcher), for keeping things
+        // placed in the room (a present) off them. The bed is at the back and the robot keeps moving, so they are left out.
+        public void AddStanding(List<Bounds> into)
+        {
+            if (feeder.gameObject.activeSelf && feederBody.sprite != null)
+                into.Add(feederBody.bounds);
+            if (launcher.gameObject.activeSelf && launcherArt.sprite != null)
+                into.Add(launcherArt.bounds);
+        }
+
         // Called every frame with the room's measures: where each machine stands, and its little movements.
         public void Place(float now, float visibleWidth, float floorY, bool caged, bool swims)
         {
