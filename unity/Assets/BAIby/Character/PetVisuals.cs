@@ -799,19 +799,19 @@ namespace BAIby.Character
             return t <= 0 || t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI);
         }
 
-        // Tapped too often, but this cat likes it: it bats its yarn ball with you (the side-view play, as with the wand).
-        // False when it can't (no side view, resting or busy), so the caller falls back to a happy hop.
+        // Tapped too often, but this cat likes it: it bats its yarn ball with you, the same side-view play as the wand
+        // (the wand's cue also keeps it from wandering off meanwhile). False when it can't (no side view, resting, shy
+        // or cross), so the caller falls back to a happy hop.
         public bool PlayWithYou()
         {
             if (look == null || look.Species != Species.Cat || !SideReady || catActivity == null || restBlend > .05f ||
-                wantsRest || AngryCat)
+                wantsRest || shy || AngryCat)
                 return false;
-            playAskedAt = Time.unscaledTime;
+            boopStarted = perkStarted = -100;
             idleMove = IdleMove.None;
+            PlayCue(PetVerb.Wand);
             return true;
         }
-
-        private float playAskedAt = -100;
 
         private void CancelSwat()
         {
@@ -1910,16 +1910,9 @@ namespace BAIby.Character
                 if (FitMoment(Routine.Dog))
                     Begin(Routine.Dog, now);
             }
-            else if (now - playAskedAt < 2f && catActivity != null)
-            {
-                // Tapped a lot and liked it (PlayWithYou): it bats at the yarn ball.
-                playAskedAt = -100;
-                EndRoutine();
-                Begin(Routine.Play, now);
-            }
             else if (wand && playedCue != cueStarted && catActivity != null)
             {
-                // The wand: it sits and bats at the yarn ball.
+                // The wand (or a cat that liked being tapped, PlayWithYou): it sits and bats at the yarn ball.
                 playedCue = cueStarted;
                 EndRoutine();
                 Begin(Routine.Play, now);
