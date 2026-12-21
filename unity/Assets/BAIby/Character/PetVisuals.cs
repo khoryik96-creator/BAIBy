@@ -487,7 +487,6 @@ namespace BAIby.Character
 
         private bool ActOutTrick(PetTrick trick)
         {
-            Debug.Log($"DIAG actout {trick} ready={SideReady} rest={Resting} t={Time.unscaledTime:0.00}");
             pendingTrick = trick;
             pendingTrickAt = Time.unscaledTime;
             pendingTrickWait = SideReady ? 6f : 12f;
@@ -2021,7 +2020,6 @@ namespace BAIby.Character
             else if (pendingTrick.HasValue && catMotion != null)
             {
                 var trick = pendingTrick.Value;
-                Debug.Log($"DIAG consume {trick} routine={routine} t={now:0.00}");
                 pendingTrick = null;
                 EndRoutine();
                 StartTrick(trick, now);
@@ -2367,7 +2365,6 @@ namespace BAIby.Character
 
         private void Begin(Routine kind, float now)
         {
-            Debug.Log($"DIAG begin {kind} t={now:0.00}");
             routine = kind;
             routineBegun = false;
             routineTime = 0;
@@ -2476,7 +2473,6 @@ namespace BAIby.Character
                 _ => Routine.Stretch,
             };
             bool fitted = IsMoment(pick) && catWalk.HasMoments && motionFor != null && FitMoment(pick, true);
-            Debug.Log($"DIAG trick {trick} pick={pick} moments={catWalk.HasMoments} fit={fitted} share={momentSqueeze:0.00} x={sideShownX:0.00} home={sideHome:0.00} reach={SideReach():0.00} walk={WalkRange() * visibleWidth:0.00} left={sideLeft}");
             if (IsMoment(pick) && !fitted)
                 pick = Routine.Stretch;
             if (catActivity == null && !IsMoment(pick))
@@ -2597,7 +2593,6 @@ namespace BAIby.Character
         // it was showing.
         private void EndRoutine()
         {
-            if (routine != Routine.None) Debug.Log($"DIAG end {routine} t={Time.unscaledTime:0.00} after={routineTime:0.00}");
             if (routine != Routine.None)
                 catActivity?.Cancel();
             if (IsMoment(routine))
