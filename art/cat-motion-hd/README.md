@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 24 sets
+# BAIBy · cat motion · 2× · 34 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -34,6 +34,16 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Street/OyenLean/Grown/Neat | 3 | 43.32 | 40 |
 | Street/Susu/Young/Neat | 2 | 27.89 | 1 |
 | Street/Susu/Grown/Neat | 3 | 44.72 | 1 |
+| DomesticShorthair/Black/Young/Fluffy | 3 | 36.24 | 1 |
+| DomesticShorthair/Black/Grown/Fluffy | 3 | 39.24 | 40 |
+| DomesticShorthair/Cream/Young/Fluffy | 3 | 34.14 | 1 |
+| DomesticShorthair/Cream/Grown/Fluffy | 3 | 38.24 | 40 |
+| DomesticShorthair/Ginger/Young/Fluffy | 3 | 36.70 | 1 |
+| DomesticShorthair/Ginger/Grown/Fluffy | 3 | 39.28 | 40 |
+| DomesticShorthair/Gray/Young/Fluffy | 3 | 35.86 | 1 |
+| DomesticShorthair/Gray/Grown/Fluffy | 3 | 39.49 | 39 |
+| DomesticShorthair/White/Young/Fluffy | 3 | 34.55 | 1 |
+| DomesticShorthair/White/Grown/Fluffy | 3 | 38.40 | 40 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 

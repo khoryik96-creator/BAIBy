@@ -1,5 +1,5 @@
 {
-  "total": 2424,
+  "total": 3434,
   "results": [
     {
       "id": "BritishShorthair/Cream/Grown/Neat",
@@ -216,6 +216,96 @@
       "maxCentroidShift1xPx": 0.0491,
       "minAlphaIoU": 0.992531,
       "maxMeanRGB": 3.0481
+    },
+    {
+      "id": "DomesticShorthair/Black/Young/Fluffy",
+      "pages": 3,
+      "MiB": 36.2379,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0251,
+      "minAlphaIoU": 0.992583,
+      "maxMeanRGB": 2.0186
+    },
+    {
+      "id": "DomesticShorthair/Black/Grown/Fluffy",
+      "pages": 3,
+      "MiB": 39.2449,
+      "peakParts": 40,
+      "maxCentroidShift1xPx": 0.0341,
+      "minAlphaIoU": 0.992572,
+      "maxMeanRGB": 1.6834
+    },
+    {
+      "id": "DomesticShorthair/Cream/Young/Fluffy",
+      "pages": 3,
+      "MiB": 34.1374,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0384,
+      "minAlphaIoU": 0.992596,
+      "maxMeanRGB": 3.1716
+    },
+    {
+      "id": "DomesticShorthair/Cream/Grown/Fluffy",
+      "pages": 3,
+      "MiB": 38.2385,
+      "peakParts": 40,
+      "maxCentroidShift1xPx": 0.0374,
+      "minAlphaIoU": 0.992215,
+      "maxMeanRGB": 2.5517
+    },
+    {
+      "id": "DomesticShorthair/Ginger/Young/Fluffy",
+      "pages": 3,
+      "MiB": 36.6991,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.029,
+      "minAlphaIoU": 0.992573,
+      "maxMeanRGB": 2.5176
+    },
+    {
+      "id": "DomesticShorthair/Ginger/Grown/Fluffy",
+      "pages": 3,
+      "MiB": 39.2838,
+      "peakParts": 40,
+      "maxCentroidShift1xPx": 0.0344,
+      "minAlphaIoU": 0.992588,
+      "maxMeanRGB": 2.3656
+    },
+    {
+      "id": "DomesticShorthair/Gray/Young/Fluffy",
+      "pages": 3,
+      "MiB": 35.8567,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0236,
+      "minAlphaIoU": 0.992594,
+      "maxMeanRGB": 2.4521
+    },
+    {
+      "id": "DomesticShorthair/Gray/Grown/Fluffy",
+      "pages": 3,
+      "MiB": 39.4937,
+      "peakParts": 39,
+      "maxCentroidShift1xPx": 0.0344,
+      "minAlphaIoU": 0.992597,
+      "maxMeanRGB": 2.0846
+    },
+    {
+      "id": "DomesticShorthair/White/Young/Fluffy",
+      "pages": 3,
+      "MiB": 34.546,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0379,
+      "minAlphaIoU": 0.992559,
+      "maxMeanRGB": 3.0799
+    },
+    {
+      "id": "DomesticShorthair/White/Grown/Fluffy",
+      "pages": 3,
+      "MiB": 38.402,
+      "peakParts": 40,
+      "maxCentroidShift1xPx": 0.0346,
+      "minAlphaIoU": 0.991791,
+      "maxMeanRGB": 2.4557
     }
   ]
 }
