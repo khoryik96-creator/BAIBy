@@ -151,14 +151,11 @@ namespace BAIby.Presentation
             if (Mathf.Abs(gap) < clear || OnProp(spot.x, spot.y))
             {
                 // Aside to the nearer free side of the pet, or the other side when that one is off the floor or on a machine.
+                // It only crosses to the far side when that side has room, so it never slides through the pet for nothing.
                 var side = gap >= 0 ? 1 : -1;
                 var target = pet.center.x + side * clear;
-                if (!PresentFits(target, spot.y, pet))
-                {
-                    var other = pet.center.x - side * clear;
-                    if (PresentFits(other, spot.y, pet) || target < Screen.width * 0.1f || target > Screen.width * 0.9f)
-                        target = other;
-                }
+                if (!PresentFits(target, spot.y, pet) && PresentFits(pet.center.x - side * clear, spot.y, pet))
+                    target = pet.center.x - side * clear;
 
                 spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f),
                     ScreenPx(240) * Time.unscaledDeltaTime);
@@ -169,14 +166,17 @@ namespace BAIby.Presentation
             // while it is over the pet, so it never hides the pet.
             var half = ScreenPx(36);
             var box = new Rect(spot.x - half, spot.y - half, half * 2, half * 2);
-            var body = Rect.MinMaxRect(pet.xMin + pet.width * 0.2f, pet.yMin, pet.xMax - pet.width * 0.2f, pet.yMax - pet.height * 0.15f);
+            var bodyHalf = Mathf.Min(pet.width, pet.height * 0.85f) * 0.3f;
+            var body = Rect.MinMaxRect(pet.center.x - bodyHalf, pet.yMin, pet.center.x + bodyHalf, pet.yMax - pet.height * 0.15f);
             var color = presentBox.color;
             color.a = Mathf.MoveTowards(color.a, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
             presentBox.color = color;
         }
 
         // How far from the pet's middle the present stands so it is beside the pet, not on it.
-        private static float PresentClear(Rect pet) => pet.width * 0.42f + ScreenPx(44);
+        // The pet's rect can be a whole drawing cell (HD side view, with room for a leap), so the body's width is taken as
+        // no more than its height allows.
+        private static float PresentClear(Rect pet) => Mathf.Min(pet.width, pet.height * 0.85f) * 0.42f + ScreenPx(44);
 
         // The present's box at x, y would sit on a machine standing in the room (feeder, ball launcher).
         private bool OnProp(float x, float y)
@@ -229,7 +229,7 @@ namespace BAIby.Presentation
                 presentWantsPet = false;
                 // It trots up and stops beside the box, not on it.
                 var beside = x > pet.center.x ? -1 : 1;
-                petStage.WalkToward(new Vector2(x + beside * (pet.width * 0.5f + ScreenPx(34)), y));
+                petStage.WalkToward(new Vector2(x + beside * (Mathf.Min(pet.width, pet.height * 0.85f) * 0.5f + ScreenPx(34)), y));
             }
 
             var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);
