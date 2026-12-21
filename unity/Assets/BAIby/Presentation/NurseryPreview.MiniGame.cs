@@ -216,12 +216,28 @@ namespace BAIby.Presentation
                     return;
                 }
 
+                // Scattered, but never on top of each other: each at least a bubble and a bit from the rest (in the
+                // field's own size; a short field squeezed the two rows into each other).
+                var size = field.rect.size;
+                var apart = Px(52) + Px(8);
+                var placed = new List<Vector2>();
                 for (var i = 0; i < bubbles.Count; i++)
                 {
                     var rect = (RectTransform)bubbles[i].transform;
-                    var x = 0.08f + (i % 3) * 0.3f + (float)random.NextDouble() * 0.12f;
-                    var y = 0.12f + (i / 3) * 0.45f + (float)random.NextDouble() * 0.2f;
-                    rect.anchorMin = rect.anchorMax = new Vector2(x, y);
+                    var spot = Vector2.zero;
+                    for (var attempt = 0; attempt < 40; attempt++)
+                    {
+                        spot = new Vector2(0.1f + (float)random.NextDouble() * 0.8f, 0.18f + (float)random.NextDouble() * 0.64f);
+                        var clear = true;
+                        foreach (var other in placed)
+                            if (Vector2.Scale(spot - other, size).magnitude < apart)
+                                clear = false;
+                        if (clear || size.x <= 0 || size.y <= 0)
+                            break;
+                    }
+
+                    placed.Add(spot);
+                    rect.anchorMin = rect.anchorMax = spot;
                     rect.sizeDelta = new Vector2(Px(52), Px(52));
                     rect.anchoredPosition = Vector2.zero;
                     bubbles[i].gameObject.SetActive(true);
