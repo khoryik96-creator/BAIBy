@@ -1,5 +1,5 @@
 {
-  "total": 23028,
+  "total": 24442,
   "results": [
     {
       "id": "BritishShorthair/Cream/Grown/Neat",
@@ -2052,6 +2052,132 @@
       "maxCentroidShift1xPx": 0.0061,
       "minAlphaIoU": 0.993851,
       "maxMeanRGB": 2.893
+    },
+    {
+      "id": "NorwegianForestCat/Brown/Young/Overgrown",
+      "pages": 3,
+      "MiB": 40.0684,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0204,
+      "minAlphaIoU": 0.992569,
+      "maxMeanRGB": 3.7508
+    },
+    {
+      "id": "NorwegianForestCat/Brown/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 45.9589,
+      "peakParts": 32,
+      "maxCentroidShift1xPx": 0.024,
+      "minAlphaIoU": 0.992594,
+      "maxMeanRGB": 3.3992
+    },
+    {
+      "id": "NorwegianForestCat/Red/Young/Overgrown",
+      "pages": 3,
+      "MiB": 40.0684,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0204,
+      "minAlphaIoU": 0.992569,
+      "maxMeanRGB": 3.7065
+    },
+    {
+      "id": "NorwegianForestCat/Red/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 45.9589,
+      "peakParts": 32,
+      "maxCentroidShift1xPx": 0.024,
+      "minAlphaIoU": 0.992594,
+      "maxMeanRGB": 3.3208
+    },
+    {
+      "id": "NorwegianForestCat/Silver/Young/Overgrown",
+      "pages": 3,
+      "MiB": 40.0684,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0204,
+      "minAlphaIoU": 0.992569,
+      "maxMeanRGB": 4.096
+    },
+    {
+      "id": "NorwegianForestCat/Silver/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 45.9589,
+      "peakParts": 32,
+      "maxCentroidShift1xPx": 0.024,
+      "minAlphaIoU": 0.992594,
+      "maxMeanRGB": 3.7268
+    },
+    {
+      "id": "Persian/Black/Young/Overgrown",
+      "pages": 3,
+      "MiB": 34.4697,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0108,
+      "minAlphaIoU": 0.994887,
+      "maxMeanRGB": 1.8898
+    },
+    {
+      "id": "Persian/Black/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 43.7031,
+      "peakParts": 27,
+      "maxCentroidShift1xPx": 0.0083,
+      "minAlphaIoU": 0.994174,
+      "maxMeanRGB": 1.778
+    },
+    {
+      "id": "Persian/Blue/Young/Overgrown",
+      "pages": 3,
+      "MiB": 34.4697,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0108,
+      "minAlphaIoU": 0.994887,
+      "maxMeanRGB": 2.2993
+    },
+    {
+      "id": "Persian/Blue/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 43.7031,
+      "peakParts": 27,
+      "maxCentroidShift1xPx": 0.0083,
+      "minAlphaIoU": 0.994174,
+      "maxMeanRGB": 2.1499
+    },
+    {
+      "id": "Persian/Cream/Young/Overgrown",
+      "pages": 3,
+      "MiB": 34.4697,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0108,
+      "minAlphaIoU": 0.994887,
+      "maxMeanRGB": 2.6973
+    },
+    {
+      "id": "Persian/Cream/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 43.7031,
+      "peakParts": 27,
+      "maxCentroidShift1xPx": 0.0083,
+      "minAlphaIoU": 0.994174,
+      "maxMeanRGB": 2.4639
+    },
+    {
+      "id": "Persian/White/Young/Overgrown",
+      "pages": 3,
+      "MiB": 34.4697,
+      "peakParts": 1,
+      "maxCentroidShift1xPx": 0.0108,
+      "minAlphaIoU": 0.994887,
+      "maxMeanRGB": 3.2251
+    },
+    {
+      "id": "Persian/White/Grown/Overgrown",
+      "pages": 3,
+      "MiB": 43.7031,
+      "peakParts": 27,
+      "maxCentroidShift1xPx": 0.0083,
+      "minAlphaIoU": 0.994174,
+      "maxMeanRGB": 2.9058
     }
   ]
 }
