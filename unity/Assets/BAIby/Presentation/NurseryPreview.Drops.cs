@@ -222,6 +222,20 @@ namespace BAIby.Presentation
                         break;
                 }
 
+                // No spot clear of both: at least off the machines, near the pet (it goes see-through while over the pet).
+                if (!found)
+                {
+                    foreach (var at in PresentSpots)
+                    {
+                        var candidate = far > 0 ? Screen.width * at : Screen.width * (1 - at);
+                        if (!OnProp(candidate, y))
+                        {
+                            x = candidate;
+                            break;
+                        }
+                    }
+                }
+
                 presentSpot = new Vector2(x, y);
                 presentWantsPet = false;
                 // It trots up and stops beside the box, not on it: just outside the distance the box keeps from the pet, so
