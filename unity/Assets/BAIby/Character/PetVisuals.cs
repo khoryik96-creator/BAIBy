@@ -2250,6 +2250,12 @@ namespace BAIby.Character
                         share = Mathf.Min(share, ahead / ((max - start) * unit));
                     if ((start - min) * unit > 0)
                         share = Mathf.Min(share, behind / ((start - min) * unit));
+                    // and where it ends stays within the walk about's range
+                    float drift = sign * (end - start) * unit, from = sideShownX - sideHome;
+                    if (drift > 0)
+                        share = Mathf.Min(share, (walk - from) / drift);
+                    else if (drift < 0)
+                        share = Mathf.Min(share, (walk + from) / -drift);
                     share = Mathf.Min(1, share * .98f);
                     if (share < .34f)
                         continue;
