@@ -1,4 +1,4 @@
-# BAIBy · cat motion · 2× · 150 sets
+# BAIBy · cat motion · 2× · 176 sets
 
 [Full-size comparison](Comparison.png) · [Catalog](catalog.json) · [Verification](Checks.json)
 
@@ -160,6 +160,32 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 | Sphynx/Cream/Grown/Neat | 3 | 36.33 | 42 |
 | Sphynx/Gray/Young/Neat | 3 | 31.53 | 1 |
 | Sphynx/Gray/Grown/Neat | 3 | 37.43 | 39 |
+| Bengal/Brown/Young/Fluffy | 3 | 35.33 | 1 |
+| Bengal/Brown/Grown/Fluffy | 3 | 42.68 | 37 |
+| Bengal/Golden/Young/Fluffy | 3 | 34.30 | 1 |
+| Bengal/Golden/Grown/Fluffy | 3 | 39.15 | 36 |
+| Bengal/Silver/Young/Fluffy | 3 | 35.02 | 1 |
+| Bengal/Silver/Grown/Fluffy | 3 | 43.23 | 41 |
+| BritishShorthair/Blue/Young/Fluffy | 3 | 37.86 | 1 |
+| BritishShorthair/Blue/Grown/Fluffy | 3 | 47.25 | 43 |
+| BritishShorthair/Cream/Young/Fluffy | 3 | 39.22 | 1 |
+| BritishShorthair/Cream/Grown/Fluffy | 3 | 47.98 | 47 |
+| BritishShorthair/Silver/Young/Fluffy | 3 | 38.27 | 1 |
+| BritishShorthair/Silver/Grown/Fluffy | 3 | 47.25 | 38 |
+| MaineCoon/Brown/Young/Fluffy | 3 | 37.38 | 1 |
+| MaineCoon/Brown/Grown/Fluffy | 3 | 47.25 | 46 |
+| MaineCoon/Red/Young/Fluffy | 3 | 37.63 | 1 |
+| MaineCoon/Red/Grown/Fluffy | 3 | 47.25 | 43 |
+| MaineCoon/Silver/Young/Fluffy | 3 | 38.84 | 1 |
+| MaineCoon/Silver/Grown/Fluffy | 3 | 47.25 | 45 |
+| Ragdoll/Blue/Young/Fluffy | 3 | 35.43 | 1 |
+| Ragdoll/Blue/Grown/Fluffy | 3 | 46.88 | 33 |
+| Ragdoll/Lilac/Young/Fluffy | 3 | 34.38 | 1 |
+| Ragdoll/Lilac/Grown/Fluffy | 3 | 46.47 | 33 |
+| Ragdoll/Seal/Young/Fluffy | 3 | 35.22 | 1 |
+| Ragdoll/Seal/Grown/Fluffy | 3 | 47.22 | 34 |
+| RussianBlue/Blue/Young/Fluffy | 3 | 32.14 | 1 |
+| RussianBlue/Blue/Grown/Fluffy | 3 | 34.70 | 36 |
 
 Page memory is the sum of width × height × 4, once per page of one active set. The limit is 48 MiB. Standalone stills, shared props, staging, browser copies and mipmaps are outside that page metric. Disable mipmaps and power-of-two expansion. A reusable 680 × 480 RGBA buffer costs another 1.25 MiB. Release old sets and CPU copies promptly.
 
