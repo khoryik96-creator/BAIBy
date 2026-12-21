@@ -229,7 +229,7 @@
     {
       "id": "DomesticShorthair/Black/Grown/Fluffy",
       "pages": 3,
-      "MiB": 39.2449,
+      "MiB": 39.1457,
       "peakParts": 40,
       "maxCentroidShift1xPx": 0.0341,
       "minAlphaIoU": 0.992572,
@@ -240,14 +240,14 @@
       "pages": 3,
       "MiB": 34.1374,
       "peakParts": 1,
-      "maxCentroidShift1xPx": 0.0384,
+      "maxCentroidShift1xPx": 0.0381,
       "minAlphaIoU": 0.992596,
-      "maxMeanRGB": 3.1716
+      "maxMeanRGB": 3.1641
     },
     {
       "id": "DomesticShorthair/Cream/Grown/Fluffy",
       "pages": 3,
-      "MiB": 38.2385,
+      "MiB": 38.604,
       "peakParts": 40,
       "maxCentroidShift1xPx": 0.0374,
       "minAlphaIoU": 0.992215,
@@ -265,7 +265,7 @@
     {
       "id": "DomesticShorthair/Ginger/Grown/Fluffy",
       "pages": 3,
-      "MiB": 39.2838,
+      "MiB": 39.4436,
       "peakParts": 40,
       "maxCentroidShift1xPx": 0.0344,
       "minAlphaIoU": 0.992588,
@@ -283,7 +283,7 @@
     {
       "id": "DomesticShorthair/Gray/Grown/Fluffy",
       "pages": 3,
-      "MiB": 39.4937,
+      "MiB": 39.486,
       "peakParts": 39,
       "maxCentroidShift1xPx": 0.0344,
       "minAlphaIoU": 0.992597,
@@ -295,13 +295,13 @@
       "MiB": 34.546,
       "peakParts": 1,
       "maxCentroidShift1xPx": 0.0379,
-      "minAlphaIoU": 0.992559,
-      "maxMeanRGB": 3.0799
+      "minAlphaIoU": 0.992573,
+      "maxMeanRGB": 3.0713
     },
     {
       "id": "DomesticShorthair/White/Grown/Fluffy",
       "pages": 3,
-      "MiB": 38.402,
+      "MiB": 38.2149,
       "peakParts": 40,
       "maxCentroidShift1xPx": 0.0346,
       "minAlphaIoU": 0.991791,
