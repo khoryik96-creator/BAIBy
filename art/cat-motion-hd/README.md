@@ -10,9 +10,9 @@ This is a review branch. The Unity loader, live game and 1× graphics are unchan
 
 | Set | Pages | RGBA32 MiB | Most pieces in a frame |
 | --- | ---: | ---: | ---: |
-| BritishShorthair/Cream/Grown/Neat | 3 | 47.25 | 41 |
+| BritishShorthair/Cream/Grown/Neat | 3 | 47.97 | 41 |
 | BritishShorthair/Cream/Young/Neat | 3 | 38.23 | 1 |
-| BritishShorthair/Cream/Grown/Overgrown | 3 | 47.98 | 39 |
+| BritishShorthair/Cream/Grown/Overgrown | 3 | 48.00 | 39 |
 | BritishShorthair/Cream/Young/Overgrown | 3 | 39.36 | 1 |
 | DomesticShorthair/Black/Young/Neat | 3 | 34.13 | 1 |
 | DomesticShorthair/Black/Grown/Neat | 3 | 38.94 | 41 |

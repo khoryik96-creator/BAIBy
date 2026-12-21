@@ -4,7 +4,7 @@
     {
       "id": "BritishShorthair/Cream/Grown/Neat",
       "pages": 3,
-      "MiB": 47.25,
+      "MiB": 47.9688,
       "peakParts": 41,
       "maxCentroidShift1xPx": 0.0329,
       "minAlphaIoU": 0.991739,
@@ -22,7 +22,7 @@
     {
       "id": "BritishShorthair/Cream/Grown/Overgrown",
       "pages": 3,
-      "MiB": 47.9766,
+      "MiB": 48,
       "peakParts": 39,
       "maxCentroidShift1xPx": 0.0217,
       "minAlphaIoU": 0.99213,
