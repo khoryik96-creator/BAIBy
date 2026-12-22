@@ -760,6 +760,8 @@ namespace BAIby.Presentation
         // Every bottom sheet, so the stage can keep the baby or pet above whichever one is open.
         private readonly List<RectTransform> sheets = new List<RectTransform>();
         private readonly Vector3[] stageCorners = new Vector3[4];
+        private float stageBottom; // the open sheet's upper edge, in screen pixels
+        private float stageSide; // and its left edge: a wide window shows the room beside it
 
         // Tells the stage which part of the screen is open: above the tallest open sheet and below the header. The overlay
         // canvas reports corners in screen pixels.
@@ -775,8 +777,10 @@ namespace BAIby.Presentation
                     continue;
                 sheet.GetWorldCorners(stageCorners);
                 bottom = Mathf.Max(bottom, stageCorners[1].y);
+                stageSide = stageCorners[1].x;
             }
 
+            stageBottom = bottom;
             var top = (float)Screen.height;
             var over = logo != null && logo.Root.gameObject.activeInHierarchy ? logo.Root
                 : header != null && header.activeInHierarchy ? (RectTransform)header.transform : null;

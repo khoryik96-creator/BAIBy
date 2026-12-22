@@ -338,7 +338,7 @@ namespace BAIby.Presentation
         private static float PillWidth(Text label, float lead) => lead + TextWidth(label) + Px(12);
 
         // A label's single-line width at its own font size, ignoring best fit.
-        private static float TextWidth(Text label)
+        internal static float TextWidth(Text label)
         {
             if (string.IsNullOrEmpty(label.text))
                 return 0;

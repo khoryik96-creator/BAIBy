@@ -29,11 +29,12 @@ namespace BAIby.Presentation
         private float feelingBornAt;
         private float feelingQuietUntil;
 
-        // The bubble: its root is the tip of the tail, by the head.
+        // The bubble: its root is the tip of the tail, by the head. It floats above the head, or beside the face (feelingBeside).
         private RectTransform feeling;
         private RectTransform feelingBody;
-        private Image[] feelingPaper;
+        private Image[] feelingPaper; // the tail, the bubble and the patch where they meet
         private Text feelingText;
+        private bool feelingBeside;
 
         // A sleeping pet breathes out a slow drift of z's.
         private readonly List<(RectTransform Rect, Text Text, float Born)> sleepZs = new List<(RectTransform, Text, float)>();
@@ -103,14 +104,6 @@ namespace BAIby.Presentation
 
             var face = default(Rect);
             var show = wantedTile != null && !quiet && TryGetFace(out face);
-            // On a small screen the note at the top leaves no room over the head: the words wait until it has gone, so they
-            // never cover the face.
-            if (show && reminderHintSince >= 0 && HintLocal(new Vector2(face.center.x, face.yMax - 0.3f * face.height)).y > FeelingCeiling())
-            {
-                show = false;
-                feelingBornAt = now;
-            }
-
             if (feeling == null)
             {
                 if (!show)
@@ -118,9 +111,7 @@ namespace BAIby.Presentation
                 BuildFeeling();
             }
 
-            feeling.gameObject.SetActive(show);
-            if (show)
-                PlaceFeeling(face, now);
+            feeling.gameObject.SetActive(show && PlaceFeeling(face, now));
         }
 
         // The head of whoever is in the room, on screen (pixels). The drawings have room around them, so the head is a share
@@ -152,8 +143,9 @@ namespace BAIby.Presentation
             return safeArea.rect.yMax - over - 24 - FeelingTail - FeelingHeight;
         }
 
-        // Beside the head, on the side with more room, and kept on screen.
-        private void PlaceFeeling(Rect face, float now)
+        // Above the head, on the side with more room, and kept on screen; beside the face where the header would push it down onto
+        // the face. False while there is room for neither and a note is in the way: then the words wait until it has gone.
+        private bool PlaceFeeling(Rect face, float now)
         {
             feelingText.text = wantedWords;
             foreach (var paper in feelingPaper)
@@ -162,13 +154,41 @@ namespace BAIby.Presentation
             var side = face.center.x > Screen.width * 0.6f ? -1 : 1;
             var area = safeArea.rect;
             var tip = HintLocal(new Vector2(face.center.x + side * face.width * 0.42f, face.yMax));
-            tip.y = Mathf.Min(tip.y, FeelingCeiling());
-            // The bubble runs away from the head, and slides back over it as far as the screen's edge needs.
-            var left = side > 0 ? -FeelingPad - 14 : FeelingPad + 14 - width;
-            left = Mathf.Clamp(left, area.xMin + 18 - tip.x, area.xMax - 18 - width - tip.x);
-            left = Mathf.Clamp(left, FeelingPad + 14 - width, -FeelingPad - 14);
-            feelingBody.offsetMin = new Vector2(left, FeelingTail);
-            feelingBody.offsetMax = new Vector2(left + width, FeelingTail + FeelingHeight);
+            var cheek = HintLocal(new Vector2(face.center.x + side * face.width * 0.54f, face.center.y));
+            var ceiling = FeelingCeiling();
+            var covered = (tip.y - ceiling) / Mathf.Max(1, 2 * (tip.y - cheek.y)); // how much of the face it would hide
+            var room = side > 0 ? area.xMax - cheek.x : cheek.x - area.xMin;
+            feelingBeside = covered > (feelingBeside ? 0.2f : 0.3f) && room >= FeelingTail + width + 18;
+            if (covered > 0.3f && !feelingBeside && reminderHintSince >= 0)
+            {
+                feelingBornAt = now;
+                return false;
+            }
+
+            float left, foot;
+            Vector2 tail;
+            if (feelingBeside)
+            {
+                tip = new Vector2(cheek.x, Mathf.Min(cheek.y, ceiling + FeelingTail + FeelingHeight / 2));
+                left = side > 0 ? FeelingTail : -FeelingTail - width;
+                foot = -FeelingHeight / 2;
+                tail = new Vector2(side, 0);
+            }
+            else
+            {
+                tip.y = Mathf.Min(tip.y, ceiling);
+                // The bubble runs away from the head, and slides back over it as far as the screen's edge needs.
+                left = side > 0 ? -FeelingPad - 14 : FeelingPad + 14 - width;
+                left = Mathf.Clamp(left, area.xMin + 18 - tip.x, area.xMax - 18 - width - tip.x);
+                left = Mathf.Clamp(left, FeelingPad + 14 - width, -FeelingPad - 14);
+                foot = FeelingTail;
+                tail = Vector2.up;
+            }
+
+            feelingBody.offsetMin = new Vector2(left, foot);
+            feelingBody.offsetMax = new Vector2(left + width, foot + FeelingHeight);
+            feelingPaper[0].rectTransform.anchoredPosition = tail * FeelingTail;
+            feelingPaper[2].rectTransform.anchoredPosition = tail * (FeelingTail + 8);
             feeling.anchoredPosition = tip + new Vector2(0, Mathf.Sin(now * 2.2f) * 5);
 
             // It pops in with a little overshoot, then breathes; an urgent want wobbles now and then, to catch the eye.
@@ -179,6 +199,7 @@ namespace BAIby.Presentation
             var wobble = wantedUrgent ? Mathf.Sin(now * 18) * 5 * Mathf.Max(0, Mathf.Sin(now * 1.6f) - 0.6f) / 0.4f : 0;
             feeling.localRotation = Quaternion.Euler(0, 0, wobble);
             feeling.SetAsLastSibling();
+            return true;
         }
 
         // The tile for the lowest need on screen, when that need is low enough to ask for.

@@ -98,7 +98,8 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **Buttons:** `ActionButton` (Fern for the main action, Paper for the rest), `IconButton` and `ArtButton` for square
   ones, `Chunk` for a button you fill yourself. What cannot be pressed now loses its lip or fades.
 - **Tiles:** `CareTile` makes an action's tile and `TileFace` places its picture, its name, its small line and the bar of
-  the need it fills. A tile turns yellow when the little one asks for it and gets a "!" when its need is low.
+  the need it fills. In a low tile the picture stands beside the name, so it never shrinks to a speck. A tile turns yellow
+  when the little one asks for it and gets a "!" when its need is low.
 - **Choices:** `Segments` for two to six short choices (equal, unless a long word needs room from the short ones),
   `ChoiceRow` for a wide choice with its effects, `ListRow` for a row that opens something or carries a switch,
   `ChosenMark` for the tick on a chosen card.
@@ -138,8 +139,12 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   countdown or "2 left", Fern with **Now**, Berry with **Late**, Mist when used up until midnight. The next present shows
   as its picture and "1h 15m" under the stars.
 - **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern.
-- The care sheet sizes its tiles to the screen height, so the baby's face stays clear in short desktop windows. The speech
-  bubble keeps beside the head, and waits when a note at the top leaves it no room there.
+- The care sheet sizes its tiles to the screen height. Where a tall sheet still leaves the baby too little room, as in a
+  short desktop window, the camera steps back and the feet go behind the sheet (`NurseryVisuals.SetOpenBand`): the face
+  always shows. The speech bubble floats above the head. Where the header would push it onto the face it goes beside the
+  face, with its tail on its side, and it waits while a note leaves room for neither.
+- A **present** stands on the floor (`NurseryPreview.Drops`): beside the pet, or at the left of a baby's room, a little
+  nearer than the baby's feet.
 - The Talk sheet keeps its optional text field at the top, above the feeling chips, and rises over the on-screen keyboard
   while the field is focused on a phone.
 - A diaper change and a fish's Wipe glass share one kind of sheet: smudges on a pane, wiped by tap or swipe

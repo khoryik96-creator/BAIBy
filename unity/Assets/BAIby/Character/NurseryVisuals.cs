@@ -192,19 +192,48 @@ namespace BAIby.Character
             const float span = PoseCeiling + .06f - floor;
             var open = Mathf.Max(.25f, bandTop - bandBottom - .02f);
             var size = Mathf.Clamp(span / (2 * open), roomSize, roomSize * 1.32f);
-            // The floor lands on the band's bottom edge; the camera never rises above the room's centre, so the
-            // backdrop always covers the top of the screen.
-            var y = Mathf.Min(0, floor + size - bandBottom * 2 * size);
+            // The floor lands on the band's bottom edge.
+            PlaceCamera(size, floor + size - bandBottom * 2 * size);
+
+            // A tall sheet in a short window can leave this baby too little room even so. The camera steps back further, and
+            // what is still too much goes behind the sheet: the feet, never the face behind the header.
+            if (BabyTop() <= BandCeiling())
+                return;
+            size = Mathf.Clamp((BabyTop() - floor) / (2 * Mathf.Max(.05f, bandTop - bandBottom)), size, roomSize * 1.7f);
+            var y = floor + size - bandBottom * 2 * size;
+            PlaceCamera(size, y);
+            PlaceCamera(size, y + Mathf.Clamp(BabyTop() - BandCeiling(), 0, (BabyTop() - floor) * .4f));
+        }
+
+        // The camera never rises above the room's centre, so the backdrop always covers the top of the screen.
+        private void PlaceCamera(float size, float y)
+        {
             nurseryCamera.orthographicSize = size;
-            nurseryCamera.transform.localPosition = new Vector3(0, y, -10);
+            nurseryCamera.transform.localPosition = new Vector3(0, Mathf.Min(0, y), -10);
             Frame();
         }
+
+        // The top of the baby's head as it stands, sits or lies at its stage (no matter what it is doing), and the lower edge of
+        // the interface's top cards, both in the room.
+        private float BabyTop()
+        {
+            var pose = baby.gameObject.activeSelf ? PoseLayers()[targetStage * 2] : null;
+            return pose == null || pose.sprite == null ? float.MinValue
+                : QuiltSurface + (targetStage == 3 ? WalkerGround : 0) + pose.sprite.bounds.size.y * pose.transform.localScale.y + .06f;
+        }
+
+        private float BandCeiling() =>
+            nurseryCamera.transform.localPosition.y + (2 * bandTop - 1) * nurseryCamera.orthographicSize;
 
         // Hides the baby and its contact shade while a pet's room is shown. Toys and cues follow Present.
         public void SetBabyShown(bool shown)
         {
             if (baby.gameObject.activeSelf != shown)
+            {
                 baby.gameObject.SetActive(shown);
+                ApplyOpenBand();
+            }
+
             if (shade.gameObject.activeSelf != shown)
                 shade.gameObject.SetActive(shown);
             if (healthBubble.Root.gameObject.activeSelf != shown)
@@ -223,7 +252,13 @@ namespace BAIby.Character
             bool canWalk = false)
         {
             this.adopted = adopted;
-            targetStage = canWalk ? 3 : canCrawl ? 2 : canSitAndReach ? 1 : 0;
+            int stage = canWalk ? 3 : canCrawl ? 2 : canSitAndReach ? 1 : 0;
+            if (stage != targetStage)
+            {
+                targetStage = stage;
+                ApplyOpenBand();
+            }
+
             if (!hasPresented)
             {
                 stageBlend = targetStage;
@@ -956,7 +991,7 @@ namespace BAIby.Character
         private void Update()
         {
             if (!Mathf.Approximately(aspect, nurseryCamera.aspect))
-                Frame();
+                ApplyOpenBand();
             UpdateTheme();
 
             var now = Time.unscaledTime;

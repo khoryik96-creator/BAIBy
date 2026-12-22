@@ -23,7 +23,7 @@ namespace BAIby.Presentation
         private float presentCheckIn;
         private int presentSlot = -1;
         // In a pet's room the present sits on the floor beside the pet (which trots over to it, as if it had just
-        // brought it); this is that spot on screen, or null for the old place at the side of the room.
+        // brought it); this is that spot on screen, or null for its place at the side of the room (PresentAside).
         private Vector2? presentSpot;
         private bool presentWantsPet;
         private readonly List<Rect> presentProps = new List<Rect>(); // the machines' screen rects, kept off
@@ -45,7 +45,7 @@ namespace BAIby.Presentation
 
         private void BuildPresent()
         {
-            var rect = Box("Present", safeArea, new Vector2(0.13f, 0.5f), new Vector2(0.13f, 0.5f),
+            var rect = Box("Present", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(-Px(38), -Px(38)), new Vector2(Px(38), Px(38)));
             // The drawn present (PresentEveryday or PresentRare); the hello gift is the everyday box with a paw badge.
             presentBox = rect.gameObject.AddComponent<Image>();
@@ -132,7 +132,7 @@ namespace BAIby.Presentation
                 var rect = (RectTransform)present.transform;
                 var hop = new Vector2(0, Mathf.Abs(Mathf.Sin(t * 2.4f)) * Px(10));
                 KeepPresentBesidePet();
-                rect.anchoredPosition = presentSpot.HasValue ? HintLocal(presentSpot.Value) + hop : hop;
+                rect.anchoredPosition = HintLocal(presentSpot ?? PresentAside()) + hop;
                 rect.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.7f) * 6);
             }
         }
@@ -178,6 +178,20 @@ namespace BAIby.Presentation
         private float PresentFloor(Rect pet) => Mathf.Clamp((petStage.TryGetFloorScreenY(out var floor) ? floor : pet.yMin) + ScreenPx(40),
             Screen.height * 0.34f, Screen.height * 0.78f);
 
+        // Where it goes with no pet to stand by: at the left of the room. By a baby it stands on the floor, a little nearer
+        // than the baby's feet and above the sheet, or beside the sheet where a wide window shows the floor there; by a fish it
+        // floats outside the tank.
+        private Vector2 PresentAside()
+        {
+            var x = Screen.width * 0.13f;
+            if (view == HouseholdView.PetRoom || !nursery.TryGetBabyScreenRect(out var baby))
+                return new Vector2(x, Screen.height * 0.5f);
+            var unit = safeArea.lossyScale.x * Px(1);
+            var floor = baby.yMin + 26 * unit;
+            return stageSide >= 78 * unit ? new Vector2(Mathf.Min(x, stageSide / 2), floor)
+                : new Vector2(x, Mathf.Max(floor, stageBottom + 36 * unit));
+        }
+
         // How far from the pet's middle (its body, TryGetBodyScreenRect) the present stands so it is beside the pet, not on it.
         private static float PresentClear(Rect pet) => pet.width * 0.42f + ScreenPx(44);
 
@@ -200,7 +214,6 @@ namespace BAIby.Presentation
         {
             presentSpot = null;
             presentFade.alpha = 1;
-            var rect = (RectTransform)present.transform;
             var state = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
             presentWantsPet = state != null && state.Species != Species.Fish;
             if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetBodyScreenRect(out var pet))
@@ -253,9 +266,6 @@ namespace BAIby.Presentation
                     keep = Mathf.Max(keep, PresentClear(new Rect(0, 0, sideWidth, pet.height)));
                 petStage.WalkToward(new Vector2(x + beside * (keep + ScreenPx(8)), y));
             }
-
-            var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);
-            rect.anchorMin = rect.anchorMax = anchor;
         }
 
         // Where along the floor a present may go on the pet's right, as fractions of the screen's width (mirrored for the
