@@ -69,7 +69,7 @@ namespace BAIby.Presentation
                 case ShopResult.Bought:
                     shopPanel.Feedback.text = item.Kind == ShopKind.Outfit
                         ? $"The {item.Name} is yours! Find it in Style, under More."
-                        : $"The {item.Name} is yours! Choose it in a pet's Decor.";
+                        : $"The {item.Name} is yours! Pick it in a pet's Style tab, under Room.";
                     Sfx("levelup", 0.8f);
                     FloatHearts(8, "Star");
                     UpdateStarPill();
@@ -119,7 +119,7 @@ namespace BAIby.Presentation
                 var content = page.Content;
                 level = new LevelCard("Shop", content, 8);
                 Section(content, "Baby outfits", "Wear them in Style", OutfitsTop);
-                Section(content, "Pet collars", "Pick them in a pet's Decor", CollarsTop);
+                Section(content, "Pet collars", "Pick them in a pet's Style", CollarsTop);
                 int outfits = 0, collars = 0, outfitCount = 0;
                 foreach (var item in StarShop.Items)
                     outfitCount += item.Kind == ShopKind.Outfit ? 1 : 0;

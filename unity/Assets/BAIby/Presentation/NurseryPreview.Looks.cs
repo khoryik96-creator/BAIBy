@@ -73,7 +73,7 @@ namespace BAIby.Presentation
             var pack = CosmeticCatalog.PackForProduct(productId);
             looksPanel.Show(Owned, playtest);
             looksPanel.Feedback.text = adding
-                ? $"{pack?.Title} added for testing. Find it in Style, Decor or a cat's room."
+                ? $"{pack?.Title} added for testing. Find it under Style, in Outfit or Room."
                 : $"{pack?.Title} removed. Anything chosen from it stays saved and shows the free look until it's back.";
         }
 
