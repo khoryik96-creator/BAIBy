@@ -10,7 +10,8 @@ namespace BAIby.Presentation
 
         private sealed class DiaperPanel
         {
-            private const float HitRadius = 33;
+            private const float HitRadius = 42;
+            private const float Height = 494;
             private static readonly Vector2[] SpotCenters =
             {
                 new Vector2(.24f, .42f),
@@ -36,12 +37,10 @@ namespace BAIby.Presentation
             {
                 Root = content.parent.gameObject;
                 this.change = change;
-                Label("Diaper title", content, "Diaper cleanup", 36, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 328), Vector2.right, new Vector2(0, 374), FontStyle.Bold);
-                Label("Diaper instructions", content, "Tap or swipe across all three spots.", 23, Secondary,
-                    TextAnchor.MiddleLeft, new Vector2(0, 301), Vector2.right, new Vector2(0, 332));
-                mat = Box("Diaper wipe mat", content, Vector2.zero, Vector2.right,
-                    new Vector2(0, 129), new Vector2(0, 298));
+                SheetTitle("Diaper title", content, "Diaper cleanup", "Cancel diaper", close);
+                Feedback = SheetNote("Diaper feedback", content, 76, 112);
+                mat = Box("Diaper wipe mat", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(mat, 0, 1, 122, 390);
                 var image = Surface(mat, Mist);
                 SoftShapes.Radius(image, Px(20));
                 var illustration = Resources.Load<Sprite>("BAIby/Baby/CleanupMat");
@@ -50,6 +49,7 @@ namespace BAIby.Presentation
                     image.sprite = illustration;
                     image.type = Image.Type.Simple;
                     image.color = Color.white;
+                    image.preserveAspect = true;
                 }
                 else
                 {
@@ -66,15 +66,14 @@ namespace BAIby.Presentation
                     spots[i] = AddSpot(i);
                 // A hand sweeping across the spots until the first wipe.
                 hint = mat.gameObject.AddComponent<SwipeHint>();
-                hint.Bind(mat, Icon("Pet"), new Vector2(.18f, .45f), new Vector2(.82f, .55f));
+                hint.Bind(mat, Art("Finger"), new Vector2(.18f, .45f), new Vector2(.82f, .55f));
 
-                Feedback = Label("Diaper feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 98), Vector2.right, new Vector2(0, 126));
-                var cancel = ActionButton("Cancel", content, 0, .245f, 7, 95, close, Mist, Ink);
-                cancel.name = "Cancel diaper";
-                StartControl = ActionButton("Quick change", content, .245f, .68f, 7, 95, Complete, Mist, Ink);
-                finish = ActionButton("Done", content, .68f, 1, 7, 95, Finish, Fern, Color.white);
+                StartControl = ActionButton("Quick change", content, 0, 0.5f, 0, 0, Complete, Paper, Ink);
+                PlaceFromTop((RectTransform)StartControl.transform, 0, 0.5f, 406, 490, 3, 8);
+                finish = ActionButton("Done", content, 0.5f, 1, 0, 0, Finish, Fern, Ink);
+                PlaceFromTop((RectTransform)finish.transform, 0.5f, 1, 406, 490, 8, 3);
                 finish.name = "Finish diaper";
+                SetSheetHeight(content, Height);
                 ResetActivity();
             }
 
@@ -96,7 +95,7 @@ namespace BAIby.Presentation
             {
                 var center = SpotCenters[index];
                 var spot = Box($"Diaper spot {index + 1}", mat, center, center,
-                    new Vector2(-35, -35), new Vector2(35, 35));
+                    new Vector2(-44, -44), new Vector2(44, 44));
                 var mark = Surface(spot, spotArtwork != null ? Color.white : new Color32(145, 91, 54, 255));
                 mark.sprite = spotArtwork;
                 mark.preserveAspect = true;
@@ -137,6 +136,7 @@ namespace BAIby.Presentation
             private void ShowProgress()
             {
                 Feedback.text = remaining == 0 ? "All clean. Tap Done to finish."
+                    : remaining == spots.Length ? "Swipe across all three spots."
                     : $"{spots.Length - remaining} of {spots.Length} spots cleaned";
             }
 

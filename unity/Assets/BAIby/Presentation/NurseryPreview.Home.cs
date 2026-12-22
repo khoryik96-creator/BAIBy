@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using BAIby.Application;
+using BAIby.Character;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -21,6 +22,7 @@ namespace BAIby.Presentation
         private Image homeDot;
         private Button switchChip;
         private Text switchLabel;
+        private Image switchFace;
         private Button backToHome;
         private HomePanel home;
         private GoodbyePanel goodbye;
@@ -70,66 +72,108 @@ namespace BAIby.Presentation
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", launch);
         }
 
-        // The switch pill sits in the heading row of whichever room's sheet is open (UpdateHouseholdChips moves it).
-        private void BuildSwitchChip(RectTransform heading)
+        // The chips at the right of a room's title: the other companion's face, and today's goals (NurseryPreview.GoalGuide).
+        // They sit in whichever room's sheet is open (UpdateHouseholdChips moves them).
+        private void BuildHeadingChips(RectTransform heading)
         {
-            switchChip = ActionButton("Switch companion", heading, 0, 1, 0, 0, SwitchToNext, Mist, Ink);
-            SoftShapes.Pill(switchChip.image);
-            switchLabel = switchChip.GetComponentInChildren<Text>();
-            switchLabel.rectTransform.offsetMin = new Vector2(Px(10), 0);
-            switchLabel.rectTransform.offsetMax = new Vector2(-Px(10), 0);
-            FitText(switchLabel, 16, 22);
+            switchChip = Chunk("Switch companion", heading, SwitchToNext, Paper);
+            switchChip.image.raycastPadding += new Vector4(-6, 0, -6, 0);
+            var window = Box("Switch Window", switchChip.transform, Vector2.zero, Vector2.one, new Vector2(10, 9), new Vector2(-10, -9));
+            window.gameObject.AddComponent<RectMask2D>();
+            switchFace = Surface(Box("Switch Face", window, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-46, -92),
+                new Vector2(46, 0)), Color.white);
+            switchFace.preserveAspect = true;
+            var badge = Surface(Box("Switch Badge", switchChip.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-28, -14),
+                new Vector2(10, 24)), Azure);
+            SoftShapes.Disc(badge);
+            Edge(badge, 2);
+            IconAt("Switch Icon", badge.transform, "Swap", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 24);
+            // Who it switches to, in words, for whoever cannot see the face.
+            switchLabel = Label("Switch Label", switchChip.transform, "", 24, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                Vector2.zero);
+            switchLabel.enabled = false;
             switchChip.gameObject.SetActive(false);
+
+            goalsChip = HeadingChip("Goals chip", heading, TapGoalsChip, Butter, "Present", out goalsLabel);
+            goalsArt = goalsChip.transform.Find("Goals chip Art").GetComponent<Image>();
+            goalsChip.gameObject.SetActive(false);
         }
+
+        private const float HeadingChipLead = 78;
+
+        // A chip at the right of a sheet's title: a picture and a few words.
+        private static Button HeadingChip(string objectName, Transform heading, Action tap, Color ground, string art, out Text label)
+        {
+            var chip = Chunk(objectName, heading, tap, ground);
+            SoftShapes.Pill(chip.image);
+            ArtAt(objectName + " Art", chip.transform, art, new Vector2(0, 0.5f), new Vector2(44, 1), 52);
+            label = Label(objectName + " Label", chip.transform, "", 28, Ink, TextAnchor.MiddleLeft, new Vector2(HeadingChipLead, 0),
+                Vector2.one, Vector2.zero, FontStyle.Bold);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return chip;
+        }
+
+        private static float HeadingChipWidth(Text label) => PillWidth(label, HeadingChipLead) + 4;
+
+        // A companion's picture as it looks now, with its own hair, coat and outfit.
+        private Sprite CompanionPortrait(HouseholdCompanion companion) =>
+            companion?.PetState != null ? PetPortrait(companion.PetState)
+            : companion?.State != null ? BabyPortrait(companion.State) : null;
+
+        private Sprite BabyPortrait(BabyState state) =>
+            nursery.PhotoSprite(ShownLook(state.Appearance), (int)HouseholdRules.StageOf(state), false);
 
         private void BuildHome()
         {
-            home = new HomePanel(HomePage(), ShowActiveCompanion, OpenCompanion, StartAdoption,
-                slot => RequestGate(() => AskGoodbye(slot)),
-                OpenJournal, AskWake, () => RequestGate(ShowMoreRooms), () => RequestGate(ShowSettings), ShowGoals, ToggleSound, OpenShop);
-            goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, 340), ShowHome, ContinueGoodbye, ConfirmGoodbye);
+            BuildPageLayer();
+            home = new HomePanel(this, new Page("Home Panel", pageLayer, "Home Feedback"));
+            BuildJourney();
+            BuildShopPanel();
+            BuildPremiumPanel();
+            BuildWish();
+            BuildMenu();
+            goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, GoodbyePanel.Height), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
             BuildAdoptionPanels();
             BuildPetRoom();
-            home.PetPortrait = PetPortrait;
         }
 
-        // Home is a page on the cream ground over the whole screen; its content scrolls when there are many rooms.
-        private RectTransform HomePage()
+        // The room a companion is in: a baby's own nursery, or the pets' room.
+        private Sprite RoomPicture(HouseholdCompanion companion)
         {
-            var root = Box("Home Panel", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Surface(Box("Home Ground", root, Vector2.zero, Vector2.one, new Vector2(-800, -800), new Vector2(800, 800)), Cream);
-            var viewport = Box("Home Viewport", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var catcher = Surface(viewport, Color.clear);
-            catcher.raycastTarget = true;
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var content = Box("Content", viewport, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                new Vector2(-StackWidth / 2, -1200), new Vector2(StackWidth / 2, 0));
-            content.pivot = new Vector2(0.5f, 1);
-            var scroll = root.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = content;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Elastic;
-            scroll.scrollSensitivity = 30;
-            scroll.inertia = true;
-            return content;
+            var theme = ShownTheme(companion.State?.NurseryTheme ?? household.PetRoomTheme);
+            return Resources.Load<Sprite>("BAIby/Nursery/" + (NurseryVisuals.ThemeArtName(theme) ?? "Backdrop"));
         }
 
         // Shows the chosen view's trays and hides the others. The nursery's own panels follow activePanel.
+        // The view that was last laid out.
+        private HouseholdView viewShown = HouseholdView.Adoption;
+
         private void ApplyHouseholdView()
         {
             var nurseryShown = view == HouseholdView.Nursery && session?.State != null;
-            header.SetActive(view == HouseholdView.Nursery || view == HouseholdView.Adoption || view == HouseholdView.Choose ||
-                view == HouseholdView.PetAdoption || view == HouseholdView.PetRoom || view == HouseholdView.Rescue ||
-                view == HouseholdView.HomeReady || view == HouseholdView.Wish);
+            var choosing = view == HouseholdView.Adoption || view == HouseholdView.Choose;
+            var newHome = household == null || household.Companions.Count == 0;
+            logo.Root.gameObject.SetActive(choosing && newHome);
+            header.SetActive(view == HouseholdView.Nursery || choosing && !newHome || view == HouseholdView.PetAdoption ||
+                view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.HomeReady);
             welcome.SetActive(view == HouseholdView.Adoption);
             backToHome.gameObject.SetActive(view == HouseholdView.Adoption && household != null &&
                 household.Companions.Count > 0);
-            home.Root.SetActive(view == HouseholdView.Home);
+            if (IsPage(view))
+                pageBehind = view;
+            else if (!IsSheet(view))
+                pageBehind = HouseholdView.Nursery;
+            // What care earned or a reminder belongs to the room it was said in.
+            if (view != HouseholdView.Nursery && view != HouseholdView.PetRoom)
+                HideReminderHint();
+            if (view != viewShown)
+                ClearFloating();
+            viewShown = view;
+            home.Root.SetActive(PageShown(HouseholdView.Home));
             goodbye.Root.SetActive(view == HouseholdView.Goodbye);
             ApplyRoomPanels();
+            ApplyPages();
             UpdatePanelVisibility(nurseryShown);
             if (!nurseryShown)
                 HideHealthChip();
@@ -141,14 +185,25 @@ namespace BAIby.Presentation
             homeChip.gameObject.SetActive(visible);
             starPill.gameObject.SetActive(visible);
             UpdateStarPill();
-            wake.gameObject.SetActive(!visible);
             var next = visible ? NextCompanion() : null;
             switchChip.gameObject.SetActive(next != null);
             if (next != null)
+            {
                 switchLabel.text = "Switch to " + next.Name;
+                switchFace.sprite = CompanionPortrait(next);
+                switchFace.enabled = switchFace.sprite != null;
+            }
+
+            // A new sound's chip takes the goals' place in the nursery until it is answered.
+            goalsChip.gameObject.SetActive(visible && !(view == HouseholdView.Nursery && session?.State?.HasPendingNewSound == true));
+            ShowGoalsChip();
             var heading = view == HouseholdView.PetRoom ? petHead : careHead;
             if (heading != null && switchChip.transform.parent != heading)
+            {
                 switchChip.transform.SetParent(heading, false);
+                goalsChip.transform.SetParent(heading, false);
+            }
+
             homeDot.gameObject.SetActive(visible && AnotherNeedsAttention());
         }
 
@@ -413,34 +468,33 @@ namespace BAIby.Presentation
             }
         }
 
-        // A short, warm line for a Home card. needsCare tints its dot.
-        private static string MoodLine(BabyState state, out bool needsCare)
+        // How a little one is, in the two words that fit beside their name on Home. needsCare turns the dot from green.
+        private static string MoodWord(BabyState state, out bool needsCare)
         {
             const double low = 45;
             needsCare = true;
             switch (state.Care.Condition)
             {
-                case CareCondition.Sick: return "Poorly, would love the doctor";
-                case CareCondition.UnderTheWeather: return "A bit under the weather";
-                case CareCondition.Recovering: return "Getting better";
+                case CareCondition.Sick: return "Poorly";
+                case CareCondition.UnderTheWeather: return "Unwell";
+                case CareCondition.Recovering: return "On the mend";
             }
 
             if (state.Health < low)
-                return "Looking a little pale";
+                return "A bit pale";
             if (state.Cleanliness < low)
-                return "Ready for a fresh diaper";
+                return ToddlerChapter.IsToddler(state) || KidChapter.IsLittleKid(state) || SchoolChapter.IsSchoolKid(state) ||
+                    TeenChapter.IsTeen(state) ? "Bath time" : "Diaper time";
             if (state.Energy < low)
-                return "Getting sleepy";
+                return "Sleepy";
             if (state.Satiety < low)
-                return "A little hungry";
+                return "Hungry";
             if (state.Comfort < low)
-                return "Would love a cuddle";
+                return "Cuddle time";
 
             needsCare = false;
-            return "Happy and content";
+            return "Happy";
         }
-
-        private static Sprite Portrait(BabyStage stage) => Resources.Load<Sprite>("BAIby/Baby/" + stage);
 
         // Positions a rect by distances from its parent's top edge.
         private static void PlaceFromTop(RectTransform rect, float left, float right, float top, float bottom,
@@ -452,539 +506,533 @@ namespace BAIby.Presentation
             rect.offsetMax = new Vector2(-insetRight, -top);
         }
 
-
-        // Home: "Your home" and the rooms in use, the Grown-ups gear, two columns of companion cards (a round pastel
-        // portrait, name, stage and day, a mood pill and Visit), the "Your home is full" row and the keepsakes.
+        // Home: the family together in their own rooms, today's goals, and room for one more. Who needs something reads at a
+        // glance: each one wears a name tag with a word and a dot.
         private sealed partial class HomePanel
         {
-            private (Image Pill, Text Label, Image Mark) progressChip;
-            private TodayCard today;
-            private const float TopPad = 30;
-            private const float CardHeight = 536;
-            private const float Gap = 22;
-            private const float Inner = 26;
+            private const float TopPad = PageHead.Top;
+            private const float ChipSize = StarChip.Size;
+            // The space between two cards; a card that stands on a lip needs that much more under it.
+            private const float Gap = 24;
+            private const float FamilyHeight = 416;
+            private const float FamilyLip = 5;
+            // How far above their card's foot the little ones stand; their name tags sit just in front of their feet.
+            private const float Floor = 92;
+            private const float TagHeight = 68;
 
+            private readonly NurseryPreview game;
+            private readonly Page page;
             private readonly RectTransform content;
             private readonly RectTransform cards;
-            private readonly RectTransform headingArea;
-            private readonly Button close;
-            private readonly RectTransform full;
-            private readonly Text fullDetail;
-            private readonly RectTransform kept;
-            private readonly Text keepsakes;
-            private readonly Text rooms;
+            private readonly Text heading;
+            private readonly Text residents;
+            private readonly StarChip stars;
+            private readonly Image soundIcon;
             private readonly Text playtestBadge;
             private readonly RectTransform playtestChip;
             private readonly RectTransform founderChip;
             private readonly Text founderBadge;
-            private readonly Action<int> open;
-            private readonly Action adopt;
-            private readonly Action<int> farewell;
-            private readonly Action<int> journal;
-            private readonly Action<int> wake;
-            private readonly List<CardDetails> companionCards = new List<CardDetails>();
+            private readonly TodayCard today;
+            private readonly RectTransform full;
+            private readonly Text fullDetail;
+            private readonly RectTransform kept;
+            private readonly RectTransform keptFaces;
+            private readonly List<Resident> family = new List<Resident>();
 
-            public GameObject Root { get; }
-            public Text Feedback { get; }
+            public GameObject Root => page.Root;
+            public Text Feedback => page.Feedback;
 
-            private readonly Button sound;
-            private readonly Image soundIcon;
-
-            public HomePanel(RectTransform content, Action closeHome, Action<int> open, Action adopt, Action<int> farewell,
-                Action<int> journal, Action<int> wake, Action moreRooms, Action settings, Action goals, Action toggleSound,
-                Action shop)
+            // One of the family on screen: what changes while Home is open.
+            private sealed class Resident
             {
-                this.content = content;
-                this.open = open;
-                this.adopt = adopt;
-                this.farewell = farewell;
-                this.journal = journal;
-                this.wake = wake;
-                Root = content.parent.parent.gameObject;
+                public int Slot;
+                public bool Alone;
+                public float Room;
+                public Image Portrait;
+                public RectTransform Tag;
+                public Image Dot;
+                public Text Name;
+                public Text Word;
+                public GameObject New;
+            }
 
-                close = IconButton("Close home", content, "Back", closeHome, Paper);
-                PlaceFromTop((RectTransform)close.transform, 0, 0, TopPad, TopPad + 82, 0, -82);
-                headingArea = Box("Home Heading Area", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                // Three header icons leave less room: the heading shrinks to one line rather than wrap.
-                FitText(Label("Home Heading", headingArea, "Your home", 55, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 34), Vector2.one, Vector2.zero, FontStyle.Bold), 36, 55);
-                rooms = Label("Home Rooms", headingArea, "", 26, Secondary, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.right, new Vector2(0, 34));
+            public HomePanel(NurseryPreview game, Page page)
+            {
+                this.game = game;
+                this.page = page;
+                content = page.Content;
 
-                // The shop for accessories and looks; the caller puts it behind the parental gate.
-                var shopButton = IconButton("Home shop", content, "Shop", shop, Paper);
-                PlaceFromTop((RectTransform)shopButton.transform, 1, 1, TopPad, TopPad + 82, -3 * 82 - 2 * Gap, 2 * 82 + 2 * Gap);
+                heading = Label("Home Heading", content, "Your home", 55, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero, FontStyle.Bold);
+                FitText(heading, 36, 55);
+                residents = FromTop(Label("Home Rooms", content, "", 27, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero), 0, 1, TopPad + ChipSize + 4, TopPad + ChipSize + 42);
 
+                // Household settings sit behind the parental gate; they hold Restore purchases.
+                var grownUps = IconButton("Household settings", content, "Lock", () => game.RequestGate(game.ShowSettings), Paper);
+                Place((RectTransform)grownUps.transform, Vector2.one, new Vector2(0, -TopPad), new Vector2(ChipSize, ChipSize));
                 // Sound on or off: no gate, anyone may quieten the game.
-                sound = IconButton("Home sound", content, "Sound", toggleSound, Paper);
-                PlaceFromTop((RectTransform)sound.transform, 1, 1, TopPad, TopPad + 82, -2 * 82 - Gap, 82 + Gap);
-                soundIcon = sound.transform.Find("Home sound Icon")?.GetComponent<Image>();
-
-                // Household settings sit behind the parental gate; they hold Restore Purchases.
-                var grownUps = IconButton("Household settings", content, "Gear", settings, Paper);
-                PlaceFromTop((RectTransform)grownUps.transform, 1, 1, TopPad, TopPad + 82, -82, 0);
-
-                // The carer level and stars; tapping opens today's goals (no gate: it is the player's own progress).
-                progressChip = Pill("Home progress", content, "", Butter, ButterInk, ButterInk, "Star");
-                var chipRoot = (RectTransform)progressChip.Pill.transform;
-                chipRoot.anchorMin = chipRoot.anchorMax = new Vector2(1, 1);
-                chipRoot.pivot = new Vector2(1, 1);
-                var chipButton = chipRoot.gameObject.AddComponent<Button>();
-                chipButton.targetGraphic = progressChip.Pill;
-                progressChip.Pill.raycastTarget = true;
-                chipButton.onClick.AddListener(() => goals());
-                SoftShapes.Lift(chipRoot.gameObject);
-                // The Today card carries the level, stars and goals now; the chip stays built for older layouts.
-                chipRoot.gameObject.SetActive(false);
-                today = new TodayCard(content, goals);
+                var sound = IconButton("Home sound", content, "Sound", game.ToggleSound, Paper);
+                Place((RectTransform)sound.transform, Vector2.one, new Vector2(-ChipSize - 14, -TopPad), new Vector2(ChipSize, ChipSize));
+                soundIcon = sound.transform.Find("Home sound Icon").GetComponent<Image>();
+                stars = new StarChip("Home progress", content, game.ShowGoals);
 
                 playtestChip = Box("Home playtest chip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                SoftShapes.Pill(Surface(playtestChip, FernSoft));
-                playtestBadge = Label("Home playtest badge", playtestChip, "Playtest unlocks", 20, FernDeep,
-                    TextAnchor.MiddleCenter, new Vector2(Px(10), 0), Vector2.one, new Vector2(-Px(10), 0), FontStyle.Bold);
-                playtestChip.gameObject.SetActive(false);
-
-                // The Founder pack's badge: a small butter chip on the household card, for grown-ups who support the game.
+                playtestBadge = Badge(playtestChip, "Home playtest badge", "Playtest unlocks", FernSoft);
+                // The Founder pack's badge, for grown-ups who support the game.
                 founderChip = Box("Home founder chip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                SoftShapes.Pill(Surface(founderChip, Butter));
-                founderBadge = Label("Home founder badge", founderChip, "Founder", 20, ButterInk,
-                    TextAnchor.MiddleCenter, new Vector2(Px(10), 0), Vector2.one, new Vector2(-Px(10), 0), FontStyle.Bold);
-                founderChip.gameObject.SetActive(false);
+                founderBadge = Badge(founderChip, "Home founder badge", "Founder", Butter);
 
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                today = new TodayCard(content, game.ShowGoals);
 
+                // Every room taken: a quiet card that only informs, with a small way to more rooms behind the gate.
                 full = Box("Home full", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Card(full, Paper, Px(22), 0.06f);
-                var fullIcon = Box("Home full Icon", full, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
-                    new Vector2(Px(16), -Px(24)), new Vector2(Px(16) + Px(48), Px(24)));
-                SoftShapes.Radius(Surface(fullIcon, Lilac), Px(16));
-                IconAt("Icon", fullIcon, "HomeAdd", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(24));
-                var textLeft = Px(16) + Px(48) + Px(14);
-                var fullTitle = Label("Home full Title", full, "Your home is full", 31, Ink, TextAnchor.LowerLeft,
-                    new Vector2(textLeft, 0), Vector2.one, new Vector2(-190, -24), FontStyle.Bold);
-                fullTitle.rectTransform.anchorMin = new Vector2(0, 0.62f);
-                FitText(fullTitle, 24, 31);
-                fullDetail = Label("Home full Detail", full, "", 24, Secondary, TextAnchor.UpperLeft,
-                    new Vector2(textLeft, 18), new Vector2(1, 0.62f), new Vector2(-190, -4));
-                FitText(fullDetail, 15, 24);
-                // A small, quiet link behind the parental gate. Nothing like it appears in a care flow.
-                var more = ActionButton("More rooms", full, 1, 1, 0, 0, moreRooms, Color.clear, Fern);
-                var moreRect = (RectTransform)more.transform;
-                moreRect.anchorMin = new Vector2(1, 0.5f);
-                moreRect.anchorMax = new Vector2(1, 0.5f);
-                moreRect.offsetMin = new Vector2(-180, -41);
-                moreRect.offsetMax = new Vector2(-10, 41);
+                Quiet(full);
+                ArtAt("Home full Art", full, "House", new Vector2(0, 0.5f), new Vector2(66, 0), 88);
+                var fullTitle = Label("Home full Title", full, "Your home is full", 33, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero, FontStyle.Bold);
+                FitText(fullTitle, 26, 33);
+                PlaceFromTop(fullTitle.rectTransform, 0, 1, 20, 64, 122, 238);
+                fullDetail = Label("Home full Detail", full, "", 24, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(fullDetail, 21, 24);
+                PlaceFromTop(fullDetail.rectTransform, 0, 1, 64, 130, 122, 252);
+                var more = ActionButton("More rooms", full, 1, 1, 0, 0, () => game.RequestGate(game.ShowMoreRooms), Paper, Ink);
+                Place((RectTransform)more.transform, new Vector2(1, 0.5f), new Vector2(-18, 3), new Vector2(210, 80));
+                var moreLabel = more.GetComponentInChildren<Text>();
+                moreLabel.fontSize = 27;
+                moreLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
 
                 kept = Box("Home Keepsakes Area", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Label("Home Keepsakes Heading", kept, "Keepsakes", 33, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, -44), new Vector2(1, 1), Vector2.zero, FontStyle.Bold).rectTransform.anchorMin = new Vector2(0, 1);
-                var box = Box("Home Keepsakes Box", kept, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -60));
-                SoftShapes.Radius(Surface(box, new Color(1, 1, 1, 0.6f)), Px(20));
-                SoftShapes.Dashed(Surface(Box("Home Keepsakes Edge", box, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-                    Divider), Px(20));
-                var heart = Box("Home Keepsakes Mark", box, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
-                    new Vector2(Px(14), -Px(20)), new Vector2(Px(14) + Px(40), Px(20)));
-                SoftShapes.Disc(Surface(heart, Mist));
-                IconAt("Icon", heart, "Soothe", Secondary, new Vector2(0.5f, 0.5f), Vector2.zero, Px(20));
-                keepsakes = Label("Home keepsakes", box, "", 24, Secondary, TextAnchor.MiddleLeft,
-                    new Vector2(Px(14) + Px(40) + Px(12), 12), Vector2.one, new Vector2(-Px(14), -12));
-                FitText(keepsakes, 15, 24);
-
-                var feedback = Box("Home Feedback Area", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Feedback = Label("Home Feedback", feedback, "", 24, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(Feedback, 16, 24);
-                Root.SetActive(false);
+                Quiet(kept);
+                PlaceFromTop(Label("Home Keepsakes Heading", kept, "Keepsakes", 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero, FontStyle.Bold).rectTransform, 0, 1, 14, KeptTop - 8, 28, 24);
+                keptFaces = Box("Home keepsakes", kept, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             }
 
-            // Updates the companion cards in place for the minute tick, so focus, a press in progress and
-            // any feedback survive it. The states are previews; nothing is written.
+            private static Text FromTop(Text text, float left, float right, float top, float bottom)
+            {
+                PlaceFromTop(text.rectTransform, left, right, top, bottom);
+                return text;
+            }
+
+            private static Text Badge(RectTransform chip, string objectName, string text, Color ground)
+            {
+                var surface = Surface(chip, ground);
+                SoftShapes.Pill(surface);
+                Edge(surface, 2);
+                var label = Label(objectName, chip, text, 24, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                chip.gameObject.SetActive(false);
+                return label;
+            }
+
+            // A card to read, not to press: flat, a shade deeper than the page.
+            private static void Quiet(RectTransform card) => SoftShapes.Radius(Surface(card, Butter), Px(20));
+
             // The speaker shows whether sound is on (full ink) or off (faded).
-            public void ShowSound(bool off)
+            public void ShowSound(bool off) => soundIcon.color = off ? WithAlpha(Ink, 0.3f) : Ink;
+
+            private void ShowProgress(CarerProgress progress)
             {
-                if (soundIcon != null)
-                    soundIcon.color = off ? new Color(Ink.r, Ink.g, Ink.b, 0.3f) : Ink;
+                const float buttons = 2 * (ChipSize + 14);
+                var width = stars.Show(progress.Stars, buttons, TopPad);
+                PlaceFromTop(heading.rectTransform, 0, 1, TopPad, TopPad + ChipSize, 0, buttons + width + 16);
             }
 
-            public void ShowProgress(CarerProgress progress)
-            {
-                var root = (RectTransform)progressChip.Pill.transform;
-                progressChip.Label.text = $"Level {progress.Level} · {progress.Stars}";
-                // Under the gear, clear of "Your home": the heading row has no room for it at 390 px.
-                root.sizeDelta = new Vector2(PillWidth(progressChip.Label, Px(10) + 36), 64);
-                root.anchoredPosition = new Vector2(0, -TopPad - 82 - Px(8));
-            }
-
+            // Brings the family up to date in place on the minute tick, so focus, a press in progress and any note survive it.
+            // The states are previews; nothing is written.
             public void Refresh(HouseholdSession household)
             {
                 ShowProgress(household.Progress);
                 today.Show(household.Progress, household.Now);
-                foreach (var card in companionCards)
-                {
-                    var state = household.PreviewState(card.Slot);
-                    if (state != null)
-                        Describe(card, state, household.PathOf(card.Slot) != LifePath.None);
-                    else if (household.PreviewPetState(card.Slot) is PetState pet)
-                        DescribePet(card, pet);
-                    card.Badge.SetActive(!card.Resting && household.HasCelebrations(card.Slot));
-                }
+                game.UpdateMenuDots();
+                foreach (var one in family)
+                    Describe(one, household);
             }
 
-            // Rebuilds the cards from the household and returns the first card for focus.
+            public void Tick() => page.Tick();
+
+            // Lays the page out for the household and returns the first of the family, for focus.
             public Button Show(HouseholdSession household, bool playtestOn, bool developerMode)
             {
                 ShowProgress(household.Progress);
-                ClearCards();
+                Clear();
                 Feedback.text = string.Empty;
                 playtestBadge.text = developerMode ? "Developer mode" : "Playtest unlocks";
                 playtestChip.gameObject.SetActive(playtestOn || developerMode);
                 founderChip.gameObject.SetActive(household.IsCosmeticUnlocked(CosmeticCatalog.FounderBadge));
-                var active = household.Active;
-                close.gameObject.SetActive(active != null);
-                var awake = Math.Min(household.Companions.Count, household.Capacity);
-                rooms.text = $"{awake} of {household.Capacity} rooms" +
-                    (household.Capacity == HouseholdRules.FreeCompanions ? " · free" : string.Empty);
 
-                var left = active != null ? 82 + Gap : 0;
-                PlaceFromTop(headingArea, 0, 1, TopPad + 2, TopPad + 98, left, 3 * (82 + Gap));
-                var y = TopPad + 106f;
-                if (playtestChip.gameObject.activeSelf || founderChip.gameObject.activeSelf)
+                var awake = new List<HouseholdCompanion>();
+                var others = new List<HouseholdCompanion>();
+                foreach (var companion in household.Companions)
+                    (companion.IsReadable && !household.IsResting(companion.Slot) ? awake : others).Add(companion);
+                ShowResidents(awake);
+
+                var y = TopPad + ChipSize + 42;
+                var x = 0f;
+                foreach (var (chip, label) in new[] { (founderChip, founderBadge), (playtestChip, playtestBadge) })
                 {
-                    var x = left;
-                    if (founderChip.gameObject.activeSelf)
-                    {
-                        var founderWidth = PillWidth(founderBadge, Px(10));
-                        PlaceFromTop(founderChip, 0, 0, y, y + 44, x, -x - founderWidth);
-                        x += founderWidth + 12;
-                    }
-
-                    if (playtestChip.gameObject.activeSelf)
-                    {
-                        var chipWidth = PillWidth(playtestBadge, Px(10));
-                        PlaceFromTop(playtestChip, 0, 0, y, y + 44, x, -x - chipWidth);
-                    }
+                    if (!chip.gameObject.activeSelf)
+                        continue;
+                    var width = TextWidth(label) + 40;
+                    PlaceFromTop(chip, 0, 0, y + 10, y + 54, x, -x - width);
+                    x += width + 12;
                 }
 
-                // The chips' row (founder, playtest) only when there are chips; then the Today card.
-                if (playtestChip.gameObject.activeSelf || founderChip.gameObject.activeSelf)
-                    y += 56;
-                y += 18;
+                y += x > 0 ? 54 + Gap : Gap - 4;
+
+                Button first = null;
+                for (var i = 0; i < awake.Count; i += 2)
+                {
+                    var button = FamilyCard(household, awake.GetRange(i, Math.Min(2, awake.Count - i)), y);
+                    first ??= button;
+                    y += FamilyHeight + Px(FamilyLip) + Gap;
+                }
+
+                foreach (var companion in others)
+                {
+                    var button = companion.IsReadable ? RestingRow(companion, y) : UnreadableRow(companion.Slot, y);
+                    first ??= button;
+                    y += ListRow.Height + 20;
+                }
+
+                if (others.Count > 0)
+                    y += Gap - 12;
+
                 today.Show(household.Progress, household.Now);
                 today.Place(y);
-                y += TodayCard.Height + Gap;
-                var cardsTop = y;
-                Button first = null;
-                var companions = household.Companions;
-                for (var i = 0; i < companions.Count; i++)
-                {
-                    var cell = Cell(i, cardsTop);
-                    var companion = companions[i];
-                    var resting = household.IsResting(companion.Slot);
-                    var card = !companion.IsReadable
-                        ? UnreadableCard(companion.Slot, cell)
-                        : companion.IsPet
-                            ? PetCard(companion.Slot, household.PreviewPetState(companion.Slot), cell, companion == active,
-                                !resting && household.HasCelebrations(companion.Slot), household.CanSayGoodbye, resting)
-                            : CompanionCard(companion.Slot, household.PreviewState(companion.Slot), cell, companion == active,
-                                !resting && household.HasCelebrations(companion.Slot), household.CanSayGoodbye, resting,
-                                household.PathOf(companion.Slot) != LifePath.None);
-                    if (first == null)
-                        first = card;
-                }
+                y += TodayCard.Height + Px(4) + Gap;
 
-                var items = companions.Count;
                 if (household.CanAdopt || household.CanAdoptPet)
                 {
-                    var card = AdoptCard(Cell(items, cardsTop));
-                    if (first == null)
-                        first = card;
-                    items++;
+                    var adopt = RoomCard(household, y);
+                    first ??= adopt;
+                    y += RoomHeight + Gap;
                 }
 
-                y = cardsTop + (items + 1) / 2 * (CardHeight + Gap) + 6;
                 full.gameObject.SetActive(household.IsFull);
                 fullDetail.text = household.HasResting
-                    ? "Some little ones are resting. They're safe, and their needs don't drop while they rest. Choose Wake to swap who has a room."
+                    ? "Wake someone to swap who has a room."
                     : "Every room has a little one to care for.";
                 if (household.IsFull)
                 {
-                    PlaceFromTop(full, 0, 1, y, y + 190);
-                    y += 190 + Gap + 8;
+                    PlaceFromTop(full, 0, 1, y, y + 146);
+                    y += 146 + Gap;
                 }
 
-                keepsakes.text = DescribeKeepsakes(household.Keepsakes);
-                PlaceFromTop(kept, 0, 1, y, y + 60 + 120);
-                y += 180 + Gap;
+                kept.gameObject.SetActive(household.Keepsakes.Count > 0);
+                if (household.Keepsakes.Count > 0)
+                {
+                    var height = ShowKeepsakes(household.Keepsakes);
+                    PlaceFromTop(kept, 0, 1, y, y + height);
+                    y += height + Gap;
+                }
 
-                PlaceFromTop((RectTransform)Feedback.transform.parent, 0, 1, y, y + 56, 6, 6);
-                y += 56 + 40;
-                content.sizeDelta = new Vector2(content.sizeDelta.x, y);
-                content.anchoredPosition = Vector2.zero;
+                if (household.CanSayGoodbye)
+                {
+                    foreach (var companion in awake)
+                    {
+                        Farewell(companion, y);
+                        y += FarewellHeight + 2;
+                    }
+                }
+
+                page.SetHeight(y);
+                page.ScrollToTop();
                 SettleText(content);
                 return first;
             }
 
-            private RectTransform Cell(int index, float top)
+            // Who lives here, in the longest words that fit on one line.
+            private void ShowResidents(IReadOnlyList<HouseholdCompanion> awake)
             {
-                var column = index % 2;
-                var cellTop = top + index / 2 * (CardHeight + Gap);
-                var cell = Box("Home cell " + index, cards, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(cell, column * 0.5f, (column + 1) * 0.5f, cellTop, cellTop + CardHeight,
-                    column == 0 ? 0 : Gap / 2, column == 0 ? Gap / 2 : 0);
-                return cell;
-            }
-
-            private void ClearCards()
-            {
-                companionCards.Clear();
-                // Detach before destroying so the rebuilt cards are the only ones in the hierarchy this frame.
-                for (var i = cards.childCount - 1; i >= 0; i--)
+                var names = new List<string>();
+                foreach (var companion in awake)
+                    names.Add(companion.Name);
+                var together = names.Count == 0 ? string.Empty
+                    : names.Count == 1 ? names[0]
+                    : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
+                var phrases = names.Count == 0
+                    ? new[] { "Someone could live here soon" }
+                    : new[] { together + (names.Count == 1 ? " lives here" : " live here"), together, $"{names.Count} little ones live here" };
+                foreach (var phrase in phrases)
                 {
-                    var child = cards.GetChild(i);
-                    child.gameObject.SetActive(false);
-                    child.SetParent(null, false);
-                    UnityEngine.Object.Destroy(child.gameObject);
+                    residents.text = phrase;
+                    if (TextWidth(residents) <= StackWidth)
+                        return;
                 }
             }
 
-            // A white card that is itself a button: a soft shadow, a rounded surface, and the name as its first text.
-            private static Button CardButton(string objectName, RectTransform cell, Action tap, string title)
+            private void Clear()
             {
-                var root = Box(objectName, cell, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var surface = Card(root, Paper, Px(26), 0.08f);
-                surface.raycastTarget = true;
-                var button = root.gameObject.AddComponent<Button>();
-                button.targetGraphic = surface;
-                button.colors = Pressable();
-                button.onClick.AddListener(() => tap());
-                var name = Label("Label", root, title, 37, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                family.Clear();
+                // Detach before destroying so the rebuilt cards are the only ones in the hierarchy this frame.
+                foreach (var area in new[] { cards, keptFaces })
+                    for (var i = area.childCount - 1; i >= 0; i--)
+                    {
+                        var child = area.GetChild(i);
+                        child.gameObject.SetActive(false);
+                        child.SetParent(null, false);
+                        UnityEngine.Object.Destroy(child.gameObject);
+                    }
+            }
+
+            // Up to two of the family in the first one's room.
+            private Button FamilyCard(HouseholdSession household, IReadOnlyList<HouseholdCompanion> together, float top)
+            {
+                const float outline = 3;
+                var root = Box("Home family " + together[0].Slot, cards, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(root, 0, 1, top, top + FamilyHeight);
+                var card = Card(root, Peach, Px(26), FamilyLip);
+                var rim = Px(outline) - 0.6f;
+                var picture = Surface(Box("Room", card.transform, Vector2.zero, Vector2.one, new Vector2(rim, rim),
+                    new Vector2(-rim, -rim)), Color.white);
+                picture.sprite = game.RoomPicture(together[0]);
+                picture.gameObject.AddComponent<PictureShape>().Set(Px(26) - rim, new Vector2(0.5f, 0.3f));
+
+                Button first = null;
+                for (var i = 0; i < together.Count; i++)
+                {
+                    var button = Portray(household, together[i], root, i / (float)together.Count, (i + 1f) / together.Count,
+                        together.Count == 1);
+                    first ??= button;
+                }
+
+                return first;
+            }
+
+            // One of the family, standing in the room behind a name tag; the active one's tag is yellow. A tap goes to them.
+            private Button Portray(HouseholdSession household, HouseholdCompanion companion, RectTransform card, float left, float right,
+                bool alone)
+            {
+                var name = "Home card " + companion.Name;
+                var slot = companion.Slot;
+                var root = Box(name, card, new Vector2(left, 0), new Vector2(right, 1), new Vector2(left > 0 ? 2 : 12, 0),
+                    new Vector2(right < 1 ? -2 : -12, 0));
+                Surface(root, Color.clear).raycastTarget = true;
+                root.gameObject.AddComponent<PressBounce>();
+                var one = new Resident { Slot = slot, Alone = alone, Room = (alone ? 420 : StackWidth / 2 - 18) };
+                one.Portrait = Surface(Box(name + " Portrait", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero),
+                    Color.white);
+
+                var active = companion == household.Active;
+                one.Tag = Box(name + (active ? " Selection" : " Tag"), root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero,
+                    Vector2.zero);
+                var ground = Surface(one.Tag, active ? Honey : Paper);
+                SoftShapes.Pill(ground);
+                Sticker(ground, 2.5f, 3);
+                one.Dot = Surface(Box(name + " Mood Dot", one.Tag, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(18, -11),
+                    new Vector2(40, 11)), Fern);
+                SoftShapes.Disc(one.Dot);
+                Edge(one.Dot, 2);
+                one.Name = Label("Label", one.Tag, companion.Name, 31, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
                     FontStyle.Bold);
-                FitText(name, 24, 37);
-                PlaceFromTop(name.rectTransform, 0, 1, 232, 278, Inner, Inner);
+                one.Name.horizontalOverflow = HorizontalWrapMode.Overflow;
+                one.Word = Label(name + " Mood", one.Tag, "", 24, active ? Ink : Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero);
+                one.Word.horizontalOverflow = HorizontalWrapMode.Overflow;
+
+                var news = Box(name + " New", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(62, FamilyHeight - 82),
+                    new Vector2(150, FamilyHeight - 34));
+                var berry = Surface(news, Berry);
+                SoftShapes.Pill(berry);
+                Edge(berry, 2);
+                Label("New Label", news, "New!", 26, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                one.New = news.gameObject;
+
+                var button = root.gameObject.AddComponent<Button>();
+                button.targetGraphic = one.Portrait;
+                button.colors = Pressable();
+                button.onClick.AddListener(Clicked);
+                button.onClick.AddListener(() => game.OpenCompanion(slot));
+                Describe(one, household);
+                family.Add(one);
                 return button;
             }
 
-            // A baby's or a pet's card. A resting companion's card opens its journal instead of its room, looks
-            // quieter, and offers Wake instead of Visit and Say goodbye.
-            private CardDetails BuildCard(int slot, string name, RectTransform cell, bool isActive, bool isNew,
-                bool canSayGoodbye, bool resting, Color portraitTint, bool isPet, out Button card)
+            // What changes with time: the picture, how they feel, and whether something happened while no one looked.
+            private void Describe(Resident one, HouseholdSession household)
             {
-                Action tap = resting ? (Action)(() => journal(slot)) : () => open(slot);
-                card = CardButton("Home card " + name, cell, tap, name);
-
-                var circle = Box(card.name + " Frame", card.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                    new Vector2(-100, -224), new Vector2(100, -24));
-                var disc = Surface(circle, resting ? Mist : portraitTint);
-                SoftShapes.Disc(disc);
-                circle.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-                var frame = Box(card.name + " Portrait", circle, Vector2.zero, Vector2.one,
-                    isPet ? new Vector2(30, 30) : new Vector2(14, -34), isPet ? new Vector2(-30, -30) : new Vector2(-14, -8));
-                var portrait = Surface(frame, resting ? new Color(1, 1, 1, 0.55f) : Color.white);
-                portrait.preserveAspect = true;
-
-                var stageLabel = Label(card.name + " Stage", card.transform, "", 24, Secondary, TextAnchor.MiddleCenter,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(stageLabel, 17, 24);
-                PlaceFromTop(stageLabel.rectTransform, 0, 1, 278, 310, Inner, Inner);
-
-                var pill = Box(card.name + " Mood Pill", card.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                    new Vector2(-120, -366), new Vector2(120, -322));
-                var pillImage = Surface(pill, FernSoft);
-                SoftShapes.Pill(pillImage);
-                var dot = Box(card.name + " Mood Dot", pill, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
-                    new Vector2(Px(10), -Px(4)), new Vector2(Px(18), Px(4)));
-                var moodDot = Surface(dot, Fern);
-                SoftShapes.Disc(moodDot);
-                var moodLabel = Label(card.name + " Mood", pill, "", 22, FernDeep, TextAnchor.MiddleLeft,
-                    new Vector2(Px(24), 0), Vector2.one, new Vector2(-Px(10), 0), FontStyle.Bold);
-                FitText(moodLabel, 14, 22);
-
-                if (isActive)
-                {
-                    var selection = Box(card.name + " Selection", card.transform, Vector2.zero, Vector2.one,
-                        Vector2.zero, Vector2.zero);
-                    SoftShapes.Outline(Surface(selection, Fern), Px(26));
-                }
-
-                var badge = Box(card.name + " New", card.transform, Vector2.up, Vector2.up,
-                    new Vector2(16, -60), new Vector2(104, -16));
-                SoftShapes.Pill(Surface(badge, Fern));
-                Label("New Label", badge, "New!", 20, Color.white, TextAnchor.MiddleCenter,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                badge.gameObject.SetActive(isNew);
-
-                if (resting)
-                {
-                    var restBadge = Box(card.name + " Resting", card.transform, Vector2.up, Vector2.up,
-                        new Vector2(16, -60), new Vector2(136, -16));
-                    SoftShapes.Pill(Surface(restBadge, Mist));
-                    Label("Resting Label", restBadge, "Resting", 20, Muted, TextAnchor.MiddleCenter,
-                        Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                }
-
-                if (resting)
-                {
-                    var wakeButton = ActionButton("Wake " + name, card.transform, 0, 1, 0, 0, () => wake(slot), FernSoft, FernDeep);
-                    wakeButton.GetComponentInChildren<Text>().text = "Wake";
-                    SoftShapes.Radius(wakeButton.image, Px(14));
-                    PlaceFromTop((RectTransform)wakeButton.transform, 0, 1, 384, 464, Inner, Inner);
-                }
-                else
-                {
-                    var visit = ActionButton(card.name + " Visit", card.transform, 0, 1, 0, 0, tap,
-                        isActive ? Fern : Paper, isActive ? Color.white : Ink);
-                    visit.GetComponentInChildren<Text>().text = "Visit";
-                    SoftShapes.Radius(visit.image, Px(14));
-                    PlaceFromTop((RectTransform)visit.transform, 0, 1, 384, 464, Inner, Inner);
-                    if (canSayGoodbye)
-                    {
-                        var bye = ActionButton("Say goodbye to " + name, card.transform, 0, 1, 0, 0,
-                            () => farewell(slot), Color.clear, Secondary);
-                        var byeLabel = bye.GetComponentInChildren<Text>();
-                        byeLabel.text = "Say goodbye";
-                        byeLabel.fontSize = 22;
-                        PlaceFromTop((RectTransform)bye.transform, 0, 1, 470, 522, Inner, Inner);
-                    }
-                }
-
-                return new CardDetails(slot, portrait, stageLabel, pillImage, moodDot, moodLabel, badge.gameObject, resting);
-            }
-
-            private Button CompanionCard(int slot, BabyState state, RectTransform cell, bool isActive, bool isNew,
-                bool canSayGoodbye, bool resting, bool grownUp = false)
-            {
-                var details = BuildCard(slot, state.Name, cell, isActive, isNew, canSayGoodbye, resting, FernSoft, false,
-                    out var card);
-                Describe(details, state, grownUp);
-                companionCards.Add(details);
-                return card;
-            }
-
-            // The parts of a companion card that change with time.
-            private static void Describe(CardDetails card, BabyState state, bool grownUp = false)
-            {
-                var stage = HouseholdRules.StageOf(state);
-                card.Picture.sprite = Portrait(stage);
-                card.Picture.enabled = card.Picture.sprite != null;
-                card.Stage.text = StageDay(grownUp && TeenChapter.IsTeen(state) ? "Grown up" : TeenChapter.IsTeen(state) ? "Teen" : SchoolChapter.IsSchoolKid(state) ? "School kid" : KidChapter.IsLittleKid(state) ? "Little kid" : ToddlerChapter.IsToddler(state) ? "Toddler" : StageTitle(stage), state.Age);
-                if (card.Resting)
-                {
-                    ShowMood(card, "Resting quietly", Mist, Muted, Divider);
+                var baby = household.PreviewState(one.Slot);
+                var pet = baby == null ? household.PreviewPetState(one.Slot) : null;
+                if (baby == null && pet == null)
                     return;
+
+                var needsCare = false;
+                one.Word.text = baby != null ? MoodWord(baby, out needsCare) : PetMoodWord(pet, out needsCare);
+                one.Dot.color = needsCare ? Berry : Fern;
+                one.New.SetActive(household.HasCelebrations(one.Slot));
+
+                var sprite = baby != null ? game.BabyPortrait(baby) : game.PetPortrait(pet);
+                one.Portrait.enabled = sprite != null;
+                if (sprite != null)
+                {
+                    one.Portrait.sprite = sprite;
+                    // Babies are measured by their height, pets by their width: a pet's picture may have room over its head.
+                    var size = sprite.rect.size;
+                    var scale = baby != null ? Mathf.Min(272 / size.x, 300 / size.y) : Mathf.Min(214 / size.x, 330 / size.y);
+                    if (one.Alone)
+                        scale = baby != null ? scale : Mathf.Min(scale * 1.35f, 330 / size.y);
+                    var rect = one.Portrait.rectTransform;
+                    rect.pivot = new Vector2(0.5f, 0);
+                    rect.sizeDelta = size * scale;
+                    rect.anchoredPosition = new Vector2(0, Floor);
                 }
 
-                var mood = MoodLine(state, out var needsCare);
-                if (needsCare)
-                    ShowMood(card, mood, Butter, ButterInk, Hex(0xC99520));
-                else
-                    ShowMood(card, mood, FernSoft, FernDeep, Fern);
+                // The tag hugs its words; a long name gets smaller letters before the word is ever cut.
+                const float lead = 50, gap = 12, end = 24;
+                one.Name.fontSize = 31;
+                var word = TextWidth(one.Word);
+                var name = TextWidth(one.Name);
+                var most = one.Room - lead - gap - end - word;
+                if (name > most)
+                {
+                    one.Name.fontSize = Mathf.Max(20, Mathf.FloorToInt(31 * most / name));
+                    name = TextWidth(one.Name);
+                }
+
+                var width = lead + name + gap + word + end;
+                one.Tag.offsetMin = new Vector2(-width / 2, 26);
+                one.Tag.offsetMax = new Vector2(width / 2, 26 + TagHeight);
+                one.Name.rectTransform.offsetMin = new Vector2(lead, 0);
+                one.Name.rectTransform.offsetMax = Vector2.zero;
+                one.Word.rectTransform.offsetMin = new Vector2(lead + name + gap, 0);
+                one.Word.rectTransform.offsetMax = Vector2.zero;
             }
 
-            // A pill that hugs its words, centred under the stage line.
-            private static void ShowMood(CardDetails card, string text, Color background, Color ink, Color dot)
+            // One who rests while every room is taken: safe, unchanged, and a tap away from their journal.
+            private Button RestingRow(HouseholdCompanion companion, float top)
             {
-                card.Mood.text = text;
-                card.Mood.color = ink;
-                card.MoodPill.color = background;
-                card.MoodDot.color = dot;
-                var width = Mathf.Min(TextWidth(card.Mood) + Px(24) + Px(10) + 4, 319 - 2 * Inner);
-                var rect = card.MoodPill.rectTransform;
-                rect.offsetMin = new Vector2(-width / 2, rect.offsetMin.y);
-                rect.offsetMax = new Vector2(width / 2, rect.offsetMax.y);
+                var slot = companion.Slot;
+                var name = "Home card " + companion.Name;
+                var row = new ListRow(name, cards, "Moon", companion.Name, "Resting, safe and sound", () => game.OpenJournal(slot), RowEnd.None);
+                row.Place(top);
+                row.Detail.gameObject.name = name + " Resting";
+                row.Art.gameObject.name = name + " Portrait";
+                var portrait = game.CompanionPortrait(companion);
+                if (portrait != null)
+                    row.Art.sprite = portrait;
+                row.Art.color = new Color(1, 1, 1, 0.6f);
+                var wake = ActionButton("Wake " + companion.Name, row.Button.transform, 1, 1, 0, 0, () => game.AskWake(slot), Fern, Ink);
+                wake.GetComponentInChildren<Text>().text = "Wake";
+                Place((RectTransform)wake.transform, new Vector2(1, 0.5f), new Vector2(-14, 3), new Vector2(136, 66));
+                wake.image.raycastPadding += new Vector4(-8, -6, -14, -10);
+                return row.Button;
             }
 
-            private static Button UnreadableCard(int slot, RectTransform cell)
+            private Button UnreadableRow(int slot, float top)
             {
-                var card = Box("Home card slot " + slot, cell, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Card(card, Paper, Px(26), 0.08f);
-                var title = Label("Unreadable Title", card, "Couldn't open this save", 31, Ink, TextAnchor.MiddleCenter,
-                    new Vector2(Inner, 270), Vector2.right, new Vector2(-Inner, 360), FontStyle.Bold);
-                FitText(title, 20, 31);
-                var detail = Label("Unreadable Detail", card, "It's kept safe and still uses a room.", 24, Secondary,
-                    TextAnchor.UpperCenter, new Vector2(Inner, 150), Vector2.right, new Vector2(-Inner, 262));
-                FitText(detail, 16, 24);
+                var card = Box("Home card slot " + slot, cards, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(card, 0, 1, top, top + ListRow.Height);
+                Quiet(card);
+                ArtAt("Unreadable Art", card, "Lock", new Vector2(0, 0.5f), new Vector2(54, 0), 62);
+                Label("Unreadable Title", card, "Couldn't open this save", 29, Ink, TextAnchor.LowerLeft, new Vector2(102, 46), Vector2.one,
+                    new Vector2(-18, -4), FontStyle.Bold);
+                FitText(Label("Unreadable Detail", card, "It's kept safe and still uses a room.", 24, Secondary, TextAnchor.UpperLeft,
+                    new Vector2(102, 4), Vector2.one, new Vector2(-18, -48)), 20, 24);
                 return null;
             }
 
-            // Adding someone: the same card shape with a dashed edge.
-            private Button AdoptCard(RectTransform cell)
-            {
-                var card = ActionButton("+ Adopt", cell, 0, 1, 0, 0, adopt, new Color(1, 1, 1, 0.6f), Ink);
-                Fill((RectTransform)card.transform);
-                SoftShapes.Radius(card.image, Px(26));
-                var outline = Box("+ Adopt Outline", card.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                SoftShapes.Dashed(Surface(outline, Divider), Px(26));
-                var plus = Box("+ Adopt Mark", card.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                    new Vector2(-70, -224), new Vector2(70, -84));
-                SoftShapes.Disc(Surface(plus, FernSoft));
-                IconAt("Icon", plus, "Plus", Fern, new Vector2(0.5f, 0.5f), Vector2.zero, 64);
-                var title = card.GetComponentInChildren<Text>();
-                title.text = "Adopt";
-                title.fontSize = 37;
-                SetRole(title, TextRole.Heading);
-                PlaceFromTop(title.rectTransform, 0, 1, 250, 296, Inner, Inner);
-                var detail = Label("+ Adopt Detail", card.transform, "Welcome a baby or a pet", 24, Secondary,
-                    TextAnchor.UpperCenter, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(detail, 16, 24);
-                PlaceFromTop(detail.rectTransform, 0, 1, 300, 370, Inner, Inner);
-                return card;
-            }
+            private const float RoomHeight = 262;
 
-            private static void Fill(RectTransform rect)
+            // A free room: adopt someone, or wish for a cat or a dog.
+            private Button RoomCard(HouseholdSession household, float top)
             {
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = Vector2.zero;
-                rect.offsetMax = Vector2.zero;
-            }
+                var root = Box("Home room", cards, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(root, 0, 1, top, top + RoomHeight);
+                var ground = Surface(root, Butter);
+                SoftShapes.Radius(ground, Px(22));
+                Edge(ground, 3);
+                ArtAt("Home room Art", root, "House", new Vector2(0, 1), new Vector2(88, -84), 118);
+                var free = household.FreeWishes > 0;
+                Label("Home room Title", root, household.CanAdopt && household.CanAdoptPet ? "Room for one more"
+                    : household.CanAdopt ? "Room for one more baby" : "Room for one more pet", 38, Ink, TextAnchor.LowerLeft, new Vector2(164, 0), Vector2.one,
+                    new Vector2(-24, -24), FontStyle.Bold).rectTransform.anchorMin = new Vector2(0, 0.7f);
+                FitText(Label("Home room Detail", root, !household.CanAdoptPet ? "A new little one can move in today."
+                    : free ? "Adopt one, or use today's free wish." : "Adopt one, or wish for a cat or dog.", 26, Secondary,
+                    TextAnchor.UpperLeft, new Vector2(164, 0), new Vector2(1, 0.7f), new Vector2(-24, -2)), 22, 26);
+                root.Find("Home room Detail").GetComponent<RectTransform>().anchorMin = new Vector2(0, 0.44f);
 
-            // Names and dates of little ones who moved on, or a quiet note while there are none.
-            private static string DescribeKeepsakes(IReadOnlyList<Keepsake> kept)
-            {
-                if (kept.Count == 0)
-                    return "Memories of little ones who moved on will live here.";
-
-                var names = new List<string>();
-                foreach (var keepsake in kept)
+                var both = household.CanAdoptPet;
+                var adopt = ActionButton("+ Adopt", root, 0, both ? 0.5f : 1, 0, 0, game.StartAdoption, Paper, Ink);
+                adopt.GetComponentInChildren<Text>().text = "Adopt";
+                Side((RectTransform)adopt.transform, 0, both ? 0.5f : 1, 24, both ? 8 : 24);
+                WithIcon(adopt, "Plus");
+                if (both)
                 {
-                    var species = keepsake.Species is Species kind ? SpeciesName(kind).ToLowerInvariant() + ", " : string.Empty;
-                    names.Add($"{keepsake.Name} ({species}{Day(keepsake.AdoptedAt)} – {Day(keepsake.FarewellAt)})");
+                    var wish = ActionButton("Home wish", root, 0.5f, 1, 0, 0, () => game.ShowWish(), Honey, Ink);
+                    wish.GetComponentInChildren<Text>().text = free ? "Free wish" : "Make a wish";
+                    Side((RectTransform)wish.transform, 0.5f, 1, 8, 24);
+                    WithIcon(wish, "Sparkle");
                 }
-                return string.Join(" · ", names);
+
+                return adopt;
+
+                static void Side(RectTransform rect, float left, float right, float insetLeft, float insetRight)
+                {
+                    rect.anchorMin = new Vector2(left, 0);
+                    rect.anchorMax = new Vector2(right, 0);
+                    rect.offsetMin = new Vector2(insetLeft, 22);
+                    rect.offsetMax = new Vector2(-insetRight, 22 + 88);
+                }
+            }
+
+            // A small, quiet way to part, behind the parental gate.
+            private void Farewell(HouseholdCompanion companion, float top)
+            {
+                var slot = companion.Slot;
+                var bye = ActionButton("Say goodbye to " + companion.Name, cards, 0, 1, 0, 0,
+                    () => game.RequestGate(() => game.AskGoodbye(slot)), Color.clear, Secondary);
+                var label = bye.GetComponentInChildren<Text>();
+                SetRole(label, TextRole.Strong);
+                FitText(label, 20, 25);
+                PlaceFromTop((RectTransform)bye.transform, 0.15f, 0.85f, top, top + FarewellHeight);
+            }
+
+            private const float FarewellHeight = 82;
+
+            private const float KeptTop = 72;
+            private const float KeptFace = 88;
+            private const float KeptStep = KeptFace + 18;
+
+            // The little ones who moved on, two to a row: how they looked, their names and the days they were here. Returns the
+            // card's height.
+            private float ShowKeepsakes(IReadOnlyList<Keepsake> all)
+            {
+                for (var i = 0; i < all.Count; i++)
+                {
+                    var one = all[i];
+                    var name = "Keepsake " + one.Name;
+                    var cell = Box(name, keptFaces, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    var top = KeptTop + i / 2 * KeptStep;
+                    PlaceFromTop(cell, i % 2 * 0.5f, i % 2 * 0.5f + 0.5f, top, top + KeptFace, 24, 8);
+                    var face = new FaceDisc(name + " Portrait", cell, new Vector2(0, 0.5f), new Vector2(KeptFace / 2, 0), KeptFace, Paper);
+                    if (one.PetAppearance != null)
+                        face.ShowPet(game.PictureOf(game.petStage.PortraitFor(game.ShownPet(one.PetAppearance), game.household.PetCatalog,
+                            one.PetStage)));
+                    else
+                        face.ShowBaby(game.nursery.PhotoSprite(game.ShownLook(one.Appearance), (int)one.Stage, false));
+                    var title = Label(name + " Name", cell, one.Name, 29, Ink, TextAnchor.LowerLeft, new Vector2(KeptFace + 16, KeptFace / 2),
+                        Vector2.one, Vector2.zero, FontStyle.Bold);
+                    SetRole(title, TextRole.Heading);
+                    FitText(title, 20, 29);
+                    FitText(Label(name + " Days", cell, $"{Day(one.AdoptedAt)} – {Day(one.FarewellAt)}", 25, Secondary, TextAnchor.UpperLeft,
+                        new Vector2(KeptFace + 16, 0), new Vector2(1, 0.5f), Vector2.zero), 20, 25);
+                }
+
+                return KeptTop + (all.Count + 1) / 2 * KeptStep + 6;
             }
 
             private static string Day(DateTimeOffset instant) =>
                 instant.ToLocalTime().ToString("MMM d", CultureInfo.InvariantCulture);
-
-            private sealed class CardDetails
-            {
-                public CardDetails(int slot, Image picture, Text stage, Image moodPill, Image moodDot, Text mood, GameObject badge,
-                    bool resting)
-                {
-                    Resting = resting;
-                    Slot = slot;
-                    Picture = picture;
-                    Stage = stage;
-                    MoodPill = moodPill;
-                    MoodDot = moodDot;
-                    Mood = mood;
-                    Badge = badge;
-                }
-
-                public int Slot { get; }
-                public bool Resting { get; }
-                public Image Picture { get; }
-                public Text Stage { get; }
-                public Image MoodPill { get; }
-                public Image MoodDot { get; }
-                public Text Mood { get; }
-                public GameObject Badge { get; }
-            }
         }
 
         // Saying goodbye takes two steps on a calm sheet: what stays behind, then the confirmation.
         private sealed class GoodbyePanel
         {
+            public const float Height = 390;
+
             private readonly Text heading;
             private readonly Text detail;
             private readonly Text keepLabel;
@@ -998,18 +1046,19 @@ namespace BAIby.Presentation
             public GoodbyePanel(RectTransform content, Action keep, Action proceed, Action confirm)
             {
                 Root = content.parent.gameObject;
-                heading = Label("Goodbye Heading", content, "", 38, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 262), Vector2.right, new Vector2(0, 334), FontStyle.Bold);
-                FitText(heading, 26, 38);
-                detail = Label("Goodbye Detail", content, "", 26, Muted, TextAnchor.UpperLeft,
-                    new Vector2(0, 150), Vector2.right, new Vector2(0, 254));
-                FitText(detail, 17, 26);
-                Keep = ActionButton("Keep companion", content, 0, 0.5f, 56, 142, keep, Mist, Ink);
+                heading = Label("Goodbye Heading", content, "", 46, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                FitText(heading, 30, 46);
+                PlaceFromTop(heading.rectTransform, 0, 1, 0, 70);
+                ArtAt("Goodbye Art", content, "Suitcase", Vector2.up, new Vector2(66, -152), 124);
+                detail = Label("Goodbye Detail", content, "", 28, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(detail, 22, 28);
+                PlaceFromTop(detail.rectTransform, 0, 1, 84, 220, 152, 0);
+                Keep = ActionButton("Keep companion", content, 0, 0.5f, 54, 146, keep, Fern, Ink);
                 keepLabel = Keep.GetComponentInChildren<Text>();
-                FitText(keepLabel, 16, 26);
-                this.proceed = ActionButton("Continue goodbye", content, 0.5f, 1, 56, 142, proceed, Blush, BlushInk);
+                this.proceed = ActionButton("Continue goodbye", content, 0.5f, 1, 54, 146, proceed, Paper, Ink);
                 this.proceed.GetComponentInChildren<Text>().text = "Continue";
-                this.confirm = ActionButton("Confirm goodbye", content, 0.5f, 1, 56, 142, confirm, Blush, BlushInk);
+                this.confirm = ActionButton("Confirm goodbye", content, 0.5f, 1, 54, 146, confirm, Blush, BlushInk);
                 this.confirm.GetComponentInChildren<Text>().text = "Say goodbye";
                 foreach (var button in new[] { Keep, this.proceed, this.confirm })
                 {
@@ -1018,9 +1067,9 @@ namespace BAIby.Presentation
                     rect.offsetMax = new Vector2(button == Keep ? -9 : 0, rect.offsetMax.y);
                 }
 
-                Feedback = Label("Goodbye Feedback", content, "", 22, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 4), Vector2.right, new Vector2(0, 50));
-                FitText(Feedback, 15, 22);
+                Feedback = Label("Goodbye Feedback", content, "", 25, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.right,
+                    new Vector2(0, 46));
+                FitText(Feedback, 20, 25);
                 Root.SetActive(false);
             }
 

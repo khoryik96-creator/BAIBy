@@ -1,0 +1,542 @@
+using System;
+using System.Collections.Generic;
+using BAIby.Application;
+using BAIby.Character;
+using BAIby.Simulation;
+using BAIby.Simulation.Pets;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BAIby.Presentation
+{
+    // The grown-ups' shop on screen (docs/monetization.md): a page with a named tab for each shelf and two cards to a row,
+    // and a sheet for the item a card opens. Every card shows the real thing: the helper's machine, the breed's portrait,
+    // the outfits in their colours, the room's painting.
+    public sealed partial class NurseryPreview
+    {
+        private static string PriceWords(PremiumOffer offer) =>
+            offer.Billing == ShopBilling.Monthly ? offer.Price + " a month" : offer.Price;
+
+        private sealed class PremiumPanel
+        {
+            private const float TabsHeight = 112;
+            public const float HeaderHeight = PageHead.Bottom + TabsHeight + 22;
+            private const float CardGap = 26;
+
+            private static readonly (string Name, string Label, string Icon)[] Shelves =
+            {
+                ("Helpers Shelf Tab", "Helpers", "Robot"), ("Pets Shelf Tab", "Pets", "Paw"), ("Looks Shelf Tab", "Looks", "Style"),
+                ("Rooms Shelf Tab", "Rooms", "Home"), ("Bundles Shelf Tab", "Bundles", "Gift")
+            };
+
+            // What the things on a shelf have in common, over its cards; on Pets it comes after the choice of species.
+            private static readonly string[] Notes =
+            {
+                "Monthly plans. Stop any time in the app store.", "Buy once, keep for good.", "Buy once, keep for good.",
+                "Buy once, keep for good.", "A few things together."
+            };
+
+            private readonly Page page;
+            private readonly PageHead head;
+            private readonly TabBar tabs;
+            private readonly Text note;
+            private readonly Action<PremiumOffer> open;
+            private readonly Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait;
+            private readonly List<OfferCard> cards = new List<OfferCard>();
+            private readonly ListRow restore;
+            private readonly Text prices;
+            private Segments kinds;
+            private IEntitlements owned;
+            private PetCatalog catalog;
+            private IReadOnlyList<Species> species = Array.Empty<Species>();
+            private IReadOnlyList<PremiumOffer> shown = Array.Empty<PremiumOffer>();
+            private int shelf;
+            private int kind;
+            private Species? aim;
+
+            public GameObject Root => page.Root;
+            public Button Close => head.Close;
+            public Text Feedback => page.Feedback;
+
+            public PremiumPanel(Page page, Action close, Action<PremiumOffer> open, Action restorePurchases,
+                Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait)
+            {
+                this.page = page;
+                this.open = open;
+                this.portrait = portrait;
+                page.SetFoot(48);
+                head = new PageHead("Premium Heading", page.Header, "Close premium", close, null);
+                head.Title.text = "Grown-ups' shop";
+                head.Show();
+                tabs = new TabBar("Premium Tabs", page.Header, Shelves, index =>
+                {
+                    Clicked();
+                    ShowShelf(index, kind);
+                }, 25);
+                tabs.PlaceInHeader(PageHead.Bottom, TabsHeight);
+                note = SheetNote("Premium Note", page.Content, 6, 50);
+                restore = new ListRow("Shop restore purchases", page.Content, "Bag", "Restore purchases", "Bring back what this account bought",
+                    restorePurchases);
+                prices = SheetNote("Price Note", page.Content, 0, 44);
+                prices.text = "Prices in US dollars. The app store shows yours.";
+                prices.alignment = TextAnchor.MiddleCenter;
+            }
+
+            // The next Show opens on this shelf, and on this species' pets.
+            public void Aim(ShopShelf target, Species? species)
+            {
+                shelf = (int)target;
+                aim = species;
+            }
+
+            public void Show(IEntitlements owned, PetCatalog catalog)
+            {
+                this.owned = owned;
+                this.catalog = catalog;
+                species = PremiumCatalog.PetSpecies(catalog);
+                if (kinds == null)
+                {
+                    var names = new List<(string, string)>();
+                    foreach (var one in species)
+                        names.Add(("Shop species " + one, PremiumCatalog.SpeciesPlural(one)));
+                    kinds = new Segments(Box("Shop species", page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), names,
+                        index => ShowShelf((int)ShopShelf.Pets, index), 24);
+                    PlaceFromTop(kinds.Root, 0, 1, 2, 76);
+                }
+
+                for (var i = 0; aim != null && i < species.Count; i++)
+                    if (species[i] == aim)
+                        kind = i;
+                aim = null;
+                ShowShelf(shelf, kind);
+            }
+
+            // After a grant, a removal or a restore.
+            public void Refresh(IEntitlements owned)
+            {
+                this.owned = owned;
+                DrawShelf();
+            }
+
+            public void Tick() => page.Tick();
+
+            private void ShowShelf(int index, int speciesAt)
+            {
+                shelf = Mathf.Clamp(index, 0, Shelves.Length - 1);
+                kind = Mathf.Clamp(speciesAt, 0, Mathf.Max(0, species.Count - 1));
+                Feedback.text = string.Empty;
+                tabs.Show(shelf);
+                var pets = (ShopShelf)shelf == ShopShelf.Pets && species.Count > 0;
+                kinds.Root.gameObject.SetActive(pets);
+                kinds.Show(kind);
+                PlaceFromTop(note.rectTransform, 0, 1, pets ? 86 : 6, pets ? 130 : 50, 4, 4);
+                note.text = pets && (species[kind] == Species.Cat || species[kind] == Species.Dog)
+                    ? $"New {PremiumCatalog.SpeciesPlural(species[kind]).ToLowerInvariant()} come from Pet Wish." : Notes[shelf];
+                shown = PremiumCatalog.Shelf(catalog, (ShopShelf)shelf, pets ? species[kind] : (Species?)null);
+                page.ScrollToTop();
+                DrawShelf();
+            }
+
+            private void DrawShelf()
+            {
+                if (catalog == null)
+                    return;
+                while (cards.Count < shown.Count)
+                {
+                    var index = cards.Count;
+                    cards.Add(new OfferCard(page.Content, () => open(shown[index]), portrait));
+                }
+
+                var top = kinds.Root.gameObject.activeSelf ? 154f : 74f;
+                for (var i = 0; i < cards.Count; i++)
+                {
+                    cards[i].Root.gameObject.SetActive(i < shown.Count);
+                    if (i >= shown.Count)
+                        continue;
+                    var left = i % 2 == 0;
+                    var from = top + i / 2 * (OfferCard.Height + CardGap);
+                    PlaceFromTop(cards[i].Root, left ? 0 : 0.5f, left ? 0.5f : 1, from, from + OfferCard.Height, left ? 0 : 11, left ? 11 : 0);
+                    cards[i].Show(shown[i], PremiumCatalog.Ownership(owned, shown[i], catalog));
+                }
+
+                var end = top + (shown.Count + 1) / 2 * (OfferCard.Height + CardGap) + 8;
+                restore.Place(end);
+                PlaceFromTop(prices.rectTransform, 0, 1, end + ListRow.Step, end + ListRow.Step + 44);
+                page.SetHeight(end + ListRow.Step + 44);
+            }
+        }
+
+        // A soft ground of its shelf's own colour behind what a card shows.
+        private static Color ShelfTint(ShopShelf shelf)
+        {
+            switch (shelf)
+            {
+                case ShopShelf.Helpers: return Mint;
+                case ShopShelf.Pets: return Peach;
+                case ShopShelf.Looks: return Lilac;
+                case ShopShelf.Rooms: return Sky;
+                default: return Butter;
+            }
+        }
+
+        // One card on a shelf: what it is, its name and its price, with a tag for a saving or something new.
+        private sealed class OfferCard
+        {
+            public const float Height = 326;
+            private const float Inset = 15;
+            // The widest page leaves a card this wide.
+            private static readonly Vector2 PictureSize = new Vector2((StackWidth - 22) / 2 - 2 * Inset, 194);
+
+            private readonly Button button;
+            private readonly Image ground;
+            private readonly OfferArt art;
+            private readonly Text title;
+            private readonly PriceTag price;
+            private readonly (Image Ground, Text Label, Image Star) tag;
+
+            public RectTransform Root { get; }
+
+            public OfferCard(RectTransform parent, Action open, Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait)
+            {
+                button = ActionButton("Offer", parent, 0, 1, 0, 0, open, Paper, Ink);
+                SoftShapes.Radius(button.image, Px(20));
+                Root = (RectTransform)button.transform;
+                var holder = Box("Offer Picture", Root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(holder, 0, 1, Inset, Inset + PictureSize.y, Inset, Inset);
+                ground = Surface(holder, Mint);
+                SoftShapes.Radius(ground, Px(13));
+                art = new OfferArt(holder, PictureSize, Px(13), 0, portrait);
+                title = button.GetComponentInChildren<Text>();
+                FitText(title, 23, 30);
+                PlaceFromTop(title.rectTransform, 0, 1, Inset + PictureSize.y + 6, Inset + PictureSize.y + 48, 10, 10);
+                price = new PriceTag("Price", Root, new Vector2(0.5f, 0), new Vector2(0, 40));
+                tag = Tag("Offer Tag", Root, "Offer Tag Label");
+            }
+
+            public void Show(PremiumOffer offer, ShopOwnership ownership)
+            {
+                Root.name = "Offer " + offer.ProductId;
+                var mine = ownership != ShopOwnership.NotOwned;
+                button.image.color = mine ? FernSoft : Paper;
+                ground.color = ShelfTint(offer.Shelf);
+                art.Show(offer, false);
+                title.text = offer.Title;
+                // A saving matters only before it is bought.
+                ShowTag(tag, mine ? null : offer.Tag, Honey);
+                if (mine)
+                    price.Show("Tick", ownership == ShopOwnership.Included ? "Included"
+                        : offer.Billing == ShopBilling.Monthly ? "Active" : "Yours", Paper);
+                else
+                    price.Show(null, PriceWords(offer), Fern);
+            }
+        }
+
+        // An item's own sheet: a big picture, what is inside, and one button.
+        private sealed class OfferSheet
+        {
+            private const float PictureTop = 96;
+            private const float LineTop = PictureTop + 312;
+            private const float RowsTop = LineTop + 50;
+            private const float RowHeight = 50;
+            private const float ButtonHeight = 92;
+            private static readonly Vector2 PictureSize = new Vector2(720 - 2 * SheetPad, 296);
+
+            private readonly RectTransform content;
+            private readonly Image ground;
+            private readonly OfferArt art;
+            private readonly Text title, line, buttonLabel;
+            private readonly Text[] rows = new Text[PremiumCatalog.MaxInside];
+            private readonly Image[] ticks = new Image[PremiumCatalog.MaxInside];
+            private readonly Button action;
+            private readonly (Image Ground, Text Label, Image Star) tag;
+
+            public GameObject Root { get; }
+            public Button Close { get; }
+            public Text Feedback { get; }
+            public PremiumOffer Offer { get; private set; }
+
+            public OfferSheet(RectTransform content, Action close, Action<PremiumOffer> buy,
+                Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait)
+            {
+                this.content = content;
+                Root = content.parent.gameObject;
+                (title, Close) = SheetTitle("Offer Heading", content, "", "Back to shelf", close);
+                var holder = Box("Big Art", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(holder, 0, 1, PictureTop, PictureTop + PictureSize.y);
+                ground = Surface(holder, Mint);
+                SoftShapes.Radius(ground, Px(20));
+                Edge(ground);
+                art = new OfferArt(holder, PictureSize, Px(20), Px(2.5f) - 0.6f, portrait);
+                tag = Tag("Offer Sheet Tag", holder, "Offer Sheet Tag Label");
+                line = SheetNote("Offer Line", content, LineTop, LineTop + 44);
+                for (var i = 0; i < rows.Length; i++)
+                {
+                    var top = RowsTop + i * RowHeight;
+                    ticks[i] = ArtAt("Offer Tick " + i, content, "Tick", new Vector2(0, 1), new Vector2(22, -top - RowHeight / 2), 38);
+                    rows[i] = Label("Offer Row " + i, content, "", 27, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                    FitText(rows[i], 20, 27);
+                    PlaceFromTop(rows[i].rectTransform, 0, 1, top, top + RowHeight, 56, 4);
+                }
+
+                action = ActionButton("Get it", content, 0, 1, 0, 0, () => buy(Offer), Fern, Ink);
+                buttonLabel = action.GetComponentInChildren<Text>();
+                FitText(buttonLabel, 26, 36);
+                Feedback = SheetNote("Offer Feedback", content, 0, 60);
+                Feedback.alignment = TextAnchor.MiddleCenter;
+                Root.SetActive(false);
+            }
+
+            public void Show(PremiumOffer offer, IEntitlements owned, PetCatalog catalog, IPlaytestUnlocks playtest)
+            {
+                Offer = offer;
+                var ownership = PremiumCatalog.Ownership(owned, offer, catalog);
+                var mine = ownership != ShopOwnership.NotOwned;
+                var monthly = offer.Billing == ShopBilling.Monthly;
+                title.text = offer.Title;
+                ground.color = ShelfTint(offer.Shelf);
+                art.Show(offer, true);
+                ShowTag(tag, mine ? null : offer.Tag, Honey);
+                line.text = offer.Line;
+                for (var i = 0; i < rows.Length; i++)
+                {
+                    var has = i < offer.Inside.Count;
+                    rows[i].gameObject.SetActive(has);
+                    ticks[i].gameObject.SetActive(has);
+                    rows[i].text = has ? offer.Inside[i] : string.Empty;
+                }
+
+                // A test build takes a test grant back; what a bundle holds, or a real purchase, stays.
+                var removable = ownership == ShopOwnership.Owned && playtest != null && playtest.Owns(offer.ProductId);
+                buttonLabel.text = !mine ? (monthly ? "Start plan · " : "Get it · ") + PriceWords(offer)
+                    : ownership == ShopOwnership.Included
+                        ? "In your " + (PremiumCatalog.IncludedIn(owned, offer, catalog)?.Title ?? "earlier purchase")
+                        : removable ? "Remove (test)" : monthly ? "Active" : "Yours";
+                action.interactable = !mine || removable;
+                action.image.color = mine ? Paper : Fern;
+                Feedback.text = mine
+                    ? monthly ? "Manage or stop the plan in the app store." : "Yours to keep, on this account."
+                    : playtest != null ? "Test build: this adds it for free, so you can try it."
+                    : "Checkout opens when BAIby is in the app stores. Nothing is charged here.";
+
+                var from = RowsTop + offer.Inside.Count * RowHeight + 18;
+                PlaceFromTop((RectTransform)action.transform, 0, 1, from, from + ButtonHeight);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, from + ButtonHeight + 16, from + ButtonHeight + 80);
+                SetSheetHeight(content, from + ButtonHeight + 80);
+            }
+        }
+
+        // What a card or a sheet shows, put together from the game's own pictures: helper machines, portraits, onesies and
+        // rooms. A pool of pictures is laid out again for each item.
+        private sealed class OfferArt
+        {
+            private readonly RectTransform area;
+            private readonly Vector2 size;
+            private readonly float corner;
+            private readonly Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait;
+            private readonly List<(Image Picture, PictureShape Shape)> rooms = new List<(Image, PictureShape)>();
+            private readonly List<Image> pictures = new List<Image>();
+            private RectTransform roomLayer, pictureLayer;
+            private int roomsUsed, used;
+
+            // The size is that of the holder; rim is how thick its outline is.
+            public OfferArt(RectTransform holder, Vector2 size, float radius, float rim,
+                Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait)
+            {
+                this.portrait = portrait;
+                this.size = size - Vector2.one * 2 * rim;
+                corner = radius - rim;
+                area = Box("Pictures", holder, Vector2.zero, Vector2.one, new Vector2(rim, rim), new Vector2(-rim, -rim));
+                roomLayer = Box("Rooms", area, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                pictureLayer = Box("Things", area, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            }
+
+            public void Show(PremiumOffer offer, bool big)
+            {
+                roomsUsed = used = 0;
+                switch (offer.Art)
+                {
+                    case ShopArt.Helper:
+                        if (offer.Helper is HelperKind helper)
+                        {
+                            Machine(helper, 0.5f, 0.88f);
+                        }
+                        else
+                        {
+                            Machine(HelperKind.Play, big ? 0.24f : 0.2f, 0.52f);
+                            Machine(HelperKind.Tidy, big ? 0.77f : 0.82f, 0.4f);
+                            Machine(HelperKind.Feeder, 0.5f, 0.9f);
+                        }
+
+                        break;
+                    case ShopArt.Breed:
+                        Pet(offer.Breeds[0], PetAccessory.None, Outfit.Sage, 0.5f, 0.86f);
+                        break;
+                    case ShopArt.Breeds:
+                        Breeds(offer);
+                        break;
+                    case ShopArt.Outfits:
+                        // Hung in a row, one up and one down.
+                        for (var i = 0; i < offer.Outfits.Count; i++)
+                            Onesie(offer.Outfits[i], 0.5f + (i - (offer.Outfits.Count - 1) / 2f) * 0.215f, i % 2 == 0 ? 0.63f : 0.37f,
+                                big ? 0.58f : 0.53f);
+                        break;
+                    case ShopArt.PetWear:
+                        Pet(PetBreed.DomesticShorthair, PetAccessory.Bandana, Wear(offer, 0), 0.2f, 0.66f, 0.42f);
+                        Pet(PetBreed.DomesticShorthair, PetAccessory.Bow, Wear(offer, 1), 0.8f, 0.66f, 0.42f);
+                        Pet(PetBreed.DomesticShorthair, PetAccessory.Bandana, Wear(offer, 2), 0.5f, 0.88f, 0.5f);
+                        break;
+                    case ShopArt.Room:
+                    case ShopArt.Rooms:
+                        for (var i = 0; i < offer.Rooms.Count; i++)
+                            Room(offer.Rooms[i], i, offer.Rooms.Count, big);
+                        break;
+                    case ShopArt.Founder:
+                        Room(offer.Rooms.Count > 0 ? offer.Rooms[0] : NurseryTheme.GoldenHour, 0, 1, big);
+                        Onesie(offer.Outfits.Count > 0 ? offer.Outfits[0] : Outfit.Sage, 0.5f, 0.46f, 0.76f);
+                        Sticker("Medal", big ? 0.66f : 0.76f, 0.66f, 0.42f);
+                        break;
+                    case ShopArt.Slots:
+                        Sticker("House", 0.5f, 0.52f, 0.84f);
+                        break;
+                    case ShopArt.Tricks:
+                        // A free breed of the species, with stars and music for the show.
+                        if (offer.Breeds.Count > 0)
+                            Pet(offer.Breeds[0], PetAccessory.None, Outfit.Sage, 0.5f, 0.86f);
+                        Sticker("Star", big ? 0.7f : 0.82f, 0.72f, 0.36f);
+                        Sticker("Star", big ? 0.77f : 0.9f, 0.36f, 0.2f);
+                        Sticker("Music", big ? 0.29f : 0.17f, 0.64f, 0.34f);
+                        break;
+                }
+
+                for (var i = roomsUsed; i < rooms.Count; i++)
+                    rooms[i].Picture.gameObject.SetActive(false);
+                for (var i = used; i < pictures.Count; i++)
+                    pictures[i].gameObject.SetActive(false);
+            }
+
+            private static Outfit Wear(PremiumOffer offer, int index) => index < offer.Outfits.Count ? offer.Outfits[index] : Outfit.Sage;
+
+            // A few breeds, the middle one in front: from different species when the pack spans them.
+            private void Breeds(PremiumOffer offer)
+            {
+                var picked = new List<PetBreed>();
+                var mixed = offer.Species == null;
+                foreach (var breed in offer.Breeds)
+                {
+                    if (picked.Count == 3)
+                        break;
+                    var kind = PetIds.SpeciesOf(breed);
+                    if (mixed && (kind == Species.Fish || picked.Exists(other => PetIds.SpeciesOf(other) == kind)))
+                        continue;
+                    picked.Add(breed);
+                }
+
+                if (picked.Count == 3)
+                {
+                    Pet(picked[1], PetAccessory.None, Outfit.Sage, 0.2f, 0.62f, 0.42f);
+                    Pet(picked[2], PetAccessory.None, Outfit.Sage, 0.8f, 0.62f, 0.42f);
+                }
+
+                if (picked.Count > 0)
+                    Pet(picked[0], PetAccessory.None, Outfit.Sage, 0.5f, 0.84f, 0.5f);
+            }
+
+            // On the card's floor: its middle as a share of the width, how much of the height and the width it may take.
+            private void Pet(PetBreed breed, PetAccessory accessory, Outfit accent, float x, float height, float width = 0.8f)
+            {
+                var picture = Next(new Vector2(x, 0));
+                portrait(breed, accessory, accent).Stand(picture, new Vector2(0, size.y * 0.05f), size.x * width, size.y * height);
+            }
+
+            private void Machine(HelperKind kind, float x, float height)
+            {
+                var sprite = Load(kind == HelperKind.Feeder ? "FeederBody" : kind == HelperKind.Play ? "Launcher"
+                    : kind == HelperKind.Tidy ? "TidyBot" : "Bed");
+                if (sprite == null)
+                    return;
+                // Wide machines are held by the card's width.
+                var tall = Mathf.Min(size.y * height, size.x * 0.8f * sprite.rect.height / sprite.rect.width);
+                var at = new Vector2(x, 0);
+                var offset = new Vector2(0, size.y * 0.05f + tall / 2);
+                var whole = new Vector2(tall * sprite.rect.width / sprite.rect.height, tall);
+                Put(Next(at), sprite, offset, whole);
+                if (kind != HelperKind.Feeder)
+                    return;
+                // Nearly full of food, behind the glass of its window.
+                var window = HelperMachines.FeederWindow;
+                var unit = tall / sprite.rect.height;
+                var food = Next(at);
+                Put(food, Load("FeederKibble"), new Vector2((window.center.x - sprite.rect.width / 2) * unit,
+                    offset.y + (sprite.rect.height / 2 - window.center.y) * unit), new Vector2(window.width, window.height) * unit);
+                food.type = Image.Type.Filled;
+                food.fillMethod = Image.FillMethod.Vertical;
+                food.fillAmount = 0.72f;
+                Put(Next(at), Load("FeederGlass"), offset, whole);
+            }
+
+            private void Onesie(Outfit look, float x, float y, float height)
+            {
+                var at = new Vector2(x, y);
+                var side = Vector2.one * (size.y * height);
+                var body = Next(at);
+                Put(body, Art("OnesieBody"), Vector2.zero, side);
+                body.color = ToColor(AppearancePalette.OutfitMain(look, SageMain));
+                var trim = Next(at);
+                Put(trim, Art("OnesieTrim"), Vector2.zero, side);
+                trim.color = ToColor(AppearancePalette.OutfitAccent(look, SageAccent));
+            }
+
+            private void Sticker(string art, float x, float y, float height) =>
+                Put(Next(new Vector2(x, y)), Art(art), Vector2.zero, Vector2.one * (size.y * height));
+
+            private static void Put(Image picture, Sprite sprite, Vector2 offset, Vector2 whole)
+            {
+                picture.sprite = sprite;
+                picture.enabled = sprite != null;
+                picture.rectTransform.sizeDelta = whole;
+                picture.rectTransform.anchoredPosition = offset;
+            }
+
+            // A room's painting, cut to the card; several stand side by side.
+            private void Room(NurseryTheme theme, int index, int count, bool big)
+            {
+                if (roomsUsed == rooms.Count)
+                {
+                    var box = Box("Room " + roomsUsed, roomLayer, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    var painting = Surface(box, Color.white);
+                    rooms.Add((painting, box.gameObject.AddComponent<PictureShape>()));
+                }
+
+                var (picture, shape) = rooms[roomsUsed++];
+                picture.gameObject.SetActive(true);
+                // The small picture cards suit a shelf; a sheet needs the painting itself.
+                var name = NurseryVisuals.ThemeArtName(theme);
+                picture.sprite = big && name != null ? Resources.Load<Sprite>("BAIby/Nursery/" + name) : ThemeCard(theme);
+                picture.enabled = picture.sprite != null;
+                var rect = picture.rectTransform;
+                rect.anchorMin = new Vector2(index / (float)count, 0);
+                rect.anchorMax = new Vector2((index + 1f) / count, 1);
+                rect.offsetMin = new Vector2(index == 0 ? 0 : 4, 0);
+                rect.offsetMax = new Vector2(index == count - 1 ? 0 : -4, 0);
+                shape.Set(corner, new Vector2(0.5f, big ? 0.62f : 0.5f));
+            }
+
+            private Image Next(Vector2 anchor)
+            {
+                if (used == pictures.Count)
+                    pictures.Add(Surface(Box("Picture " + used, pictureLayer, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Color.white));
+                var picture = pictures[used++];
+                picture.gameObject.SetActive(true);
+                picture.color = Color.white;
+                picture.type = Image.Type.Simple;
+                var rect = picture.rectTransform;
+                rect.anchorMin = rect.anchorMax = anchor;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                return picture;
+            }
+
+            // A helper machine's picture.
+            internal static Sprite Load(string name) => PackedArt("Pets/Helpers/" + name);
+        }
+    }
+}

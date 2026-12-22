@@ -45,10 +45,16 @@ namespace BAIby.Presentation
             ReturnTo(back);
         }
 
-        // Back to the room a sheet was opened from, or Home.
+        // Back to the room or page a sheet was opened from, or Home.
         private void ReturnTo(HouseholdView back)
         {
-            if (back == HouseholdView.PetRoom && FindCompanion(petSlot)?.PetState != null && !household.IsResting(petSlot))
+            if (back == HouseholdView.Shop)
+                ShowShop(shopReturn);
+            else if (back == HouseholdView.Badges)
+                ShowJourney(journeyPanel.Shown, journeyReturn);
+            else if (back == HouseholdView.Wish)
+                ShowWishHome();
+            else if (back == HouseholdView.PetRoom && FindCompanion(petSlot)?.PetState != null && !household.IsResting(petSlot))
                 ShowPetRoom(FindCompanion(petSlot));
             else if (back == HouseholdView.Nursery && household?.Active != null)
                 ShowActiveCompanion();
@@ -118,7 +124,8 @@ namespace BAIby.Presentation
 
             if (tapMeter.Pill == null)
             {
-                tapMeter = Pill("Tap Hearts", safeArea, "", new Color(1, 1, 1, 0.9f), Ink, BlushInk, "Heart");
+                tapMeter = Pill("Tap Hearts", safeArea, "", Paper, Ink, BlushInk, "Heart");
+                Edge(tapMeter.Pill, 2);
                 var rect = (RectTransform)tapMeter.Pill.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.96f, 0.5f);
                 rect.pivot = new Vector2(1, 0.5f);
@@ -134,17 +141,23 @@ namespace BAIby.Presentation
 
         private sealed class ArcadePanel
         {
-            public const float Height = 760;
+            private const float FieldTop = 98;
+            private const float FieldHeight = 620;
+            private const float NoteTop = FieldTop + FieldHeight + 14;
+            public const float Height = NoteTop + 62;
             private const float BaseTime = 30;
             private float roundTime = BaseTime;
             private double goldenChance = 0.12;
             private const int Pool = 10;
-            private static readonly Color BubbleBlue = new Color(0.74f, 0.88f, 1f, 0.95f);
-            private static readonly Color Golden = new Color(0.98f, 0.82f, 0.32f, 1f);
 
             private readonly Func<int, int> finish;
             private readonly Text status;
+            private readonly PriceTag scoreTag;
+            private readonly PriceTag timeTag;
+            private readonly GameObject card;
             private readonly Text result;
+            private readonly Text paidLine;
+            private readonly Image paidStar;
             private readonly RectTransform field;
             private readonly Button again;
             private readonly List<(Button Button, RectTransform Rect, float Speed, bool Golden)> bubbles =
@@ -163,49 +176,56 @@ namespace BAIby.Presentation
             {
                 this.finish = finish;
                 Root = content.parent.gameObject;
-                var heading = Label("Arcade Heading", content, "Bubble pop", 38, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 10, 70);
-                var done = ActionButton("Close arcade", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                done.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)done.transform, 0.73f, 1, 12, 70, 3, 3);
-                SoftShapes.Round(done.image, 1f);
+                SheetTitle("Arcade Heading", content, "Bubble pop", "Close arcade", close);
 
-                status = Label("Arcade Status", content, "", 25, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                FitText(status, 16, 25);
-                PlaceFromTop(status.rectTransform, 0, 1, 76, 116);
-
-                field = Box("Arcade Field", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(field, 0, 1, 126, 640, 3, 3);
-                SoftShapes.Radius(Surface(field, Hex(0xEEF5FB)), Px(20));
+                // The sky the bubbles rise through.
+                var frame = Box("Arcade Frame", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(frame, 0, 1, FieldTop, FieldTop + FieldHeight);
+                var ground = Surface(frame, Hex(0xCDE9FF));
+                SoftShapes.Radius(ground, Px(22));
+                Edge(ground, 3);
+                var rim = Px(3) - 0.6f;
+                field = Box("Arcade Field", frame, Vector2.zero, Vector2.one, new Vector2(rim, rim), new Vector2(-rim, -rim));
+                var sky = Surface(field, Color.white);
+                SetArt(sky, "BubbleSky");
+                field.gameObject.AddComponent<PictureShape>().Set(Px(22) - rim, new Vector2(0.5f, 0.5f));
                 field.gameObject.AddComponent<RectMask2D>();
                 for (var i = 0; i < Pool; i++)
                 {
                     var index = i;
-                    var bubble = ActionButton("Arcade bubble " + i, field, 0, 0, 0, 0, () => Pop(index), BubbleBlue, Ink);
-                    bubble.GetComponentInChildren<Text>().text = string.Empty;
-                    SoftShapes.Disc(bubble.image);
-                    SoftShapes.Lift(bubble.gameObject);
-                    var rect = (RectTransform)bubble.transform;
-                    rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0);
-                    bubble.gameObject.SetActive(false);
-                    bubbles.Add((bubble, rect, 0, false));
+                    var root = Box("Arcade bubble " + i, field, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero);
+                    var picture = Surface(root, Color.white);
+                    picture.raycastTarget = true;
+                    SetArt(picture, "Bubble");
+                    var bubble = root.gameObject.AddComponent<Button>();
+                    bubble.targetGraphic = picture;
+                    bubble.transition = Selectable.Transition.None;
+                    // A bubble goes the moment it is touched, not when the finger lifts.
+                    bubble.onClick.AddListener(() => Pop(index));
+                    root.gameObject.SetActive(false);
+                    bubbles.Add((bubble, root, 0, false));
                 }
 
-                result = Label("Arcade Result", field, "", 30, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                result.rectTransform.offsetMin = new Vector2(24, 140);
-                result.rectTransform.offsetMax = new Vector2(-24, -40);
-                again = ActionButton("Arcade again", field, 0.2f, 0.8f, 0, 0, () => Begin(playLeft, roundTime - BaseTime, goldenChance), Fern, Color.white);
+                scoreTag = new PriceTag("Arcade Score", field, Vector2.up, new Vector2(18, -44));
+                timeTag = new PriceTag("Arcade Time", field, Vector2.one, new Vector2(-18, -44));
+
+                // A finished round: the score, the stars it earned, and one more go.
+                var box = Box("Arcade Card", field, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-210, -160), new Vector2(210, 170));
+                var paper = Surface(box, Paper);
+                SoftShapes.Radius(paper, Px(24));
+                Edge(paper, 3);
+                card = box.gameObject;
+                result = Label("Arcade Result", box, "", 52, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(result, 32, 52);
+                PlaceFromTop(result.rectTransform, 0, 1, 24, 92, 20, 20);
+                paidLine = Label("Arcade Stars", box, "", 30, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(paidLine, 24, 30);
+                PlaceFromTop(paidLine.rectTransform, 0, 1, 100, 150, 24, 24);
+                paidStar = ArtAt("Arcade Stars Art", box, "Star", new Vector2(0.5f, 1), new Vector2(86, -124), 52);
+                again = ActionButton("Arcade again", box, 0, 1, 0, 0, () => Begin(playLeft, roundTime - BaseTime, goldenChance), Fern, Ink);
                 again.GetComponentInChildren<Text>().text = "Play again";
-                var againRect = (RectTransform)again.transform;
-                againRect.anchorMin = new Vector2(0.2f, 0);
-                againRect.anchorMax = new Vector2(0.8f, 0);
-                againRect.offsetMin = new Vector2(0, 40);
-                againRect.offsetMax = new Vector2(0, 124);
-                SoftShapes.Round(again.image, 1f);
-                SoftShapes.Lift(again.gameObject);
+                PlaceFromTop((RectTransform)again.transform, 0, 1, 186, 280, 44, 44);
+                status = SheetNote("Arcade Status", content, NoteTop, NoteTop + 48);
                 Root.SetActive(false);
             }
 
@@ -218,17 +238,18 @@ namespace BAIby.Presentation
                 clock = 0;
                 spawnIn = 0;
                 score = 0;
-                result.gameObject.SetActive(false);
-                again.gameObject.SetActive(false);
+                card.SetActive(false);
                 for (var i = 0; i < bubbles.Count; i++)
                     bubbles[i].Button.gameObject.SetActive(false);
                 ShowStatus();
             }
 
-            private void ShowStatus() =>
-                status.text = running
-                    ? $"Score {score} · {Mathf.CeilToInt(Mathf.Max(0, roundTime - clock))}s left · golden bubbles are 5!"
-                    : $"Bonus stars left today: {playLeft}";
+            private void ShowStatus()
+            {
+                scoreTag.Show("Bubble", score.ToString(), Paper);
+                timeTag.Show("Clock", $"{Mathf.CeilToInt(Mathf.Max(0, roundTime - clock))}s", Paper);
+                status.text = running ? "Golden bubbles count as 5!" : $"Play stars left today: {playLeft}";
+            }
 
             public void Tick(float delta)
             {
@@ -272,14 +293,14 @@ namespace BAIby.Presentation
                     if (bubbles[i].Button.gameObject.activeSelf)
                         continue;
                     var golden = random.NextDouble() < goldenChance;
-                    var size = golden ? 92f : 100f + (float)random.NextDouble() * 40f;
+                    var size = golden ? 108f : 112f + (float)random.NextDouble() * 44f;
                     var width = field.rect.width;
                     var x = (float)(random.NextDouble() - 0.5) * (width - size - 40);
                     var speed = (golden ? 330f : 190f) + (float)random.NextDouble() * 120f + clock * 4;
                     var rect = bubbles[i].Rect;
                     rect.sizeDelta = new Vector2(size, size);
                     rect.anchoredPosition = new Vector2(x, -size / 2);
-                    bubbles[i].Button.image.color = golden ? Golden : BubbleBlue;
+                    SetArt((Image)bubbles[i].Button.targetGraphic, golden ? "BubbleGold" : "Bubble");
                     bubbles[i] = (bubbles[i].Button, rect, speed, golden);
                     bubbles[i].Button.gameObject.SetActive(true);
                     return;
@@ -303,11 +324,13 @@ namespace BAIby.Presentation
                     bubble.Button.gameObject.SetActive(false);
                 var paid = finish(score);
                 playLeft = Math.Max(0, playLeft - Math.Min(30, score / 2));
-                result.text = paid > 0
-                    ? $"Score {score}!\n+{paid} {(paid == 1 ? "star" : "stars")}"
-                    : $"Score {score}!\nPop a few more next time.";
-                result.gameObject.SetActive(true);
-                again.gameObject.SetActive(true);
+                result.text = score <= 0 ? "Try again!" : score == 1 ? "1 point!" : $"{score} points!";
+                paidLine.text = paid > 0 ? $"You earned {paid}" : "Pop a few more next time.";
+                paidStar.enabled = paid > 0;
+                // The star follows the words.
+                paidLine.rectTransform.offsetMax = new Vector2(paid > 0 ? -80 : -24, paidLine.rectTransform.offsetMax.y);
+                paidStar.rectTransform.anchoredPosition = new Vector2(TextWidth(paidLine) / 2 + 6, -124);
+                card.SetActive(true);
                 again.Select();
                 ShowStatus();
             }

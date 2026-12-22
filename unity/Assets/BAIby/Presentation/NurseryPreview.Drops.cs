@@ -13,9 +13,6 @@ namespace BAIby.Presentation
     // pet, now and then a colour palette for its coat (Style). Shown in the nursery and in a pet's room.
     public sealed partial class NurseryPreview
     {
-        private static readonly Color HelloBadge = new Color(0.36f, 0.68f, 0.62f);
-        // The everyday present's red, for the "Present in …" chip.
-        private static readonly Color PresentTint = new Color(0.9f, 0.4f, 0.32f);
         private Button present;
         private Image presentBox;
         private Image presentBadge;
@@ -26,7 +23,7 @@ namespace BAIby.Presentation
         private float presentCheckIn;
         private int presentSlot = -1;
         // In a pet's room the present sits on the floor beside the pet (which trots over to it, as if it had just
-        // brought it); this is that spot on screen, or null for the old place at the side of the room.
+        // brought it); this is that spot on screen, or null for its place at the side of the room (PresentAside).
         private Vector2? presentSpot;
         private bool presentWantsPet;
         private readonly List<Rect> presentProps = new List<Rect>(); // the machines' screen rects, kept off
@@ -48,7 +45,7 @@ namespace BAIby.Presentation
 
         private void BuildPresent()
         {
-            var rect = Box("Present", safeArea, new Vector2(0.13f, 0.5f), new Vector2(0.13f, 0.5f),
+            var rect = Box("Present", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(-Px(38), -Px(38)), new Vector2(Px(38), Px(38)));
             // The drawn present (PresentEveryday or PresentRare); the hello gift is the everyday box with a paw badge.
             presentBox = rect.gameObject.AddComponent<Image>();
@@ -61,11 +58,11 @@ namespace BAIby.Presentation
             present.transition = Selectable.Transition.None;
             present.onClick.AddListener(OpenPresent);
             var badge = Box("Paw badge", rect, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-Px(20), -Px(16)), new Vector2(Px(4), Px(8)));
-            presentBadge = Surface(badge, HelloBadge);
-            presentBadge.raycastTarget = false;
-            SoftShapes.Radius(presentBadge, Px(12));
+            presentBadge = Surface(badge, Azure);
+            SoftShapes.Disc(presentBadge);
+            Edge(presentBadge);
             var paw = Box("Paw", badge, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-Px(8), -Px(8)), new Vector2(Px(8), Px(8)));
-            var pawIcon = Surface(paw, Color.white);
+            var pawIcon = Surface(paw, Ink);
             pawIcon.sprite = Icon("Paw");
             pawIcon.preserveAspect = true;
             pawIcon.raycastTarget = false;
@@ -135,7 +132,7 @@ namespace BAIby.Presentation
                 var rect = (RectTransform)present.transform;
                 var hop = new Vector2(0, Mathf.Abs(Mathf.Sin(t * 2.4f)) * Px(10));
                 KeepPresentBesidePet();
-                rect.anchoredPosition = presentSpot.HasValue ? HintLocal(presentSpot.Value) + hop : hop;
+                rect.anchoredPosition = HintLocal(presentSpot ?? PresentAside()) + hop;
                 rect.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.7f) * 6);
             }
         }
@@ -149,6 +146,8 @@ namespace BAIby.Presentation
                 return;
             petStage.PropScreenRects(presentProps);
             var spot = presentSpot.Value;
+            // The room moves up and down with its sheet, and the present stays on its floor.
+            spot.y = PresentFloor(pet);
             var clear = PresentClear(pet);
             var gap = spot.x - pet.center.x;
             if (Mathf.Abs(gap) < clear || OnProp(spot.x, spot.y))
@@ -163,8 +162,9 @@ namespace BAIby.Presentation
 
                 spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f),
                     ScreenPx(240) * Time.unscaledDeltaTime);
-                presentSpot = spot;
             }
+
+            presentSpot = spot;
 
             // Whatever is left over (the pet passing right by, a big pet on a narrow screen): the box goes see-through
             // while it is over the pet, so it never hides the pet.
@@ -172,6 +172,24 @@ namespace BAIby.Presentation
             var box = new Rect(spot.x - half, spot.y - half, half * 2, half * 2);
             var body = Rect.MinMaxRect(pet.xMin + pet.width * 0.15f, pet.yMin, pet.xMax - pet.width * 0.15f, pet.yMax - pet.height * 0.1f);
             presentFade.alpha = Mathf.MoveTowards(presentFade.alpha, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
+        }
+
+        // How high on screen a present's middle is while it stands on the floor by the pet's feet.
+        private float PresentFloor(Rect pet) => Mathf.Clamp((petStage.TryGetFloorScreenY(out var floor) ? floor : pet.yMin) + ScreenPx(40),
+            Screen.height * 0.34f, Screen.height * 0.78f);
+
+        // Where it goes with no pet to stand by: at the left of the room. By a baby it stands on the floor, a little nearer
+        // than the baby's feet and above the sheet, or beside the sheet where a wide window shows the floor there; by a fish it
+        // floats outside the tank.
+        private Vector2 PresentAside()
+        {
+            var x = Screen.width * 0.13f;
+            if (view == HouseholdView.PetRoom || !nursery.TryGetBabyScreenRect(out var baby))
+                return new Vector2(x, Screen.height * 0.5f);
+            var unit = safeArea.lossyScale.x * Px(1);
+            var floor = baby.yMin + 26 * unit;
+            return stageSide >= 78 * unit ? new Vector2(Mathf.Min(x, stageSide / 2), floor)
+                : new Vector2(x, Mathf.Max(floor, stageBottom + 36 * unit));
         }
 
         // How far from the pet's middle (its body, TryGetBodyScreenRect) the present stands so it is beside the pet, not on it.
@@ -196,12 +214,11 @@ namespace BAIby.Presentation
         {
             presentSpot = null;
             presentFade.alpha = 1;
-            var rect = (RectTransform)present.transform;
             var state = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
             presentWantsPet = state != null && state.Species != Species.Fish;
             if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetBodyScreenRect(out var pet))
             {
-                var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + ScreenPx(28), Screen.height * 0.34f, Screen.height * 0.78f);
+                var y = PresentFloor(pet);
                 // On the far side of the pet, at the first spot along the floor that is clear of the pet and the machines.
                 petStage.PropScreenRects(presentProps);
                 var far = pet.center.x < Screen.width * 0.5f ? 1 : -1;
@@ -249,9 +266,6 @@ namespace BAIby.Presentation
                     keep = Mathf.Max(keep, PresentClear(new Rect(0, 0, sideWidth, pet.height)));
                 petStage.WalkToward(new Vector2(x + beside * (keep + ScreenPx(8)), y));
             }
-
-            var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);
-            rect.anchorMin = rect.anchorMax = anchor;
         }
 
         // Where along the floor a present may go on the pet's right, as fractions of the screen's width (mirrored for the

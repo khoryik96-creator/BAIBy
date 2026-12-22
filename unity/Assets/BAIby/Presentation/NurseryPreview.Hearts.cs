@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BAIby.Presentation
@@ -13,28 +14,40 @@ namespace BAIby.Presentation
             new List<(RectTransform, Image, float, float)>();
         private readonly System.Random heartRandom = BAIby.Character.Dice.New();
 
-        private void FloatHearts(int count = 4, string icon = "Heart")
+        private void FloatHearts(int count = 4, string art = "Heart")
         {
             if (safeArea == null)
                 return;
 
-            var colour = icon == "Star" ? new Color(0.96f, 0.72f, 0.2f, 1) : new Color(0.93f, 0.45f, 0.55f, 1);
-            // From the pet's head wherever it has walked to; from the middle of the room for the baby.
-            var petShown = view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.Certificate ||
-                view == HouseholdView.Wish;
+            // From the pet's head wherever it has walked to; from the middle of the room for the baby; on a page or a sheet over
+            // one, from the button that did it.
+            var petShown = view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.Certificate;
+            var tapped = (IsPage(view) && view != HouseholdView.Wish || view == HouseholdView.Upgrades) && EventSystem.current != null
+                ? EventSystem.current.currentSelectedGameObject : null;
             var origin = petShown && petStage != null && petStage.TryGetScreenRect(out var pet)
                 ? HintLocal(new Vector2(pet.center.x, pet.yMax - pet.height * 0.2f))
-                : HintPoint(new Vector2(0.5f, 0.55f));
+                : tapped != null && tapped.activeInHierarchy && tapped.transform is RectTransform button ? LocalOf(button)
+                : HintPoint(new Vector2(0.5f, view == HouseholdView.Wish ? 0.68f : 0.55f));
             for (var i = 0; i < count; i++)
             {
-                var rect = Box("Floating " + icon, safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(-Px(13), -Px(13)), new Vector2(Px(13), Px(13)));
-                var image = Surface(rect, colour);
-                image.sprite = Icon(icon);
-                image.preserveAspect = true;
+                var image = ArtAt("Floating " + art, safeArea, art, new Vector2(0.5f, 0.5f), Vector2.zero, Px(30));
+                var rect = image.rectTransform;
                 rect.anchoredPosition = origin + new Vector2((float)(heartRandom.NextDouble() - 0.5) * Px(120), (float)heartRandom.NextDouble() * Px(30));
                 hearts.Add((rect, image, Time.unscaledTime + i * 0.12f, (float)(heartRandom.NextDouble() - 0.5) * Px(40)));
             }
+        }
+
+        // Another screen: what was still floating belonged to the last one.
+        private void ClearFloating()
+        {
+            foreach (var heart in hearts)
+                if (heart.Rect != null)
+                    Destroy(heart.Rect.gameObject);
+            hearts.Clear();
+            foreach (var star in flyingStars)
+                if (star.Rect != null)
+                    Destroy(star.Rect.gameObject);
+            flyingStars.Clear();
         }
 
         private void UpdateHearts()

@@ -109,7 +109,7 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
    Android signing uses a keystore kept as repository secrets. iOS needs an Apple Developer account and a Mac runner, or Unity Build Automation.
 2. **Real purchases (`BAIby.Store`).**
    - Unity IAP, pinned to a version that sends no analytics.
-   - Products as listed in the Premium shop (`docs/monetization.md`).
+   - Products as listed in the grown-ups' shop (`docs/monetization.md`).
    - Restore at launch.
    - "Waiting for a grown-up" for Ask to Buy and Play approvals.
 

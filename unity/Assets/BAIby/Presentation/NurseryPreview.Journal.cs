@@ -257,24 +257,25 @@ namespace BAIby.Presentation
 
         private sealed partial class JournalPanel
         {
-            // A baby's journal is taller than a pet's: tabs, four rows a page and arrows to turn the pages.
-            public const float BabyHeight = 600;
-            public const float PetHeight = 470;
+            public const float PetHeight = 520;
             private const int RowsPerPage = 4;
-            private const float RowsTop = 232;
-            private const float RowHeight = 78;
-            private const float RowGap = 8;
+            private const float RowsTop = 236;
+            private const float RowHeight = 100;
+            private const float RowGap = 10;
+            private const float PageBottom = RowsTop + RowsPerPage * (RowHeight + RowGap);
+            private const float ArrowHeight = 74;
             private static readonly string[] TabNames = { "Moments", "Weeks", "Hard days", "Stickers" };
 
             private readonly List<JournalRowView> rows = new List<JournalRowView>();
-            private readonly List<(Button Tab, Text Label)> tabs = new List<(Button Tab, Text Label)>();
             private readonly Func<BabyAppearance, int, bool, Sprite> photoSprite;
-            private RectTransform tray;
             private GameObject pages;
             private GameObject petLines;
             private Text summary;
+            private Segments tabs;
             private Button newer;
             private Button older;
+            private Text pageLabel;
+            private RectTransform more;
             private int tab;
             private int page;
             private JournalRecord record;
@@ -287,46 +288,36 @@ namespace BAIby.Presentation
             // The pages of a baby's journal, built once beside the pet's lines.
             private void BuildPages(RectTransform content)
             {
-                tray = (RectTransform)content.parent;
                 var group = Box("Journal Pages", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 pages = group.gameObject;
-                summary = Label("Journal Summary", group, "", 22, FernDeep, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                FitText(summary, 15, 22);
-                PlaceFromTop(summary.rectTransform, 0, 1, 102, 134);
+                summary = SheetNote("Journal Summary", group, 122, 156);
+                summary.color = FernDeep;
+                SetRole(summary, TextRole.Strong);
+                var tabRow = Box("Journal Tabs", group, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(tabRow, 0, 1, 160, 226);
+                tabs = new Segments(tabRow, Array.ConvertAll(TabNames, name => ("Journal tab " + name, name)), ShowTab, 25);
 
-                // Tabs on a soft track, and two arrows that turn the pages.
-                var track = Box("Journal Tabs", group, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(track, 0, 1, 142, 224, 0, 2 * (82 + 10));
-                SoftShapes.Pill(Surface(track, Mist));
-                for (var i = 0; i < TabNames.Length; i++)
-                {
-                    var index = i;
-                    var button = ActionButton("Journal tab " + TabNames[i], track, i / 4f, (i + 1) / 4f, 8, 74,
-                        () => ShowTab(index), Mist, Muted);
-                    var label = button.GetComponentInChildren<Text>();
-                    label.text = TabNames[i];
-                    FitText(label, 14, 21);
-                    label.rectTransform.offsetMin = new Vector2(4, 0);
-                    label.rectTransform.offsetMax = new Vector2(-4, 0);
-                    SoftShapes.Pill(button.image);
-                    var rect = (RectTransform)button.transform;
-                    rect.offsetMin = new Vector2(i == 0 ? 6 : 2, rect.offsetMin.y);
-                    rect.offsetMax = new Vector2(i == TabNames.Length - 1 ? -6 : -2, rect.offsetMax.y);
-                    tabs.Add((button, label));
-                }
-
-                newer = IconButton("Newer journal page", group, "Back", () => Turn(-1), Mist);
-                older = IconButton("Older journal page", group, "Back", () => Turn(1), Mist);
+                // Two arrows turn the pages when there is more than one.
+                newer = IconButton("Newer journal page", group, "Back", () => Turn(-1), Paper);
+                older = IconButton("Older journal page", group, "Back", () => Turn(1), Paper);
                 ((RectTransform)older.transform.Find("Older journal page Icon")).localRotation = Quaternion.Euler(0, 0, 180);
-                PlaceFromTop((RectTransform)newer.transform, 1, 1, 142, 224, -2 * 82 - 10, 82 + 10);
-                PlaceFromTop((RectTransform)older.transform, 1, 1, 142, 224, -82, 0);
+                PlaceFromTop((RectTransform)newer.transform, 0, 0, PageBottom + 2, PageBottom + 2 + ArrowHeight, 3, -110);
+                PlaceFromTop((RectTransform)older.transform, 1, 1, PageBottom + 2, PageBottom + 2 + ArrowHeight, -110, 3);
+                pageLabel = SheetNote("Journal Page", group, PageBottom + 2, PageBottom + 2 + ArrowHeight);
+                pageLabel.alignment = TextAnchor.MiddleCenter;
 
                 for (var i = 0; i < RowsPerPage; i++)
                 {
                     var top = RowsTop + i * (RowHeight + RowGap);
                     rows.Add(new JournalRowView(group, i, top, top + RowHeight));
                 }
+
+                // Under a short list: what the empty room is for.
+                more = Box("Journal More", group, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                ArtAt("Journal More Art", more, "Journal", new Vector2(0.5f, 1), new Vector2(0, -64), 104).color = new Color(1, 1, 1, 0.6f);
+                var words = Label("Journal More Note", more, "New memories will show up here.", 26, Secondary, TextAnchor.UpperCenter,
+                    Vector2.zero, Vector2.one, Vector2.zero);
+                PlaceFromTop(words.rectTransform, 0, 1, 126, 166);
 
                 SettleText(group);
                 pages.SetActive(false);
@@ -341,14 +332,10 @@ namespace BAIby.Presentation
                 petPicture = null;
                 record = journalRecord ?? JournalRecord.Empty;
                 bonding = bondRecord;
-                SetHeight(BabyHeight);
                 petLines.SetActive(false);
                 pages.SetActive(true);
                 heading.text = $"{state.Name}'s journal";
-                this.state.text = resting == true
-                    ? $"{state.Name} is resting. They're safe, and their needs don't drop while they rest."
-                    : resting == false ? $"{state.Name} is awake in their room."
-                    : "Memories, stickers and the days you got through together.";
+                ShowState(state.Name, resting);
                 var stage = StageTitle(HouseholdRules.StageOf(state));
                 var rhythm = bonding?.Rhythm ?? 0;
                 summary.text = $"{DayWord(JournalRules.DayOf(state.Age))} · {stage} · Bond {Mathf.RoundToInt((float)state.Bond)}" +
@@ -367,39 +354,30 @@ namespace BAIby.Presentation
                 petPicture = picture;
                 record = journalRecord ?? JournalRecord.Empty;
                 bonding = bondRecord;
-                SetHeight(BabyHeight);
                 petLines.SetActive(false);
                 pages.SetActive(true);
                 heading.text = $"{pet.Name}'s journal";
-                state.text = resting == true
-                    ? $"{pet.Name} is resting. They're safe, and their needs don't drop while they rest."
-                    : resting == false ? $"{pet.Name} is awake in their room."
-                    : "Milestones, photos and the days you got through together.";
+                ShowState(pet.Name, resting);
                 var rhythm = bonding?.Rhythm ?? 0;
                 summary.text = $"{DayWord(JournalRules.DayOf(pet.Age))} · {PetStageTitle(pet.Species, pet.Stage)} · " +
                     $"Bond {Mathf.RoundToInt((float)pet.Bond)} · Rhythm {rhythm} {(rhythm == 1 ? "day" : "days")}";
                 ShowTab(0);
             }
 
-            private void SetHeight(float height)
+            // Opened from Home, the journal says whether its owner is up; opened from Growth, that line has no work to do and
+            // the summary takes its place.
+            private void ShowState(string name, bool? resting)
             {
-                tray.offsetMax = new Vector2(tray.offsetMax.x, tray.offsetMin.y + height + SheetChrome);
-                PlaceFromTop(Feedback.rectTransform, 0, 1, height - 26, height);
+                state.text = resting == null ? string.Empty
+                    : resting.Value ? $"{name} is resting, safe and sound." : $"{name} is awake in their room.";
+                PlaceFromTop(summary.rectTransform, 0, 1, resting == null ? 100 : 120, resting == null ? 140 : 156, 4, 4);
             }
 
             private void ShowTab(int index)
             {
                 tab = index;
                 page = 0;
-                for (var i = 0; i < tabs.Count; i++)
-                {
-                    var shown = i == index;
-                    tabs[i].Tab.image.color = shown ? Paper : Mist;
-                    tabs[i].Label.color = shown ? Ink : Muted;
-                    SoftShapes.Lift(tabs[i].Tab.gameObject);
-                    tabs[i].Tab.GetComponent<UnityEngine.UI.Shadow>().effectColor = shown ? WithAlpha(ShadowInk, 0.10f) : Color.clear;
-                }
-
+                tabs.Show(index);
                 Fill();
             }
 
@@ -425,8 +403,17 @@ namespace BAIby.Presentation
                     rows[i].Show(item, item?.Photo == null ? null : Picture(item.Photo));
                 }
 
+                var free = rows.Count - Math.Min(rows.Count, items.Count - page * RowsPerPage);
+                more.gameObject.SetActive(free > 1);
+                var taken = RowsTop + (rows.Count - free) * (RowHeight + RowGap);
+                PlaceFromTop(more, 0, 1, taken + (PageBottom - taken - 176) / 2, PageBottom);
                 newer.interactable = page > 0;
                 older.interactable = page < pageCount - 1;
+                var turns = pageCount > 1;
+                newer.gameObject.SetActive(turns);
+                older.gameObject.SetActive(turns);
+                pageLabel.text = turns ? $"{page + 1} of {pageCount}" : string.Empty;
+                SetSheetHeight(content, PageBottom + (turns ? ArrowHeight + 6 : 0));
             }
 
             private List<JournalRow> Rows()
@@ -451,11 +438,11 @@ namespace BAIby.Presentation
                     switch (entry.Kind)
                     {
                         case JournalKind.Arrival:
-                            list.Add(new JournalRow("Home", Peach, $"Day 1 · {companion} came home",
+                            list.Add(new JournalRow("House", Peach, $"Day 1 · {companion} came home",
                                 $"{Date(entry.At)} · Welcome to the family!"));
                             break;
                         case JournalKind.Milestone:
-                            list.Add(new JournalRow("Growth", Mint, $"{DayWord(entry.Day)} · {MilestoneTitle(entry.Skill)}",
+                            list.Add(new JournalRow("Sprout", Mint, $"{DayWord(entry.Day)} · {MilestoneTitle(entry.Skill)}",
                                 $"{Date(entry.At)} · {MilestoneDetail(entry.Skill)}"));
                             break;
                         case JournalKind.Photo:
@@ -495,7 +482,7 @@ namespace BAIby.Presentation
                 var week = record.Weeks + 1;
                 var firstDay = record.Weeks * JournalRules.DaysPerWeek + 1;
                 var soFar = Math.Max(0, (bonding?.TotalCareDays ?? 0) - record.WeekStartCareDays);
-                list.Add(new JournalRow("Routine", Sky, $"This week · Days {firstDay} to {firstDay + 6}",
+                list.Add(new JournalRow("Clock", Sky, $"This week · Days {firstDay} to {firstDay + 6}",
                     WeekDetail(soFar, firstDay, firstDay + 6, true)));
                 var entries = record.Entries;
                 for (var i = entries.Count - 1; i >= 0; i--)
@@ -562,7 +549,7 @@ namespace BAIby.Presentation
                 var longest = bonding?.LongestRhythm ?? 0;
                 var rhythm = bonding?.Rhythm ?? 0;
                 var next = BondRules.NextSticker(longest);
-                list.Add(new JournalRow("Star", Mist, $"Next sticker at {next} days",
+                list.Add(new JournalRow("StarEmpty", Mist, $"Next sticker at {next} days",
                     $"Rhythm {rhythm} · best {longest} · {Count(bonding?.TotalCareDays ?? 0, "care day")} in all"));
                 var stickers = BondRules.Stickers(longest);
                 for (var i = stickers.Count - 1; i >= 0; i--)
@@ -578,7 +565,7 @@ namespace BAIby.Presentation
                 })
                 {
                     var earned = longest >= days;
-                    list.Add(new JournalRow(earned ? "Style" : "Lock", earned ? FernSoft : Mist, look,
+                    list.Add(new JournalRow(earned ? "Onesie" : "Lock", earned ? FernSoft : Mist, look,
                         earned ? "Earned · find it in Style" : $"Earned with a {days}-day care rhythm"));
                 }
 
@@ -597,7 +584,7 @@ namespace BAIby.Presentation
             }
 
             private static JournalRow PhotoRow(JournalEntry entry) =>
-                new JournalRow("Photo", Sky, $"{DayWord(entry.Day)} · {MomentTitle(entry.Moment)}", $"{Date(entry.At)} · a photo",
+                new JournalRow("Camera", Sky, $"{DayWord(entry.Day)} · {MomentTitle(entry.Moment)}", $"{Date(entry.At)} · a photo",
                     entry);
 
             // A photo's picture: the pose of its stage, resting for a nap or a poorly day, in the look it kept.
@@ -717,7 +704,7 @@ namespace BAIby.Presentation
                         parts.Add((HamsterShown ? "litter corner " : DogShown ? "doggy door " : FishShown ? "filter "
                             : RabbitShown ? "tray liner " : "litter box ") +
                             Times(entry.Tidies));
-                    return new JournalRow("Gear", Mist, $"{DayWord(entry.Day)} · The helpers kept things steady",
+                    return new JournalRow("Robot", Mist, $"{DayWord(entry.Day)} · The helpers kept things steady",
                         $"{Date(entry.At)} · {string.Join(" · ", parts)}");
                 }
 
@@ -727,7 +714,7 @@ namespace BAIby.Presentation
                     parts.Add("peekaboo " + Times(entry.Plays));
                 if (entry.Tidies > 0)
                     parts.Add("freshened up " + Times(entry.Tidies));
-                return new JournalRow("Home", Mist, $"{DayWord(entry.Day)} · The Sitter popped in",
+                return new JournalRow("Teddy", Mist, $"{DayWord(entry.Day)} · The Sitter popped in",
                     $"{Date(entry.At)} · {string.Join(" · ", parts)}");
             }
 
@@ -738,19 +725,19 @@ namespace BAIby.Presentation
             private static string Date(DateTimeOffset at) => at.ToLocalTime().ToString("MMM d", CultureInfo.InvariantCulture);
         }
 
-        // One journal row's words and picture: a photo's entry, or an icon on a tinted disc.
+        // One journal row's words and picture: a photo's entry, or a sticker on a tinted disc.
         private sealed class JournalRow
         {
-            public JournalRow(string icon, Color tint, string title, string detail, JournalEntry photo = null)
+            public JournalRow(string art, Color tint, string title, string detail, JournalEntry photo = null)
             {
-                Icon = icon;
+                Art = art;
                 Tint = tint;
                 Title = title;
                 Detail = detail;
                 Photo = photo;
             }
 
-            public string Icon { get; }
+            public string Art { get; }
             public JournalEntry Photo { get; }
             public Color Tint { get; }
             public string Title { get; }
@@ -763,7 +750,7 @@ namespace BAIby.Presentation
             private readonly GameObject root;
             private readonly Image disc;
             private readonly Image picture;
-            private readonly Image icon;
+            private readonly Image art;
             private readonly Text title;
             private readonly Text detail;
 
@@ -774,19 +761,22 @@ namespace BAIby.Presentation
                 root = rect.gameObject;
                 SoftShapes.Radius(Surface(rect, Mist), Px(18));
                 var circle = Box("Journal Row Disc", rect, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
-                    new Vector2(10, -32), new Vector2(74, 32));
+                    new Vector2(12, -40), new Vector2(92, 40));
                 disc = Surface(circle, Paper);
                 SoftShapes.Disc(disc);
-                picture = Surface(Box("Journal Row Photo", circle, Vector2.zero, Vector2.one, new Vector2(4, 2), new Vector2(-4, -2)),
+                Edge(disc, 2);
+                picture = Surface(Box("Journal Row Photo", circle, Vector2.zero, Vector2.one, new Vector2(8, 6), new Vector2(-8, -6)),
                     Color.white);
                 picture.preserveAspect = true;
-                icon = IconAt("Journal Row Icon", circle, "Star", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 32);
-                title = Label("Journal Row Title", rect, "", 22, Ink, TextAnchor.MiddleLeft, new Vector2(88, 38),
+                art = ArtAt("Journal Row Art", circle, "Star", new Vector2(0.5f, 0.5f), Vector2.zero, 54);
+                title = Label("Journal Row Title", rect, "", 27, Ink, TextAnchor.LowerLeft, new Vector2(108, 56),
                     Vector2.one, new Vector2(-14, -6), FontStyle.Bold);
-                FitText(title, 15, 22);
-                detail = Label("Journal Row Detail", rect, "", 19, Muted, TextAnchor.MiddleLeft, new Vector2(88, 6),
-                    Vector2.right, new Vector2(-14, 40));
-                FitText(detail, 13, 19);
+                FitText(title, 20, 27);
+                detail = Label("Journal Row Detail", rect, "", 23, Secondary, TextAnchor.UpperLeft, new Vector2(108, 4),
+                    Vector2.right, new Vector2(-14, 56));
+                detail.horizontalOverflow = HorizontalWrapMode.Wrap;
+                detail.lineSpacing = 0.9f;
+                FitText(detail, 18, 23);
             }
 
             public void Show(JournalRow row, Sprite photo)
@@ -795,17 +785,13 @@ namespace BAIby.Presentation
                 if (row == null)
                     return;
 
-                disc.color = row.Tint;
+                disc.color = row.Tint == Mist ? Paper : row.Tint;
                 var hasPicture = photo != null;
                 picture.gameObject.SetActive(hasPicture);
                 picture.sprite = photo;
-                icon.gameObject.SetActive(!hasPicture);
+                art.gameObject.SetActive(!hasPicture);
                 if (!hasPicture)
-                {
-                    icon.sprite = Icon(row.Icon);
-                    icon.enabled = icon.sprite != null;
-                }
-
+                    SetArt(art, row.Art);
                 title.text = row.Title;
                 detail.text = row.Detail;
             }

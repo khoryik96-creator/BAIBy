@@ -20,10 +20,10 @@ namespace BAIby.Presentation
             }
         }
 
-        // Three pastel food cards with the food's own picture, what it does, and when it becomes available.
+        // Three foods to pick from: the food's own picture, its name and what it gives, or when it becomes available.
         private sealed class FeedingPanel
         {
-            private const float Height = 360;
+            private const float Height = 420;
 
             public GameObject Root { get; }
             public Button Milk => milk.Button;
@@ -36,16 +36,12 @@ namespace BAIby.Presentation
             public FeedingPanel(RectTransform content, Action close, Action<Food> eat)
             {
                 Root = content.parent.gameObject;
-                SheetHeading("Feeding Heading", content, "Feeding", Height);
-                SheetClose("Close feeding", "Done", content, Height, close);
-
-                milk = new FoodCard(Food.Milk, "Fullness +25\nEnergy +5", "Milk", Peach, content, 0, 1f / 3, eat);
-                banana = new FoodCard(Food.Banana, "Fullness +20\nComfort +8", "Banana", Butter, content, 1f / 3, 2f / 3, eat);
-                oats = new FoodCard(Food.Oats, "Fullness +34", "Oats", Mint, content, 2f / 3, 1, eat);
-
-                Feedback = Label("Feeding Feedback", content, "", 24, Muted, TextAnchor.MiddleLeft,
-                    new Vector2(0, 4), Vector2.right, new Vector2(0, 70));
-                FitText(Feedback, 17, 24);
+                SheetTitle("Feeding Heading", content, "Feeding", "Close feeding", close);
+                milk = new FoodCard(Food.Milk, "+25 full\n+5 energy", "Milk", content, 0, eat);
+                banana = new FoodCard(Food.Banana, "+20 full\n+8 comfort", "Banana", content, 1, eat);
+                oats = new FoodCard(Food.Oats, "+34 full\nextra filling", "Oats", content, 2, eat);
+                Feedback = SheetNote("Feeding Feedback", content, 352, Height);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 
@@ -62,48 +58,39 @@ namespace BAIby.Presentation
                 public Button Button { get; }
 
                 private readonly Food food;
-                private readonly Text lockNotice;
-                private readonly GameObject lockChip;
+                private readonly string effects;
+                private readonly Text details;
+                private readonly Image picture;
 
-                public FoodCard(Food food, string effects, string art, Color tint, Transform parent, float left, float right,
-                    Action<Food> eat)
+                public FoodCard(Food food, string effects, string art, RectTransform content, int column, Action<Food> eat)
                 {
                     this.food = food;
-                    var button = ActionButton(FoodName(food), parent, left, right, 80, Height - 92, () => eat(food), tint, Ink);
-                    Button = button;
-                    var rect = (RectTransform)button.transform;
-                    rect.offsetMin = new Vector2(left == 0 ? 0 : 8, rect.offsetMin.y);
-                    rect.offsetMax = new Vector2(right == 1 ? 0 : -8, rect.offsetMax.y);
-                    SoftShapes.Radius(button.image, Px(20));
-                    var picture = Box(FoodName(food) + " Picture", button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                        new Vector2(-28, -64), new Vector2(28, -8));
-                    var image = Surface(picture, Color.white);
-                    image.sprite = Resources.Load<Sprite>("BAIby/Baby/" + art);
-                    image.preserveAspect = true;
-                    image.enabled = image.sprite != null;
-                    var title = button.GetComponentInChildren<Text>();
+                    this.effects = effects;
+                    Button = ActionButton(FoodName(food), content, 0, 1, 0, 0, () => eat(food), Paper, Ink);
+                    PlaceFromTop((RectTransform)Button.transform, column / 3f, (column + 1) / 3f, 92, 336,
+                        column == 0 ? 3 : 8, column == 2 ? 3 : 8);
+                    SoftShapes.Radius(Button.image, Px(20));
+                    picture = Surface(Box(FoodName(food) + " Picture", Button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
+                        new Vector2(-56, -122), new Vector2(56, -10)), Color.white);
+                    picture.sprite = Resources.Load<Sprite>("BAIby/Baby/" + art);
+                    picture.preserveAspect = true;
+                    picture.enabled = picture.sprite != null;
+                    var title = Button.GetComponentInChildren<Text>();
                     title.rectTransform.anchorMin = new Vector2(0, 1);
-                    title.rectTransform.offsetMin = new Vector2(6, -100);
-                    title.rectTransform.offsetMax = new Vector2(-6, -66);
-                    FitText(title, 18, 25);
-                    var details = Label("Effects", button.transform, effects, 20, Muted, TextAnchor.UpperCenter,
-                        new Vector2(6, 34), Vector2.one, new Vector2(-6, -100));
-                    FitText(details, 14, 20);
-                    var chip = Box(FoodName(food) + " Lock", button.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                        new Vector2(-88, 6), new Vector2(88, 32));
-                    SoftShapes.Pill(Surface(chip, new Color(1, 1, 1, 0.8f)));
-                    lockChip = chip.gameObject;
-                    lockNotice = Label(FoodName(food) + " Availability", chip, "", 16, Muted,
-                        TextAnchor.MiddleCenter, new Vector2(6, 0), Vector2.one, new Vector2(-6, 0), FontStyle.Bold);
-                    FitText(lockNotice, 11, 16);
+                    title.rectTransform.offsetMin = new Vector2(8, -162);
+                    title.rectTransform.offsetMax = new Vector2(-8, -122);
+                    FitText(title, 22, 31);
+                    details = Label(FoodName(food) + " Availability", Button.transform, effects, 25, Secondary, TextAnchor.UpperCenter,
+                        new Vector2(6, 8), Vector2.one, new Vector2(-6, -164));
+                    FitText(details, 20, 25);
                 }
 
                 public void UpdateAvailability(BabyState state)
                 {
                     var available = BabySimulation.CanFeed(state, food);
                     Button.interactable = available;
-                    lockNotice.text = available ? string.Empty : "From crawler stage";
-                    lockChip.SetActive(!available);
+                    picture.color = new Color(1, 1, 1, available ? 1 : 0.5f);
+                    details.text = available ? effects : "From crawler stage";
                 }
             }
         }

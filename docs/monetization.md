@@ -76,29 +76,32 @@ The first premium cosmetics, made from the existing art with the offline tools (
 - **Catalogue.** `CosmeticCatalog` (Application, engine-free) maps each product to content IDs (`outfit.moss-knit`, `headwear.sun-hat`, `room-theme.starlight`, `wear.cat.bandana`, `wear-color.butter`, `badge.founder`) and answers `IsCosmeticUnlocked(contentId)` (also as an `IEntitlements` extension and on `HouseholdSession`). Free and earned looks are in no pack; the Daisy clip, Midnight and the Bucket hat stay earned-only and no product unlocks them. `DeveloperUnlocks.Products` grants every cosmetics product, and `?ent=` flags work as for every product family.
 - **Saves.** Cosmetics are the content IDs the records already hold (appearance, nursery theme, a pet's accessory and colour): new enum members only, so a save without them is byte for byte the same and `GoldenScenario` is unchanged. The pet rooms share one theme, a `<rooms pet-theme="N"/>` manifest element written only while it is not Sage.
 - **Refunds.** As decided: the saved content ID is kept and the display falls back to the free default (Sage outfit, no hat, the Sage room, a Sage collar for a cat's bandana or bow); owning the pack again restores the look. A part saved before a refund may stay while another part changes. While ownership is unknown (a damaged cache) saved looks keep showing.
-- **Presentation.** Style (a **More** tab for the pack outfits, the new hats under **Hat**), Decor (five room cards, in the nursery and in a pet's room, where a cat also picks what it wears and its colour) and the cat adoption page show locked items with a small butter **Special** chip; tapping one previews it on the companion or in the room with "Part of the Cozy knits pack — a grown-up can get it in Grown-ups." Nothing is saved, and no care flow links to a shop or names a price. **Grown-ups → Looks & rooms** (behind the parental gate) lists the packs and what is inside, with **Add test pack** / **Remove** in test builds.
+- **Presentation.** Outfit (a **More** tab for the pack outfits, the new hats under **Hat**), Room (five room cards, in the nursery and in a pet's room, where a cat also picks what it wears and its colour) and the cat adoption page show locked items with a small crown on their corner; tapping one previews it on the companion or in the room with "Part of the Cozy knits pack — a grown-up can get it in Grown-ups." Nothing is saved, and no care flow links to a shop or names a price. **Grown-ups → Looks** (behind the parental gate) lists the packs and what is inside, with **Add** / **Remove** in test builds.
 - **Art.** `tools/appearance/headwear.py` draws the two hats (`build.py --only-hats` adds hats without touching the rest); `tools/pets` draws the bandana and bow overlays; `tools/rooms/build.py` recolours the Sage backdrop's wall and rug (masked by where the artist's Peach version differs) into ~0.3 MB JPEGs. About 1.4 MB of new art in all.
 - **Not built.** A store, a furniture set (`furniture.<set>`), special coats, and look packs for other species.
 
-### The Premium shop: built
+### The grown-ups' shop: built
 
-Grown-ups → **Premium shop** (behind the parental gate) is one place for everything sold. The catalogue lives in
-`PremiumCatalog` (Application, engine-free and checked), and the screen in `NurseryPreview.Premium`.
+One page, **Grown-ups' shop**, holds everything sold. It opens from Settings (the lock on Home → **Shop**) and from the
+last row of the Star shop, always behind the grown-ups' check. The catalogue lives in `PremiumCatalog` (Application,
+engine-free and checked), and the screen in `NurseryPreview.Premium` and `NurseryPreview.PremiumPages`.
 
-- **Five shelves** under a segmented control: **Helpers** (auto feeder, ball launcher, tidy robot, cosy bed, each
-  $2.99 a month), **Pets** (a species chip row; for dogs and cats only their **Showtime tricks** at $1.99, since
-  their breeds come from Pet Wish; for the other species the pack first, then every premium breed at $1.99), **Looks**
-  (Cozy knits, Garden party, cat bandanas & bows), **Rooms** (Cloud nursery, Starlight, Storybook rooms, More rooms)
-  and **Bundles** (Helper set, Founder pack). Retired products (`PremiumCatalog.Retired`) are never shown, but an
+- **Five shelves** on labelled tabs: **Helpers** (auto feeder, ball launcher, tidy robot, cosy bed, each $2.99 a month),
+  **Pets** (a row to choose the kind of pet; for dogs and cats only their **Showtime tricks** at $1.99, since their breeds
+  come from Pet Wish; for the other species the pack first, then every premium breed at $1.99), **Looks** (Cozy knits,
+  Garden party, cat bandanas & bows), **Rooms** (Cloud nursery, Starlight, Storybook rooms, More rooms) and **Bundles**
+  (Helper set, Founder pack). One line over each shelf says how its things are paid for ("Monthly plans. Stop any time in
+  the app store.", "Buy once, keep for good."). Retired products (`PremiumCatalog.Retired`) are never shown, but an
   earlier purchase keeps unlocking them and still marks what it covers **Included**.
-- **Cards show the game's own art:** the helper's machine, the breed's portrait, the outfit colours as swatches, a cat
-  in its bandana, and the room's painting. A bundle shows its saving ("Save $2.98"); an owned item a tick and
-  **Owned**, **Active** (a plan) or **Included** (held by a bundle or pack).
-- **An item's page:** a big picture, what is inside (one short line each), and one button: "Get it · $1.99" or
-  "Start plan · $2.99/mo". There is **no payment yet**: a store build says checkout opens with the app store release
-  and charges nothing; a test build adds or removes the item for free. **Restore purchases** sits under the shelves.
-- Prices are the planned US prices; the store will show the real local one. The checks fail if a product the game
-  grants is missing from the shop, sold twice, unpriced, or a monthly plan that is not a helper.
+- **Cards show the game's own art:** the helper's machine, the breed's portrait, the outfits in their colours, a cat in
+  its bandana, and the room's painting, with the name and a price tag under it. A bundle wears its saving ("Save $2.98");
+  an owned item a tick and **Yours**, **Active** (a plan) or **Included** (held by a bundle or pack).
+- **An item's sheet** lies over its shelf: a big picture, what is inside (one short line each), and one button: "Get it ·
+  $1.99" or "Start plan · $2.99 a month". There is **no payment yet**: a store build says checkout opens when BAIby is in
+  the app stores and charges nothing; a test build adds or removes the item for free. **Restore purchases** sits under
+  every shelf.
+- Prices are the planned US prices, and the page says so; the store will show the real local one. The checks fail if a
+  product the game grants is missing from the shop, sold twice, unpriced, or a monthly plan that is not a helper.
 - Web and development builds open the shop straight away with `?shop=1` in the address, for automated screenshots.
 
 ## Automation, care and consequences

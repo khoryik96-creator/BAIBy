@@ -5,137 +5,120 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Home's Today card (docs/ui-and-progression-plan.md): the carer level with a bar to the next one, today's three
-    // goals each with its own bar, and when they start again. Tapping it opens Today's goals.
+    // Home's card of today's three goals (docs/ui-and-progression-plan.md): each with its picture, how far along it is and,
+    // once done, a tick. A tap opens the goals.
     public sealed partial class NurseryPreview
     {
-        private sealed class TodayCard
+        // A goal's own picture, wherever it shows.
+        private static string GoalArt(GoalKind kind)
         {
-            public const float Height = 236;
-            private const float Inner = 26;
+            switch (kind)
+            {
+                case GoalKind.OnTime: return "Clock";
+                case GoalKind.Meals: return "Bottle";
+                case GoalKind.Play: return "Ball";
+                case GoalKind.Together: return "Heart";
+                case GoalKind.Tidy: return "Sponge";
+                case GoalKind.Bedtime: return "Moon";
+                default: return "Camera";
+            }
+        }
+
+        // One goal on a line: its picture on a disc (a tick on green once done), what to do, a bar and a count.
+        private sealed class GoalRow
+        {
+            public const float Height = 72;
 
             private readonly RectTransform root;
-            private readonly Text level;
-            private readonly Text stars;
-            private readonly RectTransform levelFill;
-            private readonly Text[] goalLabels = new Text[3];
-            private readonly RectTransform[] goalFills = new RectTransform[3];
-            private readonly GameObject[] goalCells = new GameObject[3];
-            private readonly Text footer;
+            private readonly Image disc;
+            private readonly Image art;
+            private readonly Image tick;
+            private readonly Text words;
+            private readonly Image fill;
+            private readonly Text count;
+
+            public GoalRow(string objectName, RectTransform parent)
+            {
+                root = Box(objectName, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var circle = Box(objectName + " Disc", root, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -Height / 2),
+                    new Vector2(Height, Height / 2));
+                disc = Surface(circle, Cream);
+                SoftShapes.Disc(disc);
+                Edge(disc, 2.5f);
+                art = ArtAt(objectName + " Art", circle, "Heart", new Vector2(0.5f, 0.5f), Vector2.zero, 50);
+                tick = IconAt(objectName + " Tick", circle, "Check", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 44);
+                words = Label(objectName + " Text", root, "", 28, Ink, TextAnchor.LowerLeft, new Vector2(Height + 20, Height / 2 - 6),
+                    Vector2.one, new Vector2(-84, 2), FontStyle.Bold);
+                FitText(words, 22, 28);
+                var track = Box(objectName + " Bar", root, Vector2.zero, Vector2.right, new Vector2(Height + 18, 7), new Vector2(-84, 27));
+                fill = Bar("Fill", track, Fern);
+                count = Label(objectName + " State", root, "", 30, Ink, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+            }
+
+            public void Place(float top, float inset) => PlaceFromTop(root, 0, 1, top, top + Height, inset, inset);
+
+            public void Show(DailyGoal goal)
+            {
+                root.gameObject.SetActive(goal != null);
+                if (goal == null)
+                    return;
+                disc.color = goal.Done ? Fern : Cream;
+                SetArt(art, GoalArt(goal.Kind));
+                art.enabled = art.enabled && !goal.Done;
+                tick.enabled = goal.Done;
+                words.text = GoalText(goal.Kind, goal.Target);
+                SetBar(fill, goal.Done ? 1 : (float)goal.Count / goal.Target);
+                count.text = $"{goal.Count}/{goal.Target}";
+            }
+        }
+
+        private sealed class TodayCard
+        {
+            public const float Height = 384;
+            private const float Inner = 28;
+
+            private readonly RectTransform root;
+            private readonly GoalRow[] goals = new GoalRow[3];
+            private readonly Text reward;
+            private readonly Image star;
 
             public TodayCard(RectTransform parent, Action open)
             {
                 root = Box("Home Today", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var surface = Card(root, Paper, Px(22), 0.06f);
+                var surface = Card(root, Paper, Px(22));
                 surface.raycastTarget = true;
+                surface.gameObject.AddComponent<PressBounce>();
                 var button = surface.gameObject.AddComponent<Button>();
                 button.targetGraphic = surface;
                 button.colors = Pressable();
+                button.onClick.AddListener(Clicked);
                 button.onClick.AddListener(() => open());
                 var body = (RectTransform)surface.transform;
 
-                Label("Today Title", body, "Today", 33, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold).rectTransform.Place(Inner, 18, 0.5f, 62);
-                level = Label("Today Level", body, "", 24, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one,
+                var heading = Label("Today Title", body, "Today's goals", 41, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
-                level.rectTransform.PlaceRight(Inner, 18, 0.5f, 62);
-                stars = level;
-
-                var track = Box("Today Level Track", body, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                track.PlaceWide(Inner, 70, 86);
-                SoftShapes.Pill(Surface(track, Mist));
-                levelFill = Box("Today Level Fill", track, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
-                SoftShapes.Pill(Surface(levelFill, EnergyRing));
-
-                for (var i = 0; i < 3; i++)
+                PlaceFromTop(heading.rectTransform, 0, 0.56f, 20, 78, Inner);
+                reward = Label("Today Reward", body, "", 26, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero);
+                star = ArtAt("Today Reward Star", body, "Star", Vector2.one, new Vector2(-Inner - 14, -48), 36);
+                for (var i = 0; i < goals.Length; i++)
                 {
-                    var cell = Box("Today Goal " + i, body, new Vector2(i / 3f, 1), new Vector2((i + 1) / 3f, 1),
-                        new Vector2(i == 0 ? Inner : 8, -180), new Vector2(i == 2 ? -Inner : -8, -102));
-                    goalCells[i] = cell.gameObject;
-                    SoftShapes.Radius(Surface(cell, Mist), Px(14));
-                    goalFills[i] = Box("Fill", cell, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
-                    SoftShapes.Radius(Surface(goalFills[i], Hex(0xCFE5D7)), Px(14));
-                    goalLabels[i] = Label("Label", cell, "", 22, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
-                        Vector2.zero, FontStyle.Bold);
-                    FitText(goalLabels[i], 15, 22);
+                    goals[i] = new GoalRow("Today Goal " + i, body);
+                    goals[i].Place(92 + i * (GoalRow.Height + 18), Inner);
                 }
-
-                footer = Label("Today Footer", body, "", 21, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(footer, 14, 21);
-                footer.rectTransform.PlaceWide(Inner, 190, 226);
             }
 
             public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + Height);
 
             public void Show(CarerProgress progress, DateTimeOffset now)
             {
-                stars.text = $"Level {progress.Level} · {progress.Stars} stars";
-                var from = ProgressRules.StarsForLevel(progress.Level);
-                var next = ProgressRules.StarsForLevel(progress.Level + 1);
-                var reached = Mathf.Clamp01((float)(progress.LifetimeStars - from) / Math.Max(1, next - from));
-                levelFill.anchorMax = new Vector2(reached, 1);
-                levelFill.gameObject.SetActive(reached > 0.04f);
-                for (var i = 0; i < 3; i++)
-                {
-                    var has = i < progress.Goals.Count;
-                    goalCells[i].SetActive(has);
-                    if (!has)
-                        continue;
-                    var goal = progress.Goals[i];
-                    var share = goal.Done ? 1 : (float)goal.Count / goal.Target;
-                    goalFills[i].anchorMax = new Vector2(share, 1);
-                    goalFills[i].gameObject.SetActive(share > 0.04f);
-                    goalLabels[i].text = goal.Done ? ShortGoal(goal.Kind) + " done" : $"{ShortGoal(goal.Kind)} {goal.Count}/{goal.Target}";
-                    goalLabels[i].color = goal.Done ? FernDeep : Ink;
-                }
-
-                var left = ActionClock.Countdown(ActionClock.NextDay(now) - now);
-                footer.text = progress.BonusTaken
-                    ? $"All done today! New goals in {left}."
-                    : $"{Math.Max(0, next - progress.LifetimeStars)} stars to level {progress.Level + 1} · new goals in {left}";
+                for (var i = 0; i < goals.Length; i++)
+                    goals[i].Show(i < progress.Goals.Count ? progress.Goals[i] : null);
+                // What finishing all three brings; then when the next ones come.
+                reward.text = progress.BonusTaken ? $"New ones in {ResetIn(now)}" : $"Finish all: {ProgressRules.AllGoalsBonus}";
+                star.gameObject.SetActive(!progress.BonusTaken);
+                PlaceFromTop(reward.rectTransform, 0.5f, 1, 20, 78, 0, Inner + (progress.BonusTaken ? 0 : 38));
             }
-
-            private static string ShortGoal(GoalKind kind)
-            {
-                switch (kind)
-                {
-                    case GoalKind.OnTime: return "On time";
-                    case GoalKind.Meals: return "Meals";
-                    case GoalKind.Play: return "Play";
-                    case GoalKind.Together: return "Cuddles";
-                    case GoalKind.Tidy: return "Tidy";
-                    case GoalKind.Bedtime: return "Bedtime";
-                    default: return "Photo";
-                }
-            }
-        }
-    }
-
-    // Small placement helpers for the Today card: insets from the card's edges, distances from its top.
-    internal static class TodayPlacement
-    {
-        public static void Place(this RectTransform rect, float left, float top, float rightAnchor, float bottom)
-        {
-            rect.anchorMin = new Vector2(0, 1);
-            rect.anchorMax = new Vector2(rightAnchor, 1);
-            rect.offsetMin = new Vector2(left, -bottom);
-            rect.offsetMax = new Vector2(0, -top);
-        }
-
-        public static void PlaceRight(this RectTransform rect, float right, float top, float leftAnchor, float bottom)
-        {
-            rect.anchorMin = new Vector2(leftAnchor, 1);
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(0, -bottom);
-            rect.offsetMax = new Vector2(-right, -top);
-        }
-
-        public static void PlaceWide(this RectTransform rect, float inset, float top, float bottom)
-        {
-            rect.anchorMin = new Vector2(0, 1);
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(inset, -bottom);
-            rect.offsetMax = new Vector2(-inset, -top);
         }
     }
 }

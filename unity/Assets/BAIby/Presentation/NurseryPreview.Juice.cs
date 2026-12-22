@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // Game feel (docs/ui-and-progression-plan.md): stars that fly from the little one into the star pill when they are
-    // earned, and a confetti celebration with a big "Level N!" card on a new carer level. The rings' "+25" pops live on
+    // earned, and a confetti celebration with a big "Level N!" card on a new carer level. The bars' "+25" pops live on
     // NeedMeter; tile bounces on PressBounce.
     public sealed partial class NurseryPreview
     {
@@ -23,17 +23,15 @@ namespace BAIby.Presentation
         // A few stars arc from the room's middle into the star pill; the pill pops as they land.
         private void FlyStars(int stars)
         {
-            if (safeArea == null || starPill == null || !starPill.gameObject.activeInHierarchy || stars <= 0)
+            if (safeArea == null || starPill == null || !starPill.gameObject.activeInHierarchy || stars <= 0 ||
+                view != HouseholdView.Nursery && view != HouseholdView.PetRoom)
                 return;
             var to = LocalOf((RectTransform)starPill.transform);
             var count = Mathf.Clamp(stars, 1, 6);
             for (var i = 0; i < count; i++)
             {
-                var rect = Box("Flying star", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-18, -18), new Vector2(18, 18));
-                var image = Surface(rect, EnergyRing);
-                image.sprite = Icon("Star");
-                image.preserveAspect = true;
-                image.raycastTarget = false;
+                var rect = Box("Flying star", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-24, -24), new Vector2(24, 24));
+                SetArt(Surface(rect, Color.white), "Star");
                 var from = new Vector2((float)(juiceRandom.NextDouble() - 0.5) * 160, (float)juiceRandom.NextDouble() * 80);
                 rect.anchoredPosition = from;
                 flyingStars.Add((rect, from, to, Time.unscaledTime + i * 0.07f));
@@ -54,8 +52,8 @@ namespace BAIby.Presentation
             if (levelCard == null)
             {
                 levelCard = Box("Level card", safeArea, new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), new Vector2(-230, -80), new Vector2(230, 80));
-                Card(levelCard, Butter, Px(26), 0.16f);
-                levelCardText = Label("Level card text", levelCard, "", 54, ButterInk, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                Card(levelCard, Honey, Px(26), 6);
+                levelCardText = Label("Level card text", levelCard, "", 60, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
             }
 
@@ -63,7 +61,7 @@ namespace BAIby.Presentation
             levelCard.gameObject.SetActive(true);
             levelCard.SetAsLastSibling();
             levelCardAt = Time.unscaledTime;
-            var colours = new[] { Fern, EnergyRing, BlushInk, CleanRing, ComfortRing, FullnessRing };
+            var colours = new[] { Fern, Honey, Berry, Azure, Grape, FullnessBar };
             for (var i = 0; i < 48; i++)
             {
                 var rect = Box("Confetti", safeArea, new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.62f), new Vector2(-7, -11), new Vector2(7, 11));

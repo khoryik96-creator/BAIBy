@@ -1,58 +1,63 @@
-using System;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
-using UnityEngine;
-using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Home cards for pets: the pet's portrait on a peach disc, name, a paw badge naming the species, its stage and
-    // day, and a mood pill.
+    // How a pet is doing, in the two words that fit beside its name on Home.
     public sealed partial class NurseryPreview
     {
-        private sealed partial class HomePanel
+        // needsCare turns the dot from green.
+        private static string PetMoodWord(PetState state, out bool needsCare)
         {
-            // Builds a pet's portrait for its card; set by the preview, which owns the pet art.
-            public Func<PetState, Sprite> PetPortrait { get; set; }
-
-            // A pet's card: the same shape as a baby's, with a paw badge naming the species.
-            private Button PetCard(int slot, PetState state, RectTransform cell, bool isActive, bool isNew, bool canSayGoodbye,
-                bool resting)
+            const double low = 45;
+            var care = state.Care;
+            needsCare = true;
+            if (care != null)
             {
-                if (state == null)
-                    return UnreadableCard(slot, cell);
-
-                var details = BuildCard(slot, state.Name, cell, isActive, isNew, canSayGoodbye, resting, Peach, true,
-                    out var card);
-                var glyph = Box(card.name + " Species", card.transform, Vector2.one, Vector2.one,
-                    new Vector2(-16 - Px(30), -16 - Px(30)), new Vector2(-16, -16));
-                SoftShapes.Disc(Surface(glyph, resting ? Mist : Butter));
-                IconAt(card.name + " Species paw", glyph, "Paw", resting ? Secondary : Ink, new Vector2(0.5f, 0.5f),
-                    Vector2.zero, Px(16));
-                DescribePet(details, state);
-                companionCards.Add(details);
-                return card;
-            }
-
-            // The parts of a pet's card that change with time.
-            private void DescribePet(CardDetails card, PetState state)
-            {
-                var sprite = PetPortrait?.Invoke(state);
-                if (card.Picture.sprite != sprite)
-                    card.Picture.sprite = sprite;
-                card.Picture.enabled = sprite != null;
-                card.Stage.text = StageDay(PetLifeTitle(state), state.Age);
-                if (card.Resting)
+                if (care.IsAway)
                 {
-                    ShowMood(card, "Resting quietly", Mist, Muted, Divider);
-                    return;
+                    needsCare = false;
+                    return "Fine";
                 }
 
-                var mood = PetMoodLine(state, out var needsCare);
-                if (needsCare)
-                    ShowMood(card, mood, Butter, ButterInk, Hex(0xC99520));
-                else
-                    ShowMood(card, mood, FernSoft, FernDeep, Fern);
+                switch (care.Condition)
+                {
+                    case CareCondition.Sick: return "Poorly";
+                    case CareCondition.UnderTheWeather: return "Unwell";
+                    case CareCondition.Recovering: return "On the mend";
+                }
             }
+
+            if (state.Health < low)
+                return "Unwell";
+            // A nap is no care to give.
+            needsCare = false;
+            if (PetSimulation.IsNapping(state))
+                return "Napping";
+            needsCare = true;
+            if (IsSleepy(state))
+                return "Sleepy";
+
+            bool Low(PetMeter meter) => state.HasMeter(meter) && state.Meter(meter) < low;
+            if (Low(PetMeter.Fullness) || Low(PetMeter.Hay))
+                return "Hungry";
+            if (Low(PetMeter.Exercise))
+                return state.Species == Species.Dog ? "Walk time" : "Playtime";
+            if (Low(PetMeter.Water))
+                return "Cloudy tank";
+            if (Low(PetMeter.Bedding))
+                return "Bedding time";
+            if (Low(PetMeter.Litter))
+                return "Tidy time";
+            if (Low(PetMeter.Comfort) || Low(PetMeter.Calm))
+                return state.Species == Species.Fish ? "Glass time" : "Cuddle time";
+            if (Low(PetMeter.Cleanliness))
+                return "Brush time";
+            if (care != null && care.Mood != CareMood.Content)
+                return care.Mood == CareMood.Upset ? "Grumpy" : "Restless";
+
+            needsCare = false;
+            return state.ShySkill != MotorSkill.None ? "Shy today" : "Happy";
         }
     }
 }

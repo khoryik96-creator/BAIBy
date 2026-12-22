@@ -126,7 +126,7 @@ namespace BAIby.Presentation
             home?.ShowSound(soundOff);
             if (!soundOff)
                 PlaySound("chime", 0.7f);
-            ShowTopHint(soundOff ? "Sound off" : "Sound on", "Sound", 2);
+            ShowTopHint(soundOff ? "Sound off" : "Sound on", "Speaker", 2);
         }
 
         private bool SoundOff

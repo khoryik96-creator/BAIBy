@@ -10,18 +10,11 @@ namespace BAIby.Presentation
         private Button newSoundNotice;
         private NewSoundPanel newSound;
 
-        // A butter pill in the care sheet's heading row, in place of the mood pill, while a new sound waits.
+        // A chip in the care sheet's heading, in place of today's goals, while a new sound waits.
         private Button BuildNewSoundNotice(RectTransform heading)
         {
-            var notice = ActionButton("A new sound", heading, 0, 1, 0, 0, OpenNewSound, Butter, ButterInk);
-            SoftShapes.Pill(notice.image);
-            var title = notice.GetComponentInChildren<Text>();
-            title.fontSize = 22;
-            title.alignment = TextAnchor.MiddleLeft;
-            title.horizontalOverflow = HorizontalWrapMode.Overflow;
-            title.rectTransform.offsetMin = new Vector2(Px(10) + 36, 0);
-            title.rectTransform.offsetMax = new Vector2(-Px(10), 0);
-            IconAt("A new sound Icon", notice.transform, "Sound", ButterInk, new Vector2(0, 0.5f), new Vector2(Px(10) + 15, 0), 30);
+            var notice = HeadingChip("A new sound", heading, OpenNewSound, Honey, "Bell", out var title);
+            title.text = "A new sound";
             notice.gameObject.SetActive(false);
             return notice;
         }
@@ -45,7 +38,7 @@ namespace BAIby.Presentation
         private sealed class NewSoundPanel
         {
             private const string Description = "A soft sound comes from the window. Your baby turns toward it and looks back at you.";
-            private const float Height = 360;
+            private const float Height = 464;
 
             public GameObject Root { get; }
             public Button Comfort { get; }
@@ -54,16 +47,17 @@ namespace BAIby.Presentation
             public NewSoundPanel(RectTransform content, Action defer, Action<CareAction> choose)
             {
                 Root = content.parent.gameObject;
-                SheetHeading("New Sound Heading", content, "A new sound", Height);
-                SheetClose("Later", "Later", content, Height, defer);
-
-                Scene = Label("New Sound Scene", content, Description, 26, Muted, TextAnchor.MiddleLeft,
-                    new Vector2(0, 200), Vector2.right, new Vector2(0, Height - 86));
-                FitText(Scene, 18, 26);
-                Comfort = ChoiceRow(content, "Comfort them", "Comfort +16  ·  Bond +2", "Soothe", Lilac, 102,
+                SheetTitle("New Sound Heading", content, "A new sound", "Later", defer);
+                ArtAt("New Sound Art", content, "Bell", new Vector2(0, 1), new Vector2(56, -148), 104);
+                Scene = Label("New Sound Scene", content, Description, 27, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero);
+                FitText(Scene, 20, 27);
+                PlaceFromTop(Scene.rectTransform, 0, 1, 88, 206, 126, 0);
+                Comfort = ChoiceRow(content, "Comfort them", "Comfort +16  ·  Bond +2", "Teddy", 218, 112,
                     () => choose(CareAction.ComfortNewSound));
-                ChoiceRow(content, "Explore together", "Bond +5  ·  Energy -6", "Explore", Sky, 6,
+                ChoiceRow(content, "Explore together", "Bond +5  ·  Energy -6", "Bell", 344, 112,
                     () => choose(CareAction.ExploreNewSound));
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 

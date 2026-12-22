@@ -87,17 +87,19 @@ namespace BAIby.Presentation
             new Color((float)(color.R / 255.0), (float)(color.G / 255.0), (float)(color.B / 255.0), 1f);
 
 
-        // The Style sheet: category tabs as a segmented pill, colours as round chips with a sage ring when chosen,
-        // and haircuts and hats as rounded option chips. Looks a care rhythm earns carry a small badge: Earned, or
-        // the rhythm that earns them.
+        // The Style sheet: a tab for each part of the look, the name of what is on, and the choices as things to press:
+        // colours as colours, cuts and hats as pictures of themselves. The chosen one is yellow with a tick. Looks a care
+        // rhythm, a carer level or stars unlock carry a small tag that says so, and special looks from a pack a crown.
         private sealed class StylePanel
         {
             // The sheet is no taller than the care sheet, so the baby stays clear above it.
-            private const float GridBottom = 42;
-            private const float GridTop = 212;
-            private const int CategoryCount = 6;
+            private const float Height = 478;
+            private const float GridTop = 216;
+            private const float GridBottom = 434;
 
             private readonly StyleCategory[] categories;
+            private readonly Segments tabs;
+            private readonly Text wearing;
             private BabyAppearance current = BabyAppearance.Default;
             private int shown;
 
@@ -107,43 +109,46 @@ namespace BAIby.Presentation
             public StylePanel(RectTransform content, Action close, Action<Func<BabyAppearance, BabyAppearance>> choose)
             {
                 Root = content.parent.gameObject;
-                SheetHeading("Style Heading", content, "Baby style", 378);
-                SheetClose("Close style", "Done", content, 378, close);
-
-                var tabs = Box("Style Tabs", content, Vector2.zero, Vector2.right, new Vector2(0, 224), new Vector2(0, 288));
-                SoftShapes.Pill(Surface(tabs, Mist));
-                var grid = Box("Style Swatches", content, Vector2.zero, Vector2.right,
-                    new Vector2(0, GridBottom), new Vector2(0, GridTop));
+                SheetTitle("Style Heading", content, "Baby style", "Close style", close);
+                var names = new[] { "Skin", "Hair", "Cut", "Outfit", "More", "Hat" };
+                var tabRow = Box("Style Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(tabRow, 0, 1, 90, 160);
+                tabs = new Segments(tabRow, Array.ConvertAll(names, name => ("Style tab " + name, name)), ShowCategory, 26);
+                wearing = Label("Style Wearing", content, "", 30, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                PlaceFromTop(wearing.rectTransform, 0, 1, 164, 208, 4, 4);
+                var grid = Box("Style Swatches", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(grid, 0, 1, GridTop, GridBottom);
                 categories = new[]
                 {
-                    Category(0, "Skin", tabs, grid, choose, new[]
+                    Category("Skin", 3, grid, choose, new[]
                     {
                         Skin(SkinTone.Fair), Skin(SkinTone.Light), Skin(SkinTone.Warm),
                         Skin(SkinTone.Tan), Skin(SkinTone.Brown), Skin(SkinTone.Deep)
                     }),
-                    Category(1, "Hair", tabs, grid, choose, new[]
+                    Category("Hair", 3, grid, choose, new[]
                     {
                         Hair(HairColor.Platinum), Hair(HairColor.Honey), Hair(HairColor.Auburn),
                         Hair(HairColor.Chestnut), Hair(HairColor.Espresso), Hair(HairColor.Black)
                     }),
-                    Category(2, "Cut", tabs, grid, choose, new[]
+                    Category("Cut", 4, grid, choose, new[]
                     {
                         Cut(HairStyle.Curls), Cut(HairStyle.Coils), Cut(HairStyle.Smooth), Cut(HairStyle.Tuft)
                     }),
-                    Category(3, "Outfit", tabs, grid, choose, new[]
+                    Category("Outfit", 6, grid, choose, new[]
                     {
                         Wear(Outfit.Sage), Wear(Outfit.Oat), Wear(Outfit.Sky), Wear(Outfit.Blush),
                         Wear(Outfit.Butter), Wear(Outfit.Lilac), Wear(Outfit.Terracotta), Wear(Outfit.Midnight),
                         Wear(Outfit.Peach), Wear(Outfit.Seafoam), Wear(Outfit.Plum), Wear(Outfit.Sunny)
                     }),
                     // The look packs' outfits: Cozy knits, Garden party, then the Founder pack's Fern & gold.
-                    Category(4, "More", tabs, grid, choose, new[]
+                    Category("More", 6, grid, choose, new[]
                     {
                         Wear(Outfit.OatmealKnit), Wear(Outfit.BerryKnit), Wear(Outfit.MossKnit), Wear(Outfit.FogKnit),
                         Wear(Outfit.FernGold), Wear(Outfit.Rosebud), Wear(Outfit.Marigold), Wear(Outfit.GardenMint),
                         Wear(Outfit.Bluebell), Wear(Outfit.Cocoa), Wear(Outfit.Cherry), Wear(Outfit.Denim)
                     }),
-                    Category(5, "Hat", tabs, grid, choose, new[]
+                    Category("Hat", 4, grid, choose, new[]
                     {
                         Hat(Headwear.None, "None"), Hat(Headwear.Bow, "Bow"), Hat(Headwear.BearBeanie, "Bear beanie"),
                         Hat(Headwear.BucketHat, "Bucket hat"), Hat(Headwear.DaisyClip, "Daisy clip"),
@@ -151,9 +156,8 @@ namespace BAIby.Presentation
                     })
                 };
 
-                Feedback = Label("Style Feedback", content, "", 23, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 2), Vector2.right, new Vector2(0, GridBottom - 2));
-                FitText(Feedback, 18, 23);
+                Feedback = SheetNote("Style Feedback", content, GridBottom + 4, Height);
+                SetSheetHeight(content, Height);
                 ShowCategory(0);
                 Root.SetActive(false);
             }
@@ -169,6 +173,7 @@ namespace BAIby.Presentation
                 current = appearance ?? BabyAppearance.Default;
                 foreach (var category in categories)
                     category.UpdateSelection(current);
+                wearing.text = Wearing();
                 Feedback.text = string.Empty;
             }
 
@@ -179,7 +184,7 @@ namespace BAIby.Presentation
                     category.SetEarned(longestRhythm, level, unlockAll, owns);
             }
 
-            // Which special looks the household owns: a locked one carries the "Special" chip.
+            // Which special looks the household owns: a locked one carries a crown.
             public void SetSpecial(IEntitlements owned)
             {
                 foreach (var category in categories)
@@ -189,37 +194,36 @@ namespace BAIby.Presentation
             private void ShowCategory(int index)
             {
                 shown = index;
+                tabs.Show(index);
                 for (var i = 0; i < categories.Length; i++)
                     categories[i].SetShown(i == index);
+                wearing.text = Wearing();
             }
 
-            private StyleCategory Category(int index, string title, RectTransform tabs, RectTransform grid,
+            // The name of what is on. Outfits take two tabs: on the one where nothing is yellow, the words say what the baby wears.
+            private string Wearing()
+            {
+                var title = categories[shown].SelectedTitle(current);
+                return title.Length > 0 ? title : "Wearing " + OutfitName(current.Outfit);
+            }
+
+            private static StyleCategory Category(string title, int columns, RectTransform grid,
                 Action<Func<BabyAppearance, BabyAppearance>> choose, SwatchSpec[] specs)
             {
-                var width = 1f / CategoryCount;
-                var tab = ActionButton(title, tabs, index * width, (index + 1) * width, 6, 58,
-                    () => ShowCategory(index), Mist, Muted);
-                tab.name = "Style tab " + title;
-                FitText(tab.GetComponentInChildren<Text>(), 17, 23);
-                SoftShapes.Pill(tab.image);
-                var tabRect = (RectTransform)tab.transform;
-                tabRect.offsetMin = new Vector2(index == 0 ? 6 : 2, tabRect.offsetMin.y);
-                tabRect.offsetMax = new Vector2(index == CategoryCount - 1 ? -6 : -2, tabRect.offsetMax.y);
-
                 var group = Box(title + " Choices", grid, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var columns = (specs.Length + 1) / 2;
+                var rows = (specs.Length + columns - 1) / columns;
                 var swatches = new StyleSwatch[specs.Length];
                 for (var i = 0; i < specs.Length; i++)
                 {
                     var row = i / columns;
                     var inRow = Math.Min(columns, specs.Length - row * columns);
                     var column = i % columns + (columns - inRow) / 2f;
-                    var anchorMin = new Vector2(column / columns, row == 0 ? 0.5f : 0);
-                    var anchorMax = new Vector2((column + 1) / columns, row == 0 ? 1 : 0.5f);
+                    var anchorMin = new Vector2(column / columns, 1 - (row + 1f) / rows);
+                    var anchorMax = new Vector2((column + 1) / columns, 1 - row / (float)rows);
                     swatches[i] = new StyleSwatch(title, specs[i], group, anchorMin, anchorMax, choose);
                 }
 
-                return new StyleCategory(tab, group.gameObject, swatches);
+                return new StyleCategory(group.gameObject, swatches);
             }
 
             private static SwatchSpec Skin(SkinTone tone) =>
@@ -231,7 +235,10 @@ namespace BAIby.Presentation
                     look => look.WithHairColor(color));
 
             private static SwatchSpec Cut(HairStyle cut) =>
-                new SwatchSpec(cut.ToString(), null, null, look => look.WithHairStyle(cut));
+                new SwatchSpec(cut.ToString(), null, null, look => look.WithHairStyle(cut))
+                {
+                    Picture = AppearanceLayout.HairPath(cut, HairGrowth.GrowingOut, "Crawler")
+                };
 
             private static SwatchSpec Wear(Outfit outfit) =>
                 new SwatchSpec(OutfitName(outfit), ToColor(AppearancePalette.OutfitMain(outfit, SageMain)),
@@ -241,7 +248,10 @@ namespace BAIby.Presentation
 
             private static SwatchSpec Hat(Headwear headwear, string title) =>
                 new SwatchSpec(title, null, null, look => look.WithHeadwear(headwear), EarnedLooks.RhythmFor(headwear),
-                    CosmeticCatalog.PackFor(CosmeticCatalog.HeadwearId(headwear)) != null ? CosmeticCatalog.HeadwearId(headwear) : null);
+                    CosmeticCatalog.PackFor(CosmeticCatalog.HeadwearId(headwear)) != null ? CosmeticCatalog.HeadwearId(headwear) : null)
+                {
+                    Picture = AppearanceLayout.HeadwearPath(headwear, "Crawler")
+                };
         }
 
         private sealed class SwatchSpec
@@ -264,6 +274,9 @@ namespace BAIby.Presentation
             // The carer level that earns this look; 0 for a look no level gates.
             public int LevelAt { get; }
 
+            // The art that shows this look on its own (a cut, a hat), under Baby/Appearance; null for a colour or for none.
+            public string Picture { get; set; }
+
             // The Star Shop item that sells this look, if any.
             public ShopItem Shop { get; set; }
             // The content ID of a look-pack item (CosmeticCatalog); null for a free or earned look.
@@ -277,27 +290,27 @@ namespace BAIby.Presentation
 
         private sealed class StyleCategory
         {
-            private readonly Button tab;
-            private readonly Text tabLabel;
             private readonly GameObject group;
             private readonly StyleSwatch[] swatches;
 
-            public StyleCategory(Button tab, GameObject group, StyleSwatch[] swatches)
+            public StyleCategory(GameObject group, StyleSwatch[] swatches)
             {
-                this.tab = tab;
-                tabLabel = tab.GetComponentInChildren<Text>();
                 this.group = group;
                 this.swatches = swatches;
             }
 
-            // The shown tab is a white segment lifted off the soft track.
-            public void SetShown(bool isShown)
+            public void SetShown(bool isShown) => group.SetActive(isShown);
+
+            // The name of what is on now.
+            public string SelectedTitle(BabyAppearance appearance)
             {
-                group.SetActive(isShown);
-                tab.image.color = isShown ? Paper : Mist;
-                tabLabel.color = isShown ? Ink : Muted;
-                SoftShapes.Lift(tab.gameObject);
-                tab.GetComponent<UnityEngine.UI.Shadow>().effectColor = isShown ? WithAlpha(ShadowInk, 0.10f) : Color.clear;
+                foreach (var swatch in swatches)
+                {
+                    if (swatch.Matches(appearance))
+                        return swatch.Title;
+                }
+
+                return string.Empty;
             }
 
             public void UpdateSelection(BabyAppearance appearance)
@@ -330,135 +343,91 @@ namespace BAIby.Presentation
             }
         }
 
-        // A colour is a round chip with its name under it and a sage halo when chosen; a cut or a hat is a rounded
-        // option chip that turns soft sage with a sage outline when chosen.
+        // One choice: a colour with its name beside it (or on its own, when there are many), or a picture of a cut or a hat.
         private sealed class StyleSwatch
         {
-            private const float Chip = 50;
-            private static readonly Color ChipEdge = new Color(46 / 255f, 42 / 255f, 51 / 255f, 0.16f);
-
             private readonly Func<BabyAppearance, BabyAppearance> change;
-            private readonly Image ring;
-            private readonly Text label;
-            private readonly bool colour;
+            private readonly Image chosen;
             private readonly int earnedAt;
             private readonly int levelAt;
             private readonly ShopItem shopItem;
             private readonly string specialId;
-            private readonly Image badge;
-            private readonly Text badgeLabel;
-            private bool locked;
+            private readonly (Image Ground, Text Label, Image Star) tag;
+            private readonly GameObject special;
 
             public Button Button { get; }
+            public string Title { get; }
 
             public StyleSwatch(string category, SwatchSpec spec, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
                 Action<Func<BabyAppearance, BabyAppearance>> choose)
             {
                 change = spec.Change;
-                colour = spec.Chip.HasValue;
-                Button = ActionButton(spec.Title, parent, 0, 1, 0, 0, () => choose(spec.Change), colour ? Color.clear : Mist, Ink);
+                Title = spec.Title;
+                Button = ActionButton(spec.Title, parent, 0, 1, 0, 0, () => choose(spec.Change), Paper, Ink);
                 Button.name = category + " " + spec.Title;
                 var rect = (RectTransform)Button.transform;
                 rect.anchorMin = anchorMin;
                 rect.anchorMax = anchorMax;
-                rect.offsetMin = new Vector2(5, 5);
-                rect.offsetMax = new Vector2(-5, -5);
+                rect.offsetMin = new Vector2(anchorMin.x <= 0 ? 3 : 6, 8);
+                rect.offsetMax = new Vector2(anchorMax.x >= 1 ? -3 : -6, -6);
+                SoftShapes.Radius(Button.image, Px(17));
 
-                label = Button.GetComponentInChildren<Text>();
+                var label = Button.GetComponentInChildren<Text>();
+                var named = anchorMax.x - anchorMin.x > 0.3f;
                 if (spec.Chip is Color color)
                 {
-                    FitText(label, 14, 20);
-                    label.rectTransform.anchorMax = new Vector2(1, 0);
-                    label.rectTransform.offsetMin = new Vector2(2, -2);
-                    label.rectTransform.offsetMax = new Vector2(-2, 24);
-                    var chip = Box(Button.name + " Color", Button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                        new Vector2(-Chip / 2, -Chip - 2), new Vector2(Chip / 2, -2));
-                    SoftShapes.Disc(Surface(chip, color));
+                    var size = named ? 66f : 64f;
+                    var chip = Surface(Box(Button.name + " Color", Button.transform, new Vector2(named ? 0 : 0.5f, 0.5f),
+                        new Vector2(named ? 0 : 0.5f, 0.5f), new Vector2((named ? 48 : 0) - size / 2, -size / 2),
+                        new Vector2((named ? 48 : 0) + size / 2, size / 2)), color);
+                    SoftShapes.Disc(chip);
                     if (spec.Trim is Color trim)
-                    {
-                        var stripe = Box(Button.name + " Accent", chip, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                        SoftShapes.Trim(Surface(stripe, trim));
-                    }
-
-                    var edge = Box(Button.name + " Edge", chip, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    SoftShapes.Edge(Surface(edge, ChipEdge));
-                    var selection = Box(Button.name + " Selection", Button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                        new Vector2(-Chip / 2 - 7, -Chip - 9), new Vector2(Chip / 2 + 7, 5));
-                    ring = Surface(selection, Fern);
-                    SoftShapes.Halo(ring);
+                        SoftShapes.Trim(Surface(Box(Button.name + " Accent", chip.transform, Vector2.zero, Vector2.one, Vector2.zero,
+                            Vector2.zero), trim));
+                    Edge(chip);
+                    label.alignment = TextAnchor.MiddleLeft;
+                    label.rectTransform.offsetMin = new Vector2(88, 0);
+                    label.rectTransform.offsetMax = new Vector2(-8, 0);
+                    FitText(label, 20, 27);
                 }
                 else
                 {
-                    FitText(label, 16, 23);
-                    label.rectTransform.offsetMin = new Vector2(10, 4);
-                    label.rectTransform.offsetMax = new Vector2(-10, -4);
-                    SoftShapes.Pill(Button.image);
-                    var selection = Box(Button.name + " Selection", Button.transform, Vector2.zero, Vector2.one,
-                        Vector2.zero, Vector2.zero);
-                    ring = Surface(selection, Fern);
-                    SoftShapes.Outline(ring, 38);
+                    var picture = Surface(Box(Button.name + " Picture", Button.transform, Vector2.zero, Vector2.one, new Vector2(12, 10),
+                        new Vector2(-12, -10)), Color.white);
+                    picture.sprite = spec.Picture == null ? null : PackedArt("Baby/Appearance/" + spec.Picture);
+                    picture.preserveAspect = true;
+                    picture.enabled = picture.sprite != null;
+                    named = picture.sprite == null;
                 }
 
-                // An earned look's badge sits on the chip's top right: "Earned", or the rhythm that earns it.
+                label.enabled = named;
+                chosen = ChosenMark(Button.name + " Selection", Button.transform);
                 earnedAt = spec.EarnedAt;
                 levelAt = spec.LevelAt;
                 shopItem = spec.Shop;
                 specialId = spec.SpecialId;
-                if (earnedAt > 0 || levelAt > 0 || shopItem != null || specialId != null)
-                {
-                    // Beside a colour chip's top right, or on a pill's top right corner; clear of the tabs above.
-                    var anchor = colour ? new Vector2(0.5f, 1) : Vector2.one;
-                    var corner = colour
-                        ? Box(Button.name + " Badge", Button.transform, anchor, anchor, new Vector2(6, -18), new Vector2(90, 8))
-                        : Box(Button.name + " Badge", Button.transform, anchor, anchor, new Vector2(-86, -16), new Vector2(-4, 10));
-                    badge = Surface(corner, FernSoft);
-                    SoftShapes.Pill(badge);
-                    badgeLabel = Label(Button.name + " Badge Label", corner, "Earned", 15, FernDeep, TextAnchor.MiddleCenter,
-                        new Vector2(4, 0), Vector2.one, new Vector2(-4, 0), FontStyle.Bold);
-                    FitText(badgeLabel, 11, 15);
-                }
+                if (specialId != null)
+                    special = CrownMark(Button.name + " Badge", Button.transform, Button.name + " Badge Label");
+                else if (earnedAt > 0 || levelAt > 0 || shopItem != null)
+                    tag = Tag(Button.name + " Badge", Button.transform, Button.name + " Badge Label");
             }
 
+            // What it takes to have this look, while it is locked: stars, a carer level or a care rhythm.
             public void SetEarned(int longestRhythm, int level, bool unlockAll, Func<string, bool> owns)
             {
                 if (shopItem != null)
-                {
-                    locked = !unlockAll && !owns(shopItem.Id);
-                    badge.color = locked ? Butter : FernSoft;
-                    badgeLabel.color = locked ? ButterInk : FernDeep;
-                    badgeLabel.text = locked ? $"{shopItem.Price} stars" : "Yours";
-                    return;
-                }
-
-                if (levelAt > 0)
-                {
-                    locked = !unlockAll && level < levelAt;
-                    badge.color = locked ? Mist : FernSoft;
-                    badgeLabel.color = locked ? Muted : FernDeep;
-                    badgeLabel.text = locked ? $"Level {levelAt}" : "Earned";
-                    return;
-                }
-
-                if (earnedAt <= 0)
-                    return;
-
-                locked = !unlockAll && longestRhythm < earnedAt;
-                badge.color = locked ? Mist : FernSoft;
-                badgeLabel.color = locked ? Muted : FernDeep;
-                badgeLabel.text = locked ? $"{earnedAt} days" : "Earned";
+                    ShowTag(tag, unlockAll || owns(shopItem.Id) ? null : shopItem.Price.ToString(), Butter, true);
+                else if (levelAt > 0)
+                    ShowTag(tag, unlockAll || level >= levelAt ? null : $"Level {levelAt}", Mist);
+                else if (earnedAt > 0)
+                    ShowTag(tag, unlockAll || longestRhythm >= earnedAt ? null : $"{earnedAt} days", Mist);
             }
 
-            // A look-pack item carries a small butter "Special" chip while its pack is not owned, and nothing once owned.
+            // A look-pack item carries a crown while its pack is not owned.
             public void SetSpecial(IEntitlements owned)
             {
-                if (specialId == null)
-                    return;
-
-                locked = !owned.IsCosmeticUnlocked(specialId);
-                badge.gameObject.SetActive(locked);
-                badge.color = Butter;
-                badgeLabel.color = ButterInk;
-                badgeLabel.text = "Special";
+                if (specialId != null)
+                    special.SetActive(!owned.IsCosmeticUnlocked(specialId));
             }
 
             public bool Matches(BabyAppearance appearance) => change(appearance).Equals(appearance);
@@ -466,11 +435,8 @@ namespace BAIby.Presentation
             public void UpdateSelection(BabyAppearance appearance)
             {
                 var isSelected = Matches(appearance);
-                ring.gameObject.SetActive(isSelected);
-                if (!colour)
-                    Button.image.color = isSelected ? FernSoft : Mist;
-                label.color = isSelected ? (colour ? Ink : FernDeep) : locked ? Secondary : Muted;
-                SetRole(label, isSelected ? TextRole.Strong : TextRole.Body);
+                chosen.gameObject.SetActive(isSelected);
+                Button.image.color = isSelected ? Honey : Paper;
             }
         }
     }

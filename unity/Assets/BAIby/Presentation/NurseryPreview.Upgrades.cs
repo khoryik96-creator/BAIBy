@@ -7,7 +7,7 @@ namespace BAIby.Presentation
 {
     // Upgrades (docs/ui-and-progression-plan.md, slice 4): four household items bought with stars, five levels each.
     // Levels 1 and 2 are ready at once; 3 to 5 build for 10 minutes, an hour and four hours, one at a time, with the
-    // countdown on the item. Opened from a room's Grow tab and from Today's goals; nothing here costs money.
+    // countdown on the item. Opened from a room's Grow tab, Today's goals and the Star shop; nothing here costs money.
     public sealed partial class NurseryPreview
     {
         private UpgradesPanel upgradesPanel;
@@ -23,6 +23,7 @@ namespace BAIby.Presentation
                 return;
             if (view != HouseholdView.Upgrades)
                 upgradesReturn = view == HouseholdView.Goals ? goalsReturn : view;
+            upgradesPanel.Feedback.text = string.Empty;
             view = HouseholdView.Upgrades;
             ApplyHouseholdView();
             upgradesPanel.Root.SetActive(true);
@@ -92,127 +93,121 @@ namespace BAIby.Presentation
 
         private sealed class UpgradesPanel
         {
-            public const float Height = 820;
-            private const float RowTop = 130;
-            private const float RowHeight = 142;
-            private const float RowGap = 12;
-            private static readonly string[] Icons = { "Star", "Play", "Star", "Heart" };
-            private static readonly Color[] Tints = { Peach, Butter, Lilac, Blush };
+            private const float RowTop = 100;
+            private const float RowHeight = 156;
+            private const float RowStep = RowHeight + 14;
+            private const float NoteTop = RowTop + 4 * RowStep + 2;
+            public const float Height = NoteTop + 64;
+            private const float BuyWidth = 184;
 
-            private readonly Text stars;
-            private readonly Text[] names = new Text[4];
-            private readonly Text[] effects = new Text[4];
-            private readonly Image[][] pips = new Image[4][];
-            private readonly Button[] buys = new Button[4];
-            private readonly Text[] prices = new Text[4];
+            private static readonly string[] Arts = { "Basket", "ToyBox", "StarJar", "Cushion" };
+
+            private readonly PriceTag stars;
+            private readonly Row[] rows = new Row[Upgrades.All.Count];
 
             public GameObject Root { get; }
             public Text Feedback { get; }
 
+            private sealed class Row
+            {
+                public Text Name;
+                public Text Effect;
+                public Image[] Pips;
+                public Button Buy;
+                public Image Star;
+                public Text Price;
+                public Text Wait;
+            }
+
             public UpgradesPanel(RectTransform content, Action close, Action<UpgradeItem> buy)
             {
                 Root = content.parent.gameObject;
-                var heading = Label("Upgrades Heading", content, "Upgrades", 38, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 10, 70);
-                var done = ActionButton("Close upgrades", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                done.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)done.transform, 0.73f, 1, 12, 70, 3, 3);
-                SoftShapes.Round(done.image, 1f);
-                stars = Label("Upgrades Stars", content, "", 24, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                FitText(stars, 16, 24);
-                PlaceFromTop(stars.rectTransform, 0, 1, 76, 118);
+                SheetTitle("Upgrades Heading", content, "Upgrades", "Close upgrades", close);
+                stars = new PriceTag("Upgrades Stars", content, Vector2.one, new Vector2(-CloseSize - 24, -40));
 
                 for (var i = 0; i < Upgrades.All.Count; i++)
                 {
                     var item = Upgrades.All[i];
-                    var top = RowTop + i * (RowHeight + RowGap);
-                    var row = Box("Upgrade " + item, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(row, 0, 1, top, top + RowHeight, 3, 3);
-                    SoftShapes.Radius(Surface(row, Paper), Px(18));
-                    SoftShapes.Lift(row.gameObject);
-                    var badge = Box("Badge", row, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(18, -40), new Vector2(98, 40));
-                    SoftShapes.Radius(Surface(badge, Tints[i]), Px(16));
-                    IconAt("Icon", badge, Icons[i], Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 40);
-                    names[i] = Label("Name", row, "", 27, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                    FitText(names[i], 18, 27);
-                    Place(names[i].rectTransform, 116, 14, 0.68f, 52);
-                    effects[i] = Label("Effect", row, Upgrades.Effect(item), 20, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one,
-                        Vector2.zero);
-                    FitText(effects[i], 14, 20);
-                    Place(effects[i].rectTransform, 116, 54, 0.68f, 104);
-                    pips[i] = new Image[Upgrades.MaxLevel];
-                    for (var p = 0; p < Upgrades.MaxLevel; p++)
-                    {
-                        var pip = Box("Pip " + p, row, new Vector2(0, 0), new Vector2(0, 0), new Vector2(116 + p * 30, 14),
-                            new Vector2(116 + p * 30 + 22, 36));
-                        pips[i][p] = Surface(pip, Mist);
-                        SoftShapes.Disc(pips[i][p]);
-                    }
+                    var root = Box("Upgrade " + item, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    PlaceFromTop(root, 0, 1, RowTop + i * RowStep, RowTop + i * RowStep + RowHeight);
+                    SoftShapes.Radius(Surface(root, Mist), Px(20));
+                    ArtAt("Art", root, Arts[i], new Vector2(0, 0.5f), new Vector2(70, 0), 112);
+                    var row = new Row { Pips = Pips(root, Upgrades.MaxLevel, new Vector2(140, 16), 34) };
+                    rows[i] = row;
+                    row.Name = Label("Name", root, Upgrades.Name(item), 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                        FontStyle.Bold);
+                    FitText(row.Name, 24, 32);
+                    PlaceFromTop(row.Name.rectTransform, 0, 1, 8, 50, 140, BuyWidth + 26);
+                    row.Effect = Label("Effect", root, "", 24, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                    FitText(row.Effect, 20, 24);
+                    PlaceFromTop(row.Effect.rectTransform, 0, 1, 47, 113, 140, BuyWidth + 26);
 
-                    var which = item;
-                    buys[i] = ActionButton("Buy " + item, row, 0.7f, 1, 0, 0, () => buy(which), Butter, ButterInk);
-                    var rect = (RectTransform)buys[i].transform;
-                    rect.anchorMin = new Vector2(0.7f, 0.5f);
-                    rect.anchorMax = new Vector2(1, 0.5f);
-                    rect.offsetMin = new Vector2(0, -40);
-                    rect.offsetMax = new Vector2(-16, 40);
-                    SoftShapes.Round(buys[i].image, 1f);
-                    prices[i] = buys[i].GetComponentInChildren<Text>();
-                    FitText(prices[i], 15, 24);
+                    row.Buy = ActionButton("Buy " + item, root, 0, 1, 0, 0, () => buy(item), Fern, Ink);
+                    row.Price = row.Buy.GetComponentInChildren<Text>();
+                    row.Star = ArtAt("Star", row.Buy.transform, "Star", new Vector2(0, 0.5f), new Vector2(46, 1), 46);
+                    row.Wait = Label("Wait", root, "", 24, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
+                    FitText(row.Wait, 20, 24);
+                    row.Wait.rectTransform.anchorMin = row.Wait.rectTransform.anchorMax = Vector2.right;
+                    row.Wait.rectTransform.offsetMin = new Vector2(-BuyWidth - 16, 8);
+                    row.Wait.rectTransform.offsetMax = new Vector2(-16, 41);
                 }
 
-                Feedback = Label("Upgrades Feedback", content, "", 22, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(Feedback, 15, 22);
-                var feedbackTop = RowTop + 4 * (RowHeight + RowGap);
-                PlaceFromTop(Feedback.rectTransform, 0, 1, feedbackTop, feedbackTop + 60);
+                Feedback = SheetNote("Upgrades Feedback", content, NoteTop, NoteTop + 56);
                 Root.SetActive(false);
-            }
-
-            private static void Place(RectTransform rect, float left, float top, float rightAnchor, float bottom)
-            {
-                rect.anchorMin = new Vector2(0, 1);
-                rect.anchorMax = new Vector2(rightAnchor, 1);
-                rect.offsetMin = new Vector2(left, -bottom);
-                rect.offsetMax = new Vector2(0, -top);
             }
 
             public void Show(UpgradeRecord record, int starCount, DateTimeOffset now)
             {
-                stars.text = $"{starCount} stars to spend";
+                stars.Show("Star", starCount.ToString(), Butter);
                 for (var i = 0; i < Upgrades.All.Count; i++)
                 {
                     var item = Upgrades.All[i];
+                    var row = rows[i];
                     var level = record.LevelOf(item);
                     var building = record.Building == item;
-                    names[i].text = $"{Upgrades.Name(item)} · Lv {level}";
-                    for (var p = 0; p < pips[i].Length; p++)
-                        pips[i][p].color = p < level ? EnergyRing : building && p == level ? Butter : Mist;
-                    if (level >= Upgrades.MaxLevel)
-                    {
-                        prices[i].text = "Top level";
-                        buys[i].image.color = FernSoft;
-                        prices[i].color = FernDeep;
-                        buys[i].interactable = false;
-                    }
-                    else if (building)
-                    {
-                        prices[i].text = "Ready in " + ActionClock.Countdown(record.ReadyAt.Value - now);
-                        buys[i].image.color = Mist;
-                        prices[i].color = Muted;
-                        buys[i].interactable = false;
-                    }
-                    else
-                    {
-                        var cost = Upgrades.Cost(level);
-                        var time = Upgrades.BuildTime(level);
-                        prices[i].text = $"{cost} stars" + (time > TimeSpan.Zero ? $" · {ActionClock.Countdown(time)}" : string.Empty);
-                        var afford = starCount >= cost && record.Building == null;
-                        buys[i].image.color = afford ? Butter : Mist;
-                        prices[i].color = afford ? ButterInk : Muted;
-                        buys[i].interactable = true;
-                    }
+                    var full = level >= Upgrades.MaxLevel;
+                    row.Effect.text = full ? "All five levels built. Lovely!" : Next(item, level);
+                    ShowPips(row.Pips, level, Honey, building);
+
+                    var cost = Upgrades.Cost(level);
+                    var time = Upgrades.BuildTime(level);
+                    var afford = !full && !building && record.Building == null && starCount >= cost;
+                    row.Price.text = full ? "Top level" : building ? "Building" : cost.ToString();
+                    row.Price.fontSize = full || building ? 28 : 36;
+                    row.Price.color = afford ? Ink : Secondary;
+                    row.Star.enabled = !full && !building;
+                    row.Star.color = new Color(1, 1, 1, afford ? 1 : 0.6f);
+                    var pair = 48 + 6 + TextWidth(row.Price);
+                    row.Star.rectTransform.anchoredPosition = new Vector2((BuyWidth - pair) / 2 + 24, 1);
+                    row.Price.alignment = row.Star.enabled ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+                    row.Price.rectTransform.offsetMin = new Vector2(row.Star.enabled ? (BuyWidth - pair) / 2 + 54 : 6, 0);
+                    row.Buy.image.color = full ? FernSoft : building ? Butter : afford ? Fern : Paper;
+                    row.Buy.interactable = !full && !building;
+                    // How long a big one takes to build sits under its price; what cannot be pressed has no lip.
+                    var wait = building ? "ready in " + ActionClock.Countdown(record.ReadyAt.Value - now)
+                        : !full && time > TimeSpan.Zero ? "takes " + ActionClock.Countdown(time) : string.Empty;
+                    row.Wait.text = wait;
+                    Sticker(row.Buy.image, 3, row.Buy.interactable ? 4 : 0);
+                    var rect = (RectTransform)row.Buy.transform;
+                    var middle = wait.Length > 0 ? 16 : 0;
+                    rect.anchorMin = rect.anchorMax = new Vector2(1, 0.5f);
+                    rect.offsetMin = new Vector2(-BuyWidth - 16, middle - 42);
+                    rect.offsetMax = new Vector2(-16, middle + 42);
+                }
+            }
+
+            // What the next level brings.
+            private static string Next(UpgradeItem item, int level)
+            {
+                switch (item)
+                {
+                    case UpgradeItem.PresentBasket:
+                        return Upgrades.PresentExtraStars(level + 1) > 0
+                            ? $"Presents come sooner, with {Upgrades.PresentExtraStars(level + 1)} more stars in each"
+                            : "Presents come 10 minutes sooner";
+                    case UpgradeItem.ToyBox: return "Bubble pop lasts longer, with more golden bubbles";
+                    case UpgradeItem.StarJar: return "20 more play stars every day";
+                    default: return "One tap fewer to fill a heart";
                 }
             }
         }

@@ -7,19 +7,21 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // Wants and gifts (docs/companion-mind.md): in most stretches of its waking day the pet wants one of its favourite
-    // things. The care sheet says so, the tile glows, and the room nudges you once a stretch; doing it gets a special
-    // reaction and sometimes a gift for its shelf (shown on Growth).
+    // things. That care's tile wears a heart, and the room nudges you once a stretch; doing it gets a special reaction and
+    // sometimes a gift for its shelf (shown on Growth).
     public sealed partial class NurseryPreview
     {
-        private static readonly Color WantGlow = new Color(1f, 0.82f, 0.86f);
-
         private void PaintPetWant(HouseholdCompanion companion)
         {
             var wanting = household.TryPetWant(companion.Slot, out var verb);
             for (var i = 0; i < petVerbButtons.Count; i++)
             {
+                var face = petVerbButtons[i].GetComponent<TileFace>();
                 var wanted = wanting && petVerbButtons[i].name == "Pet care " + verb;
-                petVerbButtons[i].image.color = wanted ? WantGlow : TileTints[i % TileTints.Length];
+                if (wanted && face.Heart == null)
+                    FavoriteHeart("Wanted heart", face);
+                if (face.Heart != null)
+                    face.Heart.SetActive(wanted);
             }
 
             if (!wanting)
