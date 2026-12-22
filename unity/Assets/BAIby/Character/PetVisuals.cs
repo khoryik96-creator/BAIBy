@@ -2099,7 +2099,7 @@ namespace BAIby.Character
                 var trick = pendingTrick.Value;
                 pendingTrick = null;
                 // It stops where it is to do it (a walk about under way would slide it along the floor), unless it is
-                // making room for a visiting cat, which the move rides along on.
+                // making room for a visiting cat (Begin then decides: a move drawn where the pet is rides along).
                 if (!Crowded())
                     idleMove = IdleMove.None;
                 hopOnArrival = false;
@@ -2546,8 +2546,9 @@ namespace BAIby.Character
         private void Begin(Routine kind, float now)
         {
             // The yarn, or a move, is done where it stands: a walk about under way stops (it would slide it along),
-            // except one making room for a visiting cat.
-            if (idleMove == IdleMove.Wander && !Crowded())
+            // except one making room for a visiting cat, which a move drawn where the pet is (a stretch, the yarn) rides
+            // along on. A moment is drawn from its own spot, so the walk stops for it and starts again after.
+            if (idleMove == IdleMove.Wander && (IsMoment(kind) || !Crowded()))
             {
                 idleMove = IdleMove.None;
                 hopOnArrival = false;
