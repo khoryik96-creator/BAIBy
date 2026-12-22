@@ -270,7 +270,9 @@ namespace BAIby.Presentation
         private void UpdateSleepZs(float now)
         {
             var state = view == HouseholdView.PetRoom && petPanel == PetPanel.Care ? FindCompanion(petSlot)?.PetState : null;
-            var asleep = state != null && (household.IsResting(petSlot) || IsSleepy(state)) && state.Species != Species.Fish;
+            // A tired pet that is up (woken for a trick) is not asleep.
+            var asleep = state != null && state.Species != Species.Fish &&
+                (household.IsResting(petSlot) || IsSleepy(state) && petStage != null && petStage.Resting);
             if (asleep && now >= nextZ && petStage != null && petStage.TryGetScreenRect(out var rect))
             {
                 nextZ = now + 1.3f;

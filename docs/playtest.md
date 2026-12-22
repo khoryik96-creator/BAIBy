@@ -629,6 +629,7 @@ The included character is a prototype asset for checking animation and game feed
 | Open a dog's or cat's room, **Grow → Tricks** | "{Name}'s tricks": Girl or Boy, its trait and how many tricks it knows; Smarts, Energy and Charm as one to five stars (a new pet has one or two, and its trait's stat starts at two); then its tricks. A trick it has the stars for shows practice (0/5), one it hasn't shows the stat and stars it needs and a lock. |
 | Pick a trick and **Train · 3 left** | The command shows big ("Paw!") over a bar. Tap **Treat!** in the green: "Good girl!" (or boy) and the pet does the move side-on. Three tries, then "+N Smarts" or the trick's practice. |
 | Train the same trick until 5/5 | "{Name} learned Paw! +10 stars", stars float and the star toast shows. The trick gets a tick; **Show me** makes the pet do it any time. |
+| Play with the wand until the pet curls up asleep (energy under 30), then **Train** or **Show me** | It wakes and stays up for the whole game, does the move on every good try, and lies down again a few seconds after. A sick pet stays in bed: **Show me** and **Train** are greyed ("When well") and the line says it feels too poorly for tricks. |
 | Train three times in a day | The button says **Tomorrow**. **Next day** (playtests) brings three more. Show me still works. |
 | Leave a dog alone after it learns Paw, Beg, Roll over or Sing | It does that move now and then on its own; before learning, it never does. Cats keep all their own moves. |
 | Hamster, rabbit or fish | No Tricks tile. |

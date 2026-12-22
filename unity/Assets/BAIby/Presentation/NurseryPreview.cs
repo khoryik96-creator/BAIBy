@@ -59,6 +59,9 @@ namespace BAIby.Presentation
             FrameStage();
             miniGame?.Tick(Time.unscaledDeltaTime);
             tricksPanel?.Tick(Time.unscaledDeltaTime);
+            // A sleepy pet stays up while it is being trained, so every good try shows its move.
+            if (tricksPanel != null && tricksPanel.Training)
+                petStage.StayUp();
             UpdateHearts();
             UpdatePresent();
             UpdateMusic();
