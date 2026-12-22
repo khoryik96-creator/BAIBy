@@ -2372,9 +2372,9 @@ namespace BAIby.Character
                 float flight = butterfly ? FlightShare(kind, duration, origin, sign, start, share, unit) : 1;
                 // A shorter run leaves its flight more room (a dog leaps toward where its butterfly flies). The run
                 // stays inside the floor and the walk range at a smaller share, since it was inside at the larger one.
-                while (butterfly && flight < LeastFlight && share - .05f >= least)
+                while (butterfly && flight < LeastFlight && share > least)
                 {
-                    share -= .05f;
+                    share = Mathf.Max(least, share - .05f);
                     flight = FlightShare(kind, duration, origin, sign, start, share, unit);
                 }
 
