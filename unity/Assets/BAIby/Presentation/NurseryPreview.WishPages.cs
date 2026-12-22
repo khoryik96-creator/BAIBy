@@ -296,6 +296,8 @@ namespace BAIby.Presentation
             private readonly Button makeWish;
             private readonly Text makeWishLabel;
             private readonly Button freeInstead;
+            private readonly RectTransform footGround;
+            private bool footRaised;
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
@@ -391,7 +393,9 @@ namespace BAIby.Presentation
                 // The button stays put while the pets scroll away under it.
                 var foot = Box("Shortlist Foot", page.Root.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-StackWidth / 2, 0),
                     new Vector2(StackWidth / 2, Foot - 20));
-                Surface(Box("Foot Ground", foot, Vector2.zero, new Vector2(1, 0.8f), new Vector2(-1200, -800), new Vector2(1200, 0)), Cream);
+                foot.SetSiblingIndex(foot.GetSiblingIndex() - 1); // under the page's note
+                footGround = Box("Foot Ground", foot, Vector2.zero, new Vector2(1, 0.8f), new Vector2(-1200, -800), new Vector2(1200, 0));
+                Surface(footGround, Cream);
                 makeWish = ActionButton("Make my wish", foot, 0, 1, 0, 0, wish, Honey, Ink);
                 makeWishLabel = makeWish.GetComponentInChildren<Text>();
                 makeWishLabel.fontSize = 38;
@@ -405,7 +409,15 @@ namespace BAIby.Presentation
 
             public void ScrollToTop() => page.ScrollToTop();
 
-            public void Tick() => page.Tick();
+            public void Tick()
+            {
+                page.Tick();
+                if (footRaised == page.NoteShows)
+                    return;
+                // While there is a note over the button, the pets go under both and don't show between them.
+                footRaised = page.NoteShows;
+                footGround.offsetMax = new Vector2(1200, footRaised ? 80 : 0);
+            }
 
             public void Show(IReadOnlyList<BreedDefinition> pool, IReadOnlyList<PetBreed> picked, Func<PetBreed, PetPicture> picture, bool canAdoptFree)
             {

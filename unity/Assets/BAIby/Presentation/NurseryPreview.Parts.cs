@@ -18,8 +18,9 @@ namespace BAIby.Presentation
             public RectTransform Root { get; }
             public Button[] Buttons { get; }
 
-            // Each choice's object name and its label.
-            public Segments(RectTransform root, IReadOnlyList<(string Name, string Label)> choices, Action<int> pick, int size = 28)
+            // Each choice's object name and its label; what stands under the words may be wider than they are.
+            public Segments(RectTransform root, IReadOnlyList<(string Name, string Label)> choices, Action<int> pick, int size = 28,
+                float under = 0)
             {
                 Root = root;
                 var track = Surface(root, Mist);
@@ -52,7 +53,34 @@ namespace BAIby.Presentation
                     FitText(labels[i], 20, size);
                 }
 
+                Share(root.rect.width, under);
                 Show(0);
+            }
+
+            // The cells are equal, unless a word would fill its own: then each is as wide as its word and an equal part of
+            // the room that is left.
+            private void Share(float track, float under)
+            {
+                const float room = 34;
+                float Wide(Text label) => Mathf.Max(under, TextWidth(label));
+                float words = 0, longest = 0;
+                foreach (var label in labels)
+                {
+                    words += Wide(label);
+                    longest = Mathf.Max(longest, Wide(label));
+                }
+
+                if (longest + room <= track / labels.Length || words >= track)
+                    return;
+                var spare = (track - words) / labels.Length;
+                float at = 0;
+                foreach (var label in labels)
+                {
+                    var cell = (RectTransform)label.transform.parent;
+                    cell.anchorMin = new Vector2(at / track, 0);
+                    at += Wide(label) + spare;
+                    cell.anchorMax = new Vector2(at / track, 1);
+                }
             }
 
             public void Show(int chosen)

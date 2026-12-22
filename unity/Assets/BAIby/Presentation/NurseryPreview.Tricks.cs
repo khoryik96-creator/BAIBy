@@ -208,7 +208,7 @@ namespace BAIby.Presentation
                 for (var s = 0; s < Stats; s++)
                     choices.Add(("Tricks " + (PetStat)s, ((PetStat)s).ToString()));
                 choices.Add(("Tricks showtime", "Showtime"));
-                tabs = new Segments(tabRow, choices, SetTab, 26);
+                tabs = new Segments(tabRow, choices, SetTab, 25, 5 * 26);
                 for (var i = 0; i < choices.Count; i++)
                 {
                     var name = tabs.Buttons[i].GetComponentInChildren<Text>().rectTransform;

@@ -99,13 +99,14 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   ones, `Chunk` for a button you fill yourself. What cannot be pressed now loses its lip or fades.
 - **Tiles:** `CareTile` makes an action's tile and `TileFace` places its picture, its name, its small line and the bar of
   the need it fills. A tile turns yellow when the little one asks for it and gets a "!" when its need is low.
-- **Choices:** `Segments` for two to five short choices, `ChoiceRow` for a wide choice with its effects, `ListRow` for a
-  row that opens something or carries a switch, `ChosenMark` for the tick on a chosen card.
+- **Choices:** `Segments` for two to six short choices (equal, unless a long word needs room from the short ones),
+  `ChoiceRow` for a wide choice with its effects, `ListRow` for a row that opens something or carries a switch,
+  `ChosenMark` for the tick on a chosen card.
 - **Small parts:** `Pill` and `Tag` (chips), `PriceTag` (stars or money), `Pips` (levels), `Bar`, `TimingBar` (the mini
   games' green zone), `StepMark` with `StepLine` (steps on a line), `Strip` (a row of pictures to pick from), `FaceDisc`
   (someone's face), `StarChip` (the stars to spend).
 - **Pages:** `Page` is a full screen on Cream that scrolls under its `PageHead`; `TabBar` is the row of tabs with icons
-  and names.
+  and names. What just happened shows for a few seconds on a Butter card over the menu or the page's own button.
 - **Special looks** (`CrownMark`): a premium look that is not owned wears a small crown on its corner, where an earned look
   has a tag with its days. Tapping it previews the item, and the sheet's line names the pack and Grown-ups. Never a price,
   a lock icon or a shop link in a picker.
@@ -137,12 +138,13 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   countdown or "2 left", Fern with **Now**, Berry with **Late**, Mist when used up until midnight. The next present shows
   as its picture and "1h 15m" under the stars.
 - **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern.
-- The care sheet sizes its tiles to the screen height, so the baby's face stays clear in short desktop windows; on wide
-  screens the speech bubble moves beside the baby.
+- The care sheet sizes its tiles to the screen height, so the baby's face stays clear in short desktop windows. The speech
+  bubble keeps beside the head, and waits when a note at the top leaves it no room there.
 - The Talk sheet keeps its optional text field at the top, above the feeling chips, and rises over the on-screen keyboard
   while the field is focused on a phone.
 - A diaper change and a fish's Wipe glass share one kind of sheet: smudges on a pane, wiped by tap or swipe
   (`DiaperWipeInput`), with a one-tap quick way.
 - **Developer mode** (Settings, behind the gate, or `?dev=1`) opens everything and adds Next day to the Grow tab.
 
-Messages appear in the speech bubble in the room; a sheet's own news appears in its note line.
+The speech bubble says what the little one wants. What just happened appears on the sheet's note line, and a finished goal
+or a reminder on a card under the header.

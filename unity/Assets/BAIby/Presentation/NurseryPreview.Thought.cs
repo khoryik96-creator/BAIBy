@@ -103,6 +103,14 @@ namespace BAIby.Presentation
 
             var face = default(Rect);
             var show = wantedTile != null && !quiet && TryGetFace(out face);
+            // On a small screen the note at the top leaves no room over the head: the words wait until it has gone, so they
+            // never cover the face.
+            if (show && reminderHintSince >= 0 && HintLocal(new Vector2(face.center.x, face.yMax - 0.3f * face.height)).y > FeelingCeiling())
+            {
+                show = false;
+                feelingBornAt = now;
+            }
+
             if (feeling == null)
             {
                 if (!show)
@@ -135,7 +143,16 @@ namespace BAIby.Presentation
             return true;
         }
 
-        // Beside the head, on the side with more room, kept on screen and below the header and the note under it.
+        // The highest the tail's tip may go: the bubble keeps below the header and the note under it.
+        private float FeelingCeiling()
+        {
+            var over = HeaderTop + ((RectTransform)header.transform).rect.height;
+            if (reminderHintSince >= 0)
+                over = TopHintTop() + Px(44) - 6;
+            return safeArea.rect.yMax - over - 24 - FeelingTail - FeelingHeight;
+        }
+
+        // Beside the head, on the side with more room, and kept on screen.
         private void PlaceFeeling(Rect face, float now)
         {
             feelingText.text = wantedWords;
@@ -145,10 +162,7 @@ namespace BAIby.Presentation
             var side = face.center.x > Screen.width * 0.6f ? -1 : 1;
             var area = safeArea.rect;
             var tip = HintLocal(new Vector2(face.center.x + side * face.width * 0.42f, face.yMax));
-            var over = HeaderTop + ((RectTransform)header.transform).rect.height;
-            if (reminderHintSince >= 0)
-                over = TopHintTop() + Px(44) - 6;
-            tip.y = Mathf.Min(tip.y, area.yMax - over - 24 - FeelingTail - FeelingHeight);
+            tip.y = Mathf.Min(tip.y, FeelingCeiling());
             // The bubble runs away from the head, and slides back over it as far as the screen's edge needs.
             var left = side > 0 ? -FeelingPad - 14 : FeelingPad + 14 - width;
             left = Mathf.Clamp(left, area.xMin + 18 - tip.x, area.xMax - 18 - width - tip.x);

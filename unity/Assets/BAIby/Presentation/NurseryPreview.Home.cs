@@ -596,7 +596,7 @@ namespace BAIby.Presentation
                 PlaceFromTop(fullTitle.rectTransform, 0, 1, 20, 64, 122, 238);
                 fullDetail = Label("Home full Detail", full, "", 24, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(fullDetail, 21, 24);
-                PlaceFromTop(fullDetail.rectTransform, 0, 1, 64, 130, 122, 238);
+                PlaceFromTop(fullDetail.rectTransform, 0, 1, 64, 130, 122, 252);
                 var more = ActionButton("More rooms", full, 1, 1, 0, 0, () => game.RequestGate(game.ShowMoreRooms), Paper, Ink);
                 Place((RectTransform)more.transform, new Vector2(1, 0.5f), new Vector2(-18, 3), new Vector2(210, 80));
                 var moreLabel = more.GetComponentInChildren<Text>();

@@ -309,6 +309,7 @@ namespace BAIby.Presentation
             public RectTransform Content { get; }
             // What just happened, on a card over the menu; it goes once there was time to read it.
             public Text Feedback { get; }
+            public bool NoteShows => note.activeSelf;
 
             public Page(string objectName, Transform layer, string feedbackName, float headerHeight = 0)
             {
