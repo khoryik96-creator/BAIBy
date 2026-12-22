@@ -17,6 +17,9 @@ namespace BAIby.Tests
 {
     public sealed class NurserySmokeTest
     {
+        // A sheet covers at most about 55% of a phone's screen (720 units wide), so the baby or the pet stays in view.
+        private const float TallestSheet = 860;
+
         private Scene previousScene;
         private Scene nurseryScene;
         private string saveKey;
@@ -54,7 +57,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Age").text, Is.EqualTo(originalAge));
             Assert.That(NeedValue(view.gameObject, "Fullness"), Is.EqualTo(originalFullness));
             yield return new WaitForSecondsRealtime(0.4f);
-            var peach = Child<SpriteRenderer>(view.gameObject, "Nursery illustration peach");
+            var peach = Child<SpriteRenderer>(view.gameObject, "Nursery illustration theme");
             Assert.That(peach.enabled && peach.sprite != null, Is.True);
             Assert.That(peach.color.a, Is.EqualTo(1f).Within(0.01f));
             Tap(view.gameObject, "Close decor");
@@ -85,8 +88,7 @@ namespace BAIby.Tests
 
             Tap(view.gameObject, routineOpener);
             Assert.That(Child<RectTransform>(view.gameObject, "Routine Panel").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<RectTransform>(view.gameObject, "Routine Panel").rect.height,
-                Is.LessThanOrEqualTo(Child<RectTransform>(view.gameObject, "Care").rect.height));
+            Assert.That(Child<RectTransform>(view.gameObject, "Routine Panel").rect.height, Is.LessThanOrEqualTo(TallestSheet));
             var saveBeforeStyleChoice = PlayerPrefs.GetString(saveKey);
             Tap(view.gameObject, "Care style Gentle");
             Assert.That(PlayerPrefs.GetString(saveKey), Is.Not.EqualTo(saveBeforeStyleChoice));
@@ -140,9 +142,8 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Age").text, Is.EqualTo(originalAge));
             Assert.That(NeedValue(view.gameObject, "Fullness"), Is.EqualTo(originalFullness));
             Assert.That(Child<Text>(view.gameObject, "Style Feedback").text, Is.Empty);
-            // The style tray stays no taller than the care tray, so it never covers more of the baby.
-            Assert.That(Child<RectTransform>(view.gameObject, "Style Panel").rect.height,
-                Is.LessThanOrEqualTo(Child<RectTransform>(view.gameObject, "Care").rect.height));
+            // Every change shows on the baby, so the style sheet leaves the upper part of the screen to it.
+            Assert.That(Child<RectTransform>(view.gameObject, "Style Panel").rect.height, Is.LessThanOrEqualTo(TallestSheet));
             Tap(view.gameObject, "Close style");
             Assert.That(EventSystem.current.currentSelectedGameObject,
                 Is.EqualTo(Child<Button>(view.gameObject, "Style").gameObject));
@@ -163,9 +164,9 @@ namespace BAIby.Tests
             Assert.That(Reaction(view.gameObject), Does.Contain("follows the rattle"));
             Tap(view.gameObject, "Play with plush");
             Assert.That(Reaction(view.gameObject), Does.Contain("follows the plush"));
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.Not.Contain("Favorite"));
+            Assert.That(LovesPlush(view.gameObject), Is.False);
             Tap(view.gameObject, "Play with plush");
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
+            Assert.That(LovesPlush(view.gameObject), Is.True);
             // Three journal photos a day, of the moment: the baby has just been playing.
             var saveBeforePhotos = PlayerPrefs.GetString(saveKey);
             Tap(view.gameObject, "Take a photo");
@@ -175,17 +176,16 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Take a photo");
             Assert.That(Reaction(view.gameObject), Does.Contain("That's today's three"));
             Assert.That(Child<Button>(view.gameObject, "Take a photo").GetComponentInChildren<Text>().text, Is.EqualTo("Photos done"));
-            var saveAfterPhotos = PlayerPrefs.GetString(saveKey);
+            Assert.That(SavedPhotos(saveKey), Is.EqualTo(3));
             Tap(view.gameObject, "Take a photo");
             Assert.That(Reaction(view.gameObject), Does.Contain("More tomorrow"));
-            Assert.That(PlayerPrefs.GetString(saveKey), Is.EqualTo(saveAfterPhotos), "a fourth photo saves nothing");
+            Assert.That(SavedPhotos(saveKey), Is.EqualTo(3), "a fourth photo saves nothing");
             Tap(view.gameObject, "Development");
             Assert.That(Child<Text>(view.gameObject, "Development Age").text, Does.Contain("Newborn"));
             Assert.That(Child<Button>(view.gameObject, "Stack blocks").interactable, Is.False);
             Assert.That(Child<Text>(view.gameObject, "Blocks Availability").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<Text>(view.gameObject, "Rhythm Value").text, Is.EqualTo("0 days"));
-            Assert.That(Child<Text>(view.gameObject, "Growth Projection Text").text, Does.StartWith("Likely to sit up"));
-            Assert.That(Child<Text>(view.gameObject, "Growth Pace Label").text, Is.Not.Empty);
+            Assert.That(GrowthStep(view.gameObject, 0, "Note"), Does.StartWith("~"), "about how long until the next step");
             var saveBeforeReport = PlayerPrefs.GetString(saveKey);
             Tap(view.gameObject, "Baby report");
             Assert.That(Child<Text>(view.gameObject, "Report Sitting").text, Does.StartWith("Likely"));
@@ -218,9 +218,7 @@ namespace BAIby.Tests
             Assert.That(JournalRow(view.gameObject, 1), Is.EqualTo("Next sticker at 3 days"));
             Tap(view.gameObject, "Journal tab Hard days");
             Assert.That(JournalRow(view.gameObject, 1), Is.EqualTo("No hard days so far"));
-            // The journal sheet stays below the Report's height so the baby's face stays clear.
-            Assert.That(Child<RectTransform>(view.gameObject, "Journal Panel").rect.height,
-                Is.LessThanOrEqualTo(Child<RectTransform>(view.gameObject, "Report Panel").rect.height));
+            Assert.That(Child<RectTransform>(view.gameObject, "Journal Panel").rect.height, Is.LessThanOrEqualTo(TallestSheet));
             Tap(view.gameObject, "Close journal");
             Assert.That(Child<RectTransform>(view.gameObject, "Development Panel").gameObject.activeInHierarchy, Is.True,
                 "Done goes back to Growth");
@@ -231,15 +229,18 @@ namespace BAIby.Tests
             Assert.That(storybook.sprite, Is.Not.Null);
             Tap(view.gameObject, "Done");
 
+            yield return BarsSettle();
             var afterPlay = NeedValue(view.gameObject, "Energy");
             Assert.That(afterPlay, Is.LessThan(initialEnergy));
             Tap(view.gameObject, "Rest");
             Assert.That(Reaction(view.gameObject), Does.Contain("woke up rested"));
+            yield return BarsSettle();
             Assert.That(NeedValue(view.gameObject, "Energy"), Is.GreaterThan(afterPlay));
 
             var initialHealth = NeedValue(view.gameObject, "Health");
             var initialCleanliness = NeedValue(view.gameObject, "Cleanliness");
-            Tap(view.gameObject, "Preview next day");
+            NextDay(view.gameObject);
+            yield return BarsSettle();
             var beforeBath = NeedValue(view.gameObject, "Cleanliness");
             Assert.That(beforeBath, Is.LessThan(initialCleanliness));
             Assert.That(Reaction(view.gameObject), Does.Contain("could use a fresh diaper"));
@@ -248,16 +249,17 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Wash up");
             Assert.That(Child<Text>(view.gameObject, "Bath time Effects").text, Does.Contain("Comfort +30"));
             Tap(view.gameObject, "Bath time");
+            Assert.That(Reaction(view.gameObject), Does.Contain("splashed in the bath"));
+            yield return new WaitForSecondsRealtime(0.5f);
+            var bath = Child<SpriteRenderer>(view.gameObject, "Nursery bath basket");
+            Assert.That(bath.enabled && bath.sprite != null, Is.True);
+            yield return BarsSettle();
             var beforeChange = NeedValue(view.gameObject, "Cleanliness");
             Assert.That(beforeChange, Is.EqualTo(Mathf.Min(1f, beforeBath + 0.45f)).Within(0.01f));
             Assert.That(NeedValue(view.gameObject, "Comfort"),
                 Is.EqualTo(Mathf.Min(1f, comfortBeforeBath + 0.30f)).Within(0.01f));
             Assert.That(NeedValue(view.gameObject, "Energy"),
                 Is.EqualTo(Mathf.Max(0f, energyBeforeBath - 0.08f)).Within(0.01f));
-            Assert.That(Reaction(view.gameObject), Does.Contain("splashed in the bath"));
-            yield return new WaitForSecondsRealtime(0.5f);
-            var bath = Child<SpriteRenderer>(view.gameObject, "Nursery bath basket");
-            Assert.That(bath.enabled && bath.sprite != null, Is.True);
 
             var saveBeforeCancel = PlayerPrefs.GetString(saveKey);
             Tap(view.gameObject, "Wash up");
@@ -277,12 +279,13 @@ namespace BAIby.Tests
             var saveBeforeQuickChange = PlayerPrefs.GetString(saveKey);
             Tap(view.gameObject, "Quick change");
             Assert.That(PlayerPrefs.GetString(saveKey + ".backup"), Is.EqualTo(saveBeforeQuickChange));
-            Assert.That(NeedValue(view.gameObject, "Cleanliness"), Is.GreaterThan(beforeChange));
             Assert.That(Reaction(view.gameObject), Does.Contain("is clean and dry"));
             yield return new WaitForSecondsRealtime(0.35f);
             var diaper = Child<SpriteRenderer>(view.gameObject, "Nursery fresh diaper");
             Assert.That(diaper.enabled, Is.True);
             Assert.That(diaper.sprite, Is.Not.Null);
+            yield return BarsSettle();
+            Assert.That(NeedValue(view.gameObject, "Cleanliness"), Is.GreaterThan(beforeChange));
 
             // Readiness sets the day: never before 0.8x the nominal day 3, always by 1.4x.
             Assert.That(PreviewUntil(view.gameObject, "Early sitter", 4), Is.InRange(3, 5));
@@ -300,6 +303,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Feed");
             Assert.That(Child<Button>(view.gameObject, "Milk").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Close feeding");
+            yield return BarsSettle();
             var healthBeforeReload = NeedValue(view.gameObject, "Health");
             Assert.That(healthBeforeReload, Is.LessThan(initialHealth));
             Tap(view.gameObject, "Wash up");
@@ -312,6 +316,7 @@ namespace BAIby.Tests
             Assert.That(PlayerPrefs.GetString(saveKey), Is.EqualTo(saveBeforeWiping));
             Tap(view.gameObject, "Finish diaper");
             Assert.That(PlayerPrefs.GetString(saveKey + ".backup"), Is.EqualTo(saveBeforeWiping));
+            yield return BarsSettle();
             var cleanlinessBeforeReload = NeedValue(view.gameObject, "Cleanliness");
             var energyBeforeReload = NeedValue(view.gameObject, "Energy");
             UnityEngine.Object.Destroy(view.gameObject);
@@ -352,7 +357,7 @@ namespace BAIby.Tests
                 Does.Contain("Sat up for the first time"));
             Tap(restored.gameObject, "Close journal");
             Tap(restored.gameObject, "Done");
-            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
+            Assert.That(LovesPlush(restored.gameObject), Is.True);
             Tap(restored.gameObject, "Play with plush");
             Assert.That(Reaction(restored.gameObject), Does.Contain("reaches for the plush"));
             Tap(restored.gameObject, "A new sound");
@@ -382,8 +387,9 @@ namespace BAIby.Tests
             Assert.That(Child<SpriteRenderer>(restored.gameObject, "Nursery oats").enabled, Is.True);
             Tap(restored.gameObject, "Close feeding");
 
-            Tap(restored.gameObject, "Play with plush");
-            Assert.That(Reaction(restored.gameObject), Does.Contain("crawls toward the plush"));
+            // The rattle from here: a toy bores the baby the fourth time in a few hours, and preview days don't move the clock.
+            Tap(restored.gameObject, "Play with rattle");
+            Assert.That(Reaction(restored.gameObject), Does.Contain("crawls toward the rattle"));
 
             UnityEngine.Object.Destroy(restored.gameObject);
             yield return null;
@@ -396,7 +402,7 @@ namespace BAIby.Tests
             Tap(crawler.gameObject, "Sage");
             yield return new WaitForSecondsRealtime(0.4f);
             Assert.That(Child<SpriteRenderer>(crawler.gameObject, "Nursery illustration").enabled, Is.True);
-            Assert.That(Child<SpriteRenderer>(crawler.gameObject, "Nursery illustration peach").enabled, Is.False);
+            Assert.That(Child<SpriteRenderer>(crawler.gameObject, "Nursery illustration theme").enabled, Is.False);
             Tap(crawler.gameObject, "Close decor");
 
             Assert.That(PreviewUntil(crawler.gameObject, "Early walker", 14), Is.InRange(12, 20));
@@ -404,8 +410,8 @@ namespace BAIby.Tests
             yield return new WaitForSecondsRealtime(0.55f);
             var walking = Child<SpriteRenderer>(crawler.gameObject, "Walker artwork");
             Assert.That(walking.enabled && walking.sprite != null, Is.True);
-            Tap(crawler.gameObject, "Play with plush");
-            Assert.That(Reaction(crawler.gameObject), Does.Contain("takes a few steps toward the plush"));
+            Tap(crawler.gameObject, "Play with rattle");
+            Assert.That(Reaction(crawler.gameObject), Does.Contain("takes a few steps toward the rattle"));
 
             Tap(crawler.gameObject, "Development");
             Assert.That(Child<Text>(crawler.gameObject, "Towers Value").text, Is.EqualTo("0"));
@@ -439,7 +445,7 @@ namespace BAIby.Tests
             yield return null;
             Assert.That(Child<Text>(walker.gameObject, "Age").text, Does.Contain("Early walker"));
             Tap(walker.gameObject, "Play with plush");
-            Assert.That(Reaction(walker.gameObject), Does.Contain("takes a few steps toward the plush"));
+            Assert.That(Reaction(walker.gameObject), Does.Contain("a little bored of that"), "the plush for the fourth time");
             Tap(walker.gameObject, "Development");
             Assert.That(Child<Text>(walker.gameObject, "Towers Value").text, Is.EqualTo("1"));
             Tap(walker.gameObject, "Read a story");
@@ -452,7 +458,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(walker.gameObject, "Report Stories").text, Does.Contain("Enjoys story time"));
             Assert.That(Child<Text>(walker.gameObject, "Report Stories").text, Does.Contain("2 stories read"));
             Assert.That(Child<Text>(walker.gameObject, "Report Blocks").text, Is.EqualTo("Towers built · 1"));
-            Assert.That(Child<Text>(walker.gameObject, "Report Bond Value").text, Is.EqualTo(expectedBond));
+            Assert.That(Child<Text>(walker.gameObject, "Report Bond Value").text, Is.EqualTo(expectedBond + " / 100"));
             Tap(walker.gameObject, "Close baby report");
         }
 
@@ -479,17 +485,15 @@ namespace BAIby.Tests
             for (var day = 1; day <= 4; day++)
             {
                 clock = clock.AddMinutes(1);
-                Tap(view.gameObject, "Preview next day");
+                NextDay(view.gameObject);
             }
 
             Assert.That(Child<Text>(view.gameObject, "Condition Chip Label").text, Is.EqualTo("Under the weather"));
             Assert.That(Child<Image>(view.gameObject, "Condition Chip").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").gameObject.activeInHierarchy, Is.False,
-                "the chip takes the favorite toy's place");
             Assert.That(Child<Text>(view.gameObject, "Health Action Caption").text, Is.EqualTo("Free visit"));
             Assert.That(Child<Button>(view.gameObject, "Doctor").transform.parent.name, Is.EqualTo("Care Actions"),
                 "a Doctor tile joins the care tiles");
-            Assert.That(CareTiles(view.gameObject), Is.EqualTo(8));
+            Assert.That(CareTiles(view.gameObject), Is.EqualTo(5));
             yield return new WaitForSecondsRealtime(1f);
             Assert.That(Child<SpriteRenderer>(view.gameObject, "Sniffle drop").enabled, Is.True);
 
@@ -505,8 +509,7 @@ namespace BAIby.Tests
 
             Tap(view.gameObject, "Doctor");
             Assert.That(Child<RectTransform>(view.gameObject, "Doctor Panel").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<RectTransform>(view.gameObject, "Doctor Panel").rect.height,
-                Is.LessThanOrEqualTo(Child<RectTransform>(view.gameObject, "Care").rect.height));
+            Assert.That(Child<RectTransform>(view.gameObject, "Doctor Panel").rect.height, Is.LessThanOrEqualTo(TallestSheet));
             Assert.That(Child<Text>(view.gameObject, "Doctor Scene").text, Does.Contain("resting in bed"));
             Tap(view.gameObject, "Visit doctor");
             Assert.That(Child<Text>(view.gameObject, "Doctor Scene").text, Does.Contain("needs rest and medicine"));
@@ -542,7 +545,7 @@ namespace BAIby.Tests
             Assert.That(Reaction(restored.gameObject), Does.Contain("Well again"));
             Assert.That(Child<Image>(restored.gameObject, "Condition Chip").gameObject.activeInHierarchy, Is.False);
             Assert.That(Child<Button>(restored.gameObject, "Medicine").gameObject.activeInHierarchy, Is.False);
-            Assert.That(CareTiles(restored.gameObject), Is.EqualTo(7), "well again, the care tiles are back to seven");
+            Assert.That(CareTiles(restored.gameObject), Is.EqualTo(4), "well again, the care tiles are back to four");
         }
 
         [UnityTest]
@@ -573,14 +576,14 @@ namespace BAIby.Tests
             Assert.That(Child<Button>(view.gameObject, "Home").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Play with plush");
             Tap(view.gameObject, "Play with plush");
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
+            Assert.That(LovesPlush(view.gameObject), Is.True);
             var miaSave = PlayerPrefs.GetString(saveKey);
 
             Tap(view.gameObject, "Home");
             Assert.That(Child<RectTransform>(view.gameObject, "Home Panel").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<RectTransform>(view.gameObject, "Header").gameObject.activeInHierarchy, Is.False);
             Assert.That(Child<Image>(view.gameObject, "Home card Mia Portrait").sprite, Is.Not.Null);
-            Assert.That(Child<Text>(view.gameObject, "Home card Mia Stage").text, Does.StartWith("Newborn"));
+            Assert.That(Child<Text>(view.gameObject, "Home card Mia Mood").text, Is.Not.Empty);
             Assert.That(Child<Image>(view.gameObject, "Home card Mia Selection").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<RectTransform>(view.gameObject, "Home full").gameObject.activeInHierarchy, Is.False);
             Tap(view.gameObject, "+ Adopt");
@@ -592,7 +595,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Leo"));
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.True);
             Assert.That(PlayerPrefs.GetString(saveKey), Is.EqualTo(miaSave), "adopting a second baby leaves slot 1 alone");
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.Not.Contain("Favorite"));
+            Assert.That(LovesPlush(view.gameObject), Is.False);
             Assert.That(Child<Text>(view.gameObject, "Age").text, Does.Contain("Newborn"));
             Tap(view.gameObject, "Decor");
             Assert.That(Child<Text>(view.gameObject, "Sage Selection").gameObject.activeInHierarchy, Is.True);
@@ -601,7 +604,7 @@ namespace BAIby.Tests
 
             Tap(view.gameObject, "Switch companion");
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Mia"));
-            Assert.That(Child<Text>(view.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
+            Assert.That(LovesPlush(view.gameObject), Is.True);
             Tap(view.gameObject, "Decor");
             Assert.That(Child<Text>(view.gameObject, "Peach Selection").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Close decor");
@@ -616,21 +619,23 @@ namespace BAIby.Tests
             var restored = NurseryStartup.StartPreview(saveKey);
             yield return null;
             Assert.That(Child<Text>(restored.gameObject, "Baby Name").text, Is.EqualTo("Leo"), "the active companion persists");
-            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Does.Not.Contain("Favorite"));
+            Assert.That(LovesPlush(restored.gameObject), Is.False);
             Assert.That(SwitchLabel(restored.gameObject), Is.EqualTo("Switch to Mia"));
             Tap(restored.gameObject, "Switch companion");
             Assert.That(Child<Text>(restored.gameObject, "Baby Name").text, Is.EqualTo("Mia"));
-            Assert.That(Child<Text>(restored.gameObject, "Favorite Toy").text, Does.StartWith("Favorite: Plush"));
+            Assert.That(LovesPlush(restored.gameObject), Is.True);
             Tap(restored.gameObject, "Decor");
             Assert.That(Child<Text>(restored.gameObject, "Peach Selection").gameObject.activeInHierarchy, Is.True);
             Tap(restored.gameObject, "Close decor");
 
             Tap(restored.gameObject, "Home");
             Tap(restored.gameObject, "Say goodbye to Leo");
+            PassGate(restored.gameObject);
             Assert.That(Child<RectTransform>(restored.gameObject, "Goodbye Panel").gameObject.activeInHierarchy, Is.True);
             Tap(restored.gameObject, "Keep companion");
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.True, "keeping a companion changes nothing");
             Tap(restored.gameObject, "Say goodbye to Leo");
+            PassGate(restored.gameObject);
             Tap(restored.gameObject, "Continue goodbye");
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.True, "goodbye needs a second confirmation");
             Tap(restored.gameObject, "Confirm goodbye");
@@ -638,7 +643,7 @@ namespace BAIby.Tests
             Assert.That(Child<RectTransform>(restored.gameObject, "Home Panel").gameObject.activeInHierarchy, Is.True);
             Assert.That(HasButton(restored.gameObject, "Home card Leo"), Is.False);
             Assert.That(HasButton(restored.gameObject, "+ Adopt"), Is.True, "goodbye frees a room");
-            Assert.That(Child<Text>(restored.gameObject, "Home keepsakes").text, Does.Contain("Leo"));
+            Assert.That(Child<Image>(restored.gameObject, "Keepsake Leo Portrait Face").sprite, Is.Not.Null, "a keepsake stays");
             Tap(restored.gameObject, "Home card Mia");
             Assert.That(Child<Text>(restored.gameObject, "Baby Name").text, Is.EqualTo("Mia"));
             Assert.That(Child<Button>(restored.gameObject, "Switch companion").gameObject.activeInHierarchy, Is.False);
@@ -667,7 +672,7 @@ namespace BAIby.Tests
             // The More rooms link sits behind the parental gate, which accepts only the right number.
             Tap(view.gameObject, "More rooms");
             Assert.That(Child<RectTransform>(view.gameObject, "Parental Gate Panel").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<RectTransform>(view.gameObject, "Home Panel").gameObject.activeInHierarchy, Is.False);
+            Assert.That(Child<Button>(view.gameObject, "Page Shade").gameObject.activeInHierarchy, Is.True, "Home waits behind a shade");
             var firstPrompt = Child<Text>(view.gameObject, "Gate Prompt").text;
             Assert.That(ParentalGate.AnswerFor(firstPrompt), Is.Not.Null);
             Child<InputField>(view.gameObject, "Gate Answer").text = "0";
@@ -704,13 +709,17 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Restore purchases");
             Assert.That(Child<Text>(view.gameObject, "Settings Feedback").text, Is.EqualTo("Your purchases are up to date."));
 
-            // Revoking the test rooms works like a refund: Ivy rests, read-only, and her save is untouched.
+            // Revoking the test rooms works like a refund: Ivy rests, read-only, and her save is untouched. Home offers more
+            // rooms only while it is full, so this goes through the grown-ups' shop.
             Tap(view.gameObject, "Settings more rooms");
-            Tap(view.gameObject, "Premium home.rooms2");
+            Tap(view.gameObject, "Rooms Shelf Tab");
+            Tap(view.gameObject, "Offer home.rooms2");
             var ivySave = PlayerPrefs.GetString(saveKey + ".slot3");
-            Tap(view.gameObject, "Playtest rooms toggle");
-            Assert.That(Child<Text>(view.gameObject, "More Rooms Feedback").text, Does.Contain("resting"));
-            Tap(view.gameObject, "Close more rooms");
+            Tap(view.gameObject, "Get it");
+            Assert.That(Child<Text>(view.gameObject, "Offer Feedback").text, Does.Contain("resting"));
+            Tap(view.gameObject, "Back to shelf");
+            Tap(view.gameObject, "Close premium");
+            Tap(view.gameObject, "Close settings");
             Assert.That(Child<RectTransform>(view.gameObject, "Home card Ivy Resting").gameObject.activeInHierarchy, Is.True);
             Assert.That(HasObject(view.gameObject, "Home card Leo Resting"), Is.False);
             Assert.That(HasButton(view.gameObject, "Say goodbye to Ivy"), Is.False, "a resting companion is read-only");
@@ -721,6 +730,7 @@ namespace BAIby.Tests
 
             // Saying goodbye to an awake baby while another rests hands the room over, and the copy says so.
             Tap(view.gameObject, "Say goodbye to Leo");
+            PassGate(view.gameObject);
             Tap(view.gameObject, "Continue goodbye");
             Assert.That(Child<Text>(view.gameObject, "Goodbye Detail").text, Does.Contain("Leo's room will go to Ivy, who wakes up"));
             Tap(view.gameObject, "Keep companion");
@@ -732,7 +742,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Journal Heading").text, Is.EqualTo("Ivy's journal"));
             Assert.That(Child<Text>(view.gameObject, "Journal Status").text, Does.Contain("resting"));
             Tap(view.gameObject, "Close journal");
-            Tap(view.gameObject, "Close home");
+            Tap(view.gameObject, "Home card Mia");
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Mia"), "a resting companion is never active");
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot3"), Is.EqualTo(ivySave), "a resting companion makes no writes");
             UnityEngine.Object.Destroy(view.gameObject);
@@ -764,6 +774,16 @@ namespace BAIby.Tests
             Tap(restored.gameObject, "Home");
             Tap(restored.gameObject, "Home card Ivy");
             Assert.That(Child<Text>(restored.gameObject, "Baby Name").text, Is.EqualTo("Ivy"));
+
+            // Next day is a playtest tool: players don't see it, and Developer mode (behind the gate) brings it out.
+            Assert.That(Child<Button>(restored.gameObject, "Preview next day").gameObject.activeSelf, Is.False);
+            Tap(restored.gameObject, "Home");
+            Tap(restored.gameObject, "Household settings");
+            PassGate(restored.gameObject);
+            Tap(restored.gameObject, "Developer mode");
+            Tap(restored.gameObject, "Close settings");
+            Tap(restored.gameObject, "Home card Ivy");
+            Assert.That(Child<Button>(restored.gameObject, "Preview next day").gameObject.activeSelf, Is.True);
         }
 
         [UnityTest]
@@ -783,10 +803,12 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt a pet");
             Assert.That(Child<RectTransform>(view.gameObject, "Pet Adoption Panel").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<Button>(view.gameObject, "Species Rabbit").interactable, Is.True, "the rabbit has arrived");
-            Assert.That(Child<Text>(view.gameObject, "Species Rabbit Note").text, Is.EqualTo("Here now"));
-            Assert.That(Child<Text>(view.gameObject, "Species Dog Note").text, Is.EqualTo("Here now"));
-            Assert.That(Child<Text>(view.gameObject, "Species Fish Note").text, Is.EqualTo("Here now"));
+            Assert.That(Child<Text>(view.gameObject, "Species Rabbit Note").text, Is.EqualTo("Loves floor time"));
+            Assert.That(Child<Text>(view.gameObject, "Species Dog Note").text, Is.EqualTo("Loves a walk"));
+            Assert.That(Child<Text>(view.gameObject, "Species Fish Note").text, Is.EqualTo("One visit a day"));
             Tap(view.gameObject, "Species Cat");
+            // A home's first cat or dog starts with the welcome wish; a free pet from the rescue is one tap away.
+            Tap(view.gameObject, "Wish free pet");
             Tap(view.gameObject, "Rescue choose breed");
 
             // Locked breeds can be previewed but not chosen; the free starter can.
@@ -794,8 +816,9 @@ namespace BAIby.Tests
             Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "an earned breed waits for its goal");
             Assert.That(Child<Text>(view.gameObject, "Pet breed detail").text, Does.Contain("full care day"));
             Tap(view.gameObject, "Breed Bengal");
-            Assert.That(Child<Text>(view.gameObject, "Breed Bengal Status").text, Is.EqualTo("Premium"));
-            Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "a premium breed is not owned on the Web");
+            Assert.That(Child<Text>(view.gameObject, "Breed Bengal Status").text, Is.EqualTo("Wish"));
+            Assert.That(Child<Button>(view.gameObject, "Breed next").gameObject.activeInHierarchy, Is.False);
+            Assert.That(Child<Button>(view.gameObject, "Breed wish").gameObject.activeInHierarchy, Is.True, "Pet Wish can find it");
             Tap(view.gameObject, "Breed Domestic shorthair");
             Tap(view.gameObject, "Coat Gray");
             var preview = Child<SpriteRenderer>(view.gameObject, "Pet awake artwork");
@@ -814,20 +837,19 @@ namespace BAIby.Tests
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2"), Does.StartWith("<pet"));
             Assert.That(Child<RectTransform>(view.gameObject, "Pet Care Panel").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<RectTransform>(view.gameObject, "Fullness").gameObject.activeInHierarchy, Is.False);
-            Assert.That(Child<RectTransform>(view.gameObject, "Pet need 1").Find("Label").GetComponent<Text>().text,
-                Is.EqualTo("Fullness"), "the room shows the cat's own meters");
-            var fullness = NeedValue(view.gameObject, "Pet need 1");
+            Assert.That(NeedTile(view.gameObject, "Fullness"), Is.EqualTo("Pet care Feed"), "the room shows the cat's own needs");
+            var fullness = NeedValue(view.gameObject, "Pet need Fullness");
             Tap(view.gameObject, "Pet care Feed");
-            Assert.That(NeedValue(view.gameObject, "Pet need 1"), Is.GreaterThan(fullness));
             Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("Pip"));
+            yield return BarsSettle();
+            Assert.That(NeedValue(view.gameObject, "Pet need Fullness"), Is.GreaterThan(fullness));
             Tap(view.gameObject, "Pet care Pet");
             Tap(view.gameObject, "Pet care Nap");
             Assert.That(Child<Button>(view.gameObject, "Home").gameObject.activeInHierarchy, Is.True);
 
-            // Home shows the cat with its species glyph and stage; a baby joins beside it.
+            // Home shows the cat and how it feels; a baby joins beside it.
             Tap(view.gameObject, "Home");
-            Assert.That(Child<Text>(view.gameObject, "Home card Pip Stage").text, Does.StartWith("Kitten"));
-            Assert.That(HasObject(view.gameObject, "Home card Pip Species"), Is.True);
+            Assert.That(Child<Text>(view.gameObject, "Home card Pip Mood").text, Is.Not.Empty);
             Assert.That(Child<Image>(view.gameObject, "Home card Pip Portrait").sprite, Is.Not.Null);
             Tap(view.gameObject, "+ Adopt");
             Adopt(view.gameObject, "Mia");
@@ -845,16 +867,17 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(restored.gameObject, "Baby Name").text, Is.EqualTo("Pip"), "the cat reopens in its room");
             Assert.That(Child<RectTransform>(restored.gameObject, "Pet Care Panel").gameObject.activeInHierarchy, Is.True);
             for (var day = 0; day < 7; day++)
-                Tap(restored.gameObject, "Pet preview next day");
+                NextDay(restored.gameObject, "Pet preview next day");
             Assert.That(Child<Text>(restored.gameObject, "Age").text, Does.Contain("Grown cat"));
             Assert.That(Child<Text>(restored.gameObject, "Pet Reaction").text, Does.Contain("grown up"));
 
             Tap(restored.gameObject, "Home");
             Tap(restored.gameObject, "Say goodbye to Pip");
+            PassGate(restored.gameObject);
             Tap(restored.gameObject, "Continue goodbye");
             Tap(restored.gameObject, "Confirm goodbye");
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.False);
-            Assert.That(Child<Text>(restored.gameObject, "Home keepsakes").text, Does.Contain("Pip (cat"));
+            Assert.That(Child<Image>(restored.gameObject, "Keepsake Pip Portrait Face").sprite, Is.Not.Null, "a keepsake stays");
         }
 
         // Care slice 7 on a fake clock: the cat's routine strip, breakfast on time, Next day without care until the
@@ -875,6 +898,8 @@ namespace BAIby.Tests
             yield return null;
             Tap(view.gameObject, "Adopt a pet");
             Tap(view.gameObject, "Species Cat");
+            // A home's first cat or dog starts with the welcome wish; a free pet from the rescue is one tap away.
+            Tap(view.gameObject, "Wish free pet");
             Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Domestic shorthair");
             Tap(view.gameObject, "Breed next");
@@ -899,7 +924,7 @@ namespace BAIby.Tests
             for (var day = 0; day < 8 && Child<Image>(view.gameObject, "Condition Chip").gameObject.activeInHierarchy == false; day++)
             {
                 clock = clock.AddMinutes(1);
-                Tap(view.gameObject, "Pet preview next day");
+                NextDay(view.gameObject, "Pet preview next day");
                 bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
             }
 
@@ -941,7 +966,7 @@ namespace BAIby.Tests
             // Growth projects the next milestone; the journal keeps the pounce.
             Tap(view.gameObject, "Pet growth");
             Assert.That(Child<RectTransform>(view.gameObject, "Development Panel").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<Text>(view.gameObject, "Growth Projection Text").text, Does.Contain("Likely to").Or.Contain("reached"));
+            Assert.That(GrowthStep(view.gameObject, 0, "Name"), Is.EqualTo("Pounce"));
             Assert.That(Child<Button>(view.gameObject, "Read a story").gameObject.activeInHierarchy, Is.False);
             Tap(view.gameObject, "Journal");
             Assert.That(Child<Text>(view.gameObject, "Journal Heading").text, Is.EqualTo("Pip's journal"));
@@ -957,7 +982,7 @@ namespace BAIby.Tests
 
         // P2 on a fake clock: a hamster adopted through the species row and the breed picker (an earned and a premium breed
         // preview, the free Syrian golden adopted), its habitat, its routine strip (day nap, wheel, dinner, bedding), a
-        // wheel it sleeps through by day, dinner and wheel time on time in the evening, its first spin on the wheel in the
+        // day nap that care wakes it from, dinner and wheel time on time in the evening, its first spin on the wheel in the
         // bubble and the journal, and its Home card.
         [UnityTest]
         public IEnumerator HamsterNapsByDayAndRunsItsWheelInTheEvening()
@@ -973,7 +998,7 @@ namespace BAIby.Tests
             var view = NurseryStartup.StartPreview(saveKey, () => clock);
             yield return null;
             Tap(view.gameObject, "Adopt a pet");
-            Assert.That(Child<Text>(view.gameObject, "Species Hamster Note").text, Is.EqualTo("Here now"));
+            Assert.That(Child<Text>(view.gameObject, "Species Hamster Note").text, Is.EqualTo("Naps all day"));
             Tap(view.gameObject, "Species Hamster");
             Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Winter white");
@@ -989,20 +1014,24 @@ namespace BAIby.Tests
 
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Nib"));
             Assert.That(Child<Text>(view.gameObject, "Age").text, Does.Contain("Hamster pup"));
-            Assert.That(Child<RectTransform>(view.gameObject, "Pet need 3").Find("Label").GetComponent<Text>().text,
-                Is.EqualTo("Bedding"), "the room shows the hamster's own meters");
+            Assert.That(NeedTile(view.gameObject, "Bedding"), Is.EqualTo("Pet care FluffBedding"), "the room shows the hamster's own needs");
             Assert.That(HasObject(view.gameObject, "Routine Day nap") && HasObject(view.gameObject, "Routine Wheel") &&
                 HasObject(view.gameObject, "Routine Dinner") && HasObject(view.gameObject, "Routine Bedding"), Is.True,
                 "the strip shows the hamster's day");
 
-            // By day it naps: the wheel waits for the evening, and nothing is missed.
+            // Newly home, it is up and plays by day.
             Tap(view.gameObject, "Pet care Wheel");
-            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("fast asleep"));
+            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("hops on the wheel"));
+
+            // The next day it naps through the morning until hands-on care wakes it gently.
+            clock = new DateTimeOffset(2026, 3, 3, 10, 0, 0, TimeSpan.Zero);
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Home card Nib");
             yield return new WaitForSecondsRealtime(1f);
             Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet rest artwork").color.a, Is.GreaterThan(0.5f),
                 "a napping hamster curls up in its rest pose");
             Tap(view.gameObject, "Pet care GentleHold");
-            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("peek"));
+            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("wakes with a big yawn"));
 
             // Two days later, in the evening: dinner and wheel time on time.
             clock = new DateTimeOffset(2026, 3, 4, 17, 30, 0, TimeSpan.Zero);
@@ -1019,7 +1048,7 @@ namespace BAIby.Tests
             for (var day = 0; day < 4 && !bubbles.Any(text => text.Contains("spin on the wheel")); day++)
             {
                 clock = clock.AddMinutes(1);
-                Tap(view.gameObject, "Pet preview next day");
+                NextDay(view.gameObject, "Pet preview next day");
                 bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
             }
 
@@ -1035,15 +1064,14 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Done");
 
             Tap(view.gameObject, "Home");
-            Assert.That(HasObject(view.gameObject, "Home card Nib Species"), Is.True);
             Assert.That(Child<Image>(view.gameObject, "Home card Nib Portrait").sprite, Is.Not.Null);
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2"), Does.StartWith("<pet version=\"2\"><name>Nib</name><species>4</species>"));
         }
 
-        // P3 on a fake clock: a dog adopted through the species row and the breed picker (an earned Golden, the premium
-        // Corgi, the Dachshund arriving soon, the free mixed breed adopted), its two-walk routine strip, the biggest welcome
-        // after a long weekend away, a morning walk and breakfast on time, the evening walk, a trick from games of fetch,
-        // its first fetch in the bubble and the journal, Growth's tricks line and its Home card.
+        // P3 on a fake clock: a dog adopted through the species row and the breed picker (an earned Golden, a Corgi only Pet
+        // Wish can find, the free mixed breed adopted), its two-walk routine strip, the biggest welcome
+        // after a long weekend away, a morning walk and breakfast on time, the evening walk, two training sessions that
+        // teach Sit, its first fetch in the bubble and the journal, the trick in Growth and its Home card.
         [UnityTest]
         public IEnumerator DogWalksTwiceLearnsATrickAndGreetsItsFamily()
         {
@@ -1060,19 +1088,16 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt a pet");
             Assert.That(Child<Button>(view.gameObject, "Species Dog").interactable, Is.True, "the dog has arrived");
             Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
             Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Golden");
             Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "an earned dog waits for its goal");
             Assert.That(Child<Text>(view.gameObject, "Pet breed detail").text, Does.Contain("a walk or fetch"));
             Tap(view.gameObject, "Breed Corgi");
-            Assert.That(Child<Text>(view.gameObject, "Breed Corgi Status").text, Is.EqualTo("Premium"), "the Corgi is premium");
-            Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "a premium breed is not owned on the Web");
+            Assert.That(Child<Text>(view.gameObject, "Breed Corgi Status").text, Is.EqualTo("Wish"));
+            Assert.That(Child<Button>(view.gameObject, "Breed wish").gameObject.activeInHierarchy, Is.True, "Pet Wish can find it");
             var corgi = Child<SpriteRenderer>(view.gameObject, "Pet awake artwork");
             Assert.That(corgi.enabled && corgi.sprite != null, Is.True, "the Corgi can be previewed");
-            Tap(view.gameObject, "Breed Dachshund");
-            Assert.That(Child<Text>(view.gameObject, "Breed Dachshund Status").text, Is.EqualTo("Soon"));
-            Assert.That(Child<Text>(view.gameObject, "Pet breed detail").text, Does.Contain("Arriving soon"));
-            Assert.That(Child<Button>(view.gameObject, "Breed next").interactable, Is.False, "a breed still arriving can't be chosen");
             Tap(view.gameObject, "Breed Mixed breed");
             Tap(view.gameObject, "Breed next");
             Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
@@ -1080,8 +1105,7 @@ namespace BAIby.Tests
 
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Biscuit"));
             Assert.That(Child<Text>(view.gameObject, "Age").text, Does.Contain("Puppy"));
-            Assert.That(Child<RectTransform>(view.gameObject, "Pet need 3").Find("Label").GetComponent<Text>().text,
-                Is.EqualTo("Exercise"), "the room shows the dog's own meters");
+            Assert.That(NeedTile(view.gameObject, "Exercise"), Is.EqualTo("Pet care Walk"), "the room shows the dog's own needs");
             Assert.That(HasObject(view.gameObject, "Routine Walk") && HasObject(view.gameObject, "Routine Breakfast") &&
                 HasObject(view.gameObject, "Routine Dinner") && HasObject(view.gameObject, "Routine Bed") &&
                 HasObject(view.gameObject, "Routine Brush"), Is.True, "the strip shows the dog's day with its walks");
@@ -1098,27 +1122,33 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Pet care Feed");
             Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("right on time"));
 
-            // After school: the evening walk, and games of fetch teach a trick.
+            // After school: the evening walk, games of fetch, and two training sessions that teach a trick.
             clock = new DateTimeOffset(2026, 3, 5, 16, 0, 0, TimeSpan.Zero);
             Tap(view.gameObject, "Pet care Walk");
-            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("Walkies"));
+            bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
+            Assert.That(bubbles.Last(), Does.Contain("Walkies"));
             Tap(view.gameObject, "Pet care Fetch");
             bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
             Tap(view.gameObject, "Pet care Fetch");
             bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
-            Assert.That(bubbles.Last(), Does.Contain("new trick: Sit"), "two games of fetch teach Sit");
+            Assert.That(bubbles.Last(), Does.Contain("Teach a trick in the Grow tab"), "two games of fetch point to the tricks");
+            Tap(view.gameObject, "Pet tricks");
+            yield return Train(view.gameObject, "Sit");
+            Assert.That(Child<Text>(view.gameObject, "Tricks Status").text, Does.Contain("Sit 3/5"));
+            yield return Train(view.gameObject, "Sit");
+            Assert.That(Child<Text>(view.gameObject, "Tricks Status").text, Does.Contain("learned Sit"));
+            Tap(view.gameObject, "Close tricks");
 
             for (var day = 0; day < 5 && !bubbles.Any(text => text.Contains("Fetch!")); day++)
             {
                 clock = clock.AddMinutes(1);
-                Tap(view.gameObject, "Pet preview next day");
+                NextDay(view.gameObject, "Pet preview next day");
                 bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
             }
 
-            Assert.That(bubbles.Any(text => text.Contains("Fetch!")), Is.True, "the first fetch is celebrated");
+            Assert.That(string.Join(" | ", bubbles), Does.Contain("Fetch!"), "the first fetch is celebrated");
             Tap(view.gameObject, "Pet growth");
-            Assert.That(view.GetComponentsInChildren<Text>(true).Any(text => text.text.Contains("Tricks: Sit")), Is.True,
-                "Growth lists the tricks");
+            Assert.That(Child<Text>(view.gameObject, "Growth Chip 0 Label").text, Does.EndWith("Sit"), "Growth lists the tricks");
             Tap(view.gameObject, "Journal");
             var titles = Enumerable.Range(1, 4).Select(row => JournalRow(view.gameObject, row)).ToList();
             if (Child<Button>(view.gameObject, "Older journal page").interactable)
@@ -1172,10 +1202,8 @@ namespace BAIby.Tests
 
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Bubbles"));
             Assert.That(Child<Text>(view.gameObject, "Age").text, Does.Contain("Little fish"));
-            Assert.That(Child<RectTransform>(view.gameObject, "Pet need 3").Find("Label").GetComponent<Text>().text,
-                Is.EqualTo("Calm"), "the room shows the fish's own meters");
-            Assert.That(Child<RectTransform>(view.gameObject, "Pet need 4").Find("Label").GetComponent<Text>().text,
-                Is.EqualTo("Water"));
+            Assert.That(NeedTile(view.gameObject, "Calm"), Is.EqualTo("Pet care FollowFinger"), "the room shows the fish's own needs");
+            Assert.That(NeedTile(view.gameObject, "Water"), Is.EqualTo("Pet care WaterChange"));
             var tank = Child<SpriteRenderer>(view.gameObject, "Pet habitat back");
             Assert.That(tank.enabled && tank.sprite != null, Is.True, "the fish swims in its tank");
             Assert.That(HasObject(view.gameObject, "Routine Hello") && HasObject(view.gameObject, "Routine Food") &&
@@ -1220,7 +1248,7 @@ namespace BAIby.Tests
             for (var day = 0; day < 5 && !bubbles.Any(text => text.Contains("darted right up to the glass")); day++)
             {
                 clock = clock.AddMinutes(1);
-                Tap(view.gameObject, "Pet preview next day");
+                NextDay(view.gameObject, "Pet preview next day");
                 bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
             }
 
@@ -1242,8 +1270,8 @@ namespace BAIby.Tests
 
         // P5 on a fake clock: a rabbit adopted through the species row and the breed picker (an earned Netherland dwarf, the
         // premium Lionhead previewed, the free Dutch adopted), its pen and its rings, its day on the strip (a dawn hop,
-        // breakfast, the midday doze, floor time, dinner and the litter), floor time at dawn, greens and hay, a content
-        // rabbit dozing on at noon, a groom and the litter after school, its first binky in the bubble and the journal,
+        // breakfast, the midday doze, floor time, dinner and the litter), floor time at dawn, greens and hay, a
+        // rabbit woken from its doze at noon, a groom and the litter after school, its first binky in the bubble and the journal,
         // binkies at floor time once it is happy, and its Home card.
         [UnityTest]
         public IEnumerator RabbitBinkiesAtFloorTime()
@@ -1278,10 +1306,8 @@ namespace BAIby.Tests
 
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Clover"));
             Assert.That(Child<Text>(view.gameObject, "Age").text, Does.Contain("Bunny"));
-            Assert.That(Child<RectTransform>(view.gameObject, "Pet need 1").Find("Label").GetComponent<Text>().text,
-                Is.EqualTo("Hay"), "the room shows the rabbit's own meters");
-            Assert.That(Child<RectTransform>(view.gameObject, "Pet need 3").Find("Label").GetComponent<Text>().text,
-                Is.EqualTo("Litter"));
+            Assert.That(NeedTile(view.gameObject, "Hay"), Is.EqualTo("Pet care Hay"), "the room shows the rabbit's own needs");
+            Assert.That(NeedTile(view.gameObject, "Litter"), Is.EqualTo("Pet care Litter"));
             var pen = Child<SpriteRenderer>(view.gameObject, "Pet habitat back");
             Assert.That(pen.enabled && pen.sprite != null, Is.True, "the rabbit sits in its pen");
             Assert.That(HasObject(view.gameObject, "Routine Dawn hop") && HasObject(view.gameObject, "Routine Breakfast") &&
@@ -1302,10 +1328,10 @@ namespace BAIby.Tests
             bubbles.Add(Said(view.gameObject, "Pet care Hay"));
             Assert.That(bubbles.Last(), Does.Contain("hay rack"));
 
-            // At noon a content rabbit dozes on: floor time waits for the afternoon.
+            // At noon it dozes, and wakes gently for its player.
             clock = new DateTimeOffset(2026, 3, 3, 12, 0, 0, TimeSpan.Zero);
             bubbles.Add(Said(view.gameObject, "Pet care FloorTime"));
-            Assert.That(bubbles.Last(), Does.Contain("dozing in the hutch"));
+            Assert.That(bubbles.Last(), Does.Contain("wakes from a doze"));
 
             // After school: a groom and the litter tidy; dinner later.
             clock = new DateTimeOffset(2026, 3, 3, 16, 0, 0, TimeSpan.Zero);
@@ -1322,7 +1348,7 @@ namespace BAIby.Tests
                 // Care before each preview day keeps the rabbit happy and well fed.
                 foreach (var verb in new[] { "Hay", "Greens", "Groom", "Litter" })
                     Tap(view.gameObject, "Pet care " + verb);
-                Tap(view.gameObject, "Pet preview next day");
+                NextDay(view.gameObject, "Pet preview next day");
                 bubbles.Add(Child<Text>(view.gameObject, "Pet Reaction").text);
             }
 
@@ -1352,6 +1378,24 @@ namespace BAIby.Tests
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2"), Does.StartWith("<pet version=\"2\"><name>Clover</name><species>3</species>"));
         }
 
+        // One training session on a trick: three treats, each given while the marker is in the green.
+        private static IEnumerator Train(GameObject view, string trick)
+        {
+            Tap(view, "Trick " + trick);
+            Tap(view, "Trick train");
+            var marker = Child<RectTransform>(view, "Trick Marker");
+            var green = Child<RectTransform>(view, "Trick Zone");
+            for (var tries = 0; tries < 3; tries++)
+            {
+                var giveUp = Time.realtimeSinceStartup + 20;
+                while ((marker.anchorMin.x < green.anchorMin.x || marker.anchorMin.x > green.anchorMax.x) && Time.realtimeSinceStartup < giveUp)
+                    yield return null;
+                Tap(view, "Trick now");
+            }
+
+            yield return new WaitForSecondsRealtime(3);
+        }
+
         // Taps a care tile and returns what the pet's bubble says after it.
         private static string Said(GameObject root, string button)
         {
@@ -1360,7 +1404,7 @@ namespace BAIby.Tests
         }
 
         // Helpers (monetization M4) on a fake clock: Grown-ups, behind the gate, adds the test helpers; the Routine sheet
-        // stocks the Sitter's bottles; the rings show floor markers; Next day brings the return summary (helpers first,
+        // tells what they do; the needs' bars show floor markers; Next day brings the return summary (helpers first,
         // the attention line last); the journal keeps a muted Sitter day; switching the feeder off removes its marker.
         // Then a cat's auto-feeder shows its stock in the room.
         [UnityTest]
@@ -1395,25 +1439,22 @@ namespace BAIby.Tests
                 Does.Contain("Helpers keep things steady while you're busy. Only you can help Mia grow."));
             Assert.That(Child<Button>(view.gameObject, "Helper Feeder").interactable, Is.False, "not owned yet");
             Tap(view.gameObject, "Playtest helpers toggle");
-            Assert.That(Child<Button>(view.gameObject, "Helper Feeder").GetComponentInChildren<Text>(true).text,
-                Does.EndWith("On"), "an owned helper is on by default");
+            Assert.That(Child<Text>(view.gameObject, "Helper Feeder Switch Label").text, Is.EqualTo("On"), "an owned helper is on by default");
             Tap(view.gameObject, "Close helpers");
             Assert.That(Child<RectTransform>(view.gameObject, "Household Settings Panel").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Close settings");
-            Tap(view.gameObject, "Close home");
+            Tap(view.gameObject, "Home card Mia");
 
-            // The Routine sheet stocks the Sitter's bottles: hands-on and free.
+            // The Routine sheet says what the plan looks after and what it leaves to the player.
             Tap(view.gameObject, opener);
             Assert.That(Child<RectTransform>(view.gameObject, "Routine Helpers").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<Text>(view.gameObject, "Routine Helpers Stock").text, Does.Contain("0 of 6"));
-            Tap(view.gameObject, "Stock feeder");
-            Assert.That(Child<Text>(view.gameObject, "Routine Helpers Stock").text, Does.Contain("6 of 6"));
-            Assert.That(Child<Button>(view.gameObject, "Stock feeder").interactable, Is.False, "a full feeder");
+            Assert.That(Child<Text>(view.gameObject, "Routine Helpers Do").text, Does.Contain("The Sitter"));
+            Assert.That(Child<Text>(view.gameObject, "Routine Helpers Rest").text, Is.EqualTo("Only you can help Mia grow."));
             Tap(view.gameObject, "Close routine");
             Assert.That(ActiveFloors(view.gameObject), Is.EqualTo(3), "Fullness, Comfort and Clean show their helper floors");
 
             // Next day: the Sitter popped in. Helper events come first, the attention line last, and no shop link.
-            Tap(view.gameObject, "Preview next day");
+            NextDay(view.gameObject);
             var summary = Reaction(view.gameObject);
             Assert.That(summary, Does.StartWith("While you were busy, the Sitter"));
             Assert.That(summary, Does.EndWith("Mia missed you; a cuddle or story will help."));
@@ -1433,7 +1474,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Helpers Feedback").text, Does.Contain("is off"));
             Tap(view.gameObject, "Close helpers");
             Tap(view.gameObject, "Close settings");
-            Tap(view.gameObject, "Close home");
+            Tap(view.gameObject, "Home card Mia");
             Tap(view.gameObject, "Soothe");
             Assert.That(ActiveFloors(view.gameObject), Is.EqualTo(2), "a switched-off helper shows no marker");
 
@@ -1442,6 +1483,8 @@ namespace BAIby.Tests
             Tap(view.gameObject, "+ Adopt");
             Tap(view.gameObject, "Adopt a pet");
             Tap(view.gameObject, "Species Cat");
+            // A home's first cat or dog starts with the welcome wish; a free pet from the rescue is one tap away.
+            Tap(view.gameObject, "Wish free pet");
             Tap(view.gameObject, "Rescue choose breed");
             Tap(view.gameObject, "Breed Domestic shorthair");
             Tap(view.gameObject, "Breed next");
@@ -1494,7 +1537,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Looks Feedback").text, Does.StartWith("Cozy knits added"));
             Tap(view.gameObject, "Close looks");
             Tap(view.gameObject, "Close settings");
-            Tap(view.gameObject, "Close home");
+            Tap(view.gameObject, "Home card Mia");
 
             Tap(view.gameObject, "Style");
             Tap(view.gameObject, "Style tab More");
@@ -1512,7 +1555,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Looks Feedback").text, Does.Contain("stays saved"));
             Tap(view.gameObject, "Close looks");
             Tap(view.gameObject, "Close settings");
-            Tap(view.gameObject, "Close home");
+            Tap(view.gameObject, "Home card Mia");
             Tap(view.gameObject, "Style");
             Tap(view.gameObject, "Style tab More");
             Assert.That(Child<Image>(view.gameObject, "More Moss Selection").gameObject.activeSelf, Is.True, "the choice is kept");
@@ -1547,10 +1590,10 @@ namespace BAIby.Tests
             yield return null;
             Tap(view.gameObject, "Adopt a pet");
             Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
             Assert.That(Child<Text>(view.gameObject, "Rescue Heading").text, Is.EqualTo("Little Paws Rescue"));
             Assert.That(Child<Button>(view.gameObject, "Rescue pet 2").gameObject.activeInHierarchy, Is.True, "three pets to meet");
-            var listed = Child<Button>(view.gameObject, "Rescue pet 0").GetComponentInChildren<Text>().text;
-            var name = listed.Substring(0, listed.IndexOf(' '));
+            var name = Child<Button>(view.gameObject, "Rescue pet 0").GetComponentInChildren<Text>().text;
             Tap(view.gameObject, "Rescue pet 0");
             Assert.That(Child<Text>(view.gameObject, "Rescue Heading").text, Is.EqualTo("Meet " + name));
 
@@ -1589,11 +1632,13 @@ namespace BAIby.Tests
             for (var day = 0; day < 26 && !announced; day++)
             {
                 clock = clock.AddMinutes(1);
-                Tap(view.gameObject, "Preview next day");
-                announced = Reaction(view.gameObject).Contains("said their first words");
+                NextDay(view.gameObject);
+                announced = Child<Button>(view.gameObject, "Talk").gameObject.activeSelf;
             }
 
-            Assert.That(announced, Is.True, "First words arrive by day 23 and are announced");
+            Assert.That(announced, Is.True, "Talk time opens by day 24");
+            // Without care the first words can come on the very day the baby becomes a toddler, and that news tells them.
+            Assert.That(Reaction(view.gameObject), Does.Contain("said their first words").Or.Contain("First little sentence"));
             Tap(view.gameObject, "Talk");
             Assert.That(Child<RectTransform>(view.gameObject, "Talk Panel").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<InputField>(view.gameObject, "Talk Field").gameObject.activeInHierarchy, Is.False,
@@ -1607,14 +1652,13 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Home");
             Tap(view.gameObject, "Household settings");
             PassGate(view.gameObject);
-            Assert.That(Child<Button>(view.gameObject, "Settings talk typing").GetComponentInChildren<Text>(true).text,
-                Does.Contain("Talk time typing: off"));
-            Assert.That(Child<Button>(view.gameObject, "Settings teen crush").GetComponentInChildren<Text>(true).text,
-                Does.Contain("Teen first crush: off"), "the crush storyline is off until a grown-up turns it on");
+            Assert.That(Child<Text>(view.gameObject, "Settings talk typing Switch Label").text, Is.EqualTo("Off"));
+            Assert.That(Child<Text>(view.gameObject, "Settings teen crush Switch Label").text, Is.EqualTo("Off"),
+                "the crush storyline is off until a grown-up turns it on");
             Tap(view.gameObject, "Settings talk typing");
             Assert.That(Child<Text>(view.gameObject, "Settings Feedback").text, Does.Contain("never saved"));
             Tap(view.gameObject, "Close settings");
-            Tap(view.gameObject, "Close home");
+            Tap(view.gameObject, "Home card Mia");
 
             Tap(view.gameObject, "Talk");
             var field = Child<InputField>(view.gameObject, "Talk Field");
@@ -1715,7 +1759,17 @@ namespace BAIby.Tests
         private static T Child<T>(GameObject view, string name) where T : Component =>
             view.GetComponentsInChildren<T>(true).Single(component => component.name == name);
 
+        // Photos in a baby's saved journal: only they keep the look of the moment.
+        private static int SavedPhotos(string key) => PlayerPrefs.GetString(key).Split(new[] { " look=\"" }, StringSplitOptions.None).Length - 1;
+
+        // The heart on the plush's tile: the baby's favourite toy.
+        private static bool LovesPlush(GameObject view) => Child<Image>(view, "Favorite plush").gameObject.activeSelf;
+
         private static string Reaction(GameObject view) => Child<Text>(view, "Reaction").text;
+
+        // A step (0 to 2) on Growth's path: its "Name", or the "Note" under it.
+        private static string GrowthStep(GameObject view, int step, string part) =>
+            Child<RectTransform>(view, "Milestone " + step).Find(part).GetComponent<Text>().text;
 
         // The title of a journal row (1 to 4) on the page shown.
         private static string JournalRow(GameObject view, int row) =>
@@ -1726,7 +1780,7 @@ namespace BAIby.Tests
         {
             for (var tap = 0; tap < maxTaps; tap++)
             {
-                Tap(view, "Preview next day");
+                NextDay(view);
                 var age = Child<Text>(view, "Age").text;
                 if (!age.Contains(stage))
                     continue;
@@ -1739,12 +1793,27 @@ namespace BAIby.Tests
             return -1;
         }
 
-        // A ring meter's fill: Bar is the track, Bar/Fill the radial fill (0 to 1).
-        private static float NeedValue(GameObject view, string name) =>
-            Child<RectTransform>(view, name).Find("Bar/Fill").GetComponent<Image>().fillAmount;
+        // The tile whose bar shows a pet's need: the one that fills it.
+        private static string NeedTile(GameObject view, string need) =>
+            Child<RectTransform>(view, "Pet need " + need).GetComponentsInParent<Button>(true).First().name;
 
+        // A need as its bar shows it, 0 to 1 (an empty bar still shows a sliver).
+        private static float NeedValue(GameObject view, string name) =>
+            Mathf.InverseLerp(0.07f, 1, Child<RectTransform>(view, name).Find("Bar/Fill").GetComponent<Image>().fillAmount);
+
+        // On screen, bars glide to a new value: wait for that before reading one.
+        private static IEnumerator BarsSettle()
+        {
+            yield return new WaitForSecondsRealtime(1);
+        }
+
+        // The tiles on show in the open tab; those of the other tabs are there too, faded out.
         private static int CareTiles(GameObject view) =>
-            Child<RectTransform>(view, "Care Actions").GetComponentsInChildren<Button>().Length;
+            Child<RectTransform>(view, "Care Actions").GetComponentsInChildren<Button>().Count(tile =>
+            {
+                var group = tile.GetComponent<CanvasGroup>();
+                return group == null || group.alpha > 0;
+            });
 
         private static void Wipe(GameObject view, string from, string to)
         {
@@ -1804,13 +1873,26 @@ namespace BAIby.Tests
             }
         }
 
-        private static void Tap(GameObject view, string name)
+        // A little moment (life event) may open on a room's later days: these tests answer it later.
+        private static void AnswerMomentLater(GameObject view)
         {
-            // A little moment (life event) may open on a room's later days: these tests answer it later.
             var later = view.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Moment later" && b.gameObject.activeInHierarchy);
-            if (later != null && name != "Moment later" && !name.StartsWith("Moment choice", System.StringComparison.Ordinal))
+            if (later != null)
                 ExecuteEvents.Execute(later.gameObject, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left },
                     ExecuteEvents.pointerClickHandler);
+        }
+
+        // Next day is a playtest tool: its tile shows only in Developer mode, so these tests press it out of sight.
+        private static void NextDay(GameObject view, string tile = "Preview next day")
+        {
+            AnswerMomentLater(view);
+            Child<Button>(view, tile).onClick.Invoke();
+        }
+
+        private static void Tap(GameObject view, string name)
+        {
+            if (name != "Moment later" && !name.StartsWith("Moment choice", System.StringComparison.Ordinal))
+                AnswerMomentLater(view);
             var button = Child<Button>(view, name);
             ShowTabOf(view, button);
             Assert.That(button.gameObject.activeInHierarchy && button.interactable, Is.True, name);
