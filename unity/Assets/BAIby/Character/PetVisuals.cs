@@ -633,7 +633,8 @@ namespace BAIby.Character
                 look = next;
                 if (grewUp)
                     arrived = Time.unscaledTime;
-                restBlend = resting ? 1 : 0;
+                // New clothes or a trim while it is up for a trick: it stays up.
+                restBlend = resting && Time.unscaledTime >= wokenUntil ? 1 : 0;
                 catWalk?.Want(next.Species, next.Breed, next.Coat, next.Stage, next.Fur);
                 side = 0;
             }
@@ -706,8 +707,11 @@ namespace BAIby.Character
             cue = verb;
             cueStarted = Time.unscaledTime;
             // Put to bed just after a trick (or a shy pet's quiet rest): it lies down now, not when its wake (StayUp) is over.
+            // A game while it is still up from one keeps it up until the game starts, then to its end (UpdateSideView).
             if (LiesDownFor(verb))
                 wokenUntil = 0;
+            else if (IsPlay(verb) && cueStarted < wokenUntil)
+                StayUp(WokenForMove);
             // A pet that doesn't know you yet is shy about a stroke or a cuddle, though it likes it.
             if ((verb == PetVerb.Pet || verb == PetVerb.GentleHold) && trust == 0)
                 Feel(PetFeeling.Shy);
@@ -2115,6 +2119,7 @@ namespace BAIby.Character
                 playedCue = cueStarted;
                 DropQueuedMove();
                 EndRoutine();
+                StayUp(WokenForMove);
                 // With no room to run for it, a play bow at the ball instead, or at least a hello.
                 if (motionFor != null && FitDog(AskedShare, DogMotion.Kind.Fetch, DogMotion.Kind.Play, DogMotion.Kind.Greet))
                 {
@@ -2130,6 +2135,7 @@ namespace BAIby.Character
                 playedCue = cueStarted;
                 DropQueuedMove();
                 EndRoutine();
+                StayUp(WokenForMove);
                 Begin(Routine.Play, now);
             }
             else if (pendingTrick.HasValue && catMotion != null)
