@@ -19,6 +19,8 @@ namespace BAIby.Presentation
         private Button present;
         private Image presentBox;
         private Image presentBadge;
+        // The whole present (box and hello badge), faded together while it is over the pet.
+        private CanvasGroup presentFade;
         // The present on the floor is today's hello gift (VisitGifts) rather than an everyday present.
         private bool presentIsHello;
         private float presentCheckIn;
@@ -53,6 +55,7 @@ namespace BAIby.Presentation
             presentBox.sprite = Icon("PresentEveryday");
             presentBox.preserveAspect = true;
             presentBox.raycastTarget = true;
+            presentFade = rect.gameObject.AddComponent<CanvasGroup>();
             present = rect.gameObject.AddComponent<Button>();
             present.targetGraphic = presentBox;
             present.transition = Selectable.Transition.None;
@@ -152,10 +155,11 @@ namespace BAIby.Presentation
             {
                 // Aside to the nearer free side of the pet, or the other side when that one is off the floor or on a machine.
                 // It only crosses to the far side when that side has room, so it never slides through the pet for nothing.
+                // (a pixel past the distance it keeps, so it settles there rather than rounding back inside it)
                 var side = gap >= 0 ? 1 : -1;
-                var target = pet.center.x + side * clear;
-                if (!PresentFits(target, spot.y, pet) && PresentFits(pet.center.x - side * clear, spot.y, pet))
-                    target = pet.center.x - side * clear;
+                var target = pet.center.x + side * (clear + 1);
+                if (!PresentFits(target, spot.y, pet) && PresentFits(pet.center.x - side * (clear + 1), spot.y, pet))
+                    target = pet.center.x - side * (clear + 1);
 
                 spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f),
                     ScreenPx(240) * Time.unscaledDeltaTime);
@@ -167,9 +171,7 @@ namespace BAIby.Presentation
             var half = ScreenPx(36);
             var box = new Rect(spot.x - half, spot.y - half, half * 2, half * 2);
             var body = Rect.MinMaxRect(pet.xMin + pet.width * 0.15f, pet.yMin, pet.xMax - pet.width * 0.15f, pet.yMax - pet.height * 0.1f);
-            var color = presentBox.color;
-            color.a = Mathf.MoveTowards(color.a, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
-            presentBox.color = color;
+            presentFade.alpha = Mathf.MoveTowards(presentFade.alpha, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
         }
 
         // How far from the pet's middle (its body, TryGetBodyScreenRect) the present stands so it is beside the pet, not on it.
@@ -193,7 +195,7 @@ namespace BAIby.Presentation
         private void PlacePresent()
         {
             presentSpot = null;
-            presentBox.color = Color.white;
+            presentFade.alpha = 1;
             var rect = (RectTransform)present.transform;
             var state = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
             presentWantsPet = state != null && state.Species != Species.Fish;
@@ -238,10 +240,14 @@ namespace BAIby.Presentation
 
                 presentSpot = new Vector2(x, y);
                 presentWantsPet = false;
-                // It trots up and stops beside the box, not on it: just outside the distance the box keeps from the pet, so
-                // the box does not slide away and lead it on a chase.
+                // It trots up and stops beside the box, not on it: just outside the distance the box keeps from the pet as
+                // it will be when it gets there (walking, it shows its side, which is longer), so the box does not slide
+                // away and lead it on a chase.
                 var beside = x > pet.center.x ? -1 : 1;
-                petStage.WalkToward(new Vector2(x + beside * (PresentClear(pet) + ScreenPx(8)), y));
+                var keep = PresentClear(pet);
+                if (petStage.TryGetSideBodyWidth(out var sideWidth))
+                    keep = Mathf.Max(keep, PresentClear(new Rect(0, 0, sideWidth, pet.height)));
+                petStage.WalkToward(new Vector2(x + beside * (keep + ScreenPx(8)), y));
             }
 
             var anchor = presentSpot.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0.13f, 0.5f);

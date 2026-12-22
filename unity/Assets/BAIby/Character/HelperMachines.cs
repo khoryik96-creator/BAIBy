@@ -72,15 +72,20 @@ namespace BAIby.Character
             feederFood.sprite = level;
         }
 
-        // The world bounds of the machines standing on the floor (the feeder and the ball launcher), for keeping things
-        // placed in the room (a present) off them. The bed is at the back and the robot keeps moving, so they are left out.
+        // The world bounds of the machines standing on the floor (the feeder and the ball launcher, and the bed where it
+        // stands in front of a cage or pen), for keeping things placed in the room (a present) off them. On an open floor
+        // the bed is at the back, and the robot keeps moving, so they are left out.
         public void AddStanding(List<Bounds> into)
         {
             if (feeder.gameObject.activeSelf && feederBody.sprite != null)
                 into.Add(feederBody.bounds);
             if (launcher.gameObject.activeSelf && launcherArt.sprite != null)
                 into.Add(launcherArt.bounds);
+            if (bedInFront && bed.gameObject.activeSelf && bedArt.sprite != null)
+                into.Add(bedArt.bounds);
         }
+
+        private bool bedInFront;
 
         // Called every frame with the room's measures: where each machine stands, and its little movements.
         public void Place(float now, float visibleWidth, float floorY, bool caged, bool swims)
@@ -91,6 +96,7 @@ namespace BAIby.Character
             Show(bot, tidyOn && !swims);
             // Behind the pet on an open floor; in front of a cage or pen.
             int behind = caged ? 5 : -4;
+            bedInFront = caged;
 
             if (feeder.gameObject.activeSelf)
             {
