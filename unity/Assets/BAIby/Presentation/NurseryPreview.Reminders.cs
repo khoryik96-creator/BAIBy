@@ -130,6 +130,7 @@ namespace BAIby.Presentation
                 reminderHint = Pill("Reminder Hint", safeArea, "", Paper, Ink, Color.white, "Star");
                 Place(reminderHint.Mark.rectTransform, new Vector2(0, 0.5f), new Vector2(18, 1), new Vector2(46, 46));
                 reminderHint.Label.rectTransform.offsetMin = new Vector2(TopHintLead, 0);
+                FitText(reminderHint.Label, 19, 24);
                 var rect = (RectTransform)reminderHint.Pill.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1);
                 rect.pivot = new Vector2(0.5f, 1);
@@ -152,11 +153,16 @@ namespace BAIby.Presentation
 
         private const float TopHintLead = 74;
 
+        // A line too long for the screen takes a second one.
+        private bool TopHintWraps => reminderHintWidth > safeArea.rect.width - Px(32);
+        private float TopHintHeight => Px(TopHintWraps ? 60 : 44);
+
         // Every frame while it shows: right after launch the canvas does not know its own size yet.
         private void PlaceTopHint()
         {
             var root = (RectTransform)reminderHint.Pill.transform;
-            root.sizeDelta = new Vector2(Mathf.Min(reminderHintWidth, ((RectTransform)safeArea).rect.width - Px(32)), Px(44));
+            root.sizeDelta = new Vector2(Mathf.Min(reminderHintWidth, safeArea.rect.width - Px(32)), TopHintHeight);
+            reminderHint.Label.horizontalOverflow = TopHintWraps ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
             root.anchoredPosition = new Vector2(0, -TopHintTop());
         }
 

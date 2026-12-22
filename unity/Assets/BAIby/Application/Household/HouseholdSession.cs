@@ -1089,6 +1089,15 @@ namespace BAIby.Application
             return IsWishOnly(breed) ? PetWish.Skins(Wish, definition) : definition.Coats;
         }
 
+        // The coats a pet can change into (Decor in its room): the ones the household has for its breed, then the palettes
+        // it won. A street cat's coat is who it is, and a coat the household couldn't give back stays on.
+        public IReadOnlyList<PetCoat> CoatChoices(int slot)
+        {
+            var look = AwakePet(slot).PetState.Appearance;
+            var coats = CoatsFor(look.Breed).Concat(palettes).ToList();
+            return look.Breed != PetBreed.StreetCat && coats.Contains(look.Coat) ? coats : new List<PetCoat> { look.Coat };
+        }
+
         // A Wish breed the household didn't unlock the old way (progress or a purchase). Such a pet comes home in its
         // unlocked coats and wears nothing; a breed unlocked the old way keeps every choice it had (docs/gacha.md).
         public bool IsWishOnly(PetBreed breed) =>
@@ -1781,8 +1790,9 @@ namespace BAIby.Application
         // The pet's care style (Gentle or Standard). It writes the pet's record only.
         public void SetPetCareStyle(int slot, CareStyle style) => AwakePet(slot).PetSession.SetCareStyle(style);
 
-        // A new accessory or colour for a pet (Decor in its room). A locked premium item can't be chosen; one saved
-        // before a refund may stay while the other part changes, and shows the free default until owned again.
+        // A new accessory, colour or coat for a pet (Decor in its room). A locked premium item can't be chosen; one saved
+        // before a refund may stay while another part changes, and shows the free default until owned again. A new coat is
+        // one of the pet's CoatChoices.
         public void SetPetAppearance(int slot, PetAppearance appearance)
         {
             if (appearance == null)
@@ -1790,9 +1800,11 @@ namespace BAIby.Application
 
             var companion = AwakePet(slot);
             var current = companion.PetState.Appearance;
-            if (appearance.Breed != current.Breed || appearance.Coat != current.Coat || appearance.SpecialCoatId != current.SpecialCoatId)
-                throw new ArgumentException("Only a pet's accessory and its colour can change.", nameof(appearance));
+            if (appearance.Breed != current.Breed || appearance.SpecialCoatId != current.SpecialCoatId)
+                throw new ArgumentException("A pet keeps its breed and its special coat.", nameof(appearance));
             pets.Catalog.ValidateChoice(appearance);
+            if (appearance.Coat != current.Coat && !CoatChoices(slot).Contains(appearance.Coat))
+                throw new InvalidOperationException("The household doesn't have this coat yet.");
             if (appearance.AccessoryAccent != current.AccessoryAccent && StarShop.ForPetColour(appearance.AccessoryAccent) is ShopItem colour &&
                 !shopOwned.Contains(colour.Id))
                 throw new InvalidOperationException("This colour is bought in the Star Shop.");

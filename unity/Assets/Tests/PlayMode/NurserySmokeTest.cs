@@ -1785,6 +1785,48 @@ namespace BAIby.Tests
             Assert.That(IsOpen(view.gameObject, "Reminder Hint"), Is.False);
         }
 
+        // The Coat button in a pet's room, on a fake clock: the pet puts on its breed's next coat, nothing complains, and it
+        // still wears that coat when the app is opened again.
+        [UnityTest]
+        public IEnumerator CoatButtonChangesThePetAndKeepsTheChoice()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Mixed breed");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
+            Tap(view.gameObject, "Adopt pet");
+
+            string Coat() => Child<Button>(view.gameObject, "Pet coat").GetComponentInChildren<Text>().text;
+            Tap(view.gameObject, "Pet decor");
+            Assert.That(Coat(), Is.EqualTo("Tan coat"));
+            Tap(view.gameObject, "Pet coat");
+            Assert.That(Coat(), Is.EqualTo("Black coat"), "the breed's next coat");
+            Assert.That(Child<Text>(view.gameObject, "Decor Feedback").text, Is.Empty);
+            Tap(view.gameObject, "Close decor");
+
+            UnityEngine.Object.Destroy(view.gameObject);
+            yield return null;
+            view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            if (!IsOpen(view.gameObject, "Pet Care Panel"))
+                Tap(view.gameObject, "Home card Biscuit");
+            Tap(view.gameObject, "Pet decor");
+            Assert.That(Coat(), Is.EqualTo("Black coat"), "it stays on");
+        }
+
         // Ring markers shown for active helpers.
         private static int ActiveFloors(GameObject view) =>
             view.GetComponentsInChildren<RectTransform>(true).Count(rect => rect.name == "Helper floor" && rect.gameObject.activeInHierarchy);

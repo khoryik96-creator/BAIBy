@@ -268,6 +268,14 @@ static class PetWishChecks
         Ensure(HouseholdManifestCodec.Decode(ReplaceWish(payload, wish)).Wish == null, "a record without a seed is not used");
     }
 
+    // Rewrites how often the saved household has found a breed.
+    private static void SetCopies(MemoryHouseholdStore store, PetBreed breed, int copies)
+    {
+        var root = XElement.Parse(store.ManifestPrimary);
+        root.Element("wish").Elements("pet").Single(e => (int)e.Attribute("breed") == (int)breed).SetAttributeValue("copies", copies);
+        store.ManifestPrimary = store.ManifestBackup = root.ToString(SaveOptions.DisableFormatting);
+    }
+
     private static string ReplaceWish(string payload, XElement wish)
     {
         var root = XElement.Parse(payload);
@@ -323,6 +331,20 @@ static class PetWishChecks
         store.FailManifestWrites = true;
         Ensure(Throws(() => after.PullWithStars(false)) && after.Progress.Stars == 500 && after.Wish.Pulls == 11,
             "a pull that can't be saved takes nothing and gives nothing");
+        store.FailManifestWrites = false;
+
+        // The welcomed pet comes home in its basic coat and can change into another once finding it again has unlocked it.
+        var basic = PetAppearance.Default(Catalog, won).WithAccessory(PetAccessory.None);
+        var second = definition.Coats[1];
+        var pet = after.AdoptPet("Truffle", basic);
+        Ensure(after.CoatChoices(pet.Slot).SequenceEqual(new[] { definition.DefaultCoat }), "one coat to choose from");
+        Ensure(Throws(() => after.SetPetAppearance(pet.Slot, basic.WithCoat(second))), "a coat not found yet can't be put on");
+        SetCopies(store, won, 1 + PetWish.CopiesPerSkin);
+        var found = new HouseholdSession(game, pets, store, () => now, null);
+        Ensure(found.CoatChoices(pet.Slot).SequenceEqual(definition.Coats.Take(2)), "five more finds unlock the next coat");
+        found.SetPetAppearance(pet.Slot, basic.WithCoat(second));
+        var dressed = new HouseholdSession(game, pets, store, () => now, null).Companions.Single(c => c.Slot == pet.Slot);
+        Ensure(dressed.PetState.Appearance.Coat == second, "and the pet at home keeps it on");
     }
 
     private static void FreeWish()

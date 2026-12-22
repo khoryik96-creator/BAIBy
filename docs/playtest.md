@@ -526,7 +526,9 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Open the nursery or a pet's room two to four hours after adopting (or after the last present) | A drawn red present with a mint bow bobs on the floor, at the left of a baby's room or beside the pet. Tap it: "Toffee left you a present: 3 stars!" (1 to 5) with floating stars; the star count goes up (outside the daily care cap). The next one comes two to four hours later. |
 | Keep every bar at 75% or more on seven days in a row (any visit that day counts) | About half the time the present is the drawn golden one with a plum bow and a star: "A rare golden present from Toffee: 30 stars!". For a pet, about 1 in 20 rare presents is a colour palette instead (Bubblegum pink, Mint, Lavender, Sky blue or Sunset), never one you already have. |
-| Pet's room → **Style → Room** → **Coat** | Steps through the breed's own coats and then any palette coats won; the pet is recoloured at once and it is saved. With no palettes yet, the line explains that rare presents can hold one. |
+| Pet's room → **Style → Room** → **Coat** | Steps through the coats the household has for the breed and then any palette coats won; the pet changes at once and keeps it after a restart. A palette is dyed over the breed's own drawing, so the pet keeps its shading, markings, eyes, nose and blush in the new colour, awake, asleep, with fur grown out and with every feeling. |
+| The same on a pet from **Pet Wish** | Only its unlocked skins are in the round. With just the basic one: "Find this pet 3 more times in Pet Wish for its Sable coat.", on two lines where the screen is narrow, and nothing changes. |
+| The same on a pet with a single coat, or a street cat | The line says that rare golden presents can hold a colour palette; for a street cat, "Oyen is one of a kind: a street cat keeps the coat it came with." |
 
 ## Moods and dreams
 

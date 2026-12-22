@@ -139,7 +139,7 @@ namespace BAIby.Presentation
         {
             var over = HeaderTop + ((RectTransform)header.transform).rect.height;
             if (reminderHintSince >= 0)
-                over = TopHintTop() + Px(44) - 6;
+                over = TopHintTop() + TopHintHeight - 6;
             return safeArea.rect.yMax - over - 24 - FeelingTail - FeelingHeight;
         }
 

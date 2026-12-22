@@ -86,7 +86,33 @@ static class DropChecks
         Ensure(d.LastDropTicks == saved.LastDropTicks && d.Count == 3 && d.Streak == 4 && d.LastGoodDay == day && d.RareWaiting,
             "a drop record round-trips");
         Ensure(back.Palettes.Count == 1 && back.Palettes[0] == PetCoat.Mint, "only palette coats are kept as palettes");
+        PaletteWear();
         Console.WriteLine("Drop checks passed.");
+    }
+
+    // A palette that was won can be put on any pet but a street cat, whose coat is who it is.
+    private static void PaletteWear()
+    {
+        var store = new MemoryHouseholdStore();
+        var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(8), TimeSpan.FromDays(7), TimeSpan.FromDays(14));
+        var pets = new PetSimulation();
+        var household = new HouseholdSession(game, pets, store, () => Start, null);
+        var look = PetAppearance.Default(pets.Catalog, PetBreed.MixedBreed);
+        var dog = household.AdoptPet("Biscuit", look);
+        var own = pets.Catalog.Get(PetBreed.MixedBreed).Coats;
+        Ensure(household.CoatChoices(dog.Slot).SequenceEqual(own), "before the first palette a dog has its own coats");
+
+        store.ManifestPrimary = store.ManifestBackup = HouseholdManifestCodec.Encode(HouseholdManifestCodec.Decode(store.ManifestPrimary)
+            .WithDrops(new Dictionary<int, DropRecord>(), new[] { PetCoat.Mint }));
+        household = new HouseholdSession(game, pets, store, () => Start, null);
+        Ensure(household.CoatChoices(dog.Slot).SequenceEqual(own.Append(PetCoat.Mint)), "then the palette too");
+        household.SetPetAppearance(dog.Slot, look.WithCoat(PetCoat.Mint));
+        Ensure(new HouseholdSession(game, pets, store, () => Start, null).Companions.Single(c => c.Slot == dog.Slot).PetState.Appearance.Coat ==
+            PetCoat.Mint, "a palette stays on");
+        var lavender = false;
+        try { household.SetPetAppearance(dog.Slot, look.WithCoat(PetCoat.Lavender)); }
+        catch (InvalidOperationException) { lavender = true; }
+        Ensure(lavender, "one that was not won does not go on");
     }
 
     private sealed class PetDefinitionsProbe

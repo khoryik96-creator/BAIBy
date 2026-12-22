@@ -66,6 +66,8 @@ namespace BAIby.Character
         private Sprite placeholder;
         private Texture2D decoder;
         private PetComposer composer;
+        // How light each dyed breed's fur is (PaletteDye.FurLight).
+        private readonly Dictionary<PetBreed, double> furLight = new Dictionary<PetBreed, double>();
         private string artFolder;
         private readonly Dictionary<string, bool> drawnArt = new Dictionary<string, bool>();
         private Look look;
@@ -859,8 +861,7 @@ namespace BAIby.Character
                 }
             }
 
-            return eyes.TryGetValue(FaceKey(key, pose), out var box) ||
-                eyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out box) ? box : null;
+            return Measured(eyes, key, pose, out var box) ? box : null;
         }
 
         // The drawn mouth and nose for a pose (PetMouths), or null when they are not known (its faces then keep the
@@ -886,14 +887,20 @@ namespace BAIby.Character
                 }
             }
 
-            return mouths.TryGetValue(FaceKey(key, pose), out var spot) ||
-                mouths.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out spot)
-                ? spot : (PetMouths.Spot?)null;
+            return Measured(mouths, key, pose, out var spot) ? spot : (PetMouths.Spot?)null;
         }
 
-        // A face measured for one coat: "Species/Breed/Coat/Pose". Breeds whose coats are each drawn as a different cat (the
-        // street cats) list their eyes and mouths per coat; other breeds share one line for every coat.
-        private static string FaceKey(Look key, string pose) => PetEyes.Key(key.Species.ToString(), key.Breed + "/" + key.Coat, pose);
+        // What a list of faces has for a pose, the closest first: the grown-out coat's own drawing
+        // ("Species/Breed/Coat/Fur/Pose", where it was drawn a little elsewhere), one coat ("Species/Breed/Coat/Pose", for the
+        // street cats, each drawn as a different cat), or the breed ("Species/Breed/Pose").
+        private static bool Measured<T>(Dictionary<string, T> faces, Look key, string pose, out T found)
+        {
+            var species = key.Species.ToString();
+            var coat = key.Breed + "/" + key.DrawnCoat;
+            return key.Fur != CoatState.Neat && faces.TryGetValue(PetEyes.Key(species, coat + "/" + key.Fur, pose), out found) ||
+                faces.TryGetValue(PetEyes.Key(species, coat, pose), out found) ||
+                faces.TryGetValue(PetEyes.Key(species, key.Breed.ToString(), pose), out found);
+        }
 
         // Covers the drawn smile on each face that shows a feeling of its own, and lays that feeling's mouth under the
         // nose. The fur for the cover is read from the pose as drawn (pixels), before any face was painted.
@@ -1357,23 +1364,23 @@ namespace BAIby.Character
                 artFolder = DrawnPetArt.Root;
                 // A grown-out coat has its own drawing of the pose; the fur is then already grown (no fringe on top).
                 var groomed = key.Fur != CoatState.Neat &&
-                    Exists(DrawnPetArt.Root + DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose));
-                pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose)
-                    : DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
+                    Exists(DrawnPetArt.Root + DrawnPetArt.GroomPath(key.Species, key.Breed, key.DrawnCoat, key.Fur, pose));
+                pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.DrawnCoat, key.Fur, pose)
+                    : DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, pose), width, height);
                 drawnFur = groomed;
                 // The same pose with its eyes closed, for blinking (only the room's own awake pet).
                 if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
                 {
                     // The coat's own drawing of this pose with its eyes closed, if it has one (not for a grown-out coat,
                     // drawn apart).
-                    var closedPath = DrawnPetArt.ClosedPath(key.Species, key.Breed, key.Coat, pose);
+                    var closedPath = DrawnPetArt.ClosedPath(key.Species, key.Breed, key.DrawnCoat, pose);
                     var closed = !groomed && Exists(DrawnPetArt.Root + closedPath) ? LoadArt(closedPath, width, height) : null;
                     // And its eyes drawn for any feeling (a breed whose painted lids can't follow its face).
                     Dictionary<PetEyes.Face, byte[]> drawnFaces = null;
                     if (!groomed)
                         foreach (var face in FaceOrder)
                         {
-                            var facePath = DrawnPetArt.FacePath(key.Species, key.Breed, key.Coat, pose, face.ToString());
+                            var facePath = DrawnPetArt.FacePath(key.Species, key.Breed, key.DrawnCoat, pose, face.ToString());
                             if (face == PetEyes.Face.Closed || !Exists(DrawnPetArt.Root + facePath))
                                 continue;
                             if (drawnFaces == null)
@@ -1381,10 +1388,13 @@ namespace BAIby.Character
                             drawnFaces[face] = LoadArt(facePath, width, height);
                         }
                     faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder, closed, drawnFaces);
-                    // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
-                    if (MouthOf(key, pose) is PetMouths.Spot mouth)
-                        PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, box);
                 }
+
+                if (key.IsDyed)
+                    pixels = Dyed(pixels, faces, key, layout, pose, width, height);
+                // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
+                if (faces != null && MouthOf(key, pose) is PetMouths.Spot mouth)
+                    PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, EyesOf(key, pose));
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                 {
                     var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);
@@ -1542,9 +1552,35 @@ namespace BAIby.Character
             return sprite;
         }
 
+        // A pose in its palette's colour (PaletteDye), and its faces with it.
+        private byte[] Dyed(byte[] pixels, byte[][] faces, Look key, PetLayout layout, string pose, int width, int height)
+        {
+            if (!furLight.TryGetValue(key.Breed, out var light))
+            {
+                layout.TryGetPoseSize(layout.ShownPose(key.Breed, "YoungAwake"), out var w, out var h);
+                light = PaletteDye.FurLight(LoadArt(DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, "YoungAwake"), w, h),
+                    key.Breed);
+                furLight[key.Breed] = light;
+            }
+
+            // A fish has no line in Eyes.txt: the middle of the eye it is known by stands in.
+            var eyes = EyesOf(key, pose);
+            if (eyes == null && StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot))
+            {
+                var reach = spot.z / 3;
+                eyes = new[] { new PetEyes.Box((int)(spot.x - reach), (int)(spot.y - reach), (int)(spot.x + reach), (int)(spot.y + reach)) };
+            }
+
+            var colour = PetPalette.FallbackCoat(key.Coat);
+            var dyed = PaletteDye.Dyed(pixels, width, height, key.Breed, colour, light, eyes, true);
+            for (var f = 0; faces != null && f < faces.Length; f++)
+                PaletteDye.DyeFace(faces[f], pixels, dyed, key.Breed, colour, light, FaceOrder[f] == PetEyes.Face.Excited);
+            return dyed;
+        }
+
         // Whether a breed and coat has hand-drawn poses (checked once per look and remembered).
         private bool HasDrawnArt(Look key) =>
-            Exists(DrawnPetArt.Root + DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, "YoungAwake"));
+            Exists(DrawnPetArt.Root + DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, "YoungAwake"));
 
         private bool HasDrawnWear(Look key, string pose) =>
             Exists(DrawnPetArt.Root + DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose));
@@ -3159,13 +3195,14 @@ namespace BAIby.Character
         // that has art, its accent and the stage.
         private sealed class Look : System.IEquatable<Look>
         {
-            private Look(Species species, PetBreed breed, PetCoat coat, PetAccessory accessory, Outfit accent, PetStage stage,
-                CoatState fur)
+            private Look(Species species, PetBreed breed, PetCoat coat, PetCoat drawnCoat, PetAccessory accessory, Outfit accent,
+                PetStage stage, CoatState fur)
             {
                 Fur = fur;
                 Species = species;
                 Breed = breed;
                 Coat = coat;
+                DrawnCoat = drawnCoat;
                 Accessory = accessory;
                 Accent = accent;
                 Stage = stage;
@@ -3174,6 +3211,9 @@ namespace BAIby.Character
             public Species Species { get; }
             public PetBreed Breed { get; }
             public PetCoat Coat { get; }
+            // The coat whose drawings it is made from: its own, or for a palette coat the one the dye goes over (PaletteDye).
+            public PetCoat DrawnCoat { get; }
+            public bool IsDyed => DrawnCoat != Coat;
             public PetAccessory Accessory { get; }
             public Outfit Accent { get; }
             public PetStage Stage { get; }
@@ -3183,14 +3223,16 @@ namespace BAIby.Character
             public static Look Of(PetAppearance appearance, PetCatalog catalog, PetStage stage, CoatState fur = CoatState.Neat)
             {
                 var coat = appearance.Coat;
+                var drawnCoat = coat;
                 var accessory = appearance.Accessory;
-                if (catalog.TryGet(appearance.Breed, out _))
+                if (catalog.TryGet(appearance.Breed, out var breed))
                 {
                     coat = catalog.EffectiveCoat(appearance);
+                    drawnCoat = Drops.IsPaletteCoat(coat) ? PaletteDye.Over(breed.Breed, breed.Coats) : coat;
                     accessory = catalog.EffectiveAccessory(appearance);
                 }
 
-                return new Look(appearance.Species, appearance.Breed, coat, accessory, appearance.AccessoryAccent, stage, fur);
+                return new Look(appearance.Species, appearance.Breed, coat, drawnCoat, accessory, appearance.AccessoryAccent, stage, fur);
             }
 
             public bool SameLook(Look other) =>

@@ -29,6 +29,8 @@ namespace BAIby.Tests.Appearance
             DrawnArt(check);
             Eyes(check);
             Mouths(check);
+            GrownOutFaces(check);
+            PaletteCoats(check);
             var layout = LoadLayout();
             LayoutCoversEveryCatBreed(layout, check);
             PaletteFollowsTheContract(layout, check);
@@ -49,21 +51,21 @@ namespace BAIby.Tests.Appearance
             var eyes = PetEyes.Parse(File.ReadAllText(Path.Combine(root, "Eyes.txt")));
             check(eyes.Count >= 70, "eyes are known for most drawn breeds (" + eyes.Count + ")");
             check(eyes.Keys.All(k => !k.StartsWith("Fish/")), "fish have no eyelids, so they never blink");
-            var closedChecked = 0;
-            foreach (var pair in eyes)
+            var painted12 = new HashSet<string>(eyes.Keys.Take(12)) { "Dog/Poodle/GrownAwake" };
+            SideBySide(eyes, check, (pair, check) =>
             {
                 var (parts, coats) = PoseOf(root, pair.Key);
                 var pose = parts[parts.Length - 1];
                 check(pose.EndsWith("Awake") && coats.Length > 0, pair.Key + " is a drawn awake pose");
                 if (coats.Length == 0)
-                    continue;
+                    return false;
                 var file = Path.Combine(coats[0], pose + ".bytes");
                 var size = Png.Size(file);
                 var (left, right) = (pair.Value[0], pair.Value[1]);
                 check(left.Right < right.Left && left.Left >= 0 && left.Top >= 0 && right.Right < size.Width &&
                     Math.Max(left.Bottom, right.Bottom) < size.Height, pair.Key + " has a left and a right eye on the canvas");
-                if (closedChecked >= 12 && pair.Key != "Dog/Poodle/GrownAwake")
-                    continue;
+                if (!painted12.Contains(pair.Key))
+                    return false;
                 var pixels = Png.Read(file, size.Width, size.Height);
                 foreach (var face in (PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face)))
                 foreach (var bottomUp in new[] { false, true })
@@ -85,8 +87,8 @@ namespace BAIby.Tests.Appearance
                         (bottomUp ? ", bottom-up)" : ")"));
                 }
 
-                closedChecked++;
-            }
+                return true;
+            });
 
             // Drawings of a pose's eyes closed or for a feeling: each belongs to a pose with known eyes, is its size,
             // matches it everywhere but round the eyes, and faces painted with it change only the eyes, in either row
@@ -95,7 +97,7 @@ namespace BAIby.Tests.Appearance
             var drawnFaces = Directory.GetFiles(root, "*Awake*.bytes", SearchOption.AllDirectories)
                 .Where(f => !Path.GetFileName(f).EndsWith("Awake.bytes")).ToArray();
             check(drawnFaces.Count(f => f.EndsWith("Closed.bytes")) >= 26, "some breeds have their eyes drawn closed");
-            foreach (var file in drawnFaces)
+            SideBySide(drawnFaces, check, (file, check) =>
             {
                 var coatFolder = Path.GetDirectoryName(file);
                 var name = Path.GetFileNameWithoutExtension(file);
@@ -108,11 +110,11 @@ namespace BAIby.Tests.Appearance
                 check(eyes.ContainsKey(key) && File.Exists(poseFile) && File.Exists(file + ".meta"),
                     file.Substring(root.Length) + " belongs to a pose with known eyes");
                 if (!eyes.TryGetValue(key, out var boxes) || !File.Exists(poseFile))
-                    continue;
+                    return false;
                 var size = Png.Size(poseFile);
                 check(Png.Size(file) == size, file.Substring(root.Length) + " is its pose's size");
                 if (Png.Size(file) != size)
-                    continue;
+                    return false;
                 var pose0 = Png.Read(poseFile, size.Width, size.Height);
                 var shut = Png.Read(file, size.Width, size.Height);
                 var (left, right) = (boxes[0], boxes[1]);
@@ -151,7 +153,9 @@ namespace BAIby.Tests.Appearance
                             " face on its eyes and nothing else (" + inside + ", " + outside + (bottomUp ? ", bottom-up)" : ")"));
                     }
                 }
-            }
+
+                return true;
+            });
 
             var wrongSize = false;
             try { PetEyes.PaintFaces(new byte[16], 2, 2, null, false, new[] { PetEyes.Face.Closed }, new byte[4]); }
@@ -190,15 +194,16 @@ namespace BAIby.Tests.Appearance
         }
 
         // A face line's key, split, and the coat folders it covers: "Species/Breed/Pose" is every coat of the breed (in
-        // name order), "Species/Breed/Coat/Pose" one coat drawn as a cat of its own (the street cats).
+        // name order), "Species/Breed/Coat/Pose" one coat drawn as a cat of its own (the street cats), and
+        // "Species/Breed/Coat/Fur/Pose" one coat grown out.
         private static (string[] Parts, string[] Coats) PoseOf(string root, string key)
         {
             var parts = key.Split('/');
-            if (parts.Length != 3 && parts.Length != 4)
+            if (parts.Length < 3 || parts.Length > 5)
                 return (parts, new string[0]);
             var breedFolder = Path.Combine(root, parts[0], parts[1]);
-            var coats = parts.Length == 4
-                ? new[] { Path.Combine(breedFolder, parts[2]) }.Where(Directory.Exists).ToArray()
+            var coats = parts.Length > 3
+                ? new[] { Path.Combine(breedFolder, Path.Combine(parts.Skip(2).Take(parts.Length - 3).ToArray())) }.Where(Directory.Exists).ToArray()
                 : Directory.Exists(breedFolder)
                     ? Directory.GetDirectories(breedFolder).Where(d => Path.GetFileName(d) != "Wear").OrderBy(d => d).ToArray()
                     : new string[0];
@@ -233,7 +238,9 @@ namespace BAIby.Tests.Appearance
             {
                 var (parts, coats) = PoseOf(root, pair.Key);
                 var spot = pair.Value;
-                check(eyes.TryGetValue(pair.Key, out var box), pair.Key + " has known eyes");
+                // A grown-out coat may have a mouth line and no eye line of its own: its eyes are where its breed's are.
+                check(eyes.TryGetValue(pair.Key, out var box) ||
+                    (parts.Length == 5 && eyes.TryGetValue(PetEyes.Key(parts[0], parts[1], parts[4]), out box)), pair.Key + " has known eyes");
                 check(coats.Length > 0, pair.Key + " is a drawn pose");
                 if (coats.Length == 0 || box == null)
                     continue;
@@ -283,18 +290,283 @@ namespace BAIby.Tests.Appearance
                 painted++;
             }
 
+            // A dark muzzle on a paler face is covered with its own fur, and the cheeks beside it keep theirs.
+            var masks = 0;
+            foreach (var pair in mouths.Where(m => m.Value.FurX >= 0))
+            {
+                var (parts, coats) = PoseOf(root, pair.Key);
+                var spot = pair.Value;
+                if (!eyes.TryGetValue(pair.Key, out var box))
+                    box = eyes[PetEyes.Key(parts[0], parts[1], parts[parts.Length - 1])];
+                foreach (var coat in coats)
+                {
+                    var file = Path.Combine(coat, parts[parts.Length - 1] + ".bytes");
+                    var size = Png.Size(file);
+                    var pixels = Png.Read(file, size.Width, size.Height);
+                    var sad = stickers[parts[0] + "_Sad"];
+                    var face = (byte[])pixels.Clone();
+                    PetMouths.Paint(face, size.Width, size.Height, spot, PetMouths.Prepare(pixels, size.Width, size.Height, spot, false,
+                        box), sad, PetMouths.InkWidth(sad), false);
+                    double Light(byte[] from, int x, int y)
+                    {
+                        var i = (y * size.Width + x) * 4;
+                        return .299 * from[i] + .587 * from[i + 1] + .114 * from[i + 2];
+                    }
+
+                    var limit = Light(pixels, spot.FurX, spot.FurY) + 45;
+                    int dark = 0, paled = 0, cheeks = 0, darkened = 0;
+                    for (var y = spot.Top; y <= spot.Bottom; y++)
+                        for (var x = spot.Left; x <= spot.Right; x++)
+                        {
+                            double before = Light(pixels, x, y), after = Light(face, x, y);
+                            if (before <= limit)
+                            {
+                                dark++;
+                                paled += after > limit ? 1 : 0;
+                            }
+                            else if (before > limit + 40 && y > spot.Bottom - 15 && (x < spot.Left + 15 || x > spot.Right - 15))
+                            {
+                                cheeks++;
+                                darkened += after <= limit ? 1 : 0;
+                            }
+                        }
+                    var said = pair.Key + " " + Path.GetFileName(coat);
+                    check(dark > 2000 && paled < dark / 50, said + " keeps its dark muzzle with a sad mouth (" + paled + " of " + dark + " paled)");
+                    check(darkened <= cheeks / 20, said + " keeps the cheeks beside its muzzle (" + darkened + " of " + cheeks + " darkened)");
+                    masks++;
+                }
+            }
+
+            check(masks >= 8, "a dark-masked breed names its muzzle's fur (" + masks + ")");
+
             check(PetMouths.Parse("# none\n\n").Count == 0, "an empty mouth list is fine");
             var good = PetMouths.Parse("Cat/Tabby/GrownAwake 10 40 50 60 nose=20,20,40,35")["Cat/Tabby/GrownAwake"];
             check(good.Left == 10 && good.Top == 40 && good.Right == 50 && good.Bottom == 60 && good.NoseLeft == 20 && good.NoseTop == 20 &&
-                good.NoseRight == 40 && good.NoseBottom == 35, "a mouth line gives its mouth and nose");
+                good.NoseRight == 40 && good.NoseBottom == 35 && good.FurX < 0, "a mouth line gives its mouth and nose");
+            var masked = PetMouths.Parse("Dog/Boxer/GrownAwake 10 40 50 60 nose=20,20,40,35 fur=30,65")["Dog/Boxer/GrownAwake"];
+            check(masked.FurX == 30 && masked.FurY == 65 && masked.NoseBottom == 35, "and may name a spot of the muzzle's own fur");
             foreach (var bad in new[] { "10 40 50", "10 40 50 60", "10 40 50 60 nose=1,2,3", "10 40 50 60 nose=20,20,40,70",
-                         "50 40 10 60 nose=20,20,40,35", "-1 40 50 60 nose=20,20,40,35", "10 40 50 60 nose=20,20,40,35 what" })
+                         "50 40 10 60 nose=20,20,40,35", "-1 40 50 60 nose=20,20,40,35", "10 40 50 60 nose=20,20,40,35 what",
+                         "10 40 50 60 nose=20,20,40,35 fur=1", "10 40 50 60 nose=20,20,40,35 fur=-1,2", "10 40 50 60 nose=20,20,40,35 fur=1,2 fur=1,2" })
             {
                 var threw = false;
                 try { PetMouths.Parse("Cat/Tabby/GrownAwake " + bad); }
                 catch (FormatException) { threw = true; }
                 check(threw, "a bad mouth line is rejected: " + bad);
             }
+        }
+
+        // A grown-out coat (Fluffy, Overgrown) is a drawing of its own, so its face can sit a little elsewhere than on the
+        // trimmed drawing: where its line (or its breed's, if it has none) says its eyes and mouth are, it looks like the
+        // trimmed drawing does there. Lines are measured by tools/pets/eyes/groomed.py.
+        private static void GrownOutFaces(Action<bool, string> check)
+        {
+            var root = Path.GetFullPath(Path.Combine(CatFolder, "..", "..", "PetArt"));
+            var eyes = PetEyes.Parse(File.ReadAllText(Path.Combine(root, "Eyes.txt")));
+            var mouths = PetMouths.Parse(File.ReadAllText(Path.Combine(root, "Mouths.txt")));
+            var used = SideBySide(eyes.Where(e => e.Key.Split('/').Length < 5), check, (pair, said) =>
+            {
+                var found = new List<string>();
+                var (parts, coats) = PoseOf(root, pair.Key);
+                var pose = parts[parts.Length - 1];
+                foreach (var coat in coats)
+                {
+                    Drawing trimmed = null;
+                    foreach (var fur in new[] { CoatState.Fluffy, CoatState.Overgrown })
+                    {
+                        var file = Path.Combine(coat, fur.ToString(), pose + ".bytes");
+                        if (!File.Exists(file))
+                            continue;
+                        trimmed ??= new Drawing(Path.Combine(coat, pose + ".bytes"));
+                        var grown = new Drawing(file);
+                        var key = PetEyes.Key(parts[0], parts[1] + "/" + Path.GetFileName(coat) + "/" + fur, pose);
+                        found.Add(key);
+                        var boxes = eyes.TryGetValue(key, out var own) ? own : pair.Value;
+                        for (var side = 0; side < 2; side++)
+                        {
+                            PetEyes.Box from = pair.Value[side], to = boxes[side];
+                            var alike = trimmed.Alike(from.Left, from.Top, from.Right, from.Bottom, grown, to.Left, to.Top, to.Right, to.Bottom);
+                            said(alike >= .65, key + " has its " + (side == 0 ? "left" : "right") + " eye where its line says (" + alike.ToString("0.00") + ")");
+                        }
+
+                        if (mouths.TryGetValue(pair.Key, out var smile))
+                        {
+                            // Down to the lips: a grown-out pet may have its tongue out where the trimmed one has not.
+                            var shown = mouths.TryGetValue(key, out var ownSmile) ? ownSmile : smile;
+                            var alike = trimmed.Alike(smile.Left, smile.NoseTop, smile.Right, smile.NoseBottom + 8,
+                                grown, shown.Left, shown.NoseTop, shown.Right, shown.NoseBottom + 8);
+                            said(alike >= .6, key + " has its nose and mouth where its line says (" + alike.ToString("0.00") + ")");
+                        }
+                    }
+                }
+
+                return found;
+            }).SelectMany(found => found).ToHashSet();
+
+            check(used.Count >= 300, "grown-out coats have their own drawings (" + used.Count + ")");
+            foreach (var key in eyes.Keys.Concat(mouths.Keys).Where(k => k.Split('/').Length == 5 && !used.Contains(k)))
+                check(false, key + " is a grown-out drawing");
+        }
+
+        // Runs a slow check for many things at once, and reports what it found in their order.
+        private static List<TResult> SideBySide<T, TResult>(IEnumerable<T> things, Action<bool, string> check,
+            Func<T, Action<bool, string>, TResult> run)
+        {
+            var results = things.AsParallel().AsOrdered().Select(thing =>
+            {
+                var lines = new List<(bool Passed, string Label)>();
+                return (Result: run(thing, (passed, label) => lines.Add((passed, label))), Lines: lines);
+            }).ToList();
+            foreach (var (passed, label) in results.SelectMany(r => r.Lines))
+                check(passed, label);
+            return results.Select(r => r.Result).ToList();
+        }
+
+        // A drawing's brightness, over white paper.
+        private sealed class Drawing
+        {
+            private readonly int width, height;
+            private readonly byte[] pixels;
+
+            public Drawing(string file)
+            {
+                (width, height) = Png.Size(file);
+                pixels = Png.Read(file, width, height);
+            }
+
+            // How alike a part of this drawing and a part of another are, from -1 to 1 (their correlation), whatever their
+            // sizes. A little of what is round the parts is looked at too.
+            public double Alike(int left, int top, int right, int bottom, Drawing other, int otherLeft, int otherTop, int otherRight, int otherBottom)
+            {
+                const int Steps = 32;
+                double sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+                for (var j = 0; j < Steps; j++)
+                    for (var i = 0; i < Steps; i++)
+                    {
+                        double u = -.15 + 1.3 * i / (Steps - 1), v = -.15 + 1.3 * j / (Steps - 1);
+                        var a = At(left + u * (right - left), top + v * (bottom - top));
+                        var b = other.At(otherLeft + u * (otherRight - otherLeft), otherTop + v * (otherBottom - otherTop));
+                        sa += a;
+                        sb += b;
+                        saa += a * a;
+                        sbb += b * b;
+                        sab += a * b;
+                    }
+
+                const double N = Steps * Steps;
+                return (sab - sa * sb / N) / Math.Sqrt(Math.Max(1e-9, (saa - sa * sa / N) * (sbb - sb * sb / N)));
+            }
+
+            private double At(double x, double y)
+            {
+                var i = (Math.Max(0, Math.Min(height - 1, (int)Math.Round(y))) * width + Math.Max(0, Math.Min(width - 1, (int)Math.Round(x)))) * 4;
+                var alpha = pixels[i + 3] / 255.0;
+                return (.299 * pixels[i] + .587 * pixels[i + 1] + .114 * pixels[i + 2]) * alpha + 255 * (1 - alpha);
+            }
+        }
+
+        // Palette coats (PaletteDye): every breed's drawing can be dyed in every palette. The fur takes the palette's
+        // colour; its shape, its lines and its eyes stay as drawn, in either row order, and a painted face takes the colour too.
+        private static void PaletteCoats(Action<bool, string> check)
+        {
+            var root = Path.GetFullPath(Path.Combine(CatFolder, "..", "..", "PetArt"));
+            var eyes = PetEyes.Parse(File.ReadAllText(Path.Combine(root, "Eyes.txt")));
+            var dyedBreeds = SideBySide(PetCatalog.Default.AllBreeds, check, (breed, said) => DyesWell(breed, root, eyes, said)).Count(d => d);
+            check(dyedBreeds >= 35, "most breeds are drawn (" + dyedBreeds + ")");
+            var some = new byte[16];
+            Throws<ArgumentException>(() => PaletteDye.Over(PetBreed.Tabby, new PetCoat[0]), "a breed without coats can't be dyed", check);
+            Throws<ArgumentException>(() => PaletteDye.FurLight(new byte[3], PetBreed.Tabby), "a drawing to dye is RGBA", check);
+            Throws<ArgumentException>(() => PaletteDye.Dyed(some, 3, 2, PetBreed.Tabby, PetPalette.FallbackCoat(PetCoat.Mint), .8, null, false),
+                "a drawing of another size can't be dyed", check);
+            Throws<ArgumentException>(() => PaletteDye.DyeFace(new byte[8], some, some, PetBreed.Tabby, PetPalette.FallbackCoat(PetCoat.Mint), .8, false),
+                "nor a face of another size", check);
+        }
+
+        // Whether the breed is drawn, and if it is, that its drawing dyes well.
+        private static bool DyesWell(BreedDefinition breed, string root, Dictionary<string, PetEyes.Box[]> eyes, Action<bool, string> check)
+        {
+            var over = PaletteDye.Over(breed.Breed, breed.Coats);
+            check(breed.Coats.Contains(over), breed.Breed + " is dyed over one of its own coats");
+            var file = Path.Combine(root, breed.Species.ToString(), breed.Breed.ToString(), over.ToString(), "YoungAwake.bytes");
+            if (!File.Exists(file))
+                return false;
+            var (width, height) = Png.Size(file);
+            var pixels = Png.Read(file, width, height);
+            eyes.TryGetValue(PetEyes.Key(breed.Species.ToString(), breed.Breed.ToString(), "YoungAwake"), out var boxes);
+            var light = PaletteDye.FurLight(pixels, breed.Breed);
+            check(light >= .3 && light <= 1, breed.Breed + " has fur a dye shows on (" + light.ToString("0.00") + ")");
+
+            // What stays as drawn (the lines, and the eyes), and the fur of the coat's own shade, which becomes the palette's
+            // colour (paler fur fades to white, and what is pink stays pink).
+            List<int> kept = new List<int>(), main = new List<int>();
+            for (var y = 0; y < height; y++)
+                for (var x = 0; x < width; x++)
+                {
+                    var i = (y * width + x) * 4;
+                    if (pixels[i + 3] < 200)
+                        continue;
+                    var luma = (.299 * pixels[i] + .587 * pixels[i + 1] + .114 * pixels[i + 2]) / 255;
+                    if (luma < .19 || (boxes != null && (Middle(boxes[0], x, y) || Middle(boxes[1], x, y))))
+                        kept.Add(i);
+                    else if (luma < light + .006 && luma > light - .04 && !Pink(pixels, i) && (boxes == null || (!Near(boxes[0], x, y) && !Near(boxes[1], x, y))))
+                        main.Add(i);
+                }
+
+            foreach (var palette in Drops.PaletteCoats)
+            {
+                var colour = PetPalette.FallbackCoat(palette);
+                var dyed = PaletteDye.Dyed(pixels, width, height, breed.Breed, colour, light, boxes, false);
+                var shape = 0;
+                for (var i = 3; i < pixels.Length; i += 4)
+                    shape += dyed[i] == pixels[i] ? 0 : 1;
+                var changed = kept.Count(i => !Same(dyed, pixels, i));
+                var taken = main.Count(i => Math.Abs(dyed[i] - colour.R) + Math.Abs(dyed[i + 1] - colour.G) + Math.Abs(dyed[i + 2] - colour.B) < 60);
+                check(shape == 0 && changed == 0, breed.Breed + " in " + palette + " keeps its shape, lines and eyes (" + shape + ", " + changed + ")");
+                check(main.Count > 50 && taken > main.Count * .8, breed.Breed + " in " + palette + " has fur of that colour (" + taken + " of " + main.Count + ")");
+            }
+
+            var mint = PetPalette.FallbackCoat(PetCoat.Mint);
+            var down = PaletteDye.Dyed(pixels, width, height, breed.Breed, mint, light, boxes, false);
+            var up = PaletteDye.Dyed(Flip(pixels, width, height), width, height, breed.Breed, mint, light, boxes, true);
+            check(Flip(up, width, height).SequenceEqual(down), breed.Breed + " is dyed the same in either row order");
+            if (boxes == null)
+                return true;
+            var closed = (byte[])pixels.Clone();
+            PetEyes.Paint(closed, width, height, boxes, false, PetEyes.Face.Closed);
+            var painted = (byte[])closed.Clone();
+            PaletteDye.DyeFace(painted, pixels, down, breed.Breed, mint, light, false);
+            int stray = 0, lid = 0, minted = 0;
+            for (var i = 0; i < painted.Length; i += 4)
+            {
+                if (Same(closed, pixels, i))
+                    stray += Same(painted, down, i) && painted[i + 3] == down[i + 3] ? 0 : 1;
+                else if ((.299 * closed[i] + .587 * closed[i + 1] + .114 * closed[i + 2]) / 255 is var luma && luma < light + .006 &&
+                    luma > light - .1 && !Pink(closed, i))
+                {
+                    lid++;
+                    minted += painted[i + 1] > painted[i] ? 1 : 0;
+                }
+            }
+
+            check(stray == 0, breed.Breed + " blinks on its dyed drawing (" + stray + ")");
+            check(lid == 0 || minted > lid * .8, breed.Breed + " has mint lids in mint (" + minted + " of " + lid + ")");
+            return true;
+        }
+
+        // An inner ear, a nose or a blush: redder than fur, and not orange.
+        private static bool Pink(byte[] pixels, int i)
+        {
+            int r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+            return r - g > r * .1 && g - b < (r - g) * .6;
+        }
+
+        private static bool Same(byte[] a, byte[] b, int i) => a[i] == b[i] && a[i + 1] == b[i + 1] && a[i + 2] == b[i + 2];
+
+        // Well inside an eye.
+        private static bool Middle(PetEyes.Box box, int x, int y)
+        {
+            double dx = (x - (box.Left + box.Right) / 2.0) / (box.Right - box.Left), dy = (y - (box.Top + box.Bottom) / 2.0) / (box.Bottom - box.Top);
+            return dx * dx + dy * dy < .2;
         }
 
         private static bool Near(PetEyes.Box box, int x, int y)

@@ -244,9 +244,9 @@ namespace BAIby.Presentation
                 caption = button.GetComponentInChildren<Text>();
                 caption.rectTransform.anchorMin = Vector2.zero;
                 caption.rectTransform.anchorMax = new Vector2(1, 0);
-                caption.rectTransform.offsetMin = new Vector2(6, 8);
-                caption.rectTransform.offsetMax = new Vector2(-6, 40);
-                FitText(caption, 20, 26);
+                caption.rectTransform.offsetMin = new Vector2(12, 8);
+                caption.rectTransform.offsetMax = new Vector2(-12, 40);
+                FitText(caption, 18, 26);
                 picture = Surface(Box(button.name + " Picture", button.transform, Vector2.zero, Vector2.one, new Vector2(10, 40),
                     new Vector2(-10, -8)), Color.white);
                 picture.preserveAspect = true;

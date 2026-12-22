@@ -174,6 +174,8 @@ Each breed's coats are its skins: the first is the basic coat, and the rest are 
 
 - **5 duplicates unlock the next skin.** The 5th copy of an owned pet unlocks its next coat, the 10th the one after, and
   so on. The pet card shows the progress: "Corgi: 3 of 5 to Sable".
+- **An unlocked skin goes on the pet already at home** (**Style → Room → Coat** in its room), and on the next one
+  brought home. Coats still to unlock are not in the round; the button says how many more finds the next one takes.
 - **Wear is unlocked separately**, by the pet's Bond tiers (collar, then bow, then bandana). The gacha's "no picker"
   start then has a path forward that comes from care.
 - **Once every skin is unlocked**, a duplicate becomes 10 **Paw sparkles**. 100 sparkles buy any Rare, 250 any

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BAIby.Application;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
@@ -163,7 +164,8 @@ namespace BAIby.Presentation
             decor.Feedback.text = string.Empty;
         }
 
-        // Steps the pet's coat through its breed's colours, then the palette coats the household won (saved at once).
+        // Steps the pet's coat through the ones it can change into (saved at once): its breed's, for a Wish pet the ones
+        // unlocked so far, then the palette coats the household won.
         private void CyclePetCoat()
         {
             var pet = FindCompanion(petSlot)?.PetState;
@@ -176,20 +178,10 @@ namespace BAIby.Presentation
                 return;
             }
 
-            var coats = new List<PetCoat>();
-            if (household.PetCatalog.TryGet(pet.Appearance.Breed, out var breed))
-                coats.AddRange(breed.Coats);
-            foreach (var palette in household.Palettes)
-            {
-                if (!coats.Contains(palette))
-                    coats.Add(palette);
-            }
-
+            var coats = household.CoatChoices(petSlot).ToList();
             if (coats.Count < 2)
             {
-                ShowTopHint(household.Palettes.Count == 0
-                    ? "Rare golden presents can hold a colour palette for a brand new coat."
-                    : $"{pet.Name} has just the one coat for now.", "Star", 5);
+                ShowTopHint(NextCoatLine(pet.Breed), "Star", 6);
                 return;
             }
 
@@ -211,6 +203,19 @@ namespace BAIby.Presentation
             decor.Feedback.text = string.Empty;
             if (Drops.IsPaletteCoat(next.Coat))
                 ShowTopHint($"{Drops.PaletteName(next.Coat)}: a palette coat from a rare present!", "Star", 4);
+        }
+
+        // Where a pet with only one coat finds another: a Wish pet by finding it again, the others in a rare present.
+        private string NextCoatLine(PetBreed breed)
+        {
+            var definition = household.PetCatalog.Get(breed);
+            var open = household.CoatsFor(breed).Count;
+            if (!household.IsWishOnly(breed) || open >= definition.Coats.Count)
+                return "Rare golden presents can hold a colour palette for a brand new coat.";
+            var left = PetWish.CopiesToNextSkin(household.Wish, definition);
+            return left == 0
+                ? "Find this pet in Pet Wish to earn new coats for it."
+                : $"Find this pet {(left == 1 ? "once more" : $"{left} more times")} in Pet Wish for its {CoatName(breed, definition.Coats[open])} coat.";
         }
 
         private static PetAppearance NextWear(PetAppearance look, PetCatalog catalog)
@@ -385,7 +390,8 @@ namespace BAIby.Presentation
                 var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(owned, look.AccessoryAccent);
                 colourPicture.Show(OutfitName(look.AccessoryAccent), null, AccentColor(look.AccessoryAccent), colourLocked);
                 // The coat's picture leaves out what it wears, so the coat itself shows.
-                coatPicture.Show(Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat) + " coat",
+                var coat = Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat);
+                coatPicture.Show(Drops.IsPaletteCoat(look.Coat) || coat.Contains(' ') ? coat : coat + " coat",
                     Portrait?.Invoke(look.WithAccessory(PetAccessory.None)), null);
             }
 
