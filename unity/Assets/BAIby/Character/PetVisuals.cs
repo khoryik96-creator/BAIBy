@@ -103,6 +103,10 @@ namespace BAIby.Character
         private bool restFailed;
         private bool wantsRest;
         private float restBlend;
+        // Woken to do a move (StayUp): until then a tired pet stays on its feet, then it lies down again.
+        private float wokenUntil;
+        // Long enough to get up and finish the longest move (5.8 seconds).
+        private const float WokenForMove = 8f;
         private float floorY = -1.62f;
         private float pixelScale = .62f;
         private float visibleWidth = 5f;
@@ -483,12 +487,20 @@ namespace BAIby.Character
                 knownTricks.UnionWith(tricks);
         }
 
-        // Does a trick's move now, in side view. False when the pet has no side view to do it in (its drawings are not
-        // in yet, it is resting, or it is not a dog or cat).
+        // A tired or napping pet wakes and stays on its feet for a while. A sick one stays in bed.
+        public void StayUp(float seconds = 1f)
+        {
+            if (condition != CareCondition.Sick)
+                wokenUntil = Mathf.Max(wokenUntil, Time.unscaledTime + seconds);
+        }
+
+        // Does a trick's move now, in side view; a sleeping pet wakes for it. False when the pet has no side view to do it
+        // in (its drawings are not in yet, or it is not a dog or cat) or is sick.
         public bool PerformTrick(PetTrick trick)
         {
-            if (!SideReady || Resting)
+            if (!SideReady || condition == CareCondition.Sick)
                 return false;
+            StayUp(WokenForMove);
             pendingTrick = trick;
             pendingDogKind = null;
             pendingTrickAt = Time.unscaledTime;
@@ -499,11 +511,13 @@ namespace BAIby.Character
         }
 
         // A life-event choice, acted out: a move that fits the trait it builds (a pounce for playful, kneading for
-        // gentle, a curious sniff or bat). False when there is no side view to do it in.
+        // gentle, a curious sniff or bat); a sleeping pet wakes for it. False when there is no side view to do it in, or it
+        // is sick.
         public bool ActOut(Trait trait)
         {
             // Its side view may still be loading (a choice made as the room opens): the move waits for it a little.
-            if (catWalk == null || Resting || look == null || look.Species != Species.Cat && look.Species != Species.Dog)
+            if (catWalk == null || condition == CareCondition.Sick || look == null ||
+                look.Species != Species.Cat && look.Species != Species.Dog)
                 return false;
             if (look.Species == Species.Dog)
             {
@@ -533,6 +547,7 @@ namespace BAIby.Character
             pendingTrick = trick;
             pendingTrickAt = Time.unscaledTime;
             pendingTrickWait = SideReady ? 6f : 12f;
+            StayUp(pendingTrickWait);
             idleMove = IdleMove.None;
             hopOnArrival = false;
             return true;
@@ -607,6 +622,7 @@ namespace BAIby.Character
                 {
                     roamX = roamFrom = roamTo = 0;
                     facing = facingShown = 1;
+                    wokenUntil = 0;
                     // A visiting cat came to see the last pet.
                     SendVisitorHome();
                 }
@@ -641,6 +657,7 @@ namespace BAIby.Character
             // Nor does a move asked of another pet (a trick, a life-event choice still waiting).
             pendingTrick = null;
             pendingDogKind = null;
+            wokenUntil = 0;
         }
 
         // A feeling for a moment: shy, hurt, sore, angry, scared or unsure (PetFeelings), on its face and in its body.
@@ -678,6 +695,9 @@ namespace BAIby.Character
             CancelSwat();
             cue = verb;
             cueStarted = Time.unscaledTime;
+            // Put to bed just after a trick: it lies down now, not when its wake (StayUp) is over.
+            if (verb == PetVerb.Nap || verb == PetVerb.Rest)
+                wokenUntil = 0;
             // A pet that doesn't know you yet is shy about a stroke or a cuddle, though it likes it.
             if ((verb == PetVerb.Pet || verb == PetVerb.GentleHold) && trust == 0)
                 Feel(PetFeeling.Shy);
@@ -1623,7 +1643,7 @@ namespace BAIby.Character
                 cue == PetVerb.FollowFinger || cue == PetVerb.FloorTime;
             bool swims = swimHeight > 0;
             bool napping = (cue == PetVerb.Nap || cue == PetVerb.Rest || (shy && play)) && sinceCue < NapDuration;
-            float targetRest = wantsRest || napping ? 1 : 0;
+            float targetRest = (wantsRest || napping) && now >= wokenUntil ? 1 : 0;
             restBlend = Mathf.MoveTowards(restBlend, targetRest, Time.unscaledDeltaTime * 1.6f);
             if ((restBlend > 0 && restSprite == null && !restFailed) || (restBlend < 1 && awakeSprite == null && !awakeFailed))
             {
@@ -2104,6 +2124,8 @@ namespace BAIby.Character
                     idleMove = IdleMove.None;
                 hopOnArrival = false;
                 EndRoutine();
+                // It may have waited for its side view: up for the whole move, counted from here.
+                StayUp(WokenForMove);
                 StartTrick(trick, now);
             }
 
