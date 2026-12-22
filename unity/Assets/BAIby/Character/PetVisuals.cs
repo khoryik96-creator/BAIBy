@@ -500,13 +500,8 @@ namespace BAIby.Character
         {
             if (!SideReady || condition == CareCondition.Sick)
                 return false;
-            StayUp(WokenForMove);
-            pendingTrick = trick;
             pendingDogKind = null;
-            pendingTrickAt = Time.unscaledTime;
-            pendingTrickWait = 2f;
-            idleMove = IdleMove.None;
-            hopOnArrival = false;
+            QueueMove(trick, 2f);
             return true;
         }
 
@@ -544,13 +539,21 @@ namespace BAIby.Character
 
         private bool ActOutTrick(PetTrick trick)
         {
+            QueueMove(trick, SideReady ? 6f : 12f);
+            return true;
+        }
+
+        // The move UpdateSideView starts as soon as the pet is free; it is dropped after wait seconds. The pet is woken for it.
+        private void QueueMove(PetTrick trick, float wait)
+        {
             pendingTrick = trick;
             pendingTrickAt = Time.unscaledTime;
-            pendingTrickWait = SideReady ? 6f : 12f;
-            StayUp(pendingTrickWait);
+            pendingTrickWait = wait;
+            StayUp(Mathf.Max(wait, WokenForMove));
+            // A wand or ball game it slept through is over: woken, it does this move, not that one.
+            playedCue = cueStarted;
             idleMove = IdleMove.None;
             hopOnArrival = false;
-            return true;
         }
 
         private float Low => Mathf.Max(0, -mood);
@@ -681,6 +684,13 @@ namespace BAIby.Character
             if (health != condition)
                 nextWince = Time.unscaledTime + 3;
             condition = health;
+            // Sick, it goes to bed at once, whatever it was up for.
+            if (health == CareCondition.Sick)
+            {
+                wokenUntil = 0;
+                DropQueuedMove();
+            }
+
             var shown = health != CareCondition.Well;
             if (badge.gameObject.activeSelf != shown)
                 badge.gameObject.SetActive(shown);
@@ -695,8 +705,8 @@ namespace BAIby.Character
             CancelSwat();
             cue = verb;
             cueStarted = Time.unscaledTime;
-            // Put to bed just after a trick: it lies down now, not when its wake (StayUp) is over.
-            if (verb == PetVerb.Nap || verb == PetVerb.Rest)
+            // Put to bed just after a trick (or a shy pet's quiet rest): it lies down now, not when its wake (StayUp) is over.
+            if (LiesDownFor(verb))
                 wokenUntil = 0;
             // A pet that doesn't know you yet is shy about a stroke or a cuddle, though it likes it.
             if ((verb == PetVerb.Pet || verb == PetVerb.GentleHold) && trust == 0)
@@ -705,6 +715,12 @@ namespace BAIby.Character
             if (verb == PetVerb.Pet && look != null && look.Species == Species.Cat)
                 StartBlink(cueStarted + .45f, .75f, false);
         }
+
+        private static bool IsPlay(PetVerb verb) => verb == PetVerb.Wand || verb == PetVerb.Wheel || verb == PetVerb.Walk ||
+            verb == PetVerb.Fetch || verb == PetVerb.FollowFinger || verb == PetVerb.FloorTime;
+
+        // A nap, or play with a shy pet: it answers the wand, the wheel, a walk, fetch or a finger with a quiet rest instead.
+        private bool LiesDownFor(PetVerb verb) => verb == PetVerb.Nap || verb == PetVerb.Rest || shy && IsPlay(verb);
 
         // A cat's slow blink ("I trust you"), for a few gentle strokes.
         public void SlowBlink()
@@ -1638,13 +1654,15 @@ namespace BAIby.Character
 
             var now = Time.unscaledTime;
             var sinceCue = now - cueStarted;
-            // A shy pet answers play (the wand, the wheel, a walk, fetch or following a finger) with a quiet rest instead.
-            bool play = cue == PetVerb.Wand || cue == PetVerb.Wheel || cue == PetVerb.Walk || cue == PetVerb.Fetch ||
-                cue == PetVerb.FollowFinger || cue == PetVerb.FloorTime;
+            bool play = IsPlay(cue);
             bool swims = swimHeight > 0;
-            bool napping = (cue == PetVerb.Nap || cue == PetVerb.Rest || (shy && play)) && sinceCue < NapDuration;
+            bool napping = LiesDownFor(cue) && sinceCue < NapDuration;
             float targetRest = (wantsRest || napping) && now >= wokenUntil ? 1 : 0;
             restBlend = Mathf.MoveTowards(restBlend, targetRest, Time.unscaledDeltaTime * 1.6f);
+            // Already asleep side-on (it kneaded its quilt and lay down): straight to the sleeping drawing, not by way of the
+            // sitting one.
+            if (targetRest > 0 && routine == Routine.Nap && side > .5f)
+                restBlend = 1;
             if ((restBlend > 0 && restSprite == null && !restFailed) || (restBlend < 1 && awakeSprite == null && !awakeFailed))
             {
                 // A nap cue can ask for the rest pose before Show did.
