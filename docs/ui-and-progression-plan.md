@@ -4,6 +4,9 @@
 
 The goal: a cleaner, more modern look that is easy to read at a glance, and a game where progress is always visible and earning something always feels good. Some things are worth grinding by tapping; others wait on a timer, and every timer shows how long is left.
 
+**The look has moved on.** These slices still hold, but every screen has since been redrawn in the
+[Sticker book style](interface-style.md), which replaces what this plan says about colours, sheets and navigation.
+
 ## What the play-through found
 
 ### Interface
