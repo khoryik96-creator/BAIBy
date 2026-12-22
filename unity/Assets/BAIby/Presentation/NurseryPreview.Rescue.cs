@@ -213,7 +213,7 @@ namespace BAIby.Presentation
         // trust, five ways to say hello (the one it wants next in yellow), and Take home once it chooses you.
         private sealed class RescuePanel
         {
-            public const float Height = 478;
+            public const float Height = 488;
             private const float CardsTop = 124;
             private const float CardHeight = 262;
             private const float ApproachTop = 206;

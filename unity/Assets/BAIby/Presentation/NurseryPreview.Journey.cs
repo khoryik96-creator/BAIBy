@@ -305,7 +305,7 @@ namespace BAIby.Presentation
                 fill = Bar("Fill", track, Fern);
 
                 claim = ActionButton("Claim " + kind, root, 0, 1, 0, 0, () => take(kind), Fern, Ink);
-                PlaceFromTop((RectTransform)claim.transform, 0, 1, 218, 286, 24, 24);
+                PlaceFromTop((RectTransform)claim.transform, 0, 1, 219, 293, 24, 24);
                 claimLabel = claim.GetComponentInChildren<Text>();
                 claimLabel.rectTransform.offsetMax = new Vector2(-54, 0);
                 ArtAt("Claim Star", claim.transform, "Star", new Vector2(1, 0.5f), new Vector2(-50, 0), 42);

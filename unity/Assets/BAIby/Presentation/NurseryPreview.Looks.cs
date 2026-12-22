@@ -127,7 +127,7 @@ namespace BAIby.Presentation
                 Root = content.parent.gameObject;
                 Close = SheetTitle("Looks Heading", content, "Looks & rooms", "Close looks", close).Close;
                 var tabRow = Box("Looks Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(tabRow, 0, 1, 92, 160);
+                PlaceFromTop(tabRow, 0, 1, 90, 164);
                 tabs = new Segments(tabRow, new[] { ("Looks tab Baby looks", "Baby looks"), ("Looks tab Rooms & pet wear", "Rooms & pets") },
                     ShowTab, 27);
                 detail = SheetNote("Looks Detail", content, 168, 240);
@@ -194,7 +194,7 @@ namespace BAIby.Presentation
                     toggle = ActionButton("Looks pack toggle " + index, row, 0.78f, 1, 0, 0, toggleTest, Fern, Ink);
                     toggleLabel = toggle.GetComponentInChildren<Text>();
                     FitText(toggleLabel, 20, 26);
-                    PlaceFromTop((RectTransform)toggle.transform, 0.78f, 1, 32, bottom - top - 38, 0, 14);
+                    PlaceFromTop((RectTransform)toggle.transform, 0.78f, 1, 29, bottom - top - 35, 0, 14);
 
                     var chip = Box("Looks Pack Owned " + index, row, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                     PlaceFromTop(chip, 0.78f, 1, 46, 92, 0, 14);

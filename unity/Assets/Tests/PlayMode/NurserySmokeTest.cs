@@ -803,7 +803,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt a pet");
             Assert.That(Child<RectTransform>(view.gameObject, "Pet Adoption Panel").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<Button>(view.gameObject, "Species Rabbit").interactable, Is.True, "the rabbit has arrived");
-            Assert.That(Child<Text>(view.gameObject, "Species Rabbit Note").text, Is.EqualTo("Loves floor time"));
+            Assert.That(Child<Text>(view.gameObject, "Species Rabbit Note").text, Is.EqualTo("Loves to hop"));
             Assert.That(Child<Text>(view.gameObject, "Species Dog Note").text, Is.EqualTo("Loves a walk"));
             Assert.That(Child<Text>(view.gameObject, "Species Fish Note").text, Is.EqualTo("One visit a day"));
             Tap(view.gameObject, "Species Cat");

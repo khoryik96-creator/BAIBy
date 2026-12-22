@@ -383,7 +383,7 @@ namespace BAIby.Presentation
                         Color.white);
                     card.Name = card.Button.GetComponentInChildren<Text>();
                     FitText(card.Name, 19, 25);
-                    PlaceFromTop(card.Name.rectTransform, 0, 1, 162, 218, 8, 8);
+                    PlaceFromTop(card.Name.rectTransform, 0, 1, 158, 220, 6, 6);
                     card.Chosen = ChosenMark("Picked", card.Button.transform, 46);
                     Place(card.Chosen.rectTransform, Vector2.one, new Vector2(10, 10), new Vector2(46, 46));
                 }
@@ -400,6 +400,7 @@ namespace BAIby.Presentation
                 words.text = "Or adopt a free pet for now";
                 words.fontSize = 28;
                 PlaceFromTop((RectTransform)freeInstead.transform, 0.1f, 0.9f, 108, 164);
+                freeInstead.image.raycastPadding = new Vector4(0, -18, 0, -8);
             }
 
             public void ScrollToTop() => page.ScrollToTop();

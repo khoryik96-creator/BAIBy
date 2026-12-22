@@ -10,7 +10,7 @@ namespace BAIby.Presentation
     {
         private const float Side = 14;
         private const float BarHeight = 22;
-        private const float DetailHeight = 30;
+        private const float DetailHeight = 33;
 
         public Image Ground;
         public Image Art;

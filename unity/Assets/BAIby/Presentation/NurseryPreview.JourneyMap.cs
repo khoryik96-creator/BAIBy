@@ -78,7 +78,7 @@ namespace BAIby.Presentation
             public const int MaxTrails = 4;
             private const int MaxStops = 9;
             private const float NamesHeight = 98;
-            private const float NextHeight = 164;
+            private const float NextHeight = 176;
             private const float NodeSize = 112;
             private const float Stride = 156;
             private const int Steps = 4;

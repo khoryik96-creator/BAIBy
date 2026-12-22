@@ -273,7 +273,7 @@ namespace BAIby.Presentation
                     case Species.Hamster: return "Naps all day";
                     case Species.Dog: return "Loves a walk";
                     case Species.Fish: return "One visit a day";
-                    default: return "Loves floor time";
+                    default: return "Loves to hop";
                 }
             }
 

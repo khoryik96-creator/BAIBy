@@ -71,6 +71,10 @@ namespace BAIby.Presentation
             if (sticker == null)
                 sticker = shape.gameObject.AddComponent<StickerShape>();
             sticker.Set(Px(outline), Px(lip), Ink, roundBottom);
+            // The lip hangs below the shape's own box, and a tap on it counts too.
+            var graphic = shape.GetComponent<Graphic>();
+            if (graphic != null)
+                graphic.raycastPadding = new Vector4(0, -Px(lip), 0, 0);
         }
 
         // An outline with no lip, for chips, badges, bars and pictures.

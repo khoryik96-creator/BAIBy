@@ -213,7 +213,7 @@ namespace BAIby.Presentation
         // Dr. Lee's sheet: who and what, the three steps to well again, and Visit Dr. Lee.
         private sealed class DoctorPanel
         {
-            private const float Height = 446;
+            private const float Height = 452;
             private const float Disc = 72;
 
             private readonly RectTransform content;
@@ -254,9 +254,9 @@ namespace BAIby.Presentation
 
                 Visit = ActionButton("Visit Dr. Lee", content, 0, 1, 0, 0, visit, Fern, Ink);
                 Visit.name = "Visit doctor";
-                PlaceFromTop((RectTransform)Visit.transform, 0, 1, 370, 458, 3, 3);
+                PlaceFromTop((RectTransform)Visit.transform, 0, 1, 376, 464, 3, 3);
                 visitTitle = Visit.GetComponentInChildren<Text>();
-                Feedback = SheetNote("Doctor Feedback", content, 370, 446);
+                Feedback = SheetNote("Doctor Feedback", content, 376, Height);
                 Root.SetActive(false);
             }
 
@@ -286,7 +286,7 @@ namespace BAIby.Presentation
 
                 steps[2].Name.text = course > 2 ? "More doses" : "Medicine";
                 steps[2].Note.text = course > 2 ? "with meals" : "next meal";
-                SetSheetHeight(content, offered ? 458 : Height);
+                SetSheetHeight(content, offered ? 464 : Height);
                 if (offered)
                 {
                     Scene.text = care.Condition == CareCondition.Sick

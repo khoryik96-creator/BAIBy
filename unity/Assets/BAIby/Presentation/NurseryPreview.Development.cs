@@ -23,7 +23,7 @@ namespace BAIby.Presentation
             private const int MaxNodes = 4;
             private const int MaxChips = 4;
             private const float Disc = 72;
-            private const float HintTop = 278;
+            private const float HintTop = 284;
             private const float HintHeight = 66;
             private const float MetricHeight = 80;
             private const float TileHeight = 142;
@@ -348,7 +348,7 @@ namespace BAIby.Presentation
                     new Vector2(70, 34), Vector2.one, new Vector2(-8, -4), FontStyle.Bold);
                 FitText(value, 22, 31);
                 var name = Label("Metric Label", card, label, 24, Secondary, TextAnchor.MiddleLeft,
-                    new Vector2(70, 6), Vector2.right, new Vector2(-8, 38));
+                    new Vector2(70, 4), Vector2.right, new Vector2(-8, 37));
                 FitText(name, 20, 24);
                 return value;
             }

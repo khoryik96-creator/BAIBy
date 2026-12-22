@@ -152,7 +152,7 @@ namespace BAIby.Presentation
                 // Skips the game; the care itself still happens.
                 Quick = ActionButton("Game quick", content, 0, 1, 0, 0, () => End(false), Mist, Ink);
                 Quick.GetComponentInChildren<Text>().text = "Skip";
-                Place((RectTransform)Quick.transform, Vector2.one, new Vector2(-3, 0), new Vector2(150, 72));
+                Place((RectTransform)Quick.transform, Vector2.one, new Vector2(-3, 0), new Vector2(150, 76));
 
                 status = Label("Game Status", content, "", 28, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);

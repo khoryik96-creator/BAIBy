@@ -988,7 +988,7 @@ namespace BAIby.Presentation
                 PlaceFromTop((RectTransform)bye.transform, 0.15f, 0.85f, top, top + FarewellHeight);
             }
 
-            private const float FarewellHeight = 72;
+            private const float FarewellHeight = 82;
 
             private const float KeptTop = 72;
             private const float KeptFace = 88;

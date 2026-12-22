@@ -319,9 +319,9 @@ namespace BAIby.Presentation
                 // The official name, typed on the certificate itself.
                 nameLabel = Label("Certificate Name Label", card, "Official name", 24, ButterInk, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(nameLabel.rectTransform, 0, 1, 236, 266, 34, 34);
+                PlaceFromTop(nameLabel.rectTransform, 0, 1, 232, 265, 34, 34);
                 var field = Box("Certificate Name", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(field, 0, 1, 268, 340, 28, 28);
+                PlaceFromTop(field, 0, 1, 264, 345, 28, 28);
                 nameField = field.gameObject.AddComponent<InputField>();
                 nameField.targetGraphic = TextField(field);
                 nameField.characterLimit = 28;

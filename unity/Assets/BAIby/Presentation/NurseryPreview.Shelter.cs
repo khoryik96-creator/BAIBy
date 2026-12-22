@@ -196,7 +196,7 @@ namespace BAIby.Presentation
 
                 visit = ActionButton("Shelter visit", card.transform, 0, 1, 0, 0, startVisit, Fern, Ink);
                 var rect = (RectTransform)visit.transform;
-                rect.anchorMin = new Vector2(0.46f, 0);
+                rect.anchorMin = new Vector2(0.55f, 0);
                 rect.anchorMax = new Vector2(1, 0);
                 rect.offsetMin = new Vector2(0, 46);
                 rect.offsetMax = new Vector2(-24, 140);
@@ -258,8 +258,8 @@ namespace BAIby.Presentation
                 var left = Shelter.VisitsToHome - record.Visits;
                 guestName.text = guest == null ? "No one is staying" : guest.Name;
                 guestBreed.text = guest == null ? "Look in again tomorrow." : left == 1 ? $"{breed} · 1 more visit" : $"{breed} · {left} visits to go";
-                PlaceFromTop(guestName.rectTransform, 0, 0.46f, GuestHeight - RoomBottom + 8, GuestHeight - RoomBottom + 60, 30, 8);
-                PlaceFromTop(guestBreed.rectTransform, 0, 0.46f, GuestHeight - RoomBottom + 60, GuestHeight - RoomBottom + 98, 30, 8);
+                PlaceFromTop(guestName.rectTransform, 0, 0.55f, GuestHeight - RoomBottom + 8, GuestHeight - RoomBottom + 60, 30, 8);
+                PlaceFromTop(guestBreed.rectTransform, 0, 0.55f, GuestHeight - RoomBottom + 60, GuestHeight - RoomBottom + 98, 30, 8);
                 var sprite = guest == null ? null : photo(guest.Breed, guest.Coat);
                 guestPicture.enabled = sprite != null;
                 if (sprite != null)
@@ -282,7 +282,7 @@ namespace BAIby.Presentation
                 visit.interactable = canVisit;
                 visit.image.color = canVisit ? Fern : Mist;
                 visitLabel.color = canVisit ? Ink : Secondary;
-                visitLabel.text = canVisit && guest != null ? $"Visit {guest.Name}" : "Back tomorrow";
+                visitLabel.text = canVisit ? "Visit today" : "Back tomorrow";
 
                 helped.text = record.Helped == 0 ? "Help your first pet" : record.Helped == 1 ? "1 pet helped" : $"{record.Helped} pets helped";
                 var now = Shelter.TitleNow(record);

@@ -140,16 +140,16 @@ namespace BAIby.Presentation
                     PlaceFromTop(row.Name.rectTransform, 0, 1, 8, 50, 140, BuyWidth + 26);
                     row.Effect = Label("Effect", root, "", 24, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                     FitText(row.Effect, 20, 24);
-                    PlaceFromTop(row.Effect.rectTransform, 0, 1, 50, 112, 140, BuyWidth + 26);
+                    PlaceFromTop(row.Effect.rectTransform, 0, 1, 47, 113, 140, BuyWidth + 26);
 
                     row.Buy = ActionButton("Buy " + item, root, 0, 1, 0, 0, () => buy(item), Fern, Ink);
                     row.Price = row.Buy.GetComponentInChildren<Text>();
                     row.Star = ArtAt("Star", row.Buy.transform, "Star", new Vector2(0, 0.5f), new Vector2(46, 1), 46);
-                    row.Wait = Label("Wait", root, "", 23, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
-                    FitText(row.Wait, 20, 23);
+                    row.Wait = Label("Wait", root, "", 24, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
+                    FitText(row.Wait, 20, 24);
                     row.Wait.rectTransform.anchorMin = row.Wait.rectTransform.anchorMax = Vector2.right;
-                    row.Wait.rectTransform.offsetMin = new Vector2(-BuyWidth - 16, 10);
-                    row.Wait.rectTransform.offsetMax = new Vector2(-16, 42);
+                    row.Wait.rectTransform.offsetMin = new Vector2(-BuyWidth - 16, 8);
+                    row.Wait.rectTransform.offsetMax = new Vector2(-16, 41);
                 }
 
                 Feedback = SheetNote("Upgrades Feedback", content, NoteTop, NoteTop + 56);

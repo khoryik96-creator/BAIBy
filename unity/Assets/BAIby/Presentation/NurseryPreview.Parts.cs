@@ -38,14 +38,16 @@ namespace BAIby.Presentation
                     grounds[i].raycastTarget = true;
                     SoftShapes.Radius(grounds[i], Px(14));
                     Edge(grounds[i]);
+                    // The whole height of the track and a little more: a finger is taller than the pill.
+                    grounds[i].raycastPadding = new Vector4(0, -12, 0, -12);
                     var button = cell.gameObject.AddComponent<Button>();
                     button.targetGraphic = grounds[i];
                     button.colors = Pressable();
                     button.onClick.AddListener(Clicked);
                     button.onClick.AddListener(() => pick(index));
                     Buttons[i] = button;
-                    labels[i] = Label("Label", cell, choices[i].Label, size, Ink, TextAnchor.MiddleCenter, new Vector2(6, 0), Vector2.one,
-                        new Vector2(-6, 0), FontStyle.Bold);
+                    labels[i] = Label("Label", cell, choices[i].Label, size, Ink, TextAnchor.MiddleCenter, new Vector2(3, 0), Vector2.one,
+                        new Vector2(-3, 0), FontStyle.Bold);
                     SetRole(labels[i], TextRole.Heading);
                     FitText(labels[i], 20, size);
                 }
@@ -483,14 +485,14 @@ namespace BAIby.Presentation
                 IconAt("Check", Tick.transform, "Check", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 22);
                 Name = Label(nameOf, Root, "", 25, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(Name, 18, 25);
-                PlaceFromTop(Name.rectTransform, 0, 1, disc + 6, disc + 38, 1, 1);
+                PlaceFromTop(Name.rectTransform, 0, 1, disc + 5, disc + 40, 1, 1);
                 Note = Label(noteOf, Root, "", 24, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(Note, 18, 24);
-                PlaceFromTop(Note.rectTransform, 0, 1, disc + 36, disc + 66, 1, 1);
+                PlaceFromTop(Note.rectTransform, 0, 1, disc + 38, disc + 71, 1, 1);
             }
 
             // The height of a row of steps whose discs are this tall.
-            public static float Height(float disc) => disc + 66;
+            public static float Height(float disc) => disc + 71;
 
             // Its share of the row.
             public void Span(int index, int count)
