@@ -89,7 +89,7 @@ namespace BAIby.Presentation
 
         // The Style sheet: a tab for each part of the look, the name of what is on, and the choices as things to press:
         // colours as colours, cuts and hats as pictures of themselves. The chosen one is yellow with a tick. Looks a care
-        // rhythm, a carer level or stars unlock carry a small tag that says so.
+        // rhythm, a carer level or stars unlock carry a small tag that says so, and special looks from a pack a crown.
         private sealed class StylePanel
         {
             // The sheet is no taller than the care sheet, so the baby stays clear above it.
@@ -173,7 +173,7 @@ namespace BAIby.Presentation
                 current = appearance ?? BabyAppearance.Default;
                 foreach (var category in categories)
                     category.UpdateSelection(current);
-                wearing.text = categories[shown].SelectedTitle(current);
+                wearing.text = Wearing();
                 Feedback.text = string.Empty;
             }
 
@@ -184,7 +184,7 @@ namespace BAIby.Presentation
                     category.SetEarned(longestRhythm, level, unlockAll, owns);
             }
 
-            // Which special looks the household owns: a locked one carries the "Special" chip.
+            // Which special looks the household owns: a locked one carries a crown.
             public void SetSpecial(IEntitlements owned)
             {
                 foreach (var category in categories)
@@ -197,7 +197,14 @@ namespace BAIby.Presentation
                 tabs.Show(index);
                 for (var i = 0; i < categories.Length; i++)
                     categories[i].SetShown(i == index);
-                wearing.text = categories[index].SelectedTitle(current);
+                wearing.text = Wearing();
+            }
+
+            // The name of what is on. Outfits take two tabs: on the one where nothing is yellow, the words say what the baby wears.
+            private string Wearing()
+            {
+                var title = categories[shown].SelectedTitle(current);
+                return title.Length > 0 ? title : "Wearing " + OutfitName(current.Outfit);
             }
 
             private static StyleCategory Category(string title, int columns, RectTransform grid,
@@ -346,6 +353,7 @@ namespace BAIby.Presentation
             private readonly ShopItem shopItem;
             private readonly string specialId;
             private readonly (Image Ground, Text Label, Image Star) tag;
+            private readonly GameObject special;
 
             public Button Button { get; }
             public string Title { get; }
@@ -398,7 +406,9 @@ namespace BAIby.Presentation
                 levelAt = spec.LevelAt;
                 shopItem = spec.Shop;
                 specialId = spec.SpecialId;
-                if (earnedAt > 0 || levelAt > 0 || shopItem != null || specialId != null)
+                if (specialId != null)
+                    special = CrownMark(Button.name + " Badge", Button.transform, Button.name + " Badge Label");
+                else if (earnedAt > 0 || levelAt > 0 || shopItem != null)
                     tag = Tag(Button.name + " Badge", Button.transform, Button.name + " Badge Label");
             }
 
@@ -413,11 +423,11 @@ namespace BAIby.Presentation
                     ShowTag(tag, unlockAll || longestRhythm >= earnedAt ? null : $"{earnedAt} days", Mist);
             }
 
-            // A look-pack item carries a "Special" tag while its pack is not owned.
+            // A look-pack item carries a crown while its pack is not owned.
             public void SetSpecial(IEntitlements owned)
             {
                 if (specialId != null)
-                    ShowTag(tag, owned.IsCosmeticUnlocked(specialId) ? null : "Special", Butter);
+                    special.SetActive(!owned.IsCosmeticUnlocked(specialId));
             }
 
             public bool Matches(BabyAppearance appearance) => change(appearance).Equals(appearance);

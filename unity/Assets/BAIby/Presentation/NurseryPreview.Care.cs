@@ -155,6 +155,9 @@ namespace BAIby.Presentation
             return (head, heading, line);
         }
 
+        // A tile's name, when nothing in its row is too long for it.
+        private const int CaptionSize = 28;
+
         // An action tile: a sticker with a picture of the thing and its name. A care tile also carries the bar of the need
         // it fills (TileMeter); TileFace places them all.
         private static Button CareTile(string objectName, Transform parent, string label, string art, Action action)
@@ -167,7 +170,7 @@ namespace BAIby.Presentation
             face.Asking = Butter;
             face.Caption = button.GetComponentInChildren<Text>();
             face.Caption.text = label;
-            FitText(face.Caption, 20, 28);
+            FitText(face.Caption, 20, CaptionSize);
             face.Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 0.5f), Vector2.zero, 100);
             // It asks for attention: a "!" on its corner.
             var alert = Surface(Box("Alert", button.transform, Vector2.one, Vector2.one, new Vector2(-36, -28), new Vector2(16, 24)), Berry);
@@ -396,6 +399,16 @@ namespace BAIby.Presentation
                 total += tiles[i].Weight;
             var width = ((RectTransform)tiles[from].Button.transform.parent).rect.width;
             var unit = (width - gap * (to - from - 1)) / total;
+            // One size for every name in the row: the largest that keeps the longest one clear of its tile's outline.
+            var size = (float)CaptionSize;
+            for (var i = from; i < to; i++)
+            {
+                var face = tiles[i].Button.GetComponent<TileFace>();
+                if (face != null)
+                    size = Mathf.Min(size, face.Caption.fontSize * (unit * tiles[i].Weight - 2 * TileFace.Side) /
+                        Mathf.Max(1, TextWidth(face.Caption)));
+            }
+
             var x = 0f;
             for (var i = from; i < to; i++)
             {
@@ -407,7 +420,11 @@ namespace BAIby.Presentation
                 rect.anchoredPosition = new Vector2(x + wide / 2, bottom + height / 2);
                 var face = rect.GetComponent<TileFace>();
                 if (face != null)
+                {
+                    FitText(face.Caption, 20, Mathf.Max(22, Mathf.FloorToInt(size)));
                     face.Fit(wide, height);
+                }
+
                 x += wide + gap;
             }
         }

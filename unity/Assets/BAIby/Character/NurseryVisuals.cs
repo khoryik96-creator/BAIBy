@@ -30,24 +30,25 @@ namespace BAIby.Character
         private static readonly float[] MessX = { -.42f, -.30f, .43f };
         private static readonly float[] MessY = { -1.40f, -1.56f, -1.52f };
         private static readonly float[] MessAngle = { -12f, 9f, 16f };
-        // The health axis uses simple shapes over the existing art: under the weather a paler tint, a droop and a
-        // sniffle bubble; sick the nap pose tucked under a quilt with a thermometer bubble; recovering the quilt
-        // and a medicine bubble.
+        // The health axis shows over the existing art: under the weather a paler tint, a droop and a drop in the health
+        // bubble; sick the nap pose tucked under a quilt with a thermometer; recovering the quilt and the medicine.
         private static readonly Color PoorlyTint = new Color(.96f, .89f, .85f, 1);
-        private static readonly Color BlanketTrimColor = new Color32(241, 236, 249, 255);
-        // The quilt: lilac with lighter diagonal checks, a light fold along the top, a stitch line, and the baby
-        // art's dark-brown outline.
-        private static readonly Color32 QuiltFill = new Color32(217, 204, 240, 255);
-        private static readonly Color32 QuiltOutline = new Color32(77, 41, 23, 255);
-        private const int QuiltTexture = 128;
-        private const float QuiltBorder = 48;
-        private const float QuiltPixelsPerUnit = 180;
-        private static readonly Color BubbleColor = new Color(1, 1, 1, .94f);
-        private static readonly Color SniffleColor = new Color32(146, 194, 228, 255);
-        private static readonly Color TubeColor = new Color32(228, 232, 238, 255);
-        private static readonly Color FeverColor = new Color32(224, 104, 92, 255);
-        private static readonly Color CapsuleWarm = new Color32(240, 172, 112, 255);
-        private static readonly Color CapsuleLight = new Color32(250, 245, 232, 255);
+        // The quilt: lilac with lighter checks, a sheet turned down over its top, and the baby art's dark-brown outline.
+        private static readonly Color QuiltLilac = new Color32(205, 188, 240, 255);
+        private static readonly Color QuiltLight = new Color32(228, 217, 250, 255);
+        private static readonly Color QuiltSheet = new Color32(255, 250, 240, 255);
+        private static readonly Color QuiltOutline = new Color32(77, 41, 23, 255);
+        // Where it lies on each stage's nap pose and awake pose, in parts of the pose's own width and height: how far its middle
+        // is from the pose's, how wide it is, and how high its top comes. It covers legs and tummy; faces and hands stay out.
+        private static readonly (float Across, float Width, float Top)[] QuiltOnNap =
+        {
+            (.145f, .83f, .30f), (.02f, 1, .29f), (-.25f, .57f, .40f), (-.27f, .51f, .44f)
+        };
+        private static readonly (float Across, float Width, float Top)[] QuiltOnLap =
+        {
+            (.145f, .83f, .30f), (.02f, 1, .29f), (-.24f, .56f, .34f), (-.02f, .82f, .30f)
+        };
+        private readonly Sprite[] quilts = new Sprite[8];
         // Looks whose pose sprites are kept, most recent first, so switching back costs nothing.
         private const int CachedLooks = 2;
         private readonly List<Object> generatedAssets = new List<Object>();
@@ -130,16 +131,7 @@ namespace BAIby.Character
         private float sickLook;
         private float recoveringLook;
         private SpriteRenderer blanket;
-        private SpriteRenderer blanketTrim;
-        private Transform healthBadge;
-        private SpriteRenderer badgeBubble;
-        private SpriteRenderer sniffle;
-        private SpriteRenderer sniffleShine;
-        private SpriteRenderer thermometer;
-        private SpriteRenderer thermometerFill;
-        private SpriteRenderer thermometerBulb;
-        private SpriteRenderer capsuleWarm;
-        private SpriteRenderer capsuleLight;
+        private HealthBubble healthBubble;
 
         // A tap on the baby: a happy squash, bounce and wiggle (cosmetic; the care itself is unchanged).
         private float boopStarted = -100;
@@ -215,8 +207,8 @@ namespace BAIby.Character
                 baby.gameObject.SetActive(shown);
             if (shade.gameObject.activeSelf != shown)
                 shade.gameObject.SetActive(shown);
-            if (healthBadge.gameObject.activeSelf != shown)
-                healthBadge.gameObject.SetActive(shown);
+            if (healthBubble.Root.gameObject.activeSelf != shown)
+                healthBubble.Root.gameObject.SetActive(shown);
         }
 
         public static NurseryVisuals Create()
@@ -608,7 +600,7 @@ namespace BAIby.Character
             nurseryCamera.transform.localPosition = new Vector3(0, 0, -10);
             nurseryCamera.tag = "MainCamera";
             nurseryCamera.clearFlags = CameraClearFlags.SolidColor;
-            nurseryCamera.backgroundColor = new Color32(207, 221, 205, 255);
+            nurseryCamera.backgroundColor = new Color32(255, 241, 220, 255);
             nurseryCamera.orthographic = true;
             nurseryCamera.orthographicSize = 3.60f;
             nurseryCamera.allowHDR = false;
@@ -879,101 +871,58 @@ namespace BAIby.Character
             return bytes;
         }
 
-        // Shapes only, no new art: a blanket on the baby rig and a small bubble beside the baby holding a sniffle
-        // drop, a thermometer or a medicine capsule.
+        // A quilt on the baby rig and the health bubble beside the baby.
         private void BuildHealthCues()
         {
-            var disc = Shape(.5f, false);
-            var soft = Shape(.22f, false);
-            blanket = AddLayer(baby, "Health blanket", Quilt(), Color.white, 8);
-            blanket.drawMode = SpriteDrawMode.Tiled;
-            blanket.tileMode = SpriteTileMode.Adaptive;
-            blanket.adaptiveModeThreshold = 0.5f;
-            blanketTrim = AddLayer(baby, "Health blanket trim", soft, BlanketTrimColor, 9);
-
-            healthBadge = new GameObject("Health badge").transform;
-            healthBadge.SetParent(transform, false);
-            badgeBubble = AddLayer(healthBadge, "Health badge bubble", disc, BubbleColor, 12);
-            badgeBubble.transform.localScale = new Vector3(.56f, .56f, 1);
-
-            sniffle = AddLayer(healthBadge, "Sniffle drop", disc, SniffleColor, 13);
-            sniffle.transform.localPosition = new Vector3(0, -.02f, 0);
-            sniffle.transform.localScale = new Vector3(.17f, .23f, 1);
-            sniffleShine = AddLayer(healthBadge, "Sniffle shine", disc, Color.white, 14);
-            sniffleShine.transform.localPosition = new Vector3(-.035f, .02f, 0);
-            sniffleShine.transform.localScale = new Vector3(.05f, .07f, 1);
-
-            var fever = new GameObject("Fever icon").transform;
-            fever.SetParent(healthBadge, false);
-            fever.localRotation = Quaternion.Euler(0, 0, -28);
-            thermometer = AddLayer(fever, "Fever thermometer", soft, TubeColor, 13);
-            thermometer.transform.localPosition = new Vector3(0, .04f, 0);
-            thermometer.transform.localScale = new Vector3(.10f, .34f, 1);
-            thermometerFill = AddLayer(fever, "Fever thermometer fill", soft, FeverColor, 14);
-            thermometerFill.transform.localPosition = new Vector3(0, -.03f, 0);
-            thermometerFill.transform.localScale = new Vector3(.045f, .19f, 1);
-            thermometerBulb = AddLayer(fever, "Fever thermometer bulb", disc, FeverColor, 14);
-            thermometerBulb.transform.localPosition = new Vector3(0, -.14f, 0);
-            thermometerBulb.transform.localScale = new Vector3(.12f, .12f, 1);
-
-            var medicine = new GameObject("Medicine icon").transform;
-            medicine.SetParent(healthBadge, false);
-            medicine.localRotation = Quaternion.Euler(0, 0, 35);
-            capsuleWarm = AddLayer(medicine, "Medicine capsule", soft, CapsuleWarm, 13);
-            capsuleWarm.transform.localPosition = new Vector3(-.065f, 0, 0);
-            capsuleWarm.transform.localScale = new Vector3(.15f, .12f, 1);
-            capsuleLight = AddLayer(medicine, "Medicine capsule light", soft, CapsuleLight, 13);
-            capsuleLight.transform.localPosition = new Vector3(.065f, 0, 0);
-            capsuleLight.transform.localScale = new Vector3(.15f, .12f, 1);
+            blanket = AddLayer(baby, "Health blanket", null, Color.white, 8);
+            healthBubble = new HealthBubble("Baby", transform, 12, generatedAssets);
             PoseHealth(0, 0);
         }
 
-        // The health cues follow the pose on screen: the blanket covers the lower body (the legs of a nap pose,
-        // the lap of an awake one) and the bubble floats beside the head, inside the room.
+        // The health cues follow the pose on screen: the quilt covers the lower body and the bubble floats beside the head,
+        // inside the room.
         private void PoseHealth(float now, float resting)
         {
-            float badge = Mathf.Max(unwellLook, Mathf.Max(sickLook, recoveringLook));
-            SetShade(badgeBubble, BubbleColor, badge);
-            SetShade(sniffle, SniffleColor, unwellLook);
-            SetShade(sniffleShine, Color.white, unwellLook);
-            SetShade(thermometer, TubeColor, sickLook);
-            SetShade(thermometerFill, FeverColor, sickLook);
-            SetShade(thermometerBulb, FeverColor, sickLook);
-            SetShade(capsuleWarm, CapsuleWarm, recoveringLook);
-            SetShade(capsuleLight, CapsuleLight, recoveringLook);
-            float cover = Mathf.Max(sickLook, recoveringLook * .9f);
+            healthBubble.Show(unwellLook, sickLook, recoveringLook);
+            // (added up, so the quilt stays while one look turns into the other)
+            float cover = Mathf.Clamp01(sickLook + recoveringLook);
             SetShade(blanket, Color.white, cover);
-            // The quilt draws its own fold; the old trim strip stays hidden.
-            SetShade(blanketTrim, BlanketTrimColor, 0);
 
-            var pose = ShownPose(resting > .5f);
-            if (pose == null || (badge <= 0 && cover <= 0))
+            bool napping = resting > .5f;
+            var pose = ShownPose(napping);
+            if (pose == null || (unwellLook <= 0 && cover <= 0))
                 return;
 
             var size = pose.sprite.bounds.size;
             float width = size.x * pose.transform.localScale.x;
             float height = size.y * pose.transform.localScale.y;
-            bool napping = resting > .5f;
-            var blanketCenter = napping ? new Vector2(-.10f * width, .19f * height) : new Vector2(0, .14f * height);
-            var blanketSize = napping ? new Vector2(.70f * width, .38f * height) : new Vector2(.76f * width, .30f * height);
-            blanket.transform.localPosition = new Vector3(blanketCenter.x, blanketCenter.y, 0);
-            blanket.transform.localScale = Vector3.one;
-            // Tiled, so the outline and checks keep their size whatever the quilt's shape.
-            blanket.size = blanketSize;
-            float trim = Mathf.Min(.12f, blanketSize.y * .24f);
-            blanketTrim.transform.localPosition = new Vector3(blanketCenter.x, blanketCenter.y + (blanketSize.y - trim) * .5f, 0);
-            blanketTrim.transform.localScale = new Vector3(blanketSize.x * .98f, trim, 1);
+            if (cover > 0)
+            {
+                // A quilt for each pose, at the pose's own scale, so its outline is as thick as the baby's. It reaches a little
+                // under the baby.
+                const float under = .02f;
+                var place = (napping ? QuiltOnNap : QuiltOnLap)[ShownStage];
+                int slot = ShownStage * 2 + (napping ? 1 : 0);
+                if (quilts[slot] == null)
+                    quilts[slot] = Quilt(Mathf.RoundToInt(place.Width * pose.sprite.rect.width),
+                        Mathf.RoundToInt((place.Top + under) * pose.sprite.rect.height), pose.sprite.pixelsPerUnit);
+                blanket.sprite = quilts[slot];
+                blanket.transform.localScale = pose.transform.localScale;
+                blanket.transform.localPosition = new Vector3(place.Across * width, (place.Top - under) / 2 * height, 0);
+            }
 
-            float left = Mathf.Max(baby.localPosition.x - .5f * width - .05f, -.5f * visibleWidth + .32f);
+            float left = Mathf.Max(baby.localPosition.x - .5f * width - .05f, -.5f * visibleWidth + HealthBubble.Reach);
             float bob = Mathf.Sin(now * 1.6f) * .03f;
-            healthBadge.localPosition = new Vector3(left, baby.localPosition.y + .80f * height + bob, 0);
+            healthBubble.Root.localPosition = new Vector3(left, baby.localPosition.y + .80f * height + bob, 0);
         }
+
+        private int ShownStage => Mathf.Clamp(Mathf.RoundToInt(stageBlend), 0, 3);
 
         // The awake or nap layer of the stage being shown, or null without art.
         private SpriteRenderer ShownPose(bool napping)
         {
             var layers = PoseLayers();
-            int stage = Mathf.Clamp(Mathf.RoundToInt(stageBlend), 0, 3);
+            int stage = ShownStage;
             var layer = napping && layers[stage * 2 + 1] != null ? layers[stage * 2 + 1] : layers[stage * 2];
             return layer == null || layer.sprite == null ? null : layer;
         }
@@ -1503,60 +1452,76 @@ namespace BAIby.Character
             return sprite;
         }
 
-        // A nine-slice quilt tile: rounded top corners, softer bottom ones, a 4 px outline, diagonal checks whose
-        // period matches the tiled centre, a light fold along the top and a dashed stitch inside the edge.
-        private Sprite Quilt()
+        // The quilt lies over the little one as a soft hill: a sheet turned down over the top, checks that follow the fall of the
+        // cloth, a dashed stitch, and a hem in waves on the floor.
+        private Sprite Quilt(int width, int height, float pixelsPerUnit)
         {
-            const int size = QuiltTexture;
-            const float outline = 4;
-            const float topRadius = 44;
-            const float bottomRadius = 30;
-            const float check = 32;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            const float margin = 3;
+            const float outline = 5.2f;
+            const float seam = 4.2f;
+            const float waves = 4.5f;
+            float half = width / 2f;
+            float fall = .24f * height;
+            float flare = .06f * width;
+            float round = .24f * height;
+            float sheet = .21f * height;
+            float check = .2f * height;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = "Quilt", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[width * height];
+            for (int column = 0; column < width; column++)
             {
-                name = "Quilt",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
-            var pixels = new Color32[size * size];
-            var half = size / 2f;
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
+                // How far down the top has fallen here, the lean of its edge, and how high the hem is and how deep its fold.
+                float x = column + .5f;
+                float across = (x - half) / half;
+                float square = across * across;
+                float drop = fall * (.75f * square + .25f * square * square);
+                float slope = fall * across * (1.5f + square) / half;
+                float lean = 1 / Mathf.Sqrt(1 + slope * slope);
+                float wave = Mathf.Cos(across * Mathf.PI * waves);
+                float hem = margin + .028f * height * (1 - wave);
+                float fold = .5f + .5f * wave;
+                fold *= .16f * fold * fold;
+                for (int row = 0; row < height; row++)
                 {
-                    float px = x + .5f - half;
-                    float py = y + .5f - half;
-                    float radius = py > 0 ? topRadius : bottomRadius;
-                    float qx = Mathf.Abs(px) - (half - radius);
-                    float qy = Mathf.Abs(py) - (half - radius);
-                    float distance = new Vector2(Mathf.Max(qx, 0), Mathf.Max(qy, 0)).magnitude +
-                        Mathf.Min(Mathf.Max(qx, qy), 0) - radius;
-                    float coverage = Mathf.Clamp01(.5f - distance);
-                    var fill = (Color)QuiltFill;
-                    bool light = (Mathf.FloorToInt((x + y) / check) + Mathf.FloorToInt((x - y + size) / check)) % 2 == 0;
-                    if (light)
-                        fill = Color.Lerp(fill, Color.white, .35f);
-                    float fromTop = size - y;
-                    if (fromTop > outline && fromTop < outline + 11)
-                        fill = Color.Lerp(fill, Color.white, .45f);
-                    float inside = -distance;
-                    if (inside > 11 && inside < 13.5f && (x + y) % 16 < 7)
-                        fill = Color.Lerp(fill, Color.white, .6f);
-                    float edge = Mathf.Clamp01(outline + .5f - inside);
-                    var color = Color.Lerp(fill, (Color)QuiltOutline, edge);
-                    color.a = coverage;
-                    pixels[y * size + x] = color;
+                    // How far this point is inside each edge. The sides spread a little on the floor.
+                    float y = row + .5f;
+                    float fromTop = (height - margin - drop - y) * lean;
+                    float up = y / height;
+                    float fromSide = half - margin - flare * up * (2 - up) - Mathf.Abs(x - half);
+                    float inside = Mathf.Min(RoundCorner(fromSide, fromTop, round), RoundCorner(fromSide, y - hem, round * .45f));
+
+                    // The checks run along the cloth, which hangs in soft folds towards the hem.
+                    float along = y + drop;
+                    bool light = (Mathf.FloorToInt((x + along) / check) + Mathf.FloorToInt((x - along) / check)) % 2 == 0;
+                    var color = Color.Lerp(light ? QuiltLight : QuiltLilac, QuiltOutline, fold * (1 - along / (.75f * height)));
+                    if (fromTop < sheet)
+                        color = fromTop > sheet - 9 ? Color.Lerp(QuiltSheet, QuiltOutline, .06f) : QuiltSheet;
+                    else if (fromTop > sheet + seam + 7 && fromTop < sheet + seam + 10 && Mathf.Repeat(x, 17) < 10)
+                        color = Color.white;
+                    color = Color.Lerp(color, QuiltOutline, Mathf.Clamp01(seam / 2 + .5f - Mathf.Abs(fromTop - sheet - seam / 2)));
+                    color = Color.Lerp(color, QuiltOutline, Mathf.Clamp01(outline + .5f - inside));
+                    color.a = Mathf.Clamp01(inside + .5f);
+                    pixels[row * width + column] = color;
                 }
             }
 
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
-            var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), QuiltPixelsPerUnit, 0,
-                SpriteMeshType.FullRect, new Vector4(QuiltBorder, QuiltBorder, QuiltBorder, QuiltBorder), false);
+            var sprite = SpriteFrom(texture, pixelsPerUnit);
             sprite.name = "Quilt";
             generatedAssets.Add(sprite);
             generatedAssets.Add(texture);
             return sprite;
+        }
+
+        // The distance inside two edges that meet in a rounded corner.
+        private static float RoundCorner(float one, float other, float radius)
+        {
+            if (one >= radius || other >= radius)
+                return Mathf.Min(one, other);
+            float x = radius - one;
+            float y = radius - other;
+            return radius - Mathf.Sqrt(x * x + y * y);
         }
 
         internal static Sprite SpriteFrom(Texture2D texture, float pixelsPerUnit)

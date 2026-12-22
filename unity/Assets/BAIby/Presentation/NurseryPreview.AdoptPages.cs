@@ -395,12 +395,13 @@ namespace BAIby.Presentation
             }
 
             // What it can wear; a pet with nothing made for it, or one from a wish, comes home as it is.
-            public void ShowWear(bool any, string wearText, Sprite wearSprite, string colourText, Color shade, bool colourShows)
+            public void ShowWear(bool any, (string Name, bool Locked) wear, Sprite wearSprite, (string Name, bool Locked) tint, Color shade,
+                bool colourShows)
             {
                 wears = any;
                 wearRow.gameObject.SetActive(any);
-                wearPicture.Show(wearText, wearSprite, null);
-                colourPicture.Show(colourText, null, shade);
+                wearPicture.Show(wear.Name, wearSprite, null, wear.Locked);
+                colourPicture.Show(tint.Name, null, shade, tint.Locked);
                 colour.interactable = colourShows;
                 Fit();
             }

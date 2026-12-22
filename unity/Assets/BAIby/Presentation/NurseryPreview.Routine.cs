@@ -240,6 +240,9 @@ namespace BAIby.Presentation
 
                     var slot = slots[i];
                     step.Span(i, count);
+                    // Six in a row leave no room for "Breakfast": it leans out over its short neighbours.
+                    var lean = count > 5 ? -7 : 1;
+                    PlaceFromTop(step.Name.rectTransform, 0, 1, Disc + 5, Disc + 40, lean, lean);
                     step.Name.text = SlotName(slot.Kind, preset, pet);
                     step.Note.text = StateText(slot);
                     step.Note.color = slot.State == RoutineSlotState.Due || slot.State == RoutineSlotState.Overdue ? Ink : Secondary;

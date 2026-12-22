@@ -9,8 +9,8 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // Decor: the room's theme, in the nursery (saved on the baby) and in a pet's room (one theme for every pet room,
-    // saved in the household), and in a cat's room what the cat wears. Premium themes and wear carry a small "Special"
-    // chip while locked; tapping one previews it in the room with a calm line that a grown-up can get it in Grown-ups.
+    // saved in the household), and in a cat's room what the cat wears. Premium themes and wear carry a small crown
+    // while locked; tapping one previews it in the room with a calm line that a grown-up can get it in Grown-ups.
     // Nothing here opens a shop or names a price.
     public sealed partial class NurseryPreview
     {
@@ -381,17 +381,16 @@ namespace BAIby.Presentation
                 var wearLocked = look.Accessory != PetAccessory.None &&
                     !owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, look.Accessory));
                 var portrait = Portrait?.Invoke(look);
-                wearPicture.Show(WearName(look) + (wearLocked ? " · Special" : string.Empty), portrait, null);
+                wearPicture.Show(WearName(look), portrait, null, wearLocked);
                 var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(owned, look.AccessoryAccent);
-                colourPicture.Show(OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty), null,
-                    AccentColor(look.AccessoryAccent));
+                colourPicture.Show(OutfitName(look.AccessoryAccent), null, AccentColor(look.AccessoryAccent), colourLocked);
                 // The coat's picture leaves out what it wears, so the coat itself shows.
                 coatPicture.Show(Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat) + " coat",
                     Portrait?.Invoke(look.WithAccessory(PetAccessory.None)), null);
             }
 
             // A room as a picture with its name. The chosen one is yellow and says Selected; one whose pack is not owned
-            // carries a "Special" tag.
+            // carries a crown.
             private sealed class ThemeChoice
             {
                 private readonly GameObject selectedPill;
@@ -420,9 +419,7 @@ namespace BAIby.Presentation
                     picture.sprite = ThemeCard(theme);
                     picture.enabled = picture.sprite != null;
 
-                    var tag = Tag(name + " Special", Button.transform, name + " Special Label");
-                    ShowTag(tag, "Special", Butter);
-                    special = tag.Ground.gameObject;
+                    special = CrownMark(name + " Special", Button.transform, name + " Special Label");
                     var chosen = Tag(name + " Selected Pill", Button.transform, name + " Selection");
                     ShowTag(chosen, "Selected", Fern);
                     selectedPill = chosen.Ground.gameObject;

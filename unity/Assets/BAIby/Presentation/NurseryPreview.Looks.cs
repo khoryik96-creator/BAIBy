@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BAIby.Application;
+using BAIby.Character;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace BAIby.Presentation
     // Premium cosmetics (docs/monetization.md, M2b and the baby look packs): what is shown and the Grown-ups panel.
     // - Every look, room and pet's wear is drawn through CosmeticCatalog.Displayed: a saved premium ID whose pack is not
     //   owned (a refund) shows the free default, and the saved choice is kept, so owning the pack again restores it.
-    // - Pickers (Style, Decor, the cat's wear) mark locked items with a small "Special" chip; tapping one previews it and
+    // - Pickers (Style, Room, the cat's wear) mark locked items with a crown; tapping one previews it and
     //   says calmly that a grown-up can get it in Grown-ups. No picker or care flow links to a shop or names a price.
     // - Grown-ups → Looks & rooms (behind the parental gate) lists each pack and what is inside; test builds add or
     //   remove a pack as a playtest grant. There is no store in this build.
@@ -149,7 +150,7 @@ namespace BAIby.Presentation
                 this.playtest = playtest;
                 Feedback.text = string.Empty;
                 detail.text = "They only change how things look, never care or growth. " +
-                    (playtest == null ? "They're coming to the app stores later." : "This test build has no shop.");
+                    (playtest == null ? "They're coming to the app stores later." : "Adding one is free in this test build.");
                 ShowTab(shown);
             }
 
@@ -166,6 +167,7 @@ namespace BAIby.Presentation
             private sealed class PackRow
             {
                 private readonly Image art;
+                private readonly Image trim;
                 private readonly Text title;
                 private readonly Text contents;
                 private readonly Button toggle;
@@ -179,7 +181,8 @@ namespace BAIby.Presentation
                     var row = Box("Looks Pack " + index, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                     PlaceFromTop(row, 0, 1, top, bottom);
                     SoftShapes.Radius(Surface(row, Mist), Px(18));
-                    art = ArtAt("Looks Pack Art " + index, row, "Onesie", new Vector2(0, 0.5f), new Vector2(60, 0), 88);
+                    art = ArtAt("Looks Pack Art " + index, row, "OnesieBody", new Vector2(0, 0.5f), new Vector2(60, 0), 88);
+                    trim = ArtAt("Looks Pack Trim " + index, art.transform, "OnesieTrim", new Vector2(0.5f, 0.5f), Vector2.zero, 88);
                     title = Label("Looks Pack Title " + index, row, "", 31, Ink, TextAnchor.LowerLeft,
                         Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                     SetRole(title, TextRole.Heading);
@@ -224,11 +227,17 @@ namespace BAIby.Presentation
                 {
                     var room = ProductId == CosmeticCatalog.CloudNursery ? ThemeCard(NurseryTheme.CloudNursery)
                         : ProductId == CosmeticCatalog.Starlight ? ThemeCard(NurseryTheme.Starlight) : null;
+                    // A pack of outfits shows one of them, in its own colours.
+                    var look = ProductId == CosmeticCatalog.CozyKnits ? Outfit.BerryKnit
+                        : ProductId == CosmeticCatalog.GardenParty ? Outfit.Marigold : (Outfit?)null;
+                    trim.gameObject.SetActive(look.HasValue);
+                    art.color = look.HasValue ? ToColor(AppearancePalette.OutfitMain(look.Value, SageMain)) : Color.white;
+                    if (look.HasValue)
+                        trim.color = ToColor(AppearancePalette.OutfitAccent(look.Value, SageAccent));
                     if (room != null)
                         art.sprite = room;
                     else
-                        SetArt(art, ProductId == CosmeticCatalog.Founder ? "Crown" : ProductId == CosmeticCatalog.CatBandanasBows ? "Cat"
-                            : "Onesie");
+                        SetArt(art, look.HasValue ? "OnesieBody" : ProductId == CosmeticCatalog.Founder ? "Crown" : "Cat");
                 }
             }
         }

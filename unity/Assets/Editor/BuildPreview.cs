@@ -24,6 +24,7 @@ namespace BAIby.Editor
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
                 throw new BuildFailedException("Install Web Build Support for this Unity editor.");
 
+            using var splash = new CreamSplash();
             var output = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "build", "Web"));
             var previousCompression = PlayerSettings.WebGL.compressionFormat;
             var previousTemplate = PlayerSettings.WebGL.template;
@@ -66,6 +67,7 @@ namespace BAIby.Editor
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
                 throw new BuildFailedException("Install Web Build Support for this Unity editor.");
 
+            using var splash = new CreamSplash();
             var output = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "build", "WebTest"));
             var previousCompression = PlayerSettings.WebGL.compressionFormat;
             var previousFallback = PlayerSettings.WebGL.decompressionFallback;
@@ -126,6 +128,7 @@ namespace BAIby.Editor
             PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android, "BAIBY_PLAYTEST");
             EditorUserBuildSettings.buildAppBundle = false;
 
+            using var splash = new CreamSplash();
             var output = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "build", "Android", "BAIby.apk"));
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -139,6 +142,26 @@ namespace BAIby.Editor
                 throw new BuildFailedException($"Android test build failed: {report.summary.result}.");
 
             Debug.Log($"BAIby Android test APK written to {output}");
+        }
+
+        // Unity's start screen in the game's colours: its logo dark on cream, between the cream loading page
+        // (WebGLTemplates/BAIby) and the game. Once the build is done, the project gets its own settings back.
+        private sealed class CreamSplash : IDisposable
+        {
+            private readonly Color ground = PlayerSettings.SplashScreen.backgroundColor;
+            private readonly PlayerSettings.SplashScreen.UnityLogoStyle logo = PlayerSettings.SplashScreen.unityLogoStyle;
+
+            public CreamSplash()
+            {
+                PlayerSettings.SplashScreen.backgroundColor = new Color32(255, 241, 220, 255);
+                PlayerSettings.SplashScreen.unityLogoStyle = PlayerSettings.SplashScreen.UnityLogoStyle.DarkOnLight;
+            }
+
+            public void Dispose()
+            {
+                PlayerSettings.SplashScreen.backgroundColor = ground;
+                PlayerSettings.SplashScreen.unityLogoStyle = logo;
+            }
         }
     }
 }

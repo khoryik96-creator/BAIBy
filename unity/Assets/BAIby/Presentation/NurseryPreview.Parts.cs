@@ -39,7 +39,7 @@ namespace BAIby.Presentation
                     SoftShapes.Radius(grounds[i], Px(14));
                     Edge(grounds[i]);
                     // The whole height of the track and a little more: a finger is taller than the pill.
-                    grounds[i].raycastPadding = new Vector4(0, -12, 0, -12);
+                    grounds[i].raycastPadding = new Vector4(0, -16, 0, -16);
                     var button = cell.gameObject.AddComponent<Button>();
                     button.targetGraphic = grounds[i];
                     button.colors = Pressable();
@@ -160,7 +160,7 @@ namespace BAIby.Presentation
             public void ShowPrice(int stars, bool enough) => Show("Star", stars.ToString(), enough ? Fern : Cream, !enough);
         }
 
-        // A little tag on a card's top edge: a price, a level, "Special".
+        // A little tag on a card's top edge: a price, a level, a number of days.
         private static (Image Ground, Text Label, Image Star) Tag(string objectName, Transform card, string labelName)
         {
             var root = Box(objectName, card, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
@@ -188,9 +188,20 @@ namespace BAIby.Presentation
             rect.anchoredPosition = new Vector2(0, -2);
         }
 
+        // The crown on the corner of a special look: one from a pack the family doesn't have. It can still be tried on, so there
+        // is never a lock here, nor a price or a way to a shop. The word the crown stands for is there too, unseen.
+        private static GameObject CrownMark(string objectName, Transform card, string labelName)
+        {
+            var mark = ArtAt(objectName, card, "Crown", Vector2.one, new Vector2(-13, -7), 46);
+            mark.rectTransform.localRotation = Quaternion.Euler(0, 0, -14);
+            Label(labelName, mark.transform, "Special", 24, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero).enabled = false;
+            return mark.gameObject;
+        }
+
         // A button that shows its choice as a picture or a colour, with its name underneath.
         private sealed class PictureCaption
         {
+            private readonly GameObject crown;
             private readonly Image picture;
             private readonly Image swatch;
             private readonly Text caption;
@@ -212,10 +223,13 @@ namespace BAIby.Presentation
                 SoftShapes.Disc(swatch);
                 Edge(swatch);
                 swatch.gameObject.SetActive(false);
+                crown = CrownMark(button.name + " Special", button.transform, button.name + " Special Label");
+                crown.SetActive(false);
             }
 
-            public void Show(string text, Sprite sprite, Color? colour)
+            public void Show(string text, Sprite sprite, Color? colour, bool special = false)
             {
+                crown.SetActive(special);
                 caption.text = text;
                 picture.sprite = sprite;
                 picture.enabled = sprite != null && colour == null;

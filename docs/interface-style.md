@@ -106,12 +106,17 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   (someone's face), `StarChip` (the stars to spend).
 - **Pages:** `Page` is a full screen on Cream that scrolls under its `PageHead`; `TabBar` is the row of tabs with icons
   and names.
-- A premium look that is not owned carries a small Butter **Special** tag where an earned look shows its days. Tapping it
-  previews the item, and the sheet's line names the pack and Grown-ups. Never a price, a lock icon or a shop link in a
-  picker.
+- **Special looks** (`CrownMark`): a premium look that is not owned wears a small crown on its corner, where an earned look
+  has a tag with its days. Tapping it previews the item, and the sheet's line names the pack and Grown-ups. Never a price,
+  a lock icon or a shop link in a picker.
+- **Health** (`HealthBubble`): a cream disc beside the head with a picture of what is the matter: a drop, a thermometer or
+  the medicine bottle. The speech bubble takes the other side.
 
 ## Layout
 
+- **Loading** (`WebGLTemplates/BAIby`): the web page waits on Cream with the toy-block logo and an outlined bar, and offers
+  **Try again** if the game cannot open. Unity's own start screen has the same ground (`BuildPreview.CreamSplash`). In a
+  wide window the game is a column with an outline down both sides.
 - **Main menu:** Home, Journey, Wish and Shop on a bar at the bottom of those pages. A pink dot marks a badge to claim, a
   room to build or a free wish. A sheet opened from a page lies over it, so closing it leads back there.
 - **A room** fills the screen, with one sheet at the bottom. At the top: the house (Home), the name plate (name, day and

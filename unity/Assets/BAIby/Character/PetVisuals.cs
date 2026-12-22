@@ -12,9 +12,9 @@ namespace BAIby.Character
     // pose is built when it is first needed, and decoded art is not kept between builds. Missing or
     // broken art logs a warning and shows a calm placeholder shape instead of the pet.
     //
-    // The health axis (care slice 7) shows as a small bubble over the pet, drawn from soft shapes like the baby's: a
-    // sniffle drop when it is under the weather, a thermometer when it is sick (it rests in its rest pose too), a capsule
-    // while it recovers. A shy skill (a setback) turns play (wand or wheel) into a quiet rest instead.
+    // The health axis (care slice 7) shows as a small bubble over the pet, the same as the baby's (HealthBubble): a drop
+    // when it is under the weather, a thermometer when it is sick (it rests in its rest pose too), the medicine while it
+    // recovers. A shy skill (a setback) turns play (wand or wheel) into a quiet rest instead.
     //
     // A dog (P3) trots on a walk, bounds after the ball, settles in its basket for a rest, and gives a reunion welcome:
     // happy bounces whose number and height grow with the time away (PetReunion).
@@ -153,14 +153,9 @@ namespace BAIby.Character
         private int reunionBounces;
         private float reunionHeight;
         private bool shy;
-        private Sprite disc;
-        private Transform badge;
-        private SpriteRenderer sniffle;
-        private SpriteRenderer thermometer;
-        private SpriteRenderer thermometerFill;
-        private SpriteRenderer thermometerBulb;
-        private SpriteRenderer capsuleWarm;
-        private SpriteRenderer capsuleLight;
+        private HealthBubble healthBubble;
+        // Which side of the pet the bubble is on: -1 its left, 1 its right, between them while it crosses over.
+        private float healthSide = -1;
         private readonly List<Object> habitatAssets = new List<Object>();
         private SpriteRenderer habitatBack;
         private SpriteRenderer habitatFront;
@@ -329,6 +324,14 @@ namespace BAIby.Character
                 return false;
             width = Mathf.Abs(b.Value.x - a.Value.x);
             return width > 1;
+        }
+
+        // How high on screen the floor is (pixels from the bottom), for what the interface stands beside the pet.
+        public bool TryGetFloorScreenY(out float y)
+        {
+            var floor = room == null || !gameObject.activeInHierarchy ? (Vector3?)null : room.ToScreen(new Vector3(0, floorY, 0));
+            y = floor.HasValue ? floor.Value.y : 0;
+            return floor.HasValue;
         }
 
         private readonly List<Bounds> standing = new List<Bounds>();
@@ -696,12 +699,8 @@ namespace BAIby.Character
                 DropQueuedMove();
             }
 
-            var shown = health != CareCondition.Well;
-            if (badge.gameObject.activeSelf != shown)
-                badge.gameObject.SetActive(shown);
-            sniffle.enabled = health == CareCondition.UnderTheWeather;
-            thermometer.enabled = thermometerFill.enabled = thermometerBulb.enabled = health == CareCondition.Sick;
-            capsuleWarm.enabled = capsuleLight.enabled = health == CareCondition.Recovering;
+            healthBubble.Show(health == CareCondition.UnderTheWeather ? 1 : 0, health == CareCondition.Sick ? 1 : 0,
+                health == CareCondition.Recovering ? 1 : 0);
         }
 
         // A short body cue for a care action. A nap blends into the rest pose for a while.
@@ -1193,7 +1192,7 @@ namespace BAIby.Character
             habitatBack.enabled = habitatFront.enabled = habitatHaze.enabled = habitatCastle.enabled = false;
             machines = new HelperMachines(transform, generatedAssets);
             homeProps = new HomeProps(transform, generatedAssets);
-            BuildBadge();
+            healthBubble = new HealthBubble("Pet", transform, 10, generatedAssets);
             catWalk = new CatWalk(this, transform, 1);
         }
 
@@ -1285,30 +1284,6 @@ namespace BAIby.Character
                 Destroy(asset);
             habitatAssets.Clear();
             habitatFor = null;
-        }
-
-        // The health bubble, from soft discs: a white bubble with a sniffle drop, a thermometer or a capsule.
-        private void BuildBadge()
-        {
-            disc = Disc();
-            badge = new GameObject("Pet health badge").transform;
-            badge.SetParent(transform, false);
-            Part("Pet health bubble", new Color32(255, 255, 255, 235), 10, Vector2.zero, new Vector2(.62f, .56f));
-            sniffle = Part("Pet sniffle drop", new Color32(126, 176, 222, 255), 11, new Vector2(0, -.02f), new Vector2(.17f, .23f));
-            thermometer = Part("Pet thermometer", new Color32(236, 228, 222, 255), 11, new Vector2(0, .04f), new Vector2(.10f, .36f));
-            thermometerFill = Part("Pet thermometer fill", new Color32(226, 112, 112, 255), 12, new Vector2(0, -.02f), new Vector2(.05f, .22f));
-            thermometerBulb = Part("Pet thermometer bulb", new Color32(226, 112, 112, 255), 12, new Vector2(0, -.13f), new Vector2(.15f, .15f));
-            capsuleWarm = Part("Pet capsule warm", new Color32(232, 150, 111, 255), 11, new Vector2(-.06f, 0), new Vector2(.19f, .17f));
-            capsuleLight = Part("Pet capsule light", new Color32(251, 240, 207, 255), 12, new Vector2(.06f, 0), new Vector2(.19f, .17f));
-            badge.gameObject.SetActive(false);
-        }
-
-        private SpriteRenderer Part(string name, Color32 color, int order, Vector2 position, Vector2 size)
-        {
-            var part = AddLayer(badge, name, disc, color, order);
-            part.transform.localPosition = position;
-            part.transform.localScale = new Vector3(size.x, size.y, 1);
-            return part;
         }
 
         private void EnsureSprites()
@@ -2120,12 +2095,15 @@ namespace BAIby.Character
             shade.transform.localPosition = new Vector3(ground, floorY - .03f, 0);
             shade.transform.localScale = new Vector3(Mathf.Max(.4f, shadeWidth), .34f, 1);
 
-            // The health bubble floats above the pet's head, a little lower when it rests.
-            if (badge.gameObject.activeSelf)
+            // The health bubble floats above the pet's head, a little lower when it rests, on the side its words leave free
+            // (NurseryPreview.PlaceFeeling), and inside the room.
+            if (condition != CareCondition.Well)
             {
                 var height = PoseHeight() * scale * Mathf.Lerp(1f, .78f, resting);
                 var width = PoseWidth() * scale;
-                badge.localPosition = new Vector3(ground + width * .32f,
+                var reach = visibleWidth * .5f - HealthBubble.Reach;
+                healthSide = Mathf.MoveTowards(healthSide, ground > visibleWidth * .1f ? 1 : -1, Time.unscaledDeltaTime * 5);
+                healthBubble.Root.localPosition = new Vector3(Mathf.Clamp(ground + healthSide * width * .32f, -reach, reach),
                     floorY + lift + height + .18f + Mathf.Sin(now * 1.8f) * .03f, 0);
             }
         }
@@ -3039,33 +3017,6 @@ namespace BAIby.Character
             if (restSprite != null)
                 return restSprite.bounds.size.y / .78f;
             return awake.sprite == null ? 3f : awake.sprite.bounds.size.y;
-        }
-
-        // A soft disc one unit across, centered, for the health bubble.
-        private Sprite Disc()
-        {
-            const int size = 48;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            texture.wrapMode = TextureWrapMode.Clamp;
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = (x + .5f) / size - .5f;
-                    float dy = (y + .5f) / size - .5f;
-                    float alpha = Mathf.Clamp01((.5f - Mathf.Sqrt(dx * dx + dy * dy)) * size);
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255));
-                }
-            }
-
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size, 0,
-                SpriteMeshType.FullRect, Vector4.zero, false);
-            generatedAssets.Add(sprite);
-            generatedAssets.Add(texture);
-            return sprite;
         }
 
         private double RuntimeScale() => RuntimeScale(look?.Stage ?? PetStage.Young);

@@ -296,7 +296,7 @@ namespace BAIby.Presentation
             petAdoption.NameField.text = string.Empty;
             view = HouseholdView.PetAdoption;
             ShowPetAdoptionPage(2);
-            petAdoption.Introduce($"Your {BreedName(result.Breed)} is ready to come home. What will you call them?");
+            petAdoption.Introduce($"Your {BreedName(result.Breed)} is ready to come home!");
         }
 
         // The welcome can wait: a free pet from Little Paws Rescue instead.

@@ -340,7 +340,7 @@ namespace BAIby.Presentation
             {
                 Feedback.text = household.OwnsAnyHelper ? string.Empty
                     : playtest == null ? "Helpers are coming to the app stores later."
-                    : "This test build has no shop and nothing is bought.";
+                    : "In this test build, adding them is free.";
                 // Short enough to read at phone size: what helpers are, what never changes. Each room's Routine sheet
                 // names its own helpers (the Sitter, an auto-feeder, a ball launcher...).
                 detail.text = copy;

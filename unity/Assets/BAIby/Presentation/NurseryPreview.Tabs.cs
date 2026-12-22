@@ -90,7 +90,7 @@ namespace BAIby.Presentation
                 var inTab = TabOf(tile) == roomTab;
                 SetTileShown(tile, inTab);
                 if (inTab && tile.gameObject.activeSelf)
-                    shown.Add((tile, tile == wide ? 1.6f : 1));
+                    shown.Add((tile, tile == wide ? 1.4f : 1));
             }
 
             return shown;
@@ -118,7 +118,7 @@ namespace BAIby.Presentation
             if (rows == 1)
             {
                 // Five tiles stand closer, so each is still wide enough for its name.
-                PlaceTileRow(tiles, 0, tiles.Count, 0, tile, tiles.Count > 4 ? Mathf.Min(gap, 16) : gap);
+                PlaceTileRow(tiles, 0, tiles.Count, 0, tile, tiles.Count > 4 ? Mathf.Min(gap, 12) : gap);
             }
             else
             {

@@ -495,7 +495,7 @@ namespace BAIby.Tests
                 "a Doctor tile joins the care tiles");
             Assert.That(CareTiles(view.gameObject), Is.EqualTo(5));
             yield return new WaitForSecondsRealtime(1f);
-            Assert.That(Child<SpriteRenderer>(view.gameObject, "Sniffle drop").enabled, Is.True);
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Baby health drop").enabled, Is.True);
 
             // Fifteen minutes into the visit, Health below 30 makes the baby sick.
             clock = clock.AddMinutes(21);
@@ -505,7 +505,7 @@ namespace BAIby.Tests
             Assert.That(Reaction(view.gameObject), Does.Contain("too poorly"));
             yield return new WaitForSecondsRealtime(1f);
             Assert.That(Child<SpriteRenderer>(view.gameObject, "Health blanket").enabled, Is.True);
-            Assert.That(Child<SpriteRenderer>(view.gameObject, "Fever thermometer").enabled, Is.True);
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Baby health thermometer").enabled, Is.True);
 
             Tap(view.gameObject, "Doctor");
             Assert.That(Child<RectTransform>(view.gameObject, "Doctor Panel").gameObject.activeInHierarchy, Is.True);
@@ -939,7 +939,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Pet care Wand");
             Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("too poorly"));
             yield return new WaitForSecondsRealtime(1f);
-            Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet thermometer").enabled, Is.True);
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet health thermometer").enabled, Is.True);
             Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet rest artwork").color.a, Is.GreaterThan(0.5f),
                 "a sick cat rests");
 

@@ -146,6 +146,8 @@ namespace BAIby.Presentation
                 return;
             petStage.PropScreenRects(presentProps);
             var spot = presentSpot.Value;
+            // The room moves up and down with its sheet, and the present stays on its floor.
+            spot.y = PresentFloor(pet);
             var clear = PresentClear(pet);
             var gap = spot.x - pet.center.x;
             if (Mathf.Abs(gap) < clear || OnProp(spot.x, spot.y))
@@ -160,8 +162,9 @@ namespace BAIby.Presentation
 
                 spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f),
                     ScreenPx(240) * Time.unscaledDeltaTime);
-                presentSpot = spot;
             }
+
+            presentSpot = spot;
 
             // Whatever is left over (the pet passing right by, a big pet on a narrow screen): the box goes see-through
             // while it is over the pet, so it never hides the pet.
@@ -170,6 +173,10 @@ namespace BAIby.Presentation
             var body = Rect.MinMaxRect(pet.xMin + pet.width * 0.15f, pet.yMin, pet.xMax - pet.width * 0.15f, pet.yMax - pet.height * 0.1f);
             presentFade.alpha = Mathf.MoveTowards(presentFade.alpha, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
         }
+
+        // How high on screen a present's middle is while it stands on the floor by the pet's feet.
+        private float PresentFloor(Rect pet) => Mathf.Clamp((petStage.TryGetFloorScreenY(out var floor) ? floor : pet.yMin) + ScreenPx(40),
+            Screen.height * 0.34f, Screen.height * 0.78f);
 
         // How far from the pet's middle (its body, TryGetBodyScreenRect) the present stands so it is beside the pet, not on it.
         private static float PresentClear(Rect pet) => pet.width * 0.42f + ScreenPx(44);
@@ -198,7 +205,7 @@ namespace BAIby.Presentation
             presentWantsPet = state != null && state.Species != Species.Fish;
             if (state != null && state.Species != Species.Fish && petStage != null && petStage.TryGetBodyScreenRect(out var pet))
             {
-                var y = Mathf.Clamp(pet.yMin + pet.height * 0.08f + ScreenPx(28), Screen.height * 0.34f, Screen.height * 0.78f);
+                var y = PresentFloor(pet);
                 // On the far side of the pet, at the first spot along the floor that is clear of the pet and the machines.
                 petStage.PropScreenRects(presentProps);
                 var far = pet.center.x < Screen.width * 0.5f ? 1 : -1;

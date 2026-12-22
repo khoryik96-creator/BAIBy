@@ -335,10 +335,7 @@ namespace BAIby.Presentation
                 petLines.SetActive(false);
                 pages.SetActive(true);
                 heading.text = $"{state.Name}'s journal";
-                this.state.text = resting == true
-                    ? $"{state.Name} is resting. They're safe, and their needs don't drop while they rest."
-                    : resting == false ? $"{state.Name} is awake in their room."
-                    : "Memories, stickers and hard days, all in one place.";
+                ShowState(state.Name, resting);
                 var stage = StageTitle(HouseholdRules.StageOf(state));
                 var rhythm = bonding?.Rhythm ?? 0;
                 summary.text = $"{DayWord(JournalRules.DayOf(state.Age))} · {stage} · Bond {Mathf.RoundToInt((float)state.Bond)}" +
@@ -360,14 +357,20 @@ namespace BAIby.Presentation
                 petLines.SetActive(false);
                 pages.SetActive(true);
                 heading.text = $"{pet.Name}'s journal";
-                state.text = resting == true
-                    ? $"{pet.Name} is resting. They're safe, and their needs don't drop while they rest."
-                    : resting == false ? $"{pet.Name} is awake in their room."
-                    : "Milestones, photos and hard days, all in one place.";
+                ShowState(pet.Name, resting);
                 var rhythm = bonding?.Rhythm ?? 0;
                 summary.text = $"{DayWord(JournalRules.DayOf(pet.Age))} · {PetStageTitle(pet.Species, pet.Stage)} · " +
                     $"Bond {Mathf.RoundToInt((float)pet.Bond)} · Rhythm {rhythm} {(rhythm == 1 ? "day" : "days")}";
                 ShowTab(0);
+            }
+
+            // Opened from Home, the journal says whether its owner is up; opened from Growth, that line has no work to do and
+            // the summary takes its place.
+            private void ShowState(string name, bool? resting)
+            {
+                state.text = resting == null ? string.Empty
+                    : resting.Value ? $"{name} is resting, safe and sound." : $"{name} is awake in their room.";
+                PlaceFromTop(summary.rectTransform, 0, 1, resting == null ? 100 : 120, resting == null ? 140 : 156, 4, 4);
             }
 
             private void ShowTab(int index)

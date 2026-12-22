@@ -397,8 +397,8 @@ namespace BAIby.Presentation
 
                 var owned = playtest.Owns(ProductIds.HomeRooms2);
                 heading.text = "Playtest unlocks";
-                detail.text = $"This test build has no shop, and nothing is bought. Your home has {household.Capacity} rooms. " +
-                    "Add or remove the two extra rooms to try the household and resting flow.";
+                detail.text = $"Your home has {household.Capacity} rooms. In this test build two more are free: add them to try a bigger " +
+                    "family, or remove them to see who rests.";
                 toggleLabel.text = owned ? "Remove test rooms" : "Add 2 test rooms";
             }
         }
@@ -480,7 +480,7 @@ namespace BAIby.Presentation
                 SetSheetHeight(content, top + 148);
                 Feedback.text = string.Empty;
                 detail.text = household.HasResting
-                    ? $"Your home has {household.Capacity} rooms. Little ones beyond them are resting and safe."
+                    ? $"{household.Capacity} rooms. The others are resting, safe and sound."
                     : $"Your home has {household.Capacity} rooms." + (playtestOn ? " Playtest unlocks are on." : string.Empty);
             }
         }
@@ -509,7 +509,7 @@ namespace BAIby.Presentation
                 Root = content.parent.gameObject;
                 this.photoSprite = photoSprite;
                 (heading, Close) = SheetTitle("Journal Heading", content, "", "Close journal", close);
-                state = SheetNote("Journal Status", content, 90, 122);
+                state = SheetNote("Journal Status", content, 84, 120);
                 // A pet's journal is a page of lines; a baby's has tabs and pages (NurseryPreview.Journal.cs).
                 var lines = Box("Journal Pet Lines", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 petLines = lines.gameObject;

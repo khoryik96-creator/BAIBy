@@ -8,7 +8,9 @@ namespace BAIby.Presentation
     // its ground turns yellow, and a "!" sits on its corner when its need is really low.
     public sealed class TileFace : MonoBehaviour
     {
-        private const float Side = 14;
+        // How far a tile's names keep from its edge, outline included.
+        public const float Side = 11;
+        private const float BarSide = 14;
         private const float BarHeight = 22;
         private const float DetailHeight = 33;
 
@@ -66,18 +68,18 @@ namespace BAIby.Presentation
             var y = roomy ? 18f : 14f;
             if (Need != null)
             {
-                Row(Need, y, BarHeight, Side);
+                Row(Need, y, BarHeight, BarSide);
                 y += BarHeight + (roomy ? 5 : 2);
             }
 
             if (Detail != null && Detail.gameObject.activeSelf)
             {
-                Row(Detail.rectTransform, y - 4, DetailHeight, 6);
+                Row(Detail.rectTransform, y - 4, DetailHeight, Side);
                 y += DetailHeight - 4;
             }
 
             var captionHeight = roomy ? 40f : 34f;
-            Row(Caption.rectTransform, y, captionHeight, 6);
+            Row(Caption.rectTransform, y, captionHeight, Side - 2);
             y += captionHeight;
             var room = height - y - 12;
             var size = Mathf.Max(24, Mathf.Min(MaxArt, Mathf.Min(room, width - 20)));

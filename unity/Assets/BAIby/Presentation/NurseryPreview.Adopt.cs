@@ -26,7 +26,7 @@ namespace BAIby.Presentation
         private PetBreed draftBreed = PetBreed.DomesticShorthair;
         private PetCoat draftCoat = PetCoat.Ginger;
         // What the new pet wears: a collar in an outfit accent by default, so it can match a baby's outfit. The bandana,
-        // the bow and three more colours come with "Cat bandanas & bows"; locked ones carry "Special" and preview only.
+        // the bow and three more colours come with "Cat bandanas & bows"; locked ones carry a crown and preview only.
         private PetAccessory draftWear = PetAccessory.Collar;
         private Outfit draftAccent = Outfit.Sage;
 
@@ -187,9 +187,8 @@ namespace BAIby.Presentation
                 !Owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, look.Accessory));
             var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(Owned, look.AccessoryAccent);
             petAdoption.ShowName(SpeciesName(draftSpecies), $"{BreedName(draftBreed)} · {CoatName(draftBreed, draftCoat)}");
-            petAdoption.ShowWear(CanWear(draftBreed), WearName(look) + (wearLocked ? " · Special" : string.Empty),
-                WearPortrait(look, PetStage.Young), OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty),
-                AccentColor(look.AccessoryAccent), look.Accessory != PetAccessory.None);
+            petAdoption.ShowWear(CanWear(draftBreed), (WearName(look), wearLocked), WearPortrait(look, PetStage.Young),
+                (OutfitName(look.AccessoryAccent), colourLocked), AccentColor(look.AccessoryAccent), look.Accessory != PetAccessory.None);
             var locked = CosmeticCatalog.LockedPack(look, Owned);
             if (locked != null)
                 petAdoption.Feedback.text = CosmeticCatalog.LockedLine(locked);

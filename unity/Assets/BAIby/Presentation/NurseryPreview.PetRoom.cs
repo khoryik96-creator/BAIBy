@@ -780,9 +780,7 @@ namespace BAIby.Presentation
                 pages.SetActive(false);
                 petLines.SetActive(true);
                 heading.text = $"{pet.Name}'s journal";
-                state.text = resting
-                    ? $"{pet.Name} is resting. They're safe, and their needs don't drop while they rest."
-                    : $"{pet.Name} is awake in their room.";
+                state.text = resting ? $"{pet.Name} is resting, safe and sound." : $"{pet.Name} is awake in their room.";
                 var days = (int)pet.Age.TotalDays;
                 var stage = PetStageTitle(pet.Species, pet.Stage);
                 age.text = days == 1 ? $"1 day old · {stage}" : $"{days} days old · {stage}";

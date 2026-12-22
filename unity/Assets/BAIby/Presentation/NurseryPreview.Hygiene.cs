@@ -23,7 +23,7 @@ namespace BAIby.Presentation
                 SheetTitle("Hygiene Heading", content, "Wash up", "Close hygiene", close);
                 ChangeDiaper = ChoiceRow(content, "Change diaper", "All clean again. Wipe it, or a quick change", "Diaper", 92, 118,
                     changeDiaper);
-                ChoiceRow(content, "Bath time", "Cleanliness +45  ·  Comfort +30  ·  Uses 8 Energy", "Tub", 226, 118, bath);
+                ChoiceRow(content, "Bath time", "Clean +45  ·  Comfort +30  ·  Energy -8", "Tub", 226, 118, bath);
                 Feedback = SheetNote("Hygiene Feedback", content, 354, Height);
                 SetSheetHeight(content, Height);
                 Root.SetActive(false);

@@ -77,6 +77,7 @@ namespace BAIby.Presentation
         private void BuildHeadingChips(RectTransform heading)
         {
             switchChip = Chunk("Switch companion", heading, SwitchToNext, Paper);
+            switchChip.image.raycastPadding += new Vector4(-6, 0, -6, 0);
             var window = Box("Switch Window", switchChip.transform, Vector2.zero, Vector2.one, new Vector2(10, 9), new Vector2(-10, -9));
             window.gameObject.AddComponent<RectMask2D>();
             switchFace = Surface(Box("Switch Face", window, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-46, -92),
@@ -916,6 +917,7 @@ namespace BAIby.Presentation
                 var wake = ActionButton("Wake " + companion.Name, row.Button.transform, 1, 1, 0, 0, () => game.AskWake(slot), Fern, Ink);
                 wake.GetComponentInChildren<Text>().text = "Wake";
                 Place((RectTransform)wake.transform, new Vector2(1, 0.5f), new Vector2(-14, 3), new Vector2(136, 66));
+                wake.image.raycastPadding += new Vector4(-8, -6, -14, -10);
                 return row.Button;
             }
 
