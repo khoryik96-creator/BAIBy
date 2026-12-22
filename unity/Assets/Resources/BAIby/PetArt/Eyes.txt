@@ -12,8 +12,8 @@ Cat/DomesticShorthair/GrownAwake 195 130 233 168 281 122 319 160 brow=208,111,29
 Cat/DomesticShorthair/YoungAwake 164 250 208 294 262 234 306 278 brow=175,227,277,211
 Cat/MaineCoon/GrownAwake 150 136 198 198 232 138 278 198 most=1.15
 Cat/MaineCoon/YoungAwake 98 226 162 298 206 224 270 298 most=1.15
-Cat/Ragdoll/GrownAwake 137 153 195 216 247 153 304 217 most=1.45
-Cat/Ragdoll/YoungAwake 129 187 188 252 243 187 301 252 most=1.45
+Cat/Ragdoll/GrownAwake 137 153 195 216 247 153 304 217 most=1.6
+Cat/Ragdoll/YoungAwake 129 187 188 252 243 187 301 252 most=1.6
 Cat/RussianBlue/GrownAwake 129 133 195 185 236 133 283 185
 Cat/RussianBlue/YoungAwake 101 164 187 230 240 164 301 230
 Cat/Siamese/GrownAwake 156 140 194 177 233 141 277 177
@@ -164,18 +164,18 @@ Cat/MaineCoon/Brown/Overgrown/YoungAwake 120 211 175 272 211 208 267 272 most=1.
 Cat/MaineCoon/Red/Fluffy/YoungAwake 93 224 156 293 202 221 264 293 most=1.15
 Cat/MaineCoon/Red/Overgrown/YoungAwake 105 207 164 273 202 206 260 273 most=1.15
 Cat/MaineCoon/Silver/Overgrown/YoungAwake 117 214 174 278 212 212 269 278 most=1.15
-Cat/Ragdoll/Blue/Fluffy/GrownAwake 146 154 201 214 249 154 303 215 most=1.45
-Cat/Ragdoll/Blue/Overgrown/GrownAwake 154 148 208 207 247 148 302 208 most=1.45
-Cat/Ragdoll/Lilac/Fluffy/GrownAwake 143 150 202 214 253 149 312 215 most=1.45
-Cat/Ragdoll/Lilac/Overgrown/GrownAwake 148 150 204 211 251 150 307 213 most=1.45
-Cat/Ragdoll/Seal/Fluffy/GrownAwake 136 150 194 213 251 150 308 214 most=1.45
-Cat/Ragdoll/Seal/Overgrown/GrownAwake 150 145 205 205 247 145 301 206 most=1.45
-Cat/Ragdoll/Blue/Fluffy/YoungAwake 132 178 187 238 246 178 300 238 most=1.45
-Cat/Ragdoll/Blue/Overgrown/YoungAwake 123 167 178 228 231 166 286 228 most=1.45
-Cat/Ragdoll/Lilac/Fluffy/YoungAwake 129 185 186 249 243 185 299 249 most=1.45
-Cat/Ragdoll/Lilac/Overgrown/YoungAwake 125 171 182 234 234 171 290 234 most=1.45
-Cat/Ragdoll/Seal/Fluffy/YoungAwake 124 183 181 247 241 182 297 246 most=1.45
-Cat/Ragdoll/Seal/Overgrown/YoungAwake 123 167 179 229 236 168 290 228 most=1.45
+Cat/Ragdoll/Blue/Fluffy/GrownAwake 146 154 201 214 249 154 303 215 most=1.6
+Cat/Ragdoll/Blue/Overgrown/GrownAwake 154 148 208 207 247 148 302 208 most=1.6
+Cat/Ragdoll/Lilac/Fluffy/GrownAwake 143 150 202 214 253 149 312 215 most=1.6
+Cat/Ragdoll/Lilac/Overgrown/GrownAwake 148 150 204 211 251 150 307 213 most=1.6
+Cat/Ragdoll/Seal/Fluffy/GrownAwake 136 150 194 213 251 150 308 214 most=1.6
+Cat/Ragdoll/Seal/Overgrown/GrownAwake 150 145 205 205 247 145 301 206 most=1.6
+Cat/Ragdoll/Blue/Fluffy/YoungAwake 132 178 187 238 246 178 300 238 most=1.6
+Cat/Ragdoll/Blue/Overgrown/YoungAwake 123 167 178 228 231 166 286 228 most=1.6
+Cat/Ragdoll/Lilac/Fluffy/YoungAwake 129 185 186 249 243 185 299 249 most=1.6
+Cat/Ragdoll/Lilac/Overgrown/YoungAwake 125 171 182 234 234 171 290 234 most=1.6
+Cat/Ragdoll/Seal/Fluffy/YoungAwake 124 183 181 247 241 182 297 246 most=1.6
+Cat/Ragdoll/Seal/Overgrown/YoungAwake 123 167 179 229 236 168 290 228 most=1.6
 Cat/RussianBlue/Blue/Fluffy/GrownAwake 121 132 184 180 223 131 269 180
 Cat/RussianBlue/Blue/Overgrown/GrownAwake 115 132 177 181 215 132 261 181
 Cat/RussianBlue/Blue/Fluffy/YoungAwake 97 153 179 215 231 153 289 216
