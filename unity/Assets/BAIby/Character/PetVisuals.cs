@@ -2223,11 +2223,21 @@ namespace BAIby.Character
         {
             float duration = kind == Routine.Dog ? DogMotion.Duration(dogKind) : CatMoment.Duration(MomentOf(kind));
             float min = float.MaxValue, max = float.MinValue;
+            // A butterfly flutters ahead of the pet, so the pet faces the open side of the room: for one asked for (which
+            // may squeeze) the flight must fit too; for one of its own, it at least tries facing the room's middle first.
+            bool butterfly = kind == Routine.Butterfly || kind == Routine.Dog && dogKind == DogMotion.Kind.Butterfly;
+            bool flightFits = butterfly && squeeze;
             for (float t = 0; t <= duration + .001f; t += .1f)
             {
                 float at = MomentX(kind, t);
                 min = Mathf.Min(min, at);
                 max = Mathf.Max(max, at);
+                if (flightFits)
+                {
+                    float prop = kind == Routine.Dog ? SampleDog(t).PropX : SampleMoment(kind, t).PropX;
+                    min = Mathf.Min(min, prop);
+                    max = Mathf.Max(max, prop);
+                }
             }
 
             float start = MomentX(kind, 0);
@@ -2239,7 +2249,8 @@ namespace BAIby.Character
             // Where it ends, the front drawing takes over (a tap, care): that spot stays within the walk about's range, or
             // no further out than the pet already is (a dog by the side of the room still runs for its ball and comes back).
             float walk = Mathf.Max(WalkRange() * visibleWidth, Mathf.Abs(sideShownX - sideHome) + .001f);
-            foreach (var left in new[] { sideLeft, !sideLeft })
+            bool first = butterfly ? sideShownX > sideHome : sideLeft;
+            foreach (var left in new[] { first, !first })
             {
                 float sign = left ? -1 : 1;
                 // The share of its ground it can cover this way: all of it, or for one asked for, what the room allows.
@@ -2437,8 +2448,11 @@ namespace BAIby.Character
                     PetTrick.DogPeekaboo => DogMotion.Kind.Wash,
                     _ => DogMotion.Kind.Greet,
                 };
+                // Without room for it: a lively run (zoomies, the ball) becomes a play bow, anything else a hello.
                 if (motionFor != null && !FitMoment(Routine.Dog, true))
-                    dogKind = DogMotion.Kind.Greet;
+                    dogKind = dogKind == DogMotion.Kind.Zoomies || dogKind == DogMotion.Kind.Fetch
+                        ? DogMotion.Kind.Play
+                        : DogMotion.Kind.Greet;
                 if (motionFor != null && FitMoment(Routine.Dog, true))
                 {
                     lastDogKind = dogKind;
@@ -2473,6 +2487,14 @@ namespace BAIby.Character
                 _ => Routine.Stretch,
             };
             bool fitted = IsMoment(pick) && catWalk.HasMoments && motionFor != null && FitMoment(pick, true);
+            // Zoomies on a screen too narrow for the run: it chases its tail on the spot instead.
+            if (IsMoment(pick) && !fitted && pick == Routine.Zoomies && catWalk.HasMoments && motionFor != null &&
+                FitMoment(Routine.TailChase, true))
+            {
+                pick = Routine.TailChase;
+                fitted = true;
+            }
+
             if (IsMoment(pick) && !fitted)
                 pick = Routine.Stretch;
             if (catActivity == null && !IsMoment(pick))
