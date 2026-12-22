@@ -64,6 +64,12 @@ static class FriendChecks
                         $"no friend shares the companion's name ({species}, {own}): {first} / {second}");
                 }
 
+                // The first friend sharing the companion's name moves; the second keeps theirs (unless the two were
+                // given one name to begin with, when the second had already moved).
+                var raw = typeof(Friends).GetMethod("RawName", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                if ((string)raw.Invoke(null, new object[] { seed, 0, species }) != (string)raw.Invoke(null, new object[] { seed, 1, species }))
+                    Ensure(Friends.NameOf(seed, 1, species, a) == Friends.NameOf(seed, 1, species),
+                        $"the other friend keeps their name ({species}, seed {seed}, {a})");
                 Ensure(Friends.NameOf(seed, 0, species) != Friends.NameOf(seed, 1, species),
                     $"a companion's two friends have different names ({species}, seed {seed})");
                 Ensure(Friends.NameOf(seed, 0, species, "Zzyzx") == Friends.NameOf(seed, 0, species) &&

@@ -280,9 +280,12 @@ namespace BAIby.Character
             var bounds = sideView && catWalk.IsHd ? catWalk.CellBounds() : shown.bounds;
             if (!sideView && shown == rest && restDrawn.width > 0 && restDrawn.height > 0)
             {
-                var low = room.ToScreen(new Vector3(bounds.min.x + bounds.size.x * restDrawn.xMin,
+                // (lying down facing the other way, the drawing is mirrored)
+                bool mirrored = rest.transform.lossyScale.x < 0;
+                float from = mirrored ? 1 - restDrawn.xMax : restDrawn.xMin, to = mirrored ? 1 - restDrawn.xMin : restDrawn.xMax;
+                var low = room.ToScreen(new Vector3(bounds.min.x + bounds.size.x * from,
                     bounds.min.y + bounds.size.y * restDrawn.yMin, 0));
-                var high = room.ToScreen(new Vector3(bounds.min.x + bounds.size.x * restDrawn.xMax,
+                var high = room.ToScreen(new Vector3(bounds.min.x + bounds.size.x * to,
                     bounds.min.y + bounds.size.y * restDrawn.yMax, 0));
                 if (!low.HasValue || !high.HasValue)
                     return false;
@@ -491,6 +494,7 @@ namespace BAIby.Character
             pendingTrickAt = Time.unscaledTime;
             pendingTrickWait = 2f;
             idleMove = IdleMove.None;
+            hopOnArrival = false;
             return true;
         }
 
@@ -530,6 +534,7 @@ namespace BAIby.Character
             pendingTrickAt = Time.unscaledTime;
             pendingTrickWait = SideReady ? 6f : 12f;
             idleMove = IdleMove.None;
+            hopOnArrival = false;
             return true;
         }
 
@@ -2074,7 +2079,10 @@ namespace BAIby.Character
                 EndRoutine();
                 // With no room to run for it, a play bow at the ball instead, or at least a hello.
                 if (motionFor != null && FitDog(AskedShare, DogMotion.Kind.Fetch, DogMotion.Kind.Play, DogMotion.Kind.Greet))
+                {
+                    lastDogKind = dogKind;
                     Begin(Routine.Dog, now);
+                }
                 else
                     sideHoldUntil = now + 2.5f;
             }
@@ -2090,8 +2098,11 @@ namespace BAIby.Character
             {
                 var trick = pendingTrick.Value;
                 pendingTrick = null;
-                // It stops where it is to do it (a walk about under way would slide it along the floor).
-                idleMove = IdleMove.None;
+                // It stops where it is to do it (a walk about under way would slide it along the floor), unless it is
+                // making room for a visiting cat, which the move rides along on.
+                if (!Crowded())
+                    idleMove = IdleMove.None;
+                hopOnArrival = false;
                 EndRoutine();
                 StartTrick(trick, now);
             }
@@ -2359,6 +2370,14 @@ namespace BAIby.Character
                 if (Mathf.Min(a, b) < lo - .001f || Mathf.Max(a, b) > hi + .001f || Mathf.Abs(stop - sideHome) > walk)
                     continue;
                 float flight = butterfly ? FlightShare(kind, duration, origin, sign, start, share, unit) : 1;
+                // A shorter run leaves its flight more room (a dog leaps toward where its butterfly flies). The run
+                // stays inside the floor and the walk range at a smaller share, since it was inside at the larger one.
+                while (butterfly && flight < LeastFlight && share - .05f >= least)
+                {
+                    share -= .05f;
+                    flight = FlightShare(kind, duration, origin, sign, start, share, unit);
+                }
+
                 if (butterfly && (flight < LeastFlight || flight <= bestFlight))
                     continue;
                 momentOrigin = origin;
@@ -2392,8 +2411,8 @@ namespace BAIby.Character
             return cat.Prop != CatMoment.Item.None;
         }
 
-        // How near the pet a butterfly flies so it stays on screen: 1 as drawn, less to bring it in (its gap to the pet
-        // shrinks, its flutter does not).
+        // How near the pet a butterfly flies so it stays on screen: 1 as drawn, less to bring its whole flight (its gap
+        // to the pet and its flutter) in toward the pet.
         private float FlightShare(Routine kind, float duration, float origin, float sign, float start, float share, float unit)
         {
             float margin = 26 * unit;
@@ -2526,8 +2545,9 @@ namespace BAIby.Character
 
         private void Begin(Routine kind, float now)
         {
-            // The yarn, or a move, is done where it stands: a walk about under way stops (it would slide it along).
-            if (idleMove == IdleMove.Wander)
+            // The yarn, or a move, is done where it stands: a walk about under way stops (it would slide it along),
+            // except one making room for a visiting cat.
+            if (idleMove == IdleMove.Wander && !Crowded())
             {
                 idleMove = IdleMove.None;
                 hopOnArrival = false;

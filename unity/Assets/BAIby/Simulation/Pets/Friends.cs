@@ -44,7 +44,10 @@ namespace BAIby.Simulation.Pets
         // friends never share one: such a friend takes the next free name, and every other friend keeps theirs.
         public static string NameOf(long seed, int index, Species? species, string avoid = null)
         {
-            var first = Resolve(seed, 0, species, avoid, null);
+            // The first friend, moving off the companion's name, steps round the second friend's own name.
+            var second = RawName(seed, 1, species);
+            var keep = second != RawName(seed, 0, species) && !SameName(second, avoid) ? second : null;
+            var first = Resolve(seed, 0, species, avoid, keep);
             return index <= 0 ? first : Resolve(seed, index, species, avoid, first);
         }
 

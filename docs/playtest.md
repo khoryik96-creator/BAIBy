@@ -559,7 +559,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| A playdate moment (a pet: "Biscuit, the beagle next door, comes over to play with Toffee!"; a baby: "Sam, the neighbour's little one, comes over.") | Any choice brings that friend closer. Growth lists "Friends: Biscuit (new friend)." and later friend, good friend, best friend. Each companion has two possible friends with fixed names. |
+| A playdate moment (a pet: "Biscuit, the beagle next door, comes over to play with Toffee!"; a baby: "Sam, the neighbour's little one, comes over.") | Any choice brings that friend closer. Growth shows a "1 friend" chip (later "2 friends"); Journey > Album reads "Closest friend: Biscuit (new friend)" and later friend, good friend, best friend. Each companion has two possible friends with fixed names. A friend never shares the companion's name (a dog named Biscuit gets Pepper or Rocky instead), and the two friends never share one. |
 | Play often | At 80: "Toffee and Biscuit are best friends now!" with +25 stars, once. |
 | Once a friendship reaches 30 | Little fall-outs can happen ("Toffee and Biscuit both want the same toy. A grumble!"; a toddler: "Sam took Pip's favourite toy..."). Every choice ends in making up, which brings them a little closer. |
 | A week without a playdate | The friendship fades by 2 a day, never below a new friend. |
