@@ -15,23 +15,16 @@ namespace BAIby.Presentation
         private const float PropLife = 2.2f;
         private readonly List<(RectTransform Rect, CanvasGroup Fade, PropMotion Motion, float Born)> props =
             new List<(RectTransform, CanvasGroup, PropMotion, float)>();
-        private static readonly Color PropTint = new Color(0.82f, 0.47f, 0.33f, 1);
 
         private void ShowCareProp(PetVerb verb)
         {
             if (safeArea == null || petStage == null || !petStage.TryGetScreenRect(out _))
                 return;
             var motion = PropFor(verb);
-            // A sticker: the care's icon on a white disc, so it reads clearly over any room or coat.
-            var size = motion == PropMotion.Bowl ? Px(34) : Px(28);
-            var rect = Box("Care prop", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-size, -size),
-                new Vector2(size, size));
-            var disc = Surface(rect, Color.white);
-            SoftShapes.Disc(disc);
-            SoftShapes.Lift(rect.gameObject);
-            disc.raycastTarget = false;
-            var icon = IconAt("Icon", rect, VerbIcon(verb), PropTint, new Vector2(0.5f, 0.5f), Vector2.zero, size * 1.25f);
-            icon.raycastTarget = false;
+            // The thing itself; its outline keeps it clear over any room or coat.
+            var picture = ArtAt("Care prop", safeArea, VerbArt(verb, shownSpecies), new Vector2(0.5f, 0.5f), Vector2.zero,
+                motion == PropMotion.Bowl ? Px(62) : Px(54));
+            var rect = picture.rectTransform;
             var fade = rect.gameObject.AddComponent<CanvasGroup>();
             fade.blocksRaycasts = false;
             fade.interactable = false;

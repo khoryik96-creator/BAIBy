@@ -5,67 +5,52 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The interface style (docs/interface-style.md): tokens, type, shapes, icons and the building blocks every
-    // screen shares. Sizes are canvas units; the canvas is 720 units wide on a phone, so one mockup pixel at the
-    // 390 px target is Px(1) = 1.85 units.
+    // The interface style, "Sticker book" (docs/interface-style.md): drawn like the art, with a cocoa outline and a chunky
+    // lip under everything you can press. Tokens, type, shapes, icons and the building blocks every screen shares. Sizes
+    // are canvas units; the canvas is 720 units wide on a phone, so one mockup pixel at the 390 px target is Px(1) = 1.85
+    // units.
     public sealed partial class NurseryPreview
     {
-        // Ground, surfaces and ink.
-        private static readonly Color Cream = Hex(0xFBF6EE);
-        private static readonly Color Paper = Color.white;
-        private static readonly Color Glass = new Color(1, 1, 1, 0.9f);
-        private static readonly Color Ink = Hex(0x2E2A33);
-        private static readonly Color Secondary = Hex(0x6E6873);
-        private static readonly Color Muted = Hex(0x5E5863);
-        private static readonly Color Mist = Hex(0xF3EEE6);
-        private static readonly Color Divider = Hex(0xE4DED6);
-        private static readonly Color Outline = Hex(0xE9E3DB);
-        private static readonly Color RingTrack = Hex(0xEFE9E1);
-        // The primary accent (white text on it) and its soft tint.
-        private static readonly Color Fern = Hex(0x4E7A63);
-        private static readonly Color FernDeep = Hex(0x3B5F4C);
-        private static readonly Color FernSoft = Hex(0xE2EEE6);
-        // Pastel tiles.
-        private static readonly Color Peach = Hex(0xFFE4DE);
-        private static readonly Color Lilac = Hex(0xECE6FF);
-        private static readonly Color Sky = Hex(0xDFF0FC);
-        private static readonly Color Mint = Hex(0xDCF4EC);
-        private static readonly Color Butter = Hex(0xFFF1C7);
-        private static readonly Color Blush = Hex(0xFFE3EA);
-        // The toy-box accents: a coral alert for a low need, the star pill's gold and its darker edge, and the
-        // floating glass panel's surface.
-        private static readonly Color Coral = Hex(0xFF6B5B);
-        private static readonly Color StarGold = Hex(0xFFC93C);
-        private static readonly Color StarEdge = Hex(0xC9921A);
-        private static readonly Color PanelGlass = new Color(1, 1, 1, 0.86f);
-        // The candy buy button: a deep coral that keeps white text readable, with a darker edge under it.
-        private static readonly Color Candy = Hex(0xC93A2A);
-        private static readonly Color CandyEdge = Hex(0x8F2519);
-        // Text on the warm chips: butter, blush and the sage chip.
-        private static readonly Color ButterInk = Hex(0x7A5A14);
-        private static readonly Color BlushInk = Hex(0x8E2F3E);
-        // Need rings.
-        private static readonly Color FullnessRing = Hex(0xE7966F);
-        private static readonly Color ComfortRing = Hex(0x9C84CF);
-        private static readonly Color EnergyRing = Hex(0xE5B94A);
-        private static readonly Color CleanRing = Hex(0x6FA0C8);
-        private static readonly Color HealthRing = Hex(0x5E9C7A);
-        // Status colours kept from the earlier style, retuned to the pastel set.
-        private static readonly Color Honey = Hex(0xFBF0CF);
-        private static readonly Color Rose = Hex(0xF9E1E4);
-        private static readonly Color Leaf = Hex(0xE2EEE6);
-        private static readonly Color Amber = Hex(0xD9893F);
-        private static readonly Color ShadowInk = new Color(46 / 255f, 42 / 255f, 51 / 255f, 1);
+        // Ground, paper and ink. Ink is the art's own cocoa outline: text, icons, outlines and lips.
+        private static readonly Color Cream = Hex(0xFFF1DC);
+        private static readonly Color Paper = Hex(0xFFFBF3);
+        private static readonly Color Ink = Hex(0x4A2F22);
+        private static readonly Color Secondary = Hex(0x6E4E3C);
+        // Quiet wells on paper (fields, tracks, rows that only inform) and marks still to come.
+        private static readonly Color Mist = Hex(0xFFF1DC);
+        private static readonly Color Divider = Hex(0xEBD5B8);
+        // Full-strength sticker colours, always with Ink on them. Each means one thing: Fern is the main action, Honey is
+        // chosen (and stars and wishes), Berry asks for attention, Azure and Grape are the Rare and Exotic ranks.
+        private static readonly Color Fern = Hex(0x8CD17D);
+        private static readonly Color Honey = Hex(0xFFCF4A);
+        private static readonly Color Berry = Hex(0xFF9AAE);
+        private static readonly Color Azure = Hex(0x9BD7FF);
+        private static readonly Color Grape = Hex(0xC9B2FF);
+        // The same families as soft grounds, and the green and the red dark enough to read as text.
+        private static readonly Color FernSoft = Hex(0xDFF3D6);
+        private static readonly Color FernDeep = Hex(0x35692C);
+        private static readonly Color Butter = Hex(0xFFE7A8);
+        private static readonly Color Blush = Hex(0xFFDCE2);
+        private static readonly Color Sky = Hex(0xDAF0FF);
+        private static readonly Color Lilac = Hex(0xEBE2FF);
+        private static readonly Color Peach = Hex(0xFFE0CC);
+        private static readonly Color Mint = Hex(0xD6F3E2);
+        private static readonly Color ButterInk = Hex(0x5E3F10);
+        private static readonly Color BlushInk = Hex(0x96293D);
+        // A need's own colour, on every bar that shows it.
+        private static readonly Color FullnessBar = Hex(0xFF8A5C);
+        private static readonly Color ComfortBar = Hex(0xB99BFF);
+        private static readonly Color EnergyBar = Hex(0xFFC83D);
+        private static readonly Color CleanBar = Hex(0x6CC3F5);
+        private static readonly Color HealthBar = Hex(0x7BCB6B);
 
         // Canvas units per mockup pixel at the 390 px phone target.
         private const float PxUnits = 720f / 390f;
-        private const float SideMargin = 30;
-        private const float SheetChrome = 74;
-        private const float SheetTopPad = 30;
-        private const float SheetBottomPad = 44;
-        // The glass panel floats this far in from the screen's sides and bottom; its contents sit PanelPad further in.
-        private const float PanelInset = 18;
-        private const float PanelPad = 24;
+        private const float SheetTopPad = 34;
+        private const float SheetBottomPad = 40;
+        private const float SheetChrome = SheetTopPad + SheetBottomPad;
+        // A sheet's contents sit this far in from the screen's sides.
+        private const float SheetPad = 38;
 
         private static float Px(float pixels) => pixels * PxUnits;
 
@@ -78,37 +63,20 @@ namespace BAIby.Presentation
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
 
-        // The icon colour on a pastel action disc: a deep shade of the disc's own hue.
-        private static Color TileInk(Color tint)
+        // Makes a shape a sticker: a cocoa outline inside its edge and a solid lip under it (mockup pixels). The rule for
+        // the whole interface: what you can press stands on a lip; what you can only read has none.
+        private static void Sticker(Component shape, float outline = 3, float lip = 4, bool roundBottom = true)
         {
-            if (tint == Peach)
-                return Hex(0xC7402E);
-            if (tint == Sky)
-                return Hex(0x1F6FA8);
-            if (tint == Lilac)
-                return Hex(0x5A3FC0);
-            if (tint == Mint)
-                return Hex(0x1F7A62);
-            if (tint == Butter)
-                return Hex(0x8A5F00);
-            if (tint == Blush)
-                return Hex(0xB23A55);
-            if (tint == FernSoft)
-                return FernDeep;
-            return Ink;
+            var sticker = shape.GetComponent<StickerShape>();
+            if (sticker == null)
+                sticker = shape.gameObject.AddComponent<StickerShape>();
+            sticker.Set(Px(outline), Px(lip), Ink, roundBottom);
         }
 
-        // A hard, toy-like edge under a control: a solid copy of its shape, dropped a little in a darker colour.
-        private static void Chunky(GameObject target, Color edge, float drop = 9)
-        {
-            var shade = target.GetComponent<UnityEngine.UI.Shadow>();
-            if (shade == null)
-                shade = target.AddComponent<UnityEngine.UI.Shadow>();
-            shade.effectColor = edge;
-            shade.effectDistance = new Vector2(0, -drop);
-        }
+        // An outline with no lip, for chips, badges, bars and pictures.
+        private static void Edge(Component shape, float outline = 2.5f) => Sticker(shape, outline, 0);
 
-        // Headings, names and numbers use Fredoka; body text Nunito Bold; buttons and labels Nunito ExtraBold.
+        // Headings, names, numbers and buttons use Baloo 2; body text Nunito Bold; small labels Nunito ExtraBold.
         private enum TextRole { Body, Strong, Heading }
 
         private static class Typeface
@@ -121,7 +89,7 @@ namespace BAIby.Presentation
                 if (Loaded.TryGetValue(role, out var font))
                     return font;
 
-                var path = role == TextRole.Heading ? "BAIby/Fonts/Fredoka-SemiBold"
+                var path = role == TextRole.Heading ? "BAIby/Fonts/Baloo2-ExtraBold"
                     : role == TextRole.Strong ? "BAIby/Fonts/Nunito-ExtraBold" : "BAIby/Fonts/Nunito-Bold";
                 font = Resources.Load<Font>(path);
                 if (font == null)
@@ -188,6 +156,72 @@ namespace BAIby.Presentation
 
         private static readonly Dictionary<string, Sprite> Icons = new Dictionary<string, Sprite>();
 
+        // The interface's own pictures (tools/ui/render_stickers.py), drawn like the pets' things: a cocoa outline and flat
+        // colours. An icon says what a control does; a picture shows the thing itself.
+        private static Sprite Art(string name)
+        {
+            if (!Arts.TryGetValue(name, out var sprite))
+            {
+                sprite = Resources.Load<Sprite>("BAIby/UI/Stickers/" + name);
+                if (sprite == null)
+                    Debug.LogWarning($"Missing interface picture {name}.");
+                Arts[name] = sprite;
+            }
+
+            return sprite;
+        }
+
+        private static readonly Dictionary<string, Sprite> Arts = new Dictionary<string, Sprite>();
+
+        // A picture the art ships as packed PNG data (a helper machine, a hat), by its path under Resources/BAIby. Null when
+        // it is missing or cannot be read.
+        private static Sprite PackedArt(string path)
+        {
+            if (Packed.TryGetValue(path, out var sprite) && sprite != null)
+                return sprite;
+            sprite = null;
+            var asset = Resources.Load<TextAsset>("BAIby/" + path);
+            if (asset != null)
+            {
+                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = path };
+                if (ImageConversion.LoadImage(texture, asset.bytes, true))
+                {
+                    texture.filterMode = FilterMode.Bilinear;
+                    texture.wrapMode = TextureWrapMode.Clamp;
+                    sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100);
+                }
+                else
+                {
+                    Destroy(texture);
+                }
+
+                Resources.UnloadAsset(asset);
+            }
+
+            if (sprite == null)
+                Debug.LogWarning($"Missing packed picture {path}.");
+            Packed[path] = sprite;
+            return sprite;
+        }
+
+        private static readonly Dictionary<string, Sprite> Packed = new Dictionary<string, Sprite>();
+
+        // A square picture centred on a point of its parent, in its own colours.
+        private static Image ArtAt(string objectName, Transform parent, string art, Vector2 anchor, Vector2 offset, float size)
+        {
+            var rect = Box(objectName, parent, anchor, anchor, offset - Vector2.one * size / 2, offset + Vector2.one * size / 2);
+            var image = Surface(rect, Color.white);
+            SetArt(image, art);
+            return image;
+        }
+
+        private static void SetArt(Image image, string art)
+        {
+            image.sprite = Art(art);
+            image.preserveAspect = true;
+            image.enabled = image.sprite != null;
+        }
+
         // A square icon centred on a point of its parent, tinted.
         private static Image IconAt(string objectName, Transform parent, string icon, Color color, Vector2 anchor,
             Vector2 offset, float size)
@@ -200,60 +234,98 @@ namespace BAIby.Presentation
             return image;
         }
 
-        // A floating card: a soft shadow under a rounded surface. Returns the surface; its parent is the card's root.
-        private static Image Card(RectTransform root, Color color, float radius, float shadow = 0.10f, float lift = 11)
+        // A card: a rounded surface as a sticker. Returns the surface; its parent is the card's root.
+        private static Image Card(RectTransform root, Color color, float radius, float lip = 4)
         {
-            // The toy-box look: a faint soft shadow for depth and a firm, chunky edge right under the card.
-            if (shadow > 0)
-            {
-                var below = Box("Shadow", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var shade = Surface(below, WithAlpha(ShadowInk, shadow * 0.6f));
-                SoftShapes.Shadow(shade, radius, below, lift);
-            }
-
             var surface = Surface(Box("Surface", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), color);
             SoftShapes.Radius(surface, radius);
-            if (shadow > 0)
-                Chunky(surface.gameObject, WithAlpha(ShadowInk, Mathf.Min(0.16f, shadow + 0.04f)), Mathf.Clamp(lift * 0.7f, 5, 9));
+            Sticker(surface, 3, lip);
             return surface;
         }
 
-        // The title at the top of a bottom sheet whose content is height units tall, left of its Done button.
+        // A progress bar: an outlined track (pixels tall by its rect) with a fill that grows from the left. The fill is a
+        // filled image, so any amount keeps the track's round left end.
+        private static Image Bar(string objectName, RectTransform track, Color colour, float outline = 2)
+        {
+            var ground = Surface(track, Color.white);
+            SoftShapes.Pill(ground);
+            Edge(ground, outline);
+            var inset = Px(outline) - 0.5f;
+            var fill = Surface(Box(objectName, track, Vector2.zero, Vector2.one, new Vector2(inset, inset),
+                new Vector2(-inset, -inset)), colour);
+            SoftShapes.Filled(fill);
+            fill.fillAmount = 0;
+            return fill;
+        }
+
+        // Sets a bar's fill, never thinner than a sliver once it has started.
+        private static void SetBar(Image fill, float share) =>
+            fill.fillAmount = share <= 0 ? 0 : Mathf.Lerp(0.07f, 1, Mathf.Clamp01(share));
+
+        // Makes a sheet tall enough for content that is height units tall; what hangs from its top moves with it.
+        private static void SetSheetHeight(RectTransform content, float height)
+        {
+            var sheet = (RectTransform)content.parent;
+            sheet.offsetMax = new Vector2(sheet.offsetMax.x, height + SheetChrome);
+        }
+
+        // The title at the top of a bottom sheet whose content is height units tall, left of its close button.
         private static Text SheetHeading(string objectName, RectTransform content, string text, float height)
         {
-            var heading = Label(objectName, content, text, 38, Ink, TextAnchor.MiddleLeft,
-                new Vector2(0, height - 78), new Vector2(0.72f, 0), new Vector2(0, height - 12), FontStyle.Bold);
-            FitText(heading, 26, 38);
+            var heading = Label(objectName, content, text, 48, Ink, TextAnchor.MiddleLeft,
+                new Vector2(0, height - 80), new Vector2(1, 0), new Vector2(-CloseSize - 16, height), FontStyle.Bold);
+            FitText(heading, 32, 48);
             return heading;
         }
 
-        // The Done (or Later, Cancel) button at the top right of a sheet whose content is height units tall.
-        private static Button SheetClose(string objectName, string label, RectTransform content, float height, Action close)
+        // The title row of a sheet laid out from its top: the title, and the cross that closes it.
+        private static (Text Title, Button Close) SheetTitle(string objectName, RectTransform content, string text, string closeName,
+            Action close)
         {
-            var button = ActionButton(objectName, content, 0.74f, 1, height - 78, height - 12, close, Mist, Ink);
-            button.GetComponentInChildren<Text>().text = label;
+            var heading = Label(objectName, content, text, 48, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                FontStyle.Bold);
+            FitText(heading, 32, 48);
+            PlaceFromTop(heading.rectTransform, 0, 1, 0, 78, 0, CloseSize + 16);
+            var button = IconButton(closeName, content, "Close", close, Mist);
+            Place((RectTransform)button.transform, Vector2.one, new Vector2(0, 4), new Vector2(CloseSize, CloseSize));
+            return (heading, button);
+        }
+
+        // Every sheet closes the same way: the cross in its top right corner.
+        private const float CloseSize = 84;
+
+        private static Button SheetClose(string objectName, RectTransform content, float height, Action close)
+        {
+            var button = IconButton(objectName, content, "Close", close, Mist);
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1, 0);
+            rect.pivot = new Vector2(1, 1);
+            rect.sizeDelta = new Vector2(CloseSize, CloseSize);
+            rect.anchoredPosition = new Vector2(0, height + 4);
             return button;
         }
 
-        // A small rounded pill with a dot or an icon and a label, such as the mood pill.
+        // A small rounded chip with a dot or an icon and a label, such as the condition chip.
         private static (Image Pill, Text Label, Image Mark) Pill(string objectName, Transform parent, string text, Color background,
             Color foreground, Color mark, string icon = null)
         {
             var root = Box(objectName, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             var pill = Surface(root, background);
             SoftShapes.Pill(pill);
+            Edge(pill);
             Image marker;
             if (icon != null)
                 marker = IconAt(objectName + " Icon", root, icon, mark, new Vector2(0, 0.5f), new Vector2(Px(10) + 15, 0), 30);
             else
             {
                 marker = Surface(Box(objectName + " Dot", root, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
-                    new Vector2(Px(10), -Px(4)), new Vector2(Px(18), Px(4))), mark);
+                    new Vector2(Px(10), -Px(5)), new Vector2(Px(20), Px(5))), mark);
                 SoftShapes.Disc(marker);
+                Edge(marker, 2);
             }
 
-            var label = Label(objectName + " Label", root, text, 22, foreground, TextAnchor.MiddleLeft,
-                new Vector2(icon != null ? Px(10) + 36 : Px(24), 0), Vector2.one, new Vector2(-Px(10), 0), FontStyle.Bold);
+            var label = Label(objectName + " Label", root, text, 24, foreground, TextAnchor.MiddleLeft,
+                new Vector2(icon != null ? Px(10) + 36 : Px(26), 0), Vector2.one, new Vector2(-Px(10), 0), FontStyle.Bold);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             return (pill, label, marker);
         }
@@ -286,8 +358,8 @@ namespace BAIby.Presentation
             rect.anchoredPosition = position;
         }
 
-        // Soft, anti-aliased shapes generated once at runtime: rounded cards, outlines, pills, discs, rings,
-        // speech bubbles and shadows. Sliced sprites keep any radius crisp at any size.
+        // Soft, anti-aliased shapes generated once at runtime: rounded cards, outlines, pills, discs and rings. Sliced
+        // sprites keep any radius crisp at any size; Sticker and Edge give a shape its cocoa outline.
         private static class SoftShapes
         {
             private const int CardSize = 96;
@@ -295,43 +367,35 @@ namespace BAIby.Presentation
             private const int DiscSize = 96;
             private const int RingSize = 128;
             private const float RingThickness = 18;
-            private const float ShadowBlur = 24;
-            private const float ShadowRadius = 28;
-            private const float LegacyRadius = 30;
 
             private static Sprite card;
-            private static Sprite topCard;
             private static Sprite cardOutline;
             private static Sprite disc;
-            private static Sprite discEdge;
             private static Sprite discTrim;
-            private static Sprite halo;
             private static Sprite ring;
             private static Sprite dashed;
-            private static Sprite shadow;
-            private static Sprite bubbleLow;
-            private static Sprite bubbleHigh;
 
-            // The earlier multiplier-based radius, scaled so 1 is the standard 16 px button: radius = 30 / multiplier.
-            public static void Round(Image image, float pixelsPerUnit) => Radius(image, LegacyRadius / pixelsPerUnit);
-
-            // Also rounds an outlined button's Border to match.
             public static void Radius(Image image, float units)
             {
                 if (card == null)
                     card = Create("Card", CardSize, CardRadius, 0, CardRadius + 2);
                 Slice(image, card, CardRadius / Mathf.Max(1, units));
-                var border = image.transform.Find("Border");
-                if (border != null && border.GetComponent<Image>() is Image outline)
-                    Outline(outline, units);
             }
 
-            // Rounded top corners and square bottom ones, for bottom sheets.
-            public static void TopRadius(Image image, float units)
+            // A bar's fill: round ends, cut straight at its fillAmount (StickerShape draws it).
+            public static void Filled(Image image)
             {
-                if (topCard == null)
-                    topCard = Create("Sheet", CardSize, CardRadius, 0, CardRadius + 2, topOnly: true);
-                Slice(image, topCard, CardRadius / Mathf.Max(1, units));
+                if (card == null)
+                    card = Create("Card", CardSize, CardRadius, 0, CardRadius + 2);
+                image.sprite = card;
+                image.type = Image.Type.Filled;
+                image.fillMethod = Image.FillMethod.Horizontal;
+                image.fillOrigin = (int)Image.OriginHorizontal.Left;
+                image.preserveAspect = false;
+                var shape = image.GetComponent<StickerShape>();
+                if (shape == null)
+                    shape = image.gameObject.AddComponent<StickerShape>();
+                shape.Set(0, 0, Ink);
             }
 
             // Fully round ends; the sprite's radius follows the shorter side at layout.
@@ -363,12 +427,7 @@ namespace BAIby.Presentation
 
             public static void Disc(Image image) => Circle(image, ref disc, "Disc", 0);
 
-            public static void Edge(Image image) => Circle(image, ref discEdge, "Disc edge", 4);
-
             public static void Trim(Image image) => Circle(image, ref discTrim, "Disc trim", 18);
-
-            // The selection ring around a round colour chip.
-            public static void Halo(Image image) => Circle(image, ref halo, "Halo", 7);
 
             // A ring for the need meters; as a filled image it sweeps clockwise from the top.
             public static void Ring(Image image, bool filled)
@@ -389,37 +448,8 @@ namespace BAIby.Presentation
                 image.fillClockwise = true;
             }
 
-            // A speech bubble: rounded, with one small corner as its tail (bottom-left, or top-left when high).
-            public static void Bubble(Image image, bool tailHigh, float radius)
-            {
-                if (bubbleLow == null)
-                    bubbleLow = Create("Bubble", CardSize, CardRadius, 0, CardRadius + 2, tailCorner: 1);
-                if (bubbleHigh == null)
-                    bubbleHigh = Create("Bubble high", CardSize, CardRadius, 0, CardRadius + 2, tailCorner: 2);
-                Slice(image, tailHigh ? bubbleHigh : bubbleLow, CardRadius / Mathf.Max(1, radius));
-            }
-
-            // A blurred shadow under a card of the given radius, pushed down by lift units.
-            public static void Shadow(Image image, float radius, RectTransform rect, float lift)
-            {
-                if (shadow == null)
-                    shadow = CreateShadow();
-                var scale = Mathf.Clamp(radius / ShadowRadius, 0.6f, 2.4f);
-                var spread = ShadowBlur * scale;
-                Slice(image, shadow, 1 / scale);
-                rect.offsetMin = new Vector2(-spread, -spread - lift);
-                rect.offsetMax = new Vector2(spread, spread - lift);
-            }
-
-            // A gentle offset shadow for small controls, drawn by uGUI under the control's own graphic.
-            public static void Lift(GameObject target)
-            {
-                var shade = target.GetComponent<UnityEngine.UI.Shadow>();
-                if (shade == null)
-                    shade = target.AddComponent<UnityEngine.UI.Shadow>();
-                shade.effectColor = WithAlpha(ShadowInk, 0.08f);
-                shade.effectDistance = new Vector2(0, -4);
-            }
+            // A small control raised on a thinner outline and lip than a full button's.
+            public static void Lift(GameObject target) => Sticker(target.transform, 2.5f, 3);
 
             private static void Slice(Image image, Sprite sprite, float multiplier)
             {
@@ -439,9 +469,8 @@ namespace BAIby.Presentation
                 image.preserveAspect = true;
             }
 
-            // tailCorner: 0 none, 1 bottom-left, 2 top-left; that corner keeps a small radius.
             private static Sprite Create(string name, int size, float radius, float thickness, float border,
-                bool dashedEdges = false, bool topOnly = false, int tailCorner = 0)
+                bool dashedEdges = false)
             {
                 var pixels = new Color32[size * size];
                 var half = size / 2f;
@@ -451,10 +480,9 @@ namespace BAIby.Presentation
                     {
                         var px = x + 0.5f - half;
                         var py = y + 0.5f - half;
-                        var corner = CornerRadius(px, py, radius, topOnly, tailCorner);
-                        var alpha = Coverage(RoundedDistance(px, py, half, corner));
+                        var alpha = Coverage(RoundedDistance(px, py, half, radius));
                         if (thickness > 0)
-                            alpha -= Coverage(RoundedDistance(px, py, half - thickness, Mathf.Max(0, corner - thickness)));
+                            alpha -= Coverage(RoundedDistance(px, py, half - thickness, Mathf.Max(0, radius - thickness)));
                         if (dashedEdges)
                             alpha *= DashMask(x, y, size, border);
                         pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255));
@@ -462,39 +490,6 @@ namespace BAIby.Presentation
                 }
 
                 return Build(name, size, pixels, border);
-            }
-
-            private static float CornerRadius(float x, float y, float radius, bool topOnly, int tailCorner)
-            {
-                if (topOnly && y < 0)
-                    return 0;
-                if (tailCorner == 1 && x < 0 && y < 0)
-                    return radius * 0.25f;
-                if (tailCorner == 2 && x < 0 && y > 0)
-                    return radius * 0.25f;
-                return radius;
-            }
-
-            // A rounded rectangle blurred like a CSS box-shadow, hollow inside so glass cards stay clean.
-            private static Sprite CreateShadow()
-            {
-                var border = ShadowBlur + ShadowRadius;
-                var size = Mathf.RoundToInt(border * 2 + 8);
-                var half = size / 2f;
-                var sigma = ShadowBlur / 2.4f;
-                var pixels = new Color32[size * size];
-                for (var y = 0; y < size; y++)
-                {
-                    for (var x = 0; x < size; x++)
-                    {
-                        var distance = RoundedDistance(x + 0.5f - half, y + 0.5f - half, half - ShadowBlur, ShadowRadius);
-                        var alpha = 0.5f * (1 - Erf(distance / (sigma * 1.41421f)));
-                        alpha *= Mathf.Clamp01((distance + ShadowBlur * 0.5f) / (ShadowBlur * 0.5f));
-                        pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255));
-                    }
-                }
-
-                return Build("Shadow", size, pixels, border);
             }
 
             private static Sprite Build(string name, int size, Color32[] pixels, float border)
@@ -513,17 +508,6 @@ namespace BAIby.Presentation
                 sprite.name = name;
                 sprite.hideFlags = HideFlags.HideAndDontSave;
                 return sprite;
-            }
-
-            private static float Erf(float x)
-            {
-                // Abramowitz and Stegun 7.1.26.
-                var sign = Mathf.Sign(x);
-                x = Mathf.Abs(x);
-                var t = 1 / (1 + 0.3275911f * x);
-                var y = 1 - ((((1.061405429f * t - 1.453152027f) * t + 1.421413741f) * t - 0.284496736f) * t + 0.254829592f) *
-                    t * Mathf.Exp(-x * x);
-                return sign * y;
             }
 
             private static float RoundedDistance(float x, float y, float halfExtent, float radius)

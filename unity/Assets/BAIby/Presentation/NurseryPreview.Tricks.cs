@@ -6,11 +6,11 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Tricks (Rescue & Raise, milestone 1), in a dog's or cat's Grow tab: who the pet is (a girl or a boy, its trait), its
-    // three stats in stars, and the tricks it can learn. Pick a trick: Show me does a learned one; Train teaches it in a
-    // short game (catch the moment, three tries), where every good try has the pet do the move. Three sessions a day.
-    // Two tabs: the everyday tricks, and Showtime (six more, with the species' Showtime pack from the shop; until then
-    // its button opens the shop on that species' pets).
+    // Tricks (Rescue & Raise, milestone 1), in a dog's or cat's Grow tab: who the pet is (a girl or a boy, its trait) and a
+    // tab for each of its three stats, with the stat's stars and the few tricks that train it. Pick a trick: Show me does a
+    // learned one; Train teaches it in a short game (catch the moment, three tries), where every good try has the pet do the
+    // move. Three sessions a day. The last tab is Showtime: six more, with the species' Showtime pack from the shop; until
+    // then its button opens the shop on that species' pets.
     public sealed partial class NurseryPreview
     {
         private TricksPanel tricksPanel;
@@ -112,33 +112,36 @@ namespace BAIby.Presentation
 
         private sealed class TricksPanel
         {
-            public const float Height = 620;
-            private const float ListTop = 244;
-            private const float ZoneWidth = 0.26f;
-            private const float RowHeight = 46;
-            private const int Columns = 2;
+            private const float TabsTop = 118;
+            private const float TabsHeight = 108;
+            private const float ListTop = TabsTop + TabsHeight + 24;
+            private const float CardHeight = 98;
+            private const float CardStep = CardHeight + 20;
+            private const int Rows = 2;
+            private const float StatusTop = ListTop + Rows * CardStep - 2;
+            private const float ButtonsTop = StatusTop + 46;
+            public const float Height = ButtonsTop + 88;
+            private const int Stats = 3;
+            // The tab after the stats.
+            private const int Showtime = Stats;
 
             private readonly Action<PetTrick> showMe;
             private readonly Action<PetTrick, int> trained;
             private readonly Action<Species> shop;
-            private readonly Button everydayTab;
-            private readonly Button showtimeTab;
+            private readonly Segments tabs;
             private readonly Text heading;
             private readonly Text about;
             private readonly Text status;
             private readonly RectTransform listArea;
-            private readonly RectTransform statsArea;
-            private readonly Text[] statLabels = new Text[3];
-            private readonly Image[,] statStars = new Image[3, 5];
-            private readonly List<(Button Button, Text Label, Image Mark)> rows = new List<(Button, Text, Image)>();
+            private readonly Image[,] statStars = new Image[Stats, 5];
+            private readonly List<TrickCard> cards = new List<TrickCard>();
             private readonly Button showButton;
             private readonly Button trainButton;
             private readonly Text trainLabel;
             // The training game: the command, the bar with its green zone and marker, and Now!.
             private readonly RectTransform gameArea;
             private readonly Text command;
-            private readonly RectTransform zone;
-            private readonly RectTransform marker;
+            private readonly TimingBar timing;
             private readonly Button now;
             private readonly System.Random random = BAIby.Character.Dice.New();
 
@@ -146,16 +149,24 @@ namespace BAIby.Presentation
             private Species species;
             private PetProfile profile;
             private int sessionsLeft;
-            private bool showtime;
+            private int tab;
             private bool ownsShowtime;
             private IReadOnlyList<TrickInfo> tricks = Array.Empty<TrickInfo>();
             private int selected;
             private bool training;
             private float clock;
-            private float zoneAt;
             private int round;
             private int good;
             private float finishIn = -1;
+
+            private sealed class TrickCard
+            {
+                public Button Button;
+                public Text Name;
+                public Text Detail;
+                public Image[] Pips;
+                public Image Mark;
+            }
 
             public GameObject Root { get; }
             public Button Close { get; }
@@ -167,10 +178,9 @@ namespace BAIby.Presentation
                 this.trained = trained;
                 this.shop = shop;
                 Root = content.parent.gameObject;
-                heading = SheetHeading("Tricks Heading", content, "Tricks", Height);
-                Close = SheetClose("Close tricks", "Done", content, Height, () =>
+                (heading, Close) = SheetTitle("Tricks Heading", content, "Tricks", "Close tricks", () =>
                 {
-                    // A session whose three tries are done counts even when Done is tapped before its last move ends.
+                    // A session whose three tries are done counts even when it is closed before its last move ends.
                     if (finishIn >= 0 && selected < tricks.Count)
                     {
                         finishIn = -1;
@@ -182,79 +192,63 @@ namespace BAIby.Presentation
                     close();
                 });
 
-                about = Label("Tricks About", content, "", 23, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                about = Label("Tricks About", content, "", 26, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
-                FitText(about, 16, 23);
-                PlaceFromTop(about.rectTransform, 0, 1, 80, 114, 4, 4);
+                FitText(about, 20, 26);
+                PlaceFromTop(about.rectTransform, 0, 1, 70, 104, 2, CloseSize + 16);
 
-                // Three stats side by side: a name over five stars.
-                statsArea = Box("Tricks Stats", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(statsArea, 0, 1, 120, 192);
-                for (var s = 0; s < 3; s++)
+                // A tab for each stat, its name over its five stars, then Showtime under a crown.
+                var tabRow = Box("Tricks Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(tabRow, 0, 1, TabsTop, TabsTop + TabsHeight);
+                var choices = new List<(string Name, string Label)>();
+                for (var s = 0; s < Stats; s++)
+                    choices.Add(("Tricks " + (PetStat)s, ((PetStat)s).ToString()));
+                choices.Add(("Tricks showtime", "Showtime"));
+                tabs = new Segments(tabRow, choices, SetTab, 26);
+                for (var i = 0; i < choices.Count; i++)
                 {
-                    var column = Box("Stat " + (PetStat)s, statsArea, new Vector2(s / 3f, 0), new Vector2((s + 1) / 3f, 1),
-                        new Vector2(4, 0), new Vector2(-4, 0));
-                    SoftShapes.Radius(Surface(column, Mist), Px(14));
-                    statLabels[s] = Label("Label", column, ((PetStat)s).ToString(), 21, Ink, TextAnchor.MiddleCenter,
-                        new Vector2(0, 36), Vector2.one, new Vector2(0, -2), FontStyle.Bold);
-                    for (var i = 0; i < 5; i++)
-                        statStars[s, i] = IconAt("Star " + i, column, "Star", Outline, new Vector2(0.5f, 0),
-                            new Vector2((i - 2) * 30, 22), 26);
+                    var name = tabs.Buttons[i].GetComponentInChildren<Text>().rectTransform;
+                    name.offsetMin = new Vector2(name.offsetMin.x, 40);
+                    if (i == Showtime)
+                        ArtAt("Crown", tabs.Buttons[i].transform, "Crown", new Vector2(0.5f, 0), new Vector2(0, 27), 42);
+                    else
+                        for (var star = 0; star < 5; star++)
+                            statStars[i, star] = ArtAt("Star " + star, tabs.Buttons[i].transform, "Star", new Vector2(0.5f, 0),
+                                new Vector2((star - 2) * 26, 27), 28);
                 }
 
-                // Everyday | Showtime.
-                everydayTab = ActionButton("Tricks everyday", content, 0, 0.5f, 0, 0, () => SetTab(false), Lilac, Ink);
-                everydayTab.GetComponentInChildren<Text>().text = "Tricks";
-                PlaceFromTop((RectTransform)everydayTab.transform, 0, 0.5f, 198, 238, 3, 3);
-                SoftShapes.Pill(everydayTab.image);
-                showtimeTab = ActionButton("Tricks showtime", content, 0.5f, 1, 0, 0, () => SetTab(true), Paper, Ink);
-                showtimeTab.GetComponentInChildren<Text>().text = "Showtime";
-                IconAt("Star", showtimeTab.transform, "Star", new Color(0.96f, 0.72f, 0.18f), new Vector2(0, 0.5f),
-                    new Vector2(26, 0), 24);
-                PlaceFromTop((RectTransform)showtimeTab.transform, 0.5f, 1, 198, 238, 3, 3);
-                SoftShapes.Pill(showtimeTab.image);
-                FitText(everydayTab.GetComponentInChildren<Text>(), 15, 21);
-                FitText(showtimeTab.GetComponentInChildren<Text>(), 15, 21);
-
                 listArea = Box("Tricks List", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(listArea, 0, 1, ListTop, ListTop + 5 * RowHeight);
+                PlaceFromTop(listArea, 0, 1, ListTop, ListTop + Rows * CardStep);
+
+                status = Label("Tricks Status", content, "", 27, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                    Vector2.zero, FontStyle.Bold);
+                FitText(status, 20, 27);
 
                 showButton = ActionButton("Trick show me", content, 0, 0.5f, 0, 0, () =>
                 {
                     if (!training && selected < tricks.Count && Owns(tricks[selected]))
                         this.showMe(tricks[selected].Trick);
-                }, Mist, Ink);
+                }, Paper, Ink);
                 showButton.GetComponentInChildren<Text>().text = "Show me";
-                PlaceFromTop((RectTransform)showButton.transform, 0, 0.5f, Height - 98, Height - 22, 3, 3);
-                trainButton = ActionButton("Trick train", content, 0.5f, 1, 0, 0, StartTraining, Fern, Color.white);
+                PlaceFromTop((RectTransform)showButton.transform, 0, 0.5f, ButtonsTop, Height, 3, 8);
+                trainButton = ActionButton("Trick train", content, 0.5f, 1, 0, 0, StartTraining, Fern, Ink);
                 trainLabel = trainButton.GetComponentInChildren<Text>();
-                FitText(trainLabel, 18, 26);
-                PlaceFromTop((RectTransform)trainButton.transform, 0.5f, 1, Height - 98, Height - 22, 3, 3);
-
-                status = Label("Tricks Status", content, "", 22, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                FitText(status, 15, 22);
-                PlaceFromTop(status.rectTransform, 0, 1, Height - 144, Height - 106, 4, 4);
+                PlaceFromTop((RectTransform)trainButton.transform, 0.5f, 1, ButtonsTop, Height, 8, 3);
 
                 gameArea = Box("Tricks Game", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(gameArea, 0, 1, 120, Height - 150);
-                command = Label("Trick Command", gameArea, "", 46, Fern, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                PlaceFromTop(gameArea, 0, 1, TabsTop, Height);
+                command = Label("Trick Command", gameArea, "", 76, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
-                FitText(command, 28, 46);
-                PlaceFromTop(command.rectTransform, 0, 1, 0, 70);
+                FitText(command, 40, 76);
+                PlaceFromTop(command.rectTransform, 0, 1, 6, 112);
                 var bar = Box("Trick Bar", gameArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(bar, 0, 1, 90, 146, 6, 6);
-                SoftShapes.Pill(Surface(bar, Mist));
-                zone = Box("Trick Zone", bar, new Vector2(0, 0), new Vector2(ZoneWidth, 1), Vector2.zero, Vector2.zero);
-                // A clear green, so the zone reads against the bar.
-                SoftShapes.Pill(Surface(zone, new Color(0.6f, 0.82f, 0.66f)));
-                marker = Box("Trick Marker", bar, new Vector2(0, -0.15f), new Vector2(0, 1.15f), new Vector2(-6, 0), new Vector2(6, 0));
-                SoftShapes.Pill(Surface(marker, Ink));
-                now = ActionButton("Trick now", gameArea, 0.15f, 0.85f, 0, 0, Tap, Fern, Color.white);
+                PlaceFromTop(bar, 0, 1, 136, 212, 6, 6);
+                timing = new TimingBar("Trick", bar, 0.26f);
+                now = ActionButton("Trick now", gameArea, 0.15f, 0.85f, 0, 0, Tap, Fern, Ink);
                 now.GetComponentInChildren<Text>().text = "Treat!";
-                PlaceFromTop((RectTransform)now.transform, 0.15f, 0.85f, 170, 262, 3, 3);
-                SoftShapes.Round(now.image, 1f);
-                SoftShapes.Lift(now.gameObject);
+                PlaceFromTop((RectTransform)now.transform, 0.1f, 0.9f, 306, 440);
+                FitText(now.GetComponentInChildren<Text>(), 32, 52);
+                SetSheetHeight(content, Height + 8);
 
                 Root.SetActive(false);
             }
@@ -269,14 +263,8 @@ namespace BAIby.Presentation
                 ownsShowtime = ownsPack;
                 training = false;
                 finishIn = -1;
-                if (newPet)
-                    showtime = false;
-                if (newPet || tricks.Count == 0 || tricks[0].Species != kind || tricks[0].Premium != showtime)
-                {
-                    tricks = PetProfile.TricksFor(kind, showtime);
-                    BuildRows();
-                    selected = FirstToTrain();
-                }
+                if (newPet || cards.Count == 0)
+                    Open(FirstTab());
 
                 heading.text = $"{name}'s tricks";
                 var known = 0;
@@ -292,17 +280,16 @@ namespace BAIby.Presentation
 
                 about.text = $"{(profile.Sex == PetSex.Girl ? "Girl" : "Boy")} · {profile.Trait} · " +
                     $"{known} of {total} tricks";
-                everydayTab.image.color = showtime ? Paper : Lilac;
-                showtimeTab.image.color = showtime ? Lilac : Paper;
-                for (var s = 0; s < 3; s++)
+                tabs.Show(tab);
+                for (var s = 0; s < Stats; s++)
                 {
                     var stars = profile.Stars((PetStat)s);
                     for (var i = 0; i < 5; i++)
-                        statStars[s, i].color = i < stars ? new Color(0.96f, 0.72f, 0.18f) : Outline;
+                        SetArt(statStars[s, i], i < stars ? "Star" : "StarEmpty");
                 }
 
-                PaintRows();
-                status.text = message ?? (showtime && !ownsShowtime ? ShopLine()
+                Paint();
+                status.text = message ?? (tab == Showtime && !ownsShowtime ? ShopLine()
                     : sessionsLeft > 0 ? "Pick a trick, then Train." : "Training again tomorrow. Show me any time!");
                 SetMode(false);
             }
@@ -313,15 +300,39 @@ namespace BAIby.Presentation
                 $"Showtime: {tricks.Count} tricks for every {(species == Species.Dog ? "dog" : "cat")}, " +
                 $"{BAIby.Application.PremiumCatalog.Money(BAIby.Application.PremiumCatalog.ShowtimeCents)} in the shop.";
 
-            private void SetTab(bool premium)
+            private void SetTab(int index)
             {
-                if (training || premium == showtime || profile == null)
+                if (training || index == tab || profile == null)
                     return;
-                showtime = premium;
-                tricks = PetProfile.TricksFor(species, showtime);
-                BuildRows();
-                selected = FirstToTrain();
+                Open(index);
                 Show(petName, species, profile, sessionsLeft, null, ownsShowtime);
+            }
+
+            // The first stat with a trick to teach now.
+            private int FirstTab()
+            {
+                for (var s = 0; s < Stats; s++)
+                    foreach (var info in TricksIn(s))
+                        if (!profile.Knows(info.Trick) && profile.CanLearn(info))
+                            return s;
+                return 0;
+            }
+
+            private void Open(int index)
+            {
+                tab = index;
+                tricks = TricksIn(index);
+                BuildCards();
+                selected = FirstToTrain();
+            }
+
+            private IReadOnlyList<TrickInfo> TricksIn(int index)
+            {
+                var list = new List<TrickInfo>();
+                foreach (var info in PetProfile.TricksFor(species, index == Showtime))
+                    if (index == Showtime || (int)info.Stat == index)
+                        list.Add(info);
+                return list;
             }
 
             public void SetStatus(string text) => status.text = text;
@@ -345,9 +356,7 @@ namespace BAIby.Presentation
                 if (!training)
                     return;
                 clock += delta;
-                var position = Mathf.PingPong(clock * (0.65f + round * 0.15f), 1f);
-                marker.anchorMin = new Vector2(position, marker.anchorMin.y);
-                marker.anchorMax = new Vector2(position, marker.anchorMax.y);
+                timing.Sweep(clock * (0.65f + round * 0.15f));
             }
 
             private int FirstToTrain()
@@ -361,52 +370,59 @@ namespace BAIby.Presentation
                 return 0;
             }
 
-            private void BuildRows()
+            // Two rows of cards: a trick's name over its practice so far, or what it still needs.
+            private void BuildCards()
             {
-                foreach (var row in rows)
-                    UnityEngine.Object.Destroy(row.Button.gameObject);
-                rows.Clear();
+                foreach (var card in cards)
+                {
+                    card.Button.gameObject.SetActive(false);
+                    UnityEngine.Object.Destroy(card.Button.gameObject);
+                }
+
+                cards.Clear();
+                var columns = Mathf.Max(2, Mathf.CeilToInt(tricks.Count / (float)Rows));
                 for (var i = 0; i < tricks.Count; i++)
                 {
                     var index = i;
-                    var column = i % Columns;
-                    var line = i / Columns;
-                    var button = ActionButton("Trick " + tricks[i].Name, listArea, column / (float)Columns,
-                        (column + 1) / (float)Columns, 0, 0, () => Select(index), Paper, Ink);
-                    PlaceFromTop((RectTransform)button.transform, column / (float)Columns, (column + 1) / (float)Columns,
-                        line * RowHeight + 3, (line + 1) * RowHeight - 3, 3, 3);
-                    var label = button.GetComponentInChildren<Text>();
-                    label.alignment = TextAnchor.MiddleLeft;
-                    label.rectTransform.offsetMin = new Vector2(Px(14), 0);
-                    label.rectTransform.offsetMax = new Vector2(-46, 0);
-                    FitText(label, 15, 22);
-                    var mark = IconAt("Mark", button.transform, "Check", Fern, new Vector2(1, 0.5f), new Vector2(-24, 0), 26);
-                    rows.Add((button, label, mark));
+                    var column = i % columns;
+                    var top = i / columns * CardStep;
+                    var button = ActionButton("Trick " + tricks[i].Name, listArea, 0, 1, 0, 0, () => Select(index), Paper, Ink);
+                    PlaceFromTop((RectTransform)button.transform, column / (float)columns, (column + 1f) / columns, top, top + CardHeight,
+                        column == 0 ? 3 : 8, column == columns - 1 ? 3 : 8);
+                    var card = new TrickCard { Button = button, Name = button.GetComponentInChildren<Text>() };
+                    card.Name.text = tricks[i].Name;
+                    card.Name.alignment = TextAnchor.MiddleLeft;
+                    PlaceFromTop(card.Name.rectTransform, 0, 1, 10, 54, 20, 14);
+                    FitText(card.Name, 22, 30);
+                    card.Detail = Label("Detail", button.transform, "", 24, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                        Vector2.zero, FontStyle.Bold);
+                    PlaceFromTop(card.Detail.rectTransform, 0, 1, 52, 88, 58, 10);
+                    FitText(card.Detail, 20, 24);
+                    card.Mark = ArtAt("Mark", button.transform, "Tick", Vector2.zero, new Vector2(37, 30), 36);
+                    card.Pips = Pips(button.transform, PetProfile.PracticeToLearn, new Vector2(20, 20), 26);
+                    cards.Add(card);
                 }
             }
 
-            private void PaintRows()
+            private void Paint()
             {
-                for (var i = 0; i < rows.Count; i++)
+                for (var i = 0; i < cards.Count; i++)
                 {
                     var info = tricks[i];
-                    var (button, label, mark) = rows[i];
+                    var card = cards[i];
                     var owned = Owns(info);
                     var knows = owned && profile.Knows(info.Trick);
-                    var ready = owned && profile.CanLearn(info);
-                    label.text = !owned ? info.Name
-                        : knows ? info.Name
-                        : ready ? $"{info.Name}  {profile.PracticeOf(info.Trick)}/{PetProfile.PracticeToLearn}"
-                        : $"{info.Name} ({info.Stat} {info.Stars})";
-                    label.color = ready || knows ? Ink : Secondary;
-                    mark.sprite = Icon(!owned ? "Shop" : knows ? "Check" : ready ? "Paw" : "Lock");
-                    mark.color = !owned ? Secondary : knows ? Fern : ready ? Secondary : Outline;
-                    mark.enabled = mark.sprite != null;
-                    button.image.color = i == selected ? Lilac : knows ? FernSoft : Paper;
+                    var ready = owned && !knows && profile.CanLearn(info);
+                    card.Name.color = ready || knows ? Ink : Secondary;
+                    ShowPips(card.Pips, ready ? profile.PracticeOf(info.Trick) : -1, Fern);
+                    card.Detail.text = ready ? string.Empty : knows ? "Learned" : owned ? $"Needs {info.Stars} stars" : "In the shop";
+                    SetArt(card.Mark, knows ? "Tick" : "Lock");
+                    card.Mark.enabled = !ready;
+                    card.Button.image.color = i == selected ? Honey : knows ? FernSoft : Paper;
                 }
 
                 var pick = selected < tricks.Count ? tricks[selected] : null;
-                var locked = showtime && !ownsShowtime;
+                var locked = tab == Showtime && !ownsShowtime;
                 var canShow = pick != null && Owns(pick) && profile.Knows(pick.Trick);
                 showButton.interactable = canShow;
                 // Without the pack, the button is the way to the shop.
@@ -420,7 +436,7 @@ namespace BAIby.Presentation
                 if (training || index < 0 || index >= tricks.Count)
                     return;
                 selected = index;
-                PaintRows();
+                Paint();
                 var info = tricks[index];
                 status.text = !Owns(info) ? ShopLine()
                     : profile.Knows(info.Trick)
@@ -432,7 +448,7 @@ namespace BAIby.Presentation
 
             private void StartTraining()
             {
-                if (!training && showtime && !ownsShowtime)
+                if (!training && tab == Showtime && !ownsShowtime)
                 {
                     shop(species);
                     return;
@@ -446,7 +462,7 @@ namespace BAIby.Presentation
                 good = 0;
                 finishIn = -1;
                 command.text = tricks[selected].Command;
-                NewZone();
+                timing.MoveZone(random);
                 status.text = $"Tap Treat! in the green. Try 1 of {PetProfile.Tries}";
                 now.interactable = true;
                 SetMode(true);
@@ -457,8 +473,7 @@ namespace BAIby.Presentation
             {
                 if (!training || finishIn >= 0)
                     return;
-                var position = marker.anchorMin.x;
-                var hit = position >= zoneAt && position <= zoneAt + ZoneWidth;
+                var hit = timing.InZone;
                 if (hit)
                 {
                     good++;
@@ -478,24 +493,18 @@ namespace BAIby.Presentation
                     return;
                 }
 
-                NewZone();
+                timing.MoveZone(random);
                 status.text = (hit ? praise + " " : "Almost! ") + $"Try {round + 1} of {PetProfile.Tries}";
-            }
-
-            private void NewZone()
-            {
-                zoneAt = 0.1f + (float)random.NextDouble() * (0.8f - ZoneWidth);
-                zone.anchorMin = new Vector2(zoneAt, 0);
-                zone.anchorMax = new Vector2(zoneAt + ZoneWidth, 1);
             }
 
             private void SetMode(bool game)
             {
+                // While training, the words stand right under the bar.
+                var words = game ? TabsTop + 236 : StatusTop;
+                PlaceFromTop(status.rectTransform, 0, 1, words, words + 38, 4, 4);
                 gameArea.gameObject.SetActive(game);
-                statsArea.gameObject.SetActive(!game);
                 listArea.gameObject.SetActive(!game);
-                everydayTab.gameObject.SetActive(!game);
-                showtimeTab.gameObject.SetActive(!game);
+                tabs.Root.gameObject.SetActive(!game);
                 showButton.gameObject.SetActive(!game);
                 trainButton.gameObject.SetActive(!game);
             }

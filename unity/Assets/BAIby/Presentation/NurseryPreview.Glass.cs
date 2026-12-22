@@ -38,7 +38,8 @@ namespace BAIby.Presentation
 
         private sealed class GlassPanel
         {
-            private const float HitRadius = 40;
+            private const float HitRadius = 48;
+            private const float Height = 494;
             private static readonly Vector2[] SmudgeCenters =
             {
                 new Vector2(.22f, .38f),
@@ -62,13 +63,13 @@ namespace BAIby.Presentation
             {
                 Root = content.parent.gameObject;
                 this.wipe = wipe;
-                Label("Glass title", content, "Wipe the glass", 36, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 328), Vector2.right, new Vector2(0, 374), FontStyle.Bold);
-                Label("Glass instructions", content, "Tap or swipe across all three smudges.", 23, Secondary,
-                    TextAnchor.MiddleLeft, new Vector2(0, 301), Vector2.right, new Vector2(0, 332));
-                mat = Box("Glass wipe mat", content, Vector2.zero, Vector2.right, new Vector2(0, 129), new Vector2(0, 298));
+                SheetTitle("Glass title", content, "Wipe the glass", "Cancel glass", close);
+                Feedback = SheetNote("Glass feedback", content, 76, 112);
+                mat = Box("Glass wipe mat", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(mat, 0, 1, 122, 390);
                 var pane = Surface(mat, Sky);
                 SoftShapes.Radius(pane, Px(20));
+                Edge(pane);
                 pane.raycastTarget = true;
                 // Two soft highlights, so the mat reads as a pane of glass.
                 foreach (var (left, width) in new[] { (.70f, .05f), (.78f, .025f) })
@@ -85,16 +86,15 @@ namespace BAIby.Presentation
                 for (var i = 0; i < smudges.Length; i++)
                     smudges[i] = AddSmudge(i);
                 hint = mat.gameObject.AddComponent<SwipeHint>();
-                hint.Bind(mat, Icon("Pet"), new Vector2(.18f, .45f), new Vector2(.82f, .55f));
+                hint.Bind(mat, Art("Sponge"), new Vector2(.18f, .45f), new Vector2(.82f, .55f));
 
-                Feedback = Label("Glass feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 98), Vector2.right, new Vector2(0, 126));
-                var cancel = ActionButton("Cancel", content, 0, .245f, 7, 95, close, Mist, Ink);
-                cancel.name = "Cancel glass";
-                StartControl = ActionButton("Quick wipe", content, .245f, .68f, 7, 95, Complete, Mist, Ink);
+                StartControl = ActionButton("Quick wipe", content, 0, 0.5f, 0, 0, Complete, Paper, Ink);
+                PlaceFromTop((RectTransform)StartControl.transform, 0, 0.5f, 406, 490, 3, 8);
                 StartControl.name = "Quick wipe glass";
-                finish = ActionButton("Done", content, .68f, 1, 7, 95, Finish, Fern, Color.white);
+                finish = ActionButton("Done", content, 0.5f, 1, 0, 0, Finish, Fern, Ink);
+                PlaceFromTop((RectTransform)finish.transform, 0.5f, 1, 406, 490, 8, 3);
                 finish.name = "Finish glass";
+                SetSheetHeight(content, Height);
                 ResetActivity(null);
                 Root.SetActive(false);
             }
@@ -115,7 +115,7 @@ namespace BAIby.Presentation
             private RectTransform AddSmudge(int index)
             {
                 var center = SmudgeCenters[index];
-                var smudge = Box($"Glass smudge {index + 1}", mat, center, center, new Vector2(-38, -30), new Vector2(38, 30));
+                var smudge = Box($"Glass smudge {index + 1}", mat, center, center, new Vector2(-54, -40), new Vector2(54, 40));
                 var mark = Surface(smudge, new Color32(214, 226, 204, 235));
                 SoftShapes.Disc(mark);
                 mark.raycastTarget = false;

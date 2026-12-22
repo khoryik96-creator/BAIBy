@@ -92,20 +92,6 @@ namespace BAIby.Simulation
             }
         }
 
-        public static string Counting(BadgeKind kind)
-        {
-            switch (kind)
-            {
-                case BadgeKind.Meals: return "meals given";
-                case BadgeKind.Presents: return "presents opened";
-                case BadgeKind.Perfect: return "perfect mini-games";
-                case BadgeKind.Arcade: return "Bubble pop rounds";
-                case BadgeKind.Upgrades: return "upgrade levels";
-                case BadgeKind.Streak: return "days in a row";
-                default: return "daily goals done";
-            }
-        }
-
         // Tiers reached so far (0 to 3).
         public static int Reached(JourneyRecord record, BadgeKind kind)
         {

@@ -19,6 +19,7 @@ namespace BAIby.Presentation
         private readonly HashSet<long> remindersShown = new HashSet<long>();
         private float reminderHintSince = -1;
         private float reminderHintFor = 50;
+        private float reminderHintWidth;
 
         private void ShowRemindersPanel()
         {
@@ -74,7 +75,7 @@ namespace BAIby.Presentation
         private void UpdateReminderHint()
         {
             ExpireTopHint();
-            if (household == null || household.ReminderMoments.Count == 0)
+            if (household == null || household.ReminderMoments.Count == 0 || view != HouseholdView.Nursery && view != HouseholdView.PetRoom)
                 return;
 
             IReadOnlyList<Reminder> due;
@@ -95,19 +96,21 @@ namespace BAIby.Presentation
                     break;
                 if (!remindersShown.Add(reminder.At.UtcTicks * 8 + (int)reminder.Moment))
                     continue;
-                ShowTopHint(reminder.Text, "Routine", 50);
+                ShowTopHint(reminder.Text, "Clock", 50);
                 break;
             }
         }
 
-        // A small pill at the top of the screen (a reminder, or what care just earned); it goes when tapped or a minute
-        // later.
-        private void ShowTopHint(string text, string icon, float seconds = 4)
+        // A small pill at the top of the screen (a reminder, or what care just earned) with its picture; it goes when tapped
+        // or a minute later.
+        private void ShowTopHint(string text, string art, float seconds = 4)
         {
             reminderHintFor = seconds;
             if (reminderHint.Pill == null)
             {
-                reminderHint = Pill("Reminder Hint", safeArea, "", Paper, Ink, Fern, "Routine");
+                reminderHint = Pill("Reminder Hint", safeArea, "", Paper, Ink, Color.white, "Star");
+                Place(reminderHint.Mark.rectTransform, new Vector2(0, 0.5f), new Vector2(18, 1), new Vector2(46, 46));
+                reminderHint.Label.rectTransform.offsetMin = new Vector2(TopHintLead, 0);
                 var rect = (RectTransform)reminderHint.Pill.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1);
                 rect.pivot = new Vector2(0.5f, 1);
@@ -120,40 +123,37 @@ namespace BAIby.Presentation
 
             var root = (RectTransform)reminderHint.Pill.transform;
             reminderHint.Label.text = text;
-            reminderHint.Mark.sprite = Icon(icon);
-            reminderHint.Mark.enabled = reminderHint.Mark.sprite != null;
-            var width = Mathf.Min(PillWidth(reminderHint.Label, Px(10) + 36) + Px(12), ((RectTransform)safeArea).rect.width - Px(32));
-            root.sizeDelta = new Vector2(width, Px(44));
-            root.anchoredPosition = new Vector2(0, -TopHintTop());
+            SetArt(reminderHint.Mark, art);
+            reminderHintWidth = PillWidth(reminderHint.Label, TopHintLead) + 6;
+            PlaceTopHint();
             root.SetAsLastSibling();
             root.gameObject.SetActive(true);
             reminderHintSince = Time.unscaledTime;
         }
 
-        // How far down the top toast sits: below the room's header and need meters when they show (on the same white,
-        // a toast over the header ran into the name), else near the top.
-        private float TopHintTop()
-        {
-            var area = (RectTransform)safeArea;
-            var top = Px(10);
-            var corners = new Vector3[4];
-            foreach (var card in new[] { headerCard, needsCard })
-            {
-                if (card == null || !card.gameObject.activeInHierarchy)
-                    continue;
-                card.GetWorldCorners(corners);
-                var bottom = area.InverseTransformPoint(corners[0]).y;
-                top = Mathf.Max(top, area.rect.yMax - bottom + Px(8));
-            }
+        private const float TopHintLead = 74;
 
-            return top;
+        // Every frame while it shows: right after launch the canvas does not know its own size yet.
+        private void PlaceTopHint()
+        {
+            var root = (RectTransform)reminderHint.Pill.transform;
+            root.sizeDelta = new Vector2(Mathf.Min(reminderHintWidth, ((RectTransform)safeArea).rect.width - Px(32)), Px(44));
+            root.anchoredPosition = new Vector2(0, -TopHintTop());
         }
+
+        // How far down the top toast sits: below the header when it shows, else near the top.
+        private float TopHintTop() =>
+            header.activeInHierarchy ? HeaderTop + ((RectTransform)header.transform).rect.height + 20 : Px(10);
 
         // A care toast goes after a few seconds; a reminder stays about a minute (checked every frame).
         private void ExpireTopHint()
         {
-            if (reminderHint.Pill != null && reminderHintSince >= 0 && Time.unscaledTime - reminderHintSince > reminderHintFor)
+            if (reminderHint.Pill == null || reminderHintSince < 0)
+                return;
+            if (Time.unscaledTime - reminderHintSince > reminderHintFor)
                 HideReminderHint();
+            else
+                PlaceTopHint();
         }
 
         private void HideReminderHint()
@@ -165,11 +165,10 @@ namespace BAIby.Presentation
 
         private sealed class RemindersPanel
         {
-            public const float Height = 520;
+            public const float Height = RowsTop + 4 * ListRow.Step + 60;
+            private const float RowsTop = 244;
 
-            private readonly Text detail;
-            private readonly Button[] toggles;
-            private readonly Text[] labels;
+            private readonly ListRow[] rows;
 
             public GameObject Root { get; }
             public Button Close { get; }
@@ -178,47 +177,34 @@ namespace BAIby.Presentation
             public RemindersPanel(RectTransform content, Action close, Action<CareMoment> toggle)
             {
                 Root = content.parent.gameObject;
-                var heading = Label("Reminders Heading", content, "Reminders", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 14, 76);
-                Close = ActionButton("Close reminders", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0.73f, 1, 16, 76, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
-
-                detail = Label("Reminders Detail", content, "", 23, Ink, TextAnchor.UpperLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero);
-                detail.resizeTextForBestFit = true;
-                detail.resizeTextMinSize = 15;
-                detail.resizeTextMaxSize = 22;
-                PlaceFromTop(detail.rectTransform, 0, 1, 88, 236);
-
-                var choices = ReminderPlanner.Choices;
-                toggles = new Button[choices.Count];
-                labels = new Text[choices.Count];
-                for (var i = 0; i < choices.Count; i++)
+                Close = SheetTitle("Reminders Heading", content, "Reminders", "Close reminders", close).Close;
+                var detail = SheetNote("Reminders Detail", content, 92, 234);
+                detail.alignment = TextAnchor.UpperLeft;
+                detail.text = "Pick up to two. Each is one gentle note, 30 minutes after it starts, and only if it isn't done yet. " +
+                    "Never at night, during naps, in Away mode or after two days away. On the web it shows while BAIby is open.";
+                rows = new ListRow[ReminderPlanner.Choices.Count];
+                for (var i = 0; i < rows.Length; i++)
                 {
-                    var moment = choices[i];
-                    float left = i % 2 * 0.5f, right = left + 0.5f, top = 246 + i / 2 * 88;
-                    var button = ActionButton("Reminder " + moment, content, left, right, 0, 0, () => toggle(moment), Mist, Ink);
-                    PlaceFromTop((RectTransform)button.transform, left, right, top, top + 80, 3, 3);
-                    var label = button.GetComponentInChildren<Text>();
-                    label.resizeTextForBestFit = true;
-                    label.resizeTextMinSize = 15;
-                    label.resizeTextMaxSize = 23;
-                    SoftShapes.Round(button.image, 1f);
-                    SoftShapes.Lift(button.gameObject);
-                    toggles[i] = button;
-                    labels[i] = label;
+                    var moment = ReminderPlanner.Choices[i];
+                    rows[i] = new ListRow("Reminder " + moment, content, Picture(moment), Title(moment), string.Empty, () => toggle(moment),
+                        RowEnd.Switch);
+                    rows[i].Place(RowsTop + i * ListRow.Step);
                 }
 
-                Feedback = Label("Reminders Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero);
-                Feedback.resizeTextForBestFit = true;
-                Feedback.resizeTextMinSize = 15;
-                Feedback.resizeTextMaxSize = 21;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, 430, 506);
+                Feedback = SheetNote("Reminders Feedback", content, Height - 60, Height);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
+            }
+
+            private static string Picture(CareMoment moment)
+            {
+                switch (moment)
+                {
+                    case CareMoment.Morning: return "Sunrise";
+                    case CareMoment.Afternoon: return "Ball";
+                    case CareMoment.Evening: return "Porridge";
+                    default: return "Moon";
+                }
             }
 
             public static string Title(CareMoment moment)
@@ -235,19 +221,8 @@ namespace BAIby.Presentation
             public void Show(HouseholdSession household)
             {
                 Feedback.text = string.Empty;
-                var picked = household.ReminderMoments;
-                detail.text = "Off until you pick. Choose up to two moments: each is one gentle note for the whole " +
-                    "household, 30 minutes after it starts, only if it isn't done yet. Nothing at night, during naps " +
-                    "or in Away mode, and nothing after two days away from BAIby. On the Web, the note shows while " +
-                    "BAIby is open.";
-                for (var i = 0; i < toggles.Length; i++)
-                {
-                    var moment = ReminderPlanner.Choices[i];
-                    var on = Contains(picked, moment);
-                    toggles[i].image.color = on ? FernSoft : Mist;
-                    labels[i].color = on ? FernDeep : Ink;
-                    labels[i].text = Title(moment) + (on ? " · On" : " · Off");
-                }
+                for (var i = 0; i < rows.Length; i++)
+                    rows[i].SetSwitch(Contains(household.ReminderMoments, ReminderPlanner.Choices[i]));
             }
 
             private static bool Contains(IReadOnlyList<CareMoment> list, CareMoment moment)

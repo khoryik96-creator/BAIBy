@@ -183,23 +183,21 @@ namespace BAIby.Presentation
             }
         }
 
-        // Getting the home ready, picture first: three big round buttons (a bed, a bowl, a toy, or what the species needs),
-        // a green glow on the next one, a tick on each one set out, and Bring home once all three are ready.
+        // Getting the home ready: three things to set out (a bed, a bowl, a toy, or what the species needs), the next one in
+        // yellow, a tick on each one set out, and Bring home once all three are ready.
         private sealed class HomeReadyPanel
         {
-            public const float Height = 470;
+            public const float Height = 424;
+            private const float TilesTop = 128;
+            private const float TileHeight = 178;
 
-            private readonly Text heading;
             private readonly Text line;
             private readonly Button[] items = new Button[3];
-            private readonly Image[] discs = new Image[3];
-            private readonly Image[] marks = new Image[3];
-            private readonly Text[] labels = new Text[3];
-            private readonly GameObject[] ticks = new GameObject[3];
+            private readonly Image[] ticks = new Image[3];
             private readonly bool[] done = new bool[3];
             private readonly Button bring;
             private readonly Text bringLabel;
-            private (string Label, string Icon, Color Tint)[] things = new (string, string, Color)[3];
+            private (string Label, string Art)[] things = new (string, string)[3];
             private string pet;
 
             public GameObject Root { get; }
@@ -207,63 +205,41 @@ namespace BAIby.Presentation
             public HomeReadyPanel(RectTransform content, Action back, Action bringHome)
             {
                 Root = content.parent.gameObject;
-                heading = Label("Home Ready Heading", content, "Get the home ready", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(heading, 26, 38);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 8, 66);
-                var backButton = ActionButton("Home ready back", content, 0.73f, 1, 0, 0, back, Mist, Ink);
-                backButton.GetComponentInChildren<Text>().text = "Back";
-                PlaceFromTop((RectTransform)backButton.transform, 0.73f, 1, 12, 66, 3, 3);
-                SoftShapes.Pill(backButton.image);
-
-                line = Label("Home Ready Line", content, "", 26, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                FitText(line, 18, 26);
-                PlaceFromTop(line.rectTransform, 0, 1, 70, 116);
-
+                SheetTitle("Home Ready Heading", content, "Get the home ready", "Home ready back", back);
+                line = SheetNote("Home Ready Line", content, 76, 114);
                 for (var i = 0; i < items.Length; i++)
                 {
                     var index = i;
-                    var button = CareTile("Home ready item " + i, content, "", "Rest", Lilac, () => Tick(index));
-                    items[i] = button;
-                    var badge = button.transform.Find("Badge");
-                    discs[i] = badge.GetComponent<Image>();
-                    marks[i] = badge.Find("Icon").GetComponent<Image>();
-                    labels[i] = button.GetComponentInChildren<Text>();
-                    // A green tick on the corner once it is set out.
-                    var tick = Box("Done", badge, Vector2.one, Vector2.one, new Vector2(-40, -40), new Vector2(4, 4));
-                    SoftShapes.Disc(Surface(tick, Color.white));
-                    SoftShapes.Disc(Surface(Box("Ground", tick, Vector2.zero, Vector2.one, new Vector2(4, 4), new Vector2(-4, -4)),
-                        Hex(0x2EA56C)));
-                    IconAt("Check", tick, "Check", Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, 24);
-                    ticks[i] = tick.gameObject;
+                    items[i] = CareTile("Home ready item " + i, content, "", "PetBed", () => Tick(index));
+                    PlaceFromTop((RectTransform)items[i].transform, i / 3f, (i + 1) / 3f, TilesTop, TilesTop + TileHeight,
+                        i == 0 ? 3 : 8, i == 2 ? 3 : 8);
+                    items[i].GetComponent<TileFace>().Fit(200, TileHeight);
+                    ticks[i] = ChosenMark("Done", items[i].transform, 52);
                 }
 
-                bring = ActionButton("Bring pet home", content, 0, 1, 0, 0, bringHome, Coral, Color.white);
+                bring = ActionButton("Bring pet home", content, 0, 1, 0, 0, bringHome, Fern, Ink);
                 bringLabel = bring.GetComponentInChildren<Text>();
-                SetRole(bringLabel, TextRole.Heading);
-                FitText(bringLabel, 22, 34);
-                PlaceFromTop((RectTransform)bring.transform, 0, 1, 362, 452, 3, 3);
-                SoftShapes.Pill(bring.image);
-                Chunky(bring.gameObject, Hex(0xC9463A), 9);
-                bring.gameObject.AddComponent<PressBounce>();
+                FitText(bringLabel, 26, 36);
+                PlaceFromTop((RectTransform)bring.transform, 0, 1, TilesTop + TileHeight + 24, Height, 3, 3);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 
             public void Show(Species species, string name)
             {
                 pet = name;
-                things = species == Species.Fish
-                    ? new[] { ("Water", "Bath", Sky), ("Plants", "Growth", Mint), ("Flakes", "Feed", Butter) }
-                    : species == Species.Rabbit
-                    ? new[] { ("Hutch", "Home", Peach), ("Hay", "Feed", Butter), ("Litter", "Wash", Sky) }
-                    : species == Species.Hamster
-                    ? new[] { ("Bedding", "Rest", Lilac), ("Seeds", "Bowl", Butter), ("Wheel", "Play", Sky) }
-                    : species == Species.Dog
-                    ? new[] { ("Bed", "Rest", Lilac), ("Water", "Bowl", Sky), ("Toy", "Plush", Peach) }
-                    : new[] { ("Bed", "Rest", Lilac), ("Food", "Bowl", Butter), ("Toy", "Plush", Peach) };
+                things = species == Species.Fish ? new[] { ("Water", "Bucket"), ("Plants", "Sprout"), ("Flakes", "Flakes") }
+                    : species == Species.Rabbit ? new[] { ("Hutch", "House"), ("Hay", "Hay"), ("Litter", "LitterTray") }
+                    : species == Species.Hamster ? new[] { ("Bedding", "Bedding"), ("Seeds", "SeedBowl"), ("Wheel", "Wheel") }
+                    : species == Species.Dog ? new[] { ("Bed", "PetBed"), ("Water", "WaterBowl"), ("Toy", "Ball") }
+                    : new[] { ("Bed", "PetBed"), ("Food", "KibbleBowl"), ("Toy", "Wand") };
                 for (var i = 0; i < done.Length; i++)
+                {
                     done[i] = false;
+                    items[i].GetComponent<TileFace>().Caption.text = things[i].Label;
+                    SetArt(items[i].GetComponent<TileFace>().Art, things[i].Art);
+                }
+
                 Refresh();
             }
 
@@ -284,49 +260,23 @@ namespace BAIby.Presentation
 
             private void Refresh()
             {
-                // Lay the three in a row once the sheet has its width.
-                var row = new List<(Button, float)>();
-                foreach (var item in items)
-                    row.Add((item, 1f));
-                PlaceTileRow(row, 0, row.Count, 0, 220, 16);
-                foreach (var item in items)
-                {
-                    var rect = (RectTransform)item.transform;
-                    rect.anchorMin = new Vector2(rect.anchorMin.x, 1);
-                    rect.anchorMax = new Vector2(rect.anchorMax.x, 1);
-                    rect.offsetMin = new Vector2(rect.offsetMin.x, -350);
-                    rect.offsetMax = new Vector2(rect.offsetMax.x, -126);
-                }
-
-                var count = 0;
-                var next = -1;
+                var next = Array.IndexOf(done, false);
                 for (var i = 0; i < items.Length; i++)
                 {
-                    if (done[i])
-                        count++;
-                    else if (next < 0)
-                        next = i;
-                    var (label, icon, tint) = things[i];
-                    labels[i].text = label;
-                    marks[i].sprite = Icon(icon);
-                    marks[i].color = TileInk(tint);
-                    discs[i].color = done[i] ? FernSoft : tint;
-                    ticks[i].SetActive(done[i]);
+                    ticks[i].gameObject.SetActive(done[i]);
+                    items[i].GetComponent<TileFace>().SetAsked(i == next);
                 }
 
-                for (var i = 0; i < items.Length; i++)
-                    SetWantedRing(items[i], i == next);
-                var all = count == items.Length;
-                line.text = all ? $"All ready for {pet}!" : $"Set out {3 - count} {(3 - count == 1 ? "thing" : "things")} for {pet}";
-                bring.interactable = all;
-                bring.image.color = all ? Coral : WithAlpha(Coral, 0.45f);
+                var left = Array.FindAll(done, d => !d).Length;
+                line.text = left == 0 ? $"All ready for {pet}!" : $"Set out {left} {(left == 1 ? "thing" : "things")} for {pet}.";
+                bring.interactable = left == 0;
                 bringLabel.text = $"Bring {pet} home";
             }
         }
 
         private sealed class CertificatePanel
         {
-            public const float Height = 720;
+            public const float Height = 760;
 
             private readonly Text title;
             private readonly Text body;
@@ -334,7 +284,7 @@ namespace BAIby.Presentation
             private readonly InputField nameField;
             private readonly SignaturePad pad;
             private readonly Text padCaption;
-            private readonly Text stamp;
+            private readonly GameObject stamp;
             private readonly Button clear;
             private readonly Button sign;
             private readonly Text hint;
@@ -349,71 +299,72 @@ namespace BAIby.Presentation
             {
                 Root = content.parent.gameObject;
                 var card = Box("Certificate Card", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(card, 0, 1, 8, 626, 3, 3);
-                SoftShapes.Radius(Surface(card, Butter), Px(20));
-                var edge = Box("Certificate Edge", card, Vector2.zero, Vector2.one, new Vector2(Px(6), Px(6)), new Vector2(-Px(6), -Px(6)));
-                SoftShapes.Dashed(Surface(edge, ButterInk), Px(16));
-                title = Label("Certificate Title", card, "", 34, ButterInk, TextAnchor.UpperCenter,
-                    new Vector2(Px(16), 0), Vector2.one, new Vector2(-Px(16), -Px(16)), FontStyle.Bold);
-                FitText(title, 22, 34);
-                body = Label("Certificate Body", card, "", 22, Ink, TextAnchor.UpperCenter, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(body, 14, 22);
+                PlaceFromTop(card, 0, 1, 0, 632, 3, 3);
+                var paper = Surface(card, Butter);
+                SoftShapes.Radius(paper, Px(20));
+                Edge(paper);
+                var edge = Box("Certificate Edge", card, Vector2.zero, Vector2.one, new Vector2(Px(7), Px(7)), new Vector2(-Px(7), -Px(7)));
+                SoftShapes.Dashed(Surface(edge, WithAlpha(ButterInk, 0.55f)), Px(15));
+                title = Label("Certificate Title", card, "", 42, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                FitText(title, 28, 42);
+                PlaceFromTop(title.rectTransform, 0, 1, 20, 80, 30, 30);
+                body = Label("Certificate Body", card, "", 26, ButterInk, TextAnchor.UpperCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                body.horizontalOverflow = HorizontalWrapMode.Wrap;
+                FitText(body, 20, 26);
                 body.supportRichText = true; // the official name stands out; names are letters, numbers and spaces only
-                PlaceFromTop(body.rectTransform, 0, 1, 70, 226, 24, 24);
+                PlaceFromTop(body.rectTransform, 0, 1, 84, 240, 30, 30);
 
                 // The official name, typed on the certificate itself.
-                nameLabel = Label("Certificate Name Label", card, "Official name", 18, ButterInk, TextAnchor.MiddleLeft,
+                nameLabel = Label("Certificate Name Label", card, "Official name", 24, ButterInk, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(nameLabel.rectTransform, 0, 1, 228, 254, 28, 28);
+                PlaceFromTop(nameLabel.rectTransform, 0, 1, 236, 266, 34, 34);
                 var field = Box("Certificate Name", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(field, 0, 1, 256, 314, 24, 24);
+                PlaceFromTop(field, 0, 1, 268, 340, 28, 28);
                 nameField = field.gameObject.AddComponent<InputField>();
                 nameField.targetGraphic = TextField(field);
                 nameField.characterLimit = 28;
                 nameField.lineType = InputField.LineType.SingleLine;
-                nameField.textComponent = Label("Certificate Name Text", field, "", 28, Ink, TextAnchor.MiddleCenter,
+                nameField.textComponent = Label("Certificate Name Text", field, "", 32, Ink, TextAnchor.MiddleCenter,
                     new Vector2(16, 0), Vector2.one, new Vector2(-16, 0), FontStyle.Bold);
 
                 // The signing area: big enough to sign comfortably with a finger (or the mouse).
                 var padBox = Box("Certificate Signature", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(padBox, 0, 1, 324, 584, 20, 20);
-                var padSurface = Surface(padBox, new Color(1, 1, 1, 0.55f));
+                PlaceFromTop(padBox, 0, 1, 356, 574, 28, 28);
+                var padSurface = Surface(padBox, Color.white);
                 padSurface.raycastTarget = true;
-                SoftShapes.Radius(padSurface, Px(12));
-                var line = Box("Certificate Signature Line", padBox, new Vector2(0.06f, 0.16f), new Vector2(0.94f, 0.16f),
-                    new Vector2(0, -1), new Vector2(0, 1));
-                Surface(line, ButterInk);
+                SoftShapes.Radius(padSurface, Px(14));
+                Edge(padSurface, 2);
+                var line = Box("Certificate Signature Line", padBox, new Vector2(0.06f, 0.2f), new Vector2(0.94f, 0.2f),
+                    new Vector2(0, -1.5f), new Vector2(0, 1.5f));
+                Surface(line, Divider);
                 pad = padBox.gameObject.AddComponent<SignaturePad>();
-                padCaption = Label("Certificate Sign Here", card, "Sign here", 17, ButterInk, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(padCaption.rectTransform, 0, 1, 588, 614, 30, 30);
+                padCaption = Label("Certificate Sign Here", card, "Sign here", 24, ButterInk, TextAnchor.MiddleLeft,
+                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                PlaceFromTop(padCaption.rectTransform, 0, 1, 578, 610, 34, 34);
 
                 // The stamp that lands once it is signed.
-                stamp = Label("Certificate Stamp", card, "OFFICIAL", 26, new Color(0.78f, 0.27f, 0.3f, 0.9f), TextAnchor.MiddleCenter,
-                    new Vector2(0.62f, 0), new Vector2(0.62f, 0), Vector2.zero, FontStyle.Bold);
-                var stampRect = stamp.rectTransform;
-                stampRect.anchorMin = stampRect.anchorMax = new Vector2(0.76f, 0.12f);
-                stampRect.sizeDelta = new Vector2(Px(110), Px(36));
-                stampRect.localRotation = Quaternion.Euler(0, 0, 14);
+                var ring = Box("Certificate Stamp", card, new Vector2(0.78f, 0), new Vector2(0.78f, 0), new Vector2(-Px(58), 60),
+                    new Vector2(Px(58), 60 + Px(40)));
+                ring.localRotation = Quaternion.Euler(0, 0, 12);
+                SoftShapes.Outline(Surface(ring, Berry), Px(16));
+                Label("Certificate Stamp Label", ring, "OFFICIAL", 32, BlushInk, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                    Vector2.zero, FontStyle.Bold);
+                stamp = ring.gameObject;
 
-                hint = Label("Certificate Hint", content, "", 19, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(hint, 14, 19);
-                PlaceFromTop(hint.rectTransform, 0, 1, 630, 654, 6, 6);
+                hint = SheetNote("Certificate Hint", content, 636, 670);
 
-                clear = ActionButton("Clear signature", content, 0, 0.3f, 0, 0, () => pad.Clear(), Mist, Ink);
+                clear = ActionButton("Clear signature", content, 0, 0.3f, 0, 0, () => pad.Clear(), Paper, Ink);
                 clear.GetComponentInChildren<Text>().text = "Clear";
-                PlaceFromTop((RectTransform)clear.transform, 0, 0.3f, 654, 716, 3, 3);
-                SoftShapes.Round(clear.image, 1f);
-                sign = ActionButton("Sign certificate", content, 0.3f, 1, 0, 0, signIt, Fern, Color.white);
+                PlaceFromTop((RectTransform)clear.transform, 0, 0.3f, 676, Height, 3, 8);
+                sign = ActionButton("Sign certificate", content, 0.3f, 1, 0, 0, signIt, Fern, Ink);
                 sign.GetComponentInChildren<Text>().text = "Sign & welcome home";
-                FitText(sign.GetComponentInChildren<Text>(), 15, 22);
-                PlaceFromTop((RectTransform)sign.transform, 0.3f, 1, 654, 716, 3, 3);
-                SoftShapes.Round(sign.image, 1f);
-                SoftShapes.Lift(sign.gameObject);
-                Close = ActionButton("Close certificate", content, 0, 1, 0, 0, close, Fern, Color.white);
+                PlaceFromTop((RectTransform)sign.transform, 0.3f, 1, 676, Height, 8, 3);
+                Close = ActionButton("Close certificate", content, 0, 1, 0, 0, close, Fern, Ink);
                 Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0, 1, 654, 716, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
+                PlaceFromTop((RectTransform)Close.transform, 0, 1, 676, Height, 3, 3);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 
@@ -421,8 +372,9 @@ namespace BAIby.Presentation
             public void ShowSigning(string name, string breed, string species, DateTimeOffset today, int level)
             {
                 title.text = "Adoption certificate";
-                body.text = $"This certifies that a {breed} {species.ToLowerInvariant()}\nis officially joining the family,\n" +
-                    $"named below.\n\nGotcha day: {today.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}\nCarer level {level}";
+                body.text = $"This certifies that a {breed} {species.ToLowerInvariant()}\nis officially joining the family.\n" +
+                    $"Gotcha day: {today.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}\nCarer level {level}";
+                PlaceFromTop(body.rectTransform, 0, 1, 84, 236, 30, 30);
                 nameField.text = name;
                 nameField.interactable = true;
                 nameLabel.gameObject.SetActive(true);
@@ -430,7 +382,7 @@ namespace BAIby.Presentation
                 pad.ReadOnly = false;
                 pad.Clear();
                 padCaption.text = "Sign here with your finger";
-                stamp.gameObject.SetActive(false);
+                stamp.SetActive(false);
                 hint.text = string.Empty;
                 clear.gameObject.SetActive(true);
                 sign.gameObject.SetActive(true);
@@ -447,14 +399,15 @@ namespace BAIby.Presentation
             {
                 title.text = arrival ? "Adoption certificate" : $"Happy gotcha day, {name}!";
                 var date = adopted.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
-                body.text = $"This certifies that\n<size=30><b>{name}</b></size>\nthe {breed} {species.ToLowerInvariant()}\nis officially part of the family.\n\n" +
+                body.text = $"This certifies that\n<size=44>{name}</size>\nthe {breed} {species.ToLowerInvariant()}\nis officially part of the family.\n" +
                     $"Gotcha day: {date}\n" + (arrival ? "Day 1 together" : $"{days} days together") + $" · Carer level {level}";
+                PlaceFromTop(body.rectTransform, 0, 1, 84, 344, 30, 30);
                 nameLabel.gameObject.SetActive(false);
                 nameField.gameObject.SetActive(false);
                 pad.ReadOnly = true;
                 pad.Show(signature);
                 padCaption.text = signature != null ? "Signed by the carer" : string.Empty;
-                stamp.gameObject.SetActive(true);
+                stamp.SetActive(true);
                 hint.text = string.Empty;
                 clear.gameObject.SetActive(false);
                 sign.gameObject.SetActive(false);

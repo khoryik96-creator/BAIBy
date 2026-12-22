@@ -8,32 +8,27 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // A pet's room: the nursery's top bar (name, age, Bond, the Home and switch chips) with the species'
-    // meters, the pet on the floor at its layout scale, and care buttons for the verbs the species has.
-    // The cue line answers each care action; a nap, or a sleepy pet, shows the rest pose, and growing up
-    // swaps to the Grown poses with a celebration. A species with a care profile (the cat, care slice 7) adds the
-    // nursery's care systems: see NurseryPreview.PetCare.cs.
+    // A pet's room: the nursery's frame (NurseryPreview.Care) around the pet on the floor at its layout scale. The Care
+    // tab holds one tile for each of the species' needs, with that need's bar on it, and any other care it has; games are
+    // in Play. The line at the top of the sheet answers each care action; a nap, or a sleepy pet, shows the rest pose, and
+    // growing up swaps to the Grown poses with a celebration. A species with a care profile (the cat, care slice 7) adds
+    // the nursery's care systems: see NurseryPreview.PetCare.cs.
     public sealed partial class NurseryPreview
     {
         private const double SleepyEnergy = 30;
         // Below this (and above SleepyEnergy) a pet is drowsy: heavy lids and a nodding head.
         private const double DrowsyEnergy = 45;
 
-        // A property, not a static field: the tints live in another part of this partial class, and static fields
-        // across partial files may initialise in either order, which left every pet tile transparent.
-        private static Color[] TileTints => new[] { Peach, Lilac, Sky, Mint, Butter, Blush };
-
-        private readonly NeedMeterSlot[] petMeters = new NeedMeterSlot[PetCatalog.MaxVisibleMeters];
+        // The bars of the species' needs, in its catalog's order, and the tiles they sit on.
+        private readonly List<NeedMeter> petMeters = new List<NeedMeter>();
+        private readonly List<Button> petNeedTiles = new List<Button>();
+        // One tile for each verb of the species, in its catalog's order.
         private readonly List<Button> petVerbButtons = new List<Button>();
         private GameObject petCare;
         private RectTransform petHead;
         private RectTransform petVerbArea;
         private Text petTitle;
-        private Text petBond;
         private Text petStatus;
-        private Image petBubble;
-        private RectTransform petBubbleRect;
-        private string petBubbleText;
         private Button petNextDay;
         private Button petDecorButton;
         private Button petShopButton;
@@ -43,107 +38,41 @@ namespace BAIby.Presentation
         private Species? petVerbsFor;
         private int petSlot;
 
-        // The pet's room follows the nursery's pattern: its rings in the needs card, and a care sheet with one
-        // pastel tile per care verb above Next day.
         private void BuildPetRoom()
         {
-            for (var i = 0; i < petMeters.Length; i++)
-            {
-                petMeters[i] = new NeedMeterSlot(Meter("Pet need " + (i + 1), needsCard, "", Fern));
-                petMeters[i].Root.gameObject.SetActive(false);
-            }
-
             var panel = Tray("Pet Care Panel", false, 378);
             petCare = panel.parent.gameObject;
-            petHead = Box("Pet Care Heading", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
-            petTitle = Label("Pet Care Title", petHead, "", 36, Ink, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-            FitText(petTitle, 26, 36);
-            petBond = Label("Pet Bond", petHead, "", 22, Secondary, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, Vector2.zero);
-            FitText(petBond, 16, 22);
+            (petHead, petTitle, petStatus) = RoomHeading("Pet Care Heading", panel, "Pet Reaction");
             BuildBondHearts();
             petVerbArea = Box("Pet care buttons", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
-            petNextDay = CareTile("Pet preview next day", petVerbArea, "Next day", "NextDay", Mist, PreviewPetNextDay);
+            petNextDay = CareTile("Pet preview next day", petVerbArea, "Next day", "Sunrise", PreviewPetNextDay);
             BuildPetCareControls(panel);
             BuildGlassPanel();
-
-            petBubbleRect = Box("Pet Speech Bubble", petCare.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                Vector2.zero, Vector2.zero);
-            petBubbleRect.pivot = Vector2.zero;
-            petBubble = Surface(petBubbleRect, Paper);
-            SoftShapes.Bubble(petBubble, true, Px(16));
-            SoftShapes.Lift(petBubble.gameObject);
-            petStatus = Label("Pet Reaction", petBubbleRect, "", 24, Ink, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, Vector2.zero);
-            petStatus.rectTransform.offsetMin = new Vector2(Px(12), Px(8));
-            petStatus.rectTransform.offsetMax = new Vector2(-Px(12), -Px(8));
             petCare.SetActive(false);
         }
 
-        // Lays out the pet's care sheet like the nursery's: heading, tiles in two rows, Next day.
+        // Lays out the pet's care sheet like the nursery's: its needs first, in the order the species lists them.
         private void LayoutPetSheet()
         {
             if (petVerbArea == null || safeArea == null)
                 return;
 
-            var metrics = Metrics();
-            petTabBar.Place(metrics.Bottom, TabBarHeight);
-            var y = metrics.Bottom + TabBarHeight + metrics.Gap;
-            var all = new List<Button>(petVerbButtons) { petPhotoButton, petTrimButton, petHealthButton,
-                petGrowthButton, petRoutineButton, petUpgradesButton, petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton,
-                petWishButton };
-            y += LayoutTabTiles(petVerbArea, TabTiles(all, petHealthButton), y, metrics.Tile, metrics.Gap) + 20;
-            petHead.offsetMin = new Vector2(0, y);
-            petHead.offsetMax = new Vector2(0, y + metrics.Heading);
-            var right = 0f;
-            if (switchChip != null && switchChip.gameObject.activeSelf && switchChip.transform.parent == petHead)
-                right = PlacePill((RectTransform)switchChip.transform, switchLabel, right, metrics.Heading, 260, 0);
-            LayoutTitleBlock(petTitle, petBond, right, metrics.Heading);
-            LayoutBondHearts(right, metrics.Heading);
-            var sheet = (RectTransform)petCare.transform;
-            sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + metrics.Heading + SheetBottomPad + SheetTopPad);
-            LayoutBubble(petBubble, petBubbleRect, petStatus, sheet, 0);
-            petBubbleText = petStatus.text;
+            petNextDay.gameObject.SetActive(DeveloperModeOn);
+            var all = new List<Button>(petNeedTiles);
+            foreach (var tile in petVerbButtons)
+            {
+                if (!petNeedTiles.Contains(tile))
+                    all.Add(tile);
+            }
+
+            all.AddRange(new[] { petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
+                petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton, petWishButton });
+            LayoutRoomSheet((RectTransform)petCare.transform, petHead, petTitle, petStatus, petVerbArea, petTabBar,
+                TabTiles(all, petHealthButton));
         }
 
-        // The words fade away once read (longer lines stay longer), so the room is the pet, not a page of text.
-        private string petBubbleSeen;
-        private float petBubbleSince;
-        private CanvasGroup petBubbleFade;
-
-        private void UpdatePetBubble()
-        {
-            if (petStatus == null)
-                return;
-            UpdateBondHearts();
-            if (petStatus.text != petBubbleText)
-            {
-                LayoutBubble(petBubble, petBubbleRect, petStatus, (RectTransform)petCare.transform, 0);
-                petBubbleText = petStatus.text;
-            }
-
-            var now = Time.unscaledTime;
-            if (petStatus.text != petBubbleSeen)
-            {
-                petBubbleSeen = petStatus.text;
-                petBubbleSince = now;
-            }
-
-            if (petBubbleFade == null)
-            {
-                petBubbleFade = petBubbleRect.gameObject.AddComponent<CanvasGroup>();
-                petBubbleFade.blocksRaycasts = false;
-                petBubbleFade.interactable = false;
-            }
-
-            var stays = Mathf.Min(9f, 3f + (petBubbleSeen?.Length ?? 0) * 0.04f);
-            var age = now - petBubbleSince;
-            petBubbleFade.alpha = age < stays ? Mathf.Clamp01(age / 0.2f) : Mathf.Clamp01(1 - (age - stays) / 0.6f);
-        }
-
-        // Bond as three hearts beside the name: the first fills on the way to Trusting, the second on the way to Best
-        // friends, the third as best friends grow closer still. A rise in bond makes them pulse.
+        // Bond as three hearts at the end of the name plate: the first fills on the way to Trusting, the second on the way to
+        // Best friends, the third as best friends grow closer still. A rise in bond makes them pulse.
         private readonly Image[] bondFills = new Image[3];
         private RectTransform bondHearts;
         private int bondHeartsSlot = -1;
@@ -152,26 +81,22 @@ namespace BAIby.Presentation
 
         private void BuildBondHearts()
         {
-            bondHearts = Box("Bond hearts", petHead, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero);
-            bondHearts.pivot = new Vector2(0, 0.5f);
+            bondHearts = Box("Bond hearts", namePlate.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f),
+                new Vector2(-PlateBlock - 18, -20), new Vector2(-18, 20));
             for (var i = 0; i < bondFills.Length; i++)
             {
                 var slot = Box("Heart " + (i + 1), bondHearts, new Vector2(i / 3f, 0), new Vector2((i + 1) / 3f, 1),
-                    new Vector2(2, 0), new Vector2(-2, 0));
-                var back = Surface(slot, new Color(0.93f, 0.45f, 0.55f, 0.22f));
-                back.sprite = Icon("Heart");
-                back.preserveAspect = true;
-                back.raycastTarget = false;
-                var fillBox = Box("Fill", slot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var fill = Surface(fillBox, new Color(0.93f, 0.45f, 0.55f, 1));
-                fill.sprite = Icon("Heart");
-                fill.preserveAspect = true;
+                    Vector2.zero, Vector2.zero);
+                SetArt(Surface(slot, Color.white), "HeartEmpty");
+                var fill = Surface(Box("Fill", slot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Color.white);
+                SetArt(fill, "Heart");
                 fill.type = Image.Type.Filled;
                 fill.fillMethod = Image.FillMethod.Vertical;
                 fill.fillOrigin = (int)Image.OriginVertical.Bottom;
-                fill.raycastTarget = false;
                 bondFills[i] = fill;
             }
+
+            bondHearts.gameObject.SetActive(false);
         }
 
         private void PaintBondHearts(int slot, double bond)
@@ -190,19 +115,6 @@ namespace BAIby.Presentation
                 var k = Mathf.Clamp01((float)((bond - steps[i]) / (steps[i + 1] - steps[i])));
                 bondFills[i].fillAmount = k <= 0 ? 0 : 0.3f + 0.7f * k;
             }
-        }
-
-        private void LayoutBondHearts(float right, float height)
-        {
-            if (bondHearts == null || petHead.rect.width <= 0)
-                return;
-            var size = Px(26);
-            var width = size * 3 + Px(6);
-            var room = Mathf.Max(0, petHead.rect.width - right - width - Px(12));
-            var name = Mathf.Min(petTitle.preferredWidth, room);
-            petTitle.rectTransform.offsetMax = new Vector2(-(petHead.rect.width - name - Px(4)), 0);
-            bondHearts.sizeDelta = new Vector2(width, size);
-            bondHearts.anchoredPosition = new Vector2(name + Px(12), 0);
         }
 
         private void UpdateBondHearts()
@@ -248,12 +160,12 @@ namespace BAIby.Presentation
             PaintPetRoom(Joined(ReunionLine(companion.PetState), celebration ?? message));
             // It comes over to say hello when you open its room.
             petStage.Greet();
-            thoughtQuietUntil = Time.unscaledTime + 1.5f;
+            feelingQuietUntil = Time.unscaledTime + 1.5f;
             // The pet's journey (golden years, a best friend) is celebrated on arrival, after whatever the room said.
             var journeyLine = celebration == null ? NotePetJourney(companion) : null;
             if (journeyLine != null)
                 PaintPetRoom(message != null ? message + " " + journeyLine : journeyLine);
-            // A little moment opens once a day unless something was celebrated; the room's words stay in its bubble
+            // A little moment opens once a day unless something was celebrated; the room's words stay in its sheet
             // (a helper summary or a memory would otherwise hide every moment).
             else if (celebration == null)
                 TryOpenLifeEvent(companion);
@@ -365,11 +277,7 @@ namespace BAIby.Presentation
             if (state == null)
                 return;
 
-            // Everyday care that went well needs no words: the bowl, the toy, the hearts and the pet's own reaction say
-            // it. The bubble speaks only for news (a want met, binkies, a dream, a full day, a new breed, growing up) and
-            // to explain a care the pet turned down.
-            var routine = outcome.Cue == PetCue.Content && CareCueText(state, verb, outcome.Cue) == null;
-            var text = routine ? string.Empty : CueText(state, verb, outcome.Cue);
+            var text = CueText(state, verb, outcome.Cue);
             // A rabbit's signature moment: floor time with a happy, well-cared rabbit ends in binkies (display only).
             if (verb == PetVerb.FloorTime && outcome.Cue == PetCue.Content)
             {
@@ -481,33 +389,15 @@ namespace BAIby.Presentation
             saveError.text = string.Empty;
             title.text = state.Name;
             age.text = DayLine(state.Age, PetLifeTitle(state));
-            favorite.text = string.Empty;
-            // The name and three hearts that fill as the bond grows; how it feels and what it wants show in the pet itself
-            // (its walk, its thought bubble) rather than in words here.
-            petTitle.text = state.Name;
-            petBond.text = string.Empty;
             PaintBondHearts(petSlot, state.Bond);
 
             var species = household.PetCatalog.Get(state.Species);
-            var shownMeters = new List<NeedMeter>();
-            for (var i = 0; i < petMeters.Length; i++)
+            for (var i = 0; i < petMeters.Count; i++)
             {
-                var shown = i < species.Meters.Count;
-                petMeters[i].Shown = shown;
-                petMeters[i].Root.gameObject.SetActive(shown);
-                if (!shown)
-                    continue;
-
                 var meter = species.Meters[i].Meter;
-                petMeters[i].Label.text = MeterName(meter);
-                petMeters[i].Meter.SetIcon(NeedIcon(MeterName(meter)));
-                petMeters[i].Meter.Tint(MeterColor(meter));
                 petMeters[i].Set(state.Meter(meter));
-                petMeters[i].Meter.SetFloor(PetFloor(state, meter));
-                shownMeters.Add(petMeters[i].Meter);
+                petMeters[i].SetFloor(PetFloor(state, meter));
             }
-
-            PlaceMeters(shownMeters);
 
             foreach (var button in petVerbButtons)
                 button.interactable = !household.IsResting(petSlot);
@@ -535,7 +425,7 @@ namespace BAIby.Presentation
             LayoutPetSheet();
         }
 
-        // One pastel tile per care verb the species has, in two rows above Next day.
+        // One tile for each care verb the species has, with each need's bar on the tile that fills it best.
         private void BuildPetVerbs(Species species)
         {
             if (petVerbsFor == species)
@@ -557,18 +447,36 @@ namespace BAIby.Presentation
                 Destroy(child.gameObject);
             }
 
-            var verbs = household.PetCatalog.Get(species).Verbs;
-            for (var i = 0; i < verbs.Count && i < 6; i++)
+            var definition = household.PetCatalog.Get(species);
+            var verbs = definition.Verbs;
+            for (var i = 0; i < verbs.Count && i < MaxVerbTiles; i++)
             {
                 var verb = verbs[i].Verb;
                 // A fish's wipe of the glass is a little wipe gesture (with a one-tap Quick wipe); every other verb is a tap.
                 Action act = verb == PetVerb.WipeGlass ? (Action)OpenGlassWipe : () => PetVerbTapped(verb);
-                var button = CareTile("Pet care " + verb, petVerbArea, VerbTitle(verb, species), VerbIcon(verb),
-                    TileTints[i % TileTints.Length], act);
+                var button = CareTile("Pet care " + verb, petVerbArea, VerbTitle(verb, species), VerbArt(verb, species), act);
                 Tab(button, TabOf(verb));
-                if (PetCareDays.KindOf(household.PetCatalog.Get(species), verb) == PetCareKind.Meal)
+                if (PetCareDays.KindOf(definition, verb) == PetCareKind.Meal)
                     petMealTiles.Add(button);
                 petVerbButtons.Add(button);
+            }
+
+            petMeters.Clear();
+            petNeedTiles.Clear();
+            for (var i = 0; i < definition.Meters.Count; i++)
+            {
+                var meter = definition.Meters[i].Meter;
+                var best = BestVerb(definition, meter);
+                if (best < 0 || petNeedTiles.Contains(petVerbButtons[best]))
+                {
+                    Debug.LogWarning($"No care tile is free for {species}'s {meter}.");
+                    break;
+                }
+
+                var tile = petVerbButtons[best];
+                petMeters.Add(TileMeter("Pet need " + MeterName(meter), tile, MeterColor(meter)));
+                petNeedTiles.Add(tile);
+                Tab(tile, RoomTab.Care);
             }
 
             BuildPetCareTiles(species);
@@ -577,41 +485,54 @@ namespace BAIby.Presentation
             LayoutPetSheet();
         }
 
-        private static string VerbIcon(PetVerb verb)
+        private const int MaxVerbTiles = 6;
+
+        // The care that fills a need best, as its place among the species' tiles; -1 when none does.
+        private static int BestVerb(SpeciesDefinition species, PetMeter meter)
+        {
+            var best = -1;
+            var gain = 0.0;
+            for (var i = 0; i < species.Verbs.Count && i < MaxVerbTiles; i++)
+            {
+                foreach (var effect in species.Verbs[i].Effects)
+                {
+                    if (effect.Meter == meter && effect.Delta > gain)
+                    {
+                        gain = effect.Delta;
+                        best = i;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        private static string VerbArt(PetVerb verb, Species species)
         {
             switch (verb)
             {
-                case PetVerb.Feed:
-                case PetVerb.Bowl:
-                case PetVerb.SprinkleFood:
-                case PetVerb.Hay:
-                    return "Bowl";
-                case PetVerb.Pet:
-                case PetVerb.FollowFinger:
-                    return "Pet";
-                case PetVerb.Wand:
-                    return "Wand";
+                case PetVerb.Feed: return "KibbleBowl";
+                case PetVerb.Bowl: return "SeedBowl";
+                case PetVerb.SprinkleFood: return "Flakes";
+                case PetVerb.Hay: return "Hay";
+                case PetVerb.Greens: return "Greens";
+                case PetVerb.Pet: return "PettingHand";
+                case PetVerb.GentleHold: return "Hands";
+                case PetVerb.FollowFinger: return "Finger";
+                case PetVerb.Wand: return "Wand";
                 case PetVerb.Brush:
-                case PetVerb.Groom:
-                    return "Brush";
+                case PetVerb.Groom: return "Brush";
                 case PetVerb.Nap:
-                case PetVerb.Rest:
-                case PetVerb.FluffBedding:
-                    return "Rest";
-                case PetVerb.Fetch:
-                case PetVerb.Wheel:
-                    return "Play";
-                case PetVerb.GentleHold:
-                    return "Soothe";
-                case PetVerb.WaterChange:
-                    return "Bath";
-                case PetVerb.WipeGlass:
-                case PetVerb.Litter:
-                    return "Wash";
-                case PetVerb.Greens:
-                    return "Growth";
-                default:
-                    return "Paw";
+                case PetVerb.Rest: return species == Species.Fish || species == Species.Hamster ? "Moon" : "PetBed";
+                case PetVerb.FluffBedding: return "Bedding";
+                case PetVerb.Fetch: return "Ball";
+                case PetVerb.Walk: return "Leash";
+                case PetVerb.Wheel: return "Wheel";
+                case PetVerb.WaterChange: return "Bucket";
+                case PetVerb.WipeGlass: return "Sponge";
+                case PetVerb.Litter: return "LitterTray";
+                case PetVerb.FloorTime: return "Rug";
+                default: return "Paw";
             }
         }
 
@@ -620,22 +541,22 @@ namespace BAIby.Presentation
             switch (meter)
             {
                 case PetMeter.Fullness:
-                    return FullnessRing;
+                    return FullnessBar;
                 case PetMeter.Comfort:
                 case PetMeter.Calm:
                 case PetMeter.Bedding:
-                    return ComfortRing;
+                    return ComfortBar;
                 case PetMeter.Energy:
                 case PetMeter.Exercise:
                 // A rabbit's hay rack plays the Energy role.
                 case PetMeter.Hay:
-                    return EnergyRing;
+                    return EnergyBar;
                 case PetMeter.Cleanliness:
                 case PetMeter.Water:
                 case PetMeter.Litter:
-                    return CleanRing;
+                    return CleanBar;
                 default:
-                    return HealthRing;
+                    return HealthBar;
             }
         }
 
@@ -662,21 +583,19 @@ namespace BAIby.Presentation
             switch (verb)
             {
                 case PetVerb.Rest when species == Species.Fish: return "Lights off";
-                case PetVerb.FollowFinger: return "Follow finger";
-                case PetVerb.Wand: return "Wand play";
+                case PetVerb.FollowFinger: return "Glass time";
                 case PetVerb.Bowl: return "Dinner";
-                case PetVerb.FluffBedding: return "Fluff bedding";
-                case PetVerb.GentleHold: return "Gentle hold";
-                case PetVerb.SprinkleFood: return "Sprinkle food";
-                case PetVerb.WipeGlass: return "Wipe glass";
-                case PetVerb.WaterChange: return "Water change";
+                case PetVerb.FluffBedding: return "Bedding";
+                case PetVerb.GentleHold: return "Hold";
+                case PetVerb.SprinkleFood: return "Flakes";
+                case PetVerb.WipeGlass: return "Wipe";
+                case PetVerb.WaterChange: return "New water";
                 case PetVerb.FloorTime: return "Floor time";
                 default: return verb.ToString();
             }
         }
 
-        // The ring's label; Cleanliness reads "Clean", as on the baby's card.
-        private static string MeterName(PetMeter meter) => meter == PetMeter.Cleanliness ? "Clean" : meter.ToString();
+        private static string MeterName(PetMeter meter) => meter.ToString();
 
         private static string BondTierName(BondTier tier)
         {
@@ -850,120 +769,14 @@ namespace BAIby.Presentation
             return state.IsGrown ? $"{name} is lounging in a sunbeam." : $"{name} is exploring the room.";
         }
 
-        // A short Home mood line for a pet. needsCare tints its dot.
-        private static string PetMoodLine(PetState state, out bool needsCare)
-        {
-            const double low = 45;
-            needsCare = true;
-            if (CareMoodLine(state) is string care)
-            {
-                needsCare = state.Care.Condition != CareCondition.Well || state.Care.Mood != CareMood.Content;
-                return care;
-            }
-
-            if (state.Health < low)
-                return "Feeling a little off";
-            if (state.Species == Species.Hamster)
-            {
-                needsCare = false;
-                if (PetSimulation.IsNapping(state))
-                    return "Napping · tap to wake";
-                needsCare = true;
-                if (IsSleepy(state))
-                    return "Ready for a snooze";
-                if (state.Meter(PetMeter.Fullness) < low)
-                    return "A little peckish";
-                if (state.Meter(PetMeter.Exercise) < low)
-                    return "Wants a run on the wheel";
-                if (state.Meter(PetMeter.Bedding) < low)
-                    return "Could use fresh bedding";
-                needsCare = false;
-                return state.IsGrown ? "Stashing seeds" : "Happy and curious";
-            }
-
-            if (state.Species == Species.Fish)
-            {
-                if (IsSleepy(state))
-                    return "Ready for lights off";
-                if (state.Meter(PetMeter.Fullness) < low)
-                    return "A little peckish";
-                if (state.Meter(PetMeter.Water) < low)
-                    return "Water getting cloudy";
-                if (state.Meter(PetMeter.Calm) < low)
-                    return "Would love glass time";
-                needsCare = false;
-                return state.IsGrown ? "Gliding round the tank" : "Bubbly and curious";
-            }
-
-            if (state.Species == Species.Rabbit)
-            {
-                needsCare = false;
-                if (PetSimulation.IsNapping(state))
-                    return "Dozing · tap to wake";
-                needsCare = true;
-                if (state.Meter(PetMeter.Hay) < low)
-                    return "Hay rack nearly empty";
-                if (state.Meter(PetMeter.Fullness) < low)
-                    return "Hoping for greens";
-                if (state.Meter(PetMeter.Comfort) < low)
-                    return "Would love floor time";
-                if (state.Meter(PetMeter.Litter) < low)
-                    return "Tray could use a tidy";
-                needsCare = false;
-                return state.IsGrown ? "Nibbling hay" : "Hoppy and curious";
-            }
-
-            if (state.Species == Species.Dog)
-            {
-                if (IsSleepy(state))
-                    return "Ready for a rest";
-                if (state.Meter(PetMeter.Fullness) < low)
-                    return "A little peckish";
-                if (state.Meter(PetMeter.Exercise) < low)
-                    return "Nose at the door";
-                if (state.Meter(PetMeter.Cleanliness) < low)
-                    return "Could use a brush";
-                needsCare = false;
-                return state.IsGrown ? "Snoozing by the door" : "Happy and waggy";
-            }
-
-            if (IsSleepy(state))
-                return "Ready for a catnap";
-            if (state.HasMeter(PetMeter.Fullness) && state.Meter(PetMeter.Fullness) < low)
-                return "A little peckish";
-            if (state.HasMeter(PetMeter.Comfort) && state.Meter(PetMeter.Comfort) < low)
-                return "Would love some petting";
-            if (state.HasMeter(PetMeter.Cleanliness) && state.Meter(PetMeter.Cleanliness) < low)
-                return "Could use a brush";
-
-            needsCare = false;
-            return state.IsGrown ? "Napping in a sunbeam" : "Happy and curious";
-        }
-
-        // A header meter whose label follows the species.
-        private sealed class NeedMeterSlot
-        {
-            public NeedMeterSlot(NeedMeter meter)
-            {
-                Meter = meter;
-                Label = meter.Root.Find("Label").GetComponent<Text>();
-            }
-
-            public NeedMeter Meter { get; }
-            public RectTransform Root => Meter.Root;
-            public Text Label { get; }
-            public bool Shown { get; set; }
-
-            public void Set(double value) => Meter.Set(value);
-        }
-
         private sealed partial class JournalPanel
         {
             // A pet's journal: warm phrasing only, the pet counterpart of the baby's.
             public void ShowPet(PetState pet, bool resting)
             {
                 Feedback.text = string.Empty;
-                SetHeight(PetHeight);
+                SetSheetHeight(content, PetHeight);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, PetHeight - 30, PetHeight, 4, 4);
                 pages.SetActive(false);
                 petLines.SetActive(true);
                 heading.text = $"{pet.Name}'s journal";
@@ -983,7 +796,7 @@ namespace BAIby.Presentation
                     ? pet.Appearance.Accessory == PetAccessory.TankCastle ? "Swims round a little castle" : "A tank of plants and pebbles"
                     : pet.Appearance.Accessory == PetAccessory.None ? "No collar"
                     : "Wears a " + OutfitName(pet.Appearance.AccessoryAccent).ToLowerInvariant() + " " +
-                      WearName(pet.Appearance.Accessory).ToLowerInvariant();
+                      WearName(pet.Appearance).ToLowerInvariant();
                 blocks.text = string.Empty;
                 connection.text = $"Bond · {Mathf.RoundToInt((float)pet.Bond)} / 100";
             }

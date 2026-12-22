@@ -8,15 +8,13 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // The room's tab bar (docs/ui-and-progression-plan.md, slice 1). A room's care sheet shows one tab at a time:
-    // Care (needs), Play (games, talk and photos), Grow (growth, routine) and Style (outfits and the room). Each
-    // tab holds a handful of big tiles in one row, so the sheet stays short and the room stays in view. Tiles of
-    // other tabs stay built but hidden (a CanvasGroup), so the rules that show or hide a tile keep working as before.
-    // The header's star pill shows the household's stars and carer level and opens today's goals.
+    // Care (one tile for each need), Play (games, talk and photos), Grow (growth, routine) and Style (outfits and the
+    // room). Each tab holds a handful of big tiles in one row, so the sheet stays short and the room stays in view. Tiles
+    // of other tabs stay built but hidden (a CanvasGroup), so the rules that show or hide a tile keep working as before.
+    // The header's star pill shows the stars to spend and opens today's goals.
     public sealed partial class NurseryPreview
     {
         private enum RoomTab { Care = 0, Play = 1, Grow = 2, Style = 3 }
-
-        private const float TabBarHeight = 92;
 
         private RoomTab roomTab;
         private readonly Dictionary<Button, RoomTab> tileTabs = new Dictionary<Button, RoomTab>();
@@ -24,13 +22,14 @@ namespace BAIby.Presentation
         private TabBar petTabBar;
         private Button starPill;
         private Text starPillCount;
-        private Text starPillLevel;
         private int starPillShown = -1;
         private Image starPillDot;
         private float starPillPopAt = -1;
 
-        private static readonly string[] TabTitles = { "Care", "Play", "Grow", "Style" };
-        private static readonly string[] TabIcons = { "Heart", "Play", "Growth", "Style" };
+        private static readonly (string Name, string Label, string Icon)[] RoomTabs =
+        {
+            ("Care Tab", "Care", "Heart"), ("Play Tab", "Play", "Play"), ("Grow Tab", "Grow", "Growth"), ("Style Tab", "Style", "Style")
+        };
 
         private void Tab(Button tile, RoomTab tab)
         {
@@ -40,7 +39,8 @@ namespace BAIby.Presentation
 
         private RoomTab TabOf(Button tile) => tile != null && tileTabs.TryGetValue(tile, out var tab) ? tab : RoomTab.Care;
 
-        // A pet's verbs: the ones that are a game or time together are Play, the rest are Care.
+        // A pet's verbs: the ones that are a game or time together are Play, the rest are Care. A verb that is the best
+        // way to fill a need is Care whatever it is (BuildPetVerbs), so every need has its tile there.
         private static RoomTab TabOf(PetVerb verb)
         {
             switch (verb)
@@ -65,8 +65,8 @@ namespace BAIby.Presentation
                 return;
             roomTab = tab;
             Clicked();
-            careTabBar?.Show(roomTab);
-            petTabBar?.Show(roomTab);
+            careTabBar?.Show((int)roomTab);
+            petTabBar?.Show((int)roomTab);
             LayoutCareSheet();
             LayoutPetSheet();
         }
@@ -75,8 +75,8 @@ namespace BAIby.Presentation
         private void ResetRoomTab()
         {
             roomTab = RoomTab.Care;
-            careTabBar?.Show(roomTab);
-            petTabBar?.Show(roomTab);
+            careTabBar?.Show((int)roomTab);
+            petTabBar?.Show((int)roomTab);
         }
 
         // The tiles of the open tab that are shown, in order; every other tile is hidden but keeps its state.
@@ -109,7 +109,7 @@ namespace BAIby.Presentation
             float bottom, float tile, float gap)
         {
             var rows = tiles.Count > 5 ? 2 : 1;
-            // Two rows of round buttons would fill the screen; they get a little smaller.
+            // Two rows of tiles would fill the screen; they get a little smaller.
             if (rows == 2)
                 tile *= 0.8f;
             var height = rows * tile + (rows - 1) * gap;
@@ -117,7 +117,8 @@ namespace BAIby.Presentation
             grid.offsetMax = new Vector2(0, bottom + height);
             if (rows == 1)
             {
-                PlaceTileRow(tiles, 0, tiles.Count, 0, tile, gap);
+                // Five tiles stand closer, so each is still wide enough for its name.
+                PlaceTileRow(tiles, 0, tiles.Count, 0, tile, tiles.Count > 4 ? Mathf.Min(gap, 16) : gap);
             }
             else
             {
@@ -129,31 +130,23 @@ namespace BAIby.Presentation
             return height;
         }
 
-        // The header's star pill: a star, the stars to spend and the carer level. Tapping it opens today's goals.
-        private void BuildStarPill()
+        // The header's star pill: the stars to spend. Tapping it opens today's goals.
+        private void BuildStarPill(RectTransform top)
         {
-            starPill = ActionButton("Stars and level", headerCard, 0, 1, 0, 0, ShowGoalsFromRoom, StarGold, Ink);
-            SoftShapes.Pill(starPill.image);
-            Chunky(starPill.gameObject, StarEdge, 7);
-            var label = starPill.GetComponentInChildren<Text>();
-            label.gameObject.SetActive(false);
-            IconAt("Star Icon", starPill.transform, "Star", Paper, new Vector2(0, 0.5f), new Vector2(34, 0), 34);
-            starPillCount = Label("Star Count", starPill.transform, "0", 30, Ink, TextAnchor.MiddleLeft,
-                new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
-            starPillLevel = Label("Level", starPill.transform, "Lv 1", 20, Hex(0x6B4A00), TextAnchor.MiddleLeft,
-                new Vector2(56, 0), Vector2.one, new Vector2(-8, 0), FontStyle.Bold);
+            starPill = Chunk("Stars and level", top, ShowGoalsFromRoom, Honey);
+            ArtAt("Star Icon", starPill.transform, "Star", new Vector2(0, 0.5f), new Vector2(42, 1), 50);
+            starPillCount = Label("Star Count", starPill.transform, "0", 36, Ink, TextAnchor.MiddleLeft,
+                new Vector2(StarPillLead, 0), Vector2.one, Vector2.zero, FontStyle.Bold);
             // The count's box is sized to its measured width, so it must never wrap ("26" broke into "2" over "6").
             starPillCount.horizontalOverflow = HorizontalWrapMode.Overflow;
-            starPillLevel.horizontalOverflow = HorizontalWrapMode.Overflow;
             // A badge waiting to be claimed (the Journey) puts a small dot on the pill.
-            var dot = Box("Claim Dot", starPill.transform, Vector2.one, Vector2.one, new Vector2(-18, -18), new Vector2(0, 0));
-            starPillDot = Surface(dot, Amber);
-            SoftShapes.Disc(starPillDot);
-            dot.gameObject.SetActive(false);
+            starPillDot = Dot("Claim Dot", starPill.transform);
             starPill.gameObject.SetActive(false);
         }
 
-        // Keeps the pill's numbers current; a change gives it a little pop.
+        private const float StarPillLead = 72;
+
+        // Keeps the pill's number current; a change gives it a little pop.
         private void UpdateStarPill()
         {
             if (starPill == null || household == null)
@@ -168,21 +161,10 @@ namespace BAIby.Presentation
 
             starPillCount.text = progress.Stars.ToString();
             starPillDot.gameObject.SetActive(Journey.Claimable(household.Journey) > 0 || household.HomeBuildable.HasValue);
-            starPillLevel.text = "Lv " + progress.Level;
-            var countWidth = TextWidth(starPillCount);
-            starPillCount.rectTransform.offsetMax = new Vector2(-(StarPillWidth - 56 - countWidth), 0);
-            starPillLevel.rectTransform.offsetMin = new Vector2(56 + countWidth + 10, 0);
         }
 
-        private float StarPillWidth
-        {
-            get
-            {
-                if (starPillCount == null)
-                    return 180;
-                return Mathf.Clamp(56 + TextWidth(starPillCount) + 10 + TextWidth(starPillLevel) + 22, 150, 250);
-            }
-        }
+        private float StarPillWidth =>
+            starPillCount == null ? 130 : Mathf.Clamp(StarPillLead + TextWidth(starPillCount) + 26, 118, 230);
 
         // Every frame: the pop after earning stars (a quick grow and settle).
         private void UpdateStarPillPop()
@@ -210,94 +192,116 @@ namespace BAIby.Presentation
             ReturnTo(back);
         }
 
-        // The tab bar at the bottom of a room's panel: four icons on a soft pill track, the open one on a white pill.
+        // A row of tabs on one bar, each a line icon over its name and the open one a yellow chip: a room's tabs, the main menu
+        // and the Journey's pages.
         private sealed class TabBar
         {
-            private readonly Image[] grounds = new Image[4];
-            private readonly Text[] labels = new Text[4];
-            private readonly Image[] icons = new Image[4];
+            private readonly Image[] grounds;
+            private readonly Text[] labels;
+            private readonly Image[] icons;
+            private readonly Image[] dots;
 
             public RectTransform Root { get; }
-            public Button[] Buttons { get; } = new Button[4];
+            public Button[] Buttons { get; }
 
-            public TabBar(string objectName, Transform parent, Action<RoomTab> pick)
+            // Each tab's object name, its word and its icon.
+            public TabBar(string objectName, Transform parent, IReadOnlyList<(string Name, string Label, string Icon)> tabs, Action<int> pick,
+                int word = 26)
             {
+                var count = tabs.Count;
+                Buttons = new Button[count];
+                grounds = new Image[count];
+                labels = new Text[count];
+                icons = new Image[count];
+                dots = new Image[count];
                 Root = Box(objectName, parent, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
-                SoftShapes.Pill(Surface(Root, WithAlpha(Ink, 0.07f)));
-                for (var i = 0; i < 4; i++)
+                var bar = Surface(Root, Cream);
+                SoftShapes.Radius(bar, Px(22));
+                Sticker(bar);
+                for (var i = 0; i < count; i++)
                 {
-                    var tab = (RoomTab)i;
-                    var cell = Box(TabTitles[i] + " Tab", Root, new Vector2(i / 4f, 0), new Vector2((i + 1) / 4f, 1),
-                        new Vector2(6, 6), new Vector2(-6, -6));
-                    grounds[i] = Surface(cell, Paper);
+                    var tab = i;
+                    var cell = Box(tabs[i].Name, Root, new Vector2(i / (float)count, 0), new Vector2((i + 1f) / count, 1),
+                        new Vector2(i == 0 ? 11 : 4, 11), new Vector2(i == count - 1 ? -11 : -4, -11));
+                    grounds[i] = Surface(cell, Honey);
                     // Surfaces ignore taps by default; a tab must take them even while its ground is clear.
                     grounds[i].raycastTarget = true;
-                    SoftShapes.Pill(grounds[i]);
-                    SoftShapes.Lift(grounds[i].gameObject);
+                    SoftShapes.Radius(grounds[i], Px(16));
+                    Edge(grounds[i]);
                     var button = cell.gameObject.AddComponent<Button>();
                     button.targetGraphic = grounds[i];
                     button.colors = Pressable();
                     button.onClick.AddListener(() => pick(tab));
                     Buttons[i] = button;
-                    // Icons only: nothing to read.
-                    icons[i] = IconAt("Icon", cell, TabIcons[i], Secondary, new Vector2(0.5f, 0.5f), Vector2.zero, 44);
-                    labels[i] = Label("Label", cell, TabTitles[i], 23, Secondary, TextAnchor.MiddleCenter,
-                        Vector2.zero, new Vector2(1, 0), new Vector2(0, 36), FontStyle.Bold);
-                    labels[i].gameObject.SetActive(false);
+                    icons[i] = IconAt("Icon", cell, tabs[i].Icon, Ink, new Vector2(0.5f, 1), Vector2.zero, 44);
+                    labels[i] = Label("Label", cell, tabs[i].Label, word, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                        Vector2.zero, FontStyle.Bold);
+                    SetRole(labels[i], TextRole.Heading);
+                    dots[i] = Surface(Box("Want dot", cell, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(16, -30),
+                        new Vector2(44, -2)), Berry);
+                    SoftShapes.Disc(dots[i]);
+                    Edge(dots[i]);
+                    dots[i].gameObject.SetActive(false);
                 }
             }
 
-            public void Show(RoomTab open)
+            public void Show(int open)
             {
-                for (var i = 0; i < 4; i++)
+                for (var i = 0; i < Buttons.Length; i++)
                 {
-                    var on = i == (int)open;
-                    grounds[i].color = on ? Paper : new Color(1, 1, 1, 0);
-                    labels[i].color = on ? FernDeep : Secondary;
-                    icons[i].color = on ? Hex(0xE2523F) : WithAlpha(Ink, 0.8f);
-                    var shade = grounds[i].GetComponent<UnityEngine.UI.Shadow>();
-                    if (shade != null)
-                        shade.enabled = on;
+                    var on = i == open;
+                    // Clear, the ground hides its outline too.
+                    grounds[i].color = WithAlpha(Honey, on ? 1 : 0);
+                    labels[i].color = on ? Ink : Secondary;
+                    icons[i].color = on ? Ink : Secondary;
                 }
             }
 
-            // A red dot on a tab that holds what the pet wants (null: none), breathing with Pulse.
-            private readonly Image[] dots = new Image[4];
+            // A dot on a tab that holds something waiting; the pet's wish breathes with Pulse.
+            public void SetDot(int tab, bool on) => dots[tab].gameObject.SetActive(on);
 
+            // A dot on this tab alone (null: on none).
             public void SetDot(RoomTab? tab)
             {
-                for (var i = 0; i < 4; i++)
-                {
-                    var on = tab.HasValue && (int)tab.Value == i;
-                    if (dots[i] == null)
-                    {
-                        if (!on)
-                            continue;
-                        var cell = Buttons[i].transform;
-                        var rect = Box("Want dot", cell, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(14, 8),
-                            new Vector2(34, 28));
-                        dots[i] = Surface(rect, Hex(0xE2523F));
-                        SoftShapes.Disc(dots[i]);
-                        dots[i].raycastTarget = false;
-                    }
-
-                    dots[i].gameObject.SetActive(on);
-                }
+                for (var i = 0; i < dots.Length; i++)
+                    SetDot(i, tab.HasValue && (int)tab.Value == i);
             }
 
             public void Pulse(float now)
             {
                 foreach (var dot in dots)
                 {
-                    if (dot != null && dot.gameObject.activeSelf)
+                    if (dot.gameObject.activeSelf)
                         dot.rectTransform.localScale = Vector3.one * (1 + 0.18f * Mathf.Max(0, Mathf.Sin(now * 5)));
                 }
+            }
+
+            // Under the title at the top of a page.
+            public void PlaceInHeader(float top, float height)
+            {
+                Place(0, height);
+                Root.anchorMin = Vector2.up;
+                Root.anchorMax = Vector2.one;
+                Root.offsetMin = new Vector2(0, -top - height);
+                Root.offsetMax = new Vector2(0, -top);
+                Root.GetComponent<Image>().color = Paper;
             }
 
             public void Place(float bottom, float height)
             {
                 Root.offsetMin = new Vector2(0, bottom);
                 Root.offsetMax = new Vector2(0, bottom + height);
+                // The icon over the name, together in the middle of the chip.
+                var inside = height - 22;
+                var icon = Mathf.Min(44, inside * 0.5f);
+                const float word = 30;
+                var top = (inside - icon - word) / 2;
+                for (var i = 0; i < Buttons.Length; i++)
+                {
+                    icons[i].rectTransform.offsetMin = new Vector2(-icon / 2, -top - icon);
+                    icons[i].rectTransform.offsetMax = new Vector2(icon / 2, -top);
+                    Stretch(labels[i].rectTransform, 0, 0, top + icon, top + icon + word);
+                }
             }
         }
     }

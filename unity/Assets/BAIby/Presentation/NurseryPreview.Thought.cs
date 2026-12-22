@@ -1,75 +1,79 @@
+using System.Collections.Generic;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The pet says what it wants: a thought bubble above its head with the care it most needs (its lowest need, once
-    // it is under WantBelow) and a word under it ("Hungry", "Sleepy"), bobbing gently and following it about the room.
-    // Below LowNeed the bubble turns red and wobbles. A poorly pet asks for the vet instead. A tap on the bubble does that
-    // care, just like its tile, so a new player never has to read the meters to know what to do; the tile wears a pulsing
-    // green ring, and when it sits in another tab that tab shows a red dot. Nothing is shown while the pet rests or naps,
-    // outside the care sheet, or for a moment after a room opens or a want was answered.
+    // The little one says how it feels: a small bubble by its head ("I'm hungry!") for its lowest need, once that is under
+    // WantBelow, bobbing gently and following it about the room. The tile that helps turns yellow at the same time, and
+    // when it is in another tab that tab wears a dot, so the bubble and the button always point the same way. A tap on the
+    // bubble does what the tile does, so a new player never has to read the bars to know what to do. Below LowNeed the
+    // bubble turns yellow too and wobbles. A poorly one asks for the doctor or the vet instead. Nothing is said while it
+    // rests, outside the care sheet, or for a moment after a room opens or a want was answered.
     public sealed partial class NurseryPreview
     {
         private const double WantBelow = 60;
-        private RectTransform thought;
-        private Image thoughtIcon;
-        private readonly RectTransform[] thoughtDots = new RectTransform[2];
-        private PetVerb? thoughtVerb;
-        // The vet instead of a verb (a poorly pet), the word under the bubble, and whether the need is urgent.
-        private bool thoughtVet;
-        private Text thoughtWord;
-        private Image thoughtGround;
-        private bool thoughtUrgent;
-        private float thoughtCheckAt;
-        private float thoughtBornAt;
-        private float thoughtQuietUntil;
+        // The bubble's height, how far its words sit in from its sides, and how far its tail hangs below it.
+        private const float FeelingHeight = 70;
+        private const float FeelingPad = 26;
+        private const float FeelingTail = 22;
+
+        // The tile for what is wanted on screen now (null: nothing), the words for it and whether it is urgent.
+        private Button wantedTile;
+        private string wantedWords;
+        private bool wantedUrgent;
+        private TileFace askedFace;
+        private float feelingCheckAt;
+        private float feelingBornAt;
+        private float feelingQuietUntil;
+
+        // The bubble: its root is the tip of the tail, by the head.
+        private RectTransform feeling;
+        private RectTransform feelingBody;
+        private Image[] feelingPaper;
+        private Text feelingText;
+
         // A sleeping pet breathes out a slow drift of z's.
-        private readonly System.Collections.Generic.List<(RectTransform Rect, Text Text, float Born)> sleepZs =
-            new System.Collections.Generic.List<(RectTransform, Text, float)>();
+        private readonly List<(RectTransform Rect, Text Text, float Born)> sleepZs = new List<(RectTransform, Text, float)>();
         private float nextZ;
         private const float ZLife = 2.6f;
 
-        private void BuildThought()
+        private void BuildFeeling()
         {
-            for (var i = 0; i < thoughtDots.Length; i++)
-            {
-                var size = i == 0 ? 9 : 14;
-                thoughtDots[i] = Box("Thought dot " + i, safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(-size, -size) / 2, new Vector2(size, size) / 2);
-                var dot = Surface(thoughtDots[i], Color.white);
-                SoftShapes.Disc(dot);
-                dot.raycastTarget = false;
-            }
-
-            thought = Box("Pet thought", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-40, -40),
-                new Vector2(40, 40));
-            var ground = Surface(thought, Color.white);
-            thoughtGround = ground;
-            SoftShapes.Disc(ground);
-            SoftShapes.Lift(thought.gameObject);
+            feeling = Box("Feeling", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            // The tail is a square on its corner behind the bubble; a patch of paper opens the outline where they meet.
+            var tail = FeelingDiamond("Tail", FeelingTail, 34);
+            Edge(tail, 3);
+            feelingBody = Box("Bubble", feeling, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            var ground = Surface(feelingBody, Paper);
             ground.raycastTarget = true;
-            thoughtIcon = IconAt("Icon", thought, "Bowl", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 46);
-            thoughtIcon.raycastTarget = false;
-            var button = thought.gameObject.AddComponent<Button>();
+            SoftShapes.Radius(ground, Px(18));
+            Edge(ground, 3);
+            var join = FeelingDiamond("Tail Join", FeelingTail + 8, 22);
+            feelingPaper = new[] { tail, ground, join };
+            feelingText = Label("Words", feelingBody, "", 35, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                FontStyle.Bold);
+            feelingText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var button = feeling.gameObject.AddComponent<Button>();
             button.targetGraphic = ground;
             button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(ThoughtTapped);
-            // The word: a small pill under the bubble.
-            var pill = Box("Word", thought, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-62, -30), new Vector2(62, 4));
-            var pillGround = Surface(pill, Ink);
-            SoftShapes.Pill(pillGround);
-            pillGround.raycastTarget = false;
-            thoughtWord = Label("Text", pill, "", 20, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                FontStyle.Bold);
-            thoughtWord.raycastTarget = false;
-            thought.gameObject.SetActive(false);
-            foreach (var dot in thoughtDots)
-                dot.gameObject.SetActive(false);
+            button.onClick.AddListener(FeelingTapped);
+            feeling.gameObject.SetActive(false);
         }
 
-        // Every frame: what the pet wants (checked twice a second) and where its bubble floats.
+        private Image FeelingDiamond(string objectName, float up, float size)
+        {
+            var rect = Box(objectName, feeling, Vector2.zero, Vector2.zero, new Vector2(-size, -size) / 2, new Vector2(size, size) / 2);
+            rect.anchoredPosition = new Vector2(0, up);
+            rect.localRotation = Quaternion.Euler(0, 0, 45);
+            var image = Surface(rect, Paper);
+            SoftShapes.Radius(image, 6);
+            return image;
+        }
+
+        // Every frame: what the little one wants (checked twice a second) and where its bubble floats.
         private void UpdateThought()
         {
             if (safeArea == null || household == null)
@@ -77,95 +81,142 @@ namespace BAIby.Presentation
             var now = Time.unscaledTime;
             UpdateSleepZs(now);
             UpdateBond(now);
+            UpdateBondHearts();
             UpdateProps(now);
-            if (now >= thoughtCheckAt)
+            if (now >= feelingCheckAt || wantedTile != null && RoomSlot() < 0)
             {
-                thoughtCheckAt = now + 0.5f;
-                var vet = false;
-                string word = null;
-                var level = 100.0;
-                var next = view == HouseholdView.PetRoom ? WantedVerb(out vet, out word, out level) : null;
-                var urgent = next.HasValue && (vet || level < LowNeed);
-                if (next != thoughtVerb || vet != thoughtVet || urgent != thoughtUrgent ||
-                    next.HasValue && thoughtWord != null && thoughtWord.text != word)
-                {
-                    if (next != thoughtVerb || vet != thoughtVet)
-                        thoughtBornAt = now;
-                    thoughtVerb = next;
-                    thoughtVet = vet;
-                    thoughtUrgent = urgent;
-                    if (next.HasValue)
-                    {
-                        if (thought == null)
-                            BuildThought();
-                        thoughtIcon.sprite = Icon(vet ? "Doctor" : VerbIcon(next.Value));
-                        thoughtWord.text = word;
-                        thoughtGround.color = urgent ? Hex(0xFFE3DC) : Color.white;
-                        thoughtIcon.color = urgent ? Hex(0xD9452F) : Ink;
-                    }
-                }
+                feelingCheckAt = now + 0.5f;
+                var next = WantedTile(out var words, out var urgent);
+                if (next != wantedTile)
+                    feelingBornAt = now;
+                wantedTile = next;
+                wantedUrgent = urgent;
+                wantedWords = words;
             }
 
-            if (thought == null)
-                return;
-            var rect = default(Rect);
-            var show = thoughtVerb.HasValue && view == HouseholdView.PetRoom && petPanel == PetPanel.Care &&
-                now >= thoughtQuietUntil && petStage != null && petStage.TryGetScreenRect(out rect);
-            thought.gameObject.SetActive(show);
-            foreach (var dot in thoughtDots)
-                dot.gameObject.SetActive(show);
-            MarkWantedTile(show ? thoughtVerb : null, thoughtVet);
-            if (wantedRing != null)
-            {
-                // The tile's ring breathes, quicker when the need is urgent.
-                var beat = thoughtUrgent ? 6f : 3.5f;
-                wantedRing.localScale = Vector3.one * (1 + 0.1f * (0.5f + 0.5f * Mathf.Sin(now * beat)));
-            }
-
+            var quiet = now < feelingQuietUntil;
+            MarkWantedTile(quiet ? null : wantedTile);
+            if (askedFace != null)
+                askedFace.Art.rectTransform.localScale = Vector3.one * (1 + 0.06f * (0.5f + 0.5f * Mathf.Sin(now * (wantedUrgent ? 6f : 3.5f))));
+            careTabBar?.Pulse(now);
             petTabBar?.Pulse(now);
-            if (!show)
-                return;
 
-            // Just above and to the side of its head (the drawings have room around the pet, so the head sits about four
-            // fifths up its box), on the side with more room, kept on screen and below the top cards.
-            var side = rect.center.x > Screen.width * 0.6f ? -1 : 1;
-            var top = new Vector2(rect.center.x + side * rect.width * 0.1f, rect.yMin + rect.height * 0.78f);
-            var at = new Vector2(Mathf.Clamp(rect.center.x + side * rect.width * 0.3f, Screen.width * 0.14f, Screen.width * 0.86f),
-                Mathf.Clamp(rect.yMin + rect.height * 0.92f, rect.yMin + rect.height * 0.6f, Screen.height * 0.7f));
-            var bob = new Vector2(0, Mathf.Sin(now * 2.2f) * 5);
-            var bubble = HintLocal(at) + bob;
-            var head = HintLocal(top);
-            thought.anchoredPosition = bubble;
-            thoughtDots[0].anchoredPosition = Vector2.Lerp(head, bubble, 0.3f) + bob * 0.3f;
-            thoughtDots[1].anchoredPosition = Vector2.Lerp(head, bubble, 0.6f) + bob * 0.6f;
-
-            // It pops in with a little overshoot, then breathes.
-            var age = now - Mathf.Max(thoughtBornAt, thoughtQuietUntil);
-            float scale;
-            if (age < 0.4f)
+            var face = default(Rect);
+            var show = wantedTile != null && !quiet && TryGetFace(out face);
+            if (feeling == null)
             {
-                var k = age / 0.4f - 1;
-                scale = 1 + 2.7f * k * k * k + 1.7f * k * k;
-            }
-            else
-            {
-                scale = 1 + 0.04f * Mathf.Sin(now * 3);
+                if (!show)
+                    return;
+                BuildFeeling();
             }
 
-            thought.localScale = Vector3.one * Mathf.Max(0.01f, scale);
-            // An urgent want wobbles now and then, to catch the eye.
-            var wobble = thoughtUrgent ? Mathf.Sin(now * 18) * 9 * Mathf.Max(0, Mathf.Sin(now * 1.6f) - 0.6f) / 0.4f : 0;
-            thought.localRotation = Quaternion.Euler(0, 0, wobble);
-            thought.SetAsLastSibling();
+            feeling.gameObject.SetActive(show);
+            if (show)
+                PlaceFeeling(face, now);
         }
 
-        // The care for the pet's lowest need, when that need is low enough to ask for, with the word for it and how low
-        // it is; none while it rests or naps. A poorly pet that can see the vet asks for the vet (vet is true).
-        private PetVerb? WantedVerb(out bool vet, out string word, out double level)
+        // The head of whoever is in the room, on screen (pixels). The drawings have room around them, so the head is a share
+        // of the drawing's box rather than its top.
+        private bool TryGetFace(out Rect face)
         {
-            vet = false;
-            word = null;
-            level = 100;
+            face = default;
+            Rect box;
+            if (view == HouseholdView.PetRoom)
+            {
+                if (petStage == null || !petStage.TryGetScreenRect(out box))
+                    return false;
+                face = new Rect(box.center.x - box.width * 0.22f, box.yMin + box.height * 0.5f, box.width * 0.44f, box.height * 0.36f);
+                return true;
+            }
+
+            if (!nursery.TryGetBabyScreenRect(out box))
+                return false;
+            face = new Rect(box.center.x - box.width * 0.26f, box.yMin + box.height * 0.5f, box.width * 0.52f, box.height * 0.42f);
+            return true;
+        }
+
+        // Beside the head, on the side with more room, kept on screen and below the header and the note under it.
+        private void PlaceFeeling(Rect face, float now)
+        {
+            feelingText.text = wantedWords;
+            foreach (var paper in feelingPaper)
+                paper.color = wantedUrgent ? Butter : Paper;
+            var width = TextWidth(feelingText) + 2 * FeelingPad;
+            var side = face.center.x > Screen.width * 0.6f ? -1 : 1;
+            var area = safeArea.rect;
+            var tip = HintLocal(new Vector2(face.center.x + side * face.width * 0.42f, face.yMax));
+            var over = HeaderTop + ((RectTransform)header.transform).rect.height;
+            if (reminderHintSince >= 0)
+                over = TopHintTop() + Px(44) - 6;
+            tip.y = Mathf.Min(tip.y, area.yMax - over - 24 - FeelingTail - FeelingHeight);
+            // The bubble runs away from the head, and slides back over it as far as the screen's edge needs.
+            var left = side > 0 ? -FeelingPad - 14 : FeelingPad + 14 - width;
+            left = Mathf.Clamp(left, area.xMin + 18 - tip.x, area.xMax - 18 - width - tip.x);
+            left = Mathf.Clamp(left, FeelingPad + 14 - width, -FeelingPad - 14);
+            feelingBody.offsetMin = new Vector2(left, FeelingTail);
+            feelingBody.offsetMax = new Vector2(left + width, FeelingTail + FeelingHeight);
+            feeling.anchoredPosition = tip + new Vector2(0, Mathf.Sin(now * 2.2f) * 5);
+
+            // It pops in with a little overshoot, then breathes; an urgent want wobbles now and then, to catch the eye.
+            var age = now - Mathf.Max(feelingBornAt, feelingQuietUntil);
+            var k = age / 0.4f - 1;
+            var scale = age < 0.4f ? 1 + 2.7f * k * k * k + 1.7f * k * k : 1 + 0.02f * Mathf.Sin(now * 3);
+            feeling.localScale = Vector3.one * Mathf.Max(0.01f, scale);
+            var wobble = wantedUrgent ? Mathf.Sin(now * 18) * 5 * Mathf.Max(0, Mathf.Sin(now * 1.6f) - 0.6f) / 0.4f : 0;
+            feeling.localRotation = Quaternion.Euler(0, 0, wobble);
+            feeling.SetAsLastSibling();
+        }
+
+        // The tile for the lowest need on screen, when that need is low enough to ask for.
+        private Button WantedTile(out string words, out bool urgent)
+        {
+            words = null;
+            urgent = false;
+            if (RoomSlot() < 0)
+                return null;
+            return view == HouseholdView.PetRoom ? PetWantedTile(out words, out urgent) : BabyWantedTile(out words, out urgent);
+        }
+
+        private Button BabyWantedTile(out string words, out bool urgent)
+        {
+            words = null;
+            urgent = false;
+            var state = session?.State;
+            if (state == null || state.Care.IsAway)
+                return null;
+            if (state.Care.Condition != CareCondition.Well && state.Care.Condition != CareCondition.Recovering && session.CanVisitDoctor)
+            {
+                words = "I feel poorly";
+                urgent = true;
+                return healthButton;
+            }
+
+            Button tile = null;
+            var level = WantBelow;
+            foreach (var (need, care, say) in new[]
+            {
+                (state.Satiety, feedButton, "I’m hungry!"),
+                (state.Energy, restButton, "So sleepy"),
+                (state.Comfort, sootheButton, "Cuddle me?"),
+                (state.Cleanliness, washUpButton, "I’m all messy"),
+            })
+            {
+                if (need >= level)
+                    continue;
+                level = need;
+                tile = care;
+                words = say;
+            }
+
+            urgent = level < LowNeed;
+            return tile;
+        }
+
+        // A poorly pet that can see the vet asks for the vet; a resting or napping one asks for nothing.
+        private Button PetWantedTile(out string words, out bool urgent)
+        {
+            words = null;
+            urgent = false;
             var companion = FindCompanion(petSlot);
             var state = companion?.PetState;
             if (state == null || household.IsResting(petSlot) || PetSimulation.IsNapping(state))
@@ -174,61 +225,45 @@ namespace BAIby.Presentation
             {
                 if (companion.PetSession?.CanVisitVet != true || petHealthButton == null)
                     return null;
-                vet = true;
-                word = "Poorly";
-                level = 0;
-                return PetVerb.Rest;
+                words = "I feel poorly";
+                urgent = true;
+                return petHealthButton;
             }
 
             var species = household.PetCatalog.Get(state.Species);
-            PetMeter? lowest = null;
-            var value = WantBelow;
-            foreach (var meter in species.Meters)
+            var lowest = -1;
+            var level = WantBelow;
+            for (var i = 0; i < petNeedTiles.Count; i++)
             {
-                var reading = state.Meter(meter.Meter);
-                if (reading < value)
-                {
-                    value = reading;
-                    lowest = meter.Meter;
-                }
+                var reading = state.Meter(species.Meters[i].Meter);
+                if (reading >= level)
+                    continue;
+                level = reading;
+                lowest = i;
             }
 
-            if (!lowest.HasValue)
+            if (lowest < 0)
                 return null;
-            word = WantWord(lowest.Value);
-            level = value;
-            PetVerb? best = null;
-            var gain = 0.0;
-            for (var i = 0; i < species.Verbs.Count && i < 6; i++)
-            {
-                foreach (var effect in species.Verbs[i].Effects)
-                {
-                    if (effect.Meter == lowest.Value && effect.Delta > gain)
-                    {
-                        gain = effect.Delta;
-                        best = species.Verbs[i].Verb;
-                    }
-                }
-            }
-
-            return best;
+            words = WantWords(species.Meters[lowest].Meter, state.Species);
+            urgent = level < LowNeed;
+            return petNeedTiles[lowest];
         }
 
-        private static string WantWord(PetMeter meter)
+        private static string WantWords(PetMeter meter, Species species)
         {
             switch (meter)
             {
-                case PetMeter.Fullness: return "Hungry";
-                case PetMeter.Energy: return "Sleepy";
-                case PetMeter.Exercise: return "Walk time";
-                case PetMeter.Comfort: return "Lonely";
-                case PetMeter.Calm: return "Restless";
-                case PetMeter.Cleanliness:
-                case PetMeter.Bedding:
-                case PetMeter.Litter: return "Messy";
-                case PetMeter.Water: return "Cloudy water";
-                case PetMeter.Hay: return "Hay, please";
-                default: return "Needs you";
+                case PetMeter.Fullness: return "I’m hungry!";
+                case PetMeter.Energy: return "So sleepy";
+                case PetMeter.Exercise: return species == Species.Hamster ? "Wheel time?" : "Walkies?";
+                case PetMeter.Comfort: return species == Species.Rabbit ? "Play with me?" : "Cuddle me?";
+                case PetMeter.Calm: return "Play with me?";
+                case PetMeter.Cleanliness: return "Brush me?";
+                case PetMeter.Bedding: return "Fresh bed?";
+                case PetMeter.Litter: return "Tidy my tray?";
+                case PetMeter.Water: return "Cloudy water!";
+                case PetMeter.Hay: return "More hay?";
+                default: return "Come and see";
             }
         }
 
@@ -270,76 +305,34 @@ namespace BAIby.Presentation
             }
         }
 
-        // The button for what the pet wants wears a green ring, so the bubble and the button point the same way; when the
-        // button is in another tab, that tab wears a red dot.
-        private Button wantedTile;
-        private RectTransform wantedRing;
-
-        private void MarkWantedTile(PetVerb? verb, bool vet)
+        // The tile that helps turns yellow and its picture breathes; in another tab, that tab wears a dot.
+        private void MarkWantedTile(Button tile)
         {
-            Button tile = null;
-            var state = verb.HasValue ? FindCompanion(petSlot)?.PetState : null;
-            if (state != null && vet)
+            var dot = tile != null && TabOf(tile) != roomTab ? TabOf(tile) : (RoomTab?)null;
+            careTabBar?.SetDot(view == HouseholdView.PetRoom ? null : dot);
+            petTabBar?.SetDot(view == HouseholdView.PetRoom ? dot : null);
+            var next = tile == null ? null : tile.GetComponent<TileFace>();
+            if (next == askedFace)
+                return;
+            if (askedFace != null)
             {
-                tile = petHealthButton;
-            }
-            else if (state != null)
-            {
-                var verbs = household.PetCatalog.Get(state.Species).Verbs;
-                for (var i = 0; i < verbs.Count && i < petVerbButtons.Count; i++)
-                {
-                    if (verbs[i].Verb == verb.Value)
-                        tile = petVerbButtons[i];
-                }
+                askedFace.SetAsked(false);
+                askedFace.Art.rectTransform.localScale = Vector3.one;
             }
 
-            petTabBar?.SetDot(tile != null && TabOf(tile) != roomTab ? TabOf(tile) : (RoomTab?)null);
-            if (tile == wantedTile)
-                return;
-            SetWantedRing(wantedTile, false);
-            wantedRing = SetWantedRing(tile, true);
-            wantedTile = tile;
+            if (next != null)
+                next.SetAsked(true);
+            askedFace = next;
         }
 
-        private static RectTransform SetWantedRing(Button tile, bool on)
+        private void FeelingTapped()
         {
-            if (tile == null)
-                return null;
-            var badge = tile.transform.Find("Badge");
-            if (badge == null)
-                return null;
-            var ring = badge.Find("Wanted");
-            if (ring == null)
-            {
-                if (!on)
-                    return null;
-                var rect = Box("Wanted", badge, Vector2.zero, Vector2.one, new Vector2(-11, -11), new Vector2(11, 11));
-                SoftShapes.Halo(Surface(rect, Hex(0x4CC38A)));
-                ring = rect;
-            }
-
-            ring.gameObject.SetActive(on);
-            if (!on)
-                ring.localScale = Vector3.one;
-            return on ? (RectTransform)ring : null;
-        }
-
-        private void ThoughtTapped()
-        {
-            if (!thoughtVerb.HasValue)
+            var tile = wantedTile;
+            if (tile == null || !tile.interactable)
                 return;
-            var verb = thoughtVerb.Value;
-            var vet = thoughtVet;
-            thoughtQuietUntil = Time.unscaledTime + 4;
-            thoughtVerb = null;
-            thoughtVet = false;
-            thought.gameObject.SetActive(false);
-            if (vet)
-                UsePetHealthAction();
-            else if (verb == PetVerb.WipeGlass)
-                OpenGlassWipe();
-            else
-                PetVerbTapped(verb);
+            feelingQuietUntil = Time.unscaledTime + 4;
+            feeling.gameObject.SetActive(false);
+            tile.onClick.Invoke();
         }
     }
 }

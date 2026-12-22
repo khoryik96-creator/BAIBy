@@ -141,7 +141,7 @@ namespace BAIby.Presentation
             {
                 var gifts = household.GiftsFrom(slot).Count;
                 if (gifts > 0)
-                    chips.Add(("PresentEveryday", gifts == 1 ? "1 gift" : $"{gifts} gifts"));
+                    chips.Add(("Gift", gifts == 1 ? "1 gift" : $"{gifts} gifts"));
             }
 
             return chips;
@@ -228,9 +228,13 @@ namespace BAIby.Presentation
             }
         }
 
+        // A little moment: what happens, and what the little one could do about it.
         private sealed class LifeEventPanel
         {
-            public const float Height = 400;
+            public const float Height = 498;
+            private const float ChoicesTop = 212;
+            private const float ChoiceStep = 98;
+            private readonly RectTransform content;
             private readonly Text text;
             private readonly Button[] choices = new Button[3];
             private readonly Text[] labels = new Text[3];
@@ -239,23 +243,20 @@ namespace BAIby.Presentation
 
             public LifeEventPanel(RectTransform content, Action<int> choose, Action later)
             {
+                this.content = content;
                 Root = content.parent.gameObject;
-                var heading = SheetHeading("Moment Heading", content, "A little moment", Height);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 12, 70);
-                var close = SheetClose("Moment later", "Later", content, Height, later);
-                PlaceFromTop((RectTransform)close.transform, 0.74f, 1, 12, 70, 3, 3);
-                text = Label("Moment Text", content, "", 24, Ink, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(text, 17, 24);
-                PlaceFromTop(text.rectTransform, 0, 1, 80, 150);
+                SheetTitle("Moment Heading", content, "A little moment", "Moment later", later);
+                text = Label("Moment Text", content, "", 28, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(text, 21, 28);
+                PlaceFromTop(text.rectTransform, 0, 1, 84, 200, 4, 4);
                 for (var i = 0; i < choices.Length; i++)
                 {
                     var index = i;
-                    choices[i] = ActionButton("Moment choice " + (i + 1), content, 0, 1, 0, 0, () => choose(index),
-                        i == 0 ? Peach : i == 1 ? Mint : Sky, Ink);
+                    choices[i] = ActionButton("Moment choice " + (i + 1), content, 0, 1, 0, 0, () => choose(index), Paper, Ink);
                     labels[i] = choices[i].GetComponentInChildren<Text>();
-                    FitText(labels[i], 16, 23);
-                    var top = 160 + i * 74;
-                    PlaceFromTop((RectTransform)choices[i].transform, 0, 1, top, top + 66);
+                    FitText(labels[i], 22, 30);
+                    PlaceFromTop((RectTransform)choices[i].transform, 0, 1, ChoicesTop + i * ChoiceStep,
+                        ChoicesTop + i * ChoiceStep + 82, 3, 3);
                 }
 
                 Root.SetActive(false);
@@ -273,6 +274,9 @@ namespace BAIby.Presentation
                     if (shown)
                         labels[i].text = string.Format(culture, happening.Choices[i].Label, name, pal);
                 }
+
+                var count = Math.Min(choices.Length, happening.Choices.Count);
+                SetSheetHeight(content, ChoicesTop + count * ChoiceStep - 10);
             }
         }
     }

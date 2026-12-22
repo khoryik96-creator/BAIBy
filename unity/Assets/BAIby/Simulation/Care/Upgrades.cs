@@ -78,18 +78,6 @@ namespace BAIby.Simulation
             }
         }
 
-        // What the next level does, for the shop's line.
-        public static string Effect(UpgradeItem item)
-        {
-            switch (item)
-            {
-                case UpgradeItem.PresentBasket: return "Presents come 10 minutes sooner; level 5 adds 2 stars to each";
-                case UpgradeItem.ToyBox: return "Bubble pop lasts 3 seconds longer, with more golden bubbles";
-                case UpgradeItem.StarJar: return "20 more bonus play stars a day";
-                default: return "One tap fewer to fill a heart";
-            }
-        }
-
         // Effects, by level.
         public static TimeSpan PresentSooner(int level) => TimeSpan.FromMinutes(10 * Clamp(level));
         public static int PresentExtraStars(int level) => Clamp(level) >= MaxLevel ? 2 : 0;

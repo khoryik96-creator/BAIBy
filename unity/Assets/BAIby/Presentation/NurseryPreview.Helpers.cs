@@ -84,7 +84,7 @@ namespace BAIby.Presentation
 
             helpersPanel.Show(household, playtest, HelperCopyFor(household.Active?.Name));
             helpersPanel.Feedback.text = adding
-                ? "Test helpers added. Stock the feeder in the Routine sheet, then try Next day or an absence."
+                ? "Test helpers added. See what they did after a while away, or after Next day."
                 : "Test helpers removed. What they already did stays.";
         }
 
@@ -275,12 +275,12 @@ namespace BAIby.Presentation
             }
 
             // Helpers are a monthly plan that keeps itself going: nothing to fill or top up.
-            string line = !pet ? "The Sitter pops in when you're busy."
-                : FishShown ? "Helpers keep the tank steady. Glass time and water changes need you."
-                : DogShown ? "Helpers keep things steady. Walks always need you."
-                : RabbitShown ? "Helpers keep things steady. Floor time and hay need you."
-                : "Helpers keep things steady while you're busy.";
-            routine.ShowHelpers(HelperCopyFor(name), line);
+            routine.ShowHelpers(!pet ? "The Sitter pops in when you're busy."
+                    : FishShown ? "Helpers keep the tank steady." : "Helpers keep things steady.",
+                pet && FishShown ? "Glass time and water changes need you."
+                    : pet && DogShown ? "Walks always need you."
+                    : pet && RabbitShown ? "Floor time and hay need you."
+                    : $"Only you can help {name} grow.");
         }
 
         // The room shows each helper that is on as its machine (PetVisuals.SetHelpers): the feeder with its food level,
@@ -300,10 +300,13 @@ namespace BAIby.Presentation
         // playtest toggle for the whole set; a build without a store says helpers are coming. No prices, no prompts.
         private sealed class HelpersPanel
         {
+            public const float Height = 740;
+            private const float RowsTop = 182;
             private static readonly HelperKind[] Kinds = { HelperKind.Feeder, HelperKind.Play, HelperKind.Tidy, HelperKind.Rest };
+
+            private readonly RectTransform content;
             private readonly Text detail;
-            private readonly Button[] toggles = new Button[4];
-            private readonly Text[] toggleLabels = new Text[4];
+            private readonly ListRow[] rows = new ListRow[Kinds.Length];
             private readonly Button test;
             private readonly Text testLabel;
 
@@ -313,91 +316,65 @@ namespace BAIby.Presentation
 
             public HelpersPanel(RectTransform content, Action close, Action<HelperKind> toggle, Action toggleTest)
             {
+                this.content = content;
                 Root = content.parent.gameObject;
-                var heading = Label("Helpers Heading", content, "Helpers", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 14, 76);
-                Close = ActionButton("Close helpers", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0.73f, 1, 16, 76, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
-
-                detail = Label("Helpers Detail", content, "", 23, Ink, TextAnchor.UpperLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero);
-                detail.resizeTextForBestFit = true;
-                detail.resizeTextMinSize = 15;
-                detail.resizeTextMaxSize = 23;
-                PlaceFromTop(detail.rectTransform, 0, 1, 88, 226);
-
+                Close = SheetTitle("Helpers Heading", content, "Helpers", "Close helpers", close).Close;
+                detail = SheetNote("Helpers Detail", content, 92, 168);
+                detail.alignment = TextAnchor.UpperLeft;
+                // One helper for each bar that runs down (hunger, play, clean, rest).
                 for (var i = 0; i < Kinds.Length; i++)
                 {
                     var kind = Kinds[i];
-                    // Two rows of two: one helper for each bar that runs down (hunger, play, clean, rest).
-                    float left = i % 2 * 0.5f, right = left + 0.5f, top = 238 + i / 2 * 86;
-                    var button = ActionButton("Helper " + kind, content, left, right, 0, 0, () => toggle(kind), Mist, Ink);
-                    PlaceFromTop((RectTransform)button.transform, left, right, top, top + 80, 3, 3);
-                    var label = button.GetComponentInChildren<Text>();
-                    label.resizeTextForBestFit = true;
-                    label.resizeTextMinSize = 15;
-                    label.resizeTextMaxSize = 23;
-                    SoftShapes.Round(button.image, 1f);
-                    SoftShapes.Lift(button.gameObject);
-                    toggles[i] = button;
-                    toggleLabels[i] = label;
+                    var (title, line, art) = Words(kind);
+                    rows[i] = new ListRow("Helper " + kind, content, art, title, line, () => toggle(kind), RowEnd.Switch);
+                    rows[i].Place(RowsTop + i * ListRow.Step);
                 }
 
-                test = ActionButton("Playtest helpers toggle", content, 0, 1, 0, 0, toggleTest, Fern, Color.white);
+                test = ActionButton("Playtest helpers toggle", content, 0, 1, 0, 0, toggleTest, Fern, Ink);
                 testLabel = test.GetComponentInChildren<Text>();
-                PlaceFromTop((RectTransform)test.transform, 0, 1, 416, 496, 3, 3);
-                SoftShapes.Round(test.image, 1f);
-                SoftShapes.Lift(test.gameObject);
-
-                Feedback = Label("Helpers Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero);
-                Feedback.resizeTextForBestFit = true;
-                Feedback.resizeTextMinSize = 15;
-                Feedback.resizeTextMaxSize = 21;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, 504, 572);
+                Feedback = SheetNote("Helpers Feedback", content, 0, 50);
                 Root.SetActive(false);
             }
 
             public void Show(HouseholdSession household, IPlaytestUnlocks playtest, string copy)
             {
-                Feedback.text = string.Empty;
-                var owned = household.OwnsAnyHelper;
+                Feedback.text = household.OwnsAnyHelper ? string.Empty
+                    : playtest == null ? "Helpers are coming to the app stores later."
+                    : "This test build has no shop and nothing is bought.";
                 // Short enough to read at phone size: what helpers are, what never changes. Each room's Routine sheet
                 // names its own helpers (the Sitter, an auto-feeder, a ball launcher...).
-                var text = copy + " Each helps with one bar (food, play, tidy or rest) only when it runs low, and never " +
-                    "counts as care. Walks, water changes and floor time always need you.";
-                if (!owned)
-                    text += playtest == null
-                        ? " Helpers are coming to the app stores later."
-                        : " This test build has no shop and nothing is bought.";
-                detail.text = text;
+                detail.text = copy;
                 for (var i = 0; i < Kinds.Length; i++)
                 {
-                    var kind = Kinds[i];
-                    var has = household.OwnsHelper(kind);
-                    var on = has && household.IsHelperSwitchedOn(kind);
-                    toggles[i].interactable = has;
-                    toggles[i].image.color = on ? FernSoft : Mist;
-                    toggleLabels[i].color = has ? (on ? FernDeep : Ink) : Muted;
-                    toggleLabels[i].text = Title(kind) + (has ? on ? " · On" : " · Off" : " · Not owned");
+                    var has = household.OwnsHelper(Kinds[i]);
+                    rows[i].Button.interactable = has;
+                    if (has)
+                        rows[i].SetSwitch(household.IsHelperSwitchedOn(Kinds[i]));
+                    else
+                        rows[i].SetSwitch("Not owned");
                 }
 
+                var top = RowsTop + Kinds.Length * ListRow.Step;
                 test.gameObject.SetActive(playtest != null);
                 if (playtest != null)
+                {
                     testLabel.text = playtest.Owns(ProductIds.HelperSet) ? "Remove test helpers" : "Add test helpers";
+                    PlaceFromTop((RectTransform)test.transform, 0, 1, top + 2, top + 82, 3, 3);
+                    top += 92;
+                }
+
+                PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 56, 4, 4);
+                SetSheetHeight(content, top + 56);
             }
 
-            private static string Title(HelperKind kind)
+            private static (string Title, string Line, string Art) Words(HelperKind kind)
             {
                 switch (kind)
                 {
-                    case HelperKind.Feeder: return "Feeding";
-                    case HelperKind.Play: return "Play";
-                    case HelperKind.Rest: return "Rest";
-                    default: return "Tidy";
+                    case HelperKind.Feeder: return ("Feeding", "Tops up food", "KibbleBowl");
+                    case HelperKind.Play: return ("Play", "Joins in a game", "Ball");
+                    case HelperKind.Rest: return ("Rest", "Settles them for a nap", "Moon");
+                    default: return ("Tidy", "Freshens things up", "Bucket");
                 }
             }
         }

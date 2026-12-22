@@ -29,7 +29,7 @@ namespace BAIby.Presentation
             petTrimButton = null;
             if (species != Species.Cat && species != Species.Dog)
                 return;
-            petTrimButton = CareTile("Trim fur", petVerbArea, "Trim", "Brush", Butter, TrimPetCoat);
+            petTrimButton = CareTile("Trim fur", petVerbArea, "Trim", "Scissors", TrimPetCoat);
             petTrimLabel = petTrimButton.GetComponentInChildren<Text>();
             petTrimButton.gameObject.SetActive(false);
         }

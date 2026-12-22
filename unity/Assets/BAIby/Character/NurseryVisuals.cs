@@ -150,6 +150,20 @@ namespace BAIby.Character
         public Vector3? ToScreen(Vector3 world) =>
             nurseryCamera == null ? (Vector3?)null : nurseryCamera.WorldToScreenPoint(world);
 
+        // The baby's drawing on screen (pixels from the bottom left), for what the interface puts beside its head. False
+        // while no baby is shown.
+        public bool TryGetBabyScreenRect(out Rect rect)
+        {
+            rect = default;
+            var shown = nurseryCamera != null && adopted && baby.gameObject.activeInHierarchy ? ShownPose(false) : null;
+            if (shown == null)
+                return false;
+            var min = nurseryCamera.WorldToScreenPoint(shown.bounds.min);
+            var max = nurseryCamera.WorldToScreenPoint(shown.bounds.max);
+            rect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            return rect.width > 1 && rect.height > 1;
+        }
+
         // The screen-space y (pixels from the bottom) of the pose ceiling at the current aspect.
         public float PoseCeilingScreenY =>
             nurseryCamera == null ? 0 : nurseryCamera.WorldToScreenPoint(transform.TransformPoint(new Vector3(0, PoseCeiling, 0))).y;
@@ -1387,15 +1401,25 @@ namespace BAIby.Character
             baby.localPosition = new Vector3(0, QuiltSurface, 0);
         }
 
-        private static void FrameBackdrop(SpriteRenderer layer, float worldWidth, float worldHeight)
+        // Wider than this, a window shows the room on both sides of the bottom sheet (its canvas is wider than the sheet).
+        private const float SheetAspect = 720f / 1120;
+
+        private void FrameBackdrop(SpriteRenderer layer, float worldWidth, float worldHeight)
         {
             if (layer == null)
                 return;
 
             float artHeight = Fit(layer, worldWidth, worldHeight, true);
             float overscan = Mathf.Max(0, (artHeight - worldHeight) * .5f);
-            // Both illustrations place the quilt center 24% up from the bottom.
-            float y = Mathf.Clamp(QuiltSurface + artHeight * .26f, -overscan, overscan);
+            // On a phone the quilt's centre is 24% up the picture, whose wall meets its floor about 40% up. A wide window
+            // shows the picture much larger, so there the quilt goes nearer the wall: the wall's foot stays as far above it
+            // on screen as on a phone, and the room is never floorboards alone.
+            const float wall = .40f, quilt = .24f;
+            float stand = wall - (wall - quilt) * Mathf.Min(1, worldHeight / Mathf.Max(.01f, artHeight));
+            float y = Mathf.Clamp(QuiltSurface + artHeight * (.5f - stand), -overscan, overscan);
+            // Beside the sheet the picture has to reach the window's bottom edge.
+            if (aspect > SheetAspect)
+                y = Mathf.Min(y, nurseryCamera.transform.localPosition.y + overscan);
             layer.transform.localPosition = new Vector3(0, y, 0);
         }
 

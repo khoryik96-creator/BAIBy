@@ -102,9 +102,9 @@ namespace BAIby.Presentation
         // whether the household has it. Nothing here is a purchase: the store is not in this build.
         private sealed class LooksPanel
         {
-            public const float Height = 600;
-            private const float RowsTop = 222;
-            private const float RowHeight = 104;
+            public const float Height = 768;
+            private const float RowsTop = 250;
+            private const float RowHeight = 152;
             private static readonly string[][] Tabs =
             {
                 new[] { CosmeticCatalog.CozyKnits, CosmeticCatalog.GardenParty, CosmeticCatalog.Founder },
@@ -112,7 +112,7 @@ namespace BAIby.Presentation
             };
 
             private readonly Text detail;
-            private readonly Button[] tabs = new Button[2];
+            private readonly Segments tabs;
             private readonly PackRow[] rows = new PackRow[3];
             private int shown;
             private IEntitlements owned;
@@ -125,42 +125,21 @@ namespace BAIby.Presentation
             public LooksPanel(RectTransform content, Action close, Action<string> toggleTest)
             {
                 Root = content.parent.gameObject;
-                var heading = Label("Looks Heading", content, "Looks & rooms", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(heading, 26, 38);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 14, 76);
-                Close = ActionButton("Close looks", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0.73f, 1, 16, 76, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
-
-                var track = Box("Looks Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(track, 0, 1, 86, 146);
-                SoftShapes.Pill(Surface(track, Mist));
-                var titles = new[] { "Baby looks", "Rooms & pet wear" };
-                for (var i = 0; i < tabs.Length; i++)
-                {
-                    var index = i;
-                    tabs[i] = ActionButton("Looks tab " + titles[i], track, i * 0.5f, (i + 1) * 0.5f, 6, 54,
-                        () => ShowTab(index), Mist, Muted);
-                    tabs[i].GetComponentInChildren<Text>().text = titles[i];
-                    FitText(tabs[i].GetComponentInChildren<Text>(), 16, 22);
-                    SoftShapes.Pill(tabs[i].image);
-                }
-
-                detail = Label("Looks Detail", content, "", 21, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(detail, 15, 21);
-                PlaceFromTop(detail.rectTransform, 0, 1, 154, 214);
+                Close = SheetTitle("Looks Heading", content, "Looks & rooms", "Close looks", close).Close;
+                var tabRow = Box("Looks Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(tabRow, 0, 1, 92, 160);
+                tabs = new Segments(tabRow, new[] { ("Looks tab Baby looks", "Baby looks"), ("Looks tab Rooms & pet wear", "Rooms & pets") },
+                    ShowTab, 27);
+                detail = SheetNote("Looks Detail", content, 168, 240);
                 for (var i = 0; i < rows.Length; i++)
                 {
                     var top = RowsTop + i * RowHeight;
                     var slot = i;
-                    rows[i] = new PackRow(content, i, top, top + RowHeight - 8, () => toggleTest(rows[slot].ProductId));
+                    rows[i] = new PackRow(content, i, top, top + RowHeight - 14, () => toggleTest(rows[slot].ProductId));
                 }
 
-                Feedback = Label("Looks Feedback", content, "", 20, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(Feedback, 14, 20);
-                PlaceFromTop(Feedback.rectTransform, 0, 1, RowsTop + 3 * RowHeight, Height - 4);
+                Feedback = SheetNote("Looks Feedback", content, RowsTop + 3 * RowHeight - 4, Height);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 
@@ -169,22 +148,15 @@ namespace BAIby.Presentation
                 this.owned = owned;
                 this.playtest = playtest;
                 Feedback.text = string.Empty;
-                detail.text = "Special looks and rooms only change how things look, never care, growth or Bond. " +
-                    (playtest == null
-                        ? "They're coming to the app stores later; anything you own shows here."
-                        : "This test build has no shop and nothing is bought.");
+                detail.text = "They only change how things look, never care or growth. " +
+                    (playtest == null ? "They're coming to the app stores later." : "This test build has no shop.");
                 ShowTab(shown);
             }
 
             private void ShowTab(int index)
             {
                 shown = index;
-                for (var i = 0; i < tabs.Length; i++)
-                {
-                    tabs[i].image.color = i == index ? Paper : Mist;
-                    tabs[i].GetComponentInChildren<Text>().color = i == index ? Ink : Muted;
-                }
-
+                tabs.Show(index);
                 for (var i = 0; i < rows.Length; i++)
                     rows[i].Show(CosmeticCatalog.PackForProduct(Tabs[index][i]), owned, playtest);
                 Feedback.text = string.Empty;
@@ -193,6 +165,7 @@ namespace BAIby.Presentation
             // One pack: its name, what is inside, and "Owned" or, in test builds, Add test pack / Remove.
             private sealed class PackRow
             {
+                private readonly Image art;
                 private readonly Text title;
                 private readonly Text contents;
                 private readonly Button toggle;
@@ -206,27 +179,28 @@ namespace BAIby.Presentation
                     var row = Box("Looks Pack " + index, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                     PlaceFromTop(row, 0, 1, top, bottom);
                     SoftShapes.Radius(Surface(row, Mist), Px(18));
-                    title = Label("Looks Pack Title " + index, row, "", 24, Ink, TextAnchor.MiddleLeft,
+                    art = ArtAt("Looks Pack Art " + index, row, "Onesie", new Vector2(0, 0.5f), new Vector2(60, 0), 88);
+                    title = Label("Looks Pack Title " + index, row, "", 31, Ink, TextAnchor.LowerLeft,
                         Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                    FitText(title, 17, 24);
-                    PlaceFromTop(title.rectTransform, 0, 0.64f, 6, 38, 16, 4);
-                    contents = Label("Looks Pack Contents " + index, row, "", 17, Muted, TextAnchor.UpperLeft,
+                    SetRole(title, TextRole.Heading);
+                    FitText(title, 22, 31);
+                    PlaceFromTop(title.rectTransform, 0, 0.77f, 4, 44, 118, 4);
+                    contents = Label("Looks Pack Contents " + index, row, "", 23, Secondary, TextAnchor.UpperLeft,
                         Vector2.zero, Vector2.one, Vector2.zero);
-                    FitText(contents, 12, 17);
-                    PlaceFromTop(contents.rectTransform, 0, 0.64f, 38, bottom - top - 6, 16, 4);
+                    contents.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    FitText(contents, 20, 24);
+                    PlaceFromTop(contents.rectTransform, 0, 0.77f, 44, bottom - top, 118, 4);
 
-                    toggle = ActionButton("Looks pack toggle " + index, row, 0.65f, 1, 0, 0, toggleTest, Fern, Color.white);
+                    toggle = ActionButton("Looks pack toggle " + index, row, 0.78f, 1, 0, 0, toggleTest, Fern, Ink);
                     toggleLabel = toggle.GetComponentInChildren<Text>();
-                    FitText(toggleLabel, 14, 21);
-                    PlaceFromTop((RectTransform)toggle.transform, 0.65f, 1, 12, bottom - top - 12, 4, 10);
-                    SoftShapes.Round(toggle.image, 1f);
+                    FitText(toggleLabel, 20, 26);
+                    PlaceFromTop((RectTransform)toggle.transform, 0.78f, 1, 32, bottom - top - 38, 0, 14);
 
                     var chip = Box("Looks Pack Owned " + index, row, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(chip, 0.70f, 1, 30, 62, 4, 14);
+                    PlaceFromTop(chip, 0.78f, 1, 46, 92, 0, 14);
                     SoftShapes.Pill(Surface(chip, FernSoft));
-                    var chipLabel = Label("Looks Pack Owned Label " + index, chip, "Owned", 17, FernDeep, TextAnchor.MiddleCenter,
+                    Label("Looks Pack Owned Label " + index, chip, "Owned", 25, FernDeep, TextAnchor.MiddleCenter,
                         Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                    FitText(chipLabel, 12, 17);
                     ownedChip = chip.gameObject;
                 }
 
@@ -235,15 +209,26 @@ namespace BAIby.Presentation
                     ProductId = pack?.ProductId;
                     title.text = pack?.Title ?? string.Empty;
                     contents.text = pack?.Contents ?? string.Empty;
+                    ShowArt();
                     var has = pack != null && owned != null && owned.Owns(pack.ProductId);
                     toggle.gameObject.SetActive(playtest != null && pack != null);
                     ownedChip.SetActive(playtest == null && has);
                     if (playtest == null || pack == null)
                         return;
                     var test = playtest.Owns(pack.ProductId);
-                    toggleLabel.text = test ? "Remove" : "Add test pack";
+                    toggleLabel.text = test ? "Remove" : "Add";
                     toggle.image.color = test ? Paper : Fern;
-                    toggleLabel.color = test ? Ink : Color.white;
+                }
+
+                private void ShowArt()
+                {
+                    var room = ProductId == CosmeticCatalog.CloudNursery ? ThemeCard(NurseryTheme.CloudNursery)
+                        : ProductId == CosmeticCatalog.Starlight ? ThemeCard(NurseryTheme.Starlight) : null;
+                    if (room != null)
+                        art.sprite = room;
+                    else
+                        SetArt(art, ProductId == CosmeticCatalog.Founder ? "Crown" : ProductId == CosmeticCatalog.CatBandanasBows ? "Cat"
+                            : "Onesie");
                 }
             }
         }

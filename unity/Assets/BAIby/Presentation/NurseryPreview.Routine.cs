@@ -2,58 +2,31 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using BAIby.Simulation;
+using BAIby.Simulation.Pets;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The routine strip under the header (today's care windows) and the Routine panel it opens: the care
-    // style and Away mode. Copy stays calm: it names what helps, never blames. A cat's room (care slice 7) shares the
-    // strip (breakfast, play, dinner, nap and brush) and the panel.
-    //
-    // The world baby keeps its size while the canvas follows the screen's aspect, so the strip shows only
-    // while it ends above the tallest pose (NurseryVisuals.PoseCeilingScreenY). On shorter screens (a phone
-    // browser with its toolbars, a notched phone, a desktop window) it folds into a Routine button in the
-    // Care tray's status row that names the next window to look after.
+    // The Routine sheet (Grow): today's care windows in a row, how strict the days are (the care style) and Away mode. Copy
+    // stays calm: it names what helps, never blames. A pet's room (care slice 7) shares it, with its own windows
+    // (breakfast, play, dinner, nap and brush for a cat). The Routine tile says which window is open now.
     public sealed partial class NurseryPreview
     {
         private RoutineStripView routineStrip;
         private RoutinePanel routine;
         private Button routineButton;
-        private Text routineButtonLabel;
-        private bool routineStripWanted;
-        private bool routineStripFits = true;
-        private readonly Vector3[] stripCorners = new Vector3[4];
-
-        // The control that opened the Routine panel, for focus when it closes.
-        private Selectable RoutineOpener => routineStripFits ? routineStrip.Open : (Selectable)routineButton;
 
         private void BuildRoutine()
         {
-            // A slim dot timeline under the needs card (LayoutTopStack places it). On a 390 x 844 screen it ends
-            // above the tallest pose's head; where it would not (FitRoutineStrip), the Routine button in the care
-            // sheet's bottom row stands in for it.
-            var root = Box("Routine Strip", safeArea, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                new Vector2(-StackWidth / 2, -314), new Vector2(StackWidth / 2, -262));
-            routineStrip = new RoutineStripView(root, OpenRoutine);
             // The Routine tile in the Grow tab, beside Growth.
-            routineButton = CareTile("Open routine", careActions, "Routine", "Routine", Butter,
-                () => ShowPanel(NurseryPanel.Routine));
-            routineButtonLabel = routineButton.GetComponentInChildren<Text>();
+            routineButton = CareTile("Open routine", careActions, "Routine", "Clock", () => ShowPanel(NurseryPanel.Routine));
+            TileDetail("Routine Next", routineButton);
             careTiles.Insert(careTiles.IndexOf(developmentButton) + 1, routineButton);
             Tab(routineButton, RoomTab.Grow);
             routine = new RoutinePanel(Tray("Routine Panel", false, 378), CloseRoutine,
                 ChooseCareStyle, StartAway, EndAway);
-        }
-
-        // The strip and the panel serve the baby in the nursery and the pet in its room.
-        private void OpenRoutine()
-        {
-            if (view == HouseholdView.PetRoom)
-                ShowPetPanel(PetPanel.Routine);
-            else
-                ShowPanel(NurseryPanel.Routine);
+            routineStrip = routine.Strip;
         }
 
         private void CloseRoutine()
@@ -64,57 +37,18 @@ namespace BAIby.Presentation
                 ShowPanel(NurseryPanel.Care);
         }
 
-        // Checks every frame, since the safe area, the window and the browser's toolbars can all change.
-        private void FitRoutineStrip()
-        {
-            if (routineStrip == null || nursery == null)
-                return;
-
-            // A Screen Space Overlay canvas places its corners in screen pixels, like the camera projection.
-            ((RectTransform)routineStrip.Root.transform).GetWorldCorners(stripCorners);
-            var fits = stripCorners[0].y >= nursery.PoseCeilingScreenY;
-            if (fits == routineStripFits)
-                return;
-
-            var focused = EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null &&
-                EventSystem.current.currentSelectedGameObject == RoutineOpener.gameObject;
-            routineStripFits = fits;
-            UpdateRoutineEntry();
-            if (focused && RoutineOpener.gameObject.activeInHierarchy)
-                RoutineOpener.Select();
-        }
-
-        // The strip, or the Routine button standing in for it between Next day and Growth.
-        private void UpdateRoutineEntry()
-        {
-            routineStrip.Root.SetActive(routineStripWanted && routineStripFits);
-            // The Routine tiles (the Grow tab) are always there; a pet's shows while its room has a routine.
-            var petRoutine = routineStripWanted && view == HouseholdView.PetRoom;
-            if (petRoutineButton != null && petRoutineButton.gameObject.activeSelf != petRoutine)
-            {
-                petRoutineButton.gameObject.SetActive(petRoutine);
-                LayoutPetSheet();
-            }
-        }
-
         private void UpdateRoutineSlots(IReadOnlyList<RoutineSlot> slots, RoutinePreset preset, bool pet = false)
         {
             routineStrip.UpdateSlots(slots, preset, pet);
-            var label = FoldedLabel(slots, preset, pet);
-            if (pet)
-            {
-                if (petRoutineLabel != null)
-                    petRoutineLabel.text = label;
-            }
-            else
-            {
-                routineButtonLabel.text = label;
-            }
+            var tile = (pet ? petRoutineButton : routineButton).GetComponent<TileFace>();
+            var open = OpenWindow(slots, preset, pet);
+            tile.Detail.text = open ?? string.Empty;
+            tile.Detail.gameObject.SetActive(open != null);
         }
 
-        // "Routine", or the first window that is late or due now, such as "Snack late" or "Breakfast now". A cat's
-        // timed play window counts too.
-        private static string FoldedLabel(IReadOnlyList<RoutineSlot> slots, RoutinePreset preset, bool pet = false)
+        // The first window that is late or due now, such as "Snack late" or "Breakfast now", or null. A cat's timed play
+        // window counts too.
+        private static string OpenWindow(IReadOnlyList<RoutineSlot> slots, RoutinePreset preset, bool pet = false)
         {
             foreach (var wanted in new[] { RoutineSlotState.Overdue, RoutineSlotState.Due })
             {
@@ -125,7 +59,7 @@ namespace BAIby.Presentation
                 }
             }
 
-            return "Routine";
+            return null;
         }
 
         private void ChooseCareStyle(CareStyle choice)
@@ -251,76 +185,68 @@ namespace BAIby.Presentation
             }
         }
 
-        // Today's windows as a dot timeline: done is a filled dot, due now a peach ring, later a grey dot. The state
-        // words stay on the chips, hidden, for the tests; the dots carry them on screen.
+        // The thing each window is about.
+        private static string SlotArt(RoutineSlotKind kind, bool pet)
+        {
+            var species = pet ? shownSpecies : (Species?)null;
+            switch (kind)
+            {
+                case RoutineSlotKind.MorningMeal:
+                case RoutineSlotKind.AfternoonMeal:
+                case RoutineSlotKind.EveningMeal:
+                    return species == null ? "Bottle" : species == Species.Fish ? "Flakes" : species == Species.Rabbit ? "Greens"
+                        : species == Species.Hamster ? "SeedBowl" : "KibbleBowl";
+                case RoutineSlotKind.Play:
+                    return species == null ? "Rattle" : species == Species.Hamster ? "Wheel" : species == Species.Fish ? "Finger"
+                        : species == Species.Rabbit ? "Rug" : species == Species.Dog ? "Ball" : "Wand";
+                case RoutineSlotKind.Bedtime: return "Moon";
+                case RoutineSlotKind.Walk: return "Leash";
+                case RoutineSlotKind.Nap: return "PetBed";
+                case RoutineSlotKind.Hello: return species == Species.Rabbit ? "Rug" : "Finger";
+                default:
+                    return species == null ? "Tub" : species == Species.Hamster ? "Bedding" : species == Species.Fish ? "Sponge"
+                        : species == Species.Rabbit ? "LitterTray" : "Brush";
+            }
+        }
+
+        // Today's windows in a row, joined by a line: a picture of each, its name, and when it is or how it went. The open one
+        // is yellow, a late one pink, and what is done wears a tick.
         private sealed class RoutineStripView
         {
-            private const float DotRow = 26;
+            private const float Disc = 76;
+            public static float Height => StepMark.Height(Disc);
 
             public GameObject Root { get; }
-            public Button Open { get; }
-            private readonly Image[] chips = new Image[6];
-            private readonly Image[] dots = new Image[6];
-            private readonly Image[] centres = new Image[6];
-            private readonly Text[] names = new Text[6];
-            private readonly Text[] states = new Text[6];
+            private readonly StepMark[] steps = new StepMark[6];
 
-            public RoutineStripView(RectTransform root, Action open)
+            public RoutineStripView(RectTransform root)
             {
                 Root = root.gameObject;
-                var surface = Surface(root, new Color(1, 1, 1, 0.8f));
-                SoftShapes.Radius(surface, Px(18));
-                surface.raycastTarget = true;
-                Open = Root.AddComponent<Button>();
-                Open.targetGraphic = surface;
-                Open.colors = Pressable();
-                Open.onClick.AddListener(() => open());
-                var content = Box("Routine Chips", root, Vector2.zero, Vector2.one, new Vector2(Px(8), 4), new Vector2(-Px(8), -4));
-                for (var i = 0; i < chips.Length; i++)
-                {
-                    var chip = Box("Routine Chip " + (i + 1), content, new Vector2(i / 6f, 0), new Vector2((i + 1) / 6f, 1),
-                        Vector2.zero, Vector2.zero);
-                    chips[i] = Surface(chip, Color.clear);
-                    var dot = Box("Routine Dot " + (i + 1), chip, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                        Vector2.zero, Vector2.zero);
-                    dots[i] = Surface(dot, Divider);
-                    SoftShapes.Disc(dots[i]);
-                    centres[i] = Surface(Box("Routine Dot Centre " + (i + 1), dot, new Vector2(0.5f, 0.5f),
-                        new Vector2(0.5f, 0.5f), new Vector2(-6, -6), new Vector2(6, 6)), Paper);
-                    SoftShapes.Disc(centres[i]);
-                    names[i] = Label("Routine Chip Name " + (i + 1), chip, "", 20, Secondary, TextAnchor.MiddleCenter,
-                        new Vector2(0, 0), Vector2.one, new Vector2(0, -DotRow));
-                    FitText(names[i], 14, 20);
-                    states[i] = Label("Routine Chip State " + (i + 1), chip, "", 16, Secondary, TextAnchor.MiddleCenter,
-                        Vector2.zero, Vector2.right, new Vector2(0, 20));
-                    states[i].gameObject.SetActive(false);
-                }
-
-                Root.SetActive(false);
+                StepLine("Routine Line", root, Disc, 50);
+                for (var i = 0; i < steps.Length; i++)
+                    steps[i] = new StepMark("Routine Chip " + (i + 1), "Routine Chip Name " + (i + 1),
+                        "Routine Chip State " + (i + 1), root, Disc);
             }
 
             public void UpdateSlots(IReadOnlyList<RoutineSlot> slots, RoutinePreset preset, bool pet = false)
             {
-                for (var i = 0; i < chips.Length; i++)
+                var count = Mathf.Min(slots.Count, steps.Length);
+                for (var i = 0; i < steps.Length; i++)
                 {
-                    var shown = i < slots.Count;
-                    chips[i].gameObject.SetActive(shown);
-                    if (!shown)
+                    var step = steps[i];
+                    step.Root.gameObject.SetActive(i < count);
+                    if (i >= count)
                         continue;
 
                     var slot = slots[i];
-                    names[i].text = SlotName(slot.Kind, preset, pet);
-                    states[i].text = StateText(slot);
-                    var (dot, size, ring) = Dot(slot.State);
-                    dots[i].color = dot;
-                    var rect = dots[i].rectTransform;
-                    rect.offsetMin = new Vector2(-size / 2, -DotRow / 2 - size / 2);
-                    rect.offsetMax = new Vector2(size / 2, -DotRow / 2 + size / 2);
-                    centres[i].gameObject.SetActive(ring);
-                    var current = slot.State == RoutineSlotState.Due || slot.State == RoutineSlotState.Overdue;
-                    names[i].color = current ? Ink : Secondary;
-                    SetRole(names[i], current ? TextRole.Strong : TextRole.Body);
-                    chips[i].name = "Routine " + names[i].text;
+                    step.Span(i, count);
+                    step.Name.text = SlotName(slot.Kind, preset, pet);
+                    step.Note.text = StateText(slot);
+                    step.Note.color = slot.State == RoutineSlotState.Due || slot.State == RoutineSlotState.Overdue ? Ink : Secondary;
+                    SetArt(step.Art, SlotArt(slot.Kind, pet));
+                    step.Show(Ground(slot.State), slot.State == RoutineSlotState.OnTime ? Fern
+                        : slot.State == RoutineSlotState.DoneLate ? Honey : (Color?)null, slot.State == RoutineSlotState.Missed);
+                    step.Root.name = "Routine " + step.Name.text;
                 }
             }
 
@@ -341,25 +267,24 @@ namespace BAIby.Presentation
                 }
             }
 
-            // The dot's colour and size, and whether it is a ring (a white centre).
-            private static (Color Color, float Size, bool Ring) Dot(RoutineSlotState state)
+            private static Color Ground(RoutineSlotState state)
             {
                 switch (state)
                 {
-                    case RoutineSlotState.Due: return (FullnessRing, 26, true);
-                    case RoutineSlotState.Overdue: return (FullnessRing, 24, false);
-                    case RoutineSlotState.OnTime: return (HealthRing, 18, false);
-                    case RoutineSlotState.DoneLate: return (EnergyRing, 18, false);
-                    case RoutineSlotState.Missed: return (Hex(0xD98C98), 18, false);
-                    case RoutineSlotState.Away: return (Hex(0xCFC3EA), 18, false);
-                    case RoutineSlotState.Helped: return (Hex(0xBDB6C2), 18, false);
-                    case RoutineSlotState.Napping: return (Hex(0xCFC3EA), 22, true);
-                    case RoutineSlotState.Later: return (Divider, 18, false);
-                    default: return (Divider, 18, true);
+                    case RoutineSlotState.Due: return Honey;
+                    case RoutineSlotState.Overdue: return Berry;
+                    case RoutineSlotState.OnTime: return FernSoft;
+                    case RoutineSlotState.DoneLate: return Butter;
+                    case RoutineSlotState.Away:
+                    case RoutineSlotState.Helped:
+                    case RoutineSlotState.Napping: return Lilac;
+                    case RoutineSlotState.Later: return Color.white;
+                    default: return Mist;
                 }
             }
         }
 
+        // Today's windows, the care style, and Away mode; with helpers, a last row about them.
         private sealed class RoutinePanel
         {
             private static readonly (string Label, double Days)[] AwayChoices =
@@ -367,61 +292,53 @@ namespace BAIby.Presentation
                 ("1 day", 1), ("3 days", 3), ("1 week", 7), ("2 weeks", 14),
             };
 
+            private const float Height = 628;
+            private const float HelpersHeight = 122;
+
             public GameObject Root { get; }
+            public RoutineStripView Strip { get; }
             public Text Summary { get; }
             public Button FirstAwayChoice { get; }
             public Button EndAwayButton { get; }
-            public Button GentleButton { get; }
-            public Button StandardButton { get; }
+            public Button GentleButton => style.Buttons[0];
+            public Button StandardButton => style.Buttons[1];
+            private readonly RectTransform content;
+            private readonly Segments style;
             private readonly GameObject awayChoices;
             private readonly Text awayLabel;
-            // The sheet's own content sits in `main`; the helpers' row, when shown, lifts it and grows the sheet.
-            private const float Height = 378;
-            private const float HelpersHeight = 136;
-            private readonly RectTransform tray;
-            private readonly RectTransform main;
             private readonly GameObject helpersRow;
-            private readonly Text helpersCopy;
-            private readonly Text helpersStock;
+            private readonly Text helpersDo;
+            private readonly Text helpersDont;
 
-            public RoutinePanel(RectTransform outer, Action close, Action<CareStyle> chooseStyle,
+            public RoutinePanel(RectTransform content, Action close, Action<CareStyle> chooseStyle,
                 Action<TimeSpan> startAway, Action endAway)
             {
-                tray = (RectTransform)outer.parent;
-                Root = tray.gameObject;
-                main = Box("Routine Main", outer, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var content = main;
-                SheetHeading("Routine Heading", content, "Routine", 378);
-                var done = ActionButton("Done", content, 0.73f, 1, 300, 366, close, Mist, Ink);
-                done.name = "Close routine";
+                this.content = content;
+                Root = content.parent.gameObject;
+                SheetTitle("Routine Heading", content, "Routine", "Close routine", close);
 
-                Summary = Label("Routine Summary", content, "", 23, Muted, TextAnchor.MiddleLeft,
-                    new Vector2(0, 232), Vector2.right, new Vector2(0, 294));
-                FitText(Summary, 17, 23);
+                Summary = Label("Routine Summary", content, "", 26, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(Summary, 20, 26);
+                PlaceFromTop(Summary.rectTransform, 0, 1, 92, 192);
 
-                Label("Routine Style Label", content, "Care style", 22, Secondary, TextAnchor.MiddleLeft,
-                    new Vector2(0, 156), new Vector2(0.3f, 0), new Vector2(0, 220), FontStyle.Bold);
-                var segment = Box("Care style Segment", content, new Vector2(0.3f, 0), Vector2.right,
-                    new Vector2(0, 156), new Vector2(0, 220));
-                SoftShapes.Pill(Surface(segment, Mist));
-                GentleButton = ActionButton("Gentle", segment, 0, 0.5f, 6, 58,
-                    () => chooseStyle(CareStyle.Gentle), Mist, Ink);
-                GentleButton.name = "Care style Gentle";
-                StandardButton = ActionButton("Standard", segment, 0.5f, 1, 6, 58,
-                    () => chooseStyle(CareStyle.Standard), Mist, Ink);
-                StandardButton.name = "Care style Standard";
-                foreach (var button in new[] { GentleButton, StandardButton })
-                {
-                    SoftShapes.Pill(button.image);
-                    var rect = (RectTransform)button.transform;
-                    rect.offsetMin = new Vector2(6, rect.offsetMin.y);
-                    rect.offsetMax = new Vector2(-6, rect.offsetMax.y);
-                }
+                var strip = Box("Routine Strip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(strip, 0, 1, 208, 208 + RoutineStripView.Height);
+                Strip = new RoutineStripView(strip);
 
-                awayLabel = Label("Routine Away Label", content, "", 21, Secondary, TextAnchor.MiddleLeft,
-                    new Vector2(0, 98), Vector2.right, new Vector2(0, 148));
-                FitText(awayLabel, 16, 21);
-                var choices = Box("Away Choices", content, Vector2.zero, Vector2.right, new Vector2(0, 8), new Vector2(0, 90));
+                var styleLabel = Label("Routine Style Label", content, "Care style", 30, Ink, TextAnchor.MiddleLeft,
+                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                PlaceFromTop(styleLabel.rectTransform, 0, 0.3f, 372, 448);
+                var segment = Box("Care style Segment", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(segment, 0.3f, 1, 372, 448);
+                style = new Segments(segment, new[] { ("Care style Gentle", "Gentle"), ("Care style Standard", "Standard") },
+                    i => chooseStyle(i == 0 ? CareStyle.Gentle : CareStyle.Standard));
+
+                awayLabel = Label("Routine Away Label", content, "", 26, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero);
+                FitText(awayLabel, 20, 26);
+                PlaceFromTop(awayLabel.rectTransform, 0, 1, 462, 530);
+                var choices = Box("Away Choices", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(choices, 0, 1, 538, 620);
                 awayChoices = choices.gameObject;
                 for (var i = 0; i < AwayChoices.Length; i++)
                 {
@@ -429,47 +346,50 @@ namespace BAIby.Presentation
                     var choice = ActionButton(AwayChoices[i].Label, choices, i / 4f, (i + 1) / 4f, 0, 82,
                         () => startAway(TimeSpan.FromDays(days)), Paper, Ink);
                     choice.name = "Away " + AwayChoices[i].Label;
+                    // The space between keeps the number and its unit on one line.
+                    choice.GetComponentInChildren<Text>().text = AwayChoices[i].Label.Replace(' ', '\u00A0');
+                    var rect = (RectTransform)choice.transform;
+                    rect.offsetMin = new Vector2(i == 0 ? 3 : 7, 0);
+                    rect.offsetMax = new Vector2(i == 3 ? -3 : -7, 82);
                     if (i == 0)
                         FirstAwayChoice = choice;
                 }
 
-                EndAwayButton = ActionButton("We're back", content, 0, 1, 8, 90, endAway, Fern, Color.white);
+                EndAwayButton = ActionButton("We're back", content, 0, 1, 0, 0, endAway, Fern, Ink);
+                PlaceFromTop((RectTransform)EndAwayButton.transform, 0, 1, 538, 620, 3, 3);
                 EndAwayButton.name = "End away";
 
-                // Helpers: a quiet line of copy and what the plan looks after. No shop link.
-                var row = Box("Routine Helpers", outer, Vector2.zero, Vector2.right, Vector2.zero, new Vector2(0, HelpersHeight));
+                // Helpers: what the plan looks after, and what still needs the player. No shop link.
+                var row = Box("Routine Helpers", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(row, 0, 1, Height + 14, Height + HelpersHeight);
                 helpersRow = row.gameObject;
-                helpersCopy = Label("Routine Helpers Copy", row, "", 19, Muted, TextAnchor.MiddleLeft,
-                    new Vector2(0, 90), Vector2.right, new Vector2(0, HelpersHeight - 2));
-                FitText(helpersCopy, 14, 19);
-                helpersStock = Label("Routine Helpers Stock", row, "", 22, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 8), Vector2.right, new Vector2(0, 90), FontStyle.Bold);
-                FitText(helpersStock, 15, 22);
+                var ground = Surface(row, Mist);
+                SoftShapes.Radius(ground, Px(16));
+                ArtAt("Routine Helpers Art", row, "Robot", new Vector2(0, 0.5f), new Vector2(58, 0), 84);
+                helpersDo = Label("Routine Helpers Do", row, "", 27, Ink, TextAnchor.LowerLeft,
+                    new Vector2(114, 55), Vector2.one, new Vector2(-18, 0), FontStyle.Bold);
+                FitText(helpersDo, 22, 27);
+                helpersDont = Label("Routine Helpers Rest", row, "", 25, Secondary, TextAnchor.UpperLeft,
+                    new Vector2(114, 0), Vector2.right, new Vector2(-18, 53));
+                FitText(helpersDont, 22, 25);
                 helpersRow.SetActive(false);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 
-            public void ShowHelpers(string copy, string line)
+            // What they do, and what they leave to the player.
+            public void ShowHelpers(string theirs, string yours)
             {
                 helpersRow.SetActive(true);
-                helpersCopy.text = copy;
-                helpersStock.text = line;
-                Resize(true);
+                helpersDo.text = theirs;
+                helpersDont.text = yours;
+                SetSheetHeight(content, Height + HelpersHeight);
             }
 
             public void HideHelpers()
             {
                 helpersRow.SetActive(false);
-                Resize(false);
-            }
-
-            private void Resize(bool helpers)
-            {
-                var extra = helpers ? HelpersHeight : 0;
-                if (Mathf.Approximately(main.offsetMin.y, extra))
-                    return;
-                main.offsetMin = new Vector2(0, extra);
-                tray.offsetMax = new Vector2(tray.offsetMax.x, tray.offsetMin.y + Height + extra + SheetChrome);
+                SetSheetHeight(content, Height);
             }
 
             public void UpdateDetails(BabyState state, string summary) => UpdateFor(state.Name, state.Care, summary);
@@ -478,25 +398,13 @@ namespace BAIby.Presentation
             public void UpdateFor(string name, CareRecord care, string summary)
             {
                 Summary.text = summary;
-                Select(GentleButton, care.Style == CareStyle.Gentle);
-                Select(StandardButton, care.Style != CareStyle.Gentle);
+                style.Show(care.Style == CareStyle.Gentle ? 0 : 1);
                 awayChoices.SetActive(!care.IsAway);
                 EndAwayButton.gameObject.SetActive(care.IsAway);
                 awayLabel.text = care.IsAway
                     ? "Away until " + care.AwayUntil.ToOffset(care.Offset).ToString("ddd HH:mm", CultureInfo.InvariantCulture) +
                       ". Needs stay steady and nothing is missed."
                     : $"Going away? Away mode keeps {name}'s needs steady for up to 2 weeks.";
-            }
-
-            // The chosen segment is a white pill on the soft track.
-            private static void Select(Button button, bool selected)
-            {
-                button.image.color = selected ? Paper : Mist;
-                button.GetComponentInChildren<Text>().color = selected ? Ink : Muted;
-                if (selected)
-                    SoftShapes.Lift(button.gameObject);
-                else if (button.GetComponent<UnityEngine.UI.Shadow>() is UnityEngine.UI.Shadow shade)
-                    shade.effectColor = Color.clear;
             }
         }
     }

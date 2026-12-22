@@ -13,9 +13,6 @@ namespace BAIby.Presentation
     // pet, now and then a colour palette for its coat (Style). Shown in the nursery and in a pet's room.
     public sealed partial class NurseryPreview
     {
-        private static readonly Color HelloBadge = new Color(0.36f, 0.68f, 0.62f);
-        // The everyday present's red, for the "Present in …" chip.
-        private static readonly Color PresentTint = new Color(0.9f, 0.4f, 0.32f);
         private Button present;
         private Image presentBox;
         private Image presentBadge;
@@ -61,11 +58,11 @@ namespace BAIby.Presentation
             present.transition = Selectable.Transition.None;
             present.onClick.AddListener(OpenPresent);
             var badge = Box("Paw badge", rect, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-Px(20), -Px(16)), new Vector2(Px(4), Px(8)));
-            presentBadge = Surface(badge, HelloBadge);
-            presentBadge.raycastTarget = false;
-            SoftShapes.Radius(presentBadge, Px(12));
+            presentBadge = Surface(badge, Azure);
+            SoftShapes.Disc(presentBadge);
+            Edge(presentBadge);
             var paw = Box("Paw", badge, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-Px(8), -Px(8)), new Vector2(Px(8), Px(8)));
-            var pawIcon = Surface(paw, Color.white);
+            var pawIcon = Surface(paw, Ink);
             pawIcon.sprite = Icon("Paw");
             pawIcon.preserveAspect = true;
             pawIcon.raycastTarget = false;

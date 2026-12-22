@@ -10,7 +10,7 @@ namespace BAIby.Presentation
 {
     // Little Paws Rescue (adoption story, Rescue): after choosing a species, Robin from the rescue introduces three pets
     // looking for a home, each shown by name, breed and personality. Meeting one is a small game at the pet's pace:
-    // pick how to say hello; a green outline marks what it wants next, the right one brings it closer with hearts, and a
+    // pick how to say hello; the tile it wants next is yellow, the right one brings it closer with hearts, and a
     // slip only makes it look unsure. Lines stay a few words long: the pet's face, the hearts and the hints show the rest.
     // Three steps and the pet chooses you; then it is named and welcomed home as before. "Choose a breed yourself"
     // opens the breed picker, so every breed, earned and premium, stays one tap away.
@@ -129,7 +129,7 @@ namespace BAIby.Presentation
                     line = ApproachLine(meeting.Name, approach, true);
                     break;
                 default:
-                    // Not yet: it stays awake and looks unsure. The green outline already shows what it wants.
+                    // Not yet: it stays awake and looks unsure. The yellow tile already shows what it wants.
                     PreviewCandidate(meeting, false);
                     petStage.SetTrust(0);
                     petStage.SetMood(-0.8f);
@@ -183,8 +183,8 @@ namespace BAIby.Presentation
             petAdoption.NameField.text = meeting.Name;
             view = HouseholdView.PetAdoption;
             ShowPetAdoptionPage(2);
-            petAdoption.Feedback.text = $"{meeting.Name} is {Rescue.Describe(meeting.Personality).ToLowerInvariant()} and ready to come home. " +
-                "Keep the name or choose your own.";
+            petAdoption.Introduce($"{meeting.Name} is {Rescue.Describe(meeting.Personality).ToLowerInvariant()} and ready to come home. " +
+                "Keep the name or choose your own.");
         }
 
         private void RescueBack()
@@ -209,29 +209,30 @@ namespace BAIby.Presentation
             ShowPetAdoptionPage(0);
         }
 
-        // The rescue's sheet, picture first. Choosing: the three pets as cards (portrait, name, a personality chip). Meeting:
-        // three hearts for its trust, five round picture buttons for ways to say hello (a green glow on the one it wants
-        // next), and Take home once it chooses you.
+        // The rescue's sheet. Choosing: the three pets as cards (picture, name, personality). Meeting: three hearts for its
+        // trust, five ways to say hello (the one it wants next in yellow), and Take home once it chooses you.
         private sealed class RescuePanel
         {
-            public const float Height = 470;
+            public const float Height = 478;
+            private const float CardsTop = 124;
+            private const float CardHeight = 262;
+            private const float ApproachTop = 206;
+            private const float ApproachHeight = 164;
             private static readonly Approach[] Approaches =
                 { Approach.SitQuietly, Approach.OfferHand, Approach.Treat, Approach.Stroke, Approach.Toy };
-            private static readonly Color HeartOff = Hex(0xEDE6F2);
 
+            private readonly RectTransform content;
             private readonly Text heading;
             private readonly Text line;
             private readonly Button[] candidates = new Button[Rescue.Candidates];
             private readonly Image[] candidatePictures = new Image[Rescue.Candidates];
             private readonly Text[] candidateNames = new Text[Rescue.Candidates];
-            private readonly Image[] candidateChips = new Image[Rescue.Candidates];
-            private readonly Image[] candidateIcons = new Image[Rescue.Candidates];
+            private readonly Image[] candidateMoodArts = new Image[Rescue.Candidates];
             private readonly Text[] candidateMoods = new Text[Rescue.Candidates];
             private readonly Button breedYourself;
             private readonly Button[] approaches = new Button[5];
-            private readonly Image[] approachDiscs = new Image[5];
             private readonly RectTransform hearts;
-            private readonly Image[] heartIcons = new Image[Rescue.Steps];
+            private readonly Image[] heartArts = new Image[Rescue.Steps];
             private readonly Button takeHome;
             private readonly Text takeHomeLabel;
 
@@ -239,7 +240,6 @@ namespace BAIby.Presentation
             public string Done { get; set; }
 
             public GameObject Root { get; }
-            public Button Back { get; }
 
             // The sheet's top edge in screen pixels (from the bottom): the room above it is where gestures start.
             public float TopScreenY
@@ -255,110 +255,64 @@ namespace BAIby.Presentation
             public RescuePanel(RectTransform content, Action back, Action<int> meet, Action chooseBreed, Action<Approach> approach,
                 Action takeHome)
             {
+                this.content = content;
                 Root = content.parent.gameObject;
-                heading = Label("Rescue Heading", content, "", 38, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                FitText(heading, 26, 38);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 8, 66);
-                Back = ActionButton("Rescue back", content, 0.73f, 1, 0, 0, back, Mist, Ink);
-                Back.GetComponentInChildren<Text>().text = "Back";
-                PlaceFromTop((RectTransform)Back.transform, 0.73f, 1, 12, 66, 3, 3);
-                SoftShapes.Pill(Back.image);
-
-                line = Label("Rescue Line", content, "", 26, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                FitText(line, 18, 26);
-                PlaceFromTop(line.rectTransform, 0, 1, 70, 116);
+                heading = SheetTitle("Rescue Heading", content, "", "Rescue back", back).Title;
+                line = SheetNote("Rescue Line", content, 76, 114);
 
                 // Choosing: three pet cards side by side.
                 for (var i = 0; i < candidates.Length; i++)
                 {
                     var index = i;
-                    var left = i / (float)candidates.Length;
-                    var right = (i + 1) / (float)candidates.Length;
-                    var card = Box("Rescue pet " + i, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(card, left, right, 128, 384, i == 0 ? 2 : 8, i == candidates.Length - 1 ? 2 : 8);
-                    var ground = Surface(card, Color.white);
-                    ground.raycastTarget = true;
-                    SoftShapes.Radius(ground, Px(24));
-                    Chunky(card.gameObject, WithAlpha(ShadowInk, 0.14f), 8);
-                    var button = card.gameObject.AddComponent<Button>();
-                    button.targetGraphic = ground;
-                    button.colors = Pressable();
-                    button.onClick.AddListener(Clicked);
-                    button.onClick.AddListener(() => meet(index));
-                    card.gameObject.AddComponent<PressBounce>();
-                    var stage = Box("Picture Ground", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(stage, 0, 1, 10, 150, 10, 10);
-                    SoftShapes.Radius(Surface(stage, Peach), Px(18));
-                    candidatePictures[i] = Surface(Box("Picture", stage, Vector2.zero, Vector2.one, new Vector2(6, 2), new Vector2(-6, -6)),
+                    var button = ActionButton("Rescue pet " + i, content, 0, 1, 0, 0, () => meet(index), Paper, Ink);
+                    var card = (RectTransform)button.transform;
+                    PlaceFromTop(card, i / 3f, (i + 1) / 3f, CardsTop, CardsTop + CardHeight, i == 0 ? 3 : 8, i == 2 ? 3 : 8);
+                    SoftShapes.Radius(button.image, Px(20));
+                    var stage = Box("Picture Ground", card, Vector2.zero, Vector2.one, new Vector2(10, 98), new Vector2(-10, -10));
+                    var ground = Surface(stage, Peach);
+                    SoftShapes.Radius(ground, Px(14));
+                    candidatePictures[i] = Surface(Box("Picture", stage, Vector2.zero, Vector2.one, new Vector2(4, 2), new Vector2(-4, -4)),
                         Color.white);
                     candidatePictures[i].preserveAspect = true;
-                    candidateNames[i] = Label("Name", card, "", 32, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                        FontStyle.Bold);
-                    FitText(candidateNames[i], 20, 32);
-                    PlaceFromTop(candidateNames[i].rectTransform, 0, 1, 154, 196, 6, 6);
-                    var chip = Box("Personality", card, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-84, -246), new Vector2(84, -204));
-                    candidateChips[i] = Surface(chip, Lilac);
-                    SoftShapes.Pill(candidateChips[i]);
-                    candidateIcons[i] = IconAt("Icon", chip, "Heart", Ink, new Vector2(0, 0.5f), new Vector2(26, 0), 28);
-                    candidateMoods[i] = Label("Mood", chip, "", 22, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                        FontStyle.Bold);
-                    FitText(candidateMoods[i], 15, 22);
-                    candidateMoods[i].rectTransform.offsetMin = new Vector2(44, 0);
-                    candidateMoods[i].rectTransform.offsetMax = new Vector2(-10, 0);
+                    candidateNames[i] = button.GetComponentInChildren<Text>();
+                    candidateNames[i].rectTransform.anchorMax = new Vector2(1, 0);
+                    candidateNames[i].rectTransform.offsetMin = new Vector2(8, 50);
+                    candidateNames[i].rectTransform.offsetMax = new Vector2(-8, 96);
+                    FitText(candidateNames[i], 24, 36);
+                    candidateMoodArts[i] = ArtAt("Mood Art", card, "Heart", new Vector2(0, 0), new Vector2(36, 30), 38);
+                    candidateMoods[i] = Label("Mood", card, "", 25, Secondary, TextAnchor.MiddleLeft, new Vector2(62, 10),
+                        new Vector2(1, 0), new Vector2(-8, 52), FontStyle.Bold);
+                    FitText(candidateMoods[i], 20, 25);
                     candidates[i] = button;
                 }
 
-                breedYourself = ActionButton("Rescue choose breed", content, 0, 1, 0, 0, chooseBreed, Color.clear, Fern);
-                breedYourself.GetComponentInChildren<Text>().text = "Or choose a breed yourself";
-                PlaceFromTop((RectTransform)breedYourself.transform, 0, 1, 396, 456, 3, 3);
+                breedYourself = ActionButton("Rescue choose breed", content, 0, 1, 0, 0, chooseBreed, Paper, Ink);
+                breedYourself.GetComponentInChildren<Text>().text = "Choose a breed myself";
+                FitText(breedYourself.GetComponentInChildren<Text>(), 22, 28);
+                PlaceFromTop((RectTransform)breedYourself.transform, 0, 1, CardsTop + CardHeight + 24, Height, 3, 3);
 
                 // Meeting: the trust hearts, then the five ways to say hello.
                 hearts = Box("Rescue Trust", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(hearts, 0, 1, 118, 178);
-                for (var i = 0; i < heartIcons.Length; i++)
-                {
-                    var x = (i - (heartIcons.Length - 1) / 2f) * 74;
-                    heartIcons[i] = IconAt("Heart " + i, hearts, "Heart", HeartOff, new Vector2(0.5f, 0.5f), new Vector2(x, 0), 58);
-                }
+                PlaceFromTop(hearts, 0, 1, 118, 194);
+                for (var i = 0; i < heartArts.Length; i++)
+                    heartArts[i] = ArtAt("Heart " + i, hearts, "HeartEmpty", new Vector2(0.5f, 0.5f),
+                        new Vector2((i - (heartArts.Length - 1) / 2f) * 84, 0), 72);
 
                 for (var i = 0; i < Approaches.Length; i++)
                 {
                     var kind = Approaches[i];
-                    var button = CareTile("Approach " + kind, content, ApproachName(kind), ApproachIcon(kind), ApproachTint(kind),
-                        () => approach(kind));
-                    approaches[i] = button;
-                    approachDiscs[i] = button.transform.Find("Badge").GetComponent<Image>();
+                    approaches[i] = CareTile("Approach " + kind, content, ApproachName(kind), ApproachArt(kind), () => approach(kind));
+                    PlaceFromTop((RectTransform)approaches[i].transform, i / 5f, (i + 1) / 5f, ApproachTop, ApproachTop + ApproachHeight,
+                        i == 0 ? 3 : 6, i == 4 ? 3 : 6);
+                    approaches[i].GetComponent<TileFace>().Fit(116, ApproachHeight);
                 }
 
-                this.takeHome = ActionButton("Rescue take home", content, 0, 1, 0, 0, takeHome, Coral, Color.white);
+                this.takeHome = ActionButton("Rescue take home", content, 0, 1, 0, 0, takeHome, Fern, Ink);
                 takeHomeLabel = this.takeHome.GetComponentInChildren<Text>();
-                SetRole(takeHomeLabel, TextRole.Heading);
-                FitText(takeHomeLabel, 22, 34);
-                PlaceFromTop((RectTransform)this.takeHome.transform, 0, 1, 362, 452, 3, 3);
-                SoftShapes.Pill(this.takeHome.image);
-                Chunky(this.takeHome.gameObject, CoralEdge, 9);
-                this.takeHome.gameObject.AddComponent<PressBounce>();
+                FitText(takeHomeLabel, 26, 36);
+                PlaceFromTop((RectTransform)this.takeHome.transform, 0, 1, ApproachTop + 4, ApproachTop + 98, 3, 3);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
-            }
-
-            // Lays the five hello buttons in one row once the sheet has its width.
-            private void PlaceApproaches()
-            {
-                var row = new List<(Button, float)>();
-                foreach (var button in approaches)
-                    row.Add((button, 1f));
-                PlaceTileRow(row, 0, row.Count, 14 + 0, 168, 8);
-                foreach (var button in approaches)
-                {
-                    var rect = (RectTransform)button.transform;
-                    // From the top of the sheet: under the hearts.
-                    rect.anchorMin = new Vector2(rect.anchorMin.x, 1);
-                    rect.anchorMax = new Vector2(rect.anchorMax.x, 1);
-                    rect.offsetMin = new Vector2(rect.offsetMin.x, -372);
-                    rect.offsetMax = new Vector2(rect.offsetMax.x, -196);
-                }
             }
 
             private static string ApproachName(Approach approach)
@@ -373,49 +327,26 @@ namespace BAIby.Presentation
                 }
             }
 
-            private static string ApproachIcon(Approach approach)
+            public static string ApproachArt(Approach approach)
             {
                 switch (approach)
                 {
-                    case Approach.SitQuietly: return "Soothe";
-                    case Approach.OfferHand: return "Pet";
-                    case Approach.Treat: return "Bowl";
-                    case Approach.Stroke: return "Heart";
-                    default: return "Play";
+                    case Approach.SitQuietly: return "Rug";
+                    case Approach.OfferHand: return "Hands";
+                    case Approach.Treat: return "KibbleBowl";
+                    case Approach.Stroke: return "PettingHand";
+                    default: return "Ball";
                 }
             }
 
-            private static Color ApproachTint(Approach approach)
-            {
-                switch (approach)
-                {
-                    case Approach.SitQuietly: return Lilac;
-                    case Approach.OfferHand: return Peach;
-                    case Approach.Treat: return Butter;
-                    case Approach.Stroke: return Blush;
-                    default: return Sky;
-                }
-            }
-
-            private static string PersonalityIcon(Personality personality)
+            private static string PersonalityArt(Personality personality)
             {
                 switch (personality)
                 {
-                    case Personality.Shy: return "Soothe";
-                    case Personality.Playful: return "Play";
-                    case Personality.Calm: return "Rest";
-                    default: return "Explore";
-                }
-            }
-
-            private static Color PersonalityTint(Personality personality)
-            {
-                switch (personality)
-                {
-                    case Personality.Shy: return Lilac;
-                    case Personality.Playful: return Peach;
-                    case Personality.Calm: return Sky;
-                    default: return Butter;
+                    case Personality.Shy: return "Heart";
+                    case Personality.Playful: return "Ball";
+                    case Personality.Calm: return "Moon";
+                    default: return "Star";
                 }
             }
 
@@ -433,11 +364,8 @@ namespace BAIby.Presentation
                     candidatePictures[i].sprite = portrait(pet);
                     candidatePictures[i].enabled = candidatePictures[i].sprite != null;
                     candidateNames[i].text = pet.Name;
-                    candidateChips[i].color = PersonalityTint(pet.Personality);
-                    candidateIcons[i].sprite = Icon(PersonalityIcon(pet.Personality));
-                    candidateIcons[i].color = TileInk(PersonalityTint(pet.Personality));
+                    SetArt(candidateMoodArts[i], PersonalityArt(pet.Personality));
                     candidateMoods[i].text = Rescue.Describe(pet.Personality);
-                    candidateMoods[i].color = TileInk(PersonalityTint(pet.Personality));
                 }
 
                 breedYourself.gameObject.SetActive(true);
@@ -445,6 +373,7 @@ namespace BAIby.Presentation
                     button.gameObject.SetActive(false);
                 hearts.gameObject.SetActive(false);
                 takeHome.gameObject.SetActive(false);
+                SetSheetHeight(content, Height);
             }
 
             public void ShowMeet(RescueCandidate pet, string breed, MeetState state, string text)
@@ -454,34 +383,33 @@ namespace BAIby.Presentation
                 foreach (var button in candidates)
                     button.gameObject.SetActive(false);
                 breedYourself.gameObject.SetActive(false);
-                PlaceApproaches();
                 var next = state.Chosen ? (Approach?)null : Rescue.PathFor(state.Personality)[state.Step];
                 for (var i = 0; i < approaches.Length; i++)
                 {
                     var button = approaches[i];
-                    approachDiscs[i].color = ApproachTint(Approaches[i]);
                     button.gameObject.SetActive(!state.Chosen);
                     button.interactable = !state.Chosen;
-                    SetWantedRing(button, Approaches[i] == next);
+                    button.GetComponent<TileFace>().SetAsked(Approaches[i] == next);
                 }
 
                 hearts.gameObject.SetActive(true);
                 var filled = state.Chosen ? Rescue.Steps : state.Step;
-                for (var i = 0; i < heartIcons.Length; i++)
-                    heartIcons[i].color = i < filled ? Coral : HeartOff;
+                for (var i = 0; i < heartArts.Length; i++)
+                    SetArt(heartArts[i], i < filled ? "Heart" : "HeartEmpty");
                 takeHome.gameObject.SetActive(state.Chosen);
                 takeHomeLabel.text = Done ?? $"Take {pet.Name} home";
+                SetSheetHeight(content, ApproachTop + (state.Chosen ? 102 : ApproachHeight + 8));
                 if (state.Chosen)
                     takeHome.Select();
             }
 
             public void FocusFirst() => candidates[0].Select();
 
-            // The armed approach shows in green until it is done.
+            // The way chosen stays yellow until its gesture is done.
             public void Highlight(Approach armed)
             {
                 for (var i = 0; i < approaches.Length; i++)
-                    approachDiscs[i].color = Approaches[i] == armed ? FernSoft : ApproachTint(Approaches[i]);
+                    approaches[i].GetComponent<TileFace>().SetAsked(Approaches[i] == armed);
             }
 
             // The guide line while a gesture is in progress.

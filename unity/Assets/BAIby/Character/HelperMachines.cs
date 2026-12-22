@@ -14,7 +14,7 @@ namespace BAIby.Character
         private const string Art = "BAIby/Pets/Helpers/";
         private const float PixelsPerUnit = 100;
         // The feeder's window in its body's image pixels, from the top-left.
-        private static readonly RectInt FeederWindow = new RectInt(78, 92, 144, 144);
+        public static readonly RectInt FeederWindow = new RectInt(78, 92, 144, 144);
 
         private readonly List<Object> assets;
         private readonly Transform feeder, launcher, bed, bot;

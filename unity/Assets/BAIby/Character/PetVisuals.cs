@@ -52,6 +52,10 @@ namespace BAIby.Character
         // The dream home's gifts in the room (HomeProps).
         private HomeProps homeProps;
         private readonly List<Portrait> portraits = new List<Portrait>();
+        private static readonly Rect WholePicture = new Rect(0, 0, 1, 1);
+        // Of the portrait built last.
+        private Rect portraitBox = WholePicture;
+        private float portraitHead = 0.5f;
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
         private NurseryVisuals room;
@@ -1095,7 +1099,8 @@ namespace BAIby.Character
                 ReleaseBuildScratch();
             }
 
-            portraits.Insert(0, new Portrait(key, sprite, resting));
+            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, portraitBox, portraitHead)
+                : new Portrait(key, null, resting, WholePicture, 0.5f));
             while (portraits.Count > CachedPortraits)
             {
                 var evicted = portraits[portraits.Count - 1];
@@ -1106,11 +1111,28 @@ namespace BAIby.Character
             return sprite;
         }
 
-        public void ReleasePortraits()
+        // The part of a portrait its pet fills, as shares of the picture, and how far across its head is. Pets differ in how
+        // much air they have above their ears, so a card sizes them by this box rather than by the picture.
+        public (Rect Box, float Head) PortraitBox(Sprite portrait)
         {
-            foreach (var portrait in portraits)
-                DestroySprite(portrait.Sprite);
-            portraits.Clear();
+            if (portrait != null)
+                foreach (var known in portraits)
+                    if (known.Sprite == portrait)
+                        return (known.Box, known.Head);
+            return (WholePicture, 0.5f);
+        }
+
+        // Lets the portraits go, all but the ones still on screen.
+        public void ReleasePortraits(params Sprite[] keep)
+        {
+            for (var i = portraits.Count - 1; i >= 0; i--)
+            {
+                var sprite = portraits[i].Sprite;
+                if (sprite != null && System.Array.IndexOf(keep, sprite) >= 0)
+                    continue;
+                DestroySprite(sprite);
+                portraits.RemoveAt(i);
+            }
         }
 
         private void Build()
@@ -1413,6 +1435,12 @@ namespace BAIby.Character
                 awakeDrawnShare = DrawnShare(pixels, width, height);
             if (resting && owner == lookAssets)
                 restDrawn = DrawnBox(pixels, width, height);
+            if (owner == null)
+            {
+                portraitBox = DrawnBox(pixels, width, height);
+                portraitHead = HeadAcross(pixels, width, height, portraitBox);
+            }
+
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
         }
 
@@ -1452,6 +1480,27 @@ namespace BAIby.Character
 
             return right < 0 ? Rect.zero : Rect.MinMaxRect(left / (float)width, bottom / (float)height,
                 (right + 1) / (float)width, (top + 1) / (float)height);
+        }
+
+        // How far across the picture the head is: the middle of what is drawn in the top third of the pet's box.
+        private static float HeadAcross(byte[] pixels, int width, int height, Rect box)
+        {
+            int channels = AppearanceRecolor.Channels;
+            long sum = 0, count = 0;
+            int top = Mathf.Min(height, Mathf.RoundToInt(box.yMax * height));
+            for (int y = Mathf.Max(0, Mathf.RoundToInt((box.yMax - box.height * 0.34f) * height)); y < top; y++)
+            {
+                int row = y * width * channels;
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[row + x * channels + 3] <= 100)
+                        continue;
+                    sum += x;
+                    count++;
+                }
+            }
+
+            return count == 0 ? 0.5f : (sum / (float)count + 0.5f) / width;
         }
 
         private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
@@ -3158,16 +3207,21 @@ namespace BAIby.Character
 
         private readonly struct Portrait
         {
-            public Portrait(Look key, Sprite sprite, bool resting)
+            public Portrait(Look key, Sprite sprite, bool resting, Rect box, float head)
             {
                 Key = key;
                 Sprite = sprite;
                 Resting = resting;
+                Box = box;
+                Head = head;
             }
 
             public Look Key { get; }
             public Sprite Sprite { get; }
             public bool Resting { get; }
+            // The part of the picture the pet fills, and how far across its head is.
+            public Rect Box { get; }
+            public float Head { get; }
         }
     }
 }

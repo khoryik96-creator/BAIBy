@@ -6,123 +6,128 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The care view (docs/interface-style.md): a floating header card (Home, the name and day, Style and Decor, and
-    // the condition chip), a card of ring meters, the routine strip, the baby's message as a speech bubble, and the
-    // care sheet with pastel action tiles and the Next day and Growth buttons.
+    // A room's frame (docs/interface-style.md): along the top, the way Home, the little one's name plate and the stars; at
+    // the bottom, the care sheet with the open tab's name, today's goals, one line saying what just happened or what is
+    // needed, the tab's tiles and the tabs. The middle is the little one's: nothing covers it but the small bubble by its
+    // head that says how it feels (NurseryPreview.Thought). A need's bar sits on the tile that fills it.
     //
-    // The world baby keeps its size while the canvas follows the screen, so the sheet's tiles shrink on short
-    // screens (a desktop window) to keep the baby's face clear, and on wide screens the bubble moves beside the baby.
+    // The world baby keeps its size while the canvas follows the screen, so the sheet's tiles shrink on short screens (a
+    // desktop window) to keep the baby's face clear.
     public sealed partial class NurseryPreview
     {
-        private const float HeaderTop = 14;
-        private const float HeaderRow = 112;
-        private const float HeaderPad = 15;
-        private const float HeaderButton = 82;
+        private const float HeaderTop = 20;
+        private const float HeaderRow = 92;
         private const float HeaderGap = 18;
-        private const float ChipHeight = 50;
-        private const float NeedsHeight = 112;
-        private const float StackGap = 10;
-        private const float StripGap = 8;
-        private const float StripHeight = 60;
+        private const float ChipHeight = 54;
         private const float StackWidth = 660;
+        // The name plate's right end: the baby's health, or a pet's three hearts of bond.
+        private const float PlateBlock = 112;
 
         private RectTransform headerCard;
-        private RectTransform needsCard;
+        private Button namePlate;
+        private GameObject healthBlock;
         private RectTransform careHead;
         private RectTransform careActions;
         private Text careTitle;
-        private Image moodPill;
-        private Text moodLabel;
-        private Image moodDot;
-        private Image bubble;
-        private RectTransform bubbleRect;
+        private TileFace rattleTile;
+        private TileFace plushTile;
         private readonly List<Button> careTiles = new List<Button>();
         private Vector2 laidOutArea = new Vector2(-1, -1);
-        private string bubbleText;
+        private string laidOutWords;
 
         private void BuildHeader()
         {
             var top = Box("Header", safeArea, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
                 new Vector2(-StackWidth / 2, -HeaderTop - HeaderRow), new Vector2(StackWidth / 2, -HeaderTop));
             header = top.gameObject;
-            headerCard = Box("Header Card", top, new Vector2(0, 1), Vector2.one, new Vector2(0, -HeaderRow), Vector2.zero);
-            // A solid white card with a chunky edge, like a toy.
-            Chunky(Card(headerCard, Paper, Px(28), 0).gameObject, WithAlpha(ShadowInk, 0.14f), 9);
-            // The need bubbles float on the room, no card behind them.
-            needsCard = Box("Needs Card", top, new Vector2(0, 1), Vector2.one, Vector2.zero, Vector2.zero);
 
-            homeChip = IconButton("Home", headerCard, "Home", ShowHome, Mist);
-            var dot = Box("Home Attention", homeChip.transform, Vector2.one, Vector2.one,
-                new Vector2(-22, -22), new Vector2(-6, -6));
-            homeDot = Surface(dot, Amber);
-            SoftShapes.Disc(homeDot);
-            dot.gameObject.SetActive(false);
+            homeChip = ArtButton("Home", top, "House", ShowHome, Paper);
+            homeDot = Dot("Home Attention", homeChip.transform);
             homeChip.gameObject.SetActive(false);
-            BuildStarPill();
 
-            title = Label("Baby Name", headerCard, "Your nursery", 41, Ink, TextAnchor.MiddleLeft,
+            // The name plate. In a room a tap on it opens how the little one is growing.
+            headerCard = Box("Header Card", top, new Vector2(0, 1), Vector2.one, new Vector2(0, -HeaderRow), Vector2.zero);
+            var plate = Card(headerCard, Paper, Px(18));
+            plate.raycastTarget = true;
+            plate.gameObject.AddComponent<PressBounce>();
+            namePlate = plate.gameObject.AddComponent<Button>();
+            namePlate.targetGraphic = plate;
+            namePlate.colors = Pressable();
+            namePlate.onClick.AddListener(Clicked);
+            namePlate.onClick.AddListener(OpenGrowth);
+            title = Label("Baby Name", plate.transform, "Your nursery", 38, Ink, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-            FitText(title, 28, 41);
-            age = Label("Age", headerCard, "", 24, Secondary, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, Vector2.zero);
-            FitText(age, 17, 24);
-            wake = Label("Header Label", headerCard, "BAIby", 22, Fern, TextAnchor.MiddleLeft,
+            FitText(title, 22, 38);
+            age = Label("Age", plate.transform, "", 25, Secondary, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+            FitText(age, 20, 25);
 
-            satiety = Meter("Fullness", needsCard, "Fullness", FullnessRing);
-            comfort = Meter("Comfort", needsCard, "Comfort", ComfortRing);
-            energy = Meter("Energy", needsCard, "Energy", EnergyRing);
-            cleanliness = Meter("Cleanliness", needsCard, "Clean", CleanRing);
-            health = Meter("Health", needsCard, "Health", HealthRing);
-            PlaceMeters(new[] { satiety, comfort, energy, cleanliness, health });
+            var block = Box("Health Block", plate.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f),
+                new Vector2(-PlateBlock - 20, -20), new Vector2(-20, 20));
+            healthBlock = block.gameObject;
+            ArtAt("Health Heart", block, "Heart", new Vector2(0, 0.5f), new Vector2(20, 0), 42);
+            health = Meter("Health", block, HealthBar);
+            health.Root.anchorMin = new Vector2(0, 0.5f);
+            health.Root.anchorMax = new Vector2(1, 0.5f);
+            health.Root.offsetMin = new Vector2(46, -11);
+            health.Root.offsetMax = new Vector2(0, 11);
+            BuildStarPill(top);
         }
 
-        // Need bubbles share the needs row's width evenly.
-        private static void PlaceMeters(IReadOnlyList<NeedMeter> meters)
+        // A small berry dot on a control's corner: something waits there.
+        private static Image Dot(string objectName, Transform parent)
         {
-            for (var i = 0; i < meters.Count; i++)
-                meters[i].Place(i / (float)meters.Count, (i + 1) / (float)meters.Count, 88, 8, 0);
+            var dot = Surface(Box(objectName, parent, Vector2.one, Vector2.one, new Vector2(-22, -22), new Vector2(10, 10)), Berry);
+            SoftShapes.Disc(dot);
+            Edge(dot);
+            dot.gameObject.SetActive(false);
+            return dot;
+        }
+
+        private void OpenGrowth()
+        {
+            if (view == HouseholdView.PetRoom)
+                ShowPetPanel(PetPanel.Growth);
+            else if (view == HouseholdView.Nursery && session?.State != null)
+                ShowPanel(NurseryPanel.Development);
         }
 
         private void BuildCareSheet(RectTransform panel)
         {
-            careHead = Box("Care Heading", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
-            careTitle = Label("Care Title", careHead, "Care", 36, Ink, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-            FitText(careTitle, 26, 36);
-            careTitle.horizontalOverflow = HorizontalWrapMode.Wrap;
-            favorite = Label("Favorite Toy", careHead, "", 22, Secondary, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, Vector2.zero);
-            FitText(favorite, 16, 22);
-            var mood = Pill("Mood", careHead, "Content", FernSoft, FernDeep, Fern);
-            moodPill = mood.Pill;
-            moodLabel = mood.Label;
-            moodDot = mood.Mark;
+            (careHead, careTitle, status) = RoomHeading("Care Heading", panel, "Reaction");
             newSoundNotice = BuildNewSoundNotice(careHead);
-            BuildSwitchChip(careHead);
+            BuildHeadingChips(careHead);
 
             careActions = Box("Care Actions", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
-            feedButton = CareTile("Feed", careActions, "Feed", "Feed", Peach, () => ShowPanel(NurseryPanel.Feeding));
-            CareTile("Soothe", careActions, "Soothe", "Soothe", Lilac, () => Care(CareAction.Soothe));
-            CareTile("Rest", careActions, "Rest", "Rest", Sky, () => Care(CareAction.Rest));
-            washUpButton = CareTile("Wash up", careActions, "Wash", "Wash", Mint, () => ShowPanel(NurseryPanel.Hygiene));
-            var rattle = CareTile("Play with rattle", careActions, "Rattle", "Rattle", Butter, () => BabyGameTapped(CareAction.Play, Toy.Rattle));
-            var plush = CareTile("Play with plush", careActions, "Plush", "Plush", Blush, () => BabyGameTapped(CareAction.Play, Toy.Plush));
+            feedButton = CareTile("Feed", careActions, "Feed", "Bottle", () => ShowPanel(NurseryPanel.Feeding));
+            sootheButton = CareTile("Soothe", careActions, "Soothe", "Pacifier", () => Care(CareAction.Soothe));
+            restButton = CareTile("Rest", careActions, "Rest", "Moon", () => Care(CareAction.Rest));
+            washUpButton = CareTile("Wash up", careActions, "Wash", "Tub", () => ShowPanel(NurseryPanel.Hygiene));
+            satiety = TileMeter("Fullness", feedButton, FullnessBar);
+            comfort = TileMeter("Comfort", sootheButton, ComfortBar);
+            energy = TileMeter("Energy", restButton, EnergyBar);
+            cleanliness = TileMeter("Cleanliness", washUpButton, CleanBar);
+            var rattle = CareTile("Play with rattle", careActions, "Rattle", "Rattle", () => BabyGameTapped(CareAction.Play, Toy.Rattle));
+            var plush = CareTile("Play with plush", careActions, "Teddy", "Teddy", () => BabyGameTapped(CareAction.Play, Toy.Plush));
+            rattleTile = rattle.GetComponent<TileFace>();
+            plushTile = plush.GetComponent<TileFace>();
+            FavoriteHeart("Favorite rattle", rattleTile);
+            FavoriteHeart("Favorite plush", plushTile);
             // Talk time, once First words are reached.
-            talkButton = CareTile("Talk", careActions, "Talk", "Talk", Lilac, OpenTalk);
+            talkButton = CareTile("Talk", careActions, "Talk", "Talk", OpenTalk);
             // Not care: a journal photo of the moment, three a day.
-            photoButton = CareTile("Take a photo", careActions, "Photo", "Photo", Mist, TakePhoto);
+            photoButton = CareTile("Take a photo", careActions, "Photo", "Camera", TakePhoto);
             // The Arcade: Bubble pop, as many rounds as you like.
-            var arcadeTile = CareTile("Arcade", careActions, "Arcade", "Star", Butter, ShowArcade);
-            // Grow: growth and the journal, the routine (BuildRoutine adds it) and, in playtests, Next day.
-            developmentButton = CareTile("Development", careActions, "Growth", "Growth", FernSoft,
+            var arcadeTile = CareTile("Arcade", careActions, "Arcade", "Arcade", ShowArcade);
+            // Grow: growth and the journal, the routine (BuildRoutine adds it) and, in Developer mode, Next day.
+            developmentButton = CareTile("Development", careActions, "Growth", "Sprout",
                 () => ShowPanel(NurseryPanel.Development));
-            var upgradesTile = CareTile("Upgrades", careActions, "Upgrades", "Plus", Lilac, ShowUpgrades);
-            previewDayButton = CareTile("Preview next day", careActions, "Next day", "NextDay", Mist, NextPreviewDay);
+            var upgradesTile = CareTile("Upgrades", careActions, "Upgrades", "Hammer", ShowUpgrades);
+            previewDayButton = CareTile("Preview next day", careActions, "Next day", "Sunrise", NextPreviewDay);
             // Style: outfits and the room.
-            styleButton = CareTile("Style", careActions, "Outfit", "Style", Blush, () => ShowPanel(NurseryPanel.Style));
-            decorButton = CareTile("Decor", careActions, "Room", "Decor", Sky, OpenDecor);
-            var shopTile = CareTile("Shop", careActions, "Shop", "Shop", Butter, OpenShop);
+            styleButton = CareTile("Style", careActions, "Outfit", "Onesie", () => ShowPanel(NurseryPanel.Style));
+            decorButton = CareTile("Decor", careActions, "Room", "Roller", OpenDecor);
+            var shopTile = CareTile("Shop", careActions, "Shop", "Bag", ShowShop);
             careTiles.AddRange(careActions.GetComponentsInChildren<Button>(true));
             talkButton.gameObject.SetActive(false);
             foreach (var tile in new[] { rattle, plush, talkButton, photoButton, arcadeTile })
@@ -133,184 +138,146 @@ namespace BAIby.Presentation
             Tab(styleButton, RoomTab.Style);
             Tab(decorButton, RoomTab.Style);
             Tab(shopTile, RoomTab.Style);
-            careTabBar = new TabBar("Care Tabs", panel, PickRoomTab);
-            careTabBar.Show(roomTab);
-
-            // The baby's current message, in a bubble that floats above the sheet near the baby.
-            bubbleRect = Box("Speech Bubble", controls.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                Vector2.zero, Vector2.zero);
-            bubbleRect.pivot = Vector2.zero;
-            bubble = Surface(bubbleRect, Paper);
-            SoftShapes.Bubble(bubble, true, Px(16));
-            SoftShapes.Lift(bubble.gameObject);
-            bubble.GetComponent<UnityEngine.UI.Shadow>().effectColor = WithAlpha(ShadowInk, 0.12f);
-            status = Label("Reaction", bubbleRect, "", 24, Ink, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, Vector2.zero);
-            status.rectTransform.offsetMin = new Vector2(Px(12), Px(8));
-            status.rectTransform.offsetMax = new Vector2(-Px(12), -Px(8));
+            careTabBar = new TabBar("Care Tabs", panel, RoomTabs, tab => PickRoomTab((RoomTab)tab));
+            careTabBar.Show((int)roomTab);
         }
 
-        // A round action button: a pastel disc (the Badge) with a deep-coloured icon, and a short caption under it. The
-        // tile itself stays clear and takes the taps over its whole slot; the disc is the drawn button, so tinting
-        // button.image tints the disc. PlaceTileRow sizes the disc to the tile (TileDisc).
-        private static Button CareTile(string objectName, Transform parent, string label, string icon, Color tint, Action action)
+        private Button sootheButton;
+        private Button restButton;
+
+        // The two texts at the top of a room's sheet: the open tab's name, and the line under it.
+        private static (RectTransform Head, Text Title, Text Words) RoomHeading(string objectName, RectTransform panel, string words)
         {
-            var button = ActionButton(objectName, parent, 0, 1, 0, 0, action, tint, Ink);
-            var slot = button.image;
-            slot.sprite = null;
-            slot.color = new Color(1, 1, 1, 0);
-            button.gameObject.AddComponent<PressBounce>();
-            var text = button.GetComponentInChildren<Text>();
-            text.text = label;
-            SetRole(text, TextRole.Heading);
-            FitText(text, 18, 24);
-            text.rectTransform.anchorMin = Vector2.zero;
-            text.rectTransform.anchorMax = Vector2.right;
-            text.rectTransform.offsetMin = new Vector2(0, 0);
-            text.rectTransform.offsetMax = new Vector2(0, 30);
-            var badge = Box("Badge", button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
-            badge.pivot = new Vector2(0.5f, 1);
-            badge.sizeDelta = new Vector2(Px(64), Px(64));
-            var disc = Surface(badge, tint);
-            SoftShapes.Disc(disc);
-            SoftShapes.Lift(disc.gameObject);
-            disc.GetComponent<UnityEngine.UI.Shadow>().effectColor = WithAlpha(ShadowInk, 0.14f);
-            button.targetGraphic = disc;
-            var mark = Surface(Box("Icon", badge, new Vector2(0.25f, 0.25f), new Vector2(0.75f, 0.75f), Vector2.zero,
-                Vector2.zero), TileInk(tint));
-            mark.sprite = Icon(icon);
-            mark.preserveAspect = true;
-            mark.enabled = mark.sprite != null;
-            var fit = button.gameObject.AddComponent<TileDisc>();
-            fit.Disc = badge;
+            var head = Box(objectName, panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
+            var heading = Label(objectName + " Title", head, "Care", 52, Ink, TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+            var line = Label(words, head, "", WordsSize, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+            return (head, heading, line);
+        }
+
+        // An action tile: a sticker with a picture of the thing and its name. A care tile also carries the bar of the need
+        // it fills (TileMeter); TileFace places them all.
+        private static Button CareTile(string objectName, Transform parent, string label, string art, Action action)
+        {
+            var button = ActionButton(objectName, parent, 0, 1, 0, 0, action, Paper, Ink);
+            SoftShapes.Radius(button.image, Px(20));
+            var face = button.gameObject.AddComponent<TileFace>();
+            face.Ground = button.image;
+            face.Calm = Paper;
+            face.Asking = Butter;
+            face.Caption = button.GetComponentInChildren<Text>();
+            face.Caption.text = label;
+            FitText(face.Caption, 20, 28);
+            face.Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 0.5f), Vector2.zero, 100);
+            // It asks for attention: a "!" on its corner.
+            var alert = Surface(Box("Alert", button.transform, Vector2.one, Vector2.one, new Vector2(-36, -28), new Vector2(16, 24)), Berry);
+            SoftShapes.Disc(alert);
+            Edge(alert);
+            Label("Mark", alert.transform, "!", 34, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+            alert.gameObject.SetActive(false);
+            face.Alert = alert.gameObject;
             return button;
         }
 
-        private void UpdateMood(CareMood mood)
+        private static NeedMeter TileMeter(string need, Button tile, Color color)
         {
-            switch (mood)
-            {
-                case CareMood.Upset:
-                    moodPill.color = Blush;
-                    moodLabel.color = BlushInk;
-                    moodDot.color = Hex(0xC2473A);
-                    moodLabel.text = "Upset";
-                    break;
-                case CareMood.Fussy:
-                    moodPill.color = Butter;
-                    moodLabel.color = ButterInk;
-                    moodDot.color = Hex(0xC99520);
-                    moodLabel.text = "Fussy";
-                    break;
-                default:
-                    moodPill.color = FernSoft;
-                    moodLabel.color = FernDeep;
-                    moodDot.color = Fern;
-                    moodLabel.text = "Content";
-                    break;
-            }
+            var meter = Meter(need, tile.transform, color);
+            meter.On(tile.GetComponent<TileFace>());
+            return meter;
         }
 
-        // Every frame: a new screen size or safe area lays the sheets out again; a new message resizes the bubble.
+        // A quiet second line on a tile, such as when the next dose of medicine can go in.
+        private static Text TileDetail(string objectName, Button tile)
+        {
+            var detail = Label(objectName, tile.transform, "", 24, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
+            FitText(detail, 18, 24);
+            tile.GetComponent<TileFace>().Detail = detail;
+            return detail;
+        }
+
+        // The heart on the favourite toy's tile.
+        private static void FavoriteHeart(string objectName, TileFace tile)
+        {
+            var heart = ArtAt(objectName, tile.transform, "Heart", new Vector2(0, 1), new Vector2(18, -14), 52);
+            tile.Heart = heart.gameObject;
+            tile.Heart.SetActive(false);
+        }
+
+        private void ShowFavorite(Toy? favorite)
+        {
+            rattleTile.Heart.SetActive(favorite == Toy.Rattle);
+            plushTile.Heart.SetActive(favorite == Toy.Plush);
+        }
+
+        // Every frame: a new screen size or safe area lays everything out again; new words fit the heading again.
         private void FitInterface()
         {
             if (safeArea == null || careActions == null)
                 return;
 
             var area = safeArea.rect.size;
+            var words = view == HouseholdView.PetRoom ? petStatus.text : status.text;
             if (area != laidOutArea)
             {
                 laidOutArea = area;
+                logo.Fit(area.y);
                 LayoutTopStack();
                 LayoutCareSheet();
                 LayoutPetSheet();
             }
-            else if (status.text != bubbleText)
+            else if (words != laidOutWords)
             {
-                LayoutBubble(bubble, bubbleRect, status, (RectTransform)controls.transform);
-                bubbleText = status.text;
+                LayoutCareSheet();
+                LayoutPetSheet();
             }
 
-            UpdatePetBubble();
+            laidOutWords = words;
         }
 
-        // The header card, the needs card under it and the routine strip under that. The condition chip sits on
-        // the right of the name row when Style and Decor are hidden (another panel is open), or on a second row.
+        // Home on the left, the stars on the right, the name plate between them and the condition chip under it.
         private void LayoutTopStack()
         {
             if (headerCard == null)
                 return;
 
-            var homeShown = homeChip.gameObject.activeSelf;
-            var toolsShown = starPill != null && starPill.gameObject.activeSelf;
-            var chipShown = conditionChip != null && conditionChip.gameObject.activeSelf;
-            var columnLeft = homeShown ? HeaderPad + HeaderButton + HeaderGap : HeaderPad + 12;
-            var pillWidth = StarPillWidth;
-            var columnRight = toolsShown ? HeaderPad + pillWidth + HeaderGap : HeaderPad + 6;
-            var chipInRow = chipShown && !toolsShown;
-            var chipWidth = 0f;
-            if (chipShown)
-            {
-                var room = chipInRow ? StackWidth - columnLeft - HeaderPad - 200 : StackWidth - 2 * HeaderPad;
-                chipWidth = Mathf.Min(PillWidth(conditionChipLabel, 56), room);
-                if (chipInRow)
-                    columnRight = HeaderPad + chipWidth + HeaderGap;
-            }
-
-            var cardHeight = chipShown && !chipInRow ? HeaderRow + ChipHeight + 8 : HeaderRow;
-            PlaceInHeader((RectTransform)homeChip.transform, HeaderPad, HeaderPad, HeaderButton, HeaderButton, false);
+            var room = homeChip.gameObject.activeSelf;
+            var starsShown = starPill != null && starPill.gameObject.activeSelf;
+            var starsWidth = StarPillWidth;
+            PlaceInHeader((RectTransform)homeChip.transform, 0, 0, HeaderRow, HeaderRow, false);
             if (starPill != null)
-                PlaceInHeader((RectTransform)starPill.transform, HeaderPad, (HeaderRow - 66) / 2, pillWidth, 66, true);
-            Stretch(title.rectTransform, columnLeft, columnRight, 14, 64);
-            Stretch(age.rectTransform, columnLeft, columnRight, 64, 96);
-            Stretch(wake.rectTransform, columnLeft, columnRight, 64, 96);
-            // The header label and the day line share one spot; a companion's day line always wins, in every view.
-            wake.enabled = string.IsNullOrEmpty(age.text);
-            if (chipShown)
+                PlaceInHeader((RectTransform)starPill.transform, 0, 0, starsWidth, HeaderRow, true);
+            var left = room ? HeaderRow + HeaderGap : 0;
+            headerCard.offsetMin = new Vector2(left, -HeaderRow);
+            headerCard.offsetMax = new Vector2(starsShown ? -starsWidth - HeaderGap : 0, 0);
+            // It can be pressed only where it leads somewhere, and only then stands on a lip.
+            namePlate.enabled = room;
+            Sticker(namePlate.image, 3, room ? 4 : 0);
+
+            var baby = view == HouseholdView.Nursery && session?.State != null;
+            var pet = view == HouseholdView.PetRoom;
+            healthBlock.SetActive(baby);
+            if (bondHearts != null)
+                bondHearts.gameObject.SetActive(pet);
+            var hasDay = !string.IsNullOrEmpty(age.text);
+            var blockShown = baby || pet;
+            title.alignment = hasDay ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+            Stretch(title.rectTransform, 24, blockShown ? PlateBlock + 30 : 24, hasDay ? 6 : 0, hasDay ? 54 : HeaderRow);
+            Stretch(age.rectTransform, 24, blockShown ? PlateBlock + 30 : 24, 49, 82);
+
+            var total = HeaderRow;
+            if (conditionChip != null && conditionChip.gameObject.activeSelf)
             {
-                var chipTop = chipInRow ? (HeaderRow - ChipHeight) / 2 : HeaderRow - 6;
-                PlaceInHeader((RectTransform)conditionChip.transform, HeaderPad, chipTop, chipWidth, ChipHeight, true);
+                var width = Mathf.Min(PillWidth(conditionChipLabel, 60) + 8, StackWidth - left);
+                PlaceInHeader((RectTransform)conditionChip.transform, left, HeaderRow + 20, width, ChipHeight, false);
+                total += 20 + ChipHeight;
             }
 
-            headerCard.offsetMin = new Vector2(0, -cardHeight);
-            headerCard.offsetMax = Vector2.zero;
-            var needsShown = AnyMeterShown();
-            needsCard.gameObject.SetActive(needsShown);
-            var needsTop = cardHeight + StackGap;
-            needsCard.offsetMin = new Vector2(0, -needsTop - NeedsHeight);
-            needsCard.offsetMax = new Vector2(0, -needsTop);
-            var total = needsShown ? needsTop + NeedsHeight : cardHeight;
             var root = (RectTransform)header.transform;
             root.offsetMin = new Vector2(-StackWidth / 2, -HeaderTop - total);
             root.offsetMax = new Vector2(StackWidth / 2, -HeaderTop);
-
-            if (routineStrip != null)
-            {
-                var strip = (RectTransform)routineStrip.Root.transform;
-                var stripTop = HeaderTop + total + StripGap;
-                strip.offsetMin = new Vector2(-StackWidth / 2, -stripTop - StripHeight);
-                strip.offsetMax = new Vector2(StackWidth / 2, -stripTop);
-            }
         }
 
-        private bool AnyMeterShown()
-        {
-            foreach (var meter in new[] { satiety, comfort, energy, cleanliness, health })
-            {
-                if (meter.Root.gameObject.activeSelf)
-                    return true;
-            }
-
-            foreach (var meter in petMeters)
-            {
-                if (meter != null && meter.Root.gameObject.activeSelf)
-                    return true;
-            }
-
-            return false;
-        }
-
-        // Places a control in the header card by its distance from the card's top and its left or right edge.
+        // Places a control in the header by its distance from the header's top and its left or right edge.
         private static void PlaceInHeader(RectTransform rect, float side, float top, float width, float height, bool fromRight)
         {
             var anchor = new Vector2(fromRight ? 1 : 0, 1);
@@ -330,26 +297,24 @@ namespace BAIby.Presentation
             rect.offsetMax = new Vector2(-right, -top);
         }
 
-        // Sizes of the care sheet at this screen height: roomy on a phone, compact in a short desktop window.
+        // Sizes of a room's sheet at this screen height: roomy on a phone, compact in a short desktop window.
         private struct SheetMetrics
         {
             public float Tile;
-            public float Row;
+            public float Tabs;
             public float Gap;
-            public float Bottom;
-            public float Heading;
+            public float Title;
         }
 
         private SheetMetrics Metrics()
         {
-            var t = Mathf.Clamp01((safeArea.rect.height - 1120f) / 440f);
+            var t = Mathf.Clamp01((safeArea.rect.height - 1120f) / 400f);
             return new SheetMetrics
             {
-                Tile = Mathf.Lerp(140, 176, t),
-                Row = Mathf.Lerp(80, 88, t),
-                Gap = Mathf.Lerp(14, 18, t),
-                Bottom = Mathf.Lerp(6, 10, t),
-                Heading = Mathf.Lerp(60, 70, t),
+                Tile = Mathf.Lerp(150, 206, t),
+                Tabs = Mathf.Lerp(90, 114, t),
+                Gap = Mathf.Lerp(20, 28, t),
+                Title = Mathf.Lerp(66, 78, t),
             };
         }
 
@@ -357,134 +322,93 @@ namespace BAIby.Presentation
         {
             if (careActions == null || safeArea == null)
                 return;
+            previewDayButton.gameObject.SetActive(DeveloperModeOn);
+            LayoutRoomSheet((RectTransform)controls.transform, careHead, careTitle, status, careActions, careTabBar,
+                TabTiles(careTiles, healthButton));
+        }
 
+        // From the bottom up: the tabs, the open tab's tiles, then the heading. The sheet is as tall as they are.
+        private void LayoutRoomSheet(RectTransform sheet, RectTransform head, Text heading, Text words, RectTransform tiles,
+            TabBar tabs, IReadOnlyList<(Button Button, float Weight)> shown)
+        {
             var metrics = Metrics();
-            careTabBar.Place(metrics.Bottom, TabBarHeight);
-            var y = metrics.Bottom + TabBarHeight + metrics.Gap;
-            // A little headroom above the tiles for the timer badges on their top edge.
-            y += LayoutTabTiles(careActions, TabTiles(careTiles, healthButton), y, metrics.Tile, metrics.Gap) + 20;
-            careHead.offsetMin = new Vector2(0, y);
-            careHead.offsetMax = new Vector2(0, y + metrics.Heading);
-            LayoutCareHeading(metrics.Heading);
-            var sheet = (RectTransform)controls.transform;
-            sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + metrics.Heading + SheetBottomPad + SheetTopPad);
-            LayoutBubble(bubble, bubbleRect, status, sheet);
-            bubbleText = status.text;
+            tabs.Place(0, metrics.Tabs);
+            var y = metrics.Tabs + metrics.Gap;
+            y += LayoutTabTiles(tiles, shown, y, metrics.Tile, metrics.Gap) + metrics.Gap;
+            y += LayoutRoomHeading(head, heading, words, y, metrics.Title);
+            sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + SheetChrome);
+        }
+
+        private const int WordsSize = 27;
+
+        // The open tab's name with the chips at its right and, under them, the words on as many lines as they take. Returns
+        // the heading's height.
+        private float LayoutRoomHeading(RectTransform head, Text heading, Text words, float bottom, float row)
+        {
+            const float width = 720 - 2 * SheetPad;
+            heading.text = RoomTabs[(int)roomTab].Label;
+            var right = 0f;
+            right = PlaceChip(switchChip, head, right, row, row);
+            if (newSoundNotice != null && newSoundNotice.gameObject.activeSelf && newSoundNotice.transform.parent == head)
+                PlaceChip(newSoundNotice, head, right, row, HeadingChipWidth(newSoundNotice.GetComponentInChildren<Text>()));
+            else
+                PlaceChip(goalsChip, head, right, row, HeadingChipWidth(goalsLabel));
+            Stretch(heading.rectTransform, 0, 0, 0, row);
+
+            var size = WordsSize;
+            Vector2 needed;
+            do
+            {
+                words.fontSize = size;
+                needed = Measure(words, width);
+                size -= 1;
+            } while (needed.y > 4 * WordsSize && size >= 24);
+            var line = string.IsNullOrEmpty(words.text) ? 0 : needed.y;
+            // Clear of the lip the chips stand on.
+            const float under = 10;
+            Stretch(words.rectTransform, 0, 0, row + under, row + under + line);
+            var height = row + under + line;
+            head.offsetMin = new Vector2(0, bottom);
+            head.offsetMax = new Vector2(0, bottom + height);
+            return height;
+        }
+
+        // Places a chip in the heading's title row, after `right` units already used. Returns the new right edge.
+        private static float PlaceChip(Button chip, RectTransform head, float right, float row, float width)
+        {
+            if (chip == null || !chip.gameObject.activeSelf || chip.transform.parent != head)
+                return right;
+            var rect = (RectTransform)chip.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.sizeDelta = new Vector2(width, row);
+            rect.anchoredPosition = new Vector2(-right, 0);
+            return right + width + 14;
         }
 
         private static void PlaceTileRow(IReadOnlyList<(Button Button, float Weight)> tiles, int from, int to, float bottom,
             float height, float gap)
         {
+            // A pet's room has no tiles until a pet moves in.
+            if (to <= from)
+                return;
             var total = 0f;
             for (var i = from; i < to; i++)
                 total += tiles[i].Weight;
-            var start = 0f;
+            var width = ((RectTransform)tiles[from].Button.transform.parent).rect.width;
+            var unit = (width - gap * (to - from - 1)) / total;
+            var x = 0f;
             for (var i = from; i < to; i++)
             {
                 var rect = (RectTransform)tiles[i].Button.transform;
-                var end = start + tiles[i].Weight;
-                rect.anchorMin = new Vector2(start / total, 0);
-                rect.anchorMax = new Vector2(end / total, 0);
-                rect.offsetMin = new Vector2(i == from ? 0 : gap / 2, bottom);
-                rect.offsetMax = new Vector2(i == to - 1 ? 0 : -gap / 2, bottom + height);
-                var disc = rect.GetComponent<TileDisc>();
-                if (disc != null)
-                {
-                    var row = ((RectTransform)rect.parent).rect.width;
-                    disc.Fit(row * tiles[i].Weight / total - gap, height);
-                }
-
-                start = end;
-            }
-        }
-
-        // "Care for Mia" and the favourite toy on the left; the mood pill (or a new sound) and the switch on the right.
-        private void LayoutCareHeading(float height)
-        {
-            var right = 0f;
-            if (switchChip != null && switchChip.gameObject.activeSelf && switchChip.transform.parent == careHead)
-                right = PlacePill((RectTransform)switchChip.transform, switchLabel, right, height, 260, 0);
-            var lead = newSoundNotice.gameObject.activeSelf
-                ? PlacePill((RectTransform)newSoundNotice.transform, newSoundNotice.GetComponentInChildren<Text>(), right, height,
-                    260, 44)
-                : PlacePill((RectTransform)moodPill.transform, moodLabel, right, height, 200, Px(24) - Px(10));
-            moodPill.gameObject.SetActive(!newSoundNotice.gameObject.activeSelf);
-            right = lead;
-            LayoutTitleBlock(careTitle, favorite, right, height);
-        }
-
-        // A title with an optional quiet line under it, left of the pills.
-        private static void LayoutTitleBlock(Text heading, Text detail, float right, float height)
-        {
-            var hasDetail = detail.gameObject.activeSelf && !string.IsNullOrEmpty(detail.text);
-            var split = hasDetail ? height * 0.42f : 0;
-            heading.rectTransform.anchorMin = Vector2.zero;
-            heading.rectTransform.anchorMax = Vector2.one;
-            heading.rectTransform.offsetMin = new Vector2(0, split);
-            heading.rectTransform.offsetMax = new Vector2(-right, 0);
-            detail.rectTransform.anchorMin = Vector2.zero;
-            detail.rectTransform.anchorMax = new Vector2(1, 0);
-            detail.rectTransform.offsetMin = Vector2.zero;
-            detail.rectTransform.offsetMax = new Vector2(-right, split);
-        }
-
-        // Places a pill at the right of a heading row, after `right` units already used. Returns the new right edge.
-        private static float PlacePill(RectTransform pill, Text label, float right, float rowHeight, float max, float lead)
-        {
-            var width = Mathf.Min(PillWidth(label, lead + Px(10)), max);
-            var height = Px(27);
-            pill.anchorMin = new Vector2(1, 0.5f);
-            pill.anchorMax = new Vector2(1, 0.5f);
-            pill.pivot = new Vector2(1, 0.5f);
-            pill.sizeDelta = new Vector2(width, height);
-            pill.anchoredPosition = new Vector2(-right, 0);
-            return right + width + 12;
-        }
-
-        // The bubble floats above its sheet, its small corner toward the baby; on wide screens it sits beside the
-        // baby's head. Long messages shrink their type a little before the bubble grows taller.
-        // lift raises the bubble above something that sits on the sheet's top edge, such as the pet feeder's chip.
-        private void LayoutBubble(Image shape, RectTransform rect, Text text, RectTransform sheet, float lift = 0)
-        {
-            if (shape == null || text == null || safeArea == null)
-                return;
-
-            var message = text.text;
-            rect.gameObject.SetActive(!string.IsNullOrEmpty(message));
-            if (string.IsNullOrEmpty(message))
-                return;
-
-            var area = safeArea.rect.size;
-            var beside = area.x >= 0.48f * area.y + 840;
-            var maxWidth = beside ? 440f : StackWidth;
-            var padX = Px(12);
-            var padY = Px(8);
-            var sheetHeight = sheet.rect.height;
-            // Above the sheet the bubble stays under the baby's chin, about 46% of the height from the bottom.
-            var room = beside ? 132 : Mathf.Max(64, 0.46f * area.y - sheetHeight - 14 - lift - 2 * padY);
-            var size = 24;
-            Vector2 content;
-            do
-            {
-                text.fontSize = size;
-                content = Measure(text, maxWidth - 2 * padX);
-                size -= 1;
-            } while (content.y > room && size >= 18);
-
-            var width = content.x + 2 * padX;
-            var height = content.y + 2 * padY;
-            rect.sizeDelta = new Vector2(width, height);
-            if (beside)
-            {
-                SoftShapes.Bubble(shape, false, Px(16));
-                var x = Mathf.Min(0.24f * area.y, area.x / 2 - SideMargin - width);
-                rect.anchoredPosition = new Vector2(x, 0.58f * area.y - sheetHeight);
-            }
-            else
-            {
-                SoftShapes.Bubble(shape, true, Px(16));
-                var x = width > 370 ? -width / 2 : Mathf.Clamp(-40, -StackWidth / 2, StackWidth / 2 - width);
-                rect.anchoredPosition = new Vector2(x, 14 + lift);
+                var wide = unit * tiles[i].Weight;
+                rect.anchorMin = rect.anchorMax = Vector2.zero;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.sizeDelta = new Vector2(wide, height);
+                rect.anchoredPosition = new Vector2(x + wide / 2, bottom + height / 2);
+                var face = rect.GetComponent<TileFace>();
+                if (face != null)
+                    face.Fit(wide, height);
+                x += wide + gap;
             }
         }
 
