@@ -48,6 +48,30 @@ static class FriendChecks
             "a baby's two friends have fixed, different names");
         Ensure(Friends.NameOf(9, 0, Species.Dog).Contains(",") && Friends.ShortName(Friends.NameOf(9, 0, Species.Dog)).IndexOf(',') < 0,
             "a pet's friend is introduced, then named");
+        foreach (var species in new Species?[] { null, Species.Dog, Species.Cat, Species.Rabbit, Species.Hamster, Species.Fish })
+        {
+            for (long seed = 0; seed < 60; seed++)
+            {
+                var a = Friends.ShortName(Friends.NameOf(seed, 0, species));
+                var b = Friends.ShortName(Friends.NameOf(seed, 1, species));
+                foreach (var own in new[] { a, b, a.ToLowerInvariant() + " " })
+                {
+                    var first = Friends.NameOf(seed, 0, species, own);
+                    var second = Friends.NameOf(seed, 1, species, own);
+                    Ensure(!string.Equals(Friends.ShortName(first), own.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                           !string.Equals(Friends.ShortName(second), own.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                           first != second,
+                        $"no friend shares the companion's name ({species}, {own}): {first} / {second}");
+                }
+
+                Ensure(Friends.NameOf(seed, 0, species) != Friends.NameOf(seed, 1, species),
+                    $"a companion's two friends have different names ({species}, seed {seed})");
+                Ensure(Friends.NameOf(seed, 0, species, "Zzyzx") == Friends.NameOf(seed, 0, species) &&
+                       Friends.NameOf(seed, 1, species, "Zzyzx") == Friends.NameOf(seed, 1, species),
+                    "friends keep their names when nobody shares them");
+            }
+        }
+
         Ensure(Friends.FriendFor(none, day, false) == 0, "the first playdate is with the first friend");
 
         const string empty = "<household version=\"1\" active=\"1\"><companions>" +

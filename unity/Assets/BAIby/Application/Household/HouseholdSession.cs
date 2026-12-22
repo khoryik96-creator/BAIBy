@@ -767,7 +767,7 @@ namespace BAIby.Application
             var companion = Find(slot);
             if (companion == null)
                 return string.Empty;
-            return Friends.NameOf(companion.AdoptedAt.UtcTicks, index, companion.PetState?.Species);
+            return Friends.NameOf(companion.AdoptedAt.UtcTicks, index, companion.PetState?.Species, companion.Name);
         }
 
         // The friend a social moment is with (-1 for an ordinary moment).
