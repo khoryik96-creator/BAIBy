@@ -71,8 +71,7 @@ namespace BAIby.Presentation
             meetState = new MeetState(guest.Personality);
             view = HouseholdView.Rescue;
             ApplyHouseholdView();
-            title.text = "Little Paws Rescue";
-            age.text = string.Empty;
+            NameScreen("Little Paws Rescue");
             DisarmGesture();
             // Little Paws, not the pet's own room: no helper machines or home things around the guest.
             petStage.SetHelpers(false, false, false, false, 0, 0);
@@ -95,12 +94,13 @@ namespace BAIby.Presentation
             meeting = null;
             meetState = null;
             string news;
+            var (hearts, art) = (0, "Heart");
             try
             {
                 var (result, earned, stars) = household.VisitShelter(new ShelterPhoto(guest.Breed, guest.Coat, guest.Name));
                 if (result == VisitResult.FoundFamily)
                 {
-                    FloatHearts(10, "Heart");
+                    hearts = 10;
                     Sfx("levelup", 0.8f);
                     news = earned != null
                         ? $"{guest.Name} found a family! You're a {earned}: +{stars} stars."
@@ -108,19 +108,23 @@ namespace BAIby.Presentation
                 }
                 else
                 {
-                    FloatHearts(4, "Paw");
+                    (hearts, art) = (4, "Paw");
                     news = $"{guest.Name} loved your visit. See you tomorrow!";
                 }
             }
             catch (Exception error)
             {
-                ReportFailure(error, "That visit couldn't be saved. Please try again.");
-                news = string.Empty;
+                // Said on the rescue page, which opens next.
+                Debug.LogException(error);
+                news = "That visit couldn't be saved. Please try again.";
             }
 
             view = HouseholdView.Badges;
             ShowJourney(4);
             RestoreRoomAfterVisit();
+            // On the page: what floats over a screen goes when the screen does.
+            if (hearts > 0)
+                FloatHearts(hearts, art);
             journeyPanel.Feedback.text = news;
             ShowProgressNews();
             UpdateStarPill();

@@ -14,8 +14,8 @@ namespace BAIby.Presentation
     {
         private PremiumPanel premiumPanel;
         private OfferSheet offerSheet;
-        // Where closing the shop goes: Settings when it was opened there, else the page or room that led here.
-        private HouseholdView premiumReturn = HouseholdView.Settings;
+        // Where closing the shop goes: the page or room that led here, or Settings when null.
+        private Action premiumBack;
 
         private void BuildPremiumPanel() =>
             premiumPanel = new PremiumPanel(new Page("Premium Panel", pageLayer, "Premium Feedback", PremiumPanel.HeaderHeight), ClosePremium,
@@ -23,12 +23,12 @@ namespace BAIby.Presentation
 
         private void BuildOfferSheet() => offerSheet = new OfferSheet(Tray("Offer Panel", false, 700), CloseOffer, TapPremium, ShopPortrait);
 
-        private void ShowPremium() => ShowPremiumFrom(HouseholdView.Settings);
+        private void ShowPremium() => ShowPremiumFrom(null);
 
         // From the Star shop and from Tricks: the grown-up's number first; closing the shop goes back there.
         private void OpenShop()
         {
-            var back = view;
+            var back = BackHere();
             RequestGate(() => ShowPremiumFrom(back));
         }
 
@@ -41,11 +41,11 @@ namespace BAIby.Presentation
 
         private void ClosePremium()
         {
-            var back = premiumReturn;
-            premiumReturn = HouseholdView.Settings;
-            if (back != HouseholdView.Settings)
+            var back = premiumBack;
+            premiumBack = null;
+            if (back != null)
             {
-                ReturnTo(back);
+                back();
                 return;
             }
 
@@ -54,12 +54,12 @@ namespace BAIby.Presentation
             ShowSettings();
         }
 
-        private void ShowPremiumFrom(HouseholdView back)
+        private void ShowPremiumFrom(Action back)
         {
             if (household == null)
                 return;
 
-            premiumReturn = back;
+            premiumBack = back;
             view = HouseholdView.Premium;
             ApplyHouseholdView();
             premiumPanel.Show(Owned, household.PetCatalog);

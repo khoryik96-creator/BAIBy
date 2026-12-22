@@ -296,11 +296,12 @@ namespace BAIby.Presentation
             private readonly Text nextName;
             private readonly Text nextCount;
             private readonly Image nextFill;
+            private readonly Text seeLabel;
             private float shownAt;
 
             public bool Shown => root.gameObject.activeSelf;
 
-            public UnlockCard(RectTransform safeArea, Action close)
+            public UnlockCard(RectTransform safeArea, Action see)
             {
                 root = Box("Unlock", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 Surface(Box("Sky", root, Vector2.zero, Vector2.one, new Vector2(-800, -800), new Vector2(800, 800)), Butter).raycastTarget = true;
@@ -363,14 +364,17 @@ namespace BAIby.Presentation
                 PlaceFromTop(track, 0, 1, 72, 100, 26, 26);
                 nextFill = Bar("Fill", track, Fern);
 
-                var see = ActionButton("See it", stack, 0, 1, 0, 0, close, Fern, Ink);
-                PlaceFromTop((RectTransform)see.transform, 0.12f, 0.88f, ButtonTop, ButtonTop + 100);
-                FitText(see.GetComponentInChildren<Text>(), 28, 40);
+                var button = ActionButton("See it", stack, 0, 1, 0, 0, see, Fern, Ink);
+                PlaceFromTop((RectTransform)button.transform, 0.12f, 0.88f, ButtonTop, ButtonTop + 100);
+                seeLabel = button.GetComponentInChildren<Text>();
+                FitText(seeLabel, 28, 40);
                 root.gameObject.SetActive(false);
             }
 
-            public void Show(HomeArea area, (HomeArea Area, long Goals, long Need, float Share, bool Ready)? following)
+            // canSee: there is a pet's room to see the new thing in.
+            public void Show(HomeArea area, (HomeArea Area, long Goals, long Need, float Share, bool Ready)? following, bool canSee)
             {
+                seeLabel.text = canSee ? "See it" : "Great!";
                 panel.color = DreamHomePage.Tint(area);
                 art.sprite = AreaArt(area);
                 art.enabled = art.sprite != null;

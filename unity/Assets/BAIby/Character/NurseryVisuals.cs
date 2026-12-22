@@ -115,6 +115,8 @@ namespace BAIby.Character
         // the screen height (see SetOpenBand). The full screen until the interface reports otherwise.
         private float bandBottom;
         private float bandTop = 1;
+        // The cards' lower edge as it is; bandTop is higher when a tall sheet leaves next to nothing open.
+        private float cardsEdge = 1;
         private float reactionStarted;
         private Reaction reaction;
         private bool hasPresented;
@@ -172,6 +174,7 @@ namespace BAIby.Character
         // The room's backdrop still covers everything the sheet does not.
         public void SetOpenBand(float bottom, float top)
         {
+            cardsEdge = Mathf.Clamp01(top);
             bottom = Mathf.Clamp(bottom, 0, .7f);
             top = Mathf.Clamp(top, bottom + .2f, 1);
             if (Mathf.Abs(bottom - bandBottom) < .002f && Mathf.Abs(top - bandTop) < .002f)
@@ -222,8 +225,14 @@ namespace BAIby.Character
                 : QuiltSurface + (targetStage == 3 ? WalkerGround : 0) + pose.sprite.bounds.size.y * pose.transform.localScale.y + .06f;
         }
 
-        private float BandCeiling() =>
-            nurseryCamera.transform.localPosition.y + (2 * bandTop - 1) * nurseryCamera.orthographicSize;
+        private float BandCeiling() => InRoom(bandTop);
+
+        // How high the health bubble's middle may be: clear of the interface's top cards.
+        public float HealthBubbleCeiling => nurseryCamera == null ? float.MaxValue : InRoom(cardsEdge) - HealthBubble.Reach;
+
+        // A fraction of the screen's height, in the room.
+        private float InRoom(float screen) =>
+            nurseryCamera.transform.localPosition.y + (2 * screen - 1) * nurseryCamera.orthographicSize;
 
         // Hides the baby and its contact shade while a pet's room is shown. Toys and cues follow Present.
         public void SetBabyShown(bool shown)
@@ -946,9 +955,13 @@ namespace BAIby.Character
                 blanket.transform.localPosition = new Vector3(place.Across * width, (place.Top - under) / 2 * height, 0);
             }
 
-            float left = Mathf.Max(baby.localPosition.x - .5f * width - .05f, -.5f * visibleWidth + HealthBubble.Reach);
+            // Beside the top of the head. Where the cards above reach that far down, in a short window, it stands lower and
+            // further out, so it is neither behind them nor over the face.
+            float up = baby.localPosition.y + .80f * height;
+            float lower = Mathf.Max(0, up - HealthBubbleCeiling);
+            float left = baby.localPosition.x - .5f * width - .05f - Mathf.Min(lower, HealthBubble.Reach);
             float bob = Mathf.Sin(now * 1.6f) * .03f;
-            healthBubble.Root.localPosition = new Vector3(left, baby.localPosition.y + .80f * height + bob, 0);
+            healthBubble.Root.localPosition = new Vector3(Mathf.Max(left, -.5f * visibleWidth + HealthBubble.Reach), up - lower + bob, 0);
         }
 
         private int ShownStage => Mathf.Clamp(Mathf.RoundToInt(stageBlend), 0, 3);

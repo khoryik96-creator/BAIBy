@@ -89,9 +89,14 @@ namespace BAIby.Presentation
             rectTransform.anchoredPosition = new Vector2(0, 2);
         }
 
+        // What the present's clock takes of the row it shares with the condition chip, with the gap beside it.
+        private float PresentTimerRoom => presentTimer.Pill != null && presentTimer.Pill.gameObject.activeSelf
+            ? presentTimer.Pill.rectTransform.sizeDelta.x + HeaderGap : 0;
+
         // The next present while it is on its way: its picture and "1h 15m", under the stars.
         private void UpdatePresentTimer(DateTimeOffset now)
         {
+            var before = PresentTimerRoom;
             var slot = RoomSlot();
             var show = false;
             if (slot >= 0 && present != null && !present.gameObject.activeSelf)
@@ -123,6 +128,8 @@ namespace BAIby.Presentation
 
             if (presentTimer.Pill != null)
                 presentTimer.Pill.gameObject.SetActive(show);
+            if (!Mathf.Approximately(before, PresentTimerRoom))
+                LayoutTopStack();
         }
 
         private void EnsurePresentTimer()

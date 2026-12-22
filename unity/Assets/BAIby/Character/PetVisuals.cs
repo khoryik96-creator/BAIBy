@@ -2096,15 +2096,18 @@ namespace BAIby.Character
             shade.transform.localScale = new Vector3(Mathf.Max(.4f, shadeWidth), .34f, 1);
 
             // The health bubble floats above the pet's head, a little lower when it rests, on the side its words leave free
-            // (NurseryPreview.PlaceFeeling), and inside the room.
+            // (NurseryPreview.PlaceFeeling), and inside the room. With no space above, in a short window, it goes beside the head.
             if (condition != CareCondition.Well)
             {
                 var height = PoseHeight() * scale * Mathf.Lerp(1f, .78f, resting);
                 var width = PoseWidth() * scale;
                 var reach = visibleWidth * .5f - HealthBubble.Reach;
                 healthSide = Mathf.MoveTowards(healthSide, ground > visibleWidth * .1f ? 1 : -1, Time.unscaledDeltaTime * 5);
-                healthBubble.Root.localPosition = new Vector3(Mathf.Clamp(ground + healthSide * width * .32f, -reach, reach),
-                    floorY + lift + height + .18f + Mathf.Sin(now * 1.8f) * .03f, 0);
+                var up = floorY + lift + height + .18f;
+                var lower = room == null ? 0 : Mathf.Max(0, up - room.HealthBubbleCeiling);
+                var aside = Mathf.Lerp(width * .32f, width * .5f + HealthBubble.Reach, lower / .3f);
+                healthBubble.Root.localPosition = new Vector3(Mathf.Clamp(ground + healthSide * aside, -reach, reach),
+                    up - lower + Mathf.Sin(now * 1.8f) * .03f, 0);
             }
         }
 

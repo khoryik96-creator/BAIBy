@@ -62,26 +62,29 @@ namespace BAIby.Presentation
                 ShowHome();
         }
 
-        // A round's score becomes play stars: half the score, up to 30 a round.
-        private int FinishArcadeRound(int score)
+        // A round's score becomes play stars: half the score, up to 30 a round. Returns what was paid (null when it couldn't
+        // be saved; the round's card says so) and how many of today's full-rate play stars are left.
+        private (int? Paid, int Left) FinishArcadeRound(int score)
         {
-            var earned = Math.Min(30, score / 2);
             if (household == null)
-                return 0;
+                return (0, 0);
+            int? paid = null;
             try
             {
-                var paid = household.PlayStars(earned, arcadeRound: true);
-                if (paid <= 0)
-                    return 0;
-                FloatHearts(Math.Min(10, 3 + paid / 3), "Star");
-                ShowProgressNews();
-                return paid;
+                paid = household.PlayStars(Math.Min(30, score / 2), arcadeRound: true);
             }
             catch (Exception error)
             {
-                ReportFailure(error, "Those stars couldn't be saved. Please try again.");
-                return 0;
+                Debug.LogException(error);
             }
+
+            if (paid > 0)
+            {
+                FloatHearts(Math.Min(10, 3 + paid.Value / 3), "Star");
+                ShowProgressNews();
+            }
+
+            return (paid, household.PlayLeft);
         }
 
         private void UpdateArcade()
@@ -150,7 +153,7 @@ namespace BAIby.Presentation
             private double goldenChance = 0.12;
             private const int Pool = 10;
 
-            private readonly Func<int, int> finish;
+            private readonly Func<int, (int? Paid, int Left)> finish;
             private readonly Text status;
             private readonly PriceTag scoreTag;
             private readonly PriceTag timeTag;
@@ -172,7 +175,7 @@ namespace BAIby.Presentation
 
             public GameObject Root { get; }
 
-            public ArcadePanel(RectTransform content, Action close, Func<int, int> finish)
+            public ArcadePanel(RectTransform content, Action close, Func<int, (int? Paid, int Left)> finish)
             {
                 this.finish = finish;
                 Root = content.parent.gameObject;
@@ -200,8 +203,9 @@ namespace BAIby.Presentation
                     var bubble = root.gameObject.AddComponent<Button>();
                     bubble.targetGraphic = picture;
                     bubble.transition = Selectable.Transition.None;
-                    // A bubble goes the moment it is touched, not when the finger lifts.
+                    // A bubble goes the moment it is touched, not when the finger lifts: by then it has floated on.
                     bubble.onClick.AddListener(() => Pop(index));
+                    root.gameObject.AddComponent<TouchDown>().Touched = () => Pop(index);
                     root.gameObject.SetActive(false);
                     bubbles.Add((bubble, root, 0, false));
                 }
@@ -322,10 +326,11 @@ namespace BAIby.Presentation
                 running = false;
                 foreach (var bubble in bubbles)
                     bubble.Button.gameObject.SetActive(false);
-                var paid = finish(score);
-                playLeft = Math.Max(0, playLeft - Math.Min(30, score / 2));
+                var (paid, left) = finish(score);
+                playLeft = left;
                 result.text = score <= 0 ? "Try again!" : score == 1 ? "1 point!" : $"{score} points!";
-                paidLine.text = paid > 0 ? $"You earned {paid}" : "Pop a few more next time.";
+                paidLine.text = paid == null ? "Those stars couldn't be saved."
+                    : paid > 0 ? $"You earned {paid}" : "Pop a few more next time.";
                 paidStar.enabled = paid > 0;
                 // The star follows the words.
                 paidLine.rectTransform.offsetMax = new Vector2(paid > 0 ? -80 : -24, paidLine.rectTransform.offsetMax.y);

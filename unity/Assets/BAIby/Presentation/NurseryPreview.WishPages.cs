@@ -641,6 +641,8 @@ namespace BAIby.Presentation
             }
 
             public GameObject Root => root.gameObject;
+            // The words under the card.
+            public Text Line => line;
 
             public WishReveal(Transform layer, Action back, Action<int> open, Action openAll, Action<int> focus, Action bringHome, Action again)
             {

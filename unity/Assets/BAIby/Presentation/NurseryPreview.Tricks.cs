@@ -184,15 +184,7 @@ namespace BAIby.Presentation
                 Root = content.parent.gameObject;
                 (heading, Close) = SheetTitle("Tricks Heading", content, "Tricks", "Close tricks", () =>
                 {
-                    // A session whose three tries are done counts even when it is closed before its last move ends.
-                    if (finishIn >= 0 && selected < tricks.Count)
-                    {
-                        finishIn = -1;
-                        training = false;
-                        this.trained(tricks[selected].Trick, good);
-                    }
-
-                    training = false;
+                    Finish();
                     close();
                 });
 
@@ -255,6 +247,16 @@ namespace BAIby.Presentation
                 SetSheetHeight(content, Height + 8);
 
                 Root.SetActive(false);
+            }
+
+            // Before the sheet closes: a session whose three tries are done counts even when its last move has not ended.
+            public void Finish()
+            {
+                var done = finishIn >= 0 && selected < tricks.Count;
+                finishIn = -1;
+                training = false;
+                if (done)
+                    trained(tricks[selected].Trick, good);
             }
 
             public void Show(string name, Species kind, PetProfile current, int left, string message, bool ownsPack, bool sick)

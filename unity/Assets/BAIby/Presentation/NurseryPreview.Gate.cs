@@ -13,14 +13,18 @@ namespace BAIby.Presentation
         // One gate for the whole session, so each opening draws a number different from the last one shown.
         private ParentalGate parentalGate;
 
+        // Where the question was asked: its cross goes back there.
+        private Action gateBack;
+
         // Every purchase, restore and external link opens behind this gate, as Apple's Kids category asks.
-        // Each opening draws a new number; cancelling returns to Home.
+        // Each opening draws a new number; cancelling goes back to where it was asked.
         private void RequestGate(Action passed)
         {
             if (household == null || passed == null)
                 return;
 
             afterGate = passed;
+            gateBack = BackHere();
             view = HouseholdView.Gate;
             ApplyHouseholdView();
             if (parentalGate == null)
@@ -36,14 +40,28 @@ namespace BAIby.Presentation
                 return;
 
             var passed = afterGate;
-            afterGate = null;
+            afterGate = gateBack = null;
             passed?.Invoke();
         }
 
         private void CancelGate()
         {
-            afterGate = null;
-            ShowHome();
+            var back = gateBack ?? ShowHome;
+            afterGate = gateBack = null;
+            back();
+        }
+
+        // The way back to the page or room on screen now; a pet's Tricks sheet opens again over its room.
+        private Action BackHere()
+        {
+            var here = view;
+            var tricks = view == HouseholdView.PetRoom && petPanel == PetPanel.Tricks;
+            return () =>
+            {
+                ReturnTo(here);
+                if (tricks && view == HouseholdView.PetRoom && petPanel == PetPanel.Care)
+                    OpenTricks();
+            };
         }
 
         private sealed class GatePanel

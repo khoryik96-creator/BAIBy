@@ -98,7 +98,9 @@ namespace BAIby.Presentation
 
         private static void SetTileShown(Button tile, bool shown)
         {
-            var group = tile.GetComponent<CanvasGroup>() ?? tile.gameObject.AddComponent<CanvasGroup>();
+            // Not with ??: in the Editor a missing component is not a real null.
+            if (!tile.TryGetComponent(out CanvasGroup group))
+                group = tile.gameObject.AddComponent<CanvasGroup>();
             group.alpha = shown ? 1 : 0;
             group.blocksRaycasts = shown;
             group.interactable = shown;

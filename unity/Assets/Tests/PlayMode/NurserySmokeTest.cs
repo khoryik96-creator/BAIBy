@@ -577,6 +577,8 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Play with plush");
             Tap(view.gameObject, "Play with plush");
             Assert.That(LovesPlush(view.gameObject), Is.True);
+            yield return BarsSettle();
+            var miaEnergy = NeedValue(view.gameObject, "Energy");
             var miaSave = PlayerPrefs.GetString(saveKey);
 
             Tap(view.gameObject, "Home");
@@ -601,9 +603,12 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(view.gameObject, "Sage Selection").gameObject.activeInHierarchy, Is.True);
             Tap(view.gameObject, "Close decor");
             Assert.That(SwitchLabel(view.gameObject), Is.EqualTo("Switch to Mia"));
+            Assert.That(NeedValue(view.gameObject, "Energy"), Is.GreaterThan(miaEnergy + 0.02f), "Leo has not played yet");
 
             Tap(view.gameObject, "Switch companion");
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Mia"));
+            Assert.That(NeedValue(view.gameObject, "Energy"), Is.EqualTo(miaEnergy).Within(0.02f),
+                "the bars show the next one's needs at once");
             Assert.That(LovesPlush(view.gameObject), Is.True);
             Tap(view.gameObject, "Decor");
             Assert.That(Child<Text>(view.gameObject, "Peach Selection").gameObject.activeInHierarchy, Is.True);
@@ -1688,6 +1693,98 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Close journal");
         }
 
+        // Back and forth, on a fake clock: the Back key keeps what a finished game earned; a bubble pops as it is touched; the
+        // grown-ups' number and the shop behind it go back to the sheet or the page that asked for them; and a dinner reminder
+        // shows on Home and comes along into the room.
+        [UnityTest]
+        public IEnumerator SheetsGoBackToWhereTheyWereOpened()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Mixed breed");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
+            Tap(view.gameObject, "Adopt pet");
+
+            // Three rounds of fetch, then Back while the result is still being read.
+            Child<Button>(view.gameObject, "Pet care Fetch").onClick.Invoke();
+            Assert.That(IsOpen(view.gameObject, "Mini Game Panel"), Is.True);
+            for (var round = 0; round < 3; round++)
+                Child<Button>(view.gameObject, "Game now").onClick.Invoke();
+            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Not.Contain("ball"));
+            view.SendMessage("GoBack");
+            Assert.That(IsOpen(view.gameObject, "Mini Game Panel"), Is.False);
+            Assert.That(Child<Text>(view.gameObject, "Pet Reaction").text, Does.Contain("ball"), "the game that was over still counts");
+
+            Tap(view.gameObject, "Pet arcade");
+            Button bubble = null;
+            var giveUp = Time.realtimeSinceStartup + 10;
+            while (bubble == null && Time.realtimeSinceStartup < giveUp)
+            {
+                yield return null;
+                bubble = view.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name.StartsWith("Arcade bubble", StringComparison.Ordinal));
+            }
+
+            Assert.That(bubble, Is.Not.Null, "a bubble rises");
+            var finger = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            Assert.That(ExecuteEvents.Execute(bubble.gameObject, finger, ExecuteEvents.pointerDownHandler), Is.True);
+            Assert.That(bubble.gameObject.activeSelf, Is.False, "it pops before the finger lifts");
+            Assert.That(Child<RectTransform>(view.gameObject, "Arcade Score").GetComponentInChildren<Text>().text, Is.Not.EqualTo("0"));
+            Tap(view.gameObject, "Close arcade");
+
+            Tap(view.gameObject, "Pet tricks");
+            Tap(view.gameObject, "Tricks showtime");
+            Tap(view.gameObject, "Trick train");
+            Assert.That(IsOpen(view.gameObject, "Parental Gate Panel"), Is.True, "Showtime tricks come from the grown-ups' shop");
+            Assert.That(IsOpen(view.gameObject, "Tricks Panel"), Is.False, "the number does not lie behind the tricks");
+            Tap(view.gameObject, "Gate cancel");
+            Assert.That(IsOpen(view.gameObject, "Tricks Panel"), Is.True, "back to the tricks");
+            Tap(view.gameObject, "Trick train");
+            PassGate(view.gameObject);
+            Assert.That(IsOpen(view.gameObject, "Premium Panel"), Is.True);
+            Assert.That(IsOpen(view.gameObject, "Tricks Panel"), Is.False);
+            Tap(view.gameObject, "Close premium");
+            Assert.That(IsOpen(view.gameObject, "Tricks Panel"), Is.True, "and again from the shop");
+            Tap(view.gameObject, "Close tricks");
+            Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
+
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Menu Shop");
+            Tap(view.gameObject, "Shop for grown-ups");
+            Tap(view.gameObject, "Gate cancel");
+            Assert.That(IsOpen(view.gameObject, "Shop Panel"), Is.True, "back to the Star shop");
+            Tap(view.gameObject, "Menu Home");
+
+            // Back in the app at dinner time, on Home.
+            Tap(view.gameObject, "Household settings");
+            PassGate(view.gameObject);
+            Tap(view.gameObject, "Settings reminders");
+            Tap(view.gameObject, "Reminder Evening");
+            Tap(view.gameObject, "Close reminders");
+            Tap(view.gameObject, "Close settings");
+            Assert.That(IsOpen(view.gameObject, "Home Panel"), Is.True);
+            clock = new DateTimeOffset(2026, 3, 2, 18, 35, 0, TimeSpan.Zero);
+            view.SendMessage("OnApplicationFocus", true);
+            Assert.That(IsOpen(view.gameObject, "Reminder Hint"), Is.True, "a reminder shows on a page");
+            Assert.That(Child<Button>(view.gameObject, "Reminder Hint").GetComponentInChildren<Text>().text, Does.Contain("Biscuit"));
+            Tap(view.gameObject, "Home card Biscuit");
+            Assert.That(IsOpen(view.gameObject, "Reminder Hint"), Is.True, "and comes along into the room");
+            Tap(view.gameObject, "Reminder Hint");
+            Assert.That(IsOpen(view.gameObject, "Reminder Hint"), Is.False);
+        }
+
         // Ring markers shown for active helpers.
         private static int ActiveFloors(GameObject view) =>
             view.GetComponentsInChildren<RectTransform>(true).Count(rect => rect.name == "Helper floor" && rect.gameObject.activeInHierarchy);
@@ -1746,6 +1843,9 @@ namespace BAIby.Tests
 
         private static string ToggleLabel(GameObject view) =>
             Child<Button>(view, "Playtest rooms toggle").GetComponentInChildren<Text>(true).text;
+
+        // Whether a sheet, a page or a hint is on screen.
+        private static bool IsOpen(GameObject view, string name) => Child<RectTransform>(view, name).gameObject.activeInHierarchy;
 
         private static bool HasObject(GameObject view, string name) =>
             view.GetComponentsInChildren<RectTransform>(true).Any(rect => rect.name == name);

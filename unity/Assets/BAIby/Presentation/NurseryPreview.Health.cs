@@ -215,6 +215,8 @@ namespace BAIby.Presentation
         {
             private const float Height = 452;
             private const float Disc = 72;
+            private const float VisitTop = 376;
+            private const float VisitBottom = VisitTop + 88;
 
             private readonly RectTransform content;
             private readonly StepMark[] steps = new StepMark[3];
@@ -254,10 +256,21 @@ namespace BAIby.Presentation
 
                 Visit = ActionButton("Visit Dr. Lee", content, 0, 1, 0, 0, visit, Fern, Ink);
                 Visit.name = "Visit doctor";
-                PlaceFromTop((RectTransform)Visit.transform, 0, 1, 376, 464, 3, 3);
+                PlaceFromTop((RectTransform)Visit.transform, 0, 1, VisitTop, VisitBottom, 3, 3);
                 visitTitle = Visit.GetComponentInChildren<Text>();
-                Feedback = SheetNote("Doctor Feedback", content, 376, Height);
+                Feedback = SheetNote("Doctor Feedback", content, VisitTop, Height);
                 Root.SetActive(false);
+            }
+
+            // What went wrong: in the note's place, or under the button while a visit is offered.
+            public void Say(string message)
+            {
+                Feedback.text = message;
+                Feedback.gameObject.SetActive(true);
+                if (!Visit.gameObject.activeSelf)
+                    return;
+                PlaceFromTop(Feedback.rectTransform, 0, 1, VisitBottom + 14, VisitBottom + 80, 4, 4);
+                SetSheetHeight(content, VisitBottom + 80);
             }
 
             // Before the visit the sheet invites; after it, it keeps Dr. Lee's words until it closes. The steps follow the
@@ -276,6 +289,7 @@ namespace BAIby.Presentation
                 steps[0].Note.text = doctorName;
                 Visit.gameObject.SetActive(offered);
                 Feedback.gameObject.SetActive(!offered);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, VisitTop, Height, 4, 4);
                 var recovering = care.Condition == CareCondition.Recovering;
                 var current = offered ? 0 : recovering ? 1 + Math.Min(care.MedicineDoses, 1) : -1;
                 for (var i = 0; i < steps.Length; i++)
@@ -286,7 +300,7 @@ namespace BAIby.Presentation
 
                 steps[2].Name.text = course > 2 ? "More doses" : "Medicine";
                 steps[2].Note.text = course > 2 ? "with meals" : "next meal";
-                SetSheetHeight(content, offered ? 464 : Height);
+                SetSheetHeight(content, offered ? VisitBottom : Height);
                 if (offered)
                 {
                     Scene.text = care.Condition == CareCondition.Sick

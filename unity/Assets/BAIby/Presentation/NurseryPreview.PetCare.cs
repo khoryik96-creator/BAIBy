@@ -124,19 +124,20 @@ namespace BAIby.Presentation
                 OpenBabyJournal();
         }
 
-        // Which of the shared sheets is open in the pet's room (the others stay closed).
+        // Which of the shared sheets is open in the pet's room (the others stay closed). Outside it the nursery sees to them
+        // (UpdatePanelVisibility), but Tricks is the pet's alone.
         private void ApplyPetPanels()
         {
+            var cared = view == HouseholdView.PetRoom && FindCompanion(petSlot)?.PetSession?.HasCare == true;
+            tricksPanel?.Root.SetActive(cared && petPanel == PetPanel.Tricks);
             if (view != HouseholdView.PetRoom || routine == null)
                 return;
 
-            var cared = FindCompanion(petSlot)?.PetSession?.HasCare == true;
             decor.Root.SetActive(petPanel == PetPanel.Decor);
             routine.Root.SetActive(cared && petPanel == PetPanel.Routine);
             development.Root.SetActive(cared && petPanel == PetPanel.Growth);
             journal.Root.SetActive(cared && petPanel == PetPanel.Journal);
             doctor.Root.SetActive(cared && petPanel == PetPanel.Vet);
-            tricksPanel?.Root.SetActive(cared && petPanel == PetPanel.Tricks);
         }
 
         private void ShowPetPanel(PetPanel next)
@@ -540,8 +541,6 @@ namespace BAIby.Presentation
             return earned ? $"{longest} cared-for days in a row! {state.Name}'s journal has a new sticker." : null;
         }
 
-        // " · Restless" (a hamster is " · Fidgety") or " · Grumpy" beside the Bond tier, while it lasts; a hamster napping
-        // through the day shows " · Napping".
         // What the pet's health, mood, a shy skill, the rug and Away mode ask for, or null.
         private static string DescribePetCondition(PetState state)
         {

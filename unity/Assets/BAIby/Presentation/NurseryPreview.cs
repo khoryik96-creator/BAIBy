@@ -156,10 +156,17 @@ namespace BAIby.Presentation
                     CloseCertificate();
                     break;
                 case HouseholdView.PetRoom:
+                    // A game or a training session that is over counts, also when Back comes before its last word has gone.
+                    if (petPanel == PetPanel.Game && miniGame.Finish())
+                        break;
+                    if (petPanel == PetPanel.Tricks)
+                        tricksPanel.Finish();
                     if (petPanel != PetPanel.Care)
                         ShowPetPanel(petPanel == PetPanel.Journal ? PetPanel.Growth : PetPanel.Care);
                     break;
                 default:
+                    if (activePanel == NurseryPanel.Game && miniGame.Finish())
+                        break;
                     if (activePanel != NurseryPanel.Care)
                         ShowPanel(activePanel switch
                         {
@@ -232,11 +239,33 @@ namespace BAIby.Presentation
             // A settled little one plays by themselves for a moment now and then.
             if (onScreen)
                 Paint(Reaction.None, unlocked, idle: PlaysAlone(session.State));
-            else if (view == HouseholdView.Home)
-                home.Refresh(household);
+            else
+                RefreshPage();
 
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", unlocked);
+        }
+
+        // What the hours change on a page or sheet left open: who needs something, today's goals, the free wish, the streak
+        // and the visit to Little Paws.
+        private void RefreshPage()
+        {
+            switch (view)
+            {
+                case HouseholdView.Home:
+                    home.Refresh(household);
+                    break;
+                case HouseholdView.Goals:
+                    goalsPanel.Show(household.Progress, household.Now);
+                    break;
+                case HouseholdView.Wish when wishMode == WishMode.Home:
+                    RefreshWishHome();
+                    break;
+                case HouseholdView.Badges:
+                    ShowBadges();
+                    ShowShelter();
+                    break;
+            }
         }
 
         // An announced milestone stays on screen. The failed write is logged, retried on the next tick
@@ -377,20 +406,19 @@ namespace BAIby.Presentation
 
             if (!adopted)
             {
-                title.text = household != null && household.Companions.Count > 0 ? "A new arrival" : "Your nursery";
-                age.text = string.Empty;
-                LayoutTopStack();
+                NameScreen(household != null && household.Companions.Count > 0 ? "A new arrival" : "Your nursery");
                 return;
             }
 
             title.text = state.Name;
             age.text = DayLine(state.Age, StageName(state));
             ShowFavorite(state.FavoriteToy);
-            satiety.Set(state.Satiety);
-            comfort.Set(state.Comfort);
-            energy.Set(state.Energy);
-            health.Set(state.Health);
-            cleanliness.Set(state.Cleanliness);
+            var jump = BarsChangeHands(household?.Active);
+            satiety.Set(state.Satiety, jump);
+            comfort.Set(state.Comfort, jump);
+            energy.Set(state.Energy, jump);
+            health.Set(state.Health, jump);
+            cleanliness.Set(state.Cleanliness, jump);
             ApplyBabyFloors(state);
             var reactionText = DescribeHealthReaction(state, reaction) ?? DescribeGrowthReaction(state, reaction) ??
                 DescribeReaction(state.Name, reaction, visibleToy, food);
@@ -450,6 +478,20 @@ namespace BAIby.Presentation
             UpdateHealthControls(state, reaction, reactionText);
             LayoutTopStack();
             LayoutCareSheet();
+        }
+
+        // Whose needs the bars last showed.
+        private (int Slot, long Arrived) barsOf = (-1, 0);
+
+        // Whether the bars are about to show someone else's needs; they then jump there instead of gliding over from the
+        // last one's.
+        private bool BarsChangeHands(HouseholdCompanion companion)
+        {
+            var next = companion == null ? (-1, 0L) : (companion.Slot, companion.AdoptedAt.UtcTicks);
+            if (barsOf == next)
+                return false;
+            barsOf = next;
+            return true;
         }
 
         // "Day 1" is the day a little one arrives.
@@ -525,7 +567,7 @@ namespace BAIby.Presentation
                 householdFeedback.text = message;
             else if (goodbye.Root.activeSelf)
                 goodbye.Feedback.text = message;
-            else if (home.Root.activeSelf)
+            else if (view == HouseholdView.Home)
                 home.Feedback.text = message;
             else if (blocks.Root.activeSelf)
                 blocks.Feedback.text = message;
@@ -546,15 +588,20 @@ namespace BAIby.Presentation
             else if (development.Root.activeSelf)
                 development.Say(message);
             else if (journal.Root.activeSelf)
-                journal.Feedback.text = message;
+                journal.Say(message);
             else if (doctor.Root.activeSelf)
-                doctor.Feedback.text = message;
+                doctor.Say(message);
+            else if (lifeEvent.Root.activeSelf)
+                lifeEvent.Say(message);
             else if (talk.Root.activeSelf)
                 talk.ShowNote(message);
             else if (controls.activeSelf)
                 status.text = message;
-            else
+            else if (welcome.activeSelf)
                 saveError.text = message;
+            else
+                // A screen with no line of its own for it.
+                ShowTopHint(message, "FeelingWorried", 6);
         }
 
         private void BuildInterface()

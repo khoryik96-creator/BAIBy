@@ -16,7 +16,7 @@ namespace BAIby.Presentation
     {
         private TrailMap trailMap;
 
-        // Every awake, readable companion's trail, in household order (up to four).
+        // Every readable companion's trail, in household order (up to four).
         private List<TrailMap.Trail> Trails()
         {
             var trails = new List<TrailMap.Trail>();

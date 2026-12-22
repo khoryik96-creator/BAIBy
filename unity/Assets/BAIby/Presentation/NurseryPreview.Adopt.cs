@@ -148,8 +148,7 @@ namespace BAIby.Presentation
             ApplyHouseholdView();
             if (page == 0)
                 ShowSpeciesPortraits();
-            title.text = "A new arrival";
-            age.text = string.Empty;
+            NameScreen("A new arrival");
             RefreshPetAdoption();
             petAdoption.FocusPage();
         }
@@ -189,7 +188,8 @@ namespace BAIby.Presentation
             petAdoption.ShowName(SpeciesName(draftSpecies), $"{BreedName(draftBreed)} · {CoatName(draftBreed, draftCoat)}");
             petAdoption.ShowWear(CanWear(draftBreed), (WearName(look), wearLocked), WearPortrait(look, PetStage.Young),
                 (OutfitName(look.AccessoryAccent), colourLocked), AccentColor(look.AccessoryAccent), look.Accessory != PetAccessory.None);
-            var locked = CosmeticCatalog.LockedPack(look, Owned);
+            // Said where it is worn, on the name page; the pages before it have no room for it.
+            var locked = petAdoption.Page == 2 ? CosmeticCatalog.LockedPack(look, Owned) : null;
             if (locked != null)
                 petAdoption.Feedback.text = CosmeticCatalog.LockedLine(locked);
             else if (petAdoption.Feedback.text.StartsWith("Part of the", StringComparison.Ordinal))
@@ -346,11 +346,11 @@ namespace BAIby.Presentation
                 else if (FindCompanion(petSlot)?.PetState is PetState certified)
                     petStage.Show(ShownPet(certified.Appearance), household.PetCatalog, certified.Stage, false, FurOf(petSlot));
             }
-            // Portraits stay while Home, an adoption's cards or a pet's journal (its photos) are on screen, and the faces
-            // on the switch button and the road for as long as those show them.
-            if (menuRoot != null && !menuRoot.activeSelf && view != HouseholdView.Journal && view != HouseholdView.Choose &&
-                view != HouseholdView.PetAdoption && view != HouseholdView.Rescue && view != HouseholdView.Wish &&
-                !(view == HouseholdView.PetRoom && petPanel == PetPanel.Journal))
+            // Portraits are let go only in a room that shows none of its own: every page has some, a sheet may stand over one
+            // that does (an offer over the shelf it came from), and a pet's journal and its Style sheet are full of them. The
+            // faces on the switch button and the road stay even then.
+            if (view == HouseholdView.Nursery ||
+                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Decor)
                 petStage.ReleasePortraits(switchFace.sprite, road?.WalkerFace);
 
             if (view == HouseholdView.PetRoom)
