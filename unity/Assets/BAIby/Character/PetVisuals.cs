@@ -212,8 +212,15 @@ namespace BAIby.Character
         private float napUntil;
         // A moment moves the cat about on its own: from an origin on the floor, facing one way (momentLeft).
         private float momentOrigin;
-        // A moment asked for on a narrow screen may cover less ground than drawn (MomentAt): its start, and the share kept.
-        private float momentStart, momentSqueeze = 1;
+        // A moment on a narrow screen may cover less ground than drawn (MomentAt): its start, and the share kept. Its prop
+        // keeps the gap it has to the pet where the pet meets it (momentContact: the mouse under the paws, the ball at the
+        // nose), and a butterfly flutters nearer the pet (momentFlight) so it stays on screen.
+        private float momentStart, momentSqueeze = 1, momentContact, momentFlight = 1;
+        // The least share of its ground a moment may cover: one asked for (a trick, a life-event choice, the ball), and one
+        // of its own (a run that would otherwise never fit a phone).
+        private const float AskedShare = .34f, OwnShare = .45f;
+        // The least a butterfly's flight is drawn nearer the pet.
+        private const float LeastFlight = .4f;
         private bool momentLeft;
         private float sideHome;
         private float sideShownX;
@@ -228,6 +235,8 @@ namespace BAIby.Character
         private const float SideHeight = .82f;
         // The share of the awake drawing's height the pet takes up (its top over the picture's), 0 until built.
         private float awakeDrawnShare;
+        // Where the pet is drawn in its resting picture, as shares of the picture (x from the left, y from the bottom).
+        private Rect restDrawn;
 
         // The pet stands in the nursery's room: on its floor line, drawn at the layout's runtime scale
         // relative to the baby's pose pixels, following the room as the screen changes shape.
@@ -259,7 +268,8 @@ namespace BAIby.Character
         }
 
         // The pet's body on screen, tighter than TryGetScreenRect (whose drawing or side-view cell has room around the
-        // pet for a leap or a tail): as tall as the pet stands, as wide as its side view's length or about its height.
+        // pet for a leap or a tail): as tall as the pet stands, as wide as its side view's length or about its height;
+        // lying down (asleep, poorly), as much of its resting picture as is drawn, which is wider than it is tall.
         public bool TryGetBodyScreenRect(out Rect rect)
         {
             rect = default;
@@ -268,6 +278,21 @@ namespace BAIby.Character
                 return false;
             var sideView = catWalk != null && shown == catWalk.Renderer;
             var bounds = sideView && catWalk.IsHd ? catWalk.CellBounds() : shown.bounds;
+            if (!sideView && shown == rest && restDrawn.width > 0 && restDrawn.height > 0)
+            {
+                // (lying down facing the other way, the drawing is mirrored)
+                bool mirrored = rest.transform.lossyScale.x < 0;
+                float from = mirrored ? 1 - restDrawn.xMax : restDrawn.xMin, to = mirrored ? 1 - restDrawn.xMin : restDrawn.xMax;
+                var low = room.ToScreen(new Vector3(bounds.min.x + bounds.size.x * from,
+                    bounds.min.y + bounds.size.y * restDrawn.yMin, 0));
+                var high = room.ToScreen(new Vector3(bounds.min.x + bounds.size.x * to,
+                    bounds.min.y + bounds.size.y * restDrawn.yMax, 0));
+                if (!low.HasValue || !high.HasValue)
+                    return false;
+                rect = Rect.MinMaxRect(low.Value.x, low.Value.y, high.Value.x, high.Value.y);
+                return rect.width > 1 && rect.height > 1;
+            }
+
             float height = Mathf.Min(bounds.size.y, SeatedHeight());
             float width = Mathf.Min(bounds.size.x, sideView && catWalk.Ready
                 ? catWalk.StandLength * SideSize() / CatWalk.PixelsPerUnit
@@ -280,6 +305,22 @@ namespace BAIby.Character
                 return false;
             rect = Rect.MinMaxRect(min.Value.x, min.Value.y, max.Value.x, max.Value.y);
             return rect.width > 1 && rect.height > 1;
+        }
+
+        // How wide the pet is on screen in side view (as long as it stands), for spacing things it will walk up to.
+        public bool TryGetSideBodyWidth(out float width)
+        {
+            width = 0;
+            if (room == null || !SideReady || !gameObject.activeInHierarchy)
+                return false;
+            float length = catWalk.StandLength * SideSize() / CatWalk.PixelsPerUnit;
+            var at = transform.position;
+            var a = room.ToScreen(at);
+            var b = room.ToScreen(at + new Vector3(length, 0, 0));
+            if (!a.HasValue || !b.HasValue)
+                return false;
+            width = Mathf.Abs(b.Value.x - a.Value.x);
+            return width > 1;
         }
 
         private readonly List<Bounds> standing = new List<Bounds>();
@@ -449,9 +490,11 @@ namespace BAIby.Character
             if (!SideReady || Resting)
                 return false;
             pendingTrick = trick;
+            pendingDogKind = null;
             pendingTrickAt = Time.unscaledTime;
             pendingTrickWait = 2f;
             idleMove = IdleMove.None;
+            hopOnArrival = false;
             return true;
         }
 
@@ -491,6 +534,7 @@ namespace BAIby.Character
             pendingTrickAt = Time.unscaledTime;
             pendingTrickWait = SideReady ? 6f : 12f;
             idleMove = IdleMove.None;
+            hopOnArrival = false;
             return true;
         }
 
@@ -594,6 +638,9 @@ namespace BAIby.Character
             drowsy = grumpy = false;
             feelings?.Clear();
             CancelSwat();
+            // Nor does a move asked of another pet (a trick, a life-event choice still waiting).
+            pendingTrick = null;
+            pendingDogKind = null;
         }
 
         // A feeling for a moment: shy, hurt, sore, angry, scared or unsure (PetFeelings), on its face and in its body.
@@ -606,6 +653,9 @@ namespace BAIby.Character
 
         // Lying down or asleep (a tap then startles it).
         public bool Resting => restBlend > .5f;
+
+        // Doing something in side view (a move of its own, a trick, the ball) or about to (a trick asked for).
+        public bool BusyWithMove => routine != Routine.None || pendingTrick.HasValue;
 
         // The health condition's bubble, and whether the newest skill is shy (play shows a quiet rest).
         public void SetCondition(CareCondition health, bool shySkill)
@@ -1361,6 +1411,8 @@ namespace BAIby.Character
 
             if (!resting && owner == lookAssets)
                 awakeDrawnShare = DrawnShare(pixels, width, height);
+            if (resting && owner == lookAssets)
+                restDrawn = DrawnBox(pixels, width, height);
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
         }
 
@@ -1377,6 +1429,29 @@ namespace BAIby.Character
             }
 
             return 0;
+        }
+
+        // The box that holds a picture's opaque pixels, as shares of the picture (rows run from the bottom).
+        private static Rect DrawnBox(byte[] pixels, int width, int height)
+        {
+            int channels = AppearanceRecolor.Channels;
+            int left = width, right = -1, top = -1, bottom = height;
+            for (int y = 0; y < height; y++)
+            {
+                int row = y * width * channels;
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[row + x * channels + 3] <= 100)
+                        continue;
+                    left = Mathf.Min(left, x);
+                    right = Mathf.Max(right, x);
+                    bottom = Mathf.Min(bottom, y);
+                    top = y;
+                }
+            }
+
+            return right < 0 ? Rect.zero : Rect.MinMaxRect(left / (float)width, bottom / (float)height,
+                (right + 1) / (float)width, (top + 1) / (float)height);
         }
 
         private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
@@ -2000,13 +2075,14 @@ namespace BAIby.Character
             {
                 // The ball: the dog runs after it and brings it back, if there is room.
                 playedCue = cueStarted;
+                DropQueuedMove();
                 EndRoutine();
-                dogKind = DogMotion.Kind.Fetch;
-                // With no room to run for it, a play bow at the ball instead.
-                if (!FitMoment(Routine.Dog, true))
-                    dogKind = DogMotion.Kind.Play;
-                if (FitMoment(Routine.Dog, true))
+                // With no room to run for it, a play bow at the ball instead, or at least a hello.
+                if (motionFor != null && FitDog(AskedShare, DogMotion.Kind.Fetch, DogMotion.Kind.Play, DogMotion.Kind.Greet))
+                {
+                    lastDogKind = dogKind;
                     Begin(Routine.Dog, now);
+                }
                 else
                     sideHoldUntil = now + 2.5f;
             }
@@ -2014,6 +2090,7 @@ namespace BAIby.Character
             {
                 // The wand (or a cat that liked being tapped, PlayWithYou): it sits and bats at the yarn ball.
                 playedCue = cueStarted;
+                DropQueuedMove();
                 EndRoutine();
                 Begin(Routine.Play, now);
             }
@@ -2021,6 +2098,11 @@ namespace BAIby.Character
             {
                 var trick = pendingTrick.Value;
                 pendingTrick = null;
+                // It stops where it is to do it (a walk about under way would slide it along the floor), unless it is
+                // making room for a visiting cat (Begin then decides: a move drawn where the pet is rides along).
+                if (!Crowded())
+                    idleMove = IdleMove.None;
+                hopOnArrival = false;
                 EndRoutine();
                 StartTrick(trick, now);
             }
@@ -2099,7 +2181,7 @@ namespace BAIby.Character
                     if (pose.Prop != CatMoment.Item.None)
                     {
                         propName = pose.Prop.ToString();
-                        propAt = new Vector2(momentOrigin + sign * MomentAt(pose.PropX) * unit, floorY + pose.PropY * unit);
+                        propAt = new Vector2(momentOrigin + sign * MomentPropAt(pose.X, pose.PropX) * unit, floorY + pose.PropY * unit);
                         propWidth = pose.PropWidth * unit;
                         propLeft = momentLeft;
                         propWanted = true;
@@ -2217,40 +2299,58 @@ namespace BAIby.Character
         private float MomentAt(float x) => momentStart + (x - momentStart) * momentSqueeze;
 
         // A moment fits if the whole of it stays on screen, starting where the cat is now: facing the way it faces, or
-        // else turned round. Sets the moment's origin and facing; false when neither way fits. One asked for (a trick,
-        // the ball) may, on a screen too narrow for its run, cover less ground than drawn, down to a third of it.
-        private bool FitMoment(Routine kind, bool squeeze = false)
+        // else turned round. Sets the moment's origin and facing; false when neither way fits. On a screen too narrow for
+        // its run it may cover less ground than drawn, down to `least` of it (1: all of it; AskedShare, OwnShare). A
+        // butterfly's flight is fitted on its own (FlightShare), and the pet faces the side with the more room for it.
+        private bool FitMoment(Routine kind, float least = 1)
         {
             float duration = kind == Routine.Dog ? DogMotion.Duration(dogKind) : CatMoment.Duration(MomentOf(kind));
-            float min = float.MaxValue, max = float.MinValue;
+            bool butterfly = kind == Routine.Butterfly || kind == Routine.Dog && dogKind == DogMotion.Kind.Butterfly;
+            float min = float.MaxValue, max = float.MinValue, contact = 0;
             for (float t = 0; t <= duration + .001f; t += .1f)
             {
                 float at = MomentX(kind, t);
                 min = Mathf.Min(min, at);
                 max = Mathf.Max(max, at);
+                // Its prop's gap to the pet where the pet meets it (the last time it shows): kept when the run is squeezed.
+                if (!butterfly && MomentProp(kind, t, out float propX))
+                    contact = propX - at;
             }
 
             float start = MomentX(kind, 0);
             float end = MomentX(kind, duration);
-            bool visiting = VisitorEdge(out float edge, out float visitorSide);
-            float limit = sideHome + edge * visibleWidth;
             float unit = SideSize() / CatWalk.PixelsPerUnit;
             float reach = SideReach();
+            // The floor it may use: within reach of the room's middle, or no further out than it already stands, and on
+            // its own side of a visiting cat.
+            float lo = Mathf.Min(sideHome - reach, sideShownX), hi = Mathf.Max(sideHome + reach, sideShownX);
+            if (VisitorEdge(out float edge, out float visitorSide))
+            {
+                float limit = sideHome + edge * visibleWidth;
+                if (visitorSide < 0)
+                    lo = Mathf.Max(lo, Mathf.Min(limit, sideShownX));
+                else
+                    hi = Mathf.Min(hi, Mathf.Max(limit, sideShownX));
+            }
+
             // Where it ends, the front drawing takes over (a tap, care): that spot stays within the walk about's range, or
             // no further out than the pet already is (a dog by the side of the room still runs for its ball and comes back).
             float walk = Mathf.Max(WalkRange() * visibleWidth, Mathf.Abs(sideShownX - sideHome) + .001f);
-            foreach (var left in new[] { sideLeft, !sideLeft })
+            bool first = butterfly ? sideShownX > sideHome : sideLeft;
+            bool found = false;
+            float bestFlight = -1;
+            foreach (var left in new[] { first, !first })
             {
                 float sign = left ? -1 : 1;
-                // The share of its ground it can cover this way: all of it, or for one asked for, what the room allows.
+                // The share of its ground it can cover this way: all of it, or what the room allows.
                 float share = 1;
-                if (squeeze)
+                if (least < 1)
                 {
-                    float ahead = sign > 0 ? sideHome + reach - sideShownX : sideShownX - (sideHome - reach);
-                    float behind = sign > 0 ? sideShownX - (sideHome - reach) : sideHome + reach - sideShownX;
-                    if ((max - start) * unit > 0)
+                    float ahead = sign > 0 ? hi - sideShownX : sideShownX - lo;
+                    float behind = sign > 0 ? sideShownX - lo : hi - sideShownX;
+                    if (max - start > 0)
                         share = Mathf.Min(share, ahead / ((max - start) * unit));
-                    if ((start - min) * unit > 0)
+                    if (start - min > 0)
                         share = Mathf.Min(share, behind / ((start - min) * unit));
                     // and where it ends stays within the walk about's range
                     float drift = sign * (end - start) * unit, from = sideShownX - sideHome;
@@ -2259,7 +2359,7 @@ namespace BAIby.Character
                     else if (drift < 0)
                         share = Mathf.Min(share, (walk + from) / -drift);
                     share = Mathf.Min(1, share * .98f);
-                    if (share < .34f)
+                    if (share < least)
                         continue;
                 }
 
@@ -2267,20 +2367,100 @@ namespace BAIby.Character
                 float a = origin + sign * (start + (min - start) * share) * unit;
                 float b = origin + sign * (start + (max - start) * share) * unit;
                 float stop = origin + sign * (start + (end - start) * share) * unit;
-                if (Mathf.Min(a, b) >= sideHome - reach - .001f && Mathf.Max(a, b) <= sideHome + reach + .001f &&
-                    Mathf.Abs(stop - sideHome) <= walk &&
-                    // and clear of a visiting cat
-                    (!visiting || (visitorSide < 0 ? Mathf.Min(a, b) >= limit : Mathf.Max(a, b) <= limit)))
+                if (Mathf.Min(a, b) < lo - .001f || Mathf.Max(a, b) > hi + .001f || Mathf.Abs(stop - sideHome) > walk)
+                    continue;
+                float flight = butterfly ? FlightShare(kind, duration, origin, sign, start, share, unit) : 1;
+                // A shorter run leaves its flight more room (a dog leaps toward where its butterfly flies). The run
+                // stays inside the floor and the walk range at a smaller share, since it was inside at the larger one.
+                while (butterfly && flight < LeastFlight && share > least)
                 {
-                    momentOrigin = origin;
-                    momentLeft = left;
-                    momentStart = start;
-                    momentSqueeze = share;
-                    return true;
+                    share = Mathf.Max(least, share - .05f);
+                    flight = FlightShare(kind, duration, origin, sign, start, share, unit);
                 }
+
+                if (butterfly && (flight < LeastFlight || flight <= bestFlight))
+                    continue;
+                momentOrigin = origin;
+                momentLeft = left;
+                momentStart = start;
+                momentSqueeze = share;
+                momentContact = contact;
+                momentFlight = flight;
+                found = true;
+                bestFlight = flight;
+                // Any facing that fits will do, but a butterfly takes the one with the more room for its flight.
+                if (!butterfly || flight >= 1)
+                    break;
+            }
+
+            return found;
+        }
+
+        // The prop a moment shows at t, and its drawn x (false when it shows none, or none drawn beside the pet).
+        private bool MomentProp(Routine kind, float t, out float propX)
+        {
+            if (kind == Routine.Dog)
+            {
+                var dog = SampleDog(t);
+                propX = dog.PropX;
+                return dog.Prop == DogMotion.Item.Ball || dog.Prop == DogMotion.Item.Open || dog.Prop == DogMotion.Item.Folded;
+            }
+
+            var cat = SampleMoment(kind, t);
+            propX = cat.PropX;
+            return cat.Prop != CatMoment.Item.None;
+        }
+
+        // How near the pet a butterfly flies so it stays on screen: 1 as drawn, less to bring its whole flight (its gap
+        // to the pet and its flutter) in toward the pet.
+        private float FlightShare(Routine kind, float duration, float origin, float sign, float start, float share, float unit)
+        {
+            float margin = 26 * unit;
+            float near = sideHome - visibleWidth * .5f + margin, far = sideHome + visibleWidth * .5f - margin;
+            float flight = 1;
+            for (float t = 0; t <= duration + .001f; t += .1f)
+            {
+                float at = MomentX(kind, t);
+                if (!MomentProp(kind, t, out float propX))
+                    continue;
+                float body = origin + sign * (start + (at - start) * share) * unit;
+                float gap = sign * (propX - at) * unit;
+                if (gap > 1e-4f)
+                    flight = Mathf.Min(flight, (far - body) / gap);
+                else if (gap < -1e-4f)
+                    flight = Mathf.Min(flight, (near - body) / gap);
+            }
+
+            return Mathf.Max(0, flight);
+        }
+
+        // A moment's prop, drawn where the moment puts it: beside the squeezed pet as it meets it, or a butterfly nearer.
+        private float MomentPropAt(float x, float propX) =>
+            IsButterflyMoment
+                ? MomentAt(x) + (propX - x) * momentFlight
+                : MomentAt(propX - momentContact) + momentContact;
+
+        private bool IsButterflyMoment =>
+            routine == Routine.Butterfly || routine == Routine.Dog && dogKind == DogMotion.Kind.Butterfly;
+
+        // Takes the first of these dog moves that fits (dogKind), from where it stands.
+        private bool FitDog(float least, params DogMotion.Kind[] kinds)
+        {
+            foreach (var kind in kinds)
+            {
+                dogKind = kind;
+                if (FitMoment(Routine.Dog, least))
+                    return true;
             }
 
             return false;
+        }
+
+        // A trick or life-event move still waiting, dropped (the ball came first).
+        private void DropQueuedMove()
+        {
+            pendingTrick = null;
+            pendingDogKind = null;
         }
 
         // Hands the cat's place back to the walk about (roamX) after a moment moved it.
@@ -2365,6 +2545,15 @@ namespace BAIby.Character
 
         private void Begin(Routine kind, float now)
         {
+            // The yarn, or a move, is done where it stands: a walk about under way stops (it would slide it along),
+            // except one making room for a visiting cat, which a move drawn where the pet is (a stretch, the yarn) rides
+            // along on. A moment is drawn from its own spot, so the walk stops for it and starts again after.
+            if (idleMove == IdleMove.Wander && (IsMoment(kind) || !Crowded()))
+            {
+                idleMove = IdleMove.None;
+                hopOnArrival = false;
+            }
+
             routine = kind;
             routineBegun = false;
             routineTime = 0;
@@ -2395,8 +2584,18 @@ namespace BAIby.Character
                     : roll < .82 ? Routine.Yawn : roll < .86 ? Routine.Knead : Routine.None;
             if (pick != Routine.None && pick == lastRoutine)
                 pick = pick == Routine.Groom ? Routine.Stretch : Routine.Groom;
-            if (IsMoment(pick) && (!catWalk.HasMoments || motionFor == null || !FitMoment(pick)))
-                pick = drowsy ? Routine.Loaf : Routine.Groom;
+            // A run wider than the room covers less ground (OwnShare); zoomies with no room for even that chase their
+            // tail on the spot; anything else that does not fit becomes a wash (or a loaf), never the same twice running.
+            bool canMoment = catWalk.HasMoments && motionFor != null;
+            if (IsMoment(pick) && !(canMoment && FitMoment(pick, OwnShare)))
+            {
+                pick = pick == Routine.Zoomies && lastRoutine != Routine.TailChase && canMoment &&
+                    FitMoment(Routine.TailChase, OwnShare)
+                        ? Routine.TailChase
+                        : drowsy ? Routine.Loaf : Routine.Groom;
+                if (pick == lastRoutine)
+                    pick = pick == Routine.Groom ? Routine.Stretch : Routine.Groom;
+            }
             if (pick == Routine.None)
             {
                 // Just sits a while, looking about.
@@ -2437,9 +2636,13 @@ namespace BAIby.Character
                     PetTrick.DogPeekaboo => DogMotion.Kind.Wash,
                     _ => DogMotion.Kind.Greet,
                 };
-                if (motionFor != null && !FitMoment(Routine.Dog, true))
-                    dogKind = DogMotion.Kind.Greet;
-                if (motionFor != null && FitMoment(Routine.Dog, true))
+                // Without room for it: a lively run (zoomies, the ball) becomes a play bow, anything else (or a play bow
+                // with no room either) a hello.
+                var wanted = dogKind;
+                bool lively = wanted == DogMotion.Kind.Zoomies || wanted == DogMotion.Kind.Fetch;
+                if (motionFor != null && (lively
+                        ? FitDog(AskedShare, wanted, DogMotion.Kind.Play, DogMotion.Kind.Greet)
+                        : FitDog(AskedShare, wanted, DogMotion.Kind.Greet)))
                 {
                     lastDogKind = dogKind;
                     Begin(Routine.Dog, now);
@@ -2472,7 +2675,15 @@ namespace BAIby.Character
                 PetTrick.CatPeekaboo => Routine.Groom,
                 _ => Routine.Stretch,
             };
-            bool fitted = IsMoment(pick) && catWalk.HasMoments && motionFor != null && FitMoment(pick, true);
+            bool fitted = IsMoment(pick) && catWalk.HasMoments && motionFor != null && FitMoment(pick, AskedShare);
+            // Zoomies on a screen too narrow for the run: it chases its tail on the spot instead.
+            if (IsMoment(pick) && !fitted && pick == Routine.Zoomies && catWalk.HasMoments && motionFor != null &&
+                FitMoment(Routine.TailChase, AskedShare))
+            {
+                pick = Routine.TailChase;
+                fitted = true;
+            }
+
             if (IsMoment(pick) && !fitted)
                 pick = Routine.Stretch;
             if (catActivity == null && !IsMoment(pick))
@@ -2514,11 +2725,14 @@ namespace BAIby.Character
                 pick = pick == DogMotion.Kind.Greet ? DogMotion.Kind.Shake : DogMotion.Kind.Greet;
             if (pick.HasValue && motionFor != null)
             {
-                dogKind = pick.Value;
-                // One that runs about needs room; otherwise a hello on the spot.
-                if (!FitMoment(Routine.Dog))
-                    dogKind = DogMotion.Kind.Greet;
-                if (FitMoment(Routine.Dog))
+                // A run wider than the room covers less ground (OwnShare); one with no room even for that is a play bow
+                // (zoomies) or a hello on the spot, and a hello twice running a shake instead.
+                bool fits = pick.Value == DogMotion.Kind.Zoomies
+                    ? FitDog(OwnShare, pick.Value, DogMotion.Kind.Play, DogMotion.Kind.Greet)
+                    : FitDog(OwnShare, pick.Value, DogMotion.Kind.Greet);
+                if (fits && dogKind == lastDogKind && dogKind != pick.Value)
+                    fits = FitDog(OwnShare, dogKind == DogMotion.Kind.Greet ? DogMotion.Kind.Shake : DogMotion.Kind.Greet);
+                if (fits)
                 {
                     lastDogKind = dogKind;
                     Begin(Routine.Dog, now);
@@ -2556,7 +2770,7 @@ namespace BAIby.Character
             if (pose.Prop == DogMotion.Item.Ball || pose.Prop == DogMotion.Item.Open || pose.Prop == DogMotion.Item.Folded)
             {
                 propName = pose.Prop.ToString();
-                propAt = new Vector2(momentOrigin + sign * MomentAt(pose.PropX) * unit, floorY + pose.PropY * unit);
+                propAt = new Vector2(momentOrigin + sign * MomentPropAt(pose.X, pose.PropX) * unit, floorY + pose.PropY * unit);
                 propWidth = pose.PropWidth * unit;
                 propLeft = momentLeft;
                 propWanted = true;
@@ -2800,6 +3014,7 @@ namespace BAIby.Character
                 swatPaw.sprite = swatArm.sprite = null;
             awakeSprite = null;
             awakeDrawnShare = 0;
+            restDrawn = Rect.zero;
             System.Array.Clear(faceSprites, 0, faceSprites.Length);
             restSprite = null;
             awakeFailed = false;

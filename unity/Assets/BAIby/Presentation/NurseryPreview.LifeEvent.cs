@@ -105,7 +105,6 @@ namespace BAIby.Presentation
                 petStage.ActOut(trait);
         }
 
-        // "Friends: Biscuit (good friend), Pepper (new friend)." for Growth (empty before the first playdate).
         // The Growth sheet's chips: a few words each, with an icon. Empty ones are skipped.
         private List<(string Icon, string Text)> GrowthChips(int slot, BabyState baby, HouseholdCompanion companion)
         {

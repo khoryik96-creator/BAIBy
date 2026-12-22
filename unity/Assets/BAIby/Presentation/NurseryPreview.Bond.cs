@@ -317,14 +317,22 @@ namespace BAIby.Presentation
             // A best friend sometimes comes over on its own, just to be near you.
             if (petStage.Trust == 2 && now - lastRoomTouch > 8 && thoughtVerb == null && now >= nextAffection)
             {
-                if (nextAffection > 0)
+                // Not in the middle of something (a trick, the ball, a life-event move): it comes over afterwards.
+                if (nextAffection > 0 && petStage.BusyWithMove)
                 {
-                    petStage.Greet();
-                    ShowEmote("Heart", null);
-                    FloatHearts(2);
+                    nextAffection = now + 4;
                 }
+                else
+                {
+                    if (nextAffection > 0)
+                    {
+                        petStage.Greet();
+                        ShowEmote("Heart", null);
+                        FloatHearts(2);
+                    }
 
-                nextAffection = now + 30 + Random.value * 25;
+                    nextAffection = now + 30 + Random.value * 25;
+                }
             }
         }
 

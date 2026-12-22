@@ -39,14 +39,66 @@ namespace BAIby.Simulation.Pets
 
         private static readonly string[] Playmates = { "Sam", "Mia", "Leo", "Ava", "Noah", "Zara", "Theo", "Lily" };
 
-        // The friend's name (and, for a pet, who they are): fixed for a companion by its seed.
-        public static string NameOf(long seed, int index, Species? species)
+        // The friend's name (and, for a pet, who they are): fixed for a companion by its seed. A friend never shares
+        // the companion's own name (`avoid`; "Biscuit" the corgi has no "Biscuit, the beagle next door"), and the two
+        // friends never share one: such a friend takes the next free name, and every other friend keeps theirs.
+        public static string NameOf(long seed, int index, Species? species, string avoid = null)
+        {
+            // The first friend, moving off the companion's name, steps round the second friend's own name.
+            var second = RawName(seed, 1, species);
+            var keep = second != RawName(seed, 0, species) && !SameName(second, avoid) ? second : null;
+            var first = Resolve(seed, 0, species, avoid, keep);
+            return index <= 0 ? first : Resolve(seed, index, species, avoid, first);
+        }
+
+        private static string Resolve(long seed, int index, Species? species, string avoid, string taken)
+        {
+            var name = RawName(seed, index, species);
+            if (!SameName(name, avoid) && name != taken)
+                return name;
+            var names = species == null ? Playmates : Pals(species.Value);
+            var start = Array.IndexOf(names, name);
+            for (var step = 1; step <= names.Length; step++)
+            {
+                var next = names[(start + step) % names.Length];
+                if (!SameName(next, avoid) && next != taken)
+                    return next;
+            }
+
+            foreach (var spare in Spares(species))
+            {
+                if (!SameName(spare, avoid) && spare != taken)
+                    return spare;
+            }
+
+            return name;
+        }
+
+        private static string RawName(long seed, int index, Species? species)
         {
             var pick = (int)((ulong)(seed * 31 + index * 7919) % 1000);
             if (species == null)
                 return Playmates[(pick + index * 3) % Playmates.Length];
             var pals = Pals(species.Value);
             return pals[(pick + index) % pals.Length];
+        }
+
+        private static bool SameName(string friend, string name) =>
+            !string.IsNullOrWhiteSpace(name) &&
+            string.Equals(ShortName(friend).Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        // Stand-ins for a friend whose name the companion already has, when the usual friends run out.
+        private static string[] Spares(Species? species)
+        {
+            switch (species)
+            {
+                case null: return new[] { "Ruby", "Finn" };
+                case Species.Dog: return new[] { "Waffles, the pug from the park", "Juno, the spaniel next door" };
+                case Species.Cat: return new[] { "Pebble, the cat from the corner shop", "Ginger, the cat next door" };
+                case Species.Rabbit: return new[] { "Bramble, the bunny from the farm", "Poppy, the bunny next door" };
+                case Species.Hamster: return new[] { "Sesame, the hamster at school", "Crumble, the hamster next door" };
+                default: return new[] { "Sunny, the guppy at the pet shop", "Ripple, a friend's goldfish" };
+            }
         }
 
         private static string[] Pals(Species species)
