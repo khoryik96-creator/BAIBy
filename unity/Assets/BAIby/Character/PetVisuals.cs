@@ -1157,6 +1157,36 @@ namespace BAIby.Character
             return sprite;
         }
 
+        // A pose at full size as a picture to paint with, trimmed and dressed (a postcard), and the boxes of its eyes where they
+        // are known, else null.
+        internal Picture PictureOf(PetAppearance appearance, PetCatalog catalog, PetStage stage, bool resting, out PetEyes.Box[] eyes)
+        {
+            var key = Look.Of(appearance, catalog, stage);
+            var layout = LayoutFor(key.Species) ??
+                throw new System.InvalidOperationException("There is no art for the " + key.Species + " yet.");
+            var pose = PetLayout.PoseName(stage, resting);
+            try
+            {
+                var pixels = PaintPose(key, layout, pose, false, HasDrawnArt(key), out var width, out var height, out _, out _);
+                eyes = EyesOf(key, pose);
+                return new Picture(pixels, width, height, PixelRowOrder.BottomUp);
+            }
+            finally
+            {
+                ReleaseBuildScratch();
+            }
+        }
+
+        // The motion drawings of the pet on the stage, and the entry of any look's own in their catalog (trimmed; null when it
+        // has none).
+        internal CatWalk Motion => catWalk;
+
+        internal static CatWalk.Entry MotionOf(PetAppearance appearance, PetCatalog catalog, PetStage stage)
+        {
+            var key = Look.Of(appearance, catalog, stage);
+            return CatWalk.EntryOf(key.Species, key.Breed, key.Coat, stage, CoatState.Neat);
+        }
+
         // The part of a portrait its pet fills, as shares of the picture, and how far across its head is. Pets differ in how
         // much air they have above their ears, so a card sizes them by this box rather than by the picture.
         public (Rect Box, float Head) PortraitBox(Sprite portrait)
@@ -1349,13 +1379,73 @@ namespace BAIby.Character
                 throw new System.InvalidOperationException("There is no art for the " + key.Species + " yet.");
 
             var pose = PetLayout.PoseName(key.Stage, resting);
-            int width, height;
-            byte[] pixels;
-            // The pose's faces, in FaceOrder (the eyes closed for a blink first), or null when it has none.
-            byte[][] faces = null;
             var blink = !resting && downsample == 1 && owner == lookAssets;
-            var drawnFur = false;
             var drawn = HasDrawnArt(key);
+            var pixels = PaintPose(key, layout, pose, blink, drawn, out var width, out var height, out var faces, out var drawnFur);
+
+            // The procedural fringe moves the canvas, so a fringed coat does not blink.
+            if (key.Fur != CoatState.Neat && !drawnFur)
+                faces = null;
+            if (key.Fur != CoatState.Neat && !drawnFur)
+                pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
+                    out width, out height);
+
+            if (downsample > 1)
+                pixels = Downsample(pixels, ref width, ref height, downsample);
+            // Transparent texels take their visible neighbours' colour (alpha stays 0), so filtering never darkens the
+            // edge: the drawn art stores them as black, and Downsample writes black for empty blocks.
+            AppearanceRecolor.BleedTransparentEdges(pixels, width, height);
+            if (!resting && owner == lookAssets)
+            {
+                artFacing = FacingOf(pixels, width, height);
+                if (key.Species == Species.Cat)
+                    PreparePaw(pixels, width, height);
+                // Where its face is, for the feeling stickers: the drawn eyes (Eyes.txt, or StickerFaces for a pose with
+                // no eye line), unless the procedural fringe grew the canvas. Set for every room pose, blinking or not,
+                // so a pet never borrows the last pet's face.
+                faceCanvas = new Vector2Int(width * downsample, height * downsample);
+                var known = drawn && (key.Fur == CoatState.Neat || drawnFur);
+                faceEyes = known ? EyesOf(key, pose) : null;
+                faceSpot = known && faceEyes == null &&
+                    StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot)
+                        ? spot : Vector3.zero;
+            }
+
+            if (blink)
+            {
+                Sprite Face(byte[] face, string name)
+                {
+                    if (face == null)
+                        return null;
+                    AppearanceRecolor.BleedTransparentEdges(face, width, height);
+                    return MakeSprite(face, width, height, downsample, key.Species + " " + pose + " " + name, owner);
+                }
+
+                for (var f = 0; f < FaceOrder.Length; f++)
+                    faceSprites[f] = Face(faces?[f], FaceOrder[f].ToString());
+            }
+
+            if (!resting && owner == lookAssets)
+                awakeDrawnShare = DrawnShare(pixels, width, height);
+            if (resting && owner == lookAssets)
+                restDrawn = DrawnBox(pixels, width, height);
+            if (owner == null)
+            {
+                portraitBox = DrawnBox(pixels, width, height);
+                portraitHead = HeadAcross(pixels, width, height, portraitBox);
+            }
+
+            return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
+        }
+
+        // The pixels of a look's pose at full size, dressed. `faces`: when it blinks, the pose's faces in FaceOrder (the eyes
+        // closed for a blink first), or null when it has none. `drawnFur`: a grown-out coat has its own drawing.
+        private byte[] PaintPose(Look key, PetLayout layout, string pose, bool blink, bool drawn, out int width, out int height,
+            out byte[][] faces, out bool drawnFur)
+        {
+            byte[] pixels;
+            faces = null;
+            drawnFur = false;
             if (drawn)
             {
                 // Hand-drawn art (DrawnPetArt): the coat's own pose, with the breed's wear laid on in the accent colour.
@@ -1418,59 +1508,7 @@ namespace BAIby.Character
                     out width, out height);
             }
 
-            // The procedural fringe moves the canvas, so a fringed coat does not blink.
-            if (key.Fur != CoatState.Neat && !drawnFur)
-                faces = null;
-            if (key.Fur != CoatState.Neat && !drawnFur)
-                pixels = CoatFringe.Grow(pixels, width, height, key.Fur == CoatState.Overgrown ? .06 : .035, (int)key.Breed,
-                    out width, out height);
-
-            if (downsample > 1)
-                pixels = Downsample(pixels, ref width, ref height, downsample);
-            // Transparent texels take their visible neighbours' colour (alpha stays 0), so filtering never darkens the
-            // edge: the drawn art stores them as black, and Downsample writes black for empty blocks.
-            AppearanceRecolor.BleedTransparentEdges(pixels, width, height);
-            if (!resting && owner == lookAssets)
-            {
-                artFacing = FacingOf(pixels, width, height);
-                if (key.Species == Species.Cat)
-                    PreparePaw(pixels, width, height);
-                // Where its face is, for the feeling stickers: the drawn eyes (Eyes.txt, or StickerFaces for a pose with
-                // no eye line), unless the procedural fringe grew the canvas. Set for every room pose, blinking or not,
-                // so a pet never borrows the last pet's face.
-                faceCanvas = new Vector2Int(width * downsample, height * downsample);
-                var known = drawn && (key.Fur == CoatState.Neat || drawnFur);
-                faceEyes = known ? EyesOf(key, pose) : null;
-                faceSpot = known && faceEyes == null &&
-                    StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot)
-                        ? spot : Vector3.zero;
-            }
-
-            if (blink)
-            {
-                Sprite Face(byte[] face, string name)
-                {
-                    if (face == null)
-                        return null;
-                    AppearanceRecolor.BleedTransparentEdges(face, width, height);
-                    return MakeSprite(face, width, height, downsample, key.Species + " " + pose + " " + name, owner);
-                }
-
-                for (var f = 0; f < FaceOrder.Length; f++)
-                    faceSprites[f] = Face(faces?[f], FaceOrder[f].ToString());
-            }
-
-            if (!resting && owner == lookAssets)
-                awakeDrawnShare = DrawnShare(pixels, width, height);
-            if (resting && owner == lookAssets)
-                restDrawn = DrawnBox(pixels, width, height);
-            if (owner == null)
-            {
-                portraitBox = DrawnBox(pixels, width, height);
-                portraitHead = HeadAcross(pixels, width, height, portraitBox);
-            }
-
-            return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
+            return pixels;
         }
 
         // How much of a pose's height is drawn: its highest opaque row over the picture's height (rows run from the bottom).

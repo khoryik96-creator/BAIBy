@@ -16,7 +16,7 @@ It takes about 20 seconds and writes the same files each time, so a change shows
 | `friends/` | the nine friends, cut from their own motion drawings |
 | `stickers.py` | the trips' stickers: snacks, toys, little gifts, things to do |
 | `presents.py` | the presents a friend gives, as loose pieces, and a picture of each for its button |
-| `extras.py` | the bowl a fish travels in |
+| `extras.py` | the bowl a fish travels in, and the backpack every pet wears on its way |
 | `preview.py` | shows postcards with any pet, put together the way the game does it |
 
 The game puts a postcard together itself, with the household's own pet: `PostcardPainting` (`Postcards.cs`) lays the things

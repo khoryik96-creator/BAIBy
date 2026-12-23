@@ -35,18 +35,18 @@ namespace BAIby.Character
         public const string DogHdBase =
             "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/d43f8e164424aa77f9aa96defc8f7cf43cb882b0/art/dog-motion-hd/";
         public const int DogFrames = 32;
-        private const int DogColumns = 4;
+        public const int DogColumns = 4;
         public const int Cell = 340;
         public const int CellHeight = 240;
         private const int Floor = 27;
-        private const int BaseFrames = 44;
-        private const int ActionFrames = 9;
-        private const int MomentFrames = 16;
+        public const int BaseFrames = 44;
+        public const int ActionFrames = 9;
+        public const int MomentFrames = 16;
         public const int FirstMoment = BaseFrames + ActionFrames;
         // The in-between walk drawings (Steps): StepFrames more, one between each pair of walk frames.
         private const int StepFrames = 32;
         // The standing pose on the base sheet; the walk frames come before it.
-        private const int StandFrame = 32;
+        public const int StandFrame = 32;
         private const int FirstStep = FirstMoment + MomentFrames;
         public const float PixelsPerUnit = 100;
 
@@ -61,6 +61,8 @@ namespace BAIby.Character
         private static readonly Dictionary<string, Sprite> props = new Dictionary<string, Sprite>();
         private string key;
         private Coroutine loading;
+        // The look's sheets could not be had; it is tried again when the pet is next shown.
+        private bool gaveUp;
         // The loaded look's 2x frames, when it has them (then `frames` stays empty).
         private PackedFrames packed;
 
@@ -192,12 +194,20 @@ namespace BAIby.Character
         // Asks for the sheets of a look: a cat breed's coat at a stage and fur. Anything else clears them.
         public void Want(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
         {
+            Request(EntryOf(species, breed, coat, stage, fur));
+        }
+
+        // A look's entry in its catalog, or null when there are no drawings of it.
+        public static Entry EntryOf(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
+        {
             // Each street cat is its own design (Street/Oyen and so on); other breeds are listed as Breed/Coat.
             var id = breed == PetBreed.StreetCat ? StreetCats.MotionId(coat) : breed + "/" + coat;
-            var next = species == Species.Cat ? Lookup(id, stage, fur)
+            return species == Species.Cat ? Lookup(id, stage, fur)
                 : species == Species.Dog ? LookupIn(DogCatalog(), breed + "/" + coat, stage, fur) : null;
-            Request(next);
         }
+
+        // This look's sheets are on their way.
+        public bool IsLoading(Entry entry) => entry != null && key == entry.file && !Ready && loading != null && !gaveUp;
 
         // Asks for a grown cat's neat sheets by its design id (a neighbourhood cat: Neighborhood/Bean and so on).
         public void WantDesign(string id) => Request(Lookup(id, PetStage.Grown, CoatState.Neat));
@@ -209,6 +219,7 @@ namespace BAIby.Character
                 return;
             Clear();
             key = nextKey;
+            gaveUp = false;
             if (next != null && host != null && host.isActiveAndEnabled)
                 loading = host.StartCoroutine(Begin(next, nextKey));
         }
@@ -225,6 +236,8 @@ namespace BAIby.Character
             }
 
             yield return entry.dog ? LoadDog(entry, wanted) : Load(entry, wanted);
+            if (key == wanted && !Ready)
+                gaveUp = true;
         }
 
         // Frees the sheets and the renderers too (a visitor that has gone).
@@ -250,6 +263,7 @@ namespace BAIby.Character
             if (key == null || Ready || loading != null || host == null || !host.isActiveAndEnabled)
                 return;
             var entry = Find(key);
+            gaveUp = false;
             if (entry != null)
                 loading = host.StartCoroutine(Begin(entry, key));
         }
@@ -419,7 +433,8 @@ namespace BAIby.Character
             }
         }
 
-        private static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false, bool hd = false)
+        // A sheet's bytes; `done` is not called when it can't be had.
+        public static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false, bool hd = false)
         {
 #if UNITY_EDITOR
             var local = System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath,

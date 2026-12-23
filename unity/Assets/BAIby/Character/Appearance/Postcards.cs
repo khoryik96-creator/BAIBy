@@ -36,6 +36,14 @@ namespace BAIby.Character
             Place = place;
             Scene = scene;
             Layers = layers;
+            Frame = -1;
+            foreach (var layer in layers)
+            {
+                if (layer.Frame >= 0)
+                    Frame = layer.Frame;
+                Asleep |= layer.Asleep;
+                Crowned |= layer.Crown;
+            }
         }
 
         public TripPlace Place { get; }
@@ -43,27 +51,18 @@ namespace BAIby.Character
         public string Scene { get; }
         internal IReadOnlyList<PostcardLayer> Layers { get; }
 
-        // The drawing of the pet's own motion collection this postcard needs, or -1 when it shows the portrait or no pet.
-        public int Frame => Layers.Count == 0 ? -1 : FrameOf(Layers);
-        // Whether that portrait sleeps.
-        public bool Asleep
-        {
-            get
-            {
-                foreach (var layer in Layers)
-                    if (layer.Asleep)
-                        return true;
-                return false;
-            }
-        }
+        // The drawing of the pet's own motion collection this postcard shows, or -1 when it shows the portrait or no pet.
+        public int Frame { get; }
+        // Whether that portrait sleeps, and whether it wears a crown.
+        public bool Asleep { get; }
+        public bool Crowned { get; }
 
-        private static int FrameOf(IReadOnlyList<PostcardLayer> layers)
-        {
-            foreach (var layer in layers)
-                if (layer.Frame >= 0)
-                    return layer.Frame;
-            return -1;
-        }
+        // The drawing for a breed: three dogs have no ball in their bound with one, so they are seen carrying it instead.
+        public int FrameFor(PetBreed breed) =>
+            Frame == BoundWithBall && (breed == PetBreed.FrenchBulldog || breed == PetBreed.Pekingese || breed == PetBreed.ShihTzu)
+                ? CarryBall : Frame;
+
+        private const int CarryBall = 16, BoundWithBall = 17;
     }
 
     // Every postcard of pet trips (docs/pet-trips.md), as tools/trips/build.py wrote them down in Trips/Cards.
@@ -83,6 +82,16 @@ namespace BAIby.Character
         // Best friends is the friend's postcard again (in a gold frame).
         public PostcardPlan Of(TripPlace place, TripCard card, PostcardPose pose) =>
             cards[(place, (card == TripCard.BestFriends ? TripCard.Friend : card).ToString(), pose)];
+
+        // Every drawing of its motion collection a breed needs for all its postcards.
+        public IEnumerable<int> FramesFor(PetBreed breed, PostcardPose pose)
+        {
+            var frames = new HashSet<int>();
+            foreach (var card in cards)
+                if (card.Key.Item3 == pose && card.Value.Frame >= 0)
+                    frames.Add(card.Value.FrameFor(breed));
+            return frames;
+        }
 
         // Where each thing is on the place's sheet.
         public Dictionary<string, PictureSheet.Piece> Things(TripPlace place) => things[place];
@@ -197,7 +206,7 @@ namespace BAIby.Character
         // How many units a pixel takes: of a portrait, grown and young, and of the motion drawings at their plain size.
         private const double FrameScale = 1.24;
         // The feet in a motion drawing's cell of 340 x 240.
-        private const double FrameFootX = 170, FrameFootY = 213;
+        public const int FrameFootX = 170, FrameFootY = 213;
         // The middle and the size of the room for a fish in its bowl, and the bowl's open top, in units.
         private const double BowlX = 84, BowlY = 82, BowlWidth = 112, BowlHeight = 88, BowlTop = 20, YoungFish = .78;
         private const int BowlDetail = 2;
@@ -220,15 +229,14 @@ namespace BAIby.Character
             this.tall = tall;
         }
 
-        // A drawing of a cat's or a dog's motion collection: `cell` is the drawing on its sheet, `detail` how many times its
-        // plain size of 340 x 240 it has.
-        public static PostcardPet InMotion(Picture sheet, PictureBox cell, int detail = 1)
+        // A drawing of a cat's or a dog's motion collection, with `detail` times the pixels of its plain size (a cell of
+        // 340 x 240). `footX`, `footY`: where its feet are on the picture, FrameFootX, FrameFootY of the plain cell.
+        public static PostcardPet InMotion(Picture drawing, double footX, double footY, int detail)
         {
-            var drawn = sheet.Drawn(cell);
+            var drawn = drawing.Drawn(drawing.All);
             if (drawn.IsEmpty)
                 return null;
-            double x = cell.Left + FrameFootX * detail - drawn.Left, y = cell.Top + FrameFootY * detail - drawn.Top;
-            return new PostcardPet(sheet, drawn, x, y, FrameScale / detail, false, y);
+            return new PostcardPet(drawing, drawn, footX - drawn.Left, footY - drawn.Top, FrameScale / detail, false, footY - drawn.Top);
         }
 
         // A drawn portrait. `eyes` are its two eyes, when they are known, for a crown.
@@ -292,6 +300,17 @@ namespace BAIby.Character
             return false;
         }
 
+        // The pet alone, looking to the right, as big as it is beside a motion drawing at its plain size (a unit to a pixel).
+        internal Picture OnTheRoad(int detail, out double feetX, out double feetY)
+        {
+            var size = scale / FrameScale * detail;
+            var picture = new Picture((int)Math.Ceiling(part.Width * size) + 2, (int)Math.Ceiling(part.Height * size) + 2, this.picture.Order);
+            feetX = 1 + (mirrored ? part.Width - footX : footX) * size;
+            feetY = 1 + footY * size;
+            picture.Stamp(this.picture, part, footX, footY, feetX, feetY, size, 0, mirrored);
+            return picture;
+        }
+
         // Puts the pet on a postcard of `detail` pixels to a unit, and the crown, when its layer asks for one.
         internal void Stand(Picture on, PostcardLayer spot, double detail, PictureSheet things)
         {
@@ -317,7 +336,7 @@ namespace BAIby.Character
         public const int Detail = 2;
         public const int Width = 600, Height = 420;
         // A small postcard has a quarter of a big one's pixels each way.
-        private const int Shrink = 4;
+        public const int Shrink = 4;
 
         private readonly PostcardPlan plan;
         private readonly PictureSheet things;
@@ -325,16 +344,19 @@ namespace BAIby.Character
         private readonly double detail;
         private int next;
 
-        // `scene` is the plan's scene and `things` the sheet of its place; `pet` may be null for a place without one.
+        // `scene` is the plan's scene (for a small postcard already Shrunk) and `things` the sheet of its place; `pet` may be
+        // null for a place without one.
         public PostcardPainting(PostcardPlan plan, Picture scene, PictureSheet things, PostcardPet pet, bool small)
         {
             this.plan = plan ?? throw new ArgumentNullException(nameof(plan));
             this.things = things ?? throw new ArgumentNullException(nameof(things));
-            if (scene == null || scene.Width != Width * Detail || scene.Height != Height * Detail)
-                throw new ArgumentException("A postcard's scene is " + Width * Detail + " x " + Height * Detail + " pixels.", nameof(scene));
+            var size = small ? Shrink : 1;
+            if (scene == null || scene.Width != Width * Detail / size || scene.Height != Height * Detail / size)
+                throw new ArgumentException("This postcard's scene is " + Width * Detail / size + " x " + Height * Detail / size + " pixels.",
+                    nameof(scene));
             this.pet = pet;
-            detail = small ? (double)Detail / Shrink : Detail;
-            Picture = small ? scene.Shrunk(Shrink) : new Picture((byte[])scene.Pixels.Clone(), scene.Width, scene.Height, scene.Order);
+            detail = (double)Detail / size;
+            Picture = new Picture((byte[])scene.Pixels.Clone(), scene.Width, scene.Height, scene.Order);
         }
 
         // The postcard as far as it is painted.

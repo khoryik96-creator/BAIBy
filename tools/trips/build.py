@@ -11,7 +11,7 @@ first needs them):
 - `{Place}Things.bytes`: a PNG sheet of everything that stands in the place's postcards.
 - `Cards.txt`: where each thing is on its sheet, and every postcard's layers (see `layer`).
 - `BowlBack.bytes` and `BowlFront.bytes`: the bowl a fish travels in, behind it and in front of it.
-- `Presents.bytes` and `Pieces.txt`: the loose pieces of the presents that friends give, and where each is on that sheet.
+- `Presents.bytes` and `Pieces.txt`: the loose pieces of the presents that friends give and of the backpack, and where each is on that sheet.
 
 and unity/Assets/Resources/BAIby/UI/Stickers/Trips/: the trips' stickers and a picture of each present, as sprites like the
 interface's own.
@@ -183,7 +183,7 @@ def build_place(place):
 def build_presents():
     """The loose pieces of the presents on one sheet, each with the point it is held by, and their lines for Pieces.txt."""
     sheet, holds, reach = Sheet(), {}, 100
-    for name, content in presents.PIECES.items():
+    for name, content in {**presents.PIECES, **extras.PIECES}.items():
         draw.restart()
         picture = draw.raster(draw.group(content(), reach, reach), 2 * reach, 2 * reach, SCALE)
         left, top, right, bottom = picture.getchannel('A').point(lambda a: 255 if a > 2 else 0).getbbox()

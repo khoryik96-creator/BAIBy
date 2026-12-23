@@ -21,6 +21,7 @@ namespace BAIby.Tests.Appearance
             Pictures(check);
             Presents(check);
             Postcards(check);
+            OnTheRoad(check);
         }
 
         private static Picture Read(string path, PixelRowOrder order = PixelRowOrder.TopDown)
@@ -232,6 +233,7 @@ namespace BAIby.Tests.Appearance
             var plans = PostcardPlans.Parse(File.ReadAllText(Path.Combine(Resources, PostcardPlans.Path + ".txt")));
             var white = new Picture(PostcardPainting.Width * PostcardPainting.Detail, PostcardPainting.Height * PostcardPainting.Detail, PixelRowOrder.BottomUp);
             Array.Fill(white.Pixels, (byte)255);
+            var whiteSmall = white.Shrunk(PostcardPainting.Shrink);
             // A pet as small as the smallest hamster, and one as big as the biggest cat, in a colour nothing else has.
             Picture Flat(int width, int height)
             {
@@ -248,7 +250,7 @@ namespace BAIby.Tests.Appearance
             // The drawing of a motion collection fills a part of its cell.
             var cell = new Picture(340, 240, PixelRowOrder.BottomUp);
             cell.Lay(Flat(150, 110), new PictureBox(0, 0, 150, 110), 95, 103);
-            var moving = PostcardPet.InMotion(cell, cell.All);
+            var moving = PostcardPet.InMotion(cell, PostcardPet.FrameFootX, PostcardPet.FrameFootY, 1);
 
             var jobs = new List<(string Label, PostcardPlan Plan, PostcardPet Pet, PictureSheet Things)>();
             foreach (var stop in PetTrips.Stops)
@@ -289,10 +291,12 @@ namespace BAIby.Tests.Appearance
                     }
             }
 
-            check(jobs.Count(job => job.Plan.Scene == "MountainNight") >= 3 && jobs.Count(job => job.Plan.Asleep) == 2, "the northern lights come at night, and one pet naps");
+            check(jobs.Count(job => job.Plan.Scene == "MountainNight") >= 3 && jobs.Count(job => job.Plan.Asleep) == 2 &&
+                jobs.Where(job => job.Plan.Crowned).All(job => job.Label.StartsWith("Castle First")) && jobs.Any(job => job.Plan.Crowned),
+                "the northern lights come at night, one pet naps, and guests at the castle wear a crown");
             foreach (var (passed, label) in jobs.AsParallel().AsOrdered().SelectMany(job =>
             {
-                var painted = new PostcardPainting(job.Plan, white, job.Things, job.Pet, true).Finish();
+                var painted = new PostcardPainting(job.Plan, whiteSmall, job.Things, job.Pet, true).Finish();
                 int seen = 0, left = painted.Width, right = -1, drawn = 0;
                 for (var y = 0; y < painted.Height; y++)
                     for (var x = 0; x < painted.Width; x++)
@@ -317,10 +321,18 @@ namespace BAIby.Tests.Appearance
             // Big and small postcards are the same picture.
             var park = plans.Of(TripPlace.Castle, TripCard.First, PostcardPose.Still);
             var castle = new PictureSheet(Read(Path.Combine(folder, "CastleThings.bytes"), PixelRowOrder.BottomUp), plans.Things(TripPlace.Castle));
-            Picture large = new PostcardPainting(park, white, castle, big, false).Finish(), little = new PostcardPainting(park, white, castle, big, true).Finish();
+            Picture large = new PostcardPainting(park, white, castle, big, false).Finish(), little = new PostcardPainting(park, whiteSmall, castle, big, true).Finish();
             var away = large.Shrunk(4).Pixels.Zip(little.Pixels, (a, b) => Math.Abs(a - b)).Average();
             check(large.Width == 1200 && away < 1.5, "a small postcard is the big one, smaller (" + away.ToString("0.00") + ")");
-            check(Throws<ArgumentException>(() => new PostcardPainting(park, new Picture(10, 10, PixelRowOrder.TopDown), castle, big, true)), "a scene has its size");
+            check(Throws<ArgumentException>(() => new PostcardPainting(park, white, castle, big, true)) &&
+                Throws<ArgumentException>(() => new PostcardPainting(park, whiteSmall, castle, big, false)), "a scene has its size");
+
+            // Three dogs are drawn without a ball in their bound: they carry it.
+            check(plans.Of(TripPlace.Park, TripCard.First, PostcardPose.Dog).FrameFor(PetBreed.Corgi) == 17 &&
+                plans.Of(TripPlace.Park, TripCard.First, PostcardPose.Dog).FrameFor(PetBreed.ShihTzu) == 16, "a dog without a ball in its bound carries one");
+            var needed = plans.FramesFor(PetBreed.ShihTzu, PostcardPose.Dog).ToArray();
+            check(needed.Contains(16) && !needed.Contains(17) && !needed.Contains(-1) && needed.Length > 8 &&
+                !plans.FramesFor(PetBreed.Bengal, PostcardPose.Still).Any(), "a breed's drawings are known before they are fetched");
 
             // The crown sits on top of the head, between the eyes.
             var bare = new PictureSheet(new Picture(castle.Picture.Width, castle.Picture.Height, PixelRowOrder.BottomUp).With(on =>
@@ -334,12 +346,127 @@ namespace BAIby.Tests.Appearance
             check(gold.Count > 500, "a guest at the castle wears a crown (" + gold.Count + ")");
 
             var bowl = PostcardPet.InBowl(PetStage.Young, Flat(400, 200), Read(Path.Combine(folder, "BowlBack.bytes")), Read(Path.Combine(folder, "BowlFront.bytes")));
-            var swim = new PostcardPainting(park, white, castle, bowl, true).Finish();
+            var swim = new PostcardPainting(park, whiteSmall, castle, bowl, true).Finish();
             check(Enumerable.Range(0, swim.Pixels.Length / 4).Count(i => swim.Pixels[i * 4] > 200 && swim.Pixels[i * 4 + 1] < 90 && swim.Pixels[i * 4 + 2] > 200) > 150,
                 "a fish is seen in its bowl");
             check(PostcardPet.Portrait(Species.Cat, PetStage.Grown, new Picture(20, 20, PixelRowOrder.TopDown), null) == null, "an empty drawing is no pet");
             foreach (var bad in new[] { "[Nowhere]", "[Park]\nFarm First dog: shade 1 2 3 4", "[Park]\nPark Third dog: shade 1 2 3 4", "[Park]\nPark First dog: shade 1 2", "[Park]\nPark First dog: glow 1 2 3 red" })
                 check(Throws<FormatException>(() => PostcardPlans.Parse(bad)), "a broken postcard is refused: " + bad.Replace('\n', ' '));
+        }
+
+        // On its way a pet has its backpack on: on the back of every dog and cat, in the same place at every step, and behind
+        // everyone else.
+        private static void OnTheRoad(Action<bool, string> check)
+        {
+            var sheet = new PictureSheet(Read(Path.Combine(Resources, PetPresents.PicturePath + ".bytes")),
+                PictureSheet.Parse(File.ReadAllText(Path.Combine(Resources, PetPresents.PiecesPath + ".txt"))));
+            var art = Path.GetFullPath(Path.Combine(Resources, "..", "..", "..", "art"));
+            // The base sheet of one coat of every breed, grown and young: a coat changes only the colours. A street cat's coat is
+            // a cat of its own.
+            var walks = new List<(string Label, string File, int Columns, int[] Steps)>();
+            foreach (var breed in Directory.GetDirectories(Path.Combine(art, "dog-motion", "Sheets")))
+                foreach (var stage in new[] { "Grown", "Young" })
+                    walks.Add((Path.GetFileName(breed) + " " + stage, Path.Combine(FirstOf(breed), stage + "_Neat.png"), 4, new[] { 0, 1, 2, 3 }));
+            foreach (var breed in Directory.GetDirectories(Path.Combine(art, "cat-motion", "Sheets")))
+                foreach (var coat in Path.GetFileName(breed) == "Street" ? Directory.GetDirectories(breed) : new[] { FirstOf(breed) })
+                    foreach (var stage in new[] { "Grown", "Young" })
+                        walks.Add((Path.GetFileName(breed) + " " + Path.GetFileName(coat) + " " + stage, Path.Combine(coat, "Neat", stage + ".png"), 6,
+                            new[] { 0, 4, 8, 12, 16, 20, 24, 28 }));
+            check(walks.Count >= 60, "there are walks to check");
+            foreach (var (passed, label) in walks.OrderBy(walk => walk.Label, StringComparer.Ordinal).AsParallel().AsOrdered().SelectMany(walk =>
+            {
+                var whole = Read(walk.File);
+                var bare = walk.Steps.Select(step =>
+                {
+                    var one = new Picture(340, 240, PixelRowOrder.TopDown);
+                    one.Lay(whole, new PictureBox(step % walk.Columns * 340, step / walk.Columns * 240, 340, 240), 0, 0);
+                    return one;
+                }).ToList();
+                var road = RoadPet.Walking(bare.Select(one => new RoadPet.Step(one, PostcardPet.FrameFootX, PostcardPet.FrameFootY, 1)).ToList(), sheet);
+                var packs = road.Steps.Select(PackOn).ToList();
+                var tall = road.Steps[0].Drawn(road.Steps[0].All).Height;
+                // How far along its back the pack is, from the hind feet to the fore feet of its widest step, and in how many of
+                // the drawings no ear or tail was in its place.
+                var feet = bare.Select(one => one.Drawn(new PictureBox(0, 200, 340, 40), 128)).OrderByDescending(box => box.Width).First();
+                var along = (packs[0].X - road.FootX + PostcardPet.FrameFootX - feet.Left) / feet.Width;
+                var clear = bare.Zip(packs, (one, pack) =>
+                {
+                    int column = (int)(pack.X - road.FootX + PostcardPet.FrameFootX), top = 0;
+                    while (top < one.Height && Pixel(one, column, top).A < 128)
+                        top++;
+                    return top + road.FootY - PostcardPet.FrameFootY > pack.Bottom - 12;
+                }).Count(open => open);
+                return new[]
+                {
+                    (road.Way == RoadPet.Going.Walks && road.Steps.Count == walk.Steps.Length && road.Steps.All(step => step.Width == road.Steps[0].Width && step.Height == road.Steps[0].Height),
+                        walk.Label + " walks in pictures of one size"),
+                    (packs.All(pack => pack.Seen > 250), walk.Label + " has its whole pack on (" + packs.Min(pack => pack.Seen) + ")"),
+                    (packs.Max(pack => pack.X) - packs.Min(pack => pack.X) < 2, walk.Label + "'s pack does not slide"),
+                    (packs.Max(pack => pack.Y) - packs.Min(pack => pack.Y) < tall * .12, walk.Label + "'s pack does not jump (" +
+                        (packs.Max(pack => pack.Y) - packs.Min(pack => pack.Y)).ToString("0.0") + " of " + tall + ")"),
+                    // Below it is the pet: it lies on a back, not on an ear or in the air.
+                    (road.Steps.Zip(packs, (step, pack) => Pixel(step, (int)pack.X, pack.Bottom + 8).A > 200 && Pixel(step, (int)pack.X, Math.Min(step.Height - 1, pack.Bottom + tall / 7)).A > 200).All(on => on),
+                        walk.Label + "'s pack lies on its back"),
+                    (along > .2 && along < .6, walk.Label + "'s pack lies between its tail and its head (" + along.ToString("0.00") + ")"),
+                    (clear * 4 >= bare.Count * 3, walk.Label + "'s pack is not where its ears or its tail go (" + clear + " of " + bare.Count + " are clear)"),
+                };
+            }))
+                check(passed, label);
+
+            foreach (var species in new[] { Species.Rabbit, Species.Hamster, Species.Fish, Species.Dog, Species.Cat })
+                foreach (var breed in Directory.GetDirectories(Path.Combine(Pets, species.ToString())).OrderBy(name => name, StringComparer.Ordinal))
+                    foreach (var stage in new[] { PetStage.Grown, PetStage.Young })
+                    {
+                        var portrait = Read(Path.Combine(FirstOf(breed), stage + "Awake.bytes"));
+                        var road = RoadPet.Still(species, species != Species.Fish ? PostcardPet.Portrait(species, stage, portrait, null)
+                            : PostcardPet.InBowl(stage, portrait, Read(Path.Combine(Resources, "BAIby", "Trips", "BowlBack.bytes")),
+                                Read(Path.Combine(Resources, "BAIby", "Trips", "BowlFront.bytes"))), sheet);
+                        var label = Path.GetFileName(breed) + " " + stage;
+                        var pack = PackOn(road.Steps[0]);
+                        check(road.Way == (species == Species.Fish ? RoadPet.Going.Rolls : RoadPet.Going.Hops) && road.Steps.Count == 1, label + " goes along in one picture");
+                        check(pack.Seen > 60, label + "'s pack shows (" + pack.Seen + ")");
+                        check(pack.X < road.FootX, label + "'s pack is on its back");
+                        check(road.FootX > 0 && road.FootX < road.Steps[0].Width && road.FootY > road.Steps[0].Height * .9 && road.FootY <= road.Steps[0].Height,
+                            label + " stands on the ground");
+                    }
+
+            // Drawings of different detail end up on pictures of one size.
+            Picture body = new Picture(100, 60, PixelRowOrder.TopDown), twice = new Picture(200, 120, PixelRowOrder.BottomUp);
+            for (var y = 10; y < 60; y++)
+                for (var x = 5; x < 95; x++)
+                    body.Dab(x, y, 200, 200, 200, 1);
+            twice.Stamp(body, body.All, 0, 0, 0, 0, 2);
+            var mixed = RoadPet.Walking(new[] { new RoadPet.Step(body, 50, 60, 1), new RoadPet.Step(twice, 100, 120, 2) }, sheet);
+            check(PackOn(mixed.Steps[0]).Top > 4, "a pack higher than the pet is not cut off");
+            check(mixed.Detail == 2 && Math.Abs(PackOn(mixed.Steps[0]).X - PackOn(mixed.Steps[1]).X) < 1 && Math.Abs(PackOn(mixed.Steps[0]).Y - PackOn(mixed.Steps[1]).Y) < 1.5,
+                "a plain drawing and a sharp one fit together");
+            check(Throws<ArgumentException>(() => RoadPet.Walking(new RoadPet.Step[0], sheet)) &&
+                Throws<ArgumentException>(() => RoadPet.Walking(new[] { new RoadPet.Step(new Picture(20, 20, PixelRowOrder.TopDown), 10, 20, 1) }, sheet)),
+                "a walk without a pet is refused");
+        }
+
+        private static string FirstOf(string folder) =>
+            Directory.GetDirectories(folder).Where(name => Path.GetFileName(name) != "Wear").OrderBy(name => name, StringComparer.Ordinal).First();
+
+        // Where the backpack is on a picture, by the reds only it has: its middle, its edges and how many pixels of it show.
+        private static (double X, double Y, int Top, int Bottom, int Seen) PackOn(Picture picture)
+        {
+            double x = 0, y = 0;
+            int seen = 0, top = picture.Height, bottom = -1;
+            for (var row = 0; row < picture.Height; row++)
+                for (var column = 0; column < picture.Width; column++)
+                {
+                    var (r, g, b, a) = Pixel(picture, column, row);
+                    if (a < 250 || r < 253 || !(Math.Abs(g - 0x97) < 3 && Math.Abs(b - 0xA3) < 3 || Math.Abs(g - 0x7F) < 3 && Math.Abs(b - 0x8E) < 3))
+                        continue;
+                    seen++;
+                    x += column;
+                    y += row;
+                    top = Math.Min(top, row);
+                    bottom = row;
+                }
+
+            return seen == 0 ? (0, 0, 0, 0, 0) : (x / seen, y / seen, top, bottom, seen);
         }
     }
 }

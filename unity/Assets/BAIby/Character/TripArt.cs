@@ -28,11 +28,24 @@ namespace BAIby.Character
         public static Picture Read(string path)
         {
             var asset = Load(path);
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = path };
             try
             {
-                if (!ImageConversion.LoadImage(texture, asset.bytes, false))
-                    throw new System.InvalidOperationException(path + " is not a readable picture.");
+                return Read(asset.bytes, path);
+            }
+            finally
+            {
+                Resources.UnloadAsset(asset);
+            }
+        }
+
+        // The pixels of a PNG or JPEG file.
+        public static Picture Read(byte[] file, string name)
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = name };
+            try
+            {
+                if (!ImageConversion.LoadImage(texture, file, false))
+                    throw new System.InvalidOperationException(name + " is not a readable picture.");
                 return new Picture(NurseryVisuals.ReadRgba(texture, texture.width * texture.height), texture.width, texture.height,
                     PixelRowOrder.BottomUp);
             }
@@ -40,7 +53,6 @@ namespace BAIby.Character
             {
                 // Runtime textures are not assets, so they can be freed at once.
                 Object.DestroyImmediate(texture);
-                Resources.UnloadAsset(asset);
             }
         }
 
