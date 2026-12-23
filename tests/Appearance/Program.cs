@@ -82,6 +82,7 @@ namespace BAIby.Tests.Appearance
             LayoutValidatesAndNamesResources();
             CommittedLayoutParsesWhenPresent();
             PetArtChecks.Run(Check);
+            TripArtChecks.Run(Check);
             CatSwats();
             CoatFringeGrowsTuftsAboveTheFloor();
 

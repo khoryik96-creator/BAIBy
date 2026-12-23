@@ -1404,6 +1404,10 @@ namespace BAIby.Character
                         foreach (var face in faces)
                             DrawnPetArt.Wear(face, wear, accent);
                 }
+                else if (PetTrips.IsPresent(key.Accessory))
+                {
+                    PutOnPresent(pixels, faces, key, pose, width, height);
+                }
             }
             else
             {
@@ -1563,19 +1567,41 @@ namespace BAIby.Character
                 furLight[key.Breed] = light;
             }
 
-            // A fish has no line in Eyes.txt: the middle of the eye it is known by stands in.
-            var eyes = EyesOf(key, pose);
-            if (eyes == null && StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot))
-            {
-                var reach = spot.z / 3;
-                eyes = new[] { new PetEyes.Box((int)(spot.x - reach), (int)(spot.y - reach), (int)(spot.x + reach), (int)(spot.y + reach)) };
-            }
-
+            // For a fish the middle of its one eye stands in.
+            var eyes = EyesOf(key, pose) ?? FishEye(key, pose, 3);
             var colour = PetPalette.FallbackCoat(key.Coat);
             var dyed = PaletteDye.Dyed(pixels, width, height, key.Breed, colour, light, eyes, true);
             for (var f = 0; faces != null && f < faces.Length; f++)
                 PaletteDye.DyeFace(faces[f], pixels, dyed, key.Breed, colour, light, FaceOrder[f] == PetEyes.Face.Excited);
             return dyed;
+        }
+
+        // A present from a trip on a pose and on its faces (PetPresents): it goes round the neck or over the eyes. A grown-out
+        // drawing wears it as far from its own eyes as the trimmed one does.
+        private static void PutOnPresent(byte[] pixels, byte[][] faces, Look key, string pose, int width, int height)
+        {
+            var eyes = EyesOf(key, pose);
+            var neck = TripArt.NeckOf(key.Species, key.Breed, key.DrawnCoat, pose);
+            if (key.Fur != CoatState.Neat && neck != null)
+                neck = neck.Follow(EyesOf(key.Trimmed, pose), eyes);
+            var present = PetPresents.Draw(key.Accessory, new Picture(pixels, width, height, PixelRowOrder.BottomUp), TripArt.Presents,
+                neck, eyes ?? FishEye(key, pose, 2));
+            if (present == null)
+                return;
+            new Picture(pixels, width, height, PixelRowOrder.BottomUp).Lay(present, present.All, 0, 0);
+            for (var f = 0; faces != null && f < faces.Length; f++)
+                if (faces[f] != null)
+                    new Picture(faces[f], width, height, PixelRowOrder.BottomUp).Lay(present, present.All, 0, 0);
+        }
+
+        // A fish has no line in Eyes.txt but shows one eye (StickerFaces): the box that reaches this part of its size to each
+        // side (2 for a half), or null for a pet that is not known by one eye.
+        private static PetEyes.Box[] FishEye(Look key, string pose, int part)
+        {
+            if (!StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot))
+                return null;
+            var reach = spot.z / part;
+            return new[] { new PetEyes.Box((int)(spot.x - reach), (int)(spot.y - reach), (int)(spot.x + reach), (int)(spot.y + reach)) };
         }
 
         // Whether a breed and coat has hand-drawn poses (checked once per look and remembered).
@@ -3234,6 +3260,9 @@ namespace BAIby.Character
 
                 return new Look(appearance.Species, appearance.Breed, coat, drawnCoat, accessory, appearance.AccessoryAccent, stage, fur);
             }
+
+            // The same look with its coat trimmed.
+            public Look Trimmed => new Look(Species, Breed, Coat, DrawnCoat, Accessory, Accent, Stage, CoatState.Neat);
 
             public bool SameLook(Look other) =>
                 other != null && Species == other.Species && Breed == other.Breed && Coat == other.Coat &&

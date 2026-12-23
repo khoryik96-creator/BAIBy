@@ -267,3 +267,9 @@ colours. These are tuning suggestions, not part of the contract.
   lines separate by value only; the coat is kept at charcoal rather than black so
   the cel step and the lines stay visible.
 * There is no head-anchor data yet; the commissioned art should add it.
+
+## Necks
+
+`necks.py` works on the illustrated pets the game shows now (`Resources/BAIby/PetArt`), not on the placeholder art above.
+It finds the line round every pet's neck for the presents of pet trips and writes `PetArt/Necks.txt`; it needs only numpy and
+Pillow, and takes a few seconds. How the line is used is in `docs/pet-art-spec.md`.

@@ -1,0 +1,4 @@
+cairosvg==2.9.1
+pillow==13.0.0
+# Optional: packs the PNG files smaller. The files in the repository were packed with it.
+pyoxipng

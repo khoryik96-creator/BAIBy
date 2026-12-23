@@ -99,6 +99,8 @@ Feelings come and go on top of that (`PetFeelings`, `PetVisuals.Feel`). Four mor
 
 The pet is drawn on a soft 8 × 12 grid (`PetBody`) rather than a flat card, so parts of it move on their own: the head turns about the neck (a head tilt, leaning into a stroking hand, munching nods while eating, a dozing nod when drowsy) while the paws stay planted; on a walk the feet swing out on each step under a steadier head and the body leans forward; the chest widens with each breath, and lying down the belly rises; a stroke squishes it a little; a fish's body ripples as it swims.
 
+The presents a friend gives on a pet trip (`docs/pet-trips.md`) are not drawn on each pet: the same loose pieces (`Trips/Presents`, `Trips/Pieces`) are laid on every pet by `PetPresents`. Each drawing has the line round its neck in `PetArt/Necks.txt`, with how big a present is on it and where a pendant hangs. `tools/pets/necks.py` writes that file from the drawn collars, and from lines set by hand for street cats, hamsters and fish. **After adding a breed or changing a drawing, run it again.** On a grown-out coat the line moves with the eyes. `TripArtChecks` checks that every drawing has its line and that all nine presents stay on the picture and do not hide the pet.
+
 ## What happened next (engineering)
 
 For each breed that arrives:
