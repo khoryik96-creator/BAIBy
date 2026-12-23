@@ -52,8 +52,8 @@ namespace BAIby.Editor
         }
 
         // The test site (Vercel): the same game, gzipped, with the loader unzipping it itself when the host does not say the
-        // files are compressed, so any static host can serve it. The workflow shrinks the room backdrops in its own checkout
-        // first (tools/web/shrink_for_test.py); the store builds use the full-size art.
+        // files are compressed, so any static host can serve it. Every build workflow first leaves the pet layers the game no
+        // longer loads out of its own checkout (tools/build/leave_out_composed_pets.py).
         public static void BuildWebTest()
         {
             var scenes = EditorBuildSettings.scenes

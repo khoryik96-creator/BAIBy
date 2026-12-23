@@ -142,7 +142,7 @@ namespace BAIby.Presentation
         private Sprite RoomPicture(HouseholdCompanion companion)
         {
             var theme = ShownTheme(companion.State?.NurseryTheme ?? household.PetRoomTheme);
-            return Resources.Load<Sprite>("BAIby/Nursery/" + (NurseryVisuals.ThemeArtName(theme) ?? "Backdrop"));
+            return PackedPictures.Room(theme);
         }
 
         // Shows the chosen view's trays and hides the others. The nursery's own panels follow activePanel.

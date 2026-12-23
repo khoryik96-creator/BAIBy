@@ -57,6 +57,7 @@ DOG = CAT.parent / "Dog"
 FISH = CAT.parent / "Fish"
 RABBIT = CAT.parent / "Rabbit"
 RES = ROOT / "unity" / "Assets" / "Resources" / "BAIby"
+BACKDROP = ROOT / "tools" / "rooms" / "source" / "Backdrop.png"
 DEFAULT_OUT = Path("/tmp/claude-0/-home-user-BAIBy/729cdbf9-e760-56a7-bde4-d84d73210b9a/scratchpad/cat-preview")
 POSES = ["YoungAwake", "YoungRest", "GrownAwake", "GrownRest"]
 BG = (238, 240, 228, 255)
@@ -384,7 +385,7 @@ def dog_sheets(out):
     corgi = scaled(dog.draw("GrownAwake", "Corgi"), rs["grown"])
     panels = []
     for row in ((kitten, puppy), (grown, corgi)):
-        bd = Image.open(RES / "Nursery" / "Backdrop.png").convert("RGBA")
+        bd = Image.open(BACKDROP).convert("RGBA")
         bd.alpha_composite(sitter, (16, 1470 - sitter.height))
         x = 16 + sitter.width + 10
         for im in row:
@@ -451,7 +452,7 @@ def hamster_sheets(out):
     asleep = scaled(ham.draw("YoungRest", "WinterWhite", "Gray"), rs["young"])
     panels = []
     for row in ((kitten, young), (grown, asleep)):
-        bd = Image.open(RES / "Nursery" / "Backdrop.png").convert("RGBA")
+        bd = Image.open(BACKDROP).convert("RGBA")
         bd.alpha_composite(sitter, (16, 1470 - sitter.height))
         x = 16 + sitter.width + 10
         for im in row:
@@ -582,7 +583,7 @@ def main():
     rs = cat.layout["runtimeScale"]
 
     def backdrop():
-        return Image.open(RES / "Nursery" / "Backdrop.png").convert("RGBA")
+        return Image.open(BACKDROP).convert("RGBA")
 
     def scaled(im, k):
         return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)

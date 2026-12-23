@@ -658,6 +658,20 @@ static class TripChecks
                 "and the same cat came home: " + broken);
             Ensure(home.Session.Progress.Stars == plain.Session.Progress.Stars, "with the same stars: " + broken);
         }
+
+        // A way home that could not be saved has not finished the day of care either: it does so once, when it is saved.
+        var day = new Home(1, Species.Cat);
+        day.Session.ApplyPetCare(2, PetVerb.Feed);
+        day.Now = Morning.AddHours(1);
+        day.Session.ApplyPetCare(2, PetVerb.Feed);
+        day.Session.ApplyPetCare(2, PetVerb.Nap);
+        day.Session.PackTrip(2, TripSnack.Apple, TripToy.Ball);
+        day.Now = Morning.AddHours(4);
+        day.Store.FailManifestWrites = true;
+        Ensure(!Try(day.Session.SettleTrip) && day.Session.ProgressFor(Species.Cat).FullCareDays == 0, "a day of care that wasn't saved isn't counted");
+        day.Store.FailManifestWrites = false;
+        day.Session.SettleTrip();
+        Ensure(day.Session.TakeHomecoming().CompletedCareDay && day.Session.ProgressFor(Species.Cat).FullCareDays == 1, "and it counts once it is");
     }
 
     // Packs, settles, answers and opens, each step first tried in a broken world and then for real.

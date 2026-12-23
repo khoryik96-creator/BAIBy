@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BAIby.Character;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
@@ -181,7 +182,7 @@ namespace BAIby.Presentation
                 var room = Box("Little Paws Room", card.transform, Vector2.zero, Vector2.one, new Vector2(rim, RoomBottom - Px(26)),
                     new Vector2(-rim, -rim));
                 var picture = Surface(room, Color.white);
-                picture.sprite = Resources.Load<Sprite>("BAIby/Nursery/BackdropPeach");
+                picture.sprite = PackedPictures.Room(NurseryTheme.Peach);
                 picture.gameObject.AddComponent<PictureShape>().Set(Px(26) - rim, new Vector2(0.5f, 0.3f));
                 // The card's paper covers the picture's lower round corners, so the room ends in a straight line.
                 Surface(Box("Little Paws Paper", card.transform, Vector2.zero, Vector2.right, new Vector2(rim + 2, RoomBottom - Px(26) - 2),

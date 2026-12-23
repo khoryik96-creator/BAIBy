@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       test_site:
-        description: Also build the smaller test site (shrunk backdrops, gzipped) and publish it to Vercel when VERCEL_TOKEN is set
+        description: Also build the smaller test site (gzipped) and publish it to Vercel when VERCEL_TOKEN is set
         type: boolean
         default: false
 
@@ -41,6 +41,10 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
           df -h .
+
+      # Only in this checkout: the game never loads these layers, the tools and checks do.
+      - name: Leave out the composed pet layers
+        run: python3 tools/build/leave_out_composed_pets.py unity
 
       - name: Export Unity Web build
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4
@@ -96,9 +100,9 @@ jobs:
           sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
           df -h .
 
-      # Only in this checkout: the repository and the store builds keep the full-size backdrops.
-      - name: Shrink the room backdrops for the test site
-        run: python3 tools/web/shrink_for_test.py unity
+      # Only in this checkout: the game never loads these layers, the tools and checks do.
+      - name: Leave out the composed pet layers
+        run: python3 tools/build/leave_out_composed_pets.py unity
 
       - name: Export the test site
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4

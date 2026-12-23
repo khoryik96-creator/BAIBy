@@ -510,8 +510,7 @@ namespace BAIby.Presentation
                 var (picture, shape) = rooms[roomsUsed++];
                 picture.gameObject.SetActive(true);
                 // The small picture cards suit a shelf; a sheet needs the painting itself.
-                var name = NurseryVisuals.ThemeArtName(theme);
-                picture.sprite = big && name != null ? Resources.Load<Sprite>("BAIby/Nursery/" + name) : ThemeCard(theme);
+                picture.sprite = big ? PackedPictures.Room(theme) : ThemeCard(theme);
                 picture.enabled = picture.sprite != null;
                 var rect = picture.rectTransform;
                 rect.anchorMin = new Vector2(index / (float)count, 0);

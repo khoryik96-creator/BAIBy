@@ -337,15 +337,15 @@ namespace BAIby.Character
             if (themeArt.TryGetValue(theme, out var cached))
                 return cached;
 
-            var name = ThemeArtName(theme);
-            var art = name == null ? null : LoadSprite(Art + "Nursery/" + name);
+            var art = PackedPictures.Room(theme);
             if (art == null)
-                Debug.LogError("Missing nursery illustration for " + theme + " in Resources/BAIby/Nursery/" + name + ".");
+                Debug.LogError("Missing nursery illustration for " + theme + ": Resources/BAIby/Nursery/" + RoomArtName(theme) + ".bytes.");
             themeArt[theme] = art;
             return art;
         }
 
-        public static string ThemeArtName(NurseryTheme theme)
+        // The room's picture (PackedPictures.Room), by name.
+        public static string RoomArtName(NurseryTheme theme)
         {
             switch (theme)
             {
@@ -356,7 +356,7 @@ namespace BAIby.Character
                 case NurseryTheme.TidepoolStudio: return "BackdropTidepoolStudio";
                 case NurseryTheme.OrchardCottage: return "BackdropOrchardCottage";
                 case NurseryTheme.RainyReadingRoom: return "BackdropRainyReadingRoom";
-                default: return null;
+                default: return "Backdrop";
             }
         }
 
@@ -649,12 +649,12 @@ namespace BAIby.Character
             nurseryCamera.orthographicSize = 3.60f;
             nurseryCamera.allowHDR = false;
 
-            var roomArt = LoadSprite(Art + "Nursery/Backdrop");
+            var roomArt = PackedPictures.Room(NurseryTheme.Sage);
             if (roomArt != null)
             {
                 backdrop = AddLayer(transform, "Nursery illustration", roomArt, Color.white, -11);
-                var peachArt = ThemeArt(NurseryTheme.Peach);
-                themeBackdrop = AddLayer(transform, "Nursery illustration theme", peachArt, Color.white, -10);
+                // Clear until a theme is shown over it (SetTheme), which brings its own picture.
+                themeBackdrop = AddLayer(transform, "Nursery illustration theme", roomArt, Color.white, -10);
                 SetOpacity(themeBackdrop, 0);
             }
             else
