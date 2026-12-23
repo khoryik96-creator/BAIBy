@@ -5,16 +5,19 @@ using System.Linq;
 namespace BAIby.Simulation
 {
     // One companion as the reminder planner sees it: its name and its care record (routine, preset, wake time, offset,
-    // Away mode and today's moments).
+    // Away mode and today's moments). A pet that is out on a trip comes with its record as it will be when it is home, and
+    // with that moment.
     public sealed class ReminderCompanion
     {
         public string Name { get; }
         public CareRecord Care { get; }
+        public DateTimeOffset? HomeAt { get; }
 
-        public ReminderCompanion(string name, CareRecord care)
+        public ReminderCompanion(string name, CareRecord care, DateTimeOffset? homeAt = null)
         {
             Name = string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A companion needs a name.", nameof(name)) : name;
             Care = care ?? throw new ArgumentNullException(nameof(care));
+            HomeAt = homeAt;
         }
     }
 
@@ -23,6 +26,8 @@ namespace BAIby.Simulation
         public DateTimeOffset At { get; }
         public CareMoment Moment { get; }
         public string Text { get; }
+        // A pet coming home from a trip (docs/pet-trips.md), which is no moment of the routine.
+        public bool IsTrip { get; private set; }
 
         public Reminder(DateTimeOffset at, CareMoment moment, string text)
         {
@@ -30,6 +35,9 @@ namespace BAIby.Simulation
             Moment = moment;
             Text = text ?? throw new ArgumentNullException(nameof(text));
         }
+
+        public static Reminder HomeAgain(DateTimeOffset at, string name) =>
+            new Reminder(at, CareMoment.Afternoon, $"{name} is home with a full bag") { IsTrip = true };
     }
 
     // Plans the household's opt-in reminders (docs/care-and-growth.md, Notifications). Local and off by default; the
@@ -42,6 +50,9 @@ namespace BAIby.Simulation
         public const int MaxPerDay = 2;
         public static readonly TimeSpan Horizon = TimeSpan.FromHours(48);
         public static readonly TimeSpan AfterOpen = TimeSpan.FromMinutes(30);
+        // A trip that comes home outside these local hours (the clock's time zone moved) tells nobody.
+        private static readonly TimeSpan HomeFrom = TimeSpan.FromHours(7);
+        private static readonly TimeSpan HomeUntil = TimeSpan.FromHours(20);
 
         // Moments a player can pick, in the order Grown-ups lists them.
         public static readonly IReadOnlyList<CareMoment> Choices =
@@ -51,20 +62,26 @@ namespace BAIby.Simulation
         public static readonly IReadOnlyList<string> BannedWords =
             new[] { "crying", "cries", "sick", "lonely", "forgot", "hungry", "sad", "miss", "hurry", "neglect", "starv" };
 
+        // `home`: a pet coming home from a trip, when a grown-up asked for that note. It counts as one of the day's two, and
+        // comes first.
         public static IReadOnlyList<Reminder> Plan(DateTimeOffset now, IReadOnlyList<ReminderCompanion> companions,
-            IReadOnlyCollection<CareMoment> picked)
+            IReadOnlyCollection<CareMoment> picked, Reminder home = null)
         {
             if (companions == null)
                 throw new ArgumentNullException(nameof(companions));
             if (picked == null)
                 throw new ArgumentNullException(nameof(picked));
             var moments = picked.Distinct().Where(m => Choices.Contains(m)).OrderBy(Rank).Take(MaxPerDay).ToList();
-            if (moments.Count == 0 || companions.Count == 0)
+            // Whoever is out comes last: its moments wait until it is home.
+            companions = companions.OrderBy(c => c.HomeAt.HasValue).ToList();
+            var end = now + Horizon;
+            if (home != null && (home.At <= now || home.At > end || home.At.TimeOfDay < HomeFrom || home.At.TimeOfDay > HomeUntil))
+                home = null;
+            if (moments.Count == 0 && home == null || companions.Count == 0)
                 return Array.Empty<Reminder>();
 
             // (local date of the first companion's calendar, moment) -> earliest instant and the companions it names.
             var planned = new Dictionary<(DateTime Day, CareMoment Moment), (DateTimeOffset At, List<string> Names, List<CareTags> Cores)>();
-            var end = now + Horizon;
             foreach (var companion in companions)
             {
                 var care = companion.Care;
@@ -88,13 +105,22 @@ namespace BAIby.Simulation
                             continue;
                         var date = today.AddDays(day);
                         var at = new DateTimeOffset(date + window.Open + AfterOpen, care.Offset);
-                        if (at <= now || at > end)
+                        // Out on a trip then: a note of its own once it is home, while the moment is still open, unless its
+                        // coming home is a note already.
+                        var isOut = companion.HomeAt > at;
+                        if (isOut && home != null)
+                            continue;
+                        if (isOut)
+                            at = companion.HomeAt.Value;
+                        if (at <= now || at > end || at >= new DateTimeOffset(date + window.LateUntil, care.Offset))
                             continue;
                         if (care.IsAwayAt(at) || IsQuiet(care, preset, wake, at))
                             continue;
                         var key = (date, moment);
                         if (!planned.TryGetValue(key, out var entry))
                             entry = (at, new List<string>(), new List<CareTags>());
+                        else if (isOut)
+                            continue;
                         if (at < entry.At)
                             entry.At = at;
                         if (!entry.Names.Contains(companion.Name))
@@ -107,12 +133,16 @@ namespace BAIby.Simulation
 
             var reminders = planned
                 .Select(p => new Reminder(p.Value.At, p.Key.Moment, Phrase(p.Key.Moment, p.Value.Cores, p.Value.Names)))
-                .OrderBy(r => r.At)
                 .ToList();
+            if (home != null)
+                reminders.Add(home);
             // At most two a day, whatever mix of calendars the household keeps.
             return reminders
+                .OrderByDescending(r => r.IsTrip)
+                .ThenBy(r => r.At)
                 .GroupBy(r => r.At.ToOffset(companions[0].Care.Offset).Date)
                 .SelectMany(g => g.Take(MaxPerDay))
+                .OrderBy(r => r.At)
                 .ToList()
                 .AsReadOnly();
         }

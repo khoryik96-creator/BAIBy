@@ -212,6 +212,27 @@ namespace BAIby.Application
             return picked.AsReadOnly();
         }
 
+        // Whether a grown-up asked for a note when a pet is home from a trip (off by default). Saved only while on.
+        public bool TripReminder { get; private set; }
+
+        public HouseholdManifest WithTripReminder(bool on)
+        {
+            var copy = Copy();
+            copy.TripReminder = on;
+            return copy;
+        }
+
+        // Pet trips (docs/pet-trips.md): the trip under way, and the postcards, friends, places and passports so far. Saved
+        // once there is anything in it.
+        public TripBook Trips { get; private set; } = TripBook.Empty;
+
+        public HouseholdManifest WithTrips(TripBook trips)
+        {
+            var copy = Copy();
+            copy.Trips = trips ?? throw new ArgumentNullException(nameof(trips));
+            return copy;
+        }
+
         // The carer's signature on each pet's adoption certificate, by slot: strokes of points on a 100 x 40 pad,
         // "x,y;x,y|x,y;..." (at most MaxSignature characters). Saved while any are signed.
         public const int MaxSignature = 2400;
@@ -554,6 +575,8 @@ namespace BAIby.Application
                 Paths = Paths,
                 PetJourneys = PetJourneys,
                 Profiles = Profiles,
+                Trips = Trips,
+                TripReminder = TripReminder,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.

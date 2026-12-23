@@ -9,6 +9,7 @@ BAIby is a virtual baby raising game. The Android and iOS restart focuses on a c
 - [Nursery playtest checklist](docs/playtest.md)
 - [Interface style](docs/interface-style.md)
 - [Pet Wish gacha (proposal)](docs/gacha.md)
+- [Pet trips](docs/pet-trips.md)
 - [Original browser prototype](legacy/BAIby_v5.3.html) — download and open locally in a browser.
 
 Run the browser baseline and assembly checks with Node.js 22 using `node --test tests/*.test.mjs`.

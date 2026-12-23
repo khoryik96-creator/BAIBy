@@ -28,6 +28,12 @@ if (args.Length > 0 && args[0] == "bond")
     return;
 }
 
+if (args.Length > 0 && args[0] == "trips")
+{
+    TripChecks.Run();
+    return;
+}
+
 var start = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12));
 var newborn = game.Adopt("Mia", start);
@@ -986,6 +992,7 @@ JourneyChecks.Run();
 DreamHomeChecks.Run();
 NeighbourCatChecks.Run();
 PetWishChecks.Run();
+TripChecks.Run();
 ShelterChecks.Run();
 PremiumShopChecks.Run();
 Console.WriteLine("Simulation and wipe geometry checks passed.");
