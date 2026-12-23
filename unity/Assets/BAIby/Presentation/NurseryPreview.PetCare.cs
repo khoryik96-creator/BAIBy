@@ -10,12 +10,11 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // A pet with a care profile (the cat, care slice 7, and the hamster, P2) on screen: the nursery's care systems in the
-    // pet's room. The routine strip shows its windows (a cat's breakfast, play, dinner, nap and brush; a hamster's day
-    // nap, wheel, dinner and bedding), the header's condition chip its health,
-    // the care sheet gains a Photo tile and a Vet or Medicine tile and a Growth button, and the baby's sheets open in a
-    // pet mode: Routine (care style and Away mode), Growth (the projection, rhythm, Bond and Trust), the journal and
-    // the vet (Dr. Rosa). Mood and health speak in the bubble: restless (a hamster is fidgety), grumpy, sniffly, poorly, a
-    // shy skill. Copy stays warm: it says what helps and never blames. A hamster napping through the day is cosy and
+    // pet's room. The header's condition chip shows its health, the care sheet gains a Photo tile and a Vet or Medicine
+    // tile and a Growth button, and the baby's sheets open in a pet mode: Routine (today's windows: a cat's breakfast,
+    // play, dinner, nap and brush; a hamster's day nap, wheel, dinner and bedding; the care style and Away mode), Growth
+    // (the projection, rhythm, Bond and Trust), the journal and the vet (Dr. Rosa). Mood and health speak in the sheet's
+    // line: restless (a hamster is fidgety), grumpy, sniffly, poorly, a shy skill. Copy stays warm: it says what helps and never blames. A hamster napping through the day is cosy and
     // normal: the room peeks in quietly and the wheel waits for the evening. A dog (P3) has two walks (the morning one
     // waits kindly when school gets in the way), learns tricks through games of fetch, chews a slipper when the brush is
     // missed, is walked by a neighbour in Away mode, and greets the player with a welcome scaled to the time away. A fish
@@ -51,14 +50,10 @@ namespace BAIby.Presentation
 
         private PetPanel petPanel;
         private Button petRoutineButton;
-        private Text petRoutineLabel;
         private Button petGrowthButton;
         private Button petPhotoButton;
         private Text petPhotoLabel;
         private Button petHealthButton;
-        private Image petHealthIcon;
-        private Text petHealthTitle;
-        private Text petHealthCaption;
         private string petVetText;
         private PhotoMoment petMoment = PhotoMoment.Calm;
         private float petMomentAt = float.NegativeInfinity;
@@ -69,19 +64,19 @@ namespace BAIby.Presentation
         // rebuilt.
         private void BuildPetCareControls(RectTransform panel)
         {
-            petGrowthButton = CareTile("Pet growth", petVerbArea, "Growth", "Growth", FernSoft, () => ShowPetPanel(PetPanel.Growth));
+            petGrowthButton = CareTile("Pet growth", petVerbArea, "Growth", "Sprout", () => ShowPetPanel(PetPanel.Growth));
             petGrowthButton.gameObject.SetActive(false);
-            petRoutineButton = CareTile("Pet routine", petVerbArea, "Routine", "Routine", Butter, () => ShowPetPanel(PetPanel.Routine));
-            petRoutineLabel = petRoutineButton.GetComponentInChildren<Text>();
+            petRoutineButton = CareTile("Pet routine", petVerbArea, "Routine", "Clock", () => ShowPetPanel(PetPanel.Routine));
+            TileDetail("Pet Routine Next", petRoutineButton);
             petRoutineButton.gameObject.SetActive(false);
-            petDecorButton = CareTile("Pet decor", petVerbArea, "Room", "Decor", Sky, OpenDecor);
-            petShopButton = CareTile("Pet shop", petVerbArea, "Shop", "Shop", Butter, OpenShop);
-            petArcadeButton = CareTile("Pet arcade", petVerbArea, "Arcade", "Star", Butter, ShowArcade);
-            petUpgradesButton = CareTile("Pet upgrades", petVerbArea, "Upgrades", "Plus", Lilac, ShowUpgrades);
-            petTricksButton = CareTile("Pet tricks", petVerbArea, "Tricks", "Paw", Lilac, OpenTricks);
+            petDecorButton = CareTile("Pet decor", petVerbArea, "Room", "Roller", OpenDecor);
+            petShopButton = CareTile("Pet shop", petVerbArea, "Shop", "Bag", ShowShop);
+            petArcadeButton = CareTile("Pet arcade", petVerbArea, "Arcade", "Arcade", ShowArcade);
+            petUpgradesButton = CareTile("Pet upgrades", petVerbArea, "Upgrades", "Hammer", ShowUpgrades);
+            petTricksButton = CareTile("Pet tricks", petVerbArea, "Tricks", "Hoop", OpenTricks);
             petTricksButton.gameObject.SetActive(false);
             Tab(petTricksButton, RoomTab.Grow);
-            petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "Wand", Peach, () => ShowWish());
+            petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "WishCapsule", () => ShowWish());
             Tab(petWishButton, RoomTab.Play);
             Tab(petUpgradesButton, RoomTab.Grow);
             Tab(petArcadeButton, RoomTab.Play);
@@ -90,8 +85,8 @@ namespace BAIby.Presentation
             Tab(petNextDay, RoomTab.Grow);
             Tab(petDecorButton, RoomTab.Style);
             Tab(petShopButton, RoomTab.Style);
-            petTabBar = new TabBar("Pet Tabs", panel, PickRoomTab);
-            petTabBar.Show(roomTab);
+            petTabBar = new TabBar("Pet Tabs", panel, RoomTabs, tab => PickRoomTab((RoomTab)tab));
+            petTabBar.Show((int)roomTab);
         }
 
         // The Photo tile and the Vet or Medicine tile after the species' verbs, for a species with a care profile.
@@ -103,24 +98,12 @@ namespace BAIby.Presentation
             if (PetCareProfile.For(species) == null)
                 return;
 
-            petPhotoButton = CareTile("Take a pet photo", petVerbArea, "Photo", "Photo", Mist, TakePetPhoto);
+            petPhotoButton = CareTile("Take a pet photo", petVerbArea, "Photo", "Camera", TakePetPhoto);
             Tab(petPhotoButton, RoomTab.Play);
             petPhotoLabel = petPhotoButton.GetComponentInChildren<Text>();
             BuildPetTrimTile(species);
-            petHealthButton = CareTile("Vet", petVerbArea, "Vet", "Doctor", Sky, UsePetHealthAction);
-            petHealthIcon = petHealthButton.transform.Find("Badge/Icon").GetComponent<Image>();
-            petHealthTitle = petHealthButton.GetComponentInChildren<Text>();
-            // Fixed bands from the bottom so the caption reads on compact tiles, as on the baby's Doctor tile.
-            petHealthTitle.rectTransform.anchorMin = Vector2.zero;
-            petHealthTitle.rectTransform.anchorMax = Vector2.right;
-            petHealthTitle.rectTransform.offsetMin = new Vector2(6, 27);
-            petHealthTitle.rectTransform.offsetMax = new Vector2(-6, 54);
-            FitText(petHealthTitle, 17, 24);
-            // Two lines of caption under a smaller disc.
-            petHealthButton.GetComponent<TileDisc>().Reserve = 58;
-            petHealthCaption = Label("Pet Health Caption", petHealthButton.transform, "", 19, Muted, TextAnchor.MiddleCenter,
-                new Vector2(6, 2), Vector2.right, new Vector2(-6, 28));
-            FitText(petHealthCaption, 14, 19);
+            petHealthButton = CareTile("Vet", petVerbArea, "Vet", "DoctorKit", UsePetHealthAction);
+            TileDetail("Pet Health Caption", petHealthButton);
             petHealthButton.gameObject.SetActive(false);
         }
 
@@ -141,21 +124,20 @@ namespace BAIby.Presentation
                 OpenBabyJournal();
         }
 
-        // Which of the shared sheets is open in the pet's room (the others stay closed), and the routine strip.
+        // Which of the shared sheets is open in the pet's room (the others stay closed). Outside it the nursery sees to them
+        // (UpdatePanelVisibility), but Tricks is the pet's alone.
         private void ApplyPetPanels()
         {
+            var cared = view == HouseholdView.PetRoom && FindCompanion(petSlot)?.PetSession?.HasCare == true;
+            tricksPanel?.Root.SetActive(cared && petPanel == PetPanel.Tricks);
             if (view != HouseholdView.PetRoom || routine == null)
                 return;
 
-            var cared = FindCompanion(petSlot)?.PetSession?.HasCare == true;
             decor.Root.SetActive(petPanel == PetPanel.Decor);
             routine.Root.SetActive(cared && petPanel == PetPanel.Routine);
             development.Root.SetActive(cared && petPanel == PetPanel.Growth);
             journal.Root.SetActive(cared && petPanel == PetPanel.Journal);
             doctor.Root.SetActive(cared && petPanel == PetPanel.Vet);
-            tricksPanel?.Root.SetActive(cared && petPanel == PetPanel.Tricks);
-            routineStripWanted = cared && (petPanel == PetPanel.Care || petPanel == PetPanel.Routine);
-            UpdateRoutineEntry();
         }
 
         private void ShowPetPanel(PetPanel next)
@@ -206,7 +188,7 @@ namespace BAIby.Presentation
                         PetPanel.Growth or PetPanel.Journal => petGrowthButton,
                         PetPanel.Decor => petDecorButton,
                         PetPanel.Tricks => petTricksButton,
-                        PetPanel.Routine => routineStripFits ? routineStrip.Open : (Selectable)petRoutineButton,
+                        PetPanel.Routine => petRoutineButton,
                         PetPanel.Vet when petHealthButton != null && petHealthButton.gameObject.activeSelf &&
                             petHealthButton.interactable => petHealthButton,
                         _ => null,
@@ -223,8 +205,8 @@ namespace BAIby.Presentation
             var session = companion.PetSession;
             var state = companion.PetState;
             var cared = session.HasCare;
-            if (petGrowthButton != null)
-                petGrowthButton.gameObject.SetActive(cared);
+            petGrowthButton.gameObject.SetActive(cared);
+            petRoutineButton.gameObject.SetActive(cared);
             if (petTricksButton != null)
                 petTricksButton.gameObject.SetActive(cared && PetProfile.HasTricks(state.Species));
             if (!cared)
@@ -235,17 +217,7 @@ namespace BAIby.Presentation
 
             var care = state.Care;
             var resting = household.IsResting(petSlot);
-            var chip = ChipFor(care, session.MedicineCourse, true);
-            conditionChip.gameObject.SetActive(chip.Text != null);
-            favorite.gameObject.SetActive(chip.Text == null);
-            if (chip.Text != null)
-            {
-                conditionChipLabel.text = chip.Text;
-                conditionChip.color = chip.Background;
-                conditionChipLabel.color = chip.Ink;
-                conditionIcon.color = chip.Ink;
-            }
-
+            ShowHealthChip(ChipFor(care, session.MedicineCourse, true));
             if (petHealthButton != null)
             {
                 var vet = session.CanVisitVet;
@@ -254,23 +226,17 @@ namespace BAIby.Presentation
                 if (vet)
                 {
                     petHealthButton.name = "Vet";
-                    petHealthTitle.text = "Vet";
-                    petHealthCaption.text = "Free visit";
+                    SetTile(petHealthButton, "Vet", "DoctorKit", "Free visit");
                     petHealthButton.interactable = !resting;
-                    petHealthButton.image.color = Sky;
-                    petHealthIcon.sprite = Icon("Doctor");
                 }
                 else if (recovering)
                 {
                     var medicine = session.Medicine;
                     petHealthButton.name = "Pet medicine";
-                    petHealthTitle.text = "Medicine";
-                    petHealthCaption.text = medicine == MedicineState.Ready ? "Ready now"
-                        : medicine == MedicineState.GivenThisMeal ? "Given · next meal" : "At " + NextPetMeal(session);
+                    SetTile(petHealthButton, "Medicine", "Medicine", medicine == MedicineState.Ready ? "Ready now"
+                        : medicine == MedicineState.GivenThisMeal ? "Next meal" : "At " + NextPetMeal(session));
                     // Always tappable: outside a meal the tap says when the next dose can go in (a greyed tile read as broken).
                     petHealthButton.interactable = !resting;
-                    petHealthButton.image.color = FernSoft;
-                    petHealthIcon.sprite = Icon("Medicine");
                 }
             }
 
@@ -575,8 +541,6 @@ namespace BAIby.Presentation
             return earned ? $"{longest} cared-for days in a row! {state.Name}'s journal has a new sticker." : null;
         }
 
-        // " · Restless" (a hamster is " · Fidgety") or " · Grumpy" beside the Bond tier, while it lasts; a hamster napping
-        // through the day shows " · Napping".
         // What the pet's health, mood, a shy skill, the rug and Away mode ask for, or null.
         private static string DescribePetCondition(PetState state)
         {
@@ -1005,30 +969,6 @@ namespace BAIby.Presentation
                 default:
                     return null;
             }
-        }
-
-        // Home's mood line for a pet on the care ladder, or null for the usual needs line.
-        private static string CareMoodLine(PetState state)
-        {
-            var care = state.Care;
-            if (care == null)
-                return null;
-            if (care.IsAway)
-                return "Fine while you're away";
-            if (care.Condition == CareCondition.Sick)
-                return "Feeling poorly · the vet can help";
-            if (care.Mood == CareMood.Upset)
-                return state.Species == Species.Fish ? "A little sulky" : state.Species == Species.Rabbit ? "Thumping a little"
-                    : "A little grumpy";
-            if (care.Mood == CareMood.Fussy)
-                return state.Species == Species.Hamster ? "A bit fidgety" : state.Species == Species.Fish ? "A bit skittish"
-                    : state.Species == Species.Rabbit ? "A bit twitchy" : "A bit restless";
-            if (care.Condition == CareCondition.UnderTheWeather)
-                return "A bit under the weather";
-            if (care.Condition == CareCondition.Recovering)
-                return "Getting better";
-            // A hamster's day nap is no care to give: PetMoodLine says it calmly.
-            return state.ShySkill != MotorSkill.None ? "A bit shy today" : null;
         }
     }
 }

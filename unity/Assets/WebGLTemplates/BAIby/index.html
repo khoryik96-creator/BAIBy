@@ -3,14 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff1dc">
   <title>BAIby Nursery</title>
-  <link rel="icon" href="data:,">
+  <!-- The logo's "B" block. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-56 -56 112 122'%3E%3Crect x='-54' y='-45' width='108' height='108' rx='28' fill='%234a2f22'/%3E%3Crect x='-50.8' y='-50.8' width='101.6' height='101.6' rx='24.6' fill='%23ff9aae' stroke='%234a2f22' stroke-width='6.4'/%3E%3Cpath fill='%234a2f22' d='M5 -6.3V5H-14V-6.3ZM-.7 5 -.3 -3.7Q7.9 -3.7 13.2 -1.9Q18.6 -.2 21.3 3.1Q24 6.5 24 11.4Q24 20.4 17.2 24.9Q10.3 29.3 -2.3 29.3Q-4.4 29.3 -7.4 29.1Q-10.3 28.9 -13.4 28.4Q-16.4 27.9 -18.9 27Q-24 25 -24 20.2V-22.9Q-24 -24.9 -22.9 -25.9Q-21.8 -27 -20.1 -27.6Q-16.9 -28.7 -12.2 -29.2Q-7.4 -29.8 -2.5 -29.8Q9.2 -29.8 15.7 -25.7Q22.1 -21.7 22.1 -13.5Q22.1 -8.9 19.3 -5.8Q16.4 -2.7 11.3 -1.2Q6.1 .4 -1 .4L-1.6 -6.3Q2.4 -6.3 4.2 -7.8Q6 -9.2 6 -12.1Q6 -14.6 3.9 -16.1Q1.8 -17.6 -2.3 -17.6Q-3.7 -17.6 -5.5 -17.5Q-7.3 -17.4 -8.3 -17.2V16.3Q-7 16.6 -4.9 16.8Q-2.9 16.9 -1.1 16.9Q2.6 16.9 5 15.4Q7.5 13.9 7.5 10.6Q7.5 7.6 5.4 6.3Q3.3 5 -.7 5Z'/%3E%3C/svg%3E">
+  <link rel="preload" href="Nunito.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    /* The game's own look (docs/interface-style.md): cream ground, ink outlines, a lip under what can be pressed. */
+    :root {
+      --cream: #fff1dc;
+      --paper: #fffbf3;
+      --ink: #4a2f22;
+      --fern: #8cd17d;
+    }
+
+    /* The Latin letters of Assets/Resources/BAIby/Fonts/Nunito-ExtraBold.ttf (OFL-Nunito.txt). */
+    @font-face {
+      font-family: Nunito;
+      font-weight: 800;
+      src: url("Nunito.woff2") format("woff2");
+    }
+
     html, body {
       box-sizing: border-box;
       margin: 0;
       height: 100%;
-      background: #e0e8d9;
+      background: var(--cream);
     }
 
     body {
@@ -19,21 +37,24 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
         env(safe-area-inset-bottom) env(safe-area-inset-left);
       height: 100dvh;
-      color: #2b332c;
-      font: 1rem system-ui, sans-serif;
+      color: var(--ink);
+      font: 800 1.125rem Nunito, ui-rounded, system-ui, sans-serif;
     }
 
+    /* In a wide window the game is a column with an outline down both sides. */
     main {
       position: relative;
       width: min(100%, 640px);
       min-height: 0;
-      background: #aebcab;
+      background: var(--cream);
+      box-shadow: 0 0 0 3px var(--ink);
     }
 
     canvas {
       display: block;
       width: 100%;
       height: 100%;
+      outline: none;
       touch-action: none;
     }
 
@@ -42,15 +63,75 @@
       inset: 0;
       display: grid;
       place-content: center;
-      gap: .75rem;
+      justify-items: center;
+      gap: 1rem;
       padding: 1rem;
       text-align: center;
-      background: #e0e8d9;
+      background: var(--cream);
+    }
+
+    #unity-loading-bar.done {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s, visibility 0s .25s;
+    }
+
+    /* The game's name in toy blocks, as on its first screen, taking turns to hop while it loads. */
+    .logo {
+      width: min(20rem, 82vw);
+      overflow: visible;
+    }
+
+    .logo g g {
+      animation: hop 1.8s calc(var(--turn) * .14s) ease-in-out infinite;
+    }
+
+    .failed .logo g g {
+      animation: none;
+    }
+
+    @keyframes hop {
+      0%, 36%, 100% { transform: none; }
+      16% { transform: translateY(-20px); }
+      28% { transform: translateY(3px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo g g { animation: none; }
     }
 
     progress {
-      width: min(15rem, 68vw);
-      accent-color: #3a5946;
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      width: min(15rem, 62vw);
+      height: 1.375rem;
+      border: 3px solid var(--ink);
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    progress::-webkit-progress-bar { background: var(--paper); }
+    progress::-webkit-progress-value { background: var(--fern); transition: width .3s; }
+    progress::-moz-progress-bar { background: var(--fern); }
+
+    button {
+      min-height: 3rem;
+      margin-bottom: 5px;
+      padding: 0 1.75rem;
+      border: 3px solid var(--ink);
+      border-radius: 1.125rem;
+      box-shadow: 0 5px 0 var(--ink);
+      background: var(--fern);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--ink);
     }
   </style>
 </head>
@@ -58,8 +139,38 @@
   <main>
     <canvas id="unity-canvas" aria-label="BAIby nursery game" tabindex="0"></canvas>
     <div id="unity-loading-bar" role="status">
+      <!-- The blocks of NurseryPreview.AdoptPages.cs (Logo), their letters from Baloo2-ExtraBold.ttf (OFL-Baloo2.txt). -->
+      <svg class="logo" viewBox="-296 -70 592 146" role="img" aria-label="BAIby">
+        <defs>
+          <g id="block">
+            <rect x="-54" y="-44.8" width="108" height="108" rx="27.7" fill="#4a2f22"/>
+            <rect x="-50.8" y="-50.8" width="101.6" height="101.6" rx="24.5" stroke="#4a2f22" stroke-width="6.4"/>
+          </g>
+        </defs>
+        <g transform="translate(-232 0) rotate(6)"><g style="--turn: 0">
+          <use href="#block" fill="#ff9aae"/>
+          <path fill="#4a2f22" d="M5 -6.3V5H-14V-6.3ZM-.7 5 -.3 -3.7Q7.9 -3.7 13.2 -1.9Q18.6 -.2 21.3 3.1Q24 6.5 24 11.4Q24 20.4 17.2 24.9Q10.3 29.3 -2.3 29.3Q-4.4 29.3 -7.4 29.1Q-10.3 28.9 -13.4 28.4Q-16.4 27.9 -18.9 27Q-24 25 -24 20.2V-22.9Q-24 -24.9 -22.9 -25.9Q-21.8 -27 -20.1 -27.6Q-16.9 -28.7 -12.2 -29.2Q-7.4 -29.8 -2.5 -29.8Q9.2 -29.8 15.7 -25.7Q22.1 -21.7 22.1 -13.5Q22.1 -8.9 19.3 -5.8Q16.4 -2.7 11.3 -1.2Q6.1 .4 -1 .4L-1.6 -6.3Q2.4 -6.3 4.2 -7.8Q6 -9.2 6 -12.1Q6 -14.6 3.9 -16.1Q1.8 -17.6 -2.3 -17.6Q-3.7 -17.6 -5.5 -17.5Q-7.3 -17.4 -8.3 -17.2V16.3Q-7 16.6 -4.9 16.8Q-2.9 16.9 -1.1 16.9Q2.6 16.9 5 15.4Q7.5 13.9 7.5 10.6Q7.5 7.6 5.4 6.3Q3.3 5 -.7 5Z"/>
+        </g></g>
+        <g transform="translate(-116 -8) rotate(-4)"><g style="--turn: 1">
+          <use href="#block" fill="#ffcf4a"/>
+          <path fill="#4a2f22" d="M.3 -14.6H-.2Q-1.1 -12 -2.1 -9Q-3.1 -5.9 -4.2 -2.5Q-5.3 .8 -6.3 4.4L-8.4 14.9Q-8.9 16.7 -9.3 18.5Q-9.7 20.2 -10.2 21.8Q-10.6 23.4 -11 24.9Q-11.3 26.3 -11.7 27.7Q-12.9 28.1 -14.4 28.5Q-15.8 28.8 -17.9 28.8Q-22.5 28.8 -24.8 27.2Q-27.1 25.6 -27.1 22.7Q-27.1 21.4 -26.8 20.1Q-26.4 18.9 -25.9 17.1Q-25.2 14.1 -23.7 9.5Q-22.2 4.8 -20.4 -.6Q-18.6 -6 -16.8 -11.2Q-15 -16.4 -13.5 -20.5Q-12.1 -24.6 -11.3 -26.5Q-9.7 -27.4 -6.5 -28.3Q-3.3 -29.1 -.1 -29.1Q4.5 -29.1 8.1 -27.8Q11.7 -26.4 12.6 -23.5Q14.3 -18.8 16.2 -12.4Q18.1 -6.1 20.1 .8Q22 7.7 23.9 14.2Q25.7 20.7 27.1 25.9Q26 27.1 23.8 27.9Q21.6 28.7 18.5 28.7Q14 28.7 12.2 27.2Q10.5 25.7 9.7 22.5L7.3 13.7L5.5 4.2Q4.6 .6 3.7 -2.8Q2.7 -6.1 1.9 -9.1Q1.1 -12.1 .3 -14.6ZM-15.3 16.2 -8.9 3.7H11.4L13.4 16.2Z"/>
+        </g></g>
+        <g transform="translate(0 3) rotate(3)"><g style="--turn: 2">
+          <use href="#block" fill="#ffcf4a"/>
+          <path fill="#4a2f22" d="M-8.1 -13H8.1V27.7Q7.1 28 4.9 28.3Q2.8 28.6 .6 28.6Q-4.2 28.6 -6.1 26.8Q-8.1 25.1 -8.1 20.9ZM8.1 8.3H-8.1V-28.4Q-7 -28.6 -4.8 -28.9Q-2.6 -29.2 -.6 -29.2Q4 -29.2 6.1 -27.6Q8.1 -26.1 8.1 -21.5Z"/>
+        </g></g>
+        <g transform="translate(116 -5) rotate(-6)"><g style="--turn: 3">
+          <use href="#block" fill="#8cd17d"/>
+          <path fill="#4a2f22" d="M1.4 -18.5Q7.5 -18.5 12.5 -15.8Q17.5 -13.1 20.4 -7.9Q23.3 -2.6 23.3 5.2Q23.3 12.8 20.2 18.3Q17.1 23.7 11.5 26.5Q5.9 29.3 -1.7 29.3Q-7.8 29.3 -12.1 27.8Q-16.3 26.3 -19.3 24.3Q-21.2 22.9 -22.3 21.1Q-23.3 19.2 -23.3 16.9V-11.9H-7.7V15.5Q-6.7 16.1 -5.3 16.5Q-3.8 16.9 -1.9 16.9Q2.3 16.9 4.8 13.9Q7.3 10.9 7.3 5.2Q7.3 -.7 4.9 -3.5Q2.5 -6.2 -1.5 -6.2Q-4.3 -6.2 -6.4 -5.2Q-8.5 -4.2 -10.1 -3V-15.6Q-8 -16.7 -5 -17.6Q-2.1 -18.5 1.4 -18.5ZM-7.6 -8.1H-23.3V-32.4Q-22.3 -32.7 -20.4 -33Q-18.5 -33.3 -16.3 -33.3Q-11.7 -33.3 -9.7 -31.7Q-7.6 -30.2 -7.6 -25.9Z"/>
+        </g></g>
+        <g transform="translate(232 1) rotate(5)"><g style="--turn: 4">
+          <use href="#block" fill="#9bd7ff"/>
+          <path fill="#4a2f22" transform="translate(0 -9)" d="M-13.4 16.4Q-14.8 13.2 -16.4 9.1Q-18 5 -19.7 -.8Q-21.4 -6.6 -23.4 -14.8Q-22.1 -16.1 -20 -17Q-17.8 -18 -15.2 -18Q-12 -18 -9.8 -16.7Q-7.7 -15.3 -6.7 -11.6Q-4.9 -5.2 -3 1.2Q-1.2 7.5 .6 13.8H1Q2.4 9.5 3.9 4.4Q5.3 -.6 6.6 -6Q7.8 -11.3 8.6 -16.3Q10.2 -17.1 11.9 -17.6Q13.5 -18 15.4 -18Q18.6 -18 21 -16.6Q23.4 -15.2 23.4 -11.8Q23.4 -8.9 22.7 -5Q21.9 -1.1 20.7 3.2Q19.4 7.6 17.7 12Q16 16.4 14.2 20.4Q12.3 24.4 10.5 27.6Q5.3 36.6 .9 40.9Q-3.6 45.3 -8.1 45.3Q-11.8 45.3 -14.3 43Q-16.8 40.7 -17.2 37Q-15.3 35.3 -13.3 33.4Q-11.3 31.4 -9.5 29.2Q-7.6 27.1 -6.1 25Q-7.7 24.5 -9.5 22.8Q-11.3 21.1 -13.4 16.4Z"/>
+        </g></g>
+      </svg>
       <span id="unity-status">Opening the nursery…</span>
       <progress id="unity-progress" max="1" value="0" aria-label="Loading progress"></progress>
+      <button id="unity-retry" type="button" hidden>Try again</button>
     </div>
   </main>
   <script>
@@ -67,6 +178,7 @@
     const loading = document.querySelector("#unity-loading-bar");
     const progress = document.querySelector("#unity-progress");
     const status = document.querySelector("#unity-status");
+    const retry = document.querySelector("#unity-retry");
     const build = "Build/";
     const config = {
       dataUrl: build + "{{{ DATA_FILENAME }}}",
@@ -82,15 +194,19 @@
 
     function showFailure(error) {
       console.error(error);
-      status.textContent = "The nursery couldn't open. Reload to try again.";
+      status.textContent = "The nursery couldn't open.";
       progress.hidden = true;
+      retry.hidden = false;
+      loading.classList.add("failed");
     }
+
+    retry.onclick = () => location.reload();
 
     const script = document.createElement("script");
     script.src = build + "{{{ LOADER_FILENAME }}}";
     script.onload = () => {
       createUnityInstance(canvas, config, value => { progress.value = value; }).then(() => {
-        loading.style.display = "none";
+        loading.classList.add("done");
       }).catch(showFailure);
     };
     script.onerror = showFailure;

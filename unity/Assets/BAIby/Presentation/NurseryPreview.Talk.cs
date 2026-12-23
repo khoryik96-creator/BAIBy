@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // Talk time (docs/care-and-growth.md, First words and Talk time): a Talk tile in the care sheet once First words are
-    // reached opens a sheet of feeling chips. When a grown-up allows typing (Grown-ups, behind the parental gate), a
+    // reached opens a sheet of feelings, each with its face. When a grown-up allows typing (Grown-ups, behind the parental gate), a
     // field "Tell Mia more…" sits at the top of the sheet, above the chips, so it stays clear of the on-screen keyboard
     // as far as WebGL allows; on a phone the sheet lifts while the field is focused and the stage keeps the baby above it.
     //
@@ -145,14 +145,16 @@ namespace BAIby.Presentation
             talk.Lift(lift);
         }
 
-        // The Talk sheet: the heading and Done, an optional field with Send, eight feeling chips in two rows, and the
-        // little one's words (or the safety message) under them.
+        // The Talk sheet: an optional field with Send, eight feelings in two rows, and the little one's words (or the safety
+        // message) under them.
         private sealed class TalkPanel
         {
-            public const float Height = 420;
+            public const float Height = 588;
             // The field row, from the content's bottom.
-            public const float FieldBottom = Height - 152;
-            private const float FieldTop = Height - 80;
+            public const float FieldBottom = Height - 172;
+            private const float ChipsTop = 188;
+            private const float ChipHeight = 138;
+            private const float ChipsBottom = ChipsTop + 2 * ChipHeight + 14;
 
             private readonly RectTransform root;
             private readonly Text heading;
@@ -175,87 +177,68 @@ namespace BAIby.Presentation
             {
                 Root = content.parent.gameObject;
                 root = (RectTransform)content.parent;
-                heading = SheetHeading("Talk Heading", content, "Talk time", Height);
-                Done = SheetClose("Close talk", "Done", content, Height, close);
+                (heading, Done) = SheetTitle("Talk Heading", content, "Talk time", "Close talk", close);
 
                 // The field first, near the top of the sheet.
-                var box = Box("Talk Field", content, Vector2.zero, new Vector2(0.74f, 0), new Vector2(3, FieldBottom),
-                    new Vector2(-3, FieldTop));
+                var box = Box("Talk Field", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(box, 0, 0.76f, 92, 172, 3, 8);
                 field = box.gameObject.AddComponent<InputField>();
                 field.targetGraphic = TextField(box);
                 field.characterLimit = TalkRules.MaxTyped;
                 field.lineType = InputField.LineType.SingleLine;
-                field.textComponent = Label("Talk Typed", box, "", 26, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(22, 0), Vector2.one, new Vector2(-22, 0), FontStyle.Bold);
-                field.placeholder = Label("Talk Placeholder", box, "Tell your little one more…", 26, Secondary,
-                    TextAnchor.MiddleLeft, new Vector2(22, 0), Vector2.one, new Vector2(-22, 0));
-                FitText((Text)field.placeholder, 18, 26);
+                field.textComponent = Label("Talk Typed", box, "", 28, Ink, TextAnchor.MiddleLeft,
+                    new Vector2(24, 0), Vector2.one, new Vector2(-24, 0), FontStyle.Bold);
+                field.placeholder = Label("Talk Placeholder", box, "Tell your little one more…", 28, Secondary,
+                    TextAnchor.MiddleLeft, new Vector2(24, 0), Vector2.one, new Vector2(-24, 0));
+                FitText((Text)field.placeholder, 20, 28);
                 field.onEndEdit.AddListener(_ =>
                 {
                     if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
                         sendTyped();
                 });
-                send = ActionButton("Talk send", content, 0.74f, 1, FieldBottom, FieldTop, sendTyped, Fern, Color.white);
+                send = ActionButton("Talk send", content, 0, 1, 0, 0, sendTyped, Fern, Ink);
+                PlaceFromTop((RectTransform)send.transform, 0.76f, 1, 92, 172, 4, 3);
                 send.GetComponentInChildren<Text>().text = "Send";
-                hint = Label("Talk Hint", content, "", 23, Secondary, TextAnchor.MiddleLeft,
-                    new Vector2(0, FieldBottom), Vector2.right, new Vector2(0, FieldTop));
-                FitText(hint, 16, 23);
+                hint = Label("Talk Hint", content, "", 27, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(hint, 20, 27);
+                PlaceFromTop(hint.rectTransform, 0, 1, 92, 172, 4, 4);
 
-                chips = Box("Talk Chips", content, Vector2.zero, Vector2.right, new Vector2(0, 88), new Vector2(0, FieldBottom - 12));
+                chips = Box("Talk Chips", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(chips, 0, 1, ChipsTop, ChipsBottom);
                 for (var i = 0; i < ChipOrder.Length; i++)
                 {
                     var feeling = ChipOrder[i];
-                    var row = i / 4;
                     var column = i % 4;
-                    var button = ActionButton("Feeling " + feeling, chips, column / 4f, (column + 1) / 4f, 0, 0,
-                        () => chip(feeling), ChipTint(feeling), Ink);
-                    var rect = (RectTransform)button.transform;
-                    rect.anchorMin = new Vector2(column / 4f, row == 0 ? 0.5f : 0);
-                    rect.anchorMax = new Vector2((column + 1) / 4f, row == 0 ? 1 : 0.5f);
-                    rect.offsetMin = new Vector2(5, row == 0 ? 6 : 0);
-                    rect.offsetMax = new Vector2(-5, row == 0 ? 0 : -6);
-                    SoftShapes.Pill(button.image);
-                    var label = button.GetComponentInChildren<Text>();
-                    label.text = feeling.ToString();
-                    FitText(label, 17, 25);
+                    var tile = CareTile("Feeling " + feeling, chips, feeling.ToString(), "Feeling" + feeling, () => chip(feeling));
+                    var top = i / 4 * (ChipHeight + 14);
+                    PlaceFromTop((RectTransform)tile.transform, column / 4f, (column + 1) / 4f, top, top + ChipHeight,
+                        column == 0 ? 3 : 7, column == 3 ? 3 : 7);
+                    tile.GetComponent<TileFace>().Fit(147, ChipHeight);
                     if (i == 0)
-                        FirstChip = button;
+                        FirstChip = tile;
                 }
 
                 // The little one's words, or a note.
-                var card = Box("Talk Reply Card", content, Vector2.zero, Vector2.right, Vector2.zero, new Vector2(0, 78));
+                var card = Box("Talk Reply Card", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(card, 0, 1, ChipsBottom + 14, Height);
                 replyCard = Surface(card, Mist);
-                SoftShapes.Radius(replyCard, Px(16));
-                replyName = Label("Talk Reply Name", card, "", 20, Muted, TextAnchor.MiddleLeft,
-                    new Vector2(20, 44), Vector2.one, new Vector2(-20, -4), FontStyle.Bold);
-                FitText(replyName, 15, 20);
-                reply = Label("Talk Reply", card, "", 26, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(20, 6), new Vector2(1, 0), new Vector2(-20, 48), FontStyle.Bold);
-                FitText(reply, 17, 26);
+                SoftShapes.Radius(replyCard, Px(18));
+                replyName = Label("Talk Reply Name", card, "", 24, Secondary, TextAnchor.LowerLeft,
+                    new Vector2(22, 0), Vector2.one, new Vector2(-22, -6), FontStyle.Bold);
+                replyName.rectTransform.anchorMin = new Vector2(0, 0.6f);
+                reply = Label("Talk Reply", card, "", 29, Ink, TextAnchor.MiddleLeft,
+                    new Vector2(22, 6), new Vector2(1, 0.64f), new Vector2(-22, 0), FontStyle.Bold);
+                FitText(reply, 21, 29);
 
                 // The safety message takes the chips' place.
-                safety = Label("Talk Safety", content, "", 27, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(0, 0), Vector2.right, new Vector2(0, FieldBottom - 12), FontStyle.Bold);
+                safety = Label("Talk Safety", content, "", 29, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
                 safety.horizontalOverflow = HorizontalWrapMode.Wrap;
-                FitText(safety, 18, 27);
+                FitText(safety, 21, 29);
+                PlaceFromTop(safety.rectTransform, 0, 1, ChipsTop, Height, 4, 4);
                 safety.gameObject.SetActive(false);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
-            }
-
-            // Pastel tints, one per feeling; ink text on each.
-            private static Color ChipTint(Feeling feeling)
-            {
-                switch (feeling)
-                {
-                    case Feeling.Happy: return Butter;
-                    case Feeling.Sad: return Sky;
-                    case Feeling.Worried: return Lilac;
-                    case Feeling.Angry: return Blush;
-                    case Feeling.Tired: return Mist;
-                    case Feeling.Proud: return Mint;
-                    case Feeling.Lonely: return FernSoft;
-                    default: return Peach;
-                }
             }
 
             // A fresh sheet: chips, the field when typing is allowed (empty), and a quiet line.

@@ -29,27 +29,24 @@ namespace BAIby.Presentation
 
         private void BuildRoomPanels()
         {
-            gate = new GatePanel(Tray("Parental Gate Panel", false, 420), CancelGate, SubmitGate);
-            moreRooms = new MoreRoomsPanel(Tray("More Rooms Panel", false, 400), ShowHome, ToggleTestRooms);
+            gate = new GatePanel(Tray("Parental Gate Panel", false, GatePanel.Height), CancelGate, SubmitGate);
+            moreRooms = new MoreRoomsPanel(Tray("More Rooms Panel", false, 420), ShowHome, ToggleTestRooms);
             settings = new SettingsPanel(Tray("Household Settings Panel", false, SettingsPanel.Height), ShowHome, RestorePurchases,
                 ShowPremium, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel,
                 ToggleTeenCrush);
-            helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, 590), ShowSettings, ToggleHelper, ToggleTestHelpers);
+            helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, HelpersPanel.Height), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
             BuildGoalsPanel();
             BuildArcade();
             BuildUpgrades();
-            BuildWish();
-            BuildJourney();
-            BuildShopPanel();
-            BuildPremiumPanel();
+            BuildOfferSheet();
             BuildMiniGamePanel();
             BuildTricksPanel();
             BuildLifeEventPanel();
             remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,
                 (look, stage, rest) => nursery.PhotoSprite(ShownLook(look), stage, rest));
-            wakePanel = new WakePanel(Tray("Wake Panel", false, 360), ShowHome, ConfirmWake);
+            wakePanel = new WakePanel(Tray("Wake Panel", false, 360), ShowHome, ConfirmWake, CompanionPortrait);
         }
 
         private void ApplyRoomPanels()
@@ -63,9 +60,10 @@ namespace BAIby.Presentation
             goalsPanel.Root.SetActive(view == HouseholdView.Goals);
             arcade.Root.SetActive(view == HouseholdView.Arcade);
             upgradesPanel.Root.SetActive(view == HouseholdView.Upgrades);
-            journeyPanel.Root.SetActive(view == HouseholdView.Badges);
-            shopPanel.Root.SetActive(view == HouseholdView.Shop);
-            premiumPanel.Root.SetActive(view == HouseholdView.Premium);
+            journeyPanel.Root.SetActive(PageShown(HouseholdView.Badges));
+            shopPanel.Root.SetActive(PageShown(HouseholdView.Shop));
+            premiumPanel.Root.SetActive(PageShown(HouseholdView.Premium));
+            offerSheet.Root.SetActive(view == HouseholdView.Offer);
             journal.Root.SetActive(view == HouseholdView.Journal);
             wakePanel.Root.SetActive(view == HouseholdView.Wake);
         }
@@ -82,10 +80,13 @@ namespace BAIby.Presentation
                 case HouseholdView.Looks: return looksPanel.Feedback;
                 case HouseholdView.Reminders: return remindersPanel.Feedback;
                 case HouseholdView.Shop: return shopPanel.Feedback;
+                case HouseholdView.Wish:
+                    return wishMode == WishMode.Shortlist ? wishPicker.Feedback
+                        : wishMode == WishMode.Reveal ? wishReveal.Line : wishHome.Feedback;
                 case HouseholdView.Upgrades: return upgradesPanel.Feedback;
                 case HouseholdView.Badges: return journeyPanel.Feedback;
                 case HouseholdView.Premium: return premiumPanel.Feedback;
-                case HouseholdView.Journal: return journal.Feedback;
+                case HouseholdView.Offer: return offerSheet.Feedback;
                 case HouseholdView.Wake: return wakePanel.Feedback;
                 case HouseholdView.Choose: return choice.Feedback;
                 case HouseholdView.PetAdoption: return petAdoption.Feedback;
@@ -139,6 +140,13 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Looks:
                     looksPanel.Show(Owned, playtest);
+                    break;
+                case HouseholdView.Premium:
+                    premiumPanel.Refresh(Owned);
+                    break;
+                case HouseholdView.Offer:
+                    premiumPanel.Refresh(Owned);
+                    offerSheet.Show(offerSheet.Offer, Owned, household.PetCatalog, playtest);
                     break;
                 case HouseholdView.PetAdoption:
                     // A grant or refund can lock or unlock a premium breed in the picker.
@@ -370,33 +378,14 @@ namespace BAIby.Presentation
             public MoreRoomsPanel(RectTransform content, Action close, Action toggleRooms)
             {
                 Root = content.parent.gameObject;
-                heading = Label("More Rooms Heading", content, "More rooms", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 14, 76);
-                Close = ActionButton("Close more rooms", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0.73f, 1, 16, 76, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
-
-                detail = Label("More Rooms Detail", content, "", 23, Ink, TextAnchor.UpperLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                detail.resizeTextForBestFit = true;
-                detail.resizeTextMinSize = 16;
-                detail.resizeTextMaxSize = 23;
-                PlaceFromTop(detail.rectTransform, 0, 1, 88, 206);
-
-                toggle = ActionButton("Playtest rooms toggle", content, 0, 1, 0, 0, toggleRooms, Fern, Color.white);
+                (heading, Close) = SheetTitle("More Rooms Heading", content, "More rooms", "Close more rooms", close);
+                detail = SheetNote("More Rooms Detail", content, 84, 226);
+                detail.alignment = TextAnchor.UpperLeft;
+                toggle = ActionButton("Playtest rooms toggle", content, 0, 1, 0, 0, toggleRooms, Fern, Ink);
                 toggleLabel = toggle.GetComponentInChildren<Text>();
-                PlaceFromTop((RectTransform)toggle.transform, 0, 1, 218, 300, 3, 3);
-                SoftShapes.Round(toggle.image, 1f);
-                SoftShapes.Lift(toggle.gameObject);
-
-                Feedback = Label("More Rooms Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                Feedback.resizeTextForBestFit = true;
-                Feedback.resizeTextMinSize = 15;
-                Feedback.resizeTextMaxSize = 21;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, 312, 384);
+                PlaceFromTop((RectTransform)toggle.transform, 0, 1, 236, 324, 3, 3);
+                Feedback = SheetNote("More Rooms Feedback", content, 338, 400);
+                SetSheetHeight(content, 400);
                 Root.SetActive(false);
             }
 
@@ -416,134 +405,97 @@ namespace BAIby.Presentation
 
                 var owned = playtest.Owns(ProductIds.HomeRooms2);
                 heading.text = "Playtest unlocks";
-                detail.text = $"This test build has no shop, and nothing is bought. Your home has {household.Capacity} rooms. " +
-                    "Add or remove the two extra rooms to try the household and resting flow.";
+                detail.text = $"Your home has {household.Capacity} rooms. In this test build two more are free: add them to try a bigger " +
+                    "family, or remove them to see who rests.";
                 toggleLabel.text = owned ? "Remove test rooms" : "Add 2 test rooms";
             }
         }
 
+        // Grown-ups: the shop, helpers, looks and reminders as tiles, then the switches.
         private sealed class SettingsPanel
         {
-            public const float Height = 596;
+            public const float Height = 700;
+            private const float TilesTop = 132;
+            private const float TileHeight = 158;
+            private const float RowsTop = TilesTop + TileHeight + 26;
 
+            private readonly RectTransform content;
             private readonly Text detail;
-            private readonly Text typingLabel;
-            private readonly Text crushLabel;
+            private readonly ListRow typing;
+            private readonly ListRow crush;
+            private readonly ListRow developer;
+            private readonly Button restore;
 
             public GameObject Root { get; }
             public Button Close { get; }
             public Text Feedback { get; }
 
-            private readonly Button developer;
-            private readonly Text developerLabel;
-
             public SettingsPanel(RectTransform content, Action close, Action restore, Action moreRooms, Action toggleDeveloper,
                 Action helpers, Action toggleTyping, Action looks, Action reminders, Action toggleCrush)
             {
+                this.content = content;
                 Root = content.parent.gameObject;
-                var heading = Label("Settings Heading", content, "For grown-ups", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 14, 76);
-                Close = ActionButton("Close settings", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0.73f, 1, 16, 76, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
+                Close = SheetTitle("Settings Heading", content, "For grown-ups", "Close settings", close).Close;
+                detail = SheetNote("Settings Detail", content, 76, 122);
 
-                detail = Label("Settings Detail", content, "", 23, Ink, TextAnchor.UpperLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                detail.resizeTextForBestFit = true;
-                detail.resizeTextMinSize = 16;
-                detail.resizeTextMaxSize = 23;
-                PlaceFromTop(detail.rectTransform, 0, 1, 88, 200);
-
-                var restoreButton = ActionButton("Restore purchases", content, 0, 0.5f, 0, 0, restore, Fern, Color.white);
-                PlaceFromTop((RectTransform)restoreButton.transform, 0, 0.5f, 208, 284, 3, 3);
-                var roomsButton = ActionButton("Settings more rooms", content, 0.5f, 1, 0, 0, moreRooms, Mist, Ink);
-                // Every paid item in one place: a helper for each bar, rooms, breeds and looks.
-                roomsButton.GetComponentInChildren<Text>().text = "Premium shop";
-                PlaceFromTop((RectTransform)roomsButton.transform, 0.5f, 1, 208, 284, 3, 3);
-                // Switch each owned helper on or off for the household; nothing here sells them.
-                var helpersButton = ActionButton("Settings helpers", content, 0, 1 / 3f, 0, 0, helpers, Mist, Ink);
-                helpersButton.GetComponentInChildren<Text>().text = "Helpers";
-                PlaceFromTop((RectTransform)helpersButton.transform, 0, 1 / 3f, 292, 368, 3, 3);
-                // The look packs, room themes and pet wear, with what is inside each; nothing here sells them either.
-                var looksButton = ActionButton("Settings looks", content, 1 / 3f, 2 / 3f, 0, 0, looks, Mist, Ink);
-                looksButton.GetComponentInChildren<Text>().text = "Looks & rooms";
-                PlaceFromTop((RectTransform)looksButton.transform, 1 / 3f, 2 / 3f, 292, 368, 3, 3);
-                // Opt-in reminders: off by default, at most two moments a day.
-                var remindersButton = ActionButton("Settings reminders", content, 2 / 3f, 1, 0, 0, reminders, Mist, Ink);
-                remindersButton.GetComponentInChildren<Text>().text = "Reminders";
-                PlaceFromTop((RectTransform)remindersButton.transform, 2 / 3f, 1, 292, 368, 3, 3);
-                foreach (var button in new[] { restoreButton, roomsButton, helpersButton, looksButton, remindersButton })
+                // Every paid item in one place, each owned helper's switch, the look packs, and opt-in reminders.
+                var tiles = new[]
                 {
-                    var label = button.GetComponentInChildren<Text>();
-                    label.resizeTextForBestFit = true;
-                    label.resizeTextMinSize = 16;
-                    label.resizeTextMaxSize = 25;
-                    SoftShapes.Round(button.image, 1f);
-                    SoftShapes.Lift(button.gameObject);
+                    CareTile("Settings more rooms", content, "Shop", "Bag", moreRooms),
+                    CareTile("Settings helpers", content, "Helpers", "Robot", helpers),
+                    CareTile("Settings looks", content, "Looks", "Onesie", looks),
+                    CareTile("Settings reminders", content, "Notes", "Bell", reminders),
+                };
+                for (var i = 0; i < tiles.Length; i++)
+                {
+                    PlaceFromTop((RectTransform)tiles[i].transform, i / 4f, (i + 1) / 4f, TilesTop, TilesTop + TileHeight,
+                        i == 0 ? 3 : 7, i == 3 ? 3 : 7);
+                    tiles[i].GetComponent<TileFace>().Fit(147, TileHeight);
                 }
 
                 // Talk time: children may type a few words (off by default). The words are never saved.
-                var typing = ActionButton("Settings talk typing", content, 0, 0.5f, 0, 0, toggleTyping, Paper, Ink);
-                typingLabel = typing.GetComponentInChildren<Text>();
-                typingLabel.resizeTextForBestFit = true;
-                typingLabel.resizeTextMinSize = 13;
-                typingLabel.resizeTextMaxSize = 21;
-                PlaceFromTop((RectTransform)typing.transform, 0, 0.5f, 376, 446, 3, 3);
-                SoftShapes.Round(typing.image, 1f);
-
+                typing = new ListRow("Settings talk typing", content, "Talk", "Talk time typing", "Children can type a few words",
+                    toggleTyping, RowEnd.Switch);
                 // Teens: the optional first-crush storyline (off by default; a shy crush and one dance, nothing more).
-                var crush = ActionButton("Settings teen crush", content, 0.5f, 1, 0, 0, toggleCrush, Paper, Ink);
-                crushLabel = crush.GetComponentInChildren<Text>();
-                crushLabel.resizeTextForBestFit = true;
-                crushLabel.resizeTextMinSize = 13;
-                crushLabel.resizeTextMaxSize = 21;
-                PlaceFromTop((RectTransform)crush.transform, 0.5f, 1, 376, 446, 3, 3);
-                SoftShapes.Round(crush.image, 1f);
-
-                // Developer mode: test builds only (the button stays hidden when there is no playtest toggle).
-                developer = ActionButton("Developer mode", content, 0, 1, 0, 0, toggleDeveloper, Paper, Ink);
-                developerLabel = developer.GetComponentInChildren<Text>();
-                developerLabel.resizeTextForBestFit = true;
-                developerLabel.resizeTextMinSize = 16;
-                developerLabel.resizeTextMaxSize = 24;
-                PlaceFromTop((RectTransform)developer.transform, 0, 1, 454, 524, 3, 3);
-                SoftShapes.Round(developer.image, 1f);
-                developer.gameObject.SetActive(false);
-
-                Feedback = Label("Settings Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                Feedback.resizeTextForBestFit = true;
-                Feedback.resizeTextMinSize = 15;
-                Feedback.resizeTextMaxSize = 21;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, 530, 592);
+                crush = new ListRow("Settings teen crush", content, "Heart", "Teen first crush", "A shy crush and one dance",
+                    toggleCrush, RowEnd.Switch);
+                // Developer mode: test builds only (the row stays hidden when there is no playtest toggle).
+                developer = new ListRow("Developer mode", content, "Gear", "Developer mode", "Everything open, and Next day",
+                    toggleDeveloper, RowEnd.Switch);
+                this.restore = ActionButton("Restore purchases", content, 0, 1, 0, 0, restore, Paper, Ink);
+                Feedback = SheetNote("Settings Feedback", content, 0, 60);
                 Root.SetActive(false);
             }
 
             public void Show(HouseholdSession household, bool playtestOn, IPlaytestUnlocks playtest)
             {
-                developer.gameObject.SetActive(playtest != null);
+                typing.SetSwitch(household.TalkTyping);
+                crush.SetSwitch(household.TeenCrush);
+                developer.Button.gameObject.SetActive(playtest != null);
                 if (playtest != null)
-                    developerLabel.text = playtest.DeveloperMode
-                        ? "Developer mode: on · tap to turn off"
-                        : "Developer mode: off · unlock everything";
+                    developer.SetSwitch(playtest.DeveloperMode);
+                var top = RowsTop;
+                foreach (var row in new[] { typing, crush, developer })
+                {
+                    if (!row.Button.gameObject.activeSelf)
+                        continue;
+                    row.Place(top);
+                    top += ListRow.Step;
+                }
+
+                PlaceFromTop((RectTransform)restore.transform, 0, 1, top + 2, top + 78, 3, 3);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, top + 88, top + 148, 4, 4);
+                SetSheetHeight(content, top + 148);
                 Feedback.text = string.Empty;
-                typingLabel.text = household.TalkTyping
-                    ? "Talk time typing: on"
-                    : "Talk time typing: off";
-                crushLabel.text = household.TeenCrush ? "Teen first crush: on" : "Teen first crush: off";
-                var rooms = $"Your home has {household.Capacity} rooms.";
-                if (household.HasResting)
-                    rooms += " Little ones beyond them are resting and safe, and their needs don't drop.";
-                if (playtestOn)
-                    rooms += " Playtest unlocks are on.";
-                detail.text = rooms + " Restore Purchases brings back anything bought on this account.";
+                detail.text = household.HasResting
+                    ? $"{household.Capacity} rooms. The others are resting, safe and sound."
+                    : $"Your home has {household.Capacity} rooms." + (playtestOn ? " Playtest unlocks are on." : string.Empty);
             }
         }
 
         private sealed partial class JournalPanel
         {
+            private readonly RectTransform content;
             private readonly Text heading;
             private readonly Text state;
             private readonly Text age;
@@ -561,96 +513,71 @@ namespace BAIby.Presentation
 
             public JournalPanel(RectTransform content, Action close, Func<BabyAppearance, int, bool, Sprite> photoSprite)
             {
+                this.content = content;
                 Root = content.parent.gameObject;
                 this.photoSprite = photoSprite;
-                heading = Line("Journal Heading", content, 38, 0.72f, 6, 66, FontStyle.Bold);
-                Close = ActionButton("Close journal", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                Close.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)Close.transform, 0.73f, 1, 10, 66, 3, 3);
-                SoftShapes.Round(Close.image, 1f);
-
-                state = Line("Journal Status", content, 21, 1, 70, 100);
-                state.color = Secondary;
+                (heading, Close) = SheetTitle("Journal Heading", content, "", "Close journal", close);
+                state = SheetNote("Journal Status", content, 84, 120);
                 // A pet's journal is a page of lines; a baby's has tabs and pages (NurseryPreview.Journal.cs).
                 var lines = Box("Journal Pet Lines", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 petLines = lines.gameObject;
-                age = Line("Journal Age", lines, 23, 1, 112, 146);
-                Line("Journal Milestones", lines, 30, 1, 150, 186, FontStyle.Bold).text = "Milestones";
-                sitting = Line("Journal Sitting", lines, 22, 1, 188, 218);
-                crawling = Line("Journal Crawling", lines, 22, 1, 218, 248);
-                walking = Line("Journal Walking", lines, 22, 1, 248, 278);
-                Line("Journal Interests", lines, 30, 1, 282, 318, FontStyle.Bold).text = "Interests";
-                favoriteToy = Line("Journal Favorite Toy", lines, 22, 1, 320, 350);
-                stories = Line("Journal Stories", lines, 22, 1, 350, 380);
-                blocks = Line("Journal Blocks", lines, 22, 1, 380, 410);
-                connection = Line("Journal Bond", lines, 23, 1, 414, 448, FontStyle.Bold);
+                age = Line("Journal Age", lines, 27, 118, 152);
+                Line("Journal Milestones", lines, 34, 156, 200, FontStyle.Bold).text = "Milestones";
+                sitting = Line("Journal Sitting", lines, 26, 200, 234);
+                crawling = Line("Journal Crawling", lines, 26, 234, 268);
+                walking = Line("Journal Walking", lines, 26, 268, 302);
+                Line("Journal Interests", lines, 34, 306, 350, FontStyle.Bold).text = "Interests";
+                favoriteToy = Line("Journal Favorite Toy", lines, 26, 350, 384);
+                stories = Line("Journal Stories", lines, 26, 384, 418);
+                blocks = Line("Journal Blocks", lines, 26, 418, 452);
+                connection = Line("Journal Bond", lines, 27, 452, 490, FontStyle.Bold);
                 connection.color = FernDeep;
-                Feedback = Line("Journal Feedback", content, 19, 1, 448, 468);
+                Feedback = SheetNote("Journal Feedback", content, PetHeight - 30, PetHeight);
                 BuildPages(content);
                 Root.SetActive(false);
             }
 
-            private static Text Line(string name, Transform content, int size, float right, float top, float bottom,
+            private static Text Line(string name, Transform content, int size, float top, float bottom,
                 FontStyle weight = FontStyle.Normal)
             {
                 var text = Label(name, content, "", size, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, weight);
-                text.resizeTextForBestFit = true;
-                text.resizeTextMinSize = Math.Max(14, size - 8);
-                text.resizeTextMaxSize = size;
-                PlaceFromTop(text.rectTransform, 0, right, top, bottom);
+                FitText(text, 20, size);
+                PlaceFromTop(text.rectTransform, 0, 1, top, bottom, 4, 4);
                 return text;
             }
         }
 
         private sealed class WakePanel
         {
-            private const float RowHeight = 92;
-            private const float ChoicesTop = 168;
+            private const float ChoicesTop = 190;
 
-            private readonly RectTransform tray;
+            private readonly RectTransform content;
             private readonly RectTransform choices;
             private readonly Text heading;
             private readonly Text detail;
             private readonly Button keepResting;
             private readonly Action<int> choose;
+            private readonly Func<HouseholdCompanion, Sprite> portrait;
 
             public GameObject Root { get; }
             public Text Feedback { get; }
 
-            public WakePanel(RectTransform content, Action cancel, Action<int> choose)
+            public WakePanel(RectTransform content, Action cancel, Action<int> choose, Func<HouseholdCompanion, Sprite> portrait)
             {
+                this.content = content;
                 this.choose = choose;
-                tray = (RectTransform)content.parent;
-                Root = tray.gameObject;
-                heading = Label("Wake Heading", content, "", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                heading.resizeTextForBestFit = true;
-                heading.resizeTextMinSize = 24;
-                heading.resizeTextMaxSize = 38;
-                PlaceFromTop(heading.rectTransform, 0, 1, 12, 66);
-                detail = Label("Wake Detail", content, "", 22, Ink, TextAnchor.UpperLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                detail.resizeTextForBestFit = true;
-                detail.resizeTextMinSize = 15;
-                detail.resizeTextMaxSize = 22;
-                PlaceFromTop(detail.rectTransform, 0, 1, 70, 160);
+                this.portrait = portrait;
+                Root = content.parent.gameObject;
+                (heading, keepResting) = SheetTitle("Wake Heading", content, "", "Keep resting", cancel);
+                detail = SheetNote("Wake Detail", content, 80, 180);
+                detail.alignment = TextAnchor.UpperLeft;
                 choices = Box("Wake Choices", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-
-                keepResting = ActionButton("Keep resting", content, 0, 1, 0, 0, cancel, Mist, Ink);
-                keepResting.GetComponentInChildren<Text>().text = "Not now";
-                SoftShapes.Round(keepResting.image, 1f);
-
-                Feedback = Label("Wake Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                Feedback.resizeTextForBestFit = true;
-                Feedback.resizeTextMinSize = 15;
-                Feedback.resizeTextMaxSize = 21;
+                Feedback = SheetNote("Wake Feedback", content, 0, 44);
                 Root.SetActive(false);
             }
 
-            // Lists the awake companions, two to a row, so the player chooses who rests. Returns the button
-            // to focus.
+            // Lists the awake companions, so the player chooses who rests. Returns the button to focus.
             public Button Ask(string name, int capacity, IReadOnlyList<HouseholdCompanion> awake)
             {
                 for (var i = choices.childCount - 1; i >= 0; i--)
@@ -664,34 +591,23 @@ namespace BAIby.Presentation
                 Feedback.text = string.Empty;
                 heading.text = $"Wake {name}?";
                 detail.text = $"Your home has {capacity} rooms. Who would like a rest instead? " +
-                    "Resting little ones are safe, and their needs don't drop while they rest.";
+                    "Resting little ones are safe, and their needs don't drop.";
 
                 for (var i = 0; i < awake.Count; i++)
                 {
-                    var companion = awake[i];
-                    var column = i % 2;
-                    var top = ChoicesTop + i / 2 * RowHeight;
-                    var label = companion.Name;
-                    var slot = companion.Slot;
-                    var button = ActionButton(label == null ? $"Rest slot {slot} instead" : $"Rest {label} instead",
-                        choices, 0, 1, 0, 0, () => choose(slot), Lilac, Ink);
-                    var text = button.GetComponentInChildren<Text>();
-                    text.text = label == null ? "The unopened save rests" : $"{label} rests";
-                    text.resizeTextForBestFit = true;
-                    text.resizeTextMinSize = 15;
-                    text.resizeTextMaxSize = 24;
-                    PlaceFromTop((RectTransform)button.transform, column * 0.5f, (column + 1) * 0.5f, top, top + RowHeight - 8, 3, 3);
-                    SoftShapes.Radius(button.image, Px(20));
+                    var slot = awake[i].Slot;
+                    var label = awake[i].Name;
+                    var row = new ListRow(label == null ? $"Rest slot {slot} instead" : $"Rest {label} instead", choices, "Moon",
+                        label == null ? "The unopened save rests" : $"{label} rests", string.Empty, () => choose(slot));
+                    if (portrait(awake[i]) is Sprite face)
+                        row.Art.sprite = face;
+                    row.Place(ChoicesTop + i * ListRow.Step);
                 }
 
                 SettleText(choices);
-                var rows = (awake.Count + 1) / 2;
-                var y = ChoicesTop + rows * RowHeight;
-                PlaceFromTop((RectTransform)keepResting.transform, 0, 1, y, y + 76, 3, 3);
-                y += 84;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, y, y + 44);
-                y += 52;
-                tray.offsetMax = new Vector2(tray.offsetMax.x, tray.offsetMin.y + y + SheetChrome);
+                var y = ChoicesTop + awake.Count * ListRow.Step;
+                PlaceFromTop(Feedback.rectTransform, 0, 1, y, y + 44, 4, 4);
+                SetSheetHeight(content, y + 44);
                 return keepResting;
             }
         }

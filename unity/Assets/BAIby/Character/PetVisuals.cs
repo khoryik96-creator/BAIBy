@@ -12,9 +12,9 @@ namespace BAIby.Character
     // pose is built when it is first needed, and decoded art is not kept between builds. Missing or
     // broken art logs a warning and shows a calm placeholder shape instead of the pet.
     //
-    // The health axis (care slice 7) shows as a small bubble over the pet, drawn from soft shapes like the baby's: a
-    // sniffle drop when it is under the weather, a thermometer when it is sick (it rests in its rest pose too), a capsule
-    // while it recovers. A shy skill (a setback) turns play (wand or wheel) into a quiet rest instead.
+    // The health axis (care slice 7) shows as a small bubble over the pet, the same as the baby's (HealthBubble): a drop
+    // when it is under the weather, a thermometer when it is sick (it rests in its rest pose too), the medicine while it
+    // recovers. A shy skill (a setback) turns play (wand or wheel) into a quiet rest instead.
     //
     // A dog (P3) trots on a walk, bounds after the ball, settles in its basket for a rest, and gives a reunion welcome:
     // happy bounces whose number and height grow with the time away (PetReunion).
@@ -52,6 +52,10 @@ namespace BAIby.Character
         // The dream home's gifts in the room (HomeProps).
         private HomeProps homeProps;
         private readonly List<Portrait> portraits = new List<Portrait>();
+        private static readonly Rect WholePicture = new Rect(0, 0, 1, 1);
+        // Of the portrait built last.
+        private Rect portraitBox = WholePicture;
+        private float portraitHead = 0.5f;
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
         private NurseryVisuals room;
@@ -62,6 +66,8 @@ namespace BAIby.Character
         private Sprite placeholder;
         private Texture2D decoder;
         private PetComposer composer;
+        // How light each dyed breed's fur is (PaletteDye.FurLight).
+        private readonly Dictionary<PetBreed, double> furLight = new Dictionary<PetBreed, double>();
         private string artFolder;
         private readonly Dictionary<string, bool> drawnArt = new Dictionary<string, bool>();
         private Look look;
@@ -149,14 +155,9 @@ namespace BAIby.Character
         private int reunionBounces;
         private float reunionHeight;
         private bool shy;
-        private Sprite disc;
-        private Transform badge;
-        private SpriteRenderer sniffle;
-        private SpriteRenderer thermometer;
-        private SpriteRenderer thermometerFill;
-        private SpriteRenderer thermometerBulb;
-        private SpriteRenderer capsuleWarm;
-        private SpriteRenderer capsuleLight;
+        private HealthBubble healthBubble;
+        // Which side of the pet the bubble is on: -1 its left, 1 its right, between them while it crosses over.
+        private float healthSide = -1;
         private readonly List<Object> habitatAssets = new List<Object>();
         private SpriteRenderer habitatBack;
         private SpriteRenderer habitatFront;
@@ -325,6 +326,14 @@ namespace BAIby.Character
                 return false;
             width = Mathf.Abs(b.Value.x - a.Value.x);
             return width > 1;
+        }
+
+        // How high on screen the floor is (pixels from the bottom), for what the interface stands beside the pet.
+        public bool TryGetFloorScreenY(out float y)
+        {
+            var floor = room == null || !gameObject.activeInHierarchy ? (Vector3?)null : room.ToScreen(new Vector3(0, floorY, 0));
+            y = floor.HasValue ? floor.Value.y : 0;
+            return floor.HasValue;
         }
 
         private readonly List<Bounds> standing = new List<Bounds>();
@@ -692,12 +701,8 @@ namespace BAIby.Character
                 DropQueuedMove();
             }
 
-            var shown = health != CareCondition.Well;
-            if (badge.gameObject.activeSelf != shown)
-                badge.gameObject.SetActive(shown);
-            sniffle.enabled = health == CareCondition.UnderTheWeather;
-            thermometer.enabled = thermometerFill.enabled = thermometerBulb.enabled = health == CareCondition.Sick;
-            capsuleWarm.enabled = capsuleLight.enabled = health == CareCondition.Recovering;
+            healthBubble.Show(health == CareCondition.UnderTheWeather ? 1 : 0, health == CareCondition.Sick ? 1 : 0,
+                health == CareCondition.Recovering ? 1 : 0);
         }
 
         // A short body cue for a care action. A nap blends into the rest pose for a while.
@@ -856,8 +861,7 @@ namespace BAIby.Character
                 }
             }
 
-            return eyes.TryGetValue(FaceKey(key, pose), out var box) ||
-                eyes.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out box) ? box : null;
+            return Measured(eyes, key, pose, out var box) ? box : null;
         }
 
         // The drawn mouth and nose for a pose (PetMouths), or null when they are not known (its faces then keep the
@@ -883,14 +887,20 @@ namespace BAIby.Character
                 }
             }
 
-            return mouths.TryGetValue(FaceKey(key, pose), out var spot) ||
-                mouths.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out spot)
-                ? spot : (PetMouths.Spot?)null;
+            return Measured(mouths, key, pose, out var spot) ? spot : (PetMouths.Spot?)null;
         }
 
-        // A face measured for one coat: "Species/Breed/Coat/Pose". Breeds whose coats are each drawn as a different cat (the
-        // street cats) list their eyes and mouths per coat; other breeds share one line for every coat.
-        private static string FaceKey(Look key, string pose) => PetEyes.Key(key.Species.ToString(), key.Breed + "/" + key.Coat, pose);
+        // What a list of faces has for a pose, the closest first: the grown-out coat's own drawing
+        // ("Species/Breed/Coat/Fur/Pose", where it was drawn a little elsewhere), one coat ("Species/Breed/Coat/Pose", for the
+        // street cats, each drawn as a different cat), or the breed ("Species/Breed/Pose").
+        private static bool Measured<T>(Dictionary<string, T> faces, Look key, string pose, out T found)
+        {
+            var species = key.Species.ToString();
+            var coat = key.Breed + "/" + key.DrawnCoat;
+            return key.Fur != CoatState.Neat && faces.TryGetValue(PetEyes.Key(species, coat + "/" + key.Fur, pose), out found) ||
+                faces.TryGetValue(PetEyes.Key(species, coat, pose), out found) ||
+                faces.TryGetValue(PetEyes.Key(species, key.Breed.ToString(), pose), out found);
+        }
 
         // Covers the drawn smile on each face that shows a feeling of its own, and lays that feeling's mouth under the
         // nose. The fur for the cover is read from the pose as drawn (pixels), before any face was painted.
@@ -1135,7 +1145,8 @@ namespace BAIby.Character
                 ReleaseBuildScratch();
             }
 
-            portraits.Insert(0, new Portrait(key, sprite, resting));
+            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, portraitBox, portraitHead)
+                : new Portrait(key, null, resting, WholePicture, 0.5f));
             while (portraits.Count > CachedPortraits)
             {
                 var evicted = portraits[portraits.Count - 1];
@@ -1146,11 +1157,28 @@ namespace BAIby.Character
             return sprite;
         }
 
-        public void ReleasePortraits()
+        // The part of a portrait its pet fills, as shares of the picture, and how far across its head is. Pets differ in how
+        // much air they have above their ears, so a card sizes them by this box rather than by the picture.
+        public (Rect Box, float Head) PortraitBox(Sprite portrait)
         {
-            foreach (var portrait in portraits)
-                DestroySprite(portrait.Sprite);
-            portraits.Clear();
+            if (portrait != null)
+                foreach (var known in portraits)
+                    if (known.Sprite == portrait)
+                        return (known.Box, known.Head);
+            return (WholePicture, 0.5f);
+        }
+
+        // Lets the portraits go, all but the ones still on screen.
+        public void ReleasePortraits(params Sprite[] keep)
+        {
+            for (var i = portraits.Count - 1; i >= 0; i--)
+            {
+                var sprite = portraits[i].Sprite;
+                if (sprite != null && System.Array.IndexOf(keep, sprite) >= 0)
+                    continue;
+                DestroySprite(sprite);
+                portraits.RemoveAt(i);
+            }
         }
 
         private void Build()
@@ -1171,7 +1199,7 @@ namespace BAIby.Character
             habitatBack.enabled = habitatFront.enabled = habitatHaze.enabled = habitatCastle.enabled = false;
             machines = new HelperMachines(transform, generatedAssets);
             homeProps = new HomeProps(transform, generatedAssets);
-            BuildBadge();
+            healthBubble = new HealthBubble("Pet", transform, 10, generatedAssets);
             catWalk = new CatWalk(this, transform, 1);
         }
 
@@ -1265,30 +1293,6 @@ namespace BAIby.Character
             habitatFor = null;
         }
 
-        // The health bubble, from soft discs: a white bubble with a sniffle drop, a thermometer or a capsule.
-        private void BuildBadge()
-        {
-            disc = Disc();
-            badge = new GameObject("Pet health badge").transform;
-            badge.SetParent(transform, false);
-            Part("Pet health bubble", new Color32(255, 255, 255, 235), 10, Vector2.zero, new Vector2(.62f, .56f));
-            sniffle = Part("Pet sniffle drop", new Color32(126, 176, 222, 255), 11, new Vector2(0, -.02f), new Vector2(.17f, .23f));
-            thermometer = Part("Pet thermometer", new Color32(236, 228, 222, 255), 11, new Vector2(0, .04f), new Vector2(.10f, .36f));
-            thermometerFill = Part("Pet thermometer fill", new Color32(226, 112, 112, 255), 12, new Vector2(0, -.02f), new Vector2(.05f, .22f));
-            thermometerBulb = Part("Pet thermometer bulb", new Color32(226, 112, 112, 255), 12, new Vector2(0, -.13f), new Vector2(.15f, .15f));
-            capsuleWarm = Part("Pet capsule warm", new Color32(232, 150, 111, 255), 11, new Vector2(-.06f, 0), new Vector2(.19f, .17f));
-            capsuleLight = Part("Pet capsule light", new Color32(251, 240, 207, 255), 12, new Vector2(.06f, 0), new Vector2(.19f, .17f));
-            badge.gameObject.SetActive(false);
-        }
-
-        private SpriteRenderer Part(string name, Color32 color, int order, Vector2 position, Vector2 size)
-        {
-            var part = AddLayer(badge, name, disc, color, order);
-            part.transform.localPosition = position;
-            part.transform.localScale = new Vector3(size.x, size.y, 1);
-            return part;
-        }
-
         private void EnsureSprites()
         {
             if (look == null)
@@ -1360,23 +1364,23 @@ namespace BAIby.Character
                 artFolder = DrawnPetArt.Root;
                 // A grown-out coat has its own drawing of the pose; the fur is then already grown (no fringe on top).
                 var groomed = key.Fur != CoatState.Neat &&
-                    Exists(DrawnPetArt.Root + DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose));
-                pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.Coat, key.Fur, pose)
-                    : DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, pose), width, height);
+                    Exists(DrawnPetArt.Root + DrawnPetArt.GroomPath(key.Species, key.Breed, key.DrawnCoat, key.Fur, pose));
+                pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.DrawnCoat, key.Fur, pose)
+                    : DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, pose), width, height);
                 drawnFur = groomed;
                 // The same pose with its eyes closed, for blinking (only the room's own awake pet).
                 if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
                 {
                     // The coat's own drawing of this pose with its eyes closed, if it has one (not for a grown-out coat,
                     // drawn apart).
-                    var closedPath = DrawnPetArt.ClosedPath(key.Species, key.Breed, key.Coat, pose);
+                    var closedPath = DrawnPetArt.ClosedPath(key.Species, key.Breed, key.DrawnCoat, pose);
                     var closed = !groomed && Exists(DrawnPetArt.Root + closedPath) ? LoadArt(closedPath, width, height) : null;
                     // And its eyes drawn for any feeling (a breed whose painted lids can't follow its face).
                     Dictionary<PetEyes.Face, byte[]> drawnFaces = null;
                     if (!groomed)
                         foreach (var face in FaceOrder)
                         {
-                            var facePath = DrawnPetArt.FacePath(key.Species, key.Breed, key.Coat, pose, face.ToString());
+                            var facePath = DrawnPetArt.FacePath(key.Species, key.Breed, key.DrawnCoat, pose, face.ToString());
                             if (face == PetEyes.Face.Closed || !Exists(DrawnPetArt.Root + facePath))
                                 continue;
                             if (drawnFaces == null)
@@ -1384,10 +1388,13 @@ namespace BAIby.Character
                             drawnFaces[face] = LoadArt(facePath, width, height);
                         }
                     faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder, closed, drawnFaces);
-                    // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
-                    if (MouthOf(key, pose) is PetMouths.Spot mouth)
-                        PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, box);
                 }
+
+                if (key.IsDyed)
+                    pixels = Dyed(pixels, faces, key, layout, pose, width, height);
+                // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
+                if (faces != null && MouthOf(key, pose) is PetMouths.Spot mouth)
+                    PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, EyesOf(key, pose));
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                 {
                     var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);
@@ -1453,6 +1460,12 @@ namespace BAIby.Character
                 awakeDrawnShare = DrawnShare(pixels, width, height);
             if (resting && owner == lookAssets)
                 restDrawn = DrawnBox(pixels, width, height);
+            if (owner == null)
+            {
+                portraitBox = DrawnBox(pixels, width, height);
+                portraitHead = HeadAcross(pixels, width, height, portraitBox);
+            }
+
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
         }
 
@@ -1494,6 +1507,27 @@ namespace BAIby.Character
                 (right + 1) / (float)width, (top + 1) / (float)height);
         }
 
+        // How far across the picture the head is: the middle of what is drawn in the top third of the pet's box.
+        private static float HeadAcross(byte[] pixels, int width, int height, Rect box)
+        {
+            int channels = AppearanceRecolor.Channels;
+            long sum = 0, count = 0;
+            int top = Mathf.Min(height, Mathf.RoundToInt(box.yMax * height));
+            for (int y = Mathf.Max(0, Mathf.RoundToInt((box.yMax - box.height * 0.34f) * height)); y < top; y++)
+            {
+                int row = y * width * channels;
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[row + x * channels + 3] <= 100)
+                        continue;
+                    sum += x;
+                    count++;
+                }
+            }
+
+            return count == 0 ? 0.5f : (sum / (float)count + 0.5f) / width;
+        }
+
         private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
         {
             int length = width * height * AppearanceRecolor.Channels;
@@ -1518,9 +1552,35 @@ namespace BAIby.Character
             return sprite;
         }
 
+        // A pose in its palette's colour (PaletteDye), and its faces with it.
+        private byte[] Dyed(byte[] pixels, byte[][] faces, Look key, PetLayout layout, string pose, int width, int height)
+        {
+            if (!furLight.TryGetValue(key.Breed, out var light))
+            {
+                layout.TryGetPoseSize(layout.ShownPose(key.Breed, "YoungAwake"), out var w, out var h);
+                light = PaletteDye.FurLight(LoadArt(DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, "YoungAwake"), w, h),
+                    key.Breed);
+                furLight[key.Breed] = light;
+            }
+
+            // A fish has no line in Eyes.txt: the middle of the eye it is known by stands in.
+            var eyes = EyesOf(key, pose);
+            if (eyes == null && StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var spot))
+            {
+                var reach = spot.z / 3;
+                eyes = new[] { new PetEyes.Box((int)(spot.x - reach), (int)(spot.y - reach), (int)(spot.x + reach), (int)(spot.y + reach)) };
+            }
+
+            var colour = PetPalette.FallbackCoat(key.Coat);
+            var dyed = PaletteDye.Dyed(pixels, width, height, key.Breed, colour, light, eyes, true);
+            for (var f = 0; faces != null && f < faces.Length; f++)
+                PaletteDye.DyeFace(faces[f], pixels, dyed, key.Breed, colour, light, FaceOrder[f] == PetEyes.Face.Excited);
+            return dyed;
+        }
+
         // Whether a breed and coat has hand-drawn poses (checked once per look and remembered).
         private bool HasDrawnArt(Look key) =>
-            Exists(DrawnPetArt.Root + DrawnPetArt.PosePath(key.Species, key.Breed, key.Coat, "YoungAwake"));
+            Exists(DrawnPetArt.Root + DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, "YoungAwake"));
 
         private bool HasDrawnWear(Look key, string pose) =>
             Exists(DrawnPetArt.Root + DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose));
@@ -2071,13 +2131,19 @@ namespace BAIby.Character
             shade.transform.localPosition = new Vector3(ground, floorY - .03f, 0);
             shade.transform.localScale = new Vector3(Mathf.Max(.4f, shadeWidth), .34f, 1);
 
-            // The health bubble floats above the pet's head, a little lower when it rests.
-            if (badge.gameObject.activeSelf)
+            // The health bubble floats above the pet's head, a little lower when it rests, on the side its words leave free
+            // (NurseryPreview.PlaceFeeling), and inside the room. With no space above, in a short window, it goes beside the head.
+            if (condition != CareCondition.Well)
             {
                 var height = PoseHeight() * scale * Mathf.Lerp(1f, .78f, resting);
                 var width = PoseWidth() * scale;
-                badge.localPosition = new Vector3(ground + width * .32f,
-                    floorY + lift + height + .18f + Mathf.Sin(now * 1.8f) * .03f, 0);
+                var reach = visibleWidth * .5f - HealthBubble.Reach;
+                healthSide = Mathf.MoveTowards(healthSide, ground > visibleWidth * .1f ? 1 : -1, Time.unscaledDeltaTime * 5);
+                var up = floorY + lift + height + .18f;
+                var lower = room == null ? 0 : Mathf.Max(0, up - room.HealthBubbleCeiling);
+                var aside = Mathf.Lerp(width * .32f, width * .5f + HealthBubble.Reach, lower / .3f);
+                healthBubble.Root.localPosition = new Vector3(Mathf.Clamp(ground + healthSide * aside, -reach, reach),
+                    up - lower + Mathf.Sin(now * 1.8f) * .03f, 0);
             }
         }
 
@@ -2992,33 +3058,6 @@ namespace BAIby.Character
             return awake.sprite == null ? 3f : awake.sprite.bounds.size.y;
         }
 
-        // A soft disc one unit across, centered, for the health bubble.
-        private Sprite Disc()
-        {
-            const int size = 48;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            texture.wrapMode = TextureWrapMode.Clamp;
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = (x + .5f) / size - .5f;
-                    float dy = (y + .5f) / size - .5f;
-                    float alpha = Mathf.Clamp01((.5f - Mathf.Sqrt(dx * dx + dy * dy)) * size);
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255));
-                }
-            }
-
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size, 0,
-                SpriteMeshType.FullRect, Vector4.zero, false);
-            generatedAssets.Add(sprite);
-            generatedAssets.Add(texture);
-            return sprite;
-        }
-
         private double RuntimeScale() => RuntimeScale(look?.Stage ?? PetStage.Young);
 
         private double RuntimeScale(PetStage stage)
@@ -3156,13 +3195,14 @@ namespace BAIby.Character
         // that has art, its accent and the stage.
         private sealed class Look : System.IEquatable<Look>
         {
-            private Look(Species species, PetBreed breed, PetCoat coat, PetAccessory accessory, Outfit accent, PetStage stage,
-                CoatState fur)
+            private Look(Species species, PetBreed breed, PetCoat coat, PetCoat drawnCoat, PetAccessory accessory, Outfit accent,
+                PetStage stage, CoatState fur)
             {
                 Fur = fur;
                 Species = species;
                 Breed = breed;
                 Coat = coat;
+                DrawnCoat = drawnCoat;
                 Accessory = accessory;
                 Accent = accent;
                 Stage = stage;
@@ -3171,6 +3211,9 @@ namespace BAIby.Character
             public Species Species { get; }
             public PetBreed Breed { get; }
             public PetCoat Coat { get; }
+            // The coat whose drawings it is made from: its own, or for a palette coat the one the dye goes over (PaletteDye).
+            public PetCoat DrawnCoat { get; }
+            public bool IsDyed => DrawnCoat != Coat;
             public PetAccessory Accessory { get; }
             public Outfit Accent { get; }
             public PetStage Stage { get; }
@@ -3180,14 +3223,16 @@ namespace BAIby.Character
             public static Look Of(PetAppearance appearance, PetCatalog catalog, PetStage stage, CoatState fur = CoatState.Neat)
             {
                 var coat = appearance.Coat;
+                var drawnCoat = coat;
                 var accessory = appearance.Accessory;
-                if (catalog.TryGet(appearance.Breed, out _))
+                if (catalog.TryGet(appearance.Breed, out var breed))
                 {
                     coat = catalog.EffectiveCoat(appearance);
+                    drawnCoat = Drops.IsPaletteCoat(coat) ? PaletteDye.Over(breed.Breed, breed.Coats) : coat;
                     accessory = catalog.EffectiveAccessory(appearance);
                 }
 
-                return new Look(appearance.Species, appearance.Breed, coat, accessory, appearance.AccessoryAccent, stage, fur);
+                return new Look(appearance.Species, appearance.Breed, coat, drawnCoat, accessory, appearance.AccessoryAccent, stage, fur);
             }
 
             public bool SameLook(Look other) =>
@@ -3204,16 +3249,21 @@ namespace BAIby.Character
 
         private readonly struct Portrait
         {
-            public Portrait(Look key, Sprite sprite, bool resting)
+            public Portrait(Look key, Sprite sprite, bool resting, Rect box, float head)
             {
                 Key = key;
                 Sprite = sprite;
                 Resting = resting;
+                Box = box;
+                Head = head;
             }
 
             public Look Key { get; }
             public Sprite Sprite { get; }
             public bool Resting { get; }
+            // The part of the picture the pet fills, and how far across its head is.
+            public Rect Box { get; }
+            public float Head { get; }
         }
     }
 }

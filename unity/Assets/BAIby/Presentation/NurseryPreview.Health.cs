@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The health axis on screen (care slice 3, docs/care-and-growth.md): a condition chip in the header card, a
+    // The health axis on screen (care slice 3, docs/care-and-growth.md): a condition chip under the name plate, a
     // Doctor or Medicine tile in the care sheet, and Dr. Lee's sheet with the three recovery steps. A cat (care slice 7)
     // shares the chip and the sheet, which becomes the vet's (Dr. Rosa) in the pet room. The baby's own
     // look (a paler tint, a droop, the bed and quilt, and a small bubble) comes from NurseryVisuals.SetCondition.
@@ -18,41 +18,25 @@ namespace BAIby.Presentation
         private Image conditionIcon;
         private Button previewDayButton;
         private Button healthButton;
-        private Image healthIcon;
-        private Text healthButtonTitle;
-        private Text healthButtonCaption;
         private DoctorPanel doctor;
 
         private void BuildHealth(RectTransform careSheet)
         {
-            // In the header card: on a second row under Style and Decor, or beside the name while another panel
-            // is open. The favourite toy steps aside while it shows.
-            var chip = Box("Condition Chip", headerCard, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
-            conditionChip = Surface(chip, Honey);
+            // Under the name plate (LayoutTopStack places it).
+            var chip = Box("Condition Chip", header.transform, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            conditionChip = Surface(chip, Butter);
             SoftShapes.Pill(conditionChip);
+            Edge(conditionChip);
             conditionIcon = IconAt("Condition Chip Icon", chip, "Thermometer", ButterInk, new Vector2(0, 0.5f),
-                new Vector2(16 + 15, 0), 30);
-            conditionChipLabel = Label("Condition Chip Label", chip, "", 24, Ink, TextAnchor.MiddleLeft,
-                new Vector2(56, 0), Vector2.one, new Vector2(-18, 0), FontStyle.Bold);
-            FitText(conditionChipLabel, 16, 24);
+                new Vector2(34, 0), 32);
+            conditionChipLabel = Label("Condition Chip Label", chip, "", 25, Ink, TextAnchor.MiddleLeft,
+                new Vector2(58, 0), Vector2.one, new Vector2(-18, 0), FontStyle.Bold);
+            FitText(conditionChipLabel, 20, 25);
             chip.gameObject.SetActive(false);
 
-            // A seventh tile, shown only when there is something to do for the baby's health; LayoutCareSheet puts
-            // it at the end of the second row, a little wider so its caption reads.
-            healthButton = CareTile("Doctor", careActions, "Doctor", "Doctor", FernSoft, UseHealthAction);
-            healthIcon = healthButton.transform.Find("Badge/Icon").GetComponent<Image>();
-            healthButtonTitle = healthButton.GetComponentInChildren<Text>();
-            // Fixed bands from the bottom so the caption reads on the compact (96-unit) tiles too.
-            healthButtonTitle.rectTransform.anchorMin = Vector2.zero;
-            healthButtonTitle.rectTransform.anchorMax = Vector2.right;
-            healthButtonTitle.rectTransform.offsetMin = new Vector2(6, 27);
-            healthButtonTitle.rectTransform.offsetMax = new Vector2(-6, 54);
-            FitText(healthButtonTitle, 17, 24);
-            // Two lines of caption under a smaller disc.
-            healthButton.GetComponent<TileDisc>().Reserve = 58;
-            healthButtonCaption = Label("Health Action Caption", healthButton.transform, "", 19, Muted, TextAnchor.MiddleCenter,
-                new Vector2(6, 2), Vector2.right, new Vector2(-6, 28));
-            FitText(healthButtonCaption, 14, 19);
+            // Shown only when there is something to do for the baby's health; then it leads the Care tab.
+            healthButton = CareTile("Doctor", careActions, "Doctor", "DoctorKit", UseHealthAction);
+            TileDetail("Health Action Caption", healthButton);
             healthButton.gameObject.SetActive(false);
             careTiles.Add(healthButton);
             BuildHaircutTile();
@@ -106,52 +90,52 @@ namespace BAIby.Presentation
         private void UpdateHealthControls(BabyState state, Reaction reaction, string reactionText)
         {
             var care = state.Care;
-            var chip = ChipFor(care, session.MedicineCourse, false);
-            conditionChip.gameObject.SetActive(chip.Text != null);
-            favorite.gameObject.SetActive(chip.Text == null);
-            if (chip.Text != null)
-            {
-                conditionChipLabel.text = chip.Text;
-                conditionChip.color = chip.Background;
-                conditionChipLabel.color = chip.Ink;
-                conditionIcon.color = chip.Ink;
-            }
-
+            ShowHealthChip(ChipFor(care, session.MedicineCourse, false));
             var doctorOffered = session.CanVisitDoctor;
             var recovering = care.Condition == CareCondition.Recovering;
             healthButton.gameObject.SetActive(doctorOffered || recovering);
             if (doctorOffered)
             {
                 healthButton.name = "Doctor";
-                healthButtonTitle.text = "Doctor";
-                healthButtonCaption.text = "Free visit";
-                healthButton.interactable = true;
-                healthButton.image.color = Sky;
-                healthIcon.sprite = Icon("Doctor");
+                SetTile(healthButton, "Doctor", "DoctorKit", "Free visit");
             }
             else if (recovering)
             {
-                var medicine = session.Medicine;
                 healthButton.name = "Medicine";
-                healthButtonTitle.text = "Medicine";
-                healthButtonCaption.text = MedicineCaption(medicine, state);
                 // Always tappable: outside a meal the tap says when the next dose can go in.
-                healthButton.interactable = true;
-                healthButton.image.color = FernSoft;
-                healthIcon.sprite = Icon("Medicine");
+                SetTile(healthButton, "Medicine", "Medicine", MedicineCaption(session.Medicine, state));
             }
 
             var doctorReaction = reaction == Reaction.DoctorVisited || reaction == Reaction.DoctorAllClear;
             doctor.UpdateDetails(state, doctorOffered, doctorReaction ? reactionText : null, session.MedicineCourse);
         }
 
-        // Other views share the header: the pet room shows its Bond in its own sheet.
+        // The chip that says how the little one's health is; none while it is well.
+        private void ShowHealthChip((string Text, Color Background, Color Ink) chip)
+        {
+            conditionChip.gameObject.SetActive(chip.Text != null);
+            if (chip.Text == null)
+                return;
+            conditionChipLabel.text = chip.Text;
+            conditionChip.color = chip.Background;
+            conditionChipLabel.color = chip.Ink;
+            conditionIcon.color = chip.Ink;
+        }
+
+        // Other views share the header.
         private void HideHealthChip()
         {
-            if (conditionChip == null)
-                return;
-            conditionChip.gameObject.SetActive(false);
-            favorite.gameObject.SetActive(true);
+            if (conditionChip != null)
+                conditionChip.gameObject.SetActive(false);
+        }
+
+        // A tile's name, picture and the line under it.
+        private static void SetTile(Button tile, string caption, string art, string detail)
+        {
+            var face = tile.GetComponent<TileFace>();
+            face.Caption.text = caption;
+            SetArt(face.Art, art);
+            face.Detail.text = detail;
         }
 
         private static (string Text, Color Background, Color Ink) ChipFor(CareRecord care, int course, bool pet)
@@ -172,7 +156,7 @@ namespace BAIby.Presentation
             switch (medicine)
             {
                 case MedicineState.Ready: return "Ready now";
-                case MedicineState.GivenThisMeal: return "Given · next meal";
+                case MedicineState.GivenThisMeal: return "Next meal";
                 default: return "At " + NextMeal(state);
             }
         }
@@ -229,14 +213,15 @@ namespace BAIby.Presentation
         // Dr. Lee's sheet: who and what, the three steps to well again, and Visit Dr. Lee.
         private sealed class DoctorPanel
         {
-            private const float Height = 378;
+            private const float Height = 452;
+            private const float Disc = 72;
+            private const float VisitTop = 376;
+            private const float VisitBottom = VisitTop + 88;
 
-            private readonly Image[] steps = new Image[3];
-            private readonly Text[] stepLabels = new Text[3];
-            private readonly Text doneLabel;
+            private readonly RectTransform content;
+            private readonly StepMark[] steps = new StepMark[3];
             private readonly Text heading;
             private readonly Text visitTitle;
-            private readonly Text visitDetails;
 
             public GameObject Root { get; }
             public Button Visit { get; }
@@ -246,58 +231,50 @@ namespace BAIby.Presentation
 
             public DoctorPanel(RectTransform content, Action close, Action visit)
             {
+                this.content = content;
                 Root = content.parent.gameObject;
-                var badge = Box("Doctor Badge", content, Vector2.zero, Vector2.zero,
-                    new Vector2(0, Height - 96), new Vector2(96, Height));
-                SoftShapes.Radius(Surface(badge, Sky), Px(18));
-                IconAt("Doctor Badge Icon", badge, "Doctor", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(28));
-                heading = Label("Doctor Heading", content, "Dr. Lee", 39, Ink, TextAnchor.MiddleLeft,
-                    new Vector2(116, Height - 48), new Vector2(0.73f, 0), new Vector2(0, Height - 2), FontStyle.Bold);
-                FitText(heading, 28, 39);
-                Feedback = Label("Doctor Feedback", content, "", 24, Secondary, TextAnchor.UpperLeft,
-                    new Vector2(116, Height - 100), new Vector2(0.73f, 0), new Vector2(0, Height - 50));
-                FitText(Feedback, 15, 24);
+                (heading, Done) = SheetTitle("Doctor Heading", content, "Dr. Lee", "Close doctor", close);
 
-                Done = SheetClose("Close doctor", "Not now", content, Height, close);
-                doneLabel = Done.GetComponentInChildren<Text>();
+                ArtAt("Doctor Art", content, "DoctorKit", new Vector2(0, 1), new Vector2(56, -148), 112);
+                Scene = Label("Doctor Scene", content, "", 27, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(Scene, 20, 27);
+                PlaceFromTop(Scene.rectTransform, 0, 1, 88, 208, 130, 0);
 
-                Scene = Label("Doctor Scene", content, "", 27, Hex(0x3F3A45), TextAnchor.MiddleLeft,
-                    new Vector2(0, 190), Vector2.right, new Vector2(0, Height - 108));
-                FitText(Scene, 18, 27);
-
-                var row = Box("Doctor Steps", content, Vector2.zero, Vector2.right, new Vector2(0, 104), new Vector2(0, 182));
-                string[] labels = { "Visit Dr. Lee", "Medicine at a meal", "Medicine at the next" };
+                var row = Box("Doctor Steps", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(row, 0, 1, 220, 220 + StepMark.Height(Disc));
+                StepLine("Doctor Line", row, Disc, 100);
                 for (var i = 0; i < steps.Length; i++)
                 {
-                    var step = Box("Doctor Step " + (i + 1), row, new Vector2(i / 3f, 0), new Vector2((i + 1) / 3f, 1),
-                        new Vector2(i == 0 ? 0 : 8, 0), new Vector2(i == 2 ? 0 : -8, 0));
-                    steps[i] = Surface(step, Mist);
-                    SoftShapes.Radius(steps[i], Px(16));
-                    var number = Label("Number", step, (i + 1).ToString(CultureInfo.InvariantCulture), 28, Ink,
-                        TextAnchor.MiddleCenter, new Vector2(4, 40), Vector2.one, new Vector2(-4, -4), FontStyle.Bold);
-                    SetRole(number, TextRole.Heading);
-                    IconAt("Finished", step, "Check", FernDeep, new Vector2(0.5f, 1), new Vector2(0, -22), 30)
-                        .gameObject.SetActive(false);
-                    stepLabels[i] =Label("Doctor Step Label " + (i + 1), step, labels[i], 22, Muted, TextAnchor.MiddleCenter,
-                        new Vector2(6, 6), Vector2.right, new Vector2(-6, 44), FontStyle.Bold);
-                    FitText(stepLabels[i], 14, 22);
+                    steps[i] = new StepMark("Doctor Step " + (i + 1), "Doctor Step Label " + (i + 1), "Doctor Step Note " + (i + 1),
+                        row, Disc);
+                    steps[i].Span(i, steps.Length);
+                    SetArt(steps[i].Art, i == 0 ? "DoctorKit" : "Medicine");
                 }
 
-                Visit = ActionButton("Visit Dr. Lee", content, 0, 1, 0, 94, visit, Fern, Color.white);
+                steps[1].Name.text = "Medicine";
+                steps[1].Note.text = "with a meal";
+
+                Visit = ActionButton("Visit Dr. Lee", content, 0, 1, 0, 0, visit, Fern, Ink);
                 Visit.name = "Visit doctor";
-                SoftShapes.Radius(Visit.image, Px(18));
+                PlaceFromTop((RectTransform)Visit.transform, 0, 1, VisitTop, VisitBottom, 3, 3);
                 visitTitle = Visit.GetComponentInChildren<Text>();
-                visitTitle.fontSize = 30;
-                visitTitle.rectTransform.offsetMin = new Vector2(12, 34);
-                visitTitle.rectTransform.offsetMax = new Vector2(-12, -6);
-                visitDetails = Label("Visit Dr. Lee Effects", Visit.transform, "Free  ·  Health +15  ·  A gentle check-up",
-                    20, new Color(1, 1, 1, 0.86f), TextAnchor.MiddleCenter, new Vector2(12, 8), Vector2.right, new Vector2(-12, 38));
-                FitText(visitDetails, 15, 20);
+                Feedback = SheetNote("Doctor Feedback", content, VisitTop, Height);
                 Root.SetActive(false);
             }
 
-            // Before the visit the sheet invites; after it, it keeps Dr. Lee's words until it closes. The steps
-            // follow the recovery: the current one is tinted sage, finished ones get a tick in their number.
+            // What went wrong: in the note's place, or under the button while a visit is offered.
+            public void Say(string message)
+            {
+                Feedback.text = message;
+                Feedback.gameObject.SetActive(true);
+                if (!Visit.gameObject.activeSelf)
+                    return;
+                PlaceFromTop(Feedback.rectTransform, 0, 1, VisitBottom + 14, VisitBottom + 80, 4, 4);
+                SetSheetHeight(content, VisitBottom + 80);
+            }
+
+            // Before the visit the sheet invites; after it, it keeps Dr. Lee's words until it closes. The steps follow the
+            // recovery: the current one is yellow, finished ones wear a tick.
             public void UpdateDetails(BabyState state, bool offered, string outcome, int course) =>
                 UpdateFor(state.Name, state.Care, offered, outcome, course, false);
 
@@ -306,31 +283,30 @@ namespace BAIby.Presentation
             {
                 var doctorName = pet ? VetName : "Dr. Lee";
                 heading.text = pet ? VetName + ", the vet" : "Dr. Lee";
-                visitTitle.text = "Visit " + doctorName;
+                visitTitle.text = $"Visit {doctorName} · free";
                 Visit.name = pet ? "Visit vet" : "Visit doctor";
-                visitDetails.text = pet ? "Free  ·  Health +15  ·  A gentle check-up" : "Free  ·  Health +15  ·  A gentle check-up";
-                stepLabels[0].text = "Visit " + doctorName;
+                steps[0].Name.text = "Visit";
+                steps[0].Note.text = doctorName;
                 Visit.gameObject.SetActive(offered);
+                Feedback.gameObject.SetActive(!offered);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, VisitTop, Height, 4, 4);
                 var recovering = care.Condition == CareCondition.Recovering;
                 var current = offered ? 0 : recovering ? 1 + Math.Min(care.MedicineDoses, 1) : -1;
                 for (var i = 0; i < steps.Length; i++)
                 {
                     var finished = !offered && recovering && i < current;
-                    steps[i].color = i == current ? FernSoft : Mist;
-                    stepLabels[i].color = i == current ? FernDeep : Muted;
-                    steps[i].transform.Find("Number").gameObject.SetActive(!finished);
-                    steps[i].transform.Find("Finished").gameObject.SetActive(finished);
+                    steps[i].Show(i == current ? Honey : finished ? FernSoft : Color.white, finished ? Fern : (Color?)null);
                 }
 
-                stepLabels[2].text = course > 2 ? "More doses at meals" : "Medicine at the next";
-                PlaceDone(offered);
+                steps[2].Name.text = course > 2 ? "More doses" : "Medicine";
+                steps[2].Note.text = course > 2 ? "with meals" : "next meal";
+                SetSheetHeight(content, offered ? VisitBottom : Height);
                 if (offered)
                 {
                     Scene.text = care.Condition == CareCondition.Sick
                         ? $"{name} is poorly and resting {(pet ? HamsterShown ? "curled up in the nest" : FishShown ? "quietly by the plants" : RabbitShown ? "tucked in the hutch" : "curled up in a basket" : "in bed")}. " +
                           $"{doctorName} can see {name} right now."
                         : $"{name} is a little under the weather. {doctorName} can see {name} right now.";
-                    Feedback.text = "Visits are always free and only take a moment.";
                     return;
                 }
 
@@ -339,19 +315,8 @@ namespace BAIby.Presentation
                 else if (!Root.activeSelf)
                     Scene.text = $"{name} is well looked after. {doctorName} is here whenever {name} feels poorly.";
                 Feedback.text = recovering
-                    ? "The Medicine tile is in the care sheet. Give it at mealtimes."
-                    : string.Empty;
-            }
-
-            // "Not now" sits at the top right while the visit is offered; afterwards "Done" fills the bottom row.
-            private void PlaceDone(bool offered)
-            {
-                var rect = (RectTransform)Done.transform;
-                doneLabel.text = offered ? "Not now" : "Done";
-                rect.anchorMin = new Vector2(offered ? 0.74f : 0, 0);
-                rect.anchorMax = new Vector2(1, 0);
-                rect.offsetMin = new Vector2(3, offered ? Height - 78 : 0);
-                rect.offsetMax = new Vector2(-3, offered ? Height - 12 : 94);
+                    ? "Medicine is in the Care tab. Give it at mealtimes."
+                    : "Visits are always free and only take a moment.";
             }
         }
     }

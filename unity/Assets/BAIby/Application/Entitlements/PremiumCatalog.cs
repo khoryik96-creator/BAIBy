@@ -258,7 +258,7 @@ namespace BAIby.Application
 
         private static IReadOnlyList<PremiumOffer> Build(PetCatalog catalog)
         {
-            const string Care = "Hands-on care still earns every star and all the bond";
+            const string Care = "Hands-on care still earns all the stars and bond";
             const string Monthly = "Monthly plan · cancel any time in the app store";
             var items = new List<PremiumOffer>
             {

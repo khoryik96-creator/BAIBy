@@ -2,16 +2,23 @@
 
 **Status: draw logic and screens built.** The logic is `Simulation/Pets/PetWish.cs`, the household save and
 `HouseholdSession`'s welcome, star pulls and sparkle exchange, with `tests/Simulation/PetWishChecks.cs`. The screens are
-`Presentation/NurseryPreview.Wish.cs`: the welcome shortlist, the wish page (stars, guarantees, Wish ×1 and ×10, the
-chances) and the reveal, which brings a found pet home through the adoption page in its unlocked coats. It opens from
-the Wish tile in a room's Play tab, and from adopting a first cat or dog. The five new breeds (Persian, Norwegian
-Forest Cat, French Bulldog, Shih Tzu, Pekingese) are in the game and in the Super premium tier, so the pool is 7 Rare,
-5 Exotic and 7 Super premium. The **free daily wish** is built: the one-wish button reads "Free wish today" (or "Free
-wish · 2 waiting") while one is waiting, a household gets its first right after the welcome, and missed days wait, up
-to 3. The Premium shop no longer sells cat or dog breeds or the breed packs (`PremiumCatalog.Retired`); earlier
-purchases and Developer mode still unlock them. No tickets, spending limit or store yet: draws cost stars only.
-Numbers are placeholders for playtesting. Cats and dogs come first; the other
-species keep today's adoption rules until this design proves out.
+`Presentation/NurseryPreview.Wish.cs` and `NurseryPreview.WishPages.cs`:
+
+- **Choose five**, the welcome shortlist: five places to fill on top, then the pets by tier, each tier with its stars and
+  colour (Rare blue, Exotic purple, Super premium gold). A pick says its chance.
+- **Pet Wish**, a page on the main menu: the wish list in a picture, **1 wish** and **10 wishes** with their prices, a bar
+  for each guarantee, and **How wishes work**, which opens the chances, the rules and the Paw sparkles.
+- **The reveal**, full screen in the tier's colour: a capsule shakes and opens on the pet's card. **Bring home** leads
+  through the adoption page in its unlocked coats. Ten wishes end on one page with all ten.
+
+It opens from the menu, from the Wish tile in a pet's Play tab, from **Make a wish** on Home, and from adopting a first
+cat or dog. The five new breeds (Persian, Norwegian Forest Cat, French Bulldog, Shih Tzu, Pekingese) are in the game and
+in the Super premium tier, so the pool is 7 Rare, 5 Exotic and 7 Super premium. The **free daily wish** is built: the
+one-wish button wears "Free today!" (or "2 free!") while one is waiting, a household gets its first right after the
+welcome, and missed days wait, up to 3. The grown-ups' shop no longer sells cat or dog breeds or the breed packs
+(`PremiumCatalog.Retired`); earlier purchases and Developer mode still unlock them. No tickets, spending limit or store
+yet: draws cost stars only. Numbers are placeholders for playtesting. Cats and dogs come first; the other species keep
+today's adoption rules until this design proves out.
 
 ## Decided: pulls cost stars or real money
 
@@ -152,8 +159,8 @@ duplicates, and wear from Bond.
 
   The counter carries across days and resets only when a Super premium lands. On average a Super premium comes every
   25 to 30 pulls.
-- **Odds on screen:** a "See the chances" button on the wish page lists every tier and breed, the rate-up and the pity
-  count ("Super premium in 23 wishes at most"). Both stores require this, and kids deserve it.
+- **Odds on screen:** the wish page always shows both guarantees ("Super premium within 23 wishes"), and **How wishes
+  work** on it lists each tier's chance, the rate-up and the rules. Both stores require this, and kids deserve it.
 
 ## Duplicates unlock skins
 
@@ -167,6 +174,8 @@ Each breed's coats are its skins: the first is the basic coat, and the rest are 
 
 - **5 duplicates unlock the next skin.** The 5th copy of an owned pet unlocks its next coat, the 10th the one after, and
   so on. The pet card shows the progress: "Corgi: 3 of 5 to Sable".
+- **An unlocked skin goes on the pet already at home** (**Style → Room → Coat** in its room), and on the next one
+  brought home. Coats still to unlock are not in the round; the button says how many more finds the next one takes.
 - **Wear is unlocked separately**, by the pet's Bond tiers (collar, then bow, then bandana). The gacha's "no picker"
   start then has a path forward that comes from care.
 - **Once every skin is unlocked**, a duplicate becomes 10 **Paw sparkles**. 100 sparkles buy any Rare, 250 any
@@ -221,7 +230,7 @@ Still to do here: a premium breed they adopted but never bought (a helper or res
 - The store code (`BAIby.Store`): consumable tickets, region gating and the spending limit, on top of the planned
   Unity IAP work.
 - `docs/pet-mode.md`: the three unlock ways become Basic, Earned and Wish (done for cats and dogs).
-- The adoption page, the breed picker and the Premium shop's breed shelf (done); the album (not yet).
+- The adoption page, the breed picker and the grown-ups' shop's breed shelf (done); the album (not yet).
 
 ## Open questions
 

@@ -21,10 +21,8 @@ namespace BAIby.Presentation
         private GameObject controls;
         private Text title;
         private Text age;
-        private Text favorite;
         private Text status;
         private Text saveError;
-        private Text wake;
         private Button adopt;
         private InputField nameField;
         private NeedMeter satiety;
@@ -57,7 +55,6 @@ namespace BAIby.Presentation
         {
             FitSafeArea();
             FitInterface();
-            FitRoutineStrip();
             FitTalkSheet();
             FrameStage();
             miniGame?.Tick(Time.unscaledDeltaTime);
@@ -79,6 +76,11 @@ namespace BAIby.Presentation
             UpdateGesture();
             UpdateGoalGuide();
             ExpireTopHint();
+            home.Tick();
+            journeyPanel.Tick();
+            shopPanel.Tick();
+            premiumPanel.Tick();
+            UpdateWish();
             if (Input.GetKeyDown(KeyCode.Escape) && !CloseGoalOverlays())
                 GoBack();
 
@@ -116,7 +118,10 @@ namespace BAIby.Presentation
                     ShowSettings();
                     break;
                 case HouseholdView.Premium:
-                    BackFromPremium();
+                    ClosePremium();
+                    break;
+                case HouseholdView.Offer:
+                    CloseOffer();
                     break;
                 case HouseholdView.Gate:
                     CancelGate();
@@ -142,7 +147,7 @@ namespace BAIby.Presentation
                     WishBack();
                     break;
                 case HouseholdView.Shop:
-                    ShowGoals();
+                    CloseShop();
                     break;
                 case HouseholdView.HomeReady:
                     HomeReadyBack();
@@ -151,10 +156,17 @@ namespace BAIby.Presentation
                     CloseCertificate();
                     break;
                 case HouseholdView.PetRoom:
+                    // A game or a training session that is over counts, also when Back comes before its last word has gone.
+                    if (petPanel == PetPanel.Game && miniGame.Finish())
+                        break;
+                    if (petPanel == PetPanel.Tricks)
+                        tricksPanel.Finish();
                     if (petPanel != PetPanel.Care)
                         ShowPetPanel(petPanel == PetPanel.Journal ? PetPanel.Growth : PetPanel.Care);
                     break;
                 default:
+                    if (activePanel == NurseryPanel.Game && miniGame.Finish())
+                        break;
                     if (activePanel != NurseryPanel.Care)
                         ShowPanel(activePanel switch
                         {
@@ -227,11 +239,33 @@ namespace BAIby.Presentation
             // A settled little one plays by themselves for a moment now and then.
             if (onScreen)
                 Paint(Reaction.None, unlocked, idle: PlaysAlone(session.State));
-            else if (view == HouseholdView.Home)
-                home.Refresh(household);
+            else
+                RefreshPage();
 
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", unlocked);
+        }
+
+        // What the hours change on a page or sheet left open: who needs something, today's goals, the free wish, the streak
+        // and the visit to Little Paws.
+        private void RefreshPage()
+        {
+            switch (view)
+            {
+                case HouseholdView.Home:
+                    home.Refresh(household);
+                    break;
+                case HouseholdView.Goals:
+                    goalsPanel.Show(household.Progress, household.Now);
+                    break;
+                case HouseholdView.Wish when wishMode == WishMode.Home:
+                    RefreshWishHome();
+                    break;
+                case HouseholdView.Badges:
+                    ShowBadges();
+                    ShowShelter();
+                    break;
+            }
         }
 
         // An announced milestone stays on screen. The failed write is logged, retried on the next tick
@@ -310,6 +344,9 @@ namespace BAIby.Presentation
                     status.text = string.Join(" ", lines);
             }
 
+            // A story or a block tower, from Growth: what happened is said there, because the care sheet is behind it.
+            if (activePanel == NurseryPanel.Development)
+                development.Say(status.text);
             return true;
         }
 
@@ -352,11 +389,6 @@ namespace BAIby.Presentation
             var state = view == HouseholdView.Nursery ? session?.State : null;
             var adopted = state != null;
             ApplyHouseholdView();
-            satiety.Root.gameObject.SetActive(adopted);
-            comfort.Root.gameObject.SetActive(adopted);
-            energy.Root.gameObject.SetActive(adopted);
-            health.Root.gameObject.SetActive(adopted);
-            cleanliness.Root.gameObject.SetActive(adopted);
             saveError.text = string.Empty;
             ApplyNurseryTheme(state?.NurseryTheme ?? NurseryTheme.Sage);
             var ambientToy = state?.FavoriteToy ?? Toy.Rattle;
@@ -374,31 +406,23 @@ namespace BAIby.Presentation
 
             if (!adopted)
             {
-                title.text = household != null && household.Companions.Count > 0 ? "A new arrival" : "Your nursery";
-                wake.text = "BAIby";
-                age.text = string.Empty;
-                favorite.text = string.Empty;
-                LayoutTopStack();
+                NameScreen(household != null && household.Companions.Count > 0 ? "A new arrival" : "Your nursery");
                 return;
             }
 
             title.text = state.Name;
-            // The day line sits where this label would; an adopted companion's header shows only the day line.
-            wake.text = string.Empty;
             age.text = DayLine(state.Age, StageName(state));
-            careTitle.text = "Care for " + state.Name;
-            // The next meal's time is on the Feed tile's badge (NurseryPreview.Timers), not repeated here.
-            favorite.text = state.FavoriteToy is Toy favored ? $"Favorite: {ToyName(favored)}" : string.Empty;
-            favorite.text = favorite.text.TrimStart(' ', '·');
-            satiety.Set(state.Satiety);
-            comfort.Set(state.Comfort);
-            energy.Set(state.Energy);
-            health.Set(state.Health);
-            cleanliness.Set(state.Cleanliness);
+            ShowFavorite(state.FavoriteToy);
+            var jump = BarsChangeHands(household?.Active);
+            satiety.Set(state.Satiety, jump);
+            comfort.Set(state.Comfort, jump);
+            energy.Set(state.Energy, jump);
+            health.Set(state.Health, jump);
+            cleanliness.Set(state.Cleanliness, jump);
             ApplyBabyFloors(state);
             var reactionText = DescribeHealthReaction(state, reaction) ?? DescribeGrowthReaction(state, reaction) ??
                 DescribeReaction(state.Name, reaction, visibleToy, food);
-            // What the helpers did comes first; the return summary waits in the bubble until the player cares.
+            // What the helpers did comes first; the return summary waits in the sheet until the player cares.
             var slot = household?.Active?.Slot ?? 0;
             var helperLine = TakeHelperLine(slot, state.Name, false);
             if (reaction != Reaction.None)
@@ -452,16 +476,26 @@ namespace BAIby.Presentation
             UpdateTalkTile(state);
             feeding.UpdateDetails(state, status.text);
             UpdateHealthControls(state, reaction, reactionText);
-            UpdateMood(state.Care.Mood);
             LayoutTopStack();
             LayoutCareSheet();
         }
 
+        // Whose needs the bars last showed.
+        private (int Slot, long Arrived) barsOf = (-1, 0);
+
+        // Whether the bars are about to show someone else's needs; they then jump there instead of gliding over from the
+        // last one's.
+        private bool BarsChangeHands(HouseholdCompanion companion)
+        {
+            var next = companion == null ? (-1, 0L) : (companion.Slot, companion.AdoptedAt.UtcTicks);
+            if (barsOf == next)
+                return false;
+            barsOf = next;
+            return true;
+        }
+
         // "Day 1" is the day a little one arrives.
         private static string DayLine(TimeSpan age, string stage) => $"Day {(int)age.TotalDays + 1} · {stage}";
-
-        // The same, stage first, for Home cards: "Early sitter · Day 5".
-        private static string StageDay(string stage, TimeSpan age) => $"{stage} · Day {(int)age.TotalDays + 1}";
 
         private string StageName(BabyState state)
         {
@@ -533,7 +567,7 @@ namespace BAIby.Presentation
                 householdFeedback.text = message;
             else if (goodbye.Root.activeSelf)
                 goodbye.Feedback.text = message;
-            else if (home.Root.activeSelf)
+            else if (view == HouseholdView.Home)
                 home.Feedback.text = message;
             else if (blocks.Root.activeSelf)
                 blocks.Feedback.text = message;
@@ -552,17 +586,22 @@ namespace BAIby.Presentation
             else if (feeding.Root.activeSelf)
                 feeding.Feedback.text = message;
             else if (development.Root.activeSelf)
-                development.Feedback.text = message;
+                development.Say(message);
             else if (journal.Root.activeSelf)
-                journal.Feedback.text = message;
+                journal.Say(message);
             else if (doctor.Root.activeSelf)
-                doctor.Feedback.text = message;
+                doctor.Say(message);
+            else if (lifeEvent.Root.activeSelf)
+                lifeEvent.Say(message);
             else if (talk.Root.activeSelf)
                 talk.ShowNote(message);
             else if (controls.activeSelf)
                 status.text = message;
-            else
+            else if (welcome.activeSelf)
                 saveError.text = message;
+            else
+                // A screen with no line of its own for it.
+                ShowTopHint(message, "FeelingWorried", 6);
         }
 
         private void BuildInterface()
@@ -587,27 +626,26 @@ namespace BAIby.Presentation
 
             BuildHeader();
 
-            var starter = Tray("Welcome", false, 300);
+            const float welcomeHeight = 316;
+            var starter = Tray("Welcome", false, welcomeHeight);
             welcome = starter.parent.gameObject;
-            var prompt = Label("Prompt", starter, "What’s your baby’s name?", 36, Ink, TextAnchor.MiddleLeft,
-                new Vector2(0, 222), new Vector2(0.7f, 1), new Vector2(0, -6), FontStyle.Bold);
-            FitText(prompt, 26, 36);
-            backToHome = ActionButton("Back to home", starter, 0.72f, 1, 222, 294, ShowHome, Mist, Ink);
-            backToHome.GetComponentInChildren<Text>().text = "Home";
+            SheetHeading("Prompt", starter, "What’s your baby’s name?", welcomeHeight);
+            backToHome = SheetClose("Back to home", starter, welcomeHeight, ShowHome);
             backToHome.gameObject.SetActive(false);
-            var field = Box("Name", starter, Vector2.zero, Vector2.right, new Vector2(3, 126), new Vector2(-3, 210));
+            var field = Box("Name", starter, Vector2.zero, Vector2.right, new Vector2(3, 134), new Vector2(-3, 222));
             nameField = field.gameObject.AddComponent<InputField>();
             nameField.targetGraphic = TextField(field);
+            nameField.colors = Pressable();
             nameField.characterLimit = 28;
             nameField.lineType = InputField.LineType.SingleLine;
-            nameField.textComponent = Label("Entered Name", field, "", 30, Ink, TextAnchor.MiddleLeft,
-                new Vector2(26, 0), Vector2.one, new Vector2(-26, 0), FontStyle.Bold);
+            nameField.textComponent = Label("Entered Name", field, "", 34, Ink, TextAnchor.MiddleLeft,
+                new Vector2(28, 0), Vector2.one, new Vector2(-28, 0), FontStyle.Bold);
             nameField.placeholder = Label("Placeholder", field, "Baby name", 30, Secondary,
-                TextAnchor.MiddleLeft, new Vector2(26, 0), Vector2.one, new Vector2(-26, 0));
-            adopt = ActionButton("Start raising", starter, 0, 1, 34, 114, Adopt, Fern, Color.white);
+                TextAnchor.MiddleLeft, new Vector2(28, 0), Vector2.one, new Vector2(-28, 0));
+            adopt = ActionButton("Start raising", starter, 0, 1, 8, 104, Adopt, Fern, Ink);
             adopt.interactable = false;
-            saveError = Label("Save Message", starter, "", 20, Ink, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.right, new Vector2(0, 32));
+            saveError = Label("Save Message", starter, "", 24, BlushInk, TextAnchor.MiddleLeft,
+                new Vector2(4, 106), Vector2.right, new Vector2(0, 134));
 
             var panel = Tray("Care", false, 378);
             controls = panel.parent.gameObject;
@@ -634,11 +672,6 @@ namespace BAIby.Presentation
             BuildRoutine();
             BuildHome();
             controls.SetActive(false);
-            satiety.Root.gameObject.SetActive(false);
-            comfort.Root.gameObject.SetActive(false);
-            energy.Root.gameObject.SetActive(false);
-            health.Root.gameObject.SetActive(false);
-            cleanliness.Root.gameObject.SetActive(false);
             SettleText(canvas.transform);
             LayoutTopStack();
             LayoutCareSheet();
@@ -718,7 +751,7 @@ namespace BAIby.Presentation
                         case NurseryPanel.Hygiene: washUpButton.Select(); break;
                         case NurseryPanel.Decor: decorButton.Select(); break;
                         case NurseryPanel.Style: styleButton.Select(); break;
-                        case NurseryPanel.Routine: RoutineOpener.Select(); break;
+                        case NurseryPanel.Routine: routineButton.Select(); break;
                         case NurseryPanel.Talk:
                             (talkButton.gameObject.activeSelf ? talkButton : developmentButton).Select();
                             break;
@@ -751,34 +784,34 @@ namespace BAIby.Presentation
             ApplyLifeEvent();
             // The journal opens from Growth here, or from Home for any companion.
             journal.Root.SetActive(view == HouseholdView.Journal || (adopted && activePanel == NurseryPanel.Journal));
-            routineStripWanted = adopted && (activePanel == NurseryPanel.Care || activePanel == NurseryPanel.Routine);
             UpdateHouseholdChips(adopted && activePanel == NurseryPanel.Care);
             var hasPendingSound = adopted && session.State.HasPendingNewSound;
             newSound.Root.SetActive(hasPendingSound && activePanel == NurseryPanel.NewSound);
             UpdateNewSoundNotice(hasPendingSound);
-            UpdateRoutineEntry();
             LayoutTopStack();
             LayoutCareSheet();
         }
 
-        // A bottom sheet as wide as a phone screen: rounded top corners, a soft shadow above, a grabber, and a
-        // Content box height units tall whose bottom sits SheetBottomPad above the safe area's bottom edge.
+        // A bottom sheet as wide as a phone screen, with a Content box height units tall whose bottom sits SheetBottomPad
+        // above the safe area's bottom edge.
         private RectTransform Tray(string label, bool top, float height)
         {
             var root = Box(label, safeArea, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
                 new Vector2(-360, 0), new Vector2(360, height + SheetChrome));
             sheets.Add(root);
             Sheet(root);
-            return Box("Content", root, Vector2.zero, Vector2.one, new Vector2(PanelInset + PanelPad, SheetBottomPad),
-                new Vector2(-(PanelInset + PanelPad), -SheetTopPad));
+            return Box("Content", root, Vector2.zero, Vector2.one, new Vector2(SheetPad, SheetBottomPad),
+                new Vector2(-SheetPad, -SheetTopPad));
         }
 
         // Every bottom sheet, so the stage can keep the baby or pet above whichever one is open.
         private readonly List<RectTransform> sheets = new List<RectTransform>();
         private readonly Vector3[] stageCorners = new Vector3[4];
+        private float stageBottom; // the open sheet's upper edge, in screen pixels
+        private float stageSide; // and its left edge: a wide window shows the room beside it
 
-        // Tells the stage which part of the screen is open: above the tallest open sheet and below the header
-        // cards and routine strip. The overlay canvas reports corners in screen pixels.
+        // Tells the stage which part of the screen is open: above the tallest open sheet and below the header. The overlay
+        // canvas reports corners in screen pixels.
         private void FrameStage()
         {
             if (nursery == null || Screen.height < 1)
@@ -791,52 +824,41 @@ namespace BAIby.Presentation
                     continue;
                 sheet.GetWorldCorners(stageCorners);
                 bottom = Mathf.Max(bottom, stageCorners[1].y);
+                stageSide = stageCorners[1].x;
             }
 
-            // A pet is small beside its speech bubble, so its room keeps the pet above the bubble too.
-            if (petBubbleRect != null && petBubbleRect.gameObject.activeInHierarchy)
-            {
-                petBubbleRect.GetWorldCorners(stageCorners);
-                bottom = Mathf.Max(bottom, stageCorners[1].y);
-            }
-
+            stageBottom = bottom;
             var top = (float)Screen.height;
-            if (header != null && header.activeInHierarchy)
+            var over = logo != null && logo.Root.gameObject.activeInHierarchy ? logo.Root
+                : header != null && header.activeInHierarchy ? (RectTransform)header.transform : null;
+            if (over != null)
             {
-                ((RectTransform)header.transform).GetWorldCorners(stageCorners);
-                top = Mathf.Min(top, stageCorners[0].y);
-            }
-
-            if (routineStrip != null && routineStrip.Root.activeInHierarchy)
-            {
-                ((RectTransform)routineStrip.Root.transform).GetWorldCorners(stageCorners);
+                over.GetWorldCorners(stageCorners);
                 top = Mathf.Min(top, stageCorners[0].y);
             }
 
             nursery.SetOpenBand(bottom / Screen.height, top / Screen.height);
         }
 
-        // A floating glass panel: inset from the screen's sides and bottom, fully rounded, with a soft shadow, so the
-        // room shows around it.
+        // The sheet's paper: solid from edge to edge with round top corners, outlined like the art. It runs on below the
+        // screen and a little past its sides, so there is never a seam around it.
         private static void Sheet(RectTransform root)
         {
-            var panel = Box("Sheet Panel", root, Vector2.zero, Vector2.one, new Vector2(PanelInset, PanelInset),
-                new Vector2(-PanelInset, 0));
-            var below = Box("Sheet Shadow", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            SoftShapes.Shadow(Surface(below, WithAlpha(ShadowInk, 0.16f)), Px(36), below, Px(4));
-            SoftShapes.Radius(Surface(Box("Sheet Surface", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-                PanelGlass), Px(36));
-            var rim = Surface(Box("Sheet Rim", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-                WithAlpha(Paper, 0.6f));
-            SoftShapes.Outline(rim, Px(36));
+            var surface = Surface(Box("Sheet Surface", root, Vector2.zero, Vector2.one, new Vector2(-Px(3), -600),
+                new Vector2(Px(3), 0)), Paper);
+            SoftShapes.Radius(surface, Px(30));
+            Sticker(surface, 3, 0, false);
+            // Taps on the paper stay off the room behind it (InOpenRoom).
+            surface.raycastTarget = true;
         }
 
-        // A rounded entry field on the soft neutral ground.
+        // An entry field: an outlined well to write in.
         private static Image TextField(RectTransform field)
         {
-            var image = Surface(field, Mist);
+            var image = Surface(field, Color.white);
             image.raycastTarget = true;
             SoftShapes.Radius(image, Px(16));
+            Edge(image, 3);
             return image;
         }
 
@@ -852,110 +874,40 @@ namespace BAIby.Presentation
             previousScreen = screen;
         }
 
-        // A need bubble: a white disc that fills from the bottom like a jar, with the need's icon in the middle and no
-        // number to read. A low need turns the rim coral and shows a "!". The label is kept (hidden) for the need's
-        // name; the root is named for the need.
+        // A need's bar in its own colour. It sits on the tile of the care that fills it, so what is low and what helps are
+        // one thing; health, which every care helps, sits beside the name. Under LowNeed its tile asks for attention.
         private const float LowNeed = 30;
 
-        private static NeedMeter Meter(string objectName, Transform parent, string label, Color color)
+        private static NeedMeter Meter(string objectName, Transform parent, Color color)
         {
-            var root = Box(objectName, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
-            var bar = Box("Bar", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
-            var ground = Surface(bar, Paper);
-            SoftShapes.Disc(ground);
-            Chunky(ground.gameObject, WithAlpha(ShadowInk, 0.16f), 7);
-            var fill = Surface(Box("Fill", bar, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -6)),
-                WithAlpha(color, 0.5f));
-            SoftShapes.Disc(fill);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Vertical;
-            fill.fillOrigin = (int)Image.OriginVertical.Bottom;
-            var rim = Surface(Box("Rim", bar, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Paper);
-            SoftShapes.Edge(rim);
-            var icon = Surface(Box("Icon", bar, new Vector2(0.24f, 0.24f), new Vector2(0.76f, 0.76f), Vector2.zero,
-                Vector2.zero), Ink);
-            icon.preserveAspect = true;
-            var value = Label("Value", bar, "", 24, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                FontStyle.Bold);
-            SetRole(value, TextRole.Heading);
-            value.gameObject.SetActive(false);
-            var alert = Box("Low", bar, new Vector2(0.12f, 0.88f), new Vector2(0.12f, 0.88f), new Vector2(-20, -20),
-                new Vector2(20, 20));
-            SoftShapes.Disc(Surface(alert, Paper));
-            SoftShapes.Disc(Surface(Box("Dot", alert, Vector2.zero, Vector2.one, new Vector2(4, 4), new Vector2(-4, -4)),
-                Coral));
-            Label("Mark", alert, "!", 24, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                FontStyle.Bold);
-            alert.gameObject.SetActive(false);
-            var name = Label("Label", root, label, 20, Muted, TextAnchor.MiddleCenter, Vector2.zero, Vector2.right,
-                Vector2.zero, FontStyle.Bold);
-            FitText(name, 15, 20);
-            name.gameObject.SetActive(false);
-            var meter = new NeedMeter(root, bar, fill, value, name, rim, icon, alert.gameObject);
-            meter.SetIcon(NeedIcon(label));
-            return meter;
-        }
-
-        // The icon for a need, by the name it reads.
-        private static string NeedIcon(string need)
-        {
-            switch (need)
-            {
-                case "Fullness": return "Bowl";
-                case "Energy": return "Rest";
-                case "Comfort": return "Heart";
-                case "Clean": return "Wash";
-                case "Health": return "Doctor";
-                case "Exercise": return "Paw";
-                case "Bedding": return "Home";
-                case "Water": return "Bath";
-                case "Calm": return "Soothe";
-                case "Hay": return "Feed";
-                case "Litter": return "Wash";
-                default: return "Heart";
-            }
+            var root = Box(objectName, parent, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
+            var track = Box("Bar", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            return new NeedMeter(root, track, Bar("Fill", track, color));
         }
 
         private sealed class NeedMeter
         {
             public readonly RectTransform Root;
-            private readonly RectTransform bar;
+            private readonly RectTransform track;
             private readonly Image fill;
-            private readonly Text value;
-            private readonly Image rim;
-            private readonly Image icon;
-            private readonly GameObject alert;
-            private string iconName;
-
-            public NeedMeter(RectTransform root, RectTransform bar, Image fill, Text value, Text label, Image rim, Image icon,
-                GameObject alert)
-            {
-                Root = root;
-                this.bar = bar;
-                this.fill = fill;
-                this.value = value;
-                this.rim = rim;
-                this.icon = icon;
-                this.alert = alert;
-                Label = label;
-            }
-
-            public Text Label { get; }
-
-            public void Tint(Color color) => fill.color = WithAlpha(color, 0.5f);
-
-            public void SetIcon(string name)
-            {
-                if (name == iconName)
-                    return;
-                iconName = name;
-                icon.sprite = NurseryPreview.Icon(name);
-                icon.enabled = icon.sprite != null;
-            }
-
+            private TileFace tile;
             private Image floor;
 
-            // A small dot on the ring at a helper's floor while that helper is active; null hides it.
+            public NeedMeter(RectTransform root, RectTransform track, Image fill)
+            {
+                Root = root;
+                this.track = track;
+                this.fill = fill;
+            }
+
+            // The tile whose care fills this need; it turns yellow and wears a "!" while the need is low.
+            public void On(TileFace face)
+            {
+                tile = face;
+                face.Need = Root;
+            }
+
+            // A small mark on the bar at a helper's floor while that helper is active; null hides it.
             public void SetFloor(double? value)
             {
                 if (value == null)
@@ -966,26 +918,18 @@ namespace BAIby.Presentation
                 }
 
                 if (floor == null)
-                {
-                    floor = Surface(Box("Helper floor", bar, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero),
-                        WithAlpha(Ink, 0.45f));
-                    SoftShapes.Pill(floor);
-                    floor.raycastTarget = false;
-                    floor.transform.SetSiblingIndex(rim.transform.GetSiblingIndex());
-                }
-
-                // The bubble fills from the bottom; the floor is a short line at its level.
-                var level = Mathf.Lerp(0.06f, 0.94f, Mathf.Clamp01((float)(value.Value / 100)));
+                    floor = Surface(Box("Helper floor", track, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Ink);
+                var at = Mathf.Lerp(0.07f, 0.96f, Mathf.Clamp01((float)(value.Value / 100)));
                 var rect = floor.rectTransform;
-                rect.anchorMin = new Vector2(0.3f, level);
-                rect.anchorMax = new Vector2(0.7f, level);
-                rect.offsetMin = new Vector2(0, -2);
-                rect.offsetMax = new Vector2(0, 2);
+                rect.anchorMin = new Vector2(at, 0);
+                rect.anchorMax = new Vector2(at, 1);
+                rect.offsetMin = new Vector2(-2, 2);
+                rect.offsetMax = new Vector2(2, -2);
                 floor.gameObject.SetActive(true);
             }
 
-            // Rings glide to a new value; within a moment of care (PopWindow) a rise also shows "+25" over the ring and
-            // gives it a little pulse.
+            // Bars glide to a new value; within a moment of care (PopWindow) a rise also shows "+25" over the bar and gives
+            // it a little pulse.
             private static readonly List<NeedMeter> Gliding = new List<NeedMeter>();
             public static float PopWindow = -10;
             private float shown = -1;
@@ -993,10 +937,10 @@ namespace BAIby.Presentation
             private Text pop;
             private float popAt = -10;
 
-            public void Set(double amount)
+            public void Set(double amount, bool jump = false)
             {
                 target = Mathf.Clamp((float)amount, 0, 100);
-                if (shown < 0 || !Root.gameObject.activeInHierarchy)
+                if (jump || shown < 0 || !Root.gameObject.activeInHierarchy)
                 {
                     shown = target;
                     Apply();
@@ -1012,24 +956,20 @@ namespace BAIby.Presentation
 
             private void Apply()
             {
-                // A sliver always shows, so an empty jar still reads as a jar.
-                fill.fillAmount = Mathf.Lerp(0.06f, 1, shown / 100);
-                value.text = Mathf.RoundToInt(shown).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                var low = shown < LowNeed;
-                rim.color = low ? Coral : Paper;
-                if (alert.activeSelf != low)
-                    alert.SetActive(low);
+                // A sliver always shows, so an empty bar still reads as a bar.
+                fill.fillAmount = Mathf.Lerp(0.07f, 1, shown / 100);
+                if (tile != null)
+                    tile.SetLow(shown < LowNeed);
             }
 
             private void ShowPop(string text)
             {
                 if (pop == null)
                 {
-                    pop = NurseryPreview.Label("Need pop", Root, "", 24, FernDeep, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1),
-                        new Vector2(0, -6), FontStyle.Bold);
-                    pop.rectTransform.offsetMin = new Vector2(-20, -6);
-                    pop.rectTransform.offsetMax = new Vector2(20, 26);
-                    pop.raycastTarget = false;
+                    pop = NurseryPreview.Label("Need pop", Root, "", 34, FernDeep, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                        Vector2.zero, FontStyle.Bold);
+                    pop.rectTransform.offsetMin = new Vector2(-20, 24);
+                    pop.rectTransform.offsetMax = new Vector2(20, 44);
                 }
 
                 pop.text = text;
@@ -1054,7 +994,7 @@ namespace BAIby.Presentation
                     meter.Apply();
                     var age = now - meter.popAt;
                     var pulse = age < 0.35f ? 1 + 0.12f * Mathf.Sin(age / 0.35f * Mathf.PI) : 1;
-                    meter.bar.localScale = new Vector3(pulse, pulse, 1);
+                    meter.track.localScale = new Vector3(pulse, pulse, 1);
                     if (meter.pop != null && meter.pop.gameObject.activeSelf)
                     {
                         if (age > 1.1f)
@@ -1063,7 +1003,7 @@ namespace BAIby.Presentation
                         }
                         else
                         {
-                            meter.pop.rectTransform.anchoredPosition = new Vector2(0, age * 30);
+                            meter.pop.rectTransform.anchoredPosition = new Vector2(0, 34 + age * 60);
                             var c = meter.pop.color;
                             meter.pop.color = new Color(c.r, c.g, c.b, Mathf.Clamp01((1.1f - age) / 0.4f));
                         }
@@ -1073,25 +1013,10 @@ namespace BAIby.Presentation
                         Gliding.RemoveAt(i);
                 }
             }
-
-            // Fills one column of the needs card: the ring at the top, the label under it.
-            public void Place(float left, float right, float ring, float top, float labelHeight)
-            {
-                Root.anchorMin = new Vector2(left, 0);
-                Root.anchorMax = new Vector2(right, 1);
-                Root.offsetMin = Vector2.zero;
-                Root.offsetMax = Vector2.zero;
-                bar.offsetMin = new Vector2(-ring / 2, -top - ring);
-                bar.offsetMax = new Vector2(ring / 2, -top);
-                var name = Label.rectTransform;
-                name.anchorMin = new Vector2(0, 1);
-                name.anchorMax = new Vector2(1, 1);
-                name.offsetMin = new Vector2(2, -top - ring - 4 - labelHeight);
-                name.offsetMax = new Vector2(-2, -top - ring - 4);
-            }
         }
 
-        // A rounded button: primary sage (white text), soft neutral, or outlined white.
+        // A button: a sticker in the colour of what it means (Fern for the main thing to do, Paper for the rest, Honey for
+        // what is chosen). With a clear background it draws nothing and only takes taps.
         private static Button ActionButton(string label, Transform parent, float left, float right,
             float bottom, float top, Action action, Color background, Color foreground)
         {
@@ -1099,39 +1024,55 @@ namespace BAIby.Presentation
                 new Vector2(3, bottom), new Vector2(-3, top));
             var image = Surface(root, background);
             image.raycastTarget = true;
-            if (background == Paper)
-                SoftShapes.Outline(Surface(Box("Border", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Outline));
-            SoftShapes.Radius(image, Px(20));
-            // A chunky edge under every solid button; a neutral shade, so it suits whatever tint the button takes later.
-            if (background.a > 0.5f)
-                Chunky(root.gameObject, WithAlpha(ShadowInk, 0.16f), 6);
+            SoftShapes.Radius(image, Px(16));
+            if (background.a > 0)
+            {
+                Sticker(image);
+                root.gameObject.AddComponent<PressBounce>();
+            }
+
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.colors = Pressable();
             button.onClick.AddListener(Clicked);
             button.onClick.AddListener(() => action());
-            Label("Label", root, label, 26, foreground, TextAnchor.MiddleCenter,
-                Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+            var text = Label("Label", root, label, 31, foreground, TextAnchor.MiddleCenter,
+                new Vector2(14, 0), Vector2.one, new Vector2(-14, 0), FontStyle.Bold);
+            FitText(text, 22, 31);
             return button;
         }
 
-        // A round icon button on the given ground, 44 px on the phone target, as in the header.
+        // A square button with an icon, 44 px or more on the phone target.
         private static Button IconButton(string objectName, Transform parent, string icon, Action action,
             Color background)
+        {
+            var button = Chunk(objectName, parent, action, background);
+            IconAt(objectName + " Icon", button.transform, icon, Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(24));
+            return button;
+        }
+
+        // The same with a picture (Art) on it, such as the house that leads Home.
+        private static Button ArtButton(string objectName, Transform parent, string art, Action action,
+            Color background, float size = 60)
+        {
+            var button = Chunk(objectName, parent, action, background);
+            ArtAt(objectName + " Art", button.transform, art, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            return button;
+        }
+
+        private static Button Chunk(string objectName, Transform parent, Action action, Color background)
         {
             var root = Box(objectName, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             var image = Surface(root, background);
             image.raycastTarget = true;
-            // Round, with a chunky edge, like the rest of the toy-box controls.
-            SoftShapes.Disc(image);
-            Chunky(image.gameObject, WithAlpha(ShadowInk, 0.14f), 6);
+            SoftShapes.Radius(image, Px(17));
+            Sticker(image);
+            root.gameObject.AddComponent<PressBounce>();
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.colors = Pressable();
             button.onClick.AddListener(() => action());
             button.onClick.AddListener(Clicked);
-            root.gameObject.AddComponent<PressBounce>();
-            IconAt(objectName + " Icon", root, icon, Ink, new Vector2(0.5f, 0.5f), Vector2.zero, Px(22));
             return button;
         }
 
@@ -1139,9 +1080,10 @@ namespace BAIby.Presentation
         {
             var colors = ColorBlock.defaultColorBlock;
             colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(0.97f, 0.97f, 0.97f, 1);
-            colors.selectedColor = new Color(0.97f, 0.97f, 0.97f, 1);
-            colors.pressedColor = new Color(0.88f, 0.88f, 0.88f, 1);
+            // A warm touch of light, never grey: grey reads as switched off.
+            colors.highlightedColor = new Color(1, 0.985f, 0.94f, 1);
+            colors.selectedColor = new Color(1, 0.985f, 0.94f, 1);
+            colors.pressedColor = new Color(0.93f, 0.90f, 0.84f, 1);
             colors.disabledColor = new Color(1, 1, 1, 0.5f);
             colors.fadeDuration = 0.08f;
             return colors;
@@ -1155,7 +1097,7 @@ namespace BAIby.Presentation
             return image;
         }
 
-        // Bold labels of 30 units and up are headings (Fredoka); other bold labels are strong (Nunito ExtraBold);
+        // Bold labels of 30 units and up are headings (Baloo 2); other bold labels are strong (Nunito ExtraBold);
         // the rest are body text (Nunito Bold).
         private static Text Label(string objectName, Transform parent, string value, int size,
             Color color, TextAnchor alignment, Vector2 inset, Vector2 anchorMax, Vector2 end,

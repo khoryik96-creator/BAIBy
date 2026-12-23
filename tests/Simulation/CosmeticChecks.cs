@@ -223,7 +223,16 @@ static class CosmeticChecks
         household.SetPetAppearance(pip.Slot, bow);
         Equal(bow, household.Companions.First(c => c.Slot == pip.Slot).PetState.Appearance, "an owned bow is saved");
         Equal(bow, CosmeticCatalog.Displayed(bow, owned), "and shown");
-        ExpectArgument(() => household.SetPetAppearance(pip.Slot, bow.WithCoat(PetCoat.Gray)), "only the accessory can change");
+
+        // A coat of its own breed can be put on at any time; one the household has not won, and another breed's, can't.
+        PetAppearance Look() => household.Companions.First(c => c.Slot == pip.Slot).PetState.Appearance;
+        household.SetPetAppearance(pip.Slot, bow.WithCoat(PetCoat.Gray));
+        Equal(bow.WithCoat(PetCoat.Gray), Look(), "a coat of its own is saved, with what it wears");
+        household.SetPetAppearance(pip.Slot, bow);
+        ExpectInvalid(() => household.SetPetAppearance(pip.Slot, bow.WithCoat(PetCoat.Mint)), "a palette waits until it is won");
+        ExpectArgument(() => household.SetPetAppearance(pip.Slot, bow.WithCoat(PetCoat.Seal)), "another breed's coat never fits");
+        ExpectArgument(() => household.SetPetAppearance(pip.Slot, PetAppearance.Default(pets.Catalog, PetBreed.Tabby)), "a pet keeps its breed");
+        Equal(bow, Look(), "and nothing changed");
 
         owned.Revoke(CosmeticCatalog.CatBandanasBows);
         var reopened = new HouseholdSession(game, pets, store, () => Start, owned);

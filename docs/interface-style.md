@@ -1,97 +1,157 @@
-# Interface style
+# Interface style: Sticker book
 
-The in-game interface follows one calm, rounded style. The tokens and building blocks live in
-[`NurseryPreview.Theme.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Theme.cs); new screens use them rather
-than new colours or shapes.
+The interface is drawn like the babies and pets: flat candy colours inside a cocoa outline, with a chunky lip under
+everything you can press. The tokens and basic shapes are in
+[`NurseryPreview.Theme.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Theme.cs), the shared parts in
+[`NurseryPreview.Parts.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Parts.cs) and the full-screen pages in
+[`NurseryPreview.Pages.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Pages.cs). New screens use them rather than
+new colours or shapes.
+
+## The rules
+
+1. **What you can press stands on a lip. What you can only read has none.** Buttons, tiles, cards that open something and
+   tabs are stickers (`Sticker`, `Chunk`, `ActionButton`); notes and numbers sit flat on Mist or Butter, or wear an
+   outline alone (`Edge`) where they lie over the room's art.
+2. **One colour, one meaning.** Fern is the main action and progress, Honey is what is chosen (and stars and wishes),
+   Berry asks for attention. Azure is the Rare rank and Grape the Exotic one. One Fern button a screen.
+3. **Show the thing.** An action wears its picture (`Art`), a tab or a small control its line icon (`Icon`). An icon never
+   stands without its word, except the cross, the speaker and the grown-ups' lock.
+4. **One way out.** Every sheet and page closes with the cross at its top right and goes back to where it was opened. The
+   phone's Back key does the same.
+5. **Few words, never tiny.** One short line under a title. Nothing a player reads is under 13 points.
+6. **Rewards get the whole screen.** A new pet, a coat, a level or a new room is celebrated full screen, not in a line of
+   text.
+7. **Grown-ups' things are behind the gate.** Prices, the shop for grown-ups, settings, goodbyes and the playtest controls
+   are never in reach of a child's tap.
 
 ## Units
 
-The canvas is 720 units wide on a phone (CanvasScaler reference 720 x 1120, Expand). At the 390 px target one mockup
-pixel is `Px(1)` = 1.85 units, so a 16 px side margin is 30 units and a 44 px touch target is 82 units. Keep touch
-targets at 82 units or more.
+The canvas is 720 units wide on a phone (CanvasScaler reference 720 x 1120, Expand). At the 390-point target one mockup
+pixel is `Px(1)` = 1.85 units, so 13 points are 24 units and a 44-point touch target is 82. Keep touch targets at 82
+units or more. The lip counts (`Sticker` adds it to the tap area), and a small control can take a taller tap than it looks
+(`raycastPadding`, as `Segments` does). A sheet's contents are 644 units wide (`SheetPad` 38 on each side), a page's 660
+(`StackWidth`). A sheet stays under about 55% of a phone's height, so the room stays in view.
 
 ## Type
 
 | Role | Font | Use |
 | --- | --- | --- |
-| Heading | Fredoka SemiBold | Names, sheet titles, numbers in rings and cards |
-| Strong | Nunito ExtraBold | Buttons, tile labels, chips, need labels |
-| Body | Nunito Bold | Body copy, secondary lines, messages |
+| Heading | Baloo 2 ExtraBold | Titles, names, numbers, buttons, tile and tab names |
+| Strong | Nunito ExtraBold | Chips, small labels |
+| Body | Nunito Bold | Everything else |
 
-`Label(...)` picks the role: bold at 30 units and up is a heading, other bold text is strong, the rest is body.
-`SetRole` changes it later. The fonts are in `Resources/BAIby/Fonts` (SIL OFL, licence beside them); when they cannot
-load, the built-in font is used. Best-fit text keeps truncating so it shrinks; other text overflows rather than
-vanishing (`SettleText`).
+`Label(...)` picks the role from the weight and size, and `SetRole` changes it. The fonts are in `Resources/BAIby/Fonts`
+(SIL OFL, licence beside them); when they cannot load, the built-in font is used. `FitText(text, min, max)` lets a line
+shrink to fit its box; the maximum is 24 units or more, and the box is at least 1.4 times that tall, so it shrinks only
+for an unusually long name.
 
 ## Colour
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| Cream | `#FBF6EE` | Page ground (Home) |
-| Paper | `#FFFFFF` | Sheets, cards; glass cards are white at 90% over the room |
-| Ink | `#2E2A33` | Text and icons |
-| Secondary | `#6E6873` | Quiet lines on white |
-| Muted | `#5E5863` | Quiet lines on tinted grounds |
-| Mist | `#F3EEE6` | Soft neutral buttons, tracks, fields |
-| Divider | `#E4DED6` | Grabber, dashed edges, later dots |
-| Outline | `#E9E3DB` | Border of outlined buttons |
-| Fern | `#4E7A63` | Primary accent, white text on it |
-| FernSoft / FernDeep | `#E2EEE6` / `#3B5F4C` | Selected and content states |
-| Peach, Lilac, Sky, Mint, Butter, Blush | `#FBE3D6`, `#ECE5F7`, `#E1ECF6`, `#DDF0EE`, `#FBF0CF`, `#F9E1E4` | Tile tints |
-| ButterInk, BlushInk | `#7A5A14`, `#8E2F3E` | Text on butter and blush chips |
+| Cream | `#FFF1DC` | The pages' ground |
+| Paper | `#FFFBF3` | Sheets, cards, white buttons |
+| Ink | `#4A2F22` | Text, icons, outlines and lips: the art's own outline |
+| Secondary | `#6E4E3C` | Quiet lines |
+| Mist | `#FFF1DC` | Quiet wells on paper: rows that only inform, tracks, fields |
+| Divider | `#EBD5B8` | Dotted edges, lines and marks still to come |
+| Fern | `#8CD17D` | The main action, progress, done |
+| Honey | `#FFCF4A` | What is chosen, stars, wishes, the Super premium rank |
+| Berry | `#FF9AAE` | Needs attention: a dot, "Late", "New!" |
+| Azure, Grape | `#9BD7FF`, `#C9B2FF` | The Rare and Exotic ranks |
+| FernSoft, Butter, Blush, Sky, Lilac, Peach, Mint | `#DFF3D6`, `#FFE7A8`, `#FFDCE2`, `#DAF0FF`, `#EBE2FF`, `#FFE0CC`, `#D6F3E2` | The same families as soft grounds |
+| FernDeep, ButterInk, BlushInk | `#35692C`, `#5E3F10`, `#96293D` | Coloured words |
 
-Need rings: Fullness `#E7966F`, Comfort `#9C84CF`, Energy `#E5B94A`, Clean `#6FA0C8`, Health `#5E9C7A`. Text keeps a
-contrast of at least 4.5:1 against its ground.
+Words on a full-strength colour are always Ink. Need bars have a colour each: Fullness `#FF8A5C`, Comfort `#B99BFF`,
+Energy `#FFC83D`, Clean `#6CC3F5`, Health `#7BCB6B`. Text keeps a contrast of at least 4.5:1 against its ground.
 
 ## Shape
 
-Radii in mockup pixels: header card 24, cards 26, sheet top corners 28, tiles 20, buttons 14 to 18, chips fully
-round. Shadows are soft and blurred (`Card`, `Sheet`), or a gentle offset for small controls (`SoftShapes.Lift`);
-no hard outlines on interface surfaces. The only dark outline is the quilt's, which matches the baby art.
+Outlines are 3 mockup pixels with a 4-pixel lip on buttons, cards and tiles, 2.5 with none on chips, bars and pictures.
+Radii: sheets 28 at the top, cards 20 to 22, tiles and buttons 16 to 20; chips and bars are fully round. Nothing has a
+blurred shadow and nothing is see-through: sheets are solid, and a page behind a sheet is shaded.
+
+Each shape is a mesh on an ordinary `Image`, smooth at any size with no texture and no mask:
+
+- `StickerShape` draws the outline, the fill and the lip round whatever `SoftShapes` made the image: a card of any
+  radius, a pill, a disc or a filled bar. The outline is inside the rect and the lip hangs below it. Its fill is one flat
+  colour, so a picture needs `PictureShape`.
+- `PictureShape` fills a round-cornered card with a picture, cropped and never stretched; it can centre on a face.
+- `RingShape`, `RoadShape`, `HillShape` and `SunRays` draw a milestone's ring, the dream home's road, a round hill and the
+  rays behind a reveal.
+
+## Pictures
+
+| What | Where | Made by |
+| --- | --- | --- |
+| Stickers, 192 px, never tinted | `Resources/BAIby/UI/Stickers`, `Art("Bottle")`, `ArtAt`, `SetArt` | [`tools/ui/render_stickers.py`](../tools/ui/render_stickers.py) |
+| Line icons, 96 px white, tinted in game | `Resources/BAIby/UI/Icons`, `Icon("Heart")`, `IconAt` | [`tools/ui/render_icons.py`](../tools/ui/render_icons.py) |
+| Room cards | `Resources/BAIby/UI/Rooms`, `ThemeCard(theme)` | [`tools/ui/render_room_cards.py`](../tools/ui/render_room_cards.py) |
+
+A sticker is a 64 x 64 drawing with a 3-unit cocoa outline, a lighter glint and a darker shade. To add one, draw it in
+the script and run it; existing files keep their GUIDs. Faces and portraits come from the pet and baby art itself
+(`CompanionPortrait`, `PictureOf`), so a coat or an outfit always shows.
 
 ## Building blocks
 
-- `Tray(name, false, height)`: a bottom sheet with a grabber; `SheetHeading` and `SheetClose` give its title and Done.
-- `Card(root, color, radius)`: a floating card with a soft shadow.
-- `ActionButton`: primary (Fern), soft (Mist) or outlined (Paper) buttons; `IconButton` for 44 px icon buttons.
-- `CareTile`: a pastel tile with an icon badge and a label; `ChoiceRow` for a full-width choice with effects.
-- `Pill`, `PlacePill`: chips that hug their words. `Meter` and `PlaceMeters`: ring meters; `NeedMeter.SetFloor` puts a
-  10-unit Ink dot (55%) on the ring's stroke at an active helper's floor, and nothing when no helper holds that need.
-- A premium cosmetic that is not owned carries a small butter **Special** chip (Butter ground, ButterInk text) where an
-  earned look shows its days; tapping it previews the item and the sheet's feedback line names the pack and Grown-ups.
-  Never a price, a lock icon or a shop link in a picker.
-- `IconAt`: a tinted line icon from `Resources/BAIby/UI/Icons`, rendered by
-  [`tools/ui/render_icons.py`](../tools/ui/render_icons.py) (white, 96 px, tinted in game).
+- **Sheets:** `Tray(name, false, height)` is a bottom sheet; `SheetTitle` gives its title and cross, `SetSheetHeight` its
+  height, `SheetNote` a line for what just happened.
+- **Buttons:** `ActionButton` (Fern for the main action, Paper for the rest), `IconButton` and `ArtButton` for square
+  ones, `Chunk` for a button you fill yourself. What cannot be pressed now loses its lip or fades.
+- **Tiles:** `CareTile` makes an action's tile and `TileFace` places its picture, its name, its small line and the bar of
+  the need it fills. In a low tile the picture stands beside the name, so it never shrinks to a speck. A tile turns yellow
+  when the little one asks for it and gets a "!" when its need is low.
+- **Choices:** `Segments` for two to six short choices (equal, unless a long word needs room from the short ones),
+  `ChoiceRow` for a wide choice with its effects, `ListRow` for a row that opens something or carries a switch,
+  `ChosenMark` for the tick on a chosen card.
+- **Small parts:** `Pill` and `Tag` (chips), `PriceTag` (stars or money), `Pips` (levels), `Bar`, `TimingBar` (the mini
+  games' green zone), `StepMark` with `StepLine` (steps on a line), `Strip` (a row of pictures to pick from), `FaceDisc`
+  (someone's face), `StarChip` (the stars to spend).
+- **Pages:** `Page` is a full screen on Cream that scrolls under its `PageHead`; `TabBar` is the row of tabs with icons
+  and names. What just happened shows for a few seconds on a Butter card over the menu or the page's own button.
+- **Special looks** (`CrownMark`): a premium look that is not owned wears a small crown on its corner, where an earned look
+  has a tag with its days. Tapping it previews the item, and the sheet's line names the pack and Grown-ups. Never a price,
+  a lock icon or a shop link in a picker.
+- **Health** (`HealthBubble`): a cream disc beside the head with a picture of what is the matter: a drop, a thermometer or
+  the medicine bottle. The speech bubble takes the other side.
 
-## Layout rules
+## Layout
 
-- The header card, needs card and routine strip stack from the top; the strip hides when it would reach the tallest
-  pose (`FitRoutineStrip`), and the Grow tab's Routine tile always opens the routine.
-- **Room tabs** (`NurseryPreview.Tabs`): a room's care sheet shows one tab at a time on a tab bar at its bottom (a Mist
-  track, the open tab on white with a Fern icon): **Care** (meals, soothing, rest, washing, grooming, trims, the
-  doctor or vet), **Play** (toys, games, walks, Talk, Photo), **Grow** (Growth, Routine and, in playtests, Next day)
-  and **Style** (Outfit and Room for a baby, Room for a pet). Up to five tiles share one row; tiles of other tabs are
-  hidden by a CanvasGroup and keep their state. Going Home opens the next room on Care.
-- **Star pill:** the header's right side is a Butter pill with a star, the stars to spend and "Lv N"; it pops when
-  stars come in and opens Today's goals, which come back to the room. Goals show a level bar, a fill on each goal and
-  "New goals in 5h 12m" (local midnight).
-- **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill centred on its top edge (clear of the icon). White
-  with Secondary text for a countdown or "N left", Fern with white for **Now**, BlushInk with white for **Late**, Mist
-  with Muted text when used up until midnight. The next present's place shows a white "Present in 1h 15m" chip.
-- **Arcade** (`NurseryPreview.Arcade`): a 760-unit sheet, Bubble pop on a pale blue field (#EEF5FB) with blue
-  bubbles and golden ones worth 5, Play again in Fern; the tap-heart pill sits at the room's right edge.
-- **Today card** (Home): a white card under the heading with the level and stars, a level bar, three goal boxes that
-  fill green and a footer with the stars to the next level and the time to new goals; it opens Today's goals.
-- The care sheet sizes its tiles to the screen height (`Metrics`) so the baby's face stays clear in short desktop
-  windows; on wide screens the speech bubble moves beside the baby.
-- The Talk sheet keeps its optional text field at the top, above the feeling chips, and rises
-  over the on-screen keyboard while the field is focused on a phone. A pet's verbs split between Care and Play
-  (petting, wand, walks, fetch, the wheel, holding, following a finger and floor time are Play).
-  A fish's Wipe glass opens a small sheet like the diaper cleanup: three smudges on a Sky pane with two soft highlights,
-  wiped by tap or swipe (`DiaperWipeInput`), with Cancel, a one-tap Quick wipe and Done. A rabbit's sheet has its five
-  verbs (Hay, Greens, Groom, Floor time, Litter) and Photo in the 3x2 grid; its rings are Hay (the Energy ring colour),
-  Fullness, Litter and Comfort, and its six-slot strip reads Dawn hop, Breakfast, Doze, Floor time, Dinner, Litter.
-  Binkies are a happy lap of the pen and quick jumps with a twist; scattered hay fades in over the pen floor. Tall sheets stay at the
-  Report's height (600 units): the journal shows four rows a page (a round picture or icon disc, a title and a quiet
-  line) under segmented tabs, with 82-unit arrows to turn the pages.
-- Messages appear in the speech bubble; panels keep their own titles inside their sheets.
+- **Loading** (`WebGLTemplates/BAIby`): the web page waits on Cream with the toy-block logo and an outlined bar, and offers
+  **Try again** if the game cannot open. Unity's own start screen has the same ground (`BuildPreview.CreamSplash`). In a
+  wide window the game is a column with an outline down both sides.
+- **Main menu:** Home, Journey, Wish and Shop on a bar at the bottom of those pages. A pink dot marks a badge to claim, a
+  room to build or a free wish. A sheet opened from a page lies over it, so closing it leads back there.
+- **A room** fills the screen, with one sheet at the bottom. At the top: the house (Home), the name plate (name, day and
+  stage, with the health bar for a baby or three bond hearts for a pet) and the star chip, which opens Today's goals. A
+  tap on the name plate opens Growth.
+- **Room tabs** (`NurseryPreview.Tabs`): the care sheet shows one tab at a time, and its title is the tab's name. **Care**
+  has the tile for each need (meals, soothing, rest, washing, grooming, trims, the doctor or vet), **Play** toys, games,
+  walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits, the
+  room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
+  Going Home opens the next room on Care.
+  A pet's verbs split between Care and Play (petting, wand, walks, fetch, the wheel, holding, following a finger and floor
+  time are Play), but the best way to fill a need is always on Care.
+- **Need bars** sit on the tile that fills them, so there is no separate card of rings. An active helper's floor is a
+  small Ink dot on the bar (`NeedMeter.SetFloor`).
+- **The heading's chips:** the other companion's face and "0 of 3 goals" stand at the right of the tab's name. Once goals
+  have opened a room of the dream home, the goals chip turns yellow and reads "Build it!".
+- **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill on its top edge: Paper with a
+  countdown or "2 left", Fern with **Now**, Berry with **Late**, Mist when used up until midnight. The next present shows
+  as its picture and "1h 15m" under the stars.
+- **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern. A bubble
+  pops as it is touched (`TouchDown`); everything that stands still waits for the finger to lift, as a button does.
+- The care sheet sizes its tiles to the screen height. Where a tall sheet still leaves the baby too little room, as in a
+  short desktop window, the camera steps back and the feet go behind the sheet (`NurseryVisuals.SetOpenBand`): the face
+  always shows. The speech bubble floats above the head. Where the header would push it onto the face it goes beside the
+  face, with its tail on its side, and it waits while a note leaves room for neither.
+- A **present** stands on the floor (`NurseryPreview.Drops`): beside the pet, or at the left of a baby's room, a little
+  nearer than the baby's feet.
+- The Talk sheet keeps its optional text field at the top, above the feeling chips, and rises over the on-screen keyboard
+  while the field is focused on a phone.
+- A diaper change and a fish's Wipe glass share one kind of sheet: smudges on a pane, wiped by tap or swipe
+  (`DiaperWipeInput`), with a one-tap quick way.
+- **Developer mode** (Settings, behind the gate, or `?dev=1`) opens everything and adds Next day to the Grow tab.
+
+The speech bubble says what the little one wants. What just happened appears on the sheet's note line, and a finished goal
+or a reminder on a card under the header (`ShowTopHint`). A reminder also shows on a page, under its title and tabs.

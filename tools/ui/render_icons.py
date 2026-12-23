@@ -1,6 +1,6 @@
 """Renders the interface's line icons to small PNG sprites for Unity.
 
-Each icon is a 24 x 24 viewBox drawn with a 2-unit round stroke (the paths come from the approved mockups
+Each icon is a 24 x 24 viewBox drawn with a 2.6-unit round stroke (the paths come from the approved mockups
 where they exist). They render white on a transparent background at 96 px, so the game tints them with
 Image.color: ink on light tiles, white on the sage primary, blush text colour inside the condition chip.
 
@@ -38,6 +38,7 @@ ICONS = {
     'Story': (['M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2ZM4 21V5M8 7h7'], []),
     'NextDay': (['M5 5v14l8-7Z', 'M13 5v14l8-7Z'], []),
     'Growth': (['M12 21v-9', 'M12 12c0-4 3-7 7-7 0 4-3 7-7 7Z', 'M12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5Z'], []),
+    'Swap': (['M4 8h15M15 4l4 4-4 4', 'M20 16H5M9 12l-4 4 4 4'], []),
     'Gear': (['M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
               'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 '
               '1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 '
@@ -84,6 +85,18 @@ ICONS = {
     # Talk time: a rounded speech bubble with three dots.
     'Talk': (['M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
               'M8 10.5h.01M12 10.5h.01M16 10.5h.01'], []),
+    # The main menu's Journey and Wish, and the Journey's tabs.
+    'Flag': (['M5 21V4h13l-3 4.5 3 4.5H5'], []),
+    'Sparkle': (['M12 3c.9 5.3 2.8 7.200 8 8-5.200.9-7.100 2.800-8 8-.9-5.200-2.800-7.100-8-8 5.200-.8 7.100-2.700 8-8Z'], []),
+    'Medal': (['M17.5 15.5a5.500 5.500 0 1 1-11 0 5.500 5.500 0 0 1 11 0Z', 'M7 3l3 6.500', 'M17 3l-3 6.500'], []),
+    'Album': (['M4 8h12v12H4Z', 'M8 8V4h12v12h-4'], []),
+    # The grown-ups' shop's tabs for helpers and bundles.
+    'Robot': (['M6 9h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z', 'M12 9V6', 'M9 13.800h.01M15 13.800h.01',
+               'M10 17h4'], ['M14 4.200a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z']),
+    'Gift': (['M5 12v8h14v-8', 'M3.500 8h17v4h-17Z', 'M12 8v12',
+              'M12 8C10.500 4 6.500 3 6.500 5.500 6.500 7.500 9 8 12 8c3 0 5.500-.5 5.500-2.500C17.500 3 13.500 4 12 8Z'], []),
+    'Path': (['M8.500 19h7a3.500 3.500 0 0 0 0-7h-7a3.500 3.500 0 0 1 0-7H14', 'M6.500 19a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0Z',
+              'M20 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z'], []),
 }
 
 META = """fileFormatVersion: 2
@@ -152,7 +165,7 @@ DefaultImporter:
 
 
 def svg(stroked, filled):
-    parts = [f'<path d="{d}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" '
+    parts = [f'<path d="{d}" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" '
              f'stroke-linejoin="round"/>' for d in stroked]
     parts += [f'<path d="{d}" fill="#FFFFFF"/>' for d in filled]
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">'

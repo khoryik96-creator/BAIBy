@@ -1,6 +1,7 @@
 # Eye boxes of the drawn awake poses, for blinking (PetEyes). One line per breed and pose (every coat of a breed shares
 # its drawing): Species/Breed/Pose, then left x0 y0 x1 y1 and right x0 y0 x1 y1 in image pixels, from the top-left.
-# Made by tools/pets/eyes (see docs/pet-art-spec.md). A breed and pose without a line does not blink.
+# Made by tools/pets/eyes (see docs/pet-art-spec.md). A breed and pose without a line does not blink. Grown-out coats, drawn
+# apart, have lines of their own at the end.
 Cat/Bengal/GrownAwake 132 170 200 246 255 172 322 240 under
 Cat/Bengal/YoungAwake 127 175 196 255 254 175 325 258 under
 Cat/BritishShorthair/GrownAwake 121 246 195 302 240 246 313 303
@@ -11,8 +12,8 @@ Cat/DomesticShorthair/GrownAwake 195 130 233 168 281 122 319 160 brow=208,111,29
 Cat/DomesticShorthair/YoungAwake 164 250 208 294 262 234 306 278 brow=175,227,277,211
 Cat/MaineCoon/GrownAwake 150 136 198 198 232 138 278 198 most=1.15
 Cat/MaineCoon/YoungAwake 98 226 162 298 206 224 270 298 most=1.15
-Cat/Ragdoll/GrownAwake 137 153 195 216 247 153 304 217 most=1.45
-Cat/Ragdoll/YoungAwake 129 187 188 252 243 187 301 252 most=1.45
+Cat/Ragdoll/GrownAwake 137 153 195 216 247 153 304 217 most=1.6
+Cat/Ragdoll/YoungAwake 129 187 188 252 243 187 301 252 most=1.6
 Cat/RussianBlue/GrownAwake 129 133 195 185 236 133 283 185
 Cat/RussianBlue/YoungAwake 101 164 187 230 240 164 301 230
 Cat/Siamese/GrownAwake 156 140 194 177 233 141 277 177
@@ -20,13 +21,13 @@ Cat/Siamese/YoungAwake 137 169 189 223 238 170 296 223
 Cat/Sphynx/GrownAwake 151 179 214 245 263 179 325 245
 Cat/Sphynx/YoungAwake 133 181 202 253 255 181 323 253
 Cat/Tabby/GrownAwake 118 122 184 186 228 126 290 186 most=1.15
-Cat/Tabby/YoungAwake 114 167 182 244 233 167 302 238
+Cat/Tabby/YoungAwake 114 167 182 244 233 167 302 244 lid=-1.25,-0.6
 Cat/Tuxedo/GrownAwake 132 144 198 204 254 144 318 202 most=1.15
 Cat/Tuxedo/YoungAwake 104 168 186 246 254 168 336 246 most=1.15
 # The street cats are each drawn as a different cat, so they are measured per coat: Species/Breed/Coat/Pose.
-Cat/StreetCat/Ginger/YoungAwake 114 259 170 312 214 261 268 314
+Cat/StreetCat/Ginger/YoungAwake 109 257 170 313 223 260 284 315 most=1.12
 Cat/StreetCat/Ginger/GrownAwake 159 229 196 266 235 229 271 266
-Cat/StreetCat/Orange/YoungAwake 118 202 183 265 217 205 280 262
+Cat/StreetCat/Orange/YoungAwake 113 206 173 261 227 205 286 261 most=1.12 lid=-1.2,0.2
 Cat/StreetCat/Orange/GrownAwake 94 196 160 245 222 196 288 242
 Cat/StreetCat/Brown/YoungAwake 122 247 175 299 235 235 285 290
 Cat/StreetCat/Brown/GrownAwake 102 184 170 250 232 182 297 250
@@ -89,13 +90,277 @@ Rabbit/NetherlandDwarf/YoungAwake 105 336 175 410 253 334 321 408 most=1.3
 Rabbit/Rex/GrownAwake 76 380 120 432 168 380 210 432 most=1.3
 Rabbit/Rex/YoungAwake 98 346 163 420 231 346 297 420 most=1.3
 # The Pet Wish breeds (art/pet-wish-five, tools/pets/import_wish.py).
-Cat/Persian/YoungAwake 165 256 225 311 273 248 331 303
-Cat/Persian/GrownAwake 192 237 251 294 302 229 361 286
+Cat/Persian/YoungAwake 165 256 225 311 273 248 331 303 most=1.1
+Cat/Persian/GrownAwake 192 237 251 294 302 229 361 286 most=1.1
 Cat/NorwegianForestCat/YoungAwake 134 217 190 271 226 215 280 269
 Cat/NorwegianForestCat/GrownAwake 138 193 190 249 229 193 286 249
-Dog/FrenchBulldog/YoungAwake 134 244 202 313 297 244 368 313
-Dog/FrenchBulldog/GrownAwake 133 193 195 254 288 193 350 254
-Dog/ShihTzu/YoungAwake 153 278 217 333 279 278 341 333
-Dog/ShihTzu/GrownAwake 152 218 209 272 270 218 327 272
-Dog/Pekingese/YoungAwake 157 297 217 358 284 297 341 358
-Dog/Pekingese/GrownAwake 151 215 209 273 276 215 336 273
+Dog/FrenchBulldog/YoungAwake 134 244 202 313 297 244 368 313 most=1.15 lid=0.9,-1.35 under
+Dog/FrenchBulldog/GrownAwake 133 193 195 254 288 193 350 254 most=1.15 lid=0.9,-1.35 under
+Dog/ShihTzu/YoungAwake 153 278 217 333 279 278 341 333 most=1.2 lid=0.9,-1.2 under
+Dog/ShihTzu/GrownAwake 152 218 209 272 270 218 327 272 most=1.2 lid=0.9,-1.2 under
+Dog/Pekingese/YoungAwake 157 297 217 358 284 297 341 358 most=1.2 lid=0.9,-1.35 under
+Dog/Pekingese/GrownAwake 151 215 209 273 276 215 336 273 most=1.2 lid=0.9,-1.35 under
+# --- Grown-out coats, measured by tools/pets/eyes/groomed.py: Species/Breed/Coat/Fur/Pose ---
+Cat/Bengal/Brown/Fluffy/GrownAwake 127 161 190 232 243 163 306 227 under
+Cat/Bengal/Brown/Overgrown/GrownAwake 122 160 185 230 244 161 307 224 under
+Cat/Bengal/Golden/Fluffy/GrownAwake 132 167 196 239 248 168 312 233 under
+Cat/Bengal/Golden/Overgrown/GrownAwake 132 165 196 237 248 167 312 232 under
+Cat/Bengal/Silver/Fluffy/GrownAwake 130 163 195 236 246 165 311 231 under
+Cat/Bengal/Silver/Overgrown/GrownAwake 135 163 199 235 251 165 315 230 under
+Cat/Bengal/Brown/Fluffy/YoungAwake 130 170 195 245 254 170 321 248 under
+Cat/Bengal/Brown/Overgrown/YoungAwake 124 170 190 246 255 170 323 249 under
+Cat/Bengal/Golden/Fluffy/YoungAwake 131 174 197 251 257 174 325 254 under
+Cat/Bengal/Golden/Overgrown/YoungAwake 134 175 199 250 256 174 324 253 under
+Cat/Bengal/Silver/Fluffy/YoungAwake 129 168 195 244 253 168 321 247 under
+Cat/Bengal/Silver/Overgrown/YoungAwake 122 168 187 243 245 167 313 246 under
+Cat/BritishShorthair/Blue/Fluffy/GrownAwake 123 248 194 302 243 248 314 303
+Cat/BritishShorthair/Blue/Overgrown/GrownAwake 133 242 205 295 251 241 321 296
+Cat/BritishShorthair/Cream/Fluffy/GrownAwake 122 248 193 302 242 248 312 303
+Cat/BritishShorthair/Cream/Overgrown/GrownAwake 132 242 204 295 250 241 320 296
+Cat/BritishShorthair/Silver/Fluffy/GrownAwake 122 248 194 302 242 248 313 303
+Cat/BritishShorthair/Silver/Overgrown/GrownAwake 133 241 204 295 250 242 321 296
+Cat/BritishShorthair/Blue/Fluffy/YoungAwake 121 246 191 301 233 246 303 300
+Cat/BritishShorthair/Blue/Overgrown/YoungAwake 120 238 190 293 235 238 304 293
+Cat/BritishShorthair/Cream/Fluffy/YoungAwake 122 246 191 300 232 246 300 300
+Cat/BritishShorthair/Cream/Overgrown/YoungAwake 119 240 190 294 232 240 302 294
+Cat/BritishShorthair/Silver/Fluffy/YoungAwake 120 246 190 301 230 246 299 301
+Cat/BritishShorthair/Silver/Overgrown/YoungAwake 119 237 189 292 232 239 301 294
+Cat/Calico/Cream/Fluffy/GrownAwake 104 159 187 235 245 159 328 235 most=1.15 split
+Cat/Calico/Cream/Overgrown/GrownAwake 104 160 184 233 241 160 321 233 most=1.15 split
+Cat/Calico/Tricolor/Fluffy/GrownAwake 104 164 186 239 242 163 325 239 most=1.15 split
+Cat/Calico/Tricolor/Overgrown/GrownAwake 119 172 197 243 250 171 328 242 most=1.15 split
+Cat/Calico/Cream/Fluffy/YoungAwake 103 171 193 258 258 173 345 259 most=1.15 split
+Cat/Calico/Cream/Overgrown/YoungAwake 102 167 189 252 255 167 341 252 most=1.15 split
+Cat/Calico/Tricolor/Fluffy/YoungAwake 103 174 194 262 259 175 348 263 most=1.15 split
+Cat/Calico/Tricolor/Overgrown/YoungAwake 112 177 198 260 261 177 345 260 most=1.15 split
+Cat/DomesticShorthair/Black/Fluffy/GrownAwake 181 147 223 189 274 135 316 177 brow=195,125,284,112
+Cat/DomesticShorthair/Black/Overgrown/GrownAwake 180 134 225 179 278 122 322 166 brow=195,112,288,99
+Cat/DomesticShorthair/Cream/Fluffy/GrownAwake 183 123 225 165 275 115 316 156 brow=198,103,284,93
+Cat/DomesticShorthair/Cream/Overgrown/GrownAwake 184 112 226 154 279 103 322 146 brow=198,90,289,80
+Cat/DomesticShorthair/Ginger/Fluffy/GrownAwake 191 130 234 173 290 121 333 164 brow=206,108,300,98
+Cat/DomesticShorthair/Ginger/Overgrown/GrownAwake 190 114 235 159 294 105 339 150 brow=205,92,305,81
+Cat/DomesticShorthair/Gray/Fluffy/GrownAwake 184 129 225 170 276 120 317 161 brow=198,108,286,99
+Cat/DomesticShorthair/Gray/Overgrown/GrownAwake 185 116 228 159 281 107 323 149 brow=200,94,291,86
+Cat/DomesticShorthair/White/Fluffy/GrownAwake 189 136 230 177 278 127 319 168 brow=203,116,288,106
+Cat/DomesticShorthair/White/Overgrown/GrownAwake 188 121 230 163 282 114 323 155 brow=203,101,292,92
+Cat/DomesticShorthair/Black/Fluffy/YoungAwake 166 248 211 293 264 231 309 276 brow=177,225,279,208
+Cat/DomesticShorthair/Black/Overgrown/YoungAwake 165 240 212 287 266 223 314 271 brow=177,216,283,199
+Cat/DomesticShorthair/Cream/Fluffy/YoungAwake 165 248 210 293 262 232 307 277 brow=176,225,277,209
+Cat/DomesticShorthair/Cream/Overgrown/YoungAwake 164 239 210 285 265 222 312 269 brow=176,215,281,198
+Cat/DomesticShorthair/Ginger/Fluffy/YoungAwake 172 239 219 286 277 224 324 271 brow=184,213,293,200
+Cat/DomesticShorthair/Ginger/Overgrown/YoungAwake 166 231 214 279 273 216 320 263 brow=178,205,289,190
+Cat/DomesticShorthair/Gray/Fluffy/YoungAwake 162 238 208 284 261 224 305 268 brow=174,214,276,201
+Cat/DomesticShorthair/Gray/Overgrown/YoungAwake 166 231 213 278 267 217 312 262 brow=178,207,282,194
+Cat/DomesticShorthair/White/Fluffy/YoungAwake 175 241 217 283 268 226 311 269 brow=185,218,283,203
+Cat/DomesticShorthair/White/Overgrown/YoungAwake 173 231 218 276 271 216 316 261 brow=184,208,286,193
+Cat/MaineCoon/Brown/Fluffy/GrownAwake 136 139 183 200 213 139 260 201 most=1.15
+Cat/MaineCoon/Brown/Overgrown/GrownAwake 138 149 184 208 209 151 253 208 most=1.15
+Cat/MaineCoon/Red/Fluffy/GrownAwake 132 144 182 209 218 146 267 208 most=1.15
+Cat/MaineCoon/Red/Overgrown/GrownAwake 144 128 190 187 221 130 264 186 most=1.15
+Cat/MaineCoon/Silver/Fluffy/GrownAwake 141 143 190 207 223 145 271 207 most=1.15
+Cat/MaineCoon/Silver/Overgrown/GrownAwake 138 137 185 196 214 139 259 196 most=1.15
+Cat/MaineCoon/Brown/Fluffy/YoungAwake 97 215 158 283 202 213 263 283 most=1.15
+Cat/MaineCoon/Brown/Overgrown/YoungAwake 120 211 175 272 211 208 267 272 most=1.15
+Cat/MaineCoon/Red/Fluffy/YoungAwake 93 224 156 293 202 221 264 293 most=1.15
+Cat/MaineCoon/Red/Overgrown/YoungAwake 105 207 164 273 202 206 260 273 most=1.15
+Cat/MaineCoon/Silver/Overgrown/YoungAwake 117 214 174 278 212 212 269 278 most=1.15
+Cat/Ragdoll/Blue/Fluffy/GrownAwake 146 154 201 214 249 154 303 215 most=1.6
+Cat/Ragdoll/Blue/Overgrown/GrownAwake 154 148 208 207 247 148 302 208 most=1.6
+Cat/Ragdoll/Lilac/Fluffy/GrownAwake 143 150 202 214 253 149 312 215 most=1.6
+Cat/Ragdoll/Lilac/Overgrown/GrownAwake 148 150 204 211 251 150 307 213 most=1.6
+Cat/Ragdoll/Seal/Fluffy/GrownAwake 136 150 194 213 251 150 308 214 most=1.6
+Cat/Ragdoll/Seal/Overgrown/GrownAwake 150 145 205 205 247 145 301 206 most=1.6
+Cat/Ragdoll/Blue/Fluffy/YoungAwake 132 178 187 238 246 178 300 238 most=1.6
+Cat/Ragdoll/Blue/Overgrown/YoungAwake 123 167 178 228 231 166 286 228 most=1.6
+Cat/Ragdoll/Lilac/Fluffy/YoungAwake 129 185 186 249 243 185 299 249 most=1.6
+Cat/Ragdoll/Lilac/Overgrown/YoungAwake 125 171 182 234 234 171 290 234 most=1.6
+Cat/Ragdoll/Seal/Fluffy/YoungAwake 124 183 181 247 241 182 297 246 most=1.6
+Cat/Ragdoll/Seal/Overgrown/YoungAwake 123 167 179 229 236 168 290 228 most=1.6
+Cat/RussianBlue/Blue/Fluffy/GrownAwake 121 132 184 180 223 131 269 180
+Cat/RussianBlue/Blue/Overgrown/GrownAwake 115 132 177 181 215 132 261 181
+Cat/RussianBlue/Blue/Fluffy/YoungAwake 97 153 179 215 231 153 289 216
+Cat/RussianBlue/Blue/Overgrown/YoungAwake 90 152 173 216 229 152 287 215
+Cat/Siamese/Blue/Fluffy/GrownAwake 152 142 198 187 226 144 279 187
+Cat/Siamese/Blue/Overgrown/GrownAwake 144 144 188 187 218 146 268 187
+Cat/Siamese/Lilac/Fluffy/GrownAwake 152 130 194 171 223 131 273 172
+Cat/Siamese/Lilac/Overgrown/GrownAwake 157 128 198 168 228 129 276 168
+Cat/Siamese/Seal/Fluffy/GrownAwake 158 138 201 180 231 138 284 181
+Cat/Siamese/Seal/Overgrown/GrownAwake 152 139 196 182 230 140 281 182
+Cat/Siamese/Blue/Fluffy/YoungAwake 138 168 188 220 234 170 289 219
+Cat/Siamese/Blue/Overgrown/YoungAwake 134 170 183 221 232 171 287 221
+Cat/Siamese/Lilac/Fluffy/YoungAwake 132 162 182 214 232 163 288 215
+Cat/Siamese/Lilac/Overgrown/YoungAwake 127 159 178 212 228 160 285 212
+Cat/Siamese/Seal/Fluffy/YoungAwake 138 158 187 209 235 159 289 209
+Cat/Siamese/Seal/Overgrown/YoungAwake 135 160 185 212 235 161 291 212
+Cat/Tabby/Brown/Fluffy/GrownAwake 115 133 185 201 228 138 293 201 most=1.15
+Cat/Tabby/Brown/Overgrown/GrownAwake 131 135 196 198 232 137 296 199 most=1.15
+Cat/Tabby/Ginger/Fluffy/GrownAwake 113 128 180 193 220 131 283 192 most=1.15
+Cat/Tabby/Ginger/Overgrown/GrownAwake 119 131 183 192 219 134 280 192 most=1.15
+Cat/Tabby/Silver/Fluffy/GrownAwake 115 127 180 190 222 130 285 191 most=1.15
+Cat/Tabby/Silver/Overgrown/GrownAwake 122 130 186 191 222 133 283 191 most=1.15
+Cat/Tabby/Brown/Fluffy/YoungAwake 115 151 178 222 230 150 294 222 lid=-1.25,-0.6
+Cat/Tabby/Brown/Overgrown/YoungAwake 124 152 186 222 237 152 300 222 lid=-1.25,-0.6
+Cat/Tabby/Ginger/Fluffy/YoungAwake 105 161 170 235 222 161 288 235 lid=-1.25,-0.6
+Cat/Tabby/Ginger/Overgrown/YoungAwake 107 161 172 235 220 161 285 234 lid=-1.25,-0.6
+Cat/Tabby/Silver/Fluffy/YoungAwake 118 164 184 237 237 163 304 238 lid=-1.25,-0.6
+Cat/Tabby/Silver/Overgrown/YoungAwake 119 171 184 245 238 171 304 245 lid=-1.25,-0.6
+Cat/Tuxedo/Black/Fluffy/GrownAwake 124 148 197 214 256 149 325 211 most=1.15
+Cat/Tuxedo/Black/Overgrown/GrownAwake 121 147 193 212 252 147 322 210 most=1.15
+Cat/Tuxedo/Gray/Fluffy/GrownAwake 128 148 200 213 252 148 320 210 most=1.15
+Cat/Tuxedo/Gray/Overgrown/GrownAwake 126 152 196 216 250 152 320 215 most=1.15
+Cat/Tuxedo/Black/Fluffy/YoungAwake 103 171 184 248 257 169 340 248 most=1.15
+Cat/Tuxedo/Black/Overgrown/YoungAwake 98 168 181 247 255 168 338 247 most=1.15
+Cat/Tuxedo/Gray/Fluffy/YoungAwake 107 159 184 233 251 159 328 233 most=1.15
+Cat/Tuxedo/Gray/Overgrown/YoungAwake 107 159 184 233 254 159 331 233 most=1.15
+Dog/Beagle/Tan/Fluffy/GrownAwake 98 115 150 171 205 130 265 189 most=1.3 split under brow=127,89,248,106
+Dog/Beagle/Tan/Overgrown/GrownAwake 98 103 150 159 205 118 265 177 most=1.3 split under brow=127,77,248,94
+Dog/Beagle/Tricolor/Fluffy/GrownAwake 103 116 154 174 214 133 274 192 most=1.3 split under brow=131,91,258,108
+Dog/Beagle/Tricolor/Overgrown/GrownAwake 102 104 153 162 212 121 273 181 most=1.3 split under brow=130,79,256,96
+Dog/Beagle/Tan/Fluffy/YoungAwake 137 260 203 324 265 235 320 294 most=1.3 split under brow=147,236,283,208
+Dog/Beagle/Tan/Overgrown/YoungAwake 132 251 200 317 264 225 322 287 most=1.3 split under brow=142,227,283,198
+Dog/Beagle/Tricolor/Fluffy/YoungAwake 141 264 210 331 270 240 324 298 most=1.3 split under brow=152,240,288,214
+Dog/Beagle/Tricolor/Overgrown/YoungAwake 137 254 207 323 272 230 328 290 most=1.3 split under brow=147,229,291,203
+Dog/BorderCollie/Black/Fluffy/GrownAwake 82 201 132 254 183 195 238 252 most=1.3
+Dog/BorderCollie/Black/Overgrown/GrownAwake 86 192 136 245 184 187 238 243 most=1.3
+Dog/BorderCollie/Blue/Fluffy/GrownAwake 84 199 131 249 179 193 231 247 most=1.3
+Dog/BorderCollie/Blue/Overgrown/GrownAwake 85 197 131 246 176 191 225 242 most=1.3
+Dog/BorderCollie/Red/Fluffy/GrownAwake 91 209 140 263 190 203 245 260 most=1.3
+Dog/BorderCollie/Red/Overgrown/GrownAwake 86 202 136 255 181 199 234 254 most=1.3
+Dog/BorderCollie/Black/Fluffy/YoungAwake 113 257 176 322 236 253 300 316 most=1.3
+Dog/BorderCollie/Black/Overgrown/YoungAwake 110 254 174 318 231 249 296 313 most=1.3
+Dog/BorderCollie/Blue/Fluffy/YoungAwake 116 252 180 316 239 246 304 310 most=1.3
+Dog/BorderCollie/Blue/Overgrown/YoungAwake 117 249 178 313 236 246 299 308 most=1.3
+Dog/BorderCollie/Red/Fluffy/YoungAwake 117 261 180 326 238 256 302 319 most=1.3
+Dog/BorderCollie/Red/Overgrown/YoungAwake 112 256 173 320 231 251 295 314 most=1.3
+Dog/Corgi/Red/Fluffy/GrownAwake 137 240 174 279 217 211 252 247 most=1.3
+Dog/Corgi/Red/Overgrown/GrownAwake 134 234 169 274 210 206 244 241 most=1.3
+Dog/Corgi/Sable/Fluffy/GrownAwake 137 231 172 271 215 207 248 241 most=1.3
+Dog/Corgi/Sable/Overgrown/GrownAwake 131 225 167 264 207 200 239 233 most=1.3
+Dog/Corgi/Tricolor/Fluffy/GrownAwake 139 237 175 276 215 209 248 243 most=1.3
+Dog/Corgi/Tricolor/Overgrown/GrownAwake 134 232 170 271 208 204 241 238 most=1.3
+Dog/Corgi/Red/Fluffy/YoungAwake 161 275 198 314 243 246 278 281 most=1.3
+Dog/Corgi/Red/Overgrown/YoungAwake 154 268 192 309 238 241 274 277 most=1.3
+Dog/Corgi/Sable/Fluffy/YoungAwake 161 274 198 313 242 245 276 279 most=1.3
+Dog/Corgi/Sable/Overgrown/YoungAwake 156 268 193 308 239 240 273 274 most=1.3
+Dog/Corgi/Tricolor/Fluffy/YoungAwake 170 277 206 316 251 248 285 282 most=1.3
+Dog/Corgi/Tricolor/Overgrown/YoungAwake 162 270 198 309 241 241 275 275 most=1.3
+Dog/Dachshund/Black/Fluffy/GrownAwake 72 298 119 346 166 300 220 351 most=1.3
+Dog/Dachshund/Black/Overgrown/GrownAwake 71 297 119 346 165 299 219 351 most=1.3
+Dog/Dachshund/Chocolate/Fluffy/GrownAwake 72 298 119 346 166 300 220 351 most=1.3
+Dog/Dachshund/Chocolate/Overgrown/GrownAwake 71 297 119 346 165 299 219 351 most=1.3
+Dog/Dachshund/Red/Fluffy/GrownAwake 68 301 117 351 157 304 210 354 most=1.3
+Dog/Dachshund/Red/Overgrown/GrownAwake 67 294 116 344 156 297 210 348 most=1.3
+Dog/Dachshund/Black/Fluffy/YoungAwake 109 292 169 357 225 295 293 364 most=1.3
+Dog/Dachshund/Black/Overgrown/YoungAwake 107 292 167 357 225 294 295 365 most=1.3
+Dog/Dachshund/Chocolate/Fluffy/YoungAwake 110 293 168 356 225 295 293 364 most=1.3
+Dog/Dachshund/Chocolate/Overgrown/YoungAwake 107 293 165 356 225 294 294 364 most=1.3
+Dog/Dachshund/Red/Fluffy/YoungAwake 112 286 168 347 222 291 286 356 most=1.3
+Dog/Dachshund/Red/Overgrown/YoungAwake 105 280 163 343 221 285 285 350 most=1.3
+Dog/Dalmatian/White/Fluffy/GrownAwake 94 106 142 162 195 105 255 165 most=1.3 brow=121,83,225,77
+Dog/Dalmatian/White/Overgrown/GrownAwake 99 113 145 166 196 115 253 172 most=1.3 brow=125,91,225,88
+Dog/Dalmatian/White/Fluffy/YoungAwake 133 213 196 283 262 194 334 266 most=1.3 brow=153,183,289,163
+Dog/Dalmatian/White/Overgrown/YoungAwake 133 209 196 279 262 190 334 262 most=1.3 brow=153,179,289,159
+Dog/Golden/Cream/Fluffy/GrownAwake 71 185 110 233 154 166 201 214 most=1.3
+Dog/Golden/Cream/Overgrown/GrownAwake 83 178 116 219 151 156 195 201 most=1.3
+Dog/Golden/Golden/Fluffy/GrownAwake 71 173 109 218 151 156 196 202 most=1.3
+Dog/Golden/Golden/Overgrown/GrownAwake 82 161 114 201 149 143 190 185 most=1.3
+Dog/Golden/Red/Fluffy/GrownAwake 74 174 110 219 151 157 197 203 most=1.3
+Dog/Golden/Red/Overgrown/GrownAwake 82 165 114 205 150 149 190 190 most=1.3
+Dog/Golden/Cream/Fluffy/YoungAwake 111 256 158 311 217 233 273 291 most=1.3
+Dog/Golden/Cream/Overgrown/YoungAwake 116 246 155 292 204 223 253 274 most=1.3
+Dog/Golden/Golden/Fluffy/YoungAwake 110 255 156 309 213 234 267 290 most=1.3
+Dog/Golden/Golden/Overgrown/YoungAwake 110 246 153 296 202 225 252 277 most=1.3
+Dog/Golden/Red/Fluffy/YoungAwake 108 251 152 302 205 232 255 285 most=1.3
+Dog/Golden/Red/Overgrown/YoungAwake 106 241 146 288 194 220 243 271 most=1.3
+Dog/Husky/Black/Fluffy/GrownAwake 56 174 108 232 161 177 219 234 most=1.15 lid=1.4,0
+Dog/Husky/Black/Overgrown/GrownAwake 59 162 107 216 153 163 208 217 most=1.15 lid=1.4,0
+Dog/Husky/Gray/Fluffy/GrownAwake 55 173 108 232 161 177 221 236 most=1.15 lid=1.4,0
+Dog/Husky/Gray/Overgrown/GrownAwake 70 163 119 218 165 167 222 223 most=1.15 lid=1.4,0
+Dog/Husky/Red/Fluffy/GrownAwake 52 173 103 230 155 178 214 236 most=1.15 lid=1.4,0
+Dog/Husky/Red/Overgrown/GrownAwake 54 165 102 218 146 169 203 225 most=1.15 lid=1.4,0
+Dog/Husky/Black/Fluffy/YoungAwake 83 244 147 315 205 250 283 324 most=1.15 lid=1.4,0
+Dog/Husky/Black/Overgrown/YoungAwake 75 232 139 303 194 237 272 311 most=1.15 lid=1.4,0
+Dog/Husky/Gray/Fluffy/YoungAwake 83 239 149 312 207 245 286 320 most=1.15 lid=1.4,0
+Dog/Husky/Gray/Overgrown/YoungAwake 74 230 138 299 193 234 268 306 most=1.15 lid=1.4,0
+Dog/Husky/Red/Fluffy/YoungAwake 82 241 146 310 205 244 280 316 most=1.15 lid=1.4,0
+Dog/Husky/Red/Overgrown/YoungAwake 74 226 135 295 191 230 267 302 most=1.15 lid=1.4,0
+Dog/MixedBreed/Black/Fluffy/GrownAwake 102 193 155 248 207 166 263 222 most=1.1 split under brow=123,167,216,144
+Dog/MixedBreed/Black/Overgrown/GrownAwake 96 183 147 237 196 157 249 210 most=1.1 split under brow=116,157,204,136
+Dog/MixedBreed/Brown/Fluffy/GrownAwake 94 180 144 232 197 155 252 210 most=1.1 split under brow=114,154,206,134
+Dog/MixedBreed/Brown/Overgrown/GrownAwake 96 173 147 226 195 151 246 202 most=1.1 split under brow=116,148,203,130
+Dog/MixedBreed/Cream/Fluffy/GrownAwake 97 183 148 236 200 158 255 213 most=1.1 split under brow=117,158,209,137
+Dog/MixedBreed/Cream/Overgrown/GrownAwake 95 174 146 227 193 148 248 203 most=1.1 split under brow=115,149,202,127
+Dog/MixedBreed/Tan/Fluffy/GrownAwake 87 170 135 220 188 147 242 201 most=1.1 split under brow=106,146,196,126
+Dog/MixedBreed/Tan/Overgrown/GrownAwake 97 179 143 227 186 153 235 202 most=1.1 split under brow=115,155,194,134
+Dog/MixedBreed/White/Fluffy/GrownAwake 102 191 154 245 205 166 261 222 most=1.1 split under brow=123,165,214,144
+Dog/MixedBreed/White/Overgrown/GrownAwake 101 183 154 239 200 157 255 212 most=1.1 split under brow=122,157,209,136
+Dog/MixedBreed/Black/Fluffy/YoungAwake 140 261 203 327 262 230 328 295 most=1.1 split under brow=153,220,270,196
+Dog/MixedBreed/Black/Overgrown/YoungAwake 133 256 194 320 249 222 315 287 most=1.1 split under brow=146,217,257,188
+Dog/MixedBreed/Brown/Fluffy/YoungAwake 138 253 199 317 260 224 323 286 most=1.1 split under brow=151,214,267,190
+Dog/MixedBreed/Brown/Overgrown/YoungAwake 138 247 196 308 256 217 320 280 most=1.1 split under brow=150,208,264,184
+Dog/MixedBreed/Cream/Fluffy/YoungAwake 136 254 197 318 257 224 321 287 most=1.1 split under brow=149,213,265,190
+Dog/MixedBreed/Cream/Overgrown/YoungAwake 131 245 192 309 248 215 312 278 most=1.1 split under brow=144,206,256,181
+Dog/MixedBreed/Tan/Fluffy/YoungAwake 129 256 195 325 264 224 331 291 most=1.1 split under brow=143,213,272,189
+Dog/MixedBreed/Tan/Overgrown/YoungAwake 141 246 200 308 256 216 319 277 most=1.1 split under brow=154,208,264,183
+Dog/MixedBreed/White/Fluffy/YoungAwake 140 258 200 321 259 228 323 291 most=1.1 split under brow=152,217,267,194
+Dog/MixedBreed/White/Overgrown/YoungAwake 134 247 195 311 253 217 318 281 most=1.1 split under brow=147,206,261,183
+Dog/Pomeranian/Black/Fluffy/GrownAwake 99 174 149 225 199 174 250 225 most=1.3
+Dog/Pomeranian/Black/Overgrown/GrownAwake 124 168 172 216 206 168 254 216 most=1.3
+Dog/Pomeranian/Cream/Fluffy/GrownAwake 100 178 152 231 204 178 257 231 most=1.3
+Dog/Pomeranian/Cream/Overgrown/GrownAwake 137 178 185 226 226 177 275 226 most=1.3
+Dog/Pomeranian/Orange/Fluffy/GrownAwake 97 177 149 230 198 178 250 230 most=1.3
+Dog/Pomeranian/Orange/Overgrown/GrownAwake 127 166 175 214 210 166 258 212 most=1.3
+Dog/Pomeranian/Black/Fluffy/YoungAwake 121 315 181 374 236 316 293 374 most=1.3
+Dog/Pomeranian/Black/Overgrown/YoungAwake 145 296 198 348 243 296 294 348 most=1.3
+Dog/Pomeranian/Cream/Fluffy/YoungAwake 124 316 182 373 236 317 291 373 most=1.3
+Dog/Pomeranian/Cream/Overgrown/YoungAwake 134 319 188 372 235 320 286 372 most=1.3
+Dog/Pomeranian/Orange/Fluffy/YoungAwake 121 315 182 375 237 315 296 375 most=1.3
+Dog/Pomeranian/Orange/Overgrown/YoungAwake 145 290 196 342 241 292 290 342 most=1.3
+Dog/Poodle/Black/Fluffy/GrownAwake 132 166 187 224 240 162 301 225 most=1.3
+Dog/Poodle/Black/Overgrown/GrownAwake 146 172 197 226 247 168 303 226 most=1.3
+Dog/Poodle/Chocolate/Fluffy/GrownAwake 135 170 188 226 236 164 296 226 most=1.3
+Dog/Poodle/Chocolate/Overgrown/GrownAwake 137 175 187 228 231 170 288 227 most=1.3
+Dog/Poodle/Cream/Fluffy/GrownAwake 133 161 191 222 248 156 313 223 most=1.3
+Dog/Poodle/Cream/Overgrown/GrownAwake 152 188 206 245 254 184 313 245 most=1.3
+Dog/Poodle/White/Fluffy/GrownAwake 132 163 188 222 239 159 300 224 most=1.3
+Dog/Poodle/White/Overgrown/GrownAwake 147 168 198 222 243 165 300 222 most=1.3
+Dog/Poodle/Black/Fluffy/YoungAwake 153 280 222 345 274 281 342 344 most=1.3
+Dog/Poodle/Black/Overgrown/YoungAwake 156 287 220 348 270 288 333 347 most=1.3
+Dog/Poodle/Chocolate/Fluffy/YoungAwake 156 265 224 329 273 266 340 327 most=1.3
+Dog/Poodle/Chocolate/Overgrown/YoungAwake 162 275 224 333 270 275 330 331 most=1.3
+Dog/Poodle/Cream/Fluffy/YoungAwake 149 272 220 339 271 274 339 337 most=1.3
+Dog/Poodle/Cream/Overgrown/YoungAwake 157 279 225 343 270 280 335 341 most=1.3
+Dog/Poodle/White/Fluffy/YoungAwake 151 266 219 330 268 266 336 329 most=1.3
+Dog/Poodle/White/Overgrown/YoungAwake 161 273 224 333 271 273 334 332 most=1.3
+Dog/Samoyed/Cream/Fluffy/GrownAwake 72 176 117 222 161 180 212 228 most=1.3
+Dog/Samoyed/Cream/Overgrown/GrownAwake 88 164 133 210 170 171 218 216 most=1.3
+Dog/Samoyed/White/Fluffy/GrownAwake 74 174 119 220 163 180 212 226 most=1.3
+Dog/Samoyed/White/Overgrown/GrownAwake 87 164 131 209 168 169 216 215 most=1.3
+Dog/Samoyed/Cream/Fluffy/YoungAwake 135 251 200 313 252 234 308 291 most=1.3
+Dog/Samoyed/Cream/Overgrown/YoungAwake 144 242 209 304 256 225 311 281 most=1.3
+Dog/Samoyed/White/Fluffy/YoungAwake 134 249 202 315 259 233 317 292 most=1.3
+Dog/Samoyed/White/Overgrown/YoungAwake 140 242 207 307 260 225 318 284 most=1.3
+Dog/Shiba/Black/Fluffy/GrownAwake 54 152 101 206 154 143 206 193 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Black/Overgrown/GrownAwake 55 146 101 199 153 137 203 185 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Cream/Fluffy/GrownAwake 58 153 105 209 157 143 210 194 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Cream/Overgrown/GrownAwake 57 150 103 203 150 138 201 187 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Red/Fluffy/GrownAwake 56 155 103 211 154 144 208 194 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Red/Overgrown/GrownAwake 58 150 105 205 151 140 201 188 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Sable/Fluffy/GrownAwake 56 170 103 226 154 154 209 205 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Sable/Overgrown/GrownAwake 58 166 106 220 154 147 208 199 most=1.1 lid=1.5,-0.6,0,-1.6 under
+Dog/Shiba/Black/Fluffy/YoungAwake 124 263 181 319 237 235 286 285 most=1.1 lid=1.5,-0.6
+Dog/Shiba/Black/Overgrown/YoungAwake 111 251 168 307 225 223 274 273 most=1.1 lid=1.5,-0.6
+Dog/Shiba/Cream/Fluffy/YoungAwake 128 269 187 327 243 241 294 293 most=1.1 lid=1.5,-0.6
+Dog/Shiba/Cream/Overgrown/YoungAwake 122 260 182 319 238 232 289 284 most=1.1 lid=1.5,-0.6
+Dog/Shiba/Red/Fluffy/YoungAwake 118 257 174 312 228 229 276 278 most=1.1 lid=1.5,-0.6
+Dog/Shiba/Red/Overgrown/YoungAwake 110 246 166 301 221 218 270 268 most=1.1 lid=1.5,-0.6
+Dog/Shiba/Sable/Fluffy/YoungAwake 118 266 177 324 235 238 285 289 most=1.1 lid=1.5,-0.6
+Dog/Shiba/Sable/Overgrown/YoungAwake 109 256 168 314 223 228 274 280 most=1.1 lid=1.5,-0.6
+Cat/Persian/Black/Overgrown/GrownAwake 192 237 251 294 302 228 363 287 most=1.1
+Cat/Persian/Blue/Overgrown/GrownAwake 192 237 251 294 302 228 363 287 most=1.1
+Cat/Persian/Cream/Overgrown/GrownAwake 192 237 251 294 302 228 363 287 most=1.1
+Cat/Persian/White/Overgrown/GrownAwake 192 237 251 294 302 228 363 287 most=1.1
+Dog/FrenchBulldog/Blue/Overgrown/YoungAwake 132 243 202 314 297 243 370 314 most=1.15 lid=0.9,-1.35 under
+Dog/FrenchBulldog/Brindle/Overgrown/YoungAwake 132 243 202 314 297 243 370 314 most=1.15 lid=0.9,-1.35 under
+Dog/FrenchBulldog/Cream/Overgrown/YoungAwake 132 243 202 314 297 243 370 314 most=1.15 lid=0.9,-1.35 under
+Dog/FrenchBulldog/Fawn/Overgrown/YoungAwake 132 243 202 314 297 243 370 314 most=1.15 lid=0.9,-1.35 under

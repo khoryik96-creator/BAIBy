@@ -8,14 +8,14 @@ namespace BAIby.Presentation
 {
     // Visible timers (docs/ui-and-progression-plan.md, slice 2; ActionClock). Every limit shows when it comes round:
     // a small badge on the Feed tile ("2h 10m", "Now", "Late") and the Photo tile ("2 left", or the time to midnight),
-    // a "Present in 1h 15m" chip where the next present will appear, and a note when today's care stars are full.
+    // a present with the time to the next one under the stars, and a note when today's care stars are full.
     // Nothing here blocks anything: feeding early still works, it just isn't a meal on time.
     public sealed partial class NurseryPreview
     {
         private readonly Dictionary<Button, (Image Pill, Text Label)> tileBadges = new Dictionary<Button, (Image, Text)>();
         private readonly List<Button> petMealTiles = new List<Button>();
         private float timersIn;
-        private (Image Pill, Text Label, Image Mark) presentTimer;
+        private (Image Pill, Text Label) presentTimer;
         private long starsFullNotedDay = long.MinValue;
 
         // Each frame, once a second: the badges and the present chip of the room on screen.
@@ -55,7 +55,8 @@ namespace BAIby.Presentation
             UpdatePresentTimer(now);
         }
 
-        // A pill in the tile's top right corner, coloured by how the action stands; none when there is nothing to say.
+        // A pill on the tile's top edge, coloured by how the action stands; none when there is nothing to say, or when the
+        // tile already asks for attention.
         private void Badge(Button tile, ActionStatus status, DateTimeOffset now)
         {
             if (tile == null)
@@ -65,50 +66,37 @@ namespace BAIby.Presentation
             {
                 if (string.IsNullOrEmpty(text))
                     return;
-                // On the tile's top edge, centred, so it never covers the tile's icon.
                 var rect = Box("Timer Badge", tile.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
                 rect.pivot = new Vector2(0.5f, 0.5f);
                 var pill = Surface(rect, Paper);
                 SoftShapes.Pill(pill);
-                var label = Label("Timer Label", rect, "", 19, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                Edge(pill);
+                var label = Label("Timer Label", rect, "", 24, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
                 badge = (pill, label);
                 tileBadges[tile] = badge;
             }
 
-            badge.Pill.gameObject.SetActive(!string.IsNullOrEmpty(text));
-            if (string.IsNullOrEmpty(text))
+            var shown = !string.IsNullOrEmpty(text) && !tile.GetComponent<TileFace>().Low;
+            badge.Pill.gameObject.SetActive(shown);
+            if (!shown)
                 return;
             badge.Label.text = text;
-            switch (status.Gate)
-            {
-                case ActionGate.Due:
-                    badge.Pill.color = Fern;
-                    badge.Label.color = Color.white;
-                    break;
-                case ActionGate.Late:
-                    badge.Pill.color = BlushInk;
-                    badge.Label.color = Color.white;
-                    break;
-                case ActionGate.DoneToday:
-                    badge.Pill.color = Mist;
-                    badge.Label.color = Muted;
-                    break;
-                default:
-                    badge.Pill.color = new Color(1, 1, 1, 0.92f);
-                    badge.Label.color = Secondary;
-                    break;
-            }
-
+            badge.Pill.color = status.Gate == ActionGate.Due ? Fern : status.Gate == ActionGate.Late ? Berry
+                : status.Gate == ActionGate.DoneToday ? Mist : Paper;
             var rectTransform = (RectTransform)badge.Pill.transform;
-            rectTransform.sizeDelta = new Vector2(Mathf.Max(TextWidth(badge.Label) + 22, 40), 32);
+            rectTransform.sizeDelta = new Vector2(Mathf.Max(TextWidth(badge.Label) + 26, 48), 40);
             rectTransform.anchoredPosition = new Vector2(0, 2);
-            SoftShapes.Lift(badge.Pill.gameObject);
         }
 
-        // Where the next present will appear, while it is on its way: "Present in 1h 15m".
+        // What the present's clock takes of the row it shares with the condition chip, with the gap beside it.
+        private float PresentTimerRoom => presentTimer.Pill != null && presentTimer.Pill.gameObject.activeSelf
+            ? presentTimer.Pill.rectTransform.sizeDelta.x + HeaderGap : 0;
+
+        // The next present while it is on its way: its picture and "1h 15m", under the stars.
         private void UpdatePresentTimer(DateTimeOffset now)
         {
+            var before = PresentTimerRoom;
             var slot = RoomSlot();
             var show = false;
             if (slot >= 0 && present != null && !present.gameObject.activeSelf)
@@ -131,9 +119,8 @@ namespace BAIby.Presentation
                     if (status.Gate == ActionGate.Waiting)
                     {
                         EnsurePresentTimer();
-                        presentTimer.Label.text = "Present in " + status.Badge(own);
-                        var rect = (RectTransform)presentTimer.Pill.transform;
-                        rect.sizeDelta = new Vector2(PillWidth(presentTimer.Label, Px(10) + 30) + Px(10), 46);
+                        presentTimer.Label.text = status.Badge(own);
+                        presentTimer.Pill.rectTransform.sizeDelta = new Vector2(PillWidth(presentTimer.Label, 58), ChipHeight);
                         show = true;
                     }
                 }
@@ -141,18 +128,25 @@ namespace BAIby.Presentation
 
             if (presentTimer.Pill != null)
                 presentTimer.Pill.gameObject.SetActive(show);
+            if (!Mathf.Approximately(before, PresentTimerRoom))
+                LayoutTopStack();
         }
 
         private void EnsurePresentTimer()
         {
             if (presentTimer.Pill != null)
                 return;
-            presentTimer = Pill("Present Timer", safeArea, "", new Color(1, 1, 1, 0.88f), Secondary, PresentTint, "Star");
-            var rect = (RectTransform)presentTimer.Pill.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.04f, 0.5f);
-            rect.pivot = new Vector2(0, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
-            presentTimer.Label.fontSize = 20;
+            var rect = Box("Present Timer", header.transform, Vector2.one, Vector2.one, Vector2.zero, Vector2.zero);
+            rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(0, -HeaderRow - 20);
+            var pill = Surface(rect, Paper);
+            SoftShapes.Pill(pill);
+            Edge(pill);
+            ArtAt("Present Timer Icon", rect, "Present", new Vector2(0, 0.5f), new Vector2(32, 2), 44);
+            var label = Label("Present Timer Label", rect, "", 25, Ink, TextAnchor.MiddleLeft, new Vector2(60, 0), Vector2.one,
+                Vector2.zero, FontStyle.Bold);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            presentTimer = (pill, label);
         }
 
         // After care that earned nothing because today's care stars are full: say so once a day, and when they return.

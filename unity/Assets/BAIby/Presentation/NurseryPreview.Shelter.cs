@@ -7,10 +7,10 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The rescue center (docs/ui-and-progression-plan.md, long-term goals): the Journey's Rescue page. Volunteer at
-    // Little Paws once a day: a meet-and-greet with the pet staying there (the same little game as an adoption). After
-    // three visits it finds a family and its photo goes on the wall. The page shows the pets helped and the title held,
-    // the pet staying now with three visit dots and a Visit button, and the newest photos.
+    // The rescue center (docs/ui-and-progression-plan.md, long-term goals): the Journey's Rescue tab. Volunteer at Little Paws
+    // once a day: a meet-and-greet with the pet staying there (the same little game as an adoption). After three visits it
+    // finds a family and its photo goes on the wall. The tab shows the pet staying now in its room with three hearts and a
+    // Visit button, then the pets helped and the title held, then the photos.
     public sealed partial class NurseryPreview
     {
         private ShelterPage shelterPage;
@@ -66,14 +66,12 @@ namespace BAIby.Presentation
             var guest = ShelterGuest();
             if (guest == null || !household.CanVisitShelter)
                 return;
-            journeyPanel.Root.SetActive(false);
             volunteering = true;
             meeting = guest;
             meetState = new MeetState(guest.Personality);
             view = HouseholdView.Rescue;
             ApplyHouseholdView();
-            title.text = "Little Paws Rescue";
-            age.text = string.Empty;
+            NameScreen("Little Paws Rescue");
             DisarmGesture();
             // Little Paws, not the pet's own room: no helper machines or home things around the guest.
             petStage.SetHelpers(false, false, false, false, 0, 0);
@@ -96,12 +94,13 @@ namespace BAIby.Presentation
             meeting = null;
             meetState = null;
             string news;
+            var (hearts, art) = (0, "Heart");
             try
             {
                 var (result, earned, stars) = household.VisitShelter(new ShelterPhoto(guest.Breed, guest.Coat, guest.Name));
                 if (result == VisitResult.FoundFamily)
                 {
-                    FloatHearts(10, "Heart");
+                    hearts = 10;
                     Sfx("levelup", 0.8f);
                     news = earned != null
                         ? $"{guest.Name} found a family! You're a {earned}: +{stars} stars."
@@ -109,20 +108,24 @@ namespace BAIby.Presentation
                 }
                 else
                 {
-                    FloatHearts(4, "Paw");
+                    (hearts, art) = (4, "Paw");
                     news = $"{guest.Name} loved your visit. See you tomorrow!";
                 }
             }
             catch (Exception error)
             {
-                ReportFailure(error, "That visit couldn't be saved. Please try again.");
-                news = string.Empty;
+                // Said on the rescue page, which opens next.
+                Debug.LogException(error);
+                news = "That visit couldn't be saved. Please try again.";
             }
 
             view = HouseholdView.Badges;
             ShowJourney(4);
             RestoreRoomAfterVisit();
-            shelterPage.Feedback.text = news;
+            // On the page: what floats over a screen goes when the screen does.
+            if (hearts > 0)
+                FloatHearts(hearts, art);
+            journeyPanel.Feedback.text = news;
             ShowProgressNews();
             UpdateStarPill();
         }
@@ -143,113 +146,159 @@ namespace BAIby.Presentation
 
         private sealed class ShelterPage
         {
-            private const float Top = 150;
+            private const float GuestHeight = 528;
+            private const float RoomBottom = 178;
+            private const float HelpedTop = GuestHeight + 40;
+            private const float HelpedHeight = 150;
+            private const float WallTop = HelpedTop + HelpedHeight + 28;
             private const int Photos = 6;
+            private const float PhotoHeight = 262;
 
             private readonly Text helped;
             private readonly Text titleLine;
-            private readonly Text guestLine;
-            private readonly Image[] visitDots = new Image[Shelter.VisitsToHome];
+            private readonly Image titleFill;
+            private readonly Image guestPicture;
+            private readonly Text guestName;
+            private readonly Text guestBreed;
+            private readonly Image[] hearts = new Image[Shelter.VisitsToHome];
             private readonly Button visit;
             private readonly Text visitLabel;
             private readonly Image[] photos = new Image[Photos];
             private readonly Text[] photoNames = new Text[Photos];
             private readonly GameObject[] frames = new GameObject[Photos];
-            private readonly Text emptyWall;
+            private readonly GameObject emptyWall;
 
-            public Text Feedback { get; }
+            // How tall the tab is with the photos on the wall.
+            public float Height { get; private set; } = WallTop + 240;
 
             public ShelterPage(RectTransform root, Action startVisit)
             {
-                // Pets helped, big, with the title held and the next one.
-                var score = Box("Helped", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(score, 0, 1, Top, Top + 130, 3, 3);
-                SoftShapes.Radius(Surface(score, Blush), Px(18));
-                IconAt("Icon", score, "Paw", BlushInk, new Vector2(0, 0.5f), new Vector2(58, 0), 64);
-                helped = Label("Count", score, "", 46, BlushInk, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                helped.rectTransform.anchorMin = new Vector2(0, 0.42f);
-                helped.rectTransform.offsetMin = new Vector2(110, 0);
-                helped.rectTransform.offsetMax = new Vector2(-16, -8);
-                FitText(helped, 26, 46);
-                titleLine = Label("Title", score, "", 22, BlushInk, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                titleLine.rectTransform.anchorMax = new Vector2(1, 0.42f);
-                titleLine.rectTransform.offsetMin = new Vector2(110, 12);
-                titleLine.rectTransform.offsetMax = new Vector2(-16, 0);
-                FitText(titleLine, 15, 22);
-
-                // The pet staying now: its name, three visit dots and the Visit button.
+                // The pet staying now, at home in Little Paws.
                 var guest = Box("Guest", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(guest, 0, 1, Top + 146, Top + 300, 3, 3);
-                SoftShapes.Radius(Surface(guest, Mist), Px(18));
-                guestLine = Label("Guest line", guest, "", 24, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                guestLine.rectTransform.anchorMin = new Vector2(0, 1);
-                guestLine.rectTransform.offsetMin = new Vector2(20, -58);
-                guestLine.rectTransform.offsetMax = new Vector2(-16, -10);
-                FitText(guestLine, 16, 24);
-                for (var i = 0; i < visitDots.Length; i++)
-                {
-                    var dot = Box("Visit " + (i + 1), guest, Vector2.zero, Vector2.zero, new Vector2(24 + i * 44, 26), new Vector2(56 + i * 44, 58));
-                    visitDots[i] = Surface(dot, Divider);
-                    SoftShapes.Disc(visitDots[i]);
-                }
+                PlaceFromTop(guest, 0, 1, 8, 8 + GuestHeight);
+                var card = Card(guest, Paper, Px(26), 5);
+                var rim = Px(3) - 0.6f;
+                var room = Box("Little Paws Room", card.transform, Vector2.zero, Vector2.one, new Vector2(rim, RoomBottom - Px(26)),
+                    new Vector2(-rim, -rim));
+                var picture = Surface(room, Color.white);
+                picture.sprite = Resources.Load<Sprite>("BAIby/Nursery/BackdropPeach");
+                picture.gameObject.AddComponent<PictureShape>().Set(Px(26) - rim, new Vector2(0.5f, 0.3f));
+                // The card's paper covers the picture's lower round corners, so the room ends in a straight line.
+                Surface(Box("Little Paws Paper", card.transform, Vector2.zero, Vector2.right, new Vector2(rim + 2, RoomBottom - Px(26) - 2),
+                    new Vector2(-rim - 2, RoomBottom)), Paper);
+                Surface(Box("Little Paws Line", card.transform, Vector2.zero, Vector2.right, new Vector2(rim, RoomBottom - 3),
+                    new Vector2(-rim, RoomBottom + 3)), Ink);
+                guestPicture = Surface(Box("Guest Portrait", card.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero),
+                    Color.white);
+                guestName = Label("Guest Name", card.transform, "", 43, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                FitText(guestName, 28, 43);
+                guestBreed = Label("Guest line", card.transform, "", 26, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(guestBreed, 21, 26);
+                for (var i = 0; i < hearts.Length; i++)
+                    hearts[i] = ArtAt("Visit " + (i + 1), card.transform, "HeartEmpty", Vector2.zero, new Vector2(58 + i * 62, 48), 58);
 
-                visit = ActionButton("Shelter visit", guest, 0.45f, 1, 0, 0, startVisit, Fern, Color.white);
+                visit = ActionButton("Shelter visit", card.transform, 0, 1, 0, 0, startVisit, Fern, Ink);
                 var rect = (RectTransform)visit.transform;
-                rect.anchorMin = new Vector2(0.45f, 0);
+                rect.anchorMin = new Vector2(0.55f, 0);
                 rect.anchorMax = new Vector2(1, 0);
-                rect.offsetMin = new Vector2(0, 16);
-                rect.offsetMax = new Vector2(-14, 76);
-                SoftShapes.Round(visit.image, 1f);
+                rect.offsetMin = new Vector2(0, 46);
+                rect.offsetMax = new Vector2(-24, 140);
                 visitLabel = visit.GetComponentInChildren<Text>();
-                FitText(visitLabel, 15, 22);
+                FitText(visitLabel, 24, 34);
 
-                // The photo wall: the newest six, in two rows of three.
+                // Pets helped, with the title held and how far the next one is.
+                var score = Box("Helped", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(score, 0, 1, HelpedTop, HelpedTop + HelpedHeight);
+                SoftShapes.Radius(Surface(score, Butter), Px(22));
+                ArtAt("Helped Art", score, "Medal", new Vector2(0, 0.5f), new Vector2(74, 0), 104);
+                helped = Label("Count", score, "", 37, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(helped, 26, 37);
+                PlaceFromTop(helped.rectTransform, 0, 1, 12, 60, 144, 24);
+                titleLine = Label("Title", score, "", 26, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(titleLine, 21, 26);
+                PlaceFromTop(titleLine.rectTransform, 0, 1, 60, 98, 144, 24);
+                var track = Box("Track", score, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(track, 0, 1, 104, 128, 142, 28);
+                titleFill = Bar("Fill", track, Honey);
+
+                // The photo wall: the newest six, pinned up a little askew.
                 for (var i = 0; i < Photos; i++)
                 {
                     var column = i % 3;
-                    var top = Top + 366 + i / 3 * 206;
+                    var top = WallTop + i / 3 * (PhotoHeight + 26);
                     var frame = Box("Photo " + i, root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(frame, column / 3f, (column + 1) / 3f, top, top + 194, column == 0 ? 3 : 6, column == 2 ? 3 : 6);
-                    SoftShapes.Radius(Surface(frame, Paper), Px(16));
-                    SoftShapes.Lift(frame.gameObject);
-                    var picture = Box("Picture", frame, Vector2.zero, Vector2.one, new Vector2(10, 46), new Vector2(-10, -10));
-                    SoftShapes.Radius(Surface(picture, Sky), Px(12));
-                    photos[i] = Surface(Box("Pet", picture, Vector2.zero, Vector2.one, new Vector2(6, 4), new Vector2(-6, -6)), Color.white);
+                    PlaceFromTop(frame, column / 3f, (column + 1) / 3f, top, top + PhotoHeight, column == 0 ? 6 : 12, column == 2 ? 6 : 12);
+                    frame.localRotation = Quaternion.Euler(0, 0, new[] { -2f, 1.5f, -1.2f, 1.8f, -1.6f, 2f }[i]);
+                    var paper = Surface(frame, Paper);
+                    SoftShapes.Radius(paper, Px(8));
+                    Edge(paper, 2.5f);
+                    var ground = Surface(Box("Picture", frame, Vector2.zero, Vector2.one, new Vector2(16, 60), new Vector2(-16, -16)), Sky);
+                    SoftShapes.Radius(ground, Px(4));
+                    photos[i] = Surface(Box("Pet", ground.transform, Vector2.zero, Vector2.one, new Vector2(6, 4), new Vector2(-6, -4)), Color.white);
                     photos[i].preserveAspect = true;
-                    photoNames[i] = Label("Name", frame, "", 20, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                    photoNames[i].rectTransform.anchorMax = new Vector2(1, 0);
-                    photoNames[i].rectTransform.offsetMin = new Vector2(6, 6);
-                    photoNames[i].rectTransform.offsetMax = new Vector2(-6, 44);
-                    FitText(photoNames[i], 14, 20);
+                    photoNames[i] = Label("Name", frame, "", 28, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                        FontStyle.Bold);
+                    photoNames[i].rectTransform.anchorMax = Vector2.right;
+                    photoNames[i].rectTransform.offsetMin = new Vector2(8, 8);
+                    photoNames[i].rectTransform.offsetMax = new Vector2(-8, 58);
+                    FitText(photoNames[i], 20, 28);
                     frames[i] = frame.gameObject;
                 }
 
-                emptyWall = Label("Empty wall", root, "Pets you help find a family hang here.", 22, Secondary, TextAnchor.MiddleCenter,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(emptyWall.rectTransform, 0, 1, Top + 370, Top + 440, 3, 3);
-                FitText(emptyWall, 15, 22);
-                Feedback = Label("Shelter feedback", root, "", 22, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(Feedback.rectTransform, 0, 1, Top + 306, Top + 356, 3, 3);
-                FitText(Feedback, 15, 22);
+                var none = Box("Empty wall", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(none, 0, 1, WallTop, WallTop + 190);
+                SoftShapes.Dashed(Surface(none, Hex(0xC9AD8C)), Px(22));
+                ArtAt("Empty wall Art", none, "Camera", new Vector2(0, 0.5f), new Vector2(92, 0), 104).color = new Color(1, 1, 1, 0.5f);
+                var words = Label("Empty wall Text", none, "The pets you help find a family will smile at you from here.", 27, Secondary,
+                    TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                words.rectTransform.offsetMin = new Vector2(170, 12);
+                words.rectTransform.offsetMax = new Vector2(-30, -12);
+                emptyWall = none.gameObject;
             }
 
             public void Show(ShelterRecord record, RescueCandidate guest, bool canVisit, string breed, Func<PetBreed, PetCoat, Sprite> photo)
             {
-                helped.text = record.Helped == 1 ? "1 pet helped" : $"{record.Helped} pets helped";
+                var left = Shelter.VisitsToHome - record.Visits;
+                guestName.text = guest == null ? "No one is staying" : guest.Name;
+                guestBreed.text = guest == null ? "Look in again tomorrow." : left == 1 ? $"{breed} · 1 more visit" : $"{breed} · {left} visits to go";
+                PlaceFromTop(guestName.rectTransform, 0, 0.55f, GuestHeight - RoomBottom + 8, GuestHeight - RoomBottom + 60, 30, 8);
+                PlaceFromTop(guestBreed.rectTransform, 0, 0.55f, GuestHeight - RoomBottom + 60, GuestHeight - RoomBottom + 98, 30, 8);
+                var sprite = guest == null ? null : photo(guest.Breed, guest.Coat);
+                guestPicture.enabled = sprite != null;
+                if (sprite != null)
+                {
+                    guestPicture.sprite = sprite;
+                    var size = sprite.rect.size;
+                    var rect = guestPicture.rectTransform;
+                    rect.pivot = new Vector2(0.5f, 0);
+                    rect.sizeDelta = size * Mathf.Min(290 / size.x, (GuestHeight - RoomBottom - 24) / size.y);
+                    rect.anchoredPosition = new Vector2(0, RoomBottom + 10);
+                }
+
+                for (var i = 0; i < hearts.Length; i++)
+                {
+                    SetArt(hearts[i], i < record.Visits ? "Heart" : "HeartEmpty");
+                    hearts[i].gameObject.SetActive(guest != null);
+                }
+
+                visit.gameObject.SetActive(guest != null);
+                visit.interactable = canVisit;
+                visit.image.color = canVisit ? Fern : Mist;
+                visitLabel.color = canVisit ? Ink : Secondary;
+                visitLabel.text = canVisit ? "Visit today" : "Back tomorrow";
+
+                helped.text = record.Helped == 0 ? "Help your first pet" : record.Helped == 1 ? "1 pet helped" : $"{record.Helped} pets helped";
                 var now = Shelter.TitleNow(record);
                 var next = Shelter.NextTitle(record);
                 titleLine.text = next.HasValue
-                    ? (now != null ? now + " · " : "") + $"{next.Value.Name} at {next.Value.Helped}"
-                    : now ?? string.Empty;
-
-                guestLine.text = guest == null ? "No one is staying today" : $"{guest.Name} · {breed}";
-                for (var i = 0; i < visitDots.Length; i++)
-                    visitDots[i].color = i < record.Visits ? Fern : Divider;
-                visit.gameObject.SetActive(guest != null);
-                visit.interactable = canVisit;
-                visit.image.color = canVisit ? Fern : Divider;
-                visitLabel.color = canVisit ? Color.white : Secondary;
-                visitLabel.text = canVisit && guest != null ? $"Visit {guest.Name}" : "Back tomorrow";
+                    ? $"{next.Value.Helped - record.Helped} more to be a {next.Value.Name}"
+                    : $"You hold every title: {now}";
+                var from = 0;
+                foreach (var title in Shelter.Titles)
+                    if (title.Helped <= record.Helped)
+                        from = title.Helped;
+                SetBar(titleFill, next.HasValue ? (record.Helped - from) / (float)Math.Max(1, next.Value.Helped - from) : 1);
 
                 for (var i = 0; i < Photos; i++)
                 {
@@ -263,7 +312,9 @@ namespace BAIby.Presentation
                     photoNames[i].text = shot.Name;
                 }
 
-                emptyWall.gameObject.SetActive(record.Wall.Count == 0);
+                emptyWall.SetActive(record.Wall.Count == 0);
+                var rows = Mathf.Max(1, (Math.Min(record.Wall.Count, Photos) + 2) / 3);
+                Height = record.Wall.Count == 0 ? WallTop + 206 : WallTop + rows * (PhotoHeight + 26);
             }
         }
     }

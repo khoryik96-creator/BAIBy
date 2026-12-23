@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BAIby.Application;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
@@ -9,8 +10,8 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // Decor: the room's theme, in the nursery (saved on the baby) and in a pet's room (one theme for every pet room,
-    // saved in the household), and in a cat's room what the cat wears. Premium themes and wear carry a small "Special"
-    // chip while locked; tapping one previews it in the room with a calm line that a grown-up can get it in Grown-ups.
+    // saved in the household), and in a cat's room what the cat wears. Premium themes and wear carry a small crown
+    // while locked; tapping one previews it in the room with a calm line that a grown-up can get it in Grown-ups.
     // Nothing here opens a shop or names a price.
     public sealed partial class NurseryPreview
     {
@@ -163,7 +164,8 @@ namespace BAIby.Presentation
             decor.Feedback.text = string.Empty;
         }
 
-        // Steps the pet's coat through its breed's colours, then the palette coats the household won (saved at once).
+        // Steps the pet's coat through the ones it can change into (saved at once): its breed's, for a Wish pet the ones
+        // unlocked so far, then the palette coats the household won.
         private void CyclePetCoat()
         {
             var pet = FindCompanion(petSlot)?.PetState;
@@ -176,20 +178,10 @@ namespace BAIby.Presentation
                 return;
             }
 
-            var coats = new List<PetCoat>();
-            if (household.PetCatalog.TryGet(pet.Appearance.Breed, out var breed))
-                coats.AddRange(breed.Coats);
-            foreach (var palette in household.Palettes)
-            {
-                if (!coats.Contains(palette))
-                    coats.Add(palette);
-            }
-
+            var coats = household.CoatChoices(petSlot).ToList();
             if (coats.Count < 2)
             {
-                ShowTopHint(household.Palettes.Count == 0
-                    ? "Rare golden presents can hold a colour palette for a brand new coat."
-                    : $"{pet.Name} has just the one coat for now.", "Star", 5);
+                ShowTopHint(NextCoatLine(pet.Breed), "Star", 6);
                 return;
             }
 
@@ -211,6 +203,19 @@ namespace BAIby.Presentation
             decor.Feedback.text = string.Empty;
             if (Drops.IsPaletteCoat(next.Coat))
                 ShowTopHint($"{Drops.PaletteName(next.Coat)}: a palette coat from a rare present!", "Star", 4);
+        }
+
+        // Where a pet with only one coat finds another: a Wish pet by finding it again, the others in a rare present.
+        private string NextCoatLine(PetBreed breed)
+        {
+            var definition = household.PetCatalog.Get(breed);
+            var open = household.CoatsFor(breed).Count;
+            if (!household.IsWishOnly(breed) || open >= definition.Coats.Count)
+                return "Rare golden presents can hold a colour palette for a brand new coat.";
+            var left = PetWish.CopiesToNextSkin(household.Wish, definition);
+            return left == 0
+                ? "Find this pet in Pet Wish to earn new coats for it."
+                : $"Find this pet {(left == 1 ? "once more" : $"{left} more times")} in Pet Wish for its {CoatName(breed, definition.Coats[open])} coat.";
         }
 
         private static PetAppearance NextWear(PetAppearance look, PetCatalog catalog)
@@ -249,13 +254,13 @@ namespace BAIby.Presentation
             return colours.ToArray();
         }
 
-        private static string WearName(PetAccessory wear)
+        private static string WearName(PetAppearance look)
         {
-            switch (wear)
+            switch (look.Accessory)
             {
-                case PetAccessory.None: return "Nothing";
+                case PetAccessory.None: return look.Species == Species.Fish ? "No castle" : "Nothing on";
                 case PetAccessory.TankCastle: return "Tank castle";
-                default: return wear.ToString();
+                default: return look.Accessory.ToString();
             }
         }
 
@@ -272,34 +277,32 @@ namespace BAIby.Presentation
             }
         }
 
-        private static Color ThemeSwatch(NurseryTheme theme)
+        // A room theme's picture card (tools/ui/render_room_cards.py), cropped from its backdrop.
+        private static Sprite ThemeCard(NurseryTheme theme)
         {
-            switch (theme)
-            {
-                case NurseryTheme.Peach: return new Color32(236, 188, 162, 255);
-                case NurseryTheme.CloudNursery: return new Color32(198, 220, 238, 255);
-                case NurseryTheme.Starlight: return new Color32(104, 108, 160, 255);
-                case NurseryTheme.GoldenHour: return new Color32(240, 206, 140, 255);
-                case NurseryTheme.TidepoolStudio: return new Color32(142, 194, 177, 255);
-                case NurseryTheme.OrchardCottage: return new Color32(238, 188, 153, 255);
-                case NurseryTheme.RainyReadingRoom: return new Color32(163, 174, 142, 255);
-                default: return new Color32(165, 181, 159, 255);
-            }
+            if (!ThemeCards.TryGetValue(theme, out var sprite))
+                ThemeCards[theme] = sprite = Resources.Load<Sprite>("BAIby/UI/Rooms/" + theme);
+            return sprite;
         }
 
+        private static readonly Dictionary<NurseryTheme, Sprite> ThemeCards = new Dictionary<NurseryTheme, Sprite>();
+
+        // The rooms to choose from, each as a picture of it; in a pet's room, what it wears too.
         private sealed class DecorPanel
         {
-            private const float CardHeight = 96;
-            private const float CardsTop = 86;
+            private const int Columns = 4;
+            private const float CardHeight = 176;
+            private const float CardStep = CardHeight + 38;
+            private const float CardsTop = 112;
+            private const float WearHeight = 148;
 
-            private readonly RectTransform tray;
+            private readonly RectTransform content;
             private readonly Text heading;
             private readonly ThemeChoice[] choices = new ThemeChoice[Themes.Length];
             private readonly GameObject wearRow;
             private readonly PictureCaption wearPicture;
             private readonly PictureCaption colourPicture;
             private readonly PictureCaption coatPicture;
-            private readonly Button wear;
 
             public GameObject Root { get; }
             public Text Feedback { get; }
@@ -309,42 +312,41 @@ namespace BAIby.Presentation
 
             public DecorPanel(RectTransform content, Action close, Action<NurseryTheme> choose, Action<bool> cycleWear, Action cycleCoat)
             {
-                tray = (RectTransform)content.parent;
-                Root = tray.gameObject;
-                heading = SheetHeading("Decor Heading", content, "Nursery decor", 360);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 12, 78);
-                var done = SheetClose("Close decor", "Done", content, 360, close);
-                PlaceFromTop((RectTransform)done.transform, 0.74f, 1, 12, 78, 3, 3);
+                this.content = content;
+                Root = content.parent.gameObject;
+                heading = SheetTitle("Decor Heading", content, "Nursery decor", "Close decor", close).Title;
                 for (var i = 0; i < Themes.Length; i++)
                 {
                     var theme = Themes[i];
-                    var row = i / 3;
-                    var column = i % 3;
+                    var column = i % Columns;
                     choices[i] = new ThemeChoice(theme, content, () => choose(theme));
-                    var top = CardsTop + row * (CardHeight + 8);
-                    PlaceFromTop((RectTransform)choices[i].Button.transform, column / 3f, (column + 1) / 3f, top, top + CardHeight,
-                        column == 0 ? 0 : 5, column == 2 ? 0 : 5);
+                    var top = CardsTop + i / Columns * CardStep;
+                    PlaceFromTop((RectTransform)choices[i].Button.transform, column / (float)Columns, (column + 1f) / Columns, top,
+                        top + CardHeight, column == 0 ? 3 : 7, column == Columns - 1 ? 3 : 7);
                 }
 
-                // A cat's room adds what the cat wears: the item and its colour, each a soft button that steps on.
-                var wearTop = CardsTop + ((Themes.Length + 2) / 3) * (CardHeight + 8);
+                // What the pet wears, its colour and its coat: each a picture of the choice that steps on.
+                var wearTop = CardsTop + (Themes.Length + Columns - 1) / Columns * CardStep;
                 var rowBox = Box("Decor Wear Row", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(rowBox, 0, 1, wearTop, wearTop + 82);
+                PlaceFromTop(rowBox, 0, 1, wearTop, wearTop + WearHeight);
                 wearRow = rowBox.gameObject;
-                // Each shows its choice as a picture: the pet wearing it, the colour as a swatch, the pet in its coat.
-                wear = ActionButton("Pet wear", rowBox, 0, 0.34f, 0, 82, () => cycleWear(false), Mist, Ink);
-                wearPicture = new PictureCaption(wear);
-                var colour = ActionButton("Pet wear colour", rowBox, 0.34f, 0.67f, 0, 82, () => cycleWear(true), Mist, Ink);
-                colourPicture = new PictureCaption(colour);
+                wearPicture = Step("Pet wear", rowBox, 0, () => cycleWear(false));
+                colourPicture = Step("Pet wear colour", rowBox, 1, () => cycleWear(true));
                 // The coat: the breed's own colours and any palette coats from rare presents.
-                var coat = ActionButton("Pet coat", rowBox, 0.67f, 1, 0, 82, cycleCoat, Mist, Ink);
-                coatPicture = new PictureCaption(coat);
-
-                Feedback = Label("Decor Feedback", content, "", 23, Muted, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(Feedback, 16, 23);
+                coatPicture = Step("Pet coat", rowBox, 2, cycleCoat);
+                Feedback = SheetNote("Decor Feedback", content, 0, 60);
                 Layout(false);
                 Root.SetActive(false);
+            }
+
+            private static PictureCaption Step(string name, RectTransform row, int column, Action action)
+            {
+                var button = ActionButton(name, row, column / 3f, (column + 1) / 3f, 0, WearHeight, action, Paper, Ink);
+                var rect = (RectTransform)button.transform;
+                rect.offsetMin = new Vector2(column == 0 ? 3 : 8, 0);
+                rect.offsetMax = new Vector2(column == 2 ? -3 : -8, WearHeight);
+                SoftShapes.Radius(button.image, Px(18));
+                return new PictureCaption(button);
             }
 
             public Button ChoiceFor(NurseryTheme theme)
@@ -358,15 +360,14 @@ namespace BAIby.Presentation
                 return choices[0].Button;
             }
 
-            // Nursery: the themes. A pet's room: "Pet room decor", the themes and, for a cat, what it wears.
+            // Nursery: the themes. A pet's room: "Pet room decor", the themes and, for a pet that can wear things, what it wears.
             public void Layout(bool pet, bool wears = false)
             {
                 heading.text = pet ? "Pet room decor" : "Nursery decor";
                 wearRow.SetActive(wears);
-                var top = CardsTop + ((Themes.Length + 2) / 3) * (CardHeight + 8) + (wears ? 90 : 0);
-                PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 62);
-                var height = top + 66;
-                tray.offsetMax = new Vector2(tray.offsetMax.x, tray.offsetMin.y + height + SheetChrome);
+                var top = CardsTop + (Themes.Length + Columns - 1) / Columns * CardStep + (wears ? WearHeight + 18 : 0);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, top - 6, top + 50, 4, 4);
+                SetSheetHeight(content, top + 50);
             }
 
             // saved is the saved theme (its card says Selected); shown is the one in the room, which a preview changes.
@@ -385,22 +386,20 @@ namespace BAIby.Presentation
                 var wearLocked = look.Accessory != PetAccessory.None &&
                     !owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, look.Accessory));
                 var portrait = Portrait?.Invoke(look);
-                wearPicture.Show(WearName(look.Accessory) + (wearLocked ? " · Special" : string.Empty), portrait, null);
+                wearPicture.Show(WearName(look), portrait, null, wearLocked);
                 var colourLocked = !CosmeticCatalog.IsPetAccentUnlocked(owned, look.AccessoryAccent);
-                colourPicture.Show(OutfitName(look.AccessoryAccent) + (colourLocked ? " · Special" : string.Empty), null,
-                    AccentColor(look.AccessoryAccent));
+                colourPicture.Show(OutfitName(look.AccessoryAccent), null, AccentColor(look.AccessoryAccent), colourLocked);
                 // The coat's picture leaves out what it wears, so the coat itself shows.
-                coatPicture.Show(Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat),
+                var coat = Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat);
+                coatPicture.Show(Drops.IsPaletteCoat(look.Coat) || coat.Contains(' ') ? coat : coat + " coat",
                     Portrait?.Invoke(look.WithAccessory(PetAccessory.None)), null);
             }
 
-            // A room theme card: a rounded colour preview, its name, and "Selected" with a sage outline when chosen, or a
-            // small butter "Special" chip while its pack is not owned.
+            // A room as a picture with its name. The chosen one is yellow and says Selected; one whose pack is not owned
+            // carries a crown.
             private sealed class ThemeChoice
             {
-                private readonly GameObject selected;
                 private readonly GameObject selectedPill;
-                private readonly Image card;
                 private readonly GameObject special;
 
                 public NurseryTheme Theme { get; }
@@ -410,46 +409,34 @@ namespace BAIby.Presentation
                 {
                     Theme = theme;
                     var name = ThemeName(theme);
-                    Button = ActionButton(name, parent, 0, 1, 0, 0, choose, Mist, Ink);
-                    card = Button.image;
-                    SoftShapes.Radius(card, Px(18));
+                    Button = ActionButton(name, parent, 0, 1, 0, 0, choose, Paper, Ink);
+                    SoftShapes.Radius(Button.image, Px(18));
                     var title = Button.GetComponentInChildren<Text>();
-                    title.alignment = TextAnchor.MiddleLeft;
-                    title.rectTransform.anchorMin = Vector2.zero;
+                    // The one name too long for its card.
+                    if (theme == NurseryTheme.RainyReadingRoom)
+                        title.text = "Rainy room";
                     title.rectTransform.anchorMax = new Vector2(1, 0);
-                    title.rectTransform.offsetMin = new Vector2(12, 4);
-                    title.rectTransform.offsetMax = new Vector2(-8, 38);
-                    FitText(title, 14, 21);
-                    var swatchArea = Box(name + " Color", Button.transform, Vector2.zero, Vector2.one,
-                        new Vector2(10, 40), new Vector2(-10, -8));
-                    SoftShapes.Radius(Surface(swatchArea, ThemeSwatch(theme)), Px(12));
+                    title.rectTransform.offsetMin = new Vector2(6, 10);
+                    title.rectTransform.offsetMax = new Vector2(-6, 68);
+                    title.lineSpacing = 0.8f;
+                    FitText(title, 20, 25);
+                    var frame = Box(name + " Picture", Button.transform, Vector2.zero, Vector2.one, new Vector2(10, 70), new Vector2(-10, -10));
+                    var picture = Surface(frame, Color.white);
+                    picture.sprite = ThemeCard(theme);
+                    picture.enabled = picture.sprite != null;
 
-                    var chip = Box(name + " Special", swatchArea, Vector2.one, Vector2.one, new Vector2(-78, -30), new Vector2(-4, -4));
-                    SoftShapes.Pill(Surface(chip, Butter));
-                    var chipLabel = Label(name + " Special Label", chip, "Special", 15, ButterInk, TextAnchor.MiddleCenter,
-                        new Vector2(4, 0), Vector2.one, new Vector2(-4, 0), FontStyle.Bold);
-                    FitText(chipLabel, 11, 15);
-                    special = chip.gameObject;
-
-                    // "Selected": a sage outline round the card and a white pill on the swatch.
-                    var selection = Box(name + " Selected", Button.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    SoftShapes.Outline(Surface(selection, Fern), Px(18));
-                    var pill = Box(name + " Selected Pill", swatchArea, Vector2.zero, Vector2.zero, new Vector2(4, 4), new Vector2(88, 28));
-                    SoftShapes.Pill(Surface(pill, Paper));
-                    var label = Label(name + " Selection", pill, "Selected", 16, FernDeep, TextAnchor.MiddleCenter,
-                        new Vector2(4, 0), Vector2.one, new Vector2(-4, 0), FontStyle.Bold);
-                    FitText(label, 11, 16);
-                    selected = selection.gameObject;
-                    selectedPill = pill.gameObject;
+                    special = CrownMark(name + " Special", Button.transform, name + " Special Label");
+                    var chosen = Tag(name + " Selected Pill", Button.transform, name + " Selection");
+                    ShowTag(chosen, "Selected", Fern);
+                    selectedPill = chosen.Ground.gameObject;
                 }
 
-                // previewing: the card being tried in the room (a locked theme), drawn soft sage without "Selected".
+                // previewing: the card being tried in the room (a locked theme).
                 public void Show(bool isSelected, bool previewing, bool locked)
                 {
-                    selected.SetActive(isSelected);
                     selectedPill.SetActive(isSelected);
-                    card.color = isSelected || previewing ? FernSoft : Mist;
-                    special.SetActive(locked);
+                    Button.image.color = isSelected ? Honey : previewing ? Butter : Paper;
+                    special.SetActive(locked && !isSelected);
                 }
             }
         }

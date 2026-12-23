@@ -29,7 +29,7 @@ namespace BAIby.Presentation
             petTrimButton = null;
             if (species != Species.Cat && species != Species.Dog)
                 return;
-            petTrimButton = CareTile("Trim fur", petVerbArea, "Trim", "Brush", Butter, TrimPetCoat);
+            petTrimButton = CareTile("Trim fur", petVerbArea, "Trim", "Scissors", TrimPetCoat);
             petTrimLabel = petTrimButton.GetComponentInChildren<Text>();
             petTrimButton.gameObject.SetActive(false);
         }
@@ -47,7 +47,7 @@ namespace BAIby.Presentation
             petTrimButton.interactable = !household.IsResting(companion.Slot);
             if (fur == CoatState.Overgrown &&
                 storiesShown.Add("coat:" + companion.AdoptedAt.UtcTicks + ":" + household.PetNow(companion.Slot).ToString("yyyy-MM-dd")))
-                ShowTopHint($"{state.Name}'s fur has grown into their eyes. Time for a trim!", "Brush", 5);
+                ShowTopHint($"{state.Name}'s fur has grown into their eyes. Time for a trim!", "Scissors", 5);
         }
 
         private void TrimPetCoat()

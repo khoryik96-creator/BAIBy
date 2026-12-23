@@ -13,14 +13,18 @@ namespace BAIby.Presentation
         // One gate for the whole session, so each opening draws a number different from the last one shown.
         private ParentalGate parentalGate;
 
+        // Where the question was asked: its cross goes back there.
+        private Action gateBack;
+
         // Every purchase, restore and external link opens behind this gate, as Apple's Kids category asks.
-        // Each opening draws a new number; cancelling returns to Home.
+        // Each opening draws a new number; cancelling goes back to where it was asked.
         private void RequestGate(Action passed)
         {
             if (household == null || passed == null)
                 return;
 
             afterGate = passed;
+            gateBack = BackHere();
             view = HouseholdView.Gate;
             ApplyHouseholdView();
             if (parentalGate == null)
@@ -36,18 +40,34 @@ namespace BAIby.Presentation
                 return;
 
             var passed = afterGate;
-            afterGate = null;
+            afterGate = gateBack = null;
             passed?.Invoke();
         }
 
         private void CancelGate()
         {
-            afterGate = null;
-            ShowHome();
+            var back = gateBack ?? ShowHome;
+            afterGate = gateBack = null;
+            back();
+        }
+
+        // The way back to the page or room on screen now; a pet's Tricks sheet opens again over its room.
+        private Action BackHere()
+        {
+            var here = view;
+            var tricks = view == HouseholdView.PetRoom && petPanel == PetPanel.Tricks;
+            return () =>
+            {
+                ReturnTo(here);
+                if (tricks && view == HouseholdView.PetRoom && petPanel == PetPanel.Care)
+                    OpenTricks();
+            };
         }
 
         private sealed class GatePanel
         {
+            public const float Height = 412;
+
             private readonly Text prompt;
             private readonly InputField answer;
             private ParentalGate challenge;
@@ -58,47 +78,30 @@ namespace BAIby.Presentation
             public GatePanel(RectTransform content, Action cancel, Action submit)
             {
                 Root = content.parent.gameObject;
-                Place(Label("Gate Heading", content, "For grown-ups", 38, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold).rectTransform, 14, 66);
-                Place(Label("Gate Instructions", content, "Type this number using digits.", 23, Secondary,
-                    TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero).rectTransform, 70, 108);
-                prompt = Label("Gate Prompt", content, "", 34, Fern, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                prompt.resizeTextForBestFit = true;
-                prompt.resizeTextMinSize = 22;
-                prompt.resizeTextMaxSize = 34;
-                Place(prompt.rectTransform, 112, 170);
+                SheetTitle("Gate Heading", content, "For grown-ups", "Gate cancel", cancel);
+                SheetNote("Gate Instructions", content, 80, 116).text = "Type this number using digits.";
+                prompt = Label("Gate Prompt", content, "", 40, FernDeep, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                FitText(prompt, 26, 40);
+                PlaceFromTop(prompt.rectTransform, 0, 1, 120, 176, 4, 4);
 
                 var field = Box("Gate Answer", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Place(field, 180, 244);
+                PlaceFromTop(field, 0, 1, 186, 266, 3, 3);
                 answer = field.gameObject.AddComponent<InputField>();
                 answer.targetGraphic = TextField(field);
                 answer.characterLimit = 4;
                 answer.contentType = InputField.ContentType.IntegerNumber;
                 answer.lineType = InputField.LineType.SingleLine;
-                answer.textComponent = Label("Gate Entered", field, "", 30, Ink, TextAnchor.MiddleLeft,
+                answer.textComponent = Label("Gate Entered", field, "", 34, Ink, TextAnchor.MiddleLeft,
                     new Vector2(26, 0), Vector2.one, new Vector2(-26, 0), FontStyle.Bold);
-                answer.placeholder = Label("Gate Placeholder", field, "Number", 30, Secondary,
+                answer.placeholder = Label("Gate Placeholder", field, "Number", 34, Secondary,
                     TextAnchor.MiddleLeft, new Vector2(26, 0), Vector2.one, new Vector2(-26, 0));
 
-                var back = ActionButton("Gate cancel", content, 0, 0.5f, 0, 0, cancel, Mist, Ink);
-                back.GetComponentInChildren<Text>().text = "Back";
-                PlaceFromTop((RectTransform)back.transform, 0, 0.5f, 256, 340, 3, 3);
-                var proceed = ActionButton("Gate continue", content, 0.5f, 1, 0, 0, submit, Fern, Color.white);
+                var proceed = ActionButton("Gate continue", content, 0, 1, 0, 0, submit, Fern, Ink);
                 proceed.GetComponentInChildren<Text>().text = "Continue";
-                PlaceFromTop((RectTransform)proceed.transform, 0.5f, 1, 256, 340, 3, 3);
-                foreach (var button in new[] { back, proceed })
-                {
-                    SoftShapes.Round(button.image, 1f);
-                    SoftShapes.Lift(button.gameObject);
-                }
-
-                Feedback = Label("Gate Feedback", content, "", 21, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero);
-                Feedback.resizeTextForBestFit = true;
-                Feedback.resizeTextMinSize = 15;
-                Feedback.resizeTextMaxSize = 21;
-                Place(Feedback.rectTransform, 350, 404);
+                PlaceFromTop((RectTransform)proceed.transform, 0, 1, 282, 366, 3, 3);
+                Feedback = SheetNote("Gate Feedback", content, 378, Height);
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 
@@ -123,9 +126,6 @@ namespace BAIby.Presentation
                 Feedback.text = "That isn't it. Here's a new number to try.";
                 return false;
             }
-
-            private static void Place(RectTransform rect, float top, float bottom) =>
-                PlaceFromTop(rect, 0, 1, top, bottom);
         }
     }
 }

@@ -8,9 +8,9 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The Journey (docs/ui-and-progression-plan.md, slice 5): the days-in-a-row streak as a week of seven dots (day 7
-    // pays 30 stars), and seven badges with bronze, silver and gold tiers, each with its count, a bar to the next tier
-    // and a Claim button when one is reached. Opened from Today's goals; the star pill shows a dot while a badge waits.
+    // The Journey (docs/ui-and-progression-plan.md, slice 5): everything the household collects and works toward, on one page
+    // with five tabs. Badges (the days-in-a-row streak and seven medals), the sticker album, each one's path, the dream home
+    // and Little Paws Rescue. The menu shows a dot while a badge or a room is ready.
     public sealed partial class NurseryPreview
     {
         private JourneyPanel journeyPanel;
@@ -18,41 +18,50 @@ namespace BAIby.Presentation
 
         private void BuildJourney()
         {
-            journeyPanel = new JourneyPanel(Tray("Journey Panel", false, JourneyPanel.Height), CloseJourney, ClaimBadge);
-            dreamHomePage = new DreamHomePage(journeyPanel.HomePage, TapHomeArea);
+            journeyPanel = new JourneyPanel(new Page("Journey Panel", pageLayer, "Journey Feedback", JourneyPanel.HeaderHeight), CloseJourney,
+                ShowGoals, ClaimBadge);
+            dreamHomePage = new DreamHomePage(journeyPanel.HomePage, TapHomeArea, ShowRoad);
             shelterPage = new ShelterPage(journeyPanel.RescuePage, StartShelterVisit);
-            trailMap = new TrailMap(journeyPanel.PathPage);
-            album = new StickerAlbum(journeyPanel.AlbumPage);
+            trailMap = new TrailMap(journeyPanel.PathPage, text => journeyPanel.Feedback.text = text, () => journeyPanel.Fit(2, trailMap.Height));
+            album = new StickerAlbum(journeyPanel.AlbumPage, text => journeyPanel.Feedback.text = text);
         }
 
         private void ShowJourney() => ShowJourney(-1);
 
-        // Opens the Journey on a page (-1: on whatever is waiting).
-        private void ShowJourney(int page)
+        // Opens the Journey on a tab (-1: on whatever is waiting).
+        private void ShowJourney(int page) => ShowJourney(page, WayBack());
+
+        private void ShowJourney(int page, HouseholdView back)
         {
             if (household == null)
                 return;
-            if (view != HouseholdView.Badges)
-                journeyReturn = view == HouseholdView.Goals ? goalsReturn : view;
+            journeyReturn = back;
             view = HouseholdView.Badges;
             ApplyHouseholdView();
-            journeyPanel.Root.SetActive(true);
             // Straight to what is waiting: a badge to claim first, else a room to build.
             journeyPanel.ShowPage(page >= 0 ? page : Journey.Claimable(household.Journey) == 0 && household.HomeBuildable.HasValue ? 3 : 0);
-            journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now));
-            // The Home page opens on what to do next for the room being worked toward.
+            ShowBadges();
+            // The dream home opens on what to do next for the room being worked toward.
             var aim = GoalTarget(household.HomeBuilt, household.GoalsMet);
-            dreamHomePage.Feedback.text = aim.HasValue ? AreaTip(aim.Value.Area, household.HomeBuilt, household.GoalsMet) : "";
-            shelterPage.Feedback.text = "";
+            dreamHomePage.Tip.text = aim.HasValue ? AreaTip(aim.Value.Area, household.HomeBuilt, household.GoalsMet) : "";
             ShowDreamHome();
             ShowShelter();
             album.Show(AlbumPages());
             trailMap.Show(Trails());
+            journeyPanel.Fit(1, StickerAlbum.Height);
+            journeyPanel.Fit(3, DreamHomePage.Height);
+            journeyPanel.Fit(4, shelterPage.Height);
+        }
+
+        private void ShowBadges()
+        {
+            journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now), household.Progress.Stars,
+                journeyReturn != HouseholdView.Home);
+            UpdateMenuDots();
         }
 
         private void CloseJourney()
         {
-            journeyPanel.Root.SetActive(false);
             var back = journeyReturn;
             journeyReturn = HouseholdView.Home;
             ReturnTo(back);
@@ -79,197 +88,296 @@ namespace BAIby.Presentation
                 ShowProgressNews();
             }
 
-            journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now));
+            ShowBadges();
             UpdateStarPill();
         }
 
         private sealed class JourneyPanel
         {
-            public const float Height = 1010;
-            private const float TabsTop = 78;
-            private const float StreakTop = 150;
-            private const float BadgeTop = 322;
-            private const float BadgeRow = 86;
-            private static readonly Color Bronze = Hex(0xD9A066);
-            private static readonly Color Silver = Hex(0xB8C2CC);
-            private static readonly Color Gold = Hex(0xE5B94A);
+            private const float TabsHeight = 112;
+            public const float HeaderHeight = PageHead.Bottom + TabsHeight + 22;
 
-            private readonly Text streakLine;
-            private readonly Image[] dots = new Image[Journey.StreakBonusDay];
-            private readonly Text[] titles;
-            private readonly Text[] counts;
-            private readonly RectTransform[] fills;
-            private readonly Image[][] medals;
-            private readonly Button[] claims;
+            private static readonly (string Name, string Label, string Icon)[] Tabs =
+            {
+                ("Badges Page Tab", "Badges", "Medal"), ("Album Page Tab", "Album", "Album"), ("Path Page Tab", "Paths", "Path"),
+                ("Home Page Tab", "House", "HomeAdd"), ("Rescue Page Tab", "Rescue", "Paw")
+            };
 
-            private static readonly string[] PageNames = { "Badges", "Album", "Path", "Home", "Rescue" };
-            private readonly RectTransform[] pages = new RectTransform[5];
-            private readonly Image[] tabGrounds = new Image[5];
-            private readonly Text[] tabLabels = new Text[5];
-            private int page;
+            private static readonly string[] Titles = { "Badges", "Sticker album", "Life paths", "Dream home", "Little Paws" };
 
-            public GameObject Root { get; }
-            public Text Feedback { get; }
+            private readonly Page page;
+            private readonly PageHead head;
+            private readonly TabBar tabs;
+            private readonly RectTransform[] pages = new RectTransform[Tabs.Length];
+            private readonly float[] heights = new float[Tabs.Length];
+            private readonly StreakCard streak;
+            private readonly List<BadgeCard> badges = new List<BadgeCard>();
+            private int shown;
+
+            public GameObject Root => page.Root;
+            public Text Feedback => page.Feedback;
+            // The tab on show.
+            public int Shown => shown;
             public RectTransform AlbumPage => pages[1];
             public RectTransform PathPage => pages[2];
             public RectTransform HomePage => pages[3];
             public RectTransform RescuePage => pages[4];
 
-            public JourneyPanel(RectTransform content, Action close, Action<BadgeKind> claim)
+            public JourneyPanel(Page page, Action close, Action goals, Action<BadgeKind> claim)
             {
-                Root = content.parent.gameObject;
-                // Five pages under a segmented control: badges and the streak, the collection album, each life path, the dream
-                // home and the rescue center.
-                var tabs = Box("Journey Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(tabs, 0, 1, TabsTop, TabsTop + 60, 3, 3);
-                SoftShapes.Radius(Surface(tabs, Mist), Px(16));
-                for (var i = 0; i < PageNames.Length; i++)
+                this.page = page;
+                head = new PageHead("Journey Heading", page.Header, "Close journey", close, goals);
+                tabs = new TabBar("Journey Tabs", page.Header, Tabs, tab =>
                 {
-                    var index = i;
-                    var cell = Box(PageNames[i] + " Page Tab", tabs, new Vector2(i / (float)PageNames.Length, 0),
-                        new Vector2((i + 1) / (float)PageNames.Length, 1),
-                        new Vector2(5, 5), new Vector2(-5, -5));
-                    tabGrounds[i] = Surface(cell, Paper);
-                    tabGrounds[i].raycastTarget = true;
-                    SoftShapes.Radius(tabGrounds[i], Px(12));
-                    var button = cell.gameObject.AddComponent<Button>();
-                    button.targetGraphic = tabGrounds[i];
-                    button.colors = Pressable();
-                    button.onClick.AddListener(() => ShowPage(index));
-                    tabLabels[i] = Label("Label", cell, PageNames[i], 22, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
-                        Vector2.zero, FontStyle.Bold);
-                    pages[i] = Box(PageNames[i] + " Page", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                }
+                    Clicked();
+                    ShowPage(tab);
+                }, 25);
+                tabs.PlaceInHeader(PageHead.Bottom, TabsHeight);
 
-                var badges = pages[0];
-                var heading = Label("Journey Heading", content, "Journey", 38, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 10, 70);
-                var done = ActionButton("Close journey", content, 0.73f, 1, 0, 0, close, Mist, Ink);
-                done.GetComponentInChildren<Text>().text = "Done";
-                PlaceFromTop((RectTransform)done.transform, 0.73f, 1, 12, 70, 3, 3);
-                SoftShapes.Round(done.image, 1f);
+                for (var i = 0; i < Tabs.Length; i++)
+                    pages[i] = Box(Tabs[i].Name.Replace(" Tab", string.Empty), page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-                // The streak: a butter card with the run and a week of dots.
-                var streak = Box("Journey Streak", badges, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(streak, 0, 1, StreakTop, StreakTop + 158, 3, 3);
-                SoftShapes.Radius(Surface(streak, Butter), Px(18));
-                streakLine = Label("Streak Line", streak, "", 25, ButterInk, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                FitText(streakLine, 16, 25);
-                streakLine.rectTransform.anchorMin = new Vector2(0, 1);
-                streakLine.rectTransform.offsetMin = new Vector2(22, -64);
-                streakLine.rectTransform.offsetMax = new Vector2(-22, -12);
-                for (var i = 0; i < dots.Length; i++)
-                {
-                    var dot = Box("Day " + (i + 1), streak, new Vector2((i + 0.5f) / dots.Length, 0), new Vector2((i + 0.5f) / dots.Length, 0),
-                        new Vector2(-26, 22), new Vector2(26, 74));
-                    dots[i] = Surface(dot, new Color(1, 1, 1, 0.7f));
-                    SoftShapes.Disc(dots[i]);
-                    Label("Day", dot, (i + 1).ToString(), 20, ButterInk, TextAnchor.MiddleCenter,
-                        Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                }
-
-                var kinds = Journey.Kinds;
-                titles = new Text[kinds.Count];
-                counts = new Text[kinds.Count];
-                fills = new RectTransform[kinds.Count];
-                medals = new Image[kinds.Count][];
-                claims = new Button[kinds.Count];
-                for (var i = 0; i < kinds.Count; i++)
-                {
-                    var kind = kinds[i];
-                    var top = BadgeTop + i * BadgeRow;
-                    var row = Box("Badge " + kind, badges, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(row, 0, 1, top, top + BadgeRow - 8, 3, 3);
-                    SoftShapes.Radius(Surface(row, Mist), Px(16));
-                    // Progress to the next tier: a thin bar under the count.
-                    var track = Box("Track", row, Vector2.zero, new Vector2(0.7f, 0), new Vector2(104, 8), new Vector2(-8, 16));
-                    SoftShapes.Pill(Surface(track, Divider));
-                    fills[i] = Box("Fill", track, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
-                    SoftShapes.Pill(Surface(fills[i], Fern));
-                    medals[i] = new Image[Journey.Tiers];
-                    for (var t = 0; t < Journey.Tiers; t++)
-                    {
-                        var medal = Box("Medal " + t, row, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16 + t * 26, -11),
-                            new Vector2(16 + t * 26 + 22, 11));
-                        medals[i][t] = Surface(medal, Divider);
-                        SoftShapes.Disc(medals[i][t]);
-                    }
-
-                    titles[i] = Label("Title", row, Journey.Title(kind), 24, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero,
-                        FontStyle.Bold);
-                    FitText(titles[i], 16, 24);
-                    titles[i].rectTransform.anchorMin = new Vector2(0, 0.5f);
-                    titles[i].rectTransform.anchorMax = new Vector2(0.7f, 1);
-                    titles[i].rectTransform.offsetMin = new Vector2(104, 0);
-                    titles[i].rectTransform.offsetMax = new Vector2(0, -6);
-                    counts[i] = Label("Count", row, "", 19, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                    FitText(counts[i], 13, 19);
-                    counts[i].rectTransform.anchorMax = new Vector2(0.7f, 0.5f);
-                    counts[i].rectTransform.offsetMin = new Vector2(104, 16);
-                    counts[i].rectTransform.offsetMax = new Vector2(0, -2);
-                    var which = kind;
-                    claims[i] = ActionButton("Claim " + kind, row, 0.72f, 1, 0, 0, () => claim(which), Fern, Color.white);
-                    var rect = (RectTransform)claims[i].transform;
-                    rect.anchorMin = new Vector2(0.72f, 0.5f);
-                    rect.anchorMax = new Vector2(1, 0.5f);
-                    rect.offsetMin = new Vector2(0, -28);
-                    rect.offsetMax = new Vector2(-12, 28);
-                    SoftShapes.Round(claims[i].image, 1f);
-                }
-
-                Feedback = Label("Journey Feedback", content, "", 22, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(Feedback, 15, 22);
-                var feedbackTop = BadgeTop + kinds.Count * BadgeRow;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, feedbackTop, feedbackTop + 50);
+                streak = new StreakCard(pages[0]);
+                foreach (var kind in Journey.Kinds)
+                    badges.Add(new BadgeCard(kind, pages[0], claim));
+                var rows = (badges.Count + 1) / 2;
+                heights[0] = 8 + StreakCard.Height + 24 + rows * (BadgeCard.Height + 26);
                 ShowPage(0);
-                Root.SetActive(false);
             }
 
             public void ShowPage(int index)
             {
-                page = index;
-                for (var i = 0; i < PageNames.Length; i++)
-                {
-                    pages[i].gameObject.SetActive(i == page);
-                    tabGrounds[i].color = i == page ? Paper : new Color(1, 1, 1, 0);
-                    tabLabels[i].color = i == page ? FernDeep : Secondary;
-                }
+                shown = index;
+                for (var i = 0; i < pages.Length; i++)
+                    pages[i].gameObject.SetActive(i == index);
+                tabs.Show(index);
+                head.Title.text = Titles[index];
+                page.Feedback.text = string.Empty;
+                page.SetHeight(heights[index]);
+                page.ScrollToTop();
+            }
 
-                Feedback.gameObject.SetActive(page == 0);
+            // How tall a tab's content turned out.
+            public void Fit(int index, float height)
+            {
+                heights[index] = height;
+                if (index == shown)
+                    page.SetHeight(height);
+            }
+
+            public void Tick() => page.Tick();
+
+            public void Show(JourneyRecord record, long today, int stars, bool canClose)
+            {
+                head.Show(stars, canClose);
+                tabs.SetDot(0, Journey.Claimable(record) > 0);
+                streak.Show(record, today);
+                // What can be claimed comes first.
+                var place = 0;
+                foreach (var ready in new[] { true, false })
+                {
+                    foreach (var badge in badges)
+                    {
+                        if (Journey.CanClaim(record, badge.Kind) != ready)
+                            continue;
+                        badge.Show(record);
+                        badge.Place(place % 2, 8 + StreakCard.Height + 24 + place / 2 * (BadgeCard.Height + 26));
+                        place++;
+                    }
+                }
+            }
+
+            public void SetRoomReady(bool ready) => tabs.SetDot(3, ready);
+        }
+
+        // Days in a row: seven discs, the last one a present.
+        private sealed class StreakCard
+        {
+            public const float Height = 236;
+
+            private readonly Text title;
+            private readonly Text detail;
+            private readonly Image[] discs = new Image[Journey.StreakBonusDay];
+            private readonly Image[] ticks = new Image[Journey.StreakBonusDay];
+            private readonly GameObject[] marks = new GameObject[Journey.StreakBonusDay];
+
+            public StreakCard(RectTransform page)
+            {
+                var card = Box("Journey Streak", page, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(card, 0, 1, 8, 8 + Height);
+                SoftShapes.Radius(Surface(card, Butter), Px(22));
+                ArtAt("Streak Art", card, "Calendar", Vector2.up, new Vector2(74, -72), 104);
+                title = Label("Streak Line", card, "", 37, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(title, 26, 37);
+                PlaceFromTop(title.rectTransform, 0, 1, 18, 70, 142, 24);
+                detail = Label("Streak Detail", card, "", 26, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(detail, 21, 26);
+                PlaceFromTop(detail.rectTransform, 0, 1, 72, 120, 142, 24);
+                for (var i = 0; i < discs.Length; i++)
+                {
+                    var at = new Vector2(24 + (StackWidth - 48) * (i + 0.5f) / discs.Length, 62);
+                    var disc = Box("Day " + (i + 1), card, Vector2.zero, Vector2.zero, at - Vector2.one * 36, at + Vector2.one * 36);
+                    discs[i] = Surface(disc, Paper);
+                    SoftShapes.Disc(discs[i]);
+                    Edge(discs[i]);
+                    marks[i] = i == discs.Length - 1
+                        ? ArtAt("Present", disc, "Present", new Vector2(0.5f, 0.5f), Vector2.zero, 52).gameObject
+                        : Label("Day", disc, (i + 1).ToString(), 30, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                            Vector2.zero, FontStyle.Bold).gameObject;
+                    ticks[i] = IconAt("Check", disc, "Check", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 44);
+                }
             }
 
             public void Show(JourneyRecord record, long today)
             {
                 var run = Journey.RunOn(record, today);
-                streakLine.text = run > 0
-                    ? $"{run} {(run == 1 ? "day" : "days")} in a row · best {record.Best}. Day 7 brings {Journey.StreakBonusStars} stars!"
-                    : $"Care for anyone today to start a streak · best {record.Best}";
+                title.text = run > 1 ? $"{run} days in a row" : run == 1 ? "Day 1 of a new streak" : "Start a streak today";
+                detail.text = $"Day {Journey.StreakBonusDay} brings {Journey.StreakBonusStars} stars" +
+                    (record.Best > Math.Max(1, run) ? $" · best run {record.Best} days" : string.Empty);
                 var filled = Journey.WeekDots(record, today);
-                for (var i = 0; i < dots.Length; i++)
-                    dots[i].color = i < filled ? Gold : new Color(1, 1, 1, 0.7f);
-
-                for (var i = 0; i < Journey.Kinds.Count; i++)
+                for (var i = 0; i < discs.Length; i++)
                 {
-                    var kind = Journey.Kinds[i];
-                    var reached = Journey.Reached(record, kind);
-                    var count = record.CountOf(kind);
-                    var target = Journey.Target(kind, reached < Journey.Tiers ? reached : Journey.Tiers - 1);
-                    var from = reached == 0 ? 0 : Journey.Target(kind, reached - 1);
-                    var share = reached >= Journey.Tiers ? 1f : Mathf.Clamp01((float)(count - from) / Math.Max(1, target - from));
-                    fills[i].anchorMax = new Vector2(share, 1);
-                    fills[i].gameObject.SetActive(share > 0.04f);
-                    counts[i].text = reached >= Journey.Tiers
-                        ? $"{count} {Journey.Counting(kind)} · gold!"
-                        : $"{count} / {target} {Journey.Counting(kind)}";
-                    for (var t = 0; t < Journey.Tiers; t++)
-                        medals[i][t].color = t < record.ClaimedOf(kind) ? (t == 0 ? Bronze : t == 1 ? Silver : Gold)
-                            : t < reached ? WithAlpha(t == 0 ? Bronze : t == 1 ? Silver : Gold, 0.45f) : Divider;
-                    var can = Journey.CanClaim(record, kind);
-                    claims[i].gameObject.SetActive(can);
-                    if (can)
-                        claims[i].GetComponentInChildren<Text>().text = $"Claim +{Journey.TierStars[record.ClaimedOf(kind)]}";
+                    var done = i < filled;
+                    discs[i].color = done ? Honey : Paper;
+                    marks[i].SetActive(!done);
+                    ticks[i].enabled = done;
+                }
+            }
+        }
+
+        // One badge: a medal in the colour of the tier held, how far the next one is, and Claim once it is reached.
+        private sealed class BadgeCard
+        {
+            public const float Height = 306;
+            private const float Medal = 128;
+            private static readonly Color[] Tiers = { Hex(0xE8AE7A), Hex(0xD3DEE8), Honey };
+
+            private readonly RectTransform root;
+            private readonly Image ground;
+            private readonly Image ring;
+            private readonly Image[] ribbons = new Image[2];
+            private readonly Text detail;
+            private readonly Image fill;
+            private readonly Button claim;
+            private readonly Text claimLabel;
+
+            public BadgeKind Kind { get; }
+
+            public BadgeCard(BadgeKind kind, RectTransform page, Action<BadgeKind> take)
+            {
+                Kind = kind;
+                root = Box("Badge " + kind, page, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                ground = Surface(root, Paper);
+                SoftShapes.Radius(ground, Px(20));
+                Edge(ground);
+                for (var i = 0; i < 2; i++)
+                {
+                    var side = i == 0 ? -1 : 1;
+                    var ribbon = Box("Ribbon", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+                    ribbon.pivot = new Vector2(0.5f, 1);
+                    ribbon.sizeDelta = new Vector2(44, 82);
+                    ribbon.anchoredPosition = new Vector2(side * 18, -92);
+                    ribbon.localRotation = Quaternion.Euler(0, 0, side * 20);
+                    ribbons[i] = Surface(ribbon, Azure);
+                    SoftShapes.Radius(ribbons[i], 8);
+                    Edge(ribbons[i]);
+                }
+
+                var disc = Box("Medal", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-Medal / 2, -20 - Medal),
+                    new Vector2(Medal / 2, -20));
+                ring = Surface(disc, Divider);
+                SoftShapes.Disc(ring);
+                Edge(ring);
+                var face = Surface(Box("Face", disc, Vector2.zero, Vector2.one, new Vector2(15, 15), new Vector2(-15, -15)), Paper);
+                SoftShapes.Disc(face);
+                Edge(face, 1.5f);
+                ArtAt("Art", disc, BadgeArt(kind), new Vector2(0.5f, 0.5f), Vector2.zero, 74);
+
+                var title = Label("Title", root, Journey.Title(kind), 31, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                FitText(title, 24, 31);
+                PlaceFromTop(title.rectTransform, 0, 1, 178, 218, 14, 14);
+                detail = Label("Count", root, "", 25, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(detail, 21, 25);
+                PlaceFromTop(detail.rectTransform, 0, 1, 216, 250, 12, 12);
+                var track = Box("Track", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(track, 0, 1, 260, 282, 32, 32);
+                fill = Bar("Fill", track, Fern);
+
+                claim = ActionButton("Claim " + kind, root, 0, 1, 0, 0, () => take(kind), Fern, Ink);
+                PlaceFromTop((RectTransform)claim.transform, 0, 1, 219, 293, 24, 24);
+                claimLabel = claim.GetComponentInChildren<Text>();
+                claimLabel.rectTransform.offsetMax = new Vector2(-54, 0);
+                ArtAt("Claim Star", claim.transform, "Star", new Vector2(1, 0.5f), new Vector2(-50, 0), 42);
+            }
+
+            public void Place(int column, float top) =>
+                PlaceFromTop(root, column * 0.5f, (column + 1) * 0.5f, top, top + Height, column == 0 ? 0 : 11, column == 0 ? 11 : 0);
+
+            public void Show(JourneyRecord record)
+            {
+                var reached = Journey.Reached(record, Kind);
+                var held = record.ClaimedOf(Kind);
+                var count = record.CountOf(Kind);
+                var can = Journey.CanClaim(record, Kind);
+                var tier = Math.Min(reached, Journey.Tiers - 1);
+                var target = Journey.Target(Kind, tier);
+                var from = tier == 0 ? 0 : Journey.Target(Kind, tier - 1);
+                var colour = can ? Tiers[held] : held > 0 ? Tiers[held - 1] : Cream;
+                ring.color = colour;
+                foreach (var ribbon in ribbons)
+                    ribbon.color = held > 0 || can ? Azure : Sky;
+                ground.color = can ? Butter : Paper;
+                SetBar(fill, held >= Journey.Tiers ? 1 : Mathf.Clamp01((float)(count - from) / Math.Max(1, target - from)));
+                detail.text = reached >= Journey.Tiers ? $"{count} {Things(Kind, count)}"
+                    : count == 0 ? Ask(Kind, target) : $"{count} of {target} {Things(Kind, target)}";
+                detail.gameObject.SetActive(!can);
+                fill.transform.parent.gameObject.SetActive(!can);
+                claim.gameObject.SetActive(can);
+                if (can)
+                    claimLabel.text = $"Claim {Journey.TierStars[held]}";
+            }
+
+            private static string BadgeArt(BadgeKind kind)
+            {
+                switch (kind)
+                {
+                    case BadgeKind.Meals: return "Porridge";
+                    case BadgeKind.Presents: return "Present";
+                    case BadgeKind.Perfect: return "Trophy";
+                    case BadgeKind.Arcade: return "Arcade";
+                    case BadgeKind.Upgrades: return "Hammer";
+                    case BadgeKind.Streak: return "Calendar";
+                    default: return "Clipboard";
+                }
+            }
+
+            // What a badge asks for before anything counts: an invitation, not a zero.
+            private static string Ask(BadgeKind kind, long target)
+            {
+                switch (kind)
+                {
+                    case BadgeKind.Meals: return $"Give {target} meals";
+                    case BadgeKind.Presents: return $"Open {target} presents";
+                    case BadgeKind.Perfect: return $"Win {target} perfect games";
+                    case BadgeKind.Arcade: return $"Play {target} bubble rounds";
+                    case BadgeKind.Upgrades: return target == 1 ? "Build an upgrade" : $"Build {target} upgrades";
+                    case BadgeKind.Streak: return $"Care {target} days in a row";
+                    default: return $"Finish {target} daily goals";
+                }
+            }
+
+            private static string Things(BadgeKind kind, long many)
+            {
+                switch (kind)
+                {
+                    case BadgeKind.Meals: return "meals";
+                    case BadgeKind.Presents: return "presents";
+                    case BadgeKind.Perfect: return "perfect games";
+                    case BadgeKind.Arcade: return "bubble rounds";
+                    case BadgeKind.Upgrades: return many == 1 ? "upgrade" : "upgrades";
+                    case BadgeKind.Streak: return "days in a row";
+                    default: return "daily goals";
                 }
             }
         }

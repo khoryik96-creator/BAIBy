@@ -22,15 +22,11 @@ namespace BAIby.Presentation
             hand = (RectTransform)go.transform;
             hand.SetParent(area, false);
             hand.anchorMin = hand.anchorMax = Vector2.zero;
-            hand.sizeDelta = new Vector2(64, 64);
+            hand.sizeDelta = new Vector2(100, 100);
             var image = go.GetComponent<Image>();
             image.sprite = icon;
             image.preserveAspect = true;
             image.raycastTarget = false;
-            image.color = new Color(0.18f, 0.16f, 0.2f, 0.85f);
-            var shadow = go.AddComponent<Shadow>();
-            shadow.effectColor = new Color(1, 1, 1, 0.8f);
-            shadow.effectDistance = new Vector2(0, -2);
             Show();
         }
 

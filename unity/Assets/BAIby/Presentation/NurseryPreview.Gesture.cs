@@ -8,8 +8,8 @@ namespace BAIby.Presentation
     // The rescue meet and greet, hands-on: choosing an approach arms it, and you do it on the pet in the room above
     // the sheet. Sit quietly: don't touch for a few seconds. Offer a hand: hold a finger on the room. Give a treat:
     // drag the treat up to the pet (from the room, or from the Treat button on the sheet). Gentle stroke: swipe back and forth three times. Toy: tap four times to wiggle it.
-    // An icon follows the finger and the pet reacts to each step. Tapping the same approach again does it at once,
-    // for anyone who finds the gesture hard.
+    // The approach's own picture follows the finger and the pet reacts to each step. Tapping the same approach again does it
+    // at once, for anyone who finds the gesture hard.
     public sealed partial class NurseryPreview
     {
         private const float SitSeconds = 3f;
@@ -26,15 +26,16 @@ namespace BAIby.Presentation
         private float lastWiggle;
         private RectTransform follower;
         private Image followerImage;
-        // The hint that shows how to do the armed gesture until the player starts: a ghost treat gliding up with an arrow and
-        // a dotted trail, a hand sweeping side to side, tap ripples, or a ring that fills while a finger is held.
+        // The hint that shows how to do the armed gesture until the player starts: a finger that drags the treat up a dotted
+        // trail, taps the toy or presses inside a ring that fills, or a hand sweeping side to side.
+        private const float HintPictureSize = 104;
         private RectTransform hintRoot;
-        private RectTransform hintGhost;
-        private Image hintGhostIcon;
+        private Image hintPicture;
+        private Image hintFinger;
         private RectTransform hintArrow;
-        private Image hintRing;
-        private Image hintFill;
-        private readonly List<Image> hintDots = new List<Image>();
+        private CanvasGroup hintRingGroup;
+        private RingShape hintRing;
+        private readonly List<CanvasGroup> hintDots = new List<CanvasGroup>();
 
         // An approach button: arm its gesture, or do it now if it was already armed.
         private void ChooseApproach(Approach approach)
@@ -79,9 +80,6 @@ namespace BAIby.Presentation
                 default: return "Tap 4 times!";
             }
         }
-
-        private static string GestureIcon(Approach approach) =>
-            approach == Approach.OfferHand ? "Pet" : approach == Approach.Treat ? "Bowl" : approach == Approach.Stroke ? "Soothe" : "Play";
 
         private void UpdateGesture()
         {
@@ -151,7 +149,7 @@ namespace BAIby.Presentation
                 }
             }
 
-            ShowFollower(gestureDown && held, at, GestureIcon(approach));
+            ShowFollower(gestureDown && held, at, approach);
             UpdateGestureHint(approach, gestureDown && held);
             if (!gestureDown)
                 return;
@@ -235,9 +233,6 @@ namespace BAIby.Presentation
 
         // Where the hint points: the pet's face (the upper middle of its pose) and, for the treat, a start point off to
         // the side and below it, so the drag shown is the one that counts (upwards, towards the pet).
-        // The Back chevron points left (180 degrees); this turn makes it point along 0 degrees.
-        private const float ArrowTurn = -180;
-
         private (Vector2 Low, Vector2 Pet) HintPoints()
         {
             if (petStage != null && petStage.TryGetScreenRect(out var rect))
@@ -255,43 +250,26 @@ namespace BAIby.Presentation
 
         private void BuildGestureHint()
         {
-            hintRoot = Box("Gesture hint", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var middle = new Vector2(0.5f, 0.5f);
+            hintRoot = Box("Gesture hint", safeArea, middle, middle, Vector2.zero, Vector2.zero);
             for (var i = 0; i < 5; i++)
             {
-                var dot = Box("Trail " + i, hintRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-7, -7), new Vector2(7, 7));
-                var image = Surface(dot, new Color(1, 1, 1, 0.85f));
-                SoftShapes.Disc(image);
-                image.raycastTarget = false;
-                hintDots.Add(image);
+                var dot = Surface(Box("Trail " + i, hintRoot, middle, middle, new Vector2(-11, -11), new Vector2(11, 11)), Paper);
+                SoftShapes.Disc(dot);
+                Edge(dot, 2);
+                hintDots.Add(dot.gameObject.AddComponent<CanvasGroup>());
             }
 
-            hintArrow = Box("Arrow", hintRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-26, -26), new Vector2(26, 26));
-            var arrow = Surface(hintArrow, Color.white);
-            arrow.sprite = Icon("Back");
-            arrow.preserveAspect = true;
-            arrow.raycastTarget = false;
-            hintArrow.localRotation = Quaternion.Euler(0, 0, -90); // the Back chevron, pointing up
-            SoftShapes.Lift(arrow.gameObject);
+            hintArrow = ArtAt("Arrow", hintRoot, "Arrow", middle, Vector2.zero, 74).rectTransform;
 
-            var ring = Box("Ring", hintRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-70, -70), new Vector2(70, 70));
-            hintRing = Surface(ring, new Color(1, 1, 1, 0.55f));
-            SoftShapes.Trim(hintRing); // a ring, so the pet shows through
-            hintRing.raycastTarget = false;
-            var fill = Box("Fill", hintRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-70, -70), new Vector2(70, 70));
-            hintFill = Surface(fill, Fern);
-            SoftShapes.Trim(hintFill);
-            hintFill.type = Image.Type.Filled;
-            hintFill.fillMethod = Image.FillMethod.Radial360;
-            hintFill.fillOrigin = (int)Image.Origin360.Top;
-            hintFill.raycastTarget = false;
+            // Around the pet's face, so it shows through.
+            var ring = Surface(Box("Ring", hintRoot, middle, middle, new Vector2(-124, -124), new Vector2(124, 124)), Fern);
+            hintRingGroup = ring.gameObject.AddComponent<CanvasGroup>();
+            hintRing = ring.gameObject.AddComponent<RingShape>();
+            hintRing.Set(16, 5, Ink, Paper);
 
-            hintGhost = Box("Ghost", hintRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-42, -42), new Vector2(42, 42));
-            var disc = Surface(hintGhost, new Color(1, 1, 1, 0.92f));
-            SoftShapes.Disc(disc);
-            disc.raycastTarget = false;
-            SoftShapes.Lift(disc.gameObject);
-            hintGhostIcon = IconAt("Icon", hintGhost, "Bowl", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 44);
-            hintGhostIcon.raycastTarget = false;
+            hintPicture = ArtAt("Picture", hintRoot, "Hands", middle, Vector2.zero, HintPictureSize);
+            hintFinger = ArtAt("Finger", hintRoot, "Finger", middle, Vector2.zero, HintPictureSize);
         }
 
         // Every frame while a gesture is armed: the looping hint, hidden once the player is mid-gesture (the hold ring
@@ -310,113 +288,102 @@ namespace BAIby.Presentation
             hintRoot.SetAsLastSibling();
             var t = Time.unscaledTime - armedAt;
             var (low, pet) = HintPoints();
-            var dots = approach == Approach.Treat;
             for (var i = 0; i < hintDots.Count; i++)
             {
-                hintDots[i].gameObject.SetActive(dots);
-                if (!dots)
-                    continue;
+                hintDots[i].gameObject.SetActive(approach == Approach.Treat);
                 var along = (i + 0.5f) / hintDots.Count;
                 ((RectTransform)hintDots[i].transform).anchoredPosition = Vector2.Lerp(low, pet, along);
-                // The trail lights up one dot after another, in time with the ghost.
-                var phase = Mathf.Repeat(t / 1.6f - along, 1f);
-                hintDots[i].color = new Color(1, 1, 1, 0.35f + 0.6f * Mathf.Clamp01(1 - phase * 3));
+                // The trail lights up one dot after another, in time with the treat.
+                hintDots[i].alpha = 0.45f + 0.55f * Mathf.Clamp01(1 - Mathf.Repeat(t / 1.6f - along, 1f) * 3);
             }
 
             hintArrow.gameObject.SetActive(approach == Approach.Treat);
             hintRing.gameObject.SetActive(approach == Approach.OfferHand || approach == Approach.SitQuietly || approach == Approach.Toy);
-            hintFill.gameObject.SetActive(approach == Approach.OfferHand || approach == Approach.SitQuietly);
-            hintGhost.gameObject.SetActive(approach != Approach.SitQuietly);
-            hintGhostIcon.sprite = Icon(GestureIcon(approach));
-            var ghostAlpha = 1f;
+            hintPicture.gameObject.SetActive(approach == Approach.Treat || approach == Approach.Stroke || approach == Approach.Toy);
+            hintFinger.gameObject.SetActive(!busy && (approach == Approach.Treat || approach == Approach.OfferHand || approach == Approach.Toy));
+            SetArt(hintPicture, RescuePanel.ApproachArt(approach));
+            var picture = hintPicture.rectTransform;
+            var ring = (RectTransform)hintRing.transform;
+            // Where the finger's picture goes for its tip to touch a point.
+            Vector2 Tip(Vector2 at) => at + new Vector2(0.125f, -0.375f) * HintPictureSize;
+            picture.localRotation = Quaternion.identity;
+            ring.anchoredPosition = pet;
+            ring.localScale = Vector3.one;
+            hintRingGroup.alpha = 1;
+            hintRing.Share = 0;
+            var alpha = 1f;
             switch (approach)
             {
                 case Approach.Treat:
                 {
-                    // The treat glides up from below the pet to it, then fades and starts again.
+                    // The finger drags the treat up from below the pet to it; both fade there and start again.
                     var k = Mathf.Repeat(t / 1.6f, 1f);
-                    var ease = 1 - (1 - k) * (1 - k);
-                    hintGhost.anchoredPosition = Vector2.Lerp(low, pet, ease);
-                    ghostAlpha = k < 0.8f ? 1 : 1 - (k - 0.8f) / 0.2f;
+                    picture.anchoredPosition = Vector2.Lerp(low, pet, 1 - (1 - k) * (1 - k));
+                    hintFinger.rectTransform.anchoredPosition = Tip(picture.anchoredPosition + new Vector2(6, -14));
+                    alpha = k < 0.8f ? 1 : 1 - (k - 0.8f) / 0.2f;
                     // The arrow sits beside the trail's middle and points along it, towards the pet.
-                    var along = pet - low;
-                    var side = new Vector2(along.y, -along.x).normalized * 46;
-                    var bob = along.normalized * (Mathf.Sin(t * 5) * 8);
-                    hintArrow.anchoredPosition = Vector2.Lerp(low, pet, 0.5f) + side + bob;
-                    hintArrow.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg + ArrowTurn);
+                    var way = pet - low;
+                    var side = new Vector2(way.y, -way.x).normalized * 84;
+                    hintArrow.anchoredPosition = Vector2.Lerp(low, pet, 0.5f) + side + way.normalized * (Mathf.Sin(t * 5) * 8);
+                    hintArrow.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg - 90);
                     break;
                 }
                 case Approach.Stroke:
                 {
                     // A hand sweeping back and forth across the pet.
                     var swing = Mathf.Sin(t * 3.2f);
-                    hintGhost.anchoredPosition = pet + new Vector2(swing * 120, -20);
-                    hintGhost.localRotation = Quaternion.Euler(0, 0, -swing * 12);
+                    picture.anchoredPosition = pet + new Vector2(swing * 120, -20);
+                    picture.localRotation = Quaternion.Euler(0, 0, -swing * 12);
                     break;
                 }
                 case Approach.Toy:
                 {
-                    // A tap: the toy bounces on the pet and a ring ripples out.
+                    // A finger taps the toy in front of the pet, and a ring ripples out.
                     var k = Mathf.Repeat(t / 0.9f, 1f);
-                    hintGhost.anchoredPosition = pet + new Vector2(0, -10 + Mathf.Abs(Mathf.Sin(k * Mathf.PI)) * 18);
-                    var ripple = (RectTransform)hintRing.transform;
-                    ripple.anchoredPosition = pet;
-                    ripple.localScale = Vector3.one * (0.4f + k * 0.8f);
-                    hintRing.color = new Color(1, 1, 1, 0.6f * (1 - k));
+                    var toy = pet + new Vector2(0, -70);
+                    picture.anchoredPosition = toy + new Vector2(0, Mathf.Sin(k * Mathf.PI) * 14);
+                    hintFinger.rectTransform.anchoredPosition = Tip(toy) + new Vector2(1, -1) * (Mathf.Sin(k * Mathf.PI) * 30);
+                    ring.anchoredPosition = toy;
+                    ring.localScale = Vector3.one * (0.4f + k * 0.6f);
+                    hintRingGroup.alpha = 1 - k;
                     break;
                 }
                 case Approach.OfferHand:
                 {
                     // Press and hold: a pulsing ring, filling while the finger stays down.
-                    var ringRect = (RectTransform)hintRing.transform;
-                    ringRect.anchoredPosition = pet;
-                    ringRect.localScale = Vector3.one * (holding ? 1 : 0.9f + 0.1f * Mathf.Sin(t * 4));
-                    hintRing.color = new Color(1, 1, 1, 0.55f);
-                    ((RectTransform)hintFill.transform).anchoredPosition = pet;
-                    hintFill.fillAmount = holding ? Mathf.Clamp01(gestureProgress / HoldSeconds) : 0;
-                    hintGhost.anchoredPosition = pet + new Vector2(0, holding ? 0 : Mathf.Sin(t * 4) * 6);
-                    ghostAlpha = holding ? 0.4f : 1;
+                    ring.localScale = Vector3.one * (holding ? 1.06f : 1 + 0.05f * Mathf.Sin(t * 4));
+                    hintRing.Share = holding ? gestureProgress / HoldSeconds : 0;
+                    hintFinger.rectTransform.anchoredPosition = Tip(pet) + new Vector2(1, -1) * (4 + 4 * Mathf.Sin(t * 4));
                     break;
                 }
                 case Approach.SitQuietly:
                 {
                     // A calm ring that fills as the seconds pass.
-                    var ringRect = (RectTransform)hintRing.transform;
-                    ringRect.anchoredPosition = pet;
-                    ringRect.localScale = Vector3.one;
-                    hintRing.color = new Color(1, 1, 1, 0.45f);
-                    ((RectTransform)hintFill.transform).anchoredPosition = pet;
-                    hintFill.fillAmount = Mathf.Clamp01((Time.unscaledTime - armedAt) / SitSeconds);
+                    hintRing.Share = (Time.unscaledTime - armedAt) / SitSeconds;
                     break;
                 }
             }
 
-            if (approach != Approach.Stroke)
-                hintGhost.localRotation = Quaternion.identity;
-            foreach (var image in hintGhost.GetComponentsInChildren<Image>())
-                image.color = new Color(image.color.r, image.color.g, image.color.b, approach == Approach.SitQuietly ? 0 : ghostAlpha * (image == hintGhostIcon ? 1 : 0.92f));
+            hintPicture.color = hintFinger.color = WithAlpha(Color.white, alpha);
         }
 
-        private void ShowFollower(bool shown, Vector2 at, string icon)
+        // The approach's picture, just above the finger so the finger doesn't hide it.
+        private void ShowFollower(bool shown, Vector2 at, Approach approach)
         {
             if (safeArea == null)
                 return;
             if (follower == null)
             {
-                follower = Box("Gesture follower", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(-Px(26), -Px(26)), new Vector2(Px(26), Px(26)));
-                followerImage = Surface(follower, Ink);
-                followerImage.preserveAspect = true;
+                followerImage = ArtAt("Gesture follower", safeArea, "Hands", new Vector2(0.5f, 0.5f), Vector2.zero, 116);
+                follower = followerImage.rectTransform;
             }
 
             follower.gameObject.SetActive(shown);
             if (!shown)
                 return;
             follower.SetAsLastSibling();
-            followerImage.sprite = Icon(icon);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(safeArea, at, null, out var local);
-            follower.anchorMin = follower.anchorMax = new Vector2(0.5f, 0.5f);
-            follower.anchoredPosition = local + new Vector2(0, Px(30));
+            SetArt(followerImage, RescuePanel.ApproachArt(approach));
+            follower.anchoredPosition = HintLocal(at) + new Vector2(0, Px(34));
         }
     }
 }

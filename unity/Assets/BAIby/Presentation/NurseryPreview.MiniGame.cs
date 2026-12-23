@@ -117,14 +117,11 @@ namespace BAIby.Presentation
             private const int Rounds = 3;
             private const int BubbleCount = 6;
             private const float BubbleTime = 7f;
-            private const float ZoneWidth = 0.24f;
 
             private readonly Action<bool> done;
             private readonly Text heading;
             private readonly Text status;
-            private readonly RectTransform bar;
-            private readonly RectTransform zone;
-            private readonly RectTransform marker;
+            private readonly TimingBar timing;
             private readonly Button now;
             private readonly RectTransform field;
             private readonly List<Button> bubbles = new List<Button>();
@@ -133,12 +130,13 @@ namespace BAIby.Presentation
             private MiniGameKind kind;
             private bool running;
             private float clock;
-            private float zoneAt;
             private int round;
             private int hits;
             private int popped;
             private float finishIn = -1;
             private bool perfect;
+
+            private static readonly Color BubbleTint = new Color(0.94f, 0.98f, 1f, 0.95f);
 
             public GameObject Root { get; }
             public Button Quick { get; }
@@ -147,47 +145,49 @@ namespace BAIby.Presentation
             {
                 this.done = done;
                 Root = content.parent.gameObject;
-                heading = Label("Game Heading", content, "", 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
+                heading = Label("Game Heading", content, "", 40, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
                     FontStyle.Bold);
-                FitText(heading, 22, 32);
-                PlaceFromTop(heading.rectTransform, 0, 0.72f, 10, 66);
-                Quick = ActionButton("Game quick", content, 0.73f, 1, 0, 0, () => End(false), Mist, Ink);
-                Quick.GetComponentInChildren<Text>().text = "Quick";
-                PlaceFromTop((RectTransform)Quick.transform, 0.73f, 1, 12, 66, 3, 3);
-                SoftShapes.Round(Quick.image, 1f);
+                FitText(heading, 26, 40);
+                PlaceFromTop(heading.rectTransform, 0, 1, 0, 76, 0, 186);
+                // Skips the game; the care itself still happens.
+                Quick = ActionButton("Game quick", content, 0, 1, 0, 0, () => End(false), Mist, Ink);
+                Quick.GetComponentInChildren<Text>().text = "Skip";
+                Place((RectTransform)Quick.transform, Vector2.one, new Vector2(-3, 0), new Vector2(150, 76));
 
-                status = Label("Game Status", content, "", 23, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                status = Label("Game Status", content, "", 28, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
-                FitText(status, 15, 23);
-                PlaceFromTop(status.rectTransform, 0, 1, 72, 116);
+                FitText(status, 20, 28);
+                PlaceFromTop(status.rectTransform, 0, 1, 76, 116, 2, 0);
 
-                // Catch the moment: the bar, its green zone and the sweeping marker, and the big Now! button.
-                bar = Box("Game Bar", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(bar, 0, 1, 140, 196, 6, 6);
-                SoftShapes.Pill(Surface(bar, Mist));
-                zone = Box("Game Zone", bar, new Vector2(0, 0), new Vector2(ZoneWidth, 1), Vector2.zero, Vector2.zero);
-                SoftShapes.Pill(Surface(zone, FernSoft));
-                marker = Box("Game Marker", bar, new Vector2(0, -0.15f), new Vector2(0, 1.15f), new Vector2(-6, 0), new Vector2(6, 0));
-                SoftShapes.Pill(Surface(marker, Ink));
-                now = ActionButton("Game now", content, 0.15f, 0.85f, 0, 0, Tap, Fern, Color.white);
+                // Catch the moment: the bar with its green zone and sweeping pin, and the big Now! button.
+                var bar = Box("Game Bar", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(bar, 0, 1, 150, 222, 6, 6);
+                timing = new TimingBar("Game", bar, 0.24f);
+                now = ActionButton("Game now", content, 0.15f, 0.85f, 0, 0, Tap, Fern, Ink);
                 now.GetComponentInChildren<Text>().text = "Now!";
-                PlaceFromTop((RectTransform)now.transform, 0.15f, 0.85f, 226, 320, 3, 3);
-                SoftShapes.Round(now.image, 1f);
-                SoftShapes.Lift(now.gameObject);
+                PlaceFromTop((RectTransform)now.transform, 0.15f, 0.85f, 262, 382, 3, 3);
+                FitText(now.GetComponentInChildren<Text>(), 32, 46);
 
-                // Pop the bubbles: soft discs scattered over a field.
+                // Pop the bubbles: scattered over a tub of water.
                 field = Box("Game Bubbles", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(field, 0, 1, 126, 410, 3, 3);
+                PlaceFromTop(field, 0, 1, 126, 412, 0, 0);
+                var water = Surface(field, Sky);
+                SoftShapes.Radius(water, Px(20));
+                Edge(water);
                 for (var i = 0; i < BubbleCount; i++)
                 {
                     var index = i;
-                    var bubble = ActionButton("Bubble " + i, field, 0, 0, 0, 0, () => Pop(index), new Color(0.82f, 0.92f, 1f, 0.95f), Ink);
+                    var bubble = ActionButton("Bubble " + i, field, 0, 0, 0, 0, () => Pop(index), BubbleTint, Ink);
                     bubble.GetComponentInChildren<Text>().text = string.Empty;
                     SoftShapes.Disc(bubble.image);
-                    SoftShapes.Lift(bubble.gameObject);
+                    Edge(bubble.image);
+                    var shine = Surface(Box("Shine", bubble.transform, new Vector2(0.24f, 0.56f), new Vector2(0.46f, 0.78f), Vector2.zero,
+                        Vector2.zero), new Color(1, 1, 1, 0.9f));
+                    SoftShapes.Disc(shine);
                     bubbles.Add(bubble);
                 }
 
+                SetSheetHeight(content, Height);
                 Root.SetActive(false);
             }
 
@@ -203,14 +203,14 @@ namespace BAIby.Presentation
                 hits = 0;
                 popped = 0;
                 finishIn = -1;
-                var timing = game == MiniGameKind.Timing;
-                bar.gameObject.SetActive(timing);
-                now.gameObject.SetActive(timing);
+                var catching = game == MiniGameKind.Timing;
+                timing.Root.gameObject.SetActive(catching);
+                now.gameObject.SetActive(catching);
                 now.interactable = true;
-                field.gameObject.SetActive(!timing);
-                if (timing)
+                field.gameObject.SetActive(!catching);
+                if (catching)
                 {
-                    NewZone();
+                    timing.MoveZone(random);
                     status.text = $"Tap Now! in the green. Round 1 of {Rounds}";
                     now.Select();
                     return;
@@ -219,7 +219,7 @@ namespace BAIby.Presentation
                 // Scattered, but never on top of each other: each at least a bubble and a bit from the rest (in the
                 // field's own size; a short field squeezed the two rows into each other).
                 var size = field.rect.size;
-                var apart = Px(52) + Px(8);
+                var apart = Px(56) + Px(8);
                 var placed = new List<Vector2>();
                 for (var i = 0; i < bubbles.Count; i++)
                 {
@@ -238,7 +238,7 @@ namespace BAIby.Presentation
 
                     placed.Add(spot);
                     rect.anchorMin = rect.anchorMax = spot;
-                    rect.sizeDelta = new Vector2(Px(52), Px(52));
+                    rect.sizeDelta = new Vector2(Px(56), Px(56));
                     rect.anchoredPosition = Vector2.zero;
                     bubbles[i].gameObject.SetActive(true);
                 }
@@ -265,9 +265,7 @@ namespace BAIby.Presentation
                 if (kind == MiniGameKind.Timing)
                 {
                     // Sweeps back and forth, a little faster each round.
-                    var position = Mathf.PingPong(clock * (0.7f + round * 0.18f), 1f);
-                    marker.anchorMin = new Vector2(position, marker.anchorMin.y);
-                    marker.anchorMax = new Vector2(position, marker.anchorMax.y);
+                    timing.Sweep(clock * (0.7f + round * 0.18f));
                     return;
                 }
 
@@ -281,22 +279,14 @@ namespace BAIby.Presentation
                 // Bubbles fade as time runs out.
                 var alpha = Mathf.Clamp01(left / BubbleTime) * 0.6f + 0.35f;
                 foreach (var bubble in bubbles)
-                    bubble.image.color = new Color(0.82f, 0.92f, 1f, alpha);
-            }
-
-            private void NewZone()
-            {
-                zoneAt = 0.1f + (float)random.NextDouble() * (0.8f - ZoneWidth);
-                zone.anchorMin = new Vector2(zoneAt, 0);
-                zone.anchorMax = new Vector2(zoneAt + ZoneWidth, 1);
+                    bubble.image.color = WithAlpha(BubbleTint, alpha);
             }
 
             private void Tap()
             {
                 if (!running || kind != MiniGameKind.Timing)
                     return;
-                var position = marker.anchorMin.x;
-                var hit = position >= zoneAt && position <= zoneAt + ZoneWidth;
+                var hit = timing.InZone;
                 if (hit)
                     hits++;
                 round++;
@@ -306,7 +296,7 @@ namespace BAIby.Presentation
                     return;
                 }
 
-                NewZone();
+                timing.MoveZone(random);
                 status.text = (hit ? "Yes! " : "So close! ") + $"Round {round + 1} of {Rounds}";
             }
 
@@ -332,6 +322,16 @@ namespace BAIby.Presentation
                         break;
                     }
                 }
+            }
+
+            // Back while the result still shows: the care happens now. False when there is no result yet.
+            public bool Finish()
+            {
+                if (finishIn < 0)
+                    return false;
+                finishIn = -1;
+                done(perfect);
+                return true;
             }
 
             // Ends the game: a moment to read the result, then the care happens. Quick ends at once.

@@ -93,8 +93,9 @@ namespace BAIby.Character
 
         public static string Key(string species, string breed, string pose) => species + "/" + breed + "/" + pose;
 
-        // "Species/Breed/Pose x0 y0 x1 y1 x0 y0 x1 y1 [most=R] [lid=X,Y[,X,Y]] [split] [under] [brow=x0,y0,x1,y1]" per line; blank lines and #
-        // comments are skipped.
+        // "Species/Breed/Pose x0 y0 x1 y1 x0 y0 x1 y1 [most=R] [lid=X,Y[,X,Y]] [split] [under] [brow=x0,y0,x1,y1]" per line
+        // ("Species/Breed/Coat/Pose" for a coat drawn as a different pet, "Species/Breed/Coat/Fur/Pose" for a grown-out
+        // one); blank lines and # comments are skipped.
         public static Dictionary<string, Box[]> Parse(string text)
         {
             var eyes = new Dictionary<string, Box[]>(StringComparer.Ordinal);

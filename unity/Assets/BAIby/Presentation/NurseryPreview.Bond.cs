@@ -167,40 +167,32 @@ namespace BAIby.Presentation
         {
             emote = Box("Pet emote", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-26, -26),
                 new Vector2(26, 26));
-            var ground = Surface(emote, Color.white);
+            var ground = Surface(emote, Paper);
             SoftShapes.Disc(ground);
-            SoftShapes.Lift(emote.gameObject);
-            ground.raycastTarget = false;
-            emoteIcon = IconAt("Icon", emote, "Heart", new Color(0.93f, 0.45f, 0.55f, 1), new Vector2(0.5f, 0.5f), Vector2.zero, 30);
-            emoteIcon.raycastTarget = false;
+            Edge(ground);
+            emoteIcon = ArtAt("Icon", emote, "Heart", new Vector2(0.5f, 0.5f), Vector2.zero, 40);
             emoteText = Label("Mark", emote, "!", 34, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
                 FontStyle.Bold);
             emote.gameObject.SetActive(false);
 
-            loveRing = Box("Love ring", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-32, -32),
-                new Vector2(32, 32));
-            var back = Surface(loveRing, new Color(1, 1, 1, 0.9f));
+            loveRing = Box("Love ring", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-38, -38),
+                new Vector2(38, 38));
+            var back = Surface(loveRing, Paper);
             SoftShapes.Disc(back);
-            back.raycastTarget = false;
-            var fillBox = Box("Fill", loveRing, Vector2.zero, Vector2.one, new Vector2(4, 4), new Vector2(-4, -4));
-            loveFill = Surface(fillBox, new Color(0.93f, 0.45f, 0.55f, 1));
+            Edge(back);
+            var fillBox = Box("Fill", loveRing, Vector2.zero, Vector2.one, new Vector2(5, 5), new Vector2(-5, -5));
+            loveFill = Surface(fillBox, Berry);
             SoftShapes.Trim(loveFill);
             loveFill.type = Image.Type.Filled;
             loveFill.fillMethod = Image.FillMethod.Radial360;
             loveFill.fillOrigin = (int)Image.Origin360.Top;
             loveFill.raycastTarget = false;
-            var heart = IconAt("Heart", loveRing, "Heart", new Color(0.93f, 0.45f, 0.55f, 1), new Vector2(0.5f, 0.5f), Vector2.zero, 26);
-            heart.raycastTarget = false;
+            ArtAt("Heart", loveRing, "Heart", new Vector2(0.5f, 0.5f), Vector2.zero, 38);
             loveRing.gameObject.SetActive(false);
 
-            coach = Box("Gesture coach", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-34, -34),
-                new Vector2(34, 34));
-            var hand = Surface(coach, Color.white);
-            SoftShapes.Disc(hand);
-            SoftShapes.Lift(coach.gameObject);
-            hand.raycastTarget = false;
-            coachHand = IconAt("Hand", coach, "Pet", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 40);
-            coachHand.raycastTarget = false;
+            coach = Box("Gesture coach", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-46, -46),
+                new Vector2(46, 46));
+            coachHand = ArtAt("Hand", coach, "Finger", new Vector2(0.5f, 0.5f), Vector2.zero, 92);
             coach.gameObject.SetActive(false);
         }
 
@@ -213,8 +205,7 @@ namespace BAIby.Presentation
             emoteIcon.gameObject.SetActive(icon != null);
             if (icon != null)
             {
-                emoteIcon.sprite = Icon(icon);
-                emoteIcon.color = icon == "Star" ? new Color(0.96f, 0.72f, 0.2f, 1) : new Color(0.93f, 0.45f, 0.55f, 1);
+                SetArt(emoteIcon, icon);
             }
             emoteText.gameObject.SetActive(mark != null);
             emoteText.text = mark ?? string.Empty;
@@ -268,7 +259,7 @@ namespace BAIby.Presentation
                 BuildBondPieces();
             }
 
-            // The emote: pops in above its head (opposite the thought bubble), rises a little and fades.
+            // The emote: pops in above its head (opposite the feeling bubble), rises a little and fades.
             var age = now - emoteBorn;
             var showEmote = onScreen && age < 1.3f;
             emote.gameObject.SetActive(showEmote);
@@ -306,7 +297,7 @@ namespace BAIby.Presentation
             UpdateCoach(now, pet);
 
             // A happy pet sparkles now and then, with nothing asked of you.
-            if (now - lastRoomTouch > 5 && thoughtVerb == null && now >= nextSparkle)
+            if (now - lastRoomTouch > 5 && wantedTile == null && now >= nextSparkle)
             {
                 if (nextSparkle > 0 && FindCompanion(petSlot)?.PetState is PetState happy && PetMoodOf(happy) > 0.6f &&
                     !household.IsResting(petSlot) && !IsSleepy(happy))
@@ -315,7 +306,7 @@ namespace BAIby.Presentation
             }
 
             // A best friend sometimes comes over on its own, just to be near you.
-            if (petStage.Trust == 2 && now - lastRoomTouch > 8 && thoughtVerb == null && now >= nextAffection)
+            if (petStage.Trust == 2 && now - lastRoomTouch > 8 && wantedTile == null && now >= nextAffection)
             {
                 // Not in the middle of something (a trick, the ball, a life-event move): it comes over afterwards.
                 if (nextAffection > 0 && petStage.BusyWithMove)
@@ -344,7 +335,7 @@ namespace BAIby.Presentation
             var asleep = household.IsResting(petSlot) || (FindCompanion(petSlot)?.PetState is PetState state && IsSleepy(state));
             // It shows a few seconds at a time (then rests), and never over a sleeping pet or one in a care's scene.
             var idle = now - lastRoomTouch - CoachAfter;
-            var show = lesson.HasValue && !asleep && idle > 0 && idle % 9f < 4f && thoughtVerb == null && petStage.IsFree;
+            var show = lesson.HasValue && !asleep && idle > 0 && idle % 9f < 4f && wantedTile == null && petStage.IsFree;
             coach.gameObject.SetActive(show);
             if (!show)
                 return;
