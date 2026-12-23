@@ -31,6 +31,8 @@ namespace BAIby.Presentation
         {
             emptyBed = new EmptyBed(this);
             tripThought = new TripThought(safeArea, OpenTrip);
+            presentsPanel = new PresentsPanel(this);
+            visit = new Visit(this);
         }
 
         // A playtest flag on a Web preview URL (?trips=fast): a trip's hour takes half a minute, at any time of day.

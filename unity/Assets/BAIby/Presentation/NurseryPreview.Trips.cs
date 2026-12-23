@@ -79,9 +79,10 @@ namespace BAIby.Presentation
             return new Traveller(state.Name, state.Species, PictureOf(PetPortrait(state)), TripArtist.Walking(ShownPet(state.Appearance), state.Stage));
         }
 
-        // A place's friend, whether the household has met it or not.
-        private PetPicture FriendPicture(TripStop stop) => PictureOf(petStage.PortraitFor(
-            new PetAppearance(stop.FriendBreed, stop.FriendCoat, null, PetAccessory.None, Outfit.Sage), household.PetCatalog, PetStage.Grown));
+        // A place's friend, whether the household has met it or not. `large`: to stand as big as a pet in its room.
+        private PetPicture FriendPicture(TripStop stop, bool large = false) => PictureOf(petStage.PortraitFor(
+            new PetAppearance(stop.FriendBreed, stop.FriendCoat, null, PetAccessory.None, Outfit.Sage), household.PetCatalog, PetStage.Grown,
+            large: large));
 
         private void SetTripScreen(TripScreen screen)
         {
@@ -413,7 +414,8 @@ namespace BAIby.Presentation
             cardView.Tick();
             homeBag.Tick(Time.unscaledTime);
             emptyBed.Tick();
-            if (!homeBag.Root.activeInHierarchy)
+            visit.Tick(Time.unscaledTime);
+            if (!homeBag.Root.activeInHierarchy && !visit.Here)
                 petStage.StandLeftOf(null);
             tripCheckIn -= delta;
             if (tripCheckIn > 0 || household == null)
@@ -423,6 +425,7 @@ namespace BAIby.Presentation
             FollowTrip();
             TellOfTrip();
             TellTripNews();
+            LetFriendIn();
             if (view != HouseholdView.Trip || ShownTrip == null)
                 return;
             if (tripScreen == TripScreen.Way)

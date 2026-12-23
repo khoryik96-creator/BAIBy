@@ -264,16 +264,18 @@ namespace BAIby.Application
             return bag;
         }
 
-        // The best friend who drops by today, until it has been greeted; null when nobody does (PetTrips.VisitorOn).
+        // The best friend who drops by today, until it has been greeted; null when nobody does (PetTrips.VisitorOn). In a
+        // playtest with quick trips somebody comes every day, at any time.
         public TripStop VisitingFriend
         {
             get
             {
                 var at = now();
                 var day = PetCareDays.DayNumber(at);
-                if (at.Hour < PetTrips.VisitFrom || at.Hour >= PetTrips.VisitUntil || trips.LastVisitDay == day)
+                var quick = TripHour < TimeSpan.FromHours(1);
+                if (trips.LastVisitDay == day || !quick && (at.Hour < PetTrips.VisitFrom || at.Hour >= PetTrips.VisitUntil))
                     return null;
-                return PetTrips.VisitorOn(trips, day) is TripPlace place ? PetTrips.Stop(place) : null;
+                return PetTrips.VisitorOn(trips, day, quick) is TripPlace place ? PetTrips.Stop(place) : null;
             }
         }
 

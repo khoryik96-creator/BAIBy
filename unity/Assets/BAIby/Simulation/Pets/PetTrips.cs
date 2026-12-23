@@ -63,6 +63,8 @@ namespace BAIby.Simulation.Pets
         public string Clue { get; internal set; }
         // Its line on the postcard of the two together.
         public string FriendNote { get; internal set; }
+        // What it says at the door, once it comes to visit.
+        public string Hello { get; internal set; }
         // What it gives a pet that comes back with a second gift: something to wear.
         public PetAccessory Present { get; internal set; }
         public string PresentName { get; internal set; }
@@ -143,6 +145,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Sunny", FriendBreed = PetBreed.Golden, FriendCoat = PetCoat.Golden,
                 Loves = new[] { PetGift.Stick, PetGift.TennisBall }, Clue = "Throw me something!",
                 FriendNote = "Sunny never gives it back.",
+                Hello = "Is it playtime yet? It is now!",
                 Present = PetAccessory.Medal, PresentName = "A winner’s medal",
                 Finds = new[] { PetGift.CloverLeaf, PetGift.Dandelion },
                 Hints = new[] { "I can see a kite!", "So much grass to roll in." },
@@ -158,6 +161,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Poppy", FriendBreed = PetBreed.HollandLop, FriendCoat = PetCoat.Fawn,
                 Loves = new[] { PetGift.CloverLeaf, PetGift.Dandelion }, Clue = "I love a salad from the lawn.",
                 FriendNote = "Poppy ate it in one bite.",
+                Hello = "It smells like salad in here.",
                 Present = PetAccessory.BellCollar, PresentName = "A little bell",
                 Finds = new[] { PetGift.SunflowerSeed, PetGift.Daisy },
                 Hints = new[] { "It smells like hay.", "Something goes cluck." },
@@ -173,6 +177,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Yuki", FriendBreed = PetBreed.Samoyed, FriendCoat = PetCoat.White,
                 Loves = new[] { PetGift.Sock }, Clue = "One of my paws is cold.",
                 FriendNote = "Yuki wears the sock on one paw.",
+                Hello = "So warm! Where’s your snow?",
                 Present = PetAccessory.Scarf, PresentName = "A warm scarf",
                 Finds = new[] { PetGift.Pebble, PetGift.Acorn },
                 Hints = new[] { "My nose is cold!", "Everything is white here." },
@@ -188,6 +193,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Kiki", FriendBreed = PetBreed.Koi, FriendCoat = PetCoat.Red,
                 Loves = new[] { PetGift.Shell, PetGift.Pebble }, Clue = "My pond floor needs something pretty.",
                 FriendNote = "Kiki put it by the front door.",
+                Hello = "I came by bowl. What a ride!",
                 Present = PetAccessory.WaterLily, PresentName = "A water lily",
                 Finds = new[] { PetGift.Feather, PetGift.Stick },
                 Hints = new[] { "Something goes quack.", "My paws are wet." },
@@ -203,6 +209,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Captain Finn", FriendBreed = PetBreed.MaineCoon, FriendCoat = PetCoat.Red,
                 Loves = new[] { PetGift.Feather }, Clue = "My hat needs something that floats on the wind.",
                 FriendNote = "The feather looks great on that hat.",
+                Hello = "Permission to come aboard?",
                 Present = PetAccessory.Sunglasses, PresentName = "Sunglasses",
                 Finds = new[] { PetGift.Shell, PetGift.TennisBall },
                 Hints = new[] { "I can smell salt!", "There’s sand in my paws." },
@@ -218,6 +225,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Coco", FriendBreed = PetBreed.Pomeranian, FriendCoat = PetCoat.Orange,
                 Loves = new[] { PetGift.Daisy, PetGift.Leaf }, Clue = "I’m making a garland.",
                 FriendNote = "Coco put it right in the middle.",
+                Hello = "I brought the sunshine with me!",
                 Present = PetAccessory.Garland, PresentName = "A flower garland",
                 Finds = new[] { PetGift.Ribbon, PetGift.Sock },
                 Hints = new[] { "The boat is rocking.", "I can see two tall trees!" },
@@ -233,6 +241,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Hazel", FriendBreed = PetBreed.SyrianGolden, FriendCoat = PetCoat.Golden,
                 Loves = new[] { PetGift.Acorn, PetGift.SunflowerSeed }, Clue = "Winter’s coming. Got a snack?",
                 FriendNote = "Hazel always has room for one more.",
+                Hello = "Just passing by. Is that a snack?",
                 Present = PetAccessory.LeafBow, PresentName = "A leaf bow tie",
                 Finds = new[] { PetGift.Leaf, PetGift.Stick },
                 Hints = new[] { "It’s dark, but I have my lantern.", "A tree with a front door?" },
@@ -248,6 +257,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Lady Pearl", FriendBreed = PetBreed.Persian, FriendCoat = PetCoat.White,
                 Loves = new[] { PetGift.Ribbon }, Clue = "How shall I tie my hair?",
                 FriendNote = "Lady Pearl says the ribbon is just right.",
+                Hello = "What a charming little castle.",
                 Present = PetAccessory.Pearls, PresentName = "Pearls",
                 Finds = new[] { PetGift.Button, PetGift.Sock },
                 Hints = new[] { "I can see towers!", "Did that curtain just move?" },
@@ -263,6 +273,7 @@ namespace BAIby.Simulation.Pets
                 Friend = "Digby", FriendBreed = PetBreed.Dachshund, FriendCoat = PetCoat.Red,
                 Loves = new[] { PetGift.Button }, Clue = "My coat won’t close.",
                 FriendNote = "The button fits. Digby danced.",
+                Hello = "I dug a tunnel. It came out here!",
                 Present = PetAccessory.Crystal, PresentName = "A cave crystal",
                 Finds = new[] { PetGift.Ribbon, PetGift.Pebble },
                 Hints = new[] { "Everything sparkles.", "Somebody says hello back!" },
@@ -339,6 +350,18 @@ namespace BAIby.Simulation.Pets
             }
         }
 
+        // A present's short name, for a tile.
+        public static string Name(PetAccessory present)
+        {
+            switch (present)
+            {
+                case PetAccessory.BellCollar: return "Little bell";
+                case PetAccessory.WaterLily: return "Water lily";
+                case PetAccessory.LeafBow: return "Leaf bow";
+                default: return present.ToString();
+            }
+        }
+
         public static bool IsOpen(int homeBuilt) => DreamHome.IsBuilt(homeBuilt, OpensWith);
 
         // The dream home area that brings a snack or a toy.
@@ -402,14 +425,14 @@ namespace BAIby.Simulation.Pets
         public static bool IsLucky(long seed, int dry) => dry + 1 >= LuckyWithin || Roll(seed, 0, 3) < 1.0 / LuckyWithin;
 
         // The best friend who drops by on this day (a day number), if anyone does: more friends, more visits, one a day at
-        // most.
-        public static TripPlace? VisitorOn(TripBook book, long day)
+        // most. `always`: somebody comes every day, for a playtest.
+        public static TripPlace? VisitorOn(TripBook book, long day, bool always = false)
         {
             var best = new List<TripPlace>();
             foreach (var stop in Stops)
                 if (book.HeartsOf(stop.Place) >= BestHearts)
                     best.Add(stop.Place);
-            if (best.Count == 0 || Roll(day, 0, 4) >= 0.4 + 0.1 * best.Count)
+            if (best.Count == 0 || !always && Roll(day, 0, 4) >= 0.4 + 0.1 * best.Count)
                 return null;
             return best[(int)(Roll(day, 0, 5) * best.Count) % best.Count];
         }

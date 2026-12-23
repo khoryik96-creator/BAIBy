@@ -40,8 +40,12 @@ namespace BAIby.Presentation
         // Whether this pet is home with its bag still closed.
         private bool BagWaits(int slot) => household?.Trip is TripRecord trip && trip.Slot == slot && trip.IsHome;
 
-        private void ApplyHomeBag() =>
+        private void ApplyHomeBag()
+        {
             homeBag.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Bag && BagWaits(petSlot));
+            presentsPanel.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Presents);
+            visit.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Visit);
+        }
 
         // The pet's room, with its bag to open.
         private void ShowHomeBag()
@@ -87,7 +91,8 @@ namespace BAIby.Presentation
                 {
                     Kind = PrizeKind.Present,
                     Friend = FriendPicture(bag.Stop),
-                    Wearer = PictureOf(petStage.PortraitFor(ShownPet(pet.Appearance).WithAccessory(bag.Stop.Present), household.PetCatalog, pet.Stage)),
+                    Wearer = PictureOf(petStage.PortraitFor(ShownPet(pet.Appearance).WithAccessory(bag.Stop.Present), household.PetCatalog,
+                        pet.Stage, large: true)),
                 });
             else if (bag.HeartsNow > 0)
                 prizes.Add(CardPrize(PrizeKind.Friend, bag, bag.HeartsNow >= PetTrips.BestHearts ? TripCard.BestFriends : TripCard.Friend, pet));
@@ -131,6 +136,7 @@ namespace BAIby.Presentation
             var pet = FindCompanion(trip.Slot).PetState;
             FillPrizes(bag, pet);
             tripStars = true;
+            presentWaits |= bag.HeartsNow == PetTrips.PresentHearts;
             tripTale = (trip.Slot, HomecomingTale(trip.Slot, pet));
             freshCards.Clear();
             foreach (var prize in prizes)
@@ -188,18 +194,9 @@ namespace BAIby.Presentation
 
         private void WearPresent()
         {
-            var pet = FindCompanion(openedBag.Trip.Slot)?.PetState;
-            try
-            {
-                if (pet != null)
-                    household.SetPetAppearance(openedBag.Trip.Slot, pet.Appearance.WithAccessory(openedBag.Stop.Present));
-            }
-            catch (Exception error)
-            {
-                ReportFailure(error, "The new look couldn't be saved. Please try again.");
+            if (!PutOn(openedBag.Trip.Slot, openedBag.Stop.Present))
                 return;
-            }
-
+            presentWaits = false;
             NextPrize();
         }
 
@@ -379,11 +376,14 @@ namespace BAIby.Presentation
 
         // Puts a bubble over the head of the pet, its tail `along` units from the bubble's left edge. False when the room is too
         // low for it. It pops up and then keeps with the pet.
-        private bool PlaceSpeech(RectTransform bubble, Rect face, float width, float height, float along, float age)
+        private bool PlaceSpeech(RectTransform bubble, Rect face, float width, float height, float along, float age) =>
+            PlaceSpeech(bubble, HintLocal(new Vector2(face.center.x + face.width * 0.42f, face.yMax)),
+                HintLocal(new Vector2(face.center.x, face.yMin)).y, width, height, along, age);
+
+        // The same over anyone's head, its top and its chin counted from the middle of the safe area.
+        private bool PlaceSpeech(RectTransform bubble, Vector2 tip, float chin, float width, float height, float along, float age)
         {
             const float tail = 26;
-            var tip = HintLocal(new Vector2(face.center.x + face.width * 0.42f, face.yMax));
-            var chin = HintLocal(new Vector2(face.center.x, face.yMin)).y;
             var ceiling = safeArea.rect.yMax - HeaderTop - HeaderRow - 16;
             var foot = Mathf.Min(tip.y + tail, ceiling - height);
             if (foot < tip.y + tail - (tip.y - chin) * 0.45f)

@@ -165,7 +165,9 @@ namespace BAIby.Presentation
                         break;
                     if (petPanel == PetPanel.Tricks)
                         tricksPanel.Finish();
-                    if (petPanel != PetPanel.Care)
+                    if (petPanel == PetPanel.Visit)
+                        LeaveVisit();
+                    else if (petPanel != PetPanel.Care)
                         ShowPetPanel(petPanel == PetPanel.Journal ? PetPanel.Growth : PetPanel.Care);
                     break;
                 default:

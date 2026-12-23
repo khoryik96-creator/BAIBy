@@ -1,7 +1,6 @@
 # Pet trips
 
-**Status: being built.** The rules, the save and the household's side are in the game with their checks; the screens and
-the last of the art follow.
+**Status: in the game.** How to try every part of it, also at a quick pace, is in [the playtest guide](playtest.md#pet-trips).
 
 A pet goes out for a few hours of real time with a bag its player packs, and comes home with a postcard, little finds and
 stars. It is something to look forward to between two visits, and something to work on for weeks: nine places, forty-five
@@ -80,6 +79,23 @@ friends, presents and places on the map are the household's.
 - **Reminders** are off by default. "Home again" is a switch of its own beside the four moments, one of at most two notes a
   day, and says only "Mochi is home with a full bag". A pet that is out is not called to dinner.
 
+## Where a player meets it
+
+- **The Trip tile** (a pet's room → Play) packs the bag, or shows where the trip is. While its pet is out the room stays
+  open: an empty bed, a sign that says when it is back, and two tiles, **Trip** and **Map**.
+- **Home** gives the traveller a wide card with a little road and its way along it. Nothing else on Home moves for it.
+- **The bag** stands beside the pet when it is home. What is in it comes out one thing at a time, on the whole screen, and
+  the last step is the page of the place.
+- **Pet trips** (the Map button) keeps everything: the map, the postcards and each pet's passport. Places nobody has been to
+  stay in the clouds and are never named.
+- **Presents** (a pet's room → Style) puts on what friends gave. A present still to come is a dashed outline whose tap says
+  how to get it, without naming a place nobody has been to. It never shows a price or a shop.
+- **A best friend** knocks when a pet's room is opened. It comes in, says something of its own, gives a little gift and
+  leaves. There is nothing to win or lose, and leaving the room keeps it at the door.
+
+Presents are drawn while a pet faces you or rests. A cat's and a dog's walking drawings have no place for things to wear
+(bows and collars are the same), so a pet with a present on turns round to you sooner and stays so longer.
+
 ## Where it lives
 
 | Part | File |
@@ -88,7 +104,19 @@ friends, presents and places on the map are the household's.
 | What an outing does to a pet | `PetCare.Trip`, `CareRules.Trip` |
 | Packing, leaving, coming home, the bag, visits | `Application/Household/HouseholdSession.Trips.cs` |
 | The save | the `<trips>` element of the household manifest (`HouseholdManifestCodec`); nothing is written before the first trip, and whatever doesn't read is left out on its own |
-| Checks | `tests/Simulation/TripChecks.cs` (`dotnet run --project tests/Simulation/SimulationChecks.csproj -- trips` runs only these) |
+| Which screen shows, and the words about times | `Presentation/NurseryPreview.Trips.cs` |
+| Pack the bag | `NurseryPreview.TripPack.cs` |
+| On the way, the question, speech bubbles | `NurseryPreview.TripRoad.cs` |
+| The bag at home and what comes out of it | `NurseryPreview.TripRewards.cs` |
+| Map, postcards, passport, a place's page | `NurseryPreview.TripPages.cs` |
+| The room, Home, hints and `?trips=fast` | `NurseryPreview.TripRoom.cs` |
+| Presents to wear, best friends at the door | `NurseryPreview.TripFriends.cs` |
+| Postcards, places and the walking pet, drawn with any pet in them | `Character/TripPictures.cs`, `Character/TripArt.cs`, `Character/Appearance/{Postcards,RoadPet,PetPack,PetPresents}.cs` |
+| The art | `Resources/BAIby/Trips`: `.bytes` are packed pictures, `Cards.txt` says where a postcard's things and pets stand, `Pieces.txt` where a sheet is cut |
+| Checks | `tests/Simulation/TripChecks.cs` (`dotnet run --project tests/Simulation/SimulationChecks.csproj -- trips` runs only these), `tests/Appearance/TripArtChecks.cs` (every postcard with every kind of pet), `tests/trips.test.mjs`, and the play mode test `PetTripAsksOnTheWayAndBringsAPostcardHome` |
+
+Postcards are not stored as pictures. Each is drawn when it is looked at, from its place, its things and the pet that went, so
+forty-five of them for any pet in any coat cost no download.
 
 `TripSnack`, `TripToy`, `TripPlace`, `TripCard` and the present values of `PetAccessory` are saved as numbers: append only.
 

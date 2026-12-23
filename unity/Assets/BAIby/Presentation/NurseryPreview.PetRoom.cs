@@ -59,6 +59,7 @@ namespace BAIby.Presentation
 
             petNextDay.gameObject.SetActive(DeveloperModeOn);
             petTripButton.gameObject.SetActive(TripTileShown);
+            petPresentsButton.gameObject.SetActive(TripTileShown);
             var all = new List<Button>(petNeedTiles);
             foreach (var tile in petVerbButtons)
             {
@@ -67,7 +68,7 @@ namespace BAIby.Presentation
             }
 
             all.AddRange(new[] { petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
-                petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
+                petNextDay, petDecorButton, petPresentsButton, petShopButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
             var isOut = view == HouseholdView.PetRoom && PetIsOut(petSlot);
             LayoutRoomSheet((RectTransform)petCare.transform, petHead, petTitle, petStatus, petVerbArea, petTabBar,
                 isOut ? EmptyRoomTiles(all) : TabTiles(all, petHealthButton), isOut ? FindCompanion(petSlot).Name + " is out" : null);
@@ -180,6 +181,9 @@ namespace BAIby.Presentation
             // It comes over to say hello when you open its room.
             petStage.Greet();
             feelingQuietUntil = Time.unscaledTime + 1.5f;
+            // A friend at the door leaves time to read what the room says.
+            visitPut = false;
+            visitAfter = Time.unscaledTime + ((celebration ?? message) == null ? 2.5f : 7);
             // The pet's journey (golden years, a best friend) is celebrated on arrival, after whatever the room said.
             var journeyLine = celebration == null ? NotePetJourney(companion) : null;
             if (journeyLine != null)
@@ -456,6 +460,7 @@ namespace BAIby.Presentation
                 petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? TripWishLine(companion) ?? DescribePetNeeds(state);
             UpdateHelperMachines(state);
             PaintPetCare(companion);
+            PaintPresentsTile(state);
             LayoutTopStack();
             LayoutPetSheet();
         }
@@ -470,7 +475,7 @@ namespace BAIby.Presentation
             petMealTiles.Clear();
             var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
                 petNextDay.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform,
-                petUpgradesButton.transform, petWishButton.transform, petTripButton.transform };
+                petUpgradesButton.transform, petWishButton.transform, petTripButton.transform, petPresentsButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
             {
                 var child = petVerbArea.GetChild(i);
@@ -825,7 +830,9 @@ namespace BAIby.Presentation
                     : "Breed · " + BreedName(pet.Breed) + ", " + PremiumCatalog.Words(pet.Appearance.Coat.ToString()).ToLowerInvariant() + " coat";
                 walking.text = "Bond · " + BondTierName(pet.BondTier);
                 favoriteToy.text = "Temperament · " + Temperament(pet);
-                stories.text = pet.Species == Species.Fish
+                stories.text = PetTrips.StopOf(pet.Appearance.Accessory) is TripStop giver
+                    ? $"Wears {char.ToLowerInvariant(giver.PresentName[0])}{giver.PresentName.Substring(1)} from {giver.Friend}"
+                    : pet.Species == Species.Fish
                     ? pet.Appearance.Accessory == PetAccessory.TankCastle ? "Swims round a little castle" : "A tank of plants and pebbles"
                     : pet.Appearance.Accessory == PetAccessory.None ? "No collar"
                     : "Wears a " + OutfitName(pet.Appearance.AccessoryAccent).ToLowerInvariant() + " " +

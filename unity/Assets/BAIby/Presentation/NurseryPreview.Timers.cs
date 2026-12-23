@@ -52,6 +52,7 @@ namespace BAIby.Presentation
                         pet.State != null ? ActionClock.NextAgeDay(pet.State.TimeCheckpoint, pet.State.Age, now) : (DateTimeOffset?)null), now);
                 var (chip, ground) = TripChip();
                 Badge(petTripButton, chip, ground);
+                Badge(petPresentsButton, presentWaits ? "New!" : null, Berry);
             }
 
             UpdatePresentTimer(now);

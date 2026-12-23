@@ -94,6 +94,8 @@ static class TripChecks
         foreach (var stop in PetTrips.Stops)
         foreach (var line in stop.Hints.Concat(stop.Fun.Select(fun => fun.Note)))
             Ensure(PetTrips.Said(line, Species.Fish).IndexOf("paw", StringComparison.OrdinalIgnoreCase) < 0, "a fish says: " + line);
+        var names = PetTrips.Stops.Select(stop => PetTrips.Name(stop.Present)).ToList();
+        Ensure(names.Distinct().Count() == 9 && names.All(name => name.Length <= 11), "nine presents with names short enough for a tile: " + string.Join(", ", names));
         Ensure(PetTrips.Count(PetTrips.AllPlaces) == 9 && PetTrips.Bit(TripPlace.Cave) == 256 && PetTrips.Bit((TripPlace)12) == 0, "places as a mask");
 
         // What the dream home opens.
@@ -105,7 +107,7 @@ static class TripChecks
 
     private static IEnumerable<string> Words(TripStop stop) => stop.Hints
         .Concat(stop.Fun.SelectMany(fun => new[] { fun.Name, fun.Title, fun.Note }))
-        .Concat(new[] { stop.Name, stop.ShortName, stop.Friend, stop.Clue, stop.FriendNote, stop.PresentName, stop.LuckyTitle, stop.LuckyNote });
+        .Concat(new[] { stop.Name, stop.ShortName, stop.Friend, stop.Clue, stop.FriendNote, stop.Hello, stop.PresentName, stop.LuckyTitle, stop.LuckyNote });
 
     private static void Times()
     {
@@ -547,6 +549,15 @@ static class TripChecks
 
         Ensure(visits > 10 && visits < 30, "about every other day: " + visits);
         Ensure(home.Session.GiftsFrom(3).Count <= PetWants.MaxGifts, "the shelf stays a shelf");
+
+        // In a playtest with quick trips somebody comes every day, at any time, and still once.
+        home.Session.TripHour = TimeSpan.FromSeconds(30);
+        for (var day = 50; day < 56; day++)
+        {
+            home.Now = At(day % 24, 0).AddDays(day);
+            Ensure(home.Session.VisitingFriend?.Friend == "Captain Finn", "a quick playtest has a visitor on day " + day);
+            Ensure(home.Session.GreetFriend(2) != PetGift.None && home.Session.VisitingFriend == null, "who comes once a day");
+        }
     }
 
     // Who stays home, and what becomes of a bag whose pet isn't well when its time comes.

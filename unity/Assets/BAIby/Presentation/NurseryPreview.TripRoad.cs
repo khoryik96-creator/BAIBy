@@ -236,7 +236,10 @@ namespace BAIby.Presentation
         // What a pet says: a white bubble, its tail towards the one who speaks.
         private sealed class SpeechBubble
         {
-            private const float Side = 26;
+            public const float Side = 26;
+
+            private readonly RectTransform tail;
+            private readonly RectTransform join;
 
             public RectTransform Root { get; }
             public Text Words { get; }
@@ -248,18 +251,27 @@ namespace BAIby.Presentation
                 var edge = outward.y < 0 ? Vector2.zero : new Vector2(outward.x < 0 ? 0 : 1, 1);
                 var from = outward.y < 0 ? new Vector2(along, 0) : new Vector2(0, -along);
                 // The tail is a square on its corner behind the bubble; a patch of paper opens the outline where they meet.
-                var tail = Surface(Box("Tail", Root, edge, edge, from - outward * 2 - Vector2.one * 17, from - outward * 2 + Vector2.one * 17), Color.white);
-                tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
-                SoftShapes.Radius(tail, 6);
-                Edge(tail, 3);
+                tail = Box("Tail", Root, edge, edge, from - outward * 2 - Vector2.one * 17, from - outward * 2 + Vector2.one * 17);
+                tail.localRotation = Quaternion.Euler(0, 0, 45);
+                var corner = Surface(tail, Color.white);
+                SoftShapes.Radius(corner, 6);
+                Edge(corner, 3);
                 var body = Surface(Box("Bubble", Root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Color.white);
                 SoftShapes.Radius(body, Px(18));
                 Edge(body, 3);
                 var gap = outward.y < 0 ? new Vector2(13, 4) : new Vector2(4, 13);
-                Surface(Box("Tail Join", Root, edge, edge, from - outward * 2.8f - gap, from - outward * 2.8f + gap), Color.white);
+                join = Box("Tail Join", Root, edge, edge, from - outward * 2.8f - gap, from - outward * 2.8f + gap);
+                Surface(join, Color.white);
                 Words = Label("Words", body.transform, "", 30, Ink, TextAnchor.MiddleLeft, new Vector2(Side, 8), Vector2.one, new Vector2(-Side, -8),
                     FontStyle.Bold);
                 SetRole(Words, TextRole.Strong);
+            }
+
+            // Moves a tail that points down to `along` units from the left.
+            public void TailTo(float along)
+            {
+                tail.anchoredPosition = new Vector2(along, tail.anchoredPosition.y);
+                join.anchoredPosition = new Vector2(along, join.anchoredPosition.y);
             }
 
             // Puts the words in and returns how tall the bubble has to be for them at this width.

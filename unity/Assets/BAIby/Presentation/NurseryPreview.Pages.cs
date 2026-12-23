@@ -222,6 +222,20 @@ namespace BAIby.Presentation
 
             public PetPicture(Sprite sprite, Rect box, float head) => (Sprite, this.box, this.head) = (sprite, box, head);
 
+            // The part of the picture the pet fills, and how far across that its head is; a head to the right looks there.
+            public Rect Box => box;
+            public float Head => box.width > 0 ? Mathf.Clamp01((head - box.xMin) / box.width) : 0.5f;
+            public bool LooksRight => Head > 0.5f;
+
+            // The size of the pet itself when it is as large as fits.
+            public Vector2 Fit(float width, float height)
+            {
+                if (Sprite == null || box.width <= 0 || box.height <= 0)
+                    return Vector2.zero;
+                var size = Vector2.Scale(Sprite.rect.size, box.size);
+                return size * Mathf.Min(width / size.x, height / size.y);
+            }
+
             // As large as fits a width and a height, its feet in the middle of the given point of the image's anchor.
             public void Stand(Image image, Vector2 feet, float width, float height)
             {

@@ -99,7 +99,7 @@ namespace BAIby.Presentation
         {
             public const float HeaderHeight = PageHead.Top + StarChip.Size + 14;
             private const float Foot = 164;
-            private const float WhoTop = 4, WhoHeight = 92;
+            private const float WhoTop = 4, WhoHeight = 92, NameEnd = 32;
             private const float PlaceTop = WhoTop + WhoHeight + 32;
             private const float SmallestPlace = 300, LargestPlace = 480;
             private const float RowHead = 46;
@@ -372,10 +372,13 @@ namespace BAIby.Presentation
             {
                 var pets = game.PetsAtHome();
                 var width = StackWidth - WhoHeight - 24;
-                // With more pets than fit, those that stay show their faces only.
-                var small = false;
-                for (var pass = 0; pass < 2; pass++)
+                // With more pets than fit, those that stay show their faces only; and the name of the one that goes is cut to the
+                // room they leave (the button below tells why it can't go).
+                for (var pass = 0; pass < 3; pass++)
                 {
+                    var small = pass > 0;
+                    var cut = pass == 2;
+                    var gap = cut ? 10 : 18;
                     var x = 0f;
                     for (var i = 0; i < who.Length; i++)
                     {
@@ -393,23 +396,35 @@ namespace BAIby.Presentation
                         one.Dashes.enabled = !chosen && wait != TripWait.None;
                         var spoken = chosen || !small;
                         one.Name.enabled = spoken;
-                        one.Why.enabled = spoken && wait != TripWait.None;
+                        one.Why.enabled = spoken && !cut && wait != TripWait.None;
                         one.Name.text = pet.Name;
                         one.Name.color = chosen ? Ink : Secondary;
                         one.Name.fontSize = chosen ? 33 : 30;
+                        if (cut && chosen)
+                            Shorten(one.Name, 25, width - pets.Count * WhoHeight - (pets.Count - 1) * gap - NameEnd);
                         one.Why.text = TripWaitWord(wait);
                         one.Why.color = chosen ? Ink : Secondary;
                         PlaceFromTop(one.Name.rectTransform, 0, 1, one.Why.enabled ? 9 : 0, one.Why.enabled ? 51 : WhoHeight, WhoHeight, 0);
                         PlaceFromTop(one.Why.rectTransform, 0, 1, 47, 79, WhoHeight, 0);
-                        var wide = spoken ? WhoHeight + Mathf.Max(TextWidth(one.Name), one.Why.enabled ? TextWidth(one.Why) : 0) + 32 : WhoHeight;
+                        var wide = spoken ? WhoHeight + Mathf.Max(TextWidth(one.Name), one.Why.enabled ? TextWidth(one.Why) : 0) + NameEnd : WhoHeight;
                         Place((RectTransform)one.Button.transform, Vector2.up, new Vector2(x, -WhoTop), new Vector2(wide, WhoHeight));
-                        x += wide + 18;
+                        x += wide + gap;
                     }
 
-                    if (x - 18 <= width)
+                    if (x - gap <= width)
                         break;
-                    small = true;
                 }
+            }
+
+            // Makes a line fit: smaller first, then with its end cut off.
+            private static void Shorten(Text text, int smallest, float room)
+            {
+                while (text.fontSize > smallest && TextWidth(text) > room)
+                    text.fontSize--;
+                var words = text.text;
+                for (var length = words.Length - 1; length > 0 && TextWidth(text) > room; length--)
+                    if (!char.IsHighSurrogate(words[length - 1]))
+                        text.text = words.Substring(0, length).TrimEnd() + "…";
             }
 
             private void ShowGifts(bool known)
