@@ -252,7 +252,6 @@ namespace BAIby.Presentation
                 RowTitle("Toy", "Which road?", ChoiceStep);
                 var (heading, line) = RowTitle("Little gift", "", 2 * ChoiceStep);
                 giftLine = line;
-                FitText(giftLine, 22, 27);
                 friend = new FaceDisc("Pack Friend", rows, Vector2.up, new Vector2(TextWidth(heading) + 18 + 28, -2 * ChoiceStep - RowHead / 2), 56, Cream);
                 gifts = new Strip("Pack Gifts", rows, 2 * ChoiceStep + RowHead + 8, 2 * ChoiceStep + RowHead + 32 + GiftHeight + 14, PagePad);
 
@@ -449,7 +448,14 @@ namespace BAIby.Presentation
                 if (known)
                     friend.ShowPet(game.FriendPicture(shown));
                 giftLine.text = known ? "“" + shown.Clue + "”" : shelf.Count > 0 ? "For a friend, if you meet one." : "Pets bring some home from trips.";
-                giftLine.rectTransform.offsetMin = new Vector2(friend.Ground.rectTransform.anchoredPosition.x + (known ? 40 : -26), giftLine.rectTransform.offsetMin.y);
+                // A long clue takes two lines, about as long as each other.
+                var left = friend.Ground.rectTransform.anchoredPosition.x + (known ? 40 : -26);
+                var room = StackWidth - left;
+                giftLine.fontSize = 27;
+                while (giftLine.fontSize > 25 && TextWidth(giftLine) > room)
+                    giftLine.fontSize--;
+                PlaceFromTop(giftLine.rectTransform, 0, 1, 2 * ChoiceStep, 2 * ChoiceStep + RowHead + 2, left,
+                    TextWidth(giftLine) > room ? room - Balance(giftLine, room) : 0);
             }
 
             private Gift BuildGift(int index)

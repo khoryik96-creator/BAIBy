@@ -546,6 +546,74 @@ namespace BAIby.Presentation
             }
         }
 
+        // A pet away from its own room, on the middle of its body's foot: a fish is in the bowl it travels in.
+        private sealed class PetAway
+        {
+            // Where in the bowl's picture the fish swims, as shares of it.
+            private static readonly Rect InBowl = new Rect(28 / 176f, 50 / 176f, 112 / 176f, 88 / 176f);
+
+            private readonly Image bowlBack;
+            private readonly Image picture;
+            private readonly Image bowlFront;
+
+            public RectTransform Body { get; }
+            public PetPicture Look { get; private set; }
+            public bool Swims { get; private set; }
+            // Of the pet itself, or of its bowl.
+            public Vector2 Size { get; private set; }
+
+            public PetAway(string objectName, Transform parent)
+            {
+                Body = Box(objectName, parent, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero);
+                Body.pivot = new Vector2(0.5f, 0);
+                bowlBack = Layer("Bowl Back", PackedArt("Trips/BowlBack"));
+                picture = Layer("Picture", null);
+                bowlFront = Layer("Bowl Front", PackedArt("Trips/BowlFront"));
+            }
+
+            private Image Layer(string objectName, Sprite sprite)
+            {
+                var image = Surface(Box(objectName, Body, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Color.white);
+                image.rectTransform.pivot = new Vector2(0.5f, 0);
+                image.sprite = sprite;
+                return image;
+            }
+
+            public void Show(PetPicture look, Species species)
+            {
+                (Look, Swims) = (look, species == Species.Fish);
+                picture.enabled = look.Sprite != null;
+                bowlBack.enabled = bowlFront.enabled = Swims;
+            }
+
+            // As large as fits.
+            public void Fit(float width, float height)
+            {
+                if (Swims)
+                {
+                    Size = Vector2.one * Mathf.Min(width, height);
+                    bowlBack.rectTransform.sizeDelta = bowlFront.rectTransform.sizeDelta = Size;
+                    var fish = Look.Fit(InBowl.width * Size.x, InBowl.height * Size.y);
+                    Look.Stand(picture, new Vector2((InBowl.center.x - 0.5f) * Size.x, InBowl.center.y * Size.y - fish.y / 2), fish.x, fish.y);
+                }
+                else
+                {
+                    Size = Look.Fit(width, height);
+                    Look.Stand(picture, Vector2.zero, Size.x, Size.y);
+                }
+
+                Body.sizeDelta = Size;
+            }
+
+            // Which way it looks, and how high it stands as it breathes and hops; a bowl never turns.
+            public void Pose(bool toTheRight, float tall)
+            {
+                var way = Look.LooksRight == toTheRight ? 1 : -1;
+                Body.localScale = new Vector3((Swims ? 1 : way) * (2 - tall), tall, 1);
+                picture.rectTransform.localScale = new Vector3(Swims ? way : 1, 1, 1);
+            }
+        }
+
         // Halfway: the pet is there, and asks what to do first. The answer is the postcard it brings home.
         private sealed class TripAsk
         {
@@ -558,9 +626,10 @@ namespace BAIby.Presentation
             private readonly RectTransform root;
             private readonly RectTransform scene;
             private readonly RectTransform sheet;
+            private readonly Image ground;
             private readonly Image picture;
             private readonly Image shadow;
-            private readonly Image pet;
+            private readonly PetAway pet;
             private readonly TripBar bar;
             private readonly Text title;
             private readonly Text question;
@@ -569,7 +638,6 @@ namespace BAIby.Presentation
             private readonly Image[] art = new Image[2];
             private TripPictures.Page page;
             private TripStop stop;
-            private PetPicture who;
             private float opened;
             private float laidOut = -1;
             private float tall;
@@ -582,10 +650,11 @@ namespace BAIby.Presentation
             {
                 this.game = game;
                 (root, scene, sheet) = PictureScreen("Trip Ask", layer);
+                ground = Surface(Box("Trip Place Ground", scene, Vector2.zero, new Vector2(1, 0), new Vector2(-800, -800), new Vector2(800, 0)), Color.white);
                 picture = Surface(Box("Trip Place", scene, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Color.white);
                 picture.rectTransform.pivot = new Vector2(0.5f, 0);
                 shadow = Shadow("Trip Ask Shadow", scene, 0.16f);
-                pet = Surface(Box("Trip Ask Pet", scene, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Color.white);
+                pet = new PetAway("Trip Ask Pet", scene);
                 bar = new TripBar("Trip Ask", root, game.ShowHome, () => game.ShowTripAlbum(0));
 
                 title = Label("Trip Place Title", sheet, "", 55, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -618,8 +687,9 @@ namespace BAIby.Presentation
             {
                 var trip = game.household.Trip;
                 stop = trip.Stop;
-                who = view.Picture;
+                pet.Show(view.Picture, view.Species);
                 page = game.TripArtist.Place(stop.Place, false);
+                ground.color = Ground(stop.Place);
                 opened = Time.unscaledTime;
                 laidOut = -1;
                 title.text = stop.Name + "!";
@@ -649,7 +719,7 @@ namespace BAIby.Presentation
                 Layout();
                 var age = Time.unscaledTime - opened;
                 var k = Mathf.Clamp01(age / 0.36f) - 1;
-                pet.rectTransform.localScale = Vector3.one * (1 + 2.7f * k * k * k + 1.7f * k * k);
+                pet.Body.localScale = Vector3.one * (1 + 2.7f * k * k * k + 1.7f * k * k);
             }
 
             private void Layout()
@@ -666,10 +736,30 @@ namespace BAIby.Presentation
                 var spare = Mathf.Max(0, (PictureWidth * scale - size.x) / 2 - 10);
                 picture.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp((338.5f - 195 + PictureLeft(stop.Place)) * PxUnits * scale, -spare, spare),
                     over - UnderSheet);
+                // Beside the sheet, in a wide window, the ground goes on below the picture.
+                ground.rectTransform.offsetMax = new Vector2(800, over - UnderSheet + 4);
                 var foot = over + Px(26);
                 shadow.rectTransform.sizeDelta = new Vector2(Px(150), Px(16));
                 shadow.rectTransform.anchoredPosition = new Vector2(0, foot + Px(2));
-                who.Stand(pet, new Vector2(0, foot), Px(200), Mathf.Min(Px(213), size.y - over - HeaderTop - HeaderRow - Px(30)));
+                pet.Fit(Px(200), Mathf.Min(Px(213), size.y - over - HeaderTop - HeaderRow - Px(30)));
+                pet.Body.anchoredPosition = new Vector2(0, foot);
+            }
+
+            // What the picture of a place is made of at its foot.
+            private static Color Ground(TripPlace place)
+            {
+                switch (place)
+                {
+                    case TripPlace.Park: return Hex(0x8FD07C);
+                    case TripPlace.Farm: return Hex(0xA3D478);
+                    case TripPlace.Mountain: return Hex(0xD3E4F6);
+                    case TripPlace.Pond: return Hex(0xA8DC94);
+                    case TripPlace.Seaside:
+                    case TripPlace.Island: return Hex(0xF6CF8A);
+                    case TripPlace.Wood: return Hex(0x3E8759);
+                    case TripPlace.Castle: return Hex(0x84C277);
+                    default: return Hex(0x4C3C87);
+                }
             }
 
             // How far to the left of a phone's screen the picture starts, so that what the place is known for is in view.

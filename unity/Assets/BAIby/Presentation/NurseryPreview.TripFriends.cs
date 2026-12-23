@@ -290,9 +290,8 @@ namespace BAIby.Presentation
             private const float SaysWidth = 212 * PxUnits;
             // Seconds: until it is at the door, on its way in and out, and how long its gift takes to the floor.
             private const float Knock = 0.4f, Way = 1.3f, Toss = 0.55f;
-            // The koi's bowl, in mockup pixels, and where in it the fish swims (shares of the bowl).
+            // The koi's bowl, in mockup pixels.
             private const float Bowl = 158;
-            private static readonly Rect InBowl = new Rect(28 / 176f, 50 / 176f, 112 / 176f, 88 / 176f);
 
             private readonly NurseryPreview game;
             private readonly RectTransform sheet;
@@ -300,14 +299,10 @@ namespace BAIby.Presentation
             private readonly Text line;
             private readonly RectTransform spot;
             private readonly Image shade;
-            private readonly RectTransform body;
-            private readonly Image bowlBack;
-            private readonly Image picture;
-            private readonly Image bowlFront;
+            private readonly PetAway guest;
             private readonly Image giftShade;
             private readonly Image gift;
             private readonly SpeechBubble bubble;
-            private PetPicture look;
             private Species species;
             private string host;
             private string says;
@@ -316,7 +311,6 @@ namespace BAIby.Presentation
             private float came;
             private float gave;
             private float left;
-            private Vector2 size;
 
             public GameObject Root => sheet.parent.gameObject;
             public Button Go { get; }
@@ -325,7 +319,7 @@ namespace BAIby.Presentation
             public TripStop Friend { get; private set; }
             public bool Here => Friend != null;
             public bool Gave => gave >= 0;
-            public Sprite Sprite => Friend != null ? look.Sprite : null;
+            public Sprite Sprite => Friend != null ? guest.Look.Sprite : null;
 
             public Visit(NurseryPreview game)
             {
@@ -346,12 +340,8 @@ namespace BAIby.Presentation
                 // Every sheet, page and note lies over it.
                 spot.SetAsFirstSibling();
                 shade = Shadow("Friend Shadow", spot, 0.16f);
-                body = Box("Friend", spot, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero);
-                body.pivot = new Vector2(0.5f, 0);
-                bowlBack = Layer("Bowl Back", PackedArt("Trips/BowlBack"));
-                picture = Layer("Friend Picture", null);
-                bowlFront = Layer("Bowl Front", PackedArt("Trips/BowlFront"));
-                var tap = Surface(Box("Friend Touch", body, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Color.clear);
+                guest = new PetAway("Friend", spot);
+                var tap = Surface(Box("Friend Touch", guest.Body, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Color.clear);
                 tap.raycastTarget = true;
                 var button = tap.gameObject.AddComponent<Button>();
                 button.targetGraphic = tap;
@@ -368,27 +358,18 @@ namespace BAIby.Presentation
                 SettleText(sheet);
             }
 
-            private Image Layer(string objectName, Sprite sprite)
-            {
-                var image = Surface(Box(objectName, body, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Color.white);
-                image.rectTransform.pivot = new Vector2(0.5f, 0);
-                image.sprite = sprite;
-                return image;
-            }
-
             public void Come(TripStop friend, string petName)
             {
                 Friend = friend;
                 host = petName;
                 species = game.household.PetCatalog.Get(friend.FriendBreed).Species;
-                look = game.FriendPicture(friend, true);
+                guest.Show(game.FriendPicture(friend, true), species);
                 came = Time.unscaledTime;
                 gave = left = -1;
                 Say(friend.Hello, came + Knock + Way);
                 title.text = "Look who’s here!";
                 Tell($"It’s {friend.Friend}! Best friends never come with empty {(species == Species.Fish ? "fins" : "paws")}.");
                 Go.GetComponentInChildren<Text>().text = "Say hello";
-                bowlBack.enabled = bowlFront.enabled = species == Species.Fish;
                 gift.enabled = giftShade.enabled = false;
                 spot.gameObject.SetActive(true);
             }
@@ -428,7 +409,7 @@ namespace BAIby.Presentation
                 var inRoom = game.view == HouseholdView.PetRoom;
                 if (left < 0 && !(inRoom && game.petPanel == PetPanel.Visit))
                     left = now;
-                if (left >= 0 && (now - left > Way || !inRoom || game.petPanel != PetPanel.Care) || look.Sprite == null)
+                if (left >= 0 && (now - left > Way || !inRoom || game.petPanel != PetPanel.Care) || guest.Look.Sprite == null)
                 {
                     Leave();
                     return;
@@ -437,6 +418,7 @@ namespace BAIby.Presentation
                 // As large as a pet of the room would be there, and on its floor.
                 var (scale, foot) = game.BesideThePet();
                 Fit(scale);
+                var size = guest.Size;
                 var penned = shownSpecies != Species.Cat && shownSpecies != Species.Dog;
                 var half = game.safeArea.rect.width / 2;
                 var place = Mathf.Min(size.x / 2 + (penned ? Px(70) : Px(6)) * scale, half - size.x / 2 - Px(10));
@@ -450,29 +432,22 @@ namespace BAIby.Presentation
 
             private void Fit(float scale)
             {
-                if (species == Species.Fish)
+                if (guest.Swims)
                 {
-                    size = Vector2.one * Px(Bowl) * scale;
-                    foreach (var part in new[] { bowlBack, bowlFront })
-                        part.rectTransform.sizeDelta = size;
-                    var fish = look.Fit(InBowl.width * size.x, InBowl.height * size.y);
-                    look.Stand(picture, new Vector2((InBowl.center.x - 0.5f) * size.x, InBowl.center.y * size.y - fish.y / 2), fish.x, fish.y);
-                }
-                else
-                {
-                    var pixels = game.petStage.GuestHeight(look.Sprite, species, PetStage.Grown);
-                    var tall = game.HintLocal(new Vector2(0, pixels)).y - game.HintLocal(Vector2.zero).y;
-                    size = look.Fit(Mathf.Max(Px(172), game.safeArea.rect.width * 0.3f), tall * look.Box.height);
-                    look.Stand(picture, Vector2.zero, size.x, size.y);
+                    guest.Fit(Px(Bowl) * scale, Px(Bowl) * scale);
+                    return;
                 }
 
-                body.sizeDelta = size;
+                var pixels = game.petStage.GuestHeight(guest.Look.Sprite, species, PetStage.Grown);
+                var tall = game.HintLocal(new Vector2(0, pixels)).y - game.HintLocal(Vector2.zero).y;
+                guest.Fit(Mathf.Max(Px(172), game.safeArea.rect.width * 0.3f), tall * guest.Look.Box.height);
             }
 
             // In from the right in three hops, and out again the same way; two hops for a hello; and it breathes. It looks at the
             // pet beside it, and where it goes.
             private void Move(float now, float away, float scale)
             {
+                var size = guest.Size;
                 var into = Mathf.Clamp01((now - came - Knock) / Way);
                 var outOf = left < 0 ? 0 : Mathf.Clamp01((now - left) / Way);
                 var share = left < 0 ? 1 - into : outOf;
@@ -481,10 +456,8 @@ namespace BAIby.Presentation
                 if (hello < 1)
                     hop = Mathf.Max(hop, Mathf.Abs(Mathf.Sin(hello * Mathf.PI * 2)) * Px(20));
                 var breath = 1 + 0.012f * Mathf.Sin(now * 2.1f) - 0.05f * Mathf.Clamp01(1 - hop / Px(5)) * (share > 0 && share < 1 || hello < 1 ? 1 : 0);
-                var turned = look.LooksRight == (left < 0) ? -1 : 1;
-                body.localScale = new Vector3((species == Species.Fish ? 1 : turned) * (2 - breath), breath, 1);
-                body.anchoredPosition = new Vector2(away * share, hop * scale);
-                picture.rectTransform.localScale = new Vector3(species == Species.Fish ? turned : 1, 1, 1);
+                guest.Pose(left >= 0, breath);
+                guest.Body.anchoredPosition = new Vector2(away * share, hop * scale);
                 shade.rectTransform.sizeDelta = new Vector2(size.x * 0.84f, Px(18) * scale) * (1 - 0.25f * hop / Px(24));
                 shade.rectTransform.anchoredPosition = new Vector2(away * share, Px(3) * scale);
 
@@ -511,8 +484,9 @@ namespace BAIby.Presentation
                 if (shown)
                 {
                     // Over its head, which is on the side it looks to, and no further over the pet beside it than it must.
-                    var head = species == Species.Fish ? 0.5f : look.LooksRight ? 1 - look.Head : look.Head;
-                    var at = spot.anchoredPosition + new Vector2((head - 0.5f) * size.x, size.y * (species == Species.Fish ? 1 : 0.95f));
+                    var (look, size) = (guest.Look, guest.Size);
+                    var head = guest.Swims ? 0.5f : look.LooksRight ? 1 - look.Head : look.Head;
+                    var at = spot.anchoredPosition + new Vector2((head - 0.5f) * size.x, size.y * (guest.Swims ? 1 : 0.95f));
                     var right = Mathf.Min(game.safeArea.rect.xMax - 18, spot.anchoredPosition.x + size.x / 2 + Px(14));
                     var along = Mathf.Clamp(at.x - right + saysWidth, Px(34), saysWidth - Px(34));
                     var height = bubble.Say(says, saysWidth, 0);
@@ -526,7 +500,6 @@ namespace BAIby.Presentation
             private void Leave()
             {
                 Friend = null;
-                look = default;
                 spot.gameObject.SetActive(false);
                 bubble.Root.gameObject.SetActive(false);
             }

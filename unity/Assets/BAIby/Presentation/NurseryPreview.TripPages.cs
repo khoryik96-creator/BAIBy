@@ -31,17 +31,25 @@ namespace BAIby.Presentation
         private void ShowTripAlbum(int tab)
         {
             var back = view == HouseholdView.Trip && tripScreen == TripScreen.Place;
-            if (view != HouseholdView.Trip)
-                albumFrom = null;
-            else if (tripScreen == TripScreen.Pack || tripScreen == TripScreen.Way || tripScreen == TripScreen.Ask)
-                albumFrom = tripScreen;
+            if (!back)
+                EnterAlbum();
             albumTab = tab;
             cardShown = null;
-            if (!back)
-                passportSlot = ShownTrip?.Slot ?? (household.Active?.PetState != null ? household.Active.Slot : -1);
             SetTripScreen(TripScreen.Album);
             tripAlbum.Show(tab, !back);
             tripAlbum.Tabs[tab].Select();
+        }
+
+        // The Pet trips page or a place's is opened from elsewhere: where closing it leads back to, and whose passport it begins
+        // with (whose bag was just opened, who is out, or whose room it is).
+        private void EnterAlbum()
+        {
+            var unpacked = view == HouseholdView.Trip && tripScreen == TripScreen.Prize;
+            if (view != HouseholdView.Trip || unpacked)
+                albumFrom = null;
+            else if (tripScreen == TripScreen.Pack || tripScreen == TripScreen.Way || tripScreen == TripScreen.Ask)
+                albumFrom = tripScreen;
+            passportSlot = unpacked ? openedBag.Trip.Slot : ShownTrip?.Slot ?? (household.Active?.PetState != null ? household.Active.Slot : -1);
         }
 
         private void CloseTripAlbum()
@@ -61,10 +69,16 @@ namespace BAIby.Presentation
                 LeaveTrips();
         }
 
+        // The page of a place. Opened from elsewhere than the map or the postcards, the way back leads to the map.
         private void ShowTripPlace(TripPlace place)
         {
-            if (view != HouseholdView.Trip)
-                (albumFrom, albumTab) = (null, MapTab);
+            if (view != HouseholdView.Trip || tripScreen != TripScreen.Album)
+            {
+                EnterAlbum();
+                albumTab = MapTab;
+                tripAlbum.StartAt(place);
+            }
+
             cardShown = null;
             SetTripScreen(TripScreen.Place);
             placePage.Show(PetTrips.Stop(place));
@@ -384,6 +398,9 @@ namespace BAIby.Presentation
             private readonly TripBooks books;
             private readonly TripPassport passport;
             private readonly NurseryPreview game;
+            // The tab that stands where it was left, and the place the map is to begin with.
+            private int placed = -1;
+            private TripPlace? startAt;
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
@@ -414,6 +431,9 @@ namespace BAIby.Presentation
                 SettleText(page.Root.transform);
             }
 
+            // The way back from the page of this place leads here for the first time.
+            public void StartAt(TripPlace place) => (placed, startAt) = (-1, place);
+
             // `fresh`: from its start, not where it was left.
             public void Show(int tab, bool fresh)
             {
@@ -424,12 +444,15 @@ namespace BAIby.Presentation
                 passport.Root.SetActive(tab == PassportTab);
                 var height = tab == MapTab ? map.Show() : tab == CardsTab ? books.Show() : passport.Show();
                 page.SetHeight(tab == MapTab ? height - Foot : height);
-                if (!fresh)
+                if (fresh)
+                    startAt = null;
+                else if (tab == placed)
                     return;
+                placed = tab;
                 page.Feedback.text = string.Empty;
                 // Home is at the foot of the map, and the way out into the world leads up from there.
                 if (tab == MapTab)
-                    page.ScrollToEnd();
+                    page.ScrollToEnd(map.Highest(startAt));
                 else
                     page.ScrollToTop();
             }
@@ -553,6 +576,15 @@ namespace BAIby.Presentation
 
                 Tick();
                 return Px(High);
+            }
+
+            // How far up the map there is something to look at now: the pet that is out, and this place.
+            public float Highest(TripPlace? place)
+            {
+                var top = walker.Ground.gameObject.activeSelf ? -walker.Ground.rectTransform.anchoredPosition.y - Px(23) : Px(High);
+                if (place is TripPlace one)
+                    top = Mathf.Min(top, Px(Rows[(int)PetTrips.Stop(one).Snack - 1] - NodeSize / 2));
+                return top - Px(16);
             }
 
             // Every frame it shows.

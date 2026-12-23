@@ -56,6 +56,7 @@ namespace BAIby.Character
         // Of the portrait built last.
         private Rect portraitBox = WholePicture;
         private float portraitHead = 0.5f;
+        private Vector3 portraitEye;
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
         private NurseryVisuals room;
@@ -1227,8 +1228,8 @@ namespace BAIby.Character
                 ReleaseBuildScratch();
             }
 
-            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, portraitBox, portraitHead)
-                : new Portrait(key, null, resting, large, WholePicture, 0.5f));
+            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, portraitBox, portraitHead, portraitEye)
+                : new Portrait(key, null, resting, large, WholePicture, 0.5f, Vector3.zero));
             while (portraits.Count > CachedPortraits)
             {
                 var evicted = portraits[portraits.Count - 1];
@@ -1270,14 +1271,15 @@ namespace BAIby.Character
         }
 
         // The part of a portrait its pet fills, as shares of the picture, and how far across its head is. Pets differ in how
-        // much air they have above their ears, so a card sizes them by this box rather than by the picture.
-        public (Rect Box, float Head) PortraitBox(Sprite portrait)
+        // much air they have above their ears, so a card sizes them by this box rather than by the picture. For a fish also
+        // where its one eye is (x, y) and how large its face (z), since its head is not at its top; else zero.
+        public (Rect Box, float Head, Vector3 Eye) PortraitBox(Sprite portrait)
         {
             if (portrait != null)
                 foreach (var known in portraits)
                     if (known.Sprite == portrait)
-                        return (known.Box, known.Head);
-            return (WholePicture, 0.5f);
+                        return (known.Box, known.Head, known.Eye);
+            return (WholePicture, 0.5f, Vector3.zero);
         }
 
         // Lets the portraits go, all but the ones still on screen.
@@ -1514,7 +1516,9 @@ namespace BAIby.Character
             if (owner == null)
             {
                 portraitBox = DrawnBox(pixels, width, height);
-                portraitHead = HeadAcross(pixels, width, height, portraitBox);
+                portraitEye = drawn && StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var eye)
+                    ? new Vector3(eye.x / (width * downsample), 1 - eye.y / (height * downsample), eye.z / (width * downsample)) : Vector3.zero;
+                portraitHead = portraitEye.z > 0 ? portraitEye.x : HeadAcross(pixels, width, height, portraitBox);
             }
 
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
@@ -3433,7 +3437,7 @@ namespace BAIby.Character
 
         private readonly struct Portrait
         {
-            public Portrait(Look key, Sprite sprite, bool resting, bool large, Rect box, float head)
+            public Portrait(Look key, Sprite sprite, bool resting, bool large, Rect box, float head, Vector3 eye)
             {
                 Key = key;
                 Sprite = sprite;
@@ -3441,15 +3445,17 @@ namespace BAIby.Character
                 Large = large;
                 Box = box;
                 Head = head;
+                Eye = eye;
             }
 
             public Look Key { get; }
             public Sprite Sprite { get; }
             public bool Resting { get; }
             public bool Large { get; }
-            // The part of the picture the pet fills, and how far across its head is.
+            // The part of the picture the pet fills, how far across its head is, and a fish's eye (PortraitBox).
             public Rect Box { get; }
             public float Head { get; }
+            public Vector3 Eye { get; }
         }
     }
 }

@@ -217,10 +217,11 @@ namespace BAIby.Presentation
         {
             private readonly Rect box;
             private readonly float head;
+            private readonly Vector3 eye;
 
             public Sprite Sprite { get; }
 
-            public PetPicture(Sprite sprite, Rect box, float head) => (Sprite, this.box, this.head) = (sprite, box, head);
+            public PetPicture(Sprite sprite, Rect box, float head, Vector3 eye) => (Sprite, this.box, this.head, this.eye) = (sprite, box, head, eye);
 
             // The part of the picture the pet fills, and how far across that its head is; a head to the right looks there.
             public Rect Box => box;
@@ -254,9 +255,12 @@ namespace BAIby.Presentation
             public (Vector2 Focus, float Zoom) Face()
             {
                 var size = Sprite.rect.size;
-                var side = Mathf.Min(box.height * size.y * 0.66f, box.width * size.x);
+                // A fish's face is round its one eye, which looks ahead.
+                var fish = eye.z > 0;
+                var side = fish ? eye.z * size.x * 3.2f : Mathf.Min(box.height * size.y * 0.66f, box.width * size.x);
                 var square = new Vector2(side / size.x, side / size.y);
-                var corner = new Vector2(head - square.x / 2, box.yMax + square.y * 0.07f - square.y);
+                var corner = fish ? new Vector2(eye.x - square.x * 0.62f, eye.y - square.y * 0.56f)
+                    : new Vector2(head - square.x / 2, box.yMax + square.y * 0.07f - square.y);
                 return (new Vector2(Mathf.Clamp01(corner.x / Mathf.Max(0.001f, 1 - square.x)),
                     Mathf.Clamp01(corner.y / Mathf.Max(0.001f, 1 - square.y))), Mathf.Max(1, Mathf.Min(size.x, size.y) / side));
             }
@@ -264,8 +268,8 @@ namespace BAIby.Presentation
 
         private PetPicture PictureOf(Sprite portrait)
         {
-            var (box, head) = petStage.PortraitBox(portrait);
-            return new PetPicture(portrait, box, head);
+            var (box, head, eye) = petStage.PortraitBox(portrait);
+            return new PetPicture(portrait, box, head, eye);
         }
 
         // Someone's face on a round chip, cut from their portrait.
@@ -344,6 +348,8 @@ namespace BAIby.Presentation
                 Content = Box("Content", viewport, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-StackWidth / 2, -1200),
                     new Vector2(StackWidth / 2, 0));
                 Content.pivot = new Vector2(0.5f, 1);
+                // (moving the pivot moved it down)
+                Content.anchoredPosition = Vector2.zero;
                 var scroll = Root.AddComponent<ScrollRect>();
                 scroll.viewport = viewport;
                 scroll.content = Content;
@@ -396,11 +402,11 @@ namespace BAIby.Presentation
                 Content.anchoredPosition = Vector2.zero;
             }
 
-            // For a page that is read from its end upward.
-            public void ScrollToEnd()
+            // For a page that is read from its end upward: down to its end, or as far as leaves this height of the content in view.
+            public void ScrollToEnd(float top)
             {
                 glideTo = null;
-                Content.anchoredPosition = new Vector2(0, Mathf.Max(0, Content.rect.height - viewport.rect.height));
+                Content.anchoredPosition = new Vector2(0, Mathf.Max(0, Mathf.Min(top, Content.rect.height - viewport.rect.height)));
             }
 
             // Whether any of this part of the content is on screen, or about to be.
