@@ -29,7 +29,7 @@ namespace BAIby.Presentation
                 var item = StarShop.ForOutfit(next.Outfit);
                 if (item != null && next.Outfit != saved.Outfit && !(household?.OwnsShopItem(item.Id) ?? false))
                 {
-                    style.Feedback.text = $"The {item.Name} is in the Star Shop for {item.Price} stars (Home → your level → Star Shop).";
+                    style.Feedback.text = $"The {item.Name} costs {item.Price} stars in the Star shop: Style, then Shop.";
                     return;
                 }
 

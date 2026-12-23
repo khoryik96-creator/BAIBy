@@ -238,6 +238,9 @@ namespace BAIby.Presentation
             private readonly Text text;
             private readonly Button[] choices = new Button[3];
             private readonly Text[] labels = new Text[3];
+            // What went wrong with a choice, under the choices; the sheet has no room for it until then.
+            private readonly Text feedback;
+            private float end;
 
             public GameObject Root { get; }
 
@@ -259,7 +262,15 @@ namespace BAIby.Presentation
                         ChoicesTop + i * ChoiceStep + 82, 3, 3);
                 }
 
+                feedback = SheetNote("Moment Feedback", content, Height, Height + 60);
                 Root.SetActive(false);
+            }
+
+            public void Say(string message)
+            {
+                feedback.text = message;
+                PlaceFromTop(feedback.rectTransform, 0, 1, end + 8, end + 68, 4, 4);
+                SetSheetHeight(content, end + 68);
             }
 
             // friend: the friend's name in the moment's text; pal: just the name, for the choices.
@@ -275,8 +286,9 @@ namespace BAIby.Presentation
                         labels[i].text = string.Format(culture, happening.Choices[i].Label, name, pal);
                 }
 
-                var count = Math.Min(choices.Length, happening.Choices.Count);
-                SetSheetHeight(content, ChoicesTop + count * ChoiceStep - 10);
+                feedback.text = string.Empty;
+                end = ChoicesTop + Math.Min(choices.Length, happening.Choices.Count) * ChoiceStep - 10;
+                SetSheetHeight(content, end);
             }
         }
     }

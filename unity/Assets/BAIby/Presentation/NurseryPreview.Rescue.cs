@@ -63,8 +63,7 @@ namespace BAIby.Presentation
             rescue.Done = null;
             view = HouseholdView.Rescue;
             ApplyHouseholdView();
-            title.text = "Little Paws Rescue";
-            age.text = string.Empty;
+            NameScreen("Little Paws Rescue");
             rescue.ShowList(SpeciesName(species), rescueCandidates, CandidatePortrait);
             PreviewCandidate(rescueCandidates[0], false);
             rescue.FocusFirst();

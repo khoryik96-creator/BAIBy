@@ -16,7 +16,8 @@ new colours or shapes.
    Berry asks for attention. Azure is the Rare rank and Grape the Exotic one. One Fern button a screen.
 3. **Show the thing.** An action wears its picture (`Art`), a tab or a small control its line icon (`Icon`). An icon never
    stands without its word, except the cross, the speaker and the grown-ups' lock.
-4. **One way out.** Every sheet and page closes with the cross at its top right.
+4. **One way out.** Every sheet and page closes with the cross at its top right and goes back to where it was opened. The
+   phone's Back key does the same.
 5. **Few words, never tiny.** One short line under a title. Nothing a player reads is under 13 points.
 6. **Rewards get the whole screen.** A new pet, a coat, a level or a new room is celebrated full screen, not in a line of
    text.
@@ -138,7 +139,8 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill on its top edge: Paper with a
   countdown or "2 left", Fern with **Now**, Berry with **Late**, Mist when used up until midnight. The next present shows
   as its picture and "1h 15m" under the stars.
-- **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern.
+- **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern. A bubble
+  pops as it is touched (`TouchDown`); everything that stands still waits for the finger to lift, as a button does.
 - The care sheet sizes its tiles to the screen height. Where a tall sheet still leaves the baby too little room, as in a
   short desktop window, the camera steps back and the feet go behind the sheet (`NurseryVisuals.SetOpenBand`): the face
   always shows. The speech bubble floats above the head. Where the header would push it onto the face it goes beside the
@@ -152,4 +154,4 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **Developer mode** (Settings, behind the gate, or `?dev=1`) opens everything and adds Next day to the Grow tab.
 
 The speech bubble says what the little one wants. What just happened appears on the sheet's note line, and a finished goal
-or a reminder on a card under the header.
+or a reminder on a card under the header (`ShowTopHint`). A reminder also shows on a page, under its title and tabs.

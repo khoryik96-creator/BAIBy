@@ -169,8 +169,7 @@ namespace BAIby.Presentation
                 new Vector2(26, 26));
             var ground = Surface(emote, Paper);
             SoftShapes.Disc(ground);
-            SoftShapes.Lift(emote.gameObject);
-            ground.raycastTarget = false;
+            Edge(ground);
             emoteIcon = ArtAt("Icon", emote, "Heart", new Vector2(0.5f, 0.5f), Vector2.zero, 40);
             emoteText = Label("Mark", emote, "!", 34, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
                 FontStyle.Bold);

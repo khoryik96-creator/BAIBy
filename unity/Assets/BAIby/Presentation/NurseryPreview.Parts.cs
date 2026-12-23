@@ -117,16 +117,21 @@ namespace BAIby.Presentation
             return button;
         }
 
+        private const float IconGap = 12;
+
         // A line icon before a button's word, the two centred together.
         private static Image WithIcon(Button button, string icon, float size = 40)
         {
-            const float gap = 12;
             var label = button.GetComponentInChildren<Text>();
-            var width = size + gap + TextWidth(label);
-            label.rectTransform.offsetMin += new Vector2(size + gap, 0);
-            return IconAt(button.name + " Icon", button.transform, icon, label.color, new Vector2(0.5f, 0.5f),
-                new Vector2((size - width) / 2, 1), size);
+            label.rectTransform.offsetMin += new Vector2(size + IconGap, 0);
+            var image = IconAt(button.name + " Icon", button.transform, icon, label.color, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            CentreIcon(label, image);
+            return image;
         }
+
+        // Again after the button's word has changed.
+        private static void CentreIcon(Text label, Image icon) =>
+            icon.rectTransform.anchoredPosition = new Vector2(-(IconGap + TextWidth(label)) / 2, 1);
 
         // The tick on the corner of what is chosen; its card turns yellow too.
         private static Image ChosenMark(string objectName, Transform card, float size = 40)
@@ -239,9 +244,9 @@ namespace BAIby.Presentation
                 caption = button.GetComponentInChildren<Text>();
                 caption.rectTransform.anchorMin = Vector2.zero;
                 caption.rectTransform.anchorMax = new Vector2(1, 0);
-                caption.rectTransform.offsetMin = new Vector2(6, 8);
-                caption.rectTransform.offsetMax = new Vector2(-6, 40);
-                FitText(caption, 20, 26);
+                caption.rectTransform.offsetMin = new Vector2(12, 8);
+                caption.rectTransform.offsetMax = new Vector2(-12, 40);
+                FitText(caption, 18, 26);
                 picture = Surface(Box(button.name + " Picture", button.transform, Vector2.zero, Vector2.one, new Vector2(10, 40),
                     new Vector2(-10, -8)), Color.white);
                 picture.preserveAspect = true;

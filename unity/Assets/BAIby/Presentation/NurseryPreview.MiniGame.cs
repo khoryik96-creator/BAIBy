@@ -324,6 +324,16 @@ namespace BAIby.Presentation
                 }
             }
 
+            // Back while the result still shows: the care happens now. False when there is no result yet.
+            public bool Finish()
+            {
+                if (finishIn < 0)
+                    return false;
+                finishIn = -1;
+                done(perfect);
+                return true;
+            }
+
             // Ends the game: a moment to read the result, then the care happens. Quick ends at once.
             private void End(bool wasPerfect, string result = null)
             {

@@ -399,7 +399,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| A room → **Play** → **Arcade** | "Bubble pop": blue bubbles float up a painted sky for 30 seconds; each tap pops one (+1), a golden one is +5. The score and the seconds stand in the picture's corners. |
+| A room → **Play** → **Arcade** | "Bubble pop": blue bubbles float up a painted sky for 30 seconds; each pops as you touch it (+1), a golden one is +5. The score and the seconds stand in the picture's corners. |
 | Let the round end | A card with the score and the stars it earned, and **Play again**; the line reads "Play stars left today: 138". The star chip and goals show the stars. |
 | Play rounds until the bonus stars are used up (150 a day) | Later rounds still pay: a quarter of what they earn, at least one star. Nothing is ever taken away; there is no timer to wait out. |
 | The cross | Back to the room the Arcade was opened from. |
@@ -428,7 +428,7 @@ The included character is a prototype asset for checking animation and game feed
 | Journey → **Album** | A yellow card with the album: "148 stickers to find", then "12 of 148 stickers" and a bar; then nine pages, three across: **Pets met** (breeds you have adopted or helped at the rescue), **Medals**, **Home rooms**, **Rescued** (of 10), **Looks**, **Palettes**, **Pet gifts**, **Upgrades** and **Cat friends**. An empty page is a dotted outline, a started one a card with its count and bar, a full one green with a tick. A tap says how to fill it. |
 | Journey → **Paths** | "Next: Sitter" with how to get there, then a winding trail of stops joined by little dots: done stops wear a tick, the one ahead is yellow with "Up next", later ones are faded; each has its name beside it, and a tap says more. A baby walks Newborn to Grown up; a pet walks Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years. With more than one companion, a row of faces on top switches trails. |
 | Journey → **House** (before 3 goals) | The dream home: a pink roof and chimney over six rooms, each a faded picture with a lock; under it "Next: Garden", "0 of 3 goals", a bar and what is missing, and **Walk the whole road**, which shows every area on one winding road. |
-| Meet 3 daily goals | The goals chip in a room turns yellow and reads **Build it!**, the menu's **Journey** and the **House** tab get a pink dot, and the Garden's card reads **Build it!**. Tap the chip or that card: a full-screen card celebrates the new area and its gift for the pets, the room gets its colours, and the page moves on to "Next: Playroom". |
+| Meet 3 daily goals | The goals chip in a room turns yellow and reads **Build it!**, the menu's **Journey** and the **House** tab get a pink dot, and the Garden's card reads **Build it!**. Tap the chip or that card: a full-screen card celebrates the new area and its gift for the pets, the room gets its colours, and the page moves on to "Next: Playroom". **See it** opens a pet's room, where the gift stands; with no pet, or only a fish, the button reads **Great!** and closes the card. |
 | A pet's room after building | A flower pot stands where the wall meets the floor, on the left. Each room built adds its gift: toy chest, treat jar, night lamp, paddling pool (front left, on the floor) and climbing tree. A pen keeps them behind it; a fish tank has none. Web preview: `?home=6` shows all six in the room without saving anything. |
 | Journey → **Rescue** ("Little Paws") | The pet staying at the rescue in its room, with its name, "Street cat · 3 visits to go", three hearts and a green **Visit today**; a yellow card ("Help your first pet", "1 more to be a Kind helper"); and a dotted card where the photos of the pets you help will hang. |
 | **Visit today** | The rescue sheet opens on the guest: "Say hello to Pip!" (later "Pip remembers you! Visit 2 of 3"). The usual meet-and-greet; once Pip trusts you: "Pip is so happy you came!" and **Say goodbye for today**. Tap it: back on the Rescue page, one heart filled, "Pip loved your visit. See you tomorrow!", and the button reads **Back tomorrow**. Leaving a visit with the cross counts nothing. |
@@ -455,7 +455,7 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Home → the lock → the check → **Reminders** | "Reminders" with Breakfast, After school, Dinner and Bedtime, all Off. |
 | Turn on **Breakfast** and **Dinner**, then try **Bedtime** | Their switches read **On**; Bedtime says "Two reminders a day at most. Turn one off first." |
-| Leave BAIby open past 07:30 with breakfast not given | A small hint at the top: "Breakfast time for Mia" (with every companion that has breakfast). Tap it to hide it; it shows once. |
+| Leave BAIby open past 07:30 with breakfast not given, in a room or on a page such as Home or the Star shop | A small hint at the top, under the room's name or the page's title: "Breakfast time for Mia" (with every companion that has breakfast). It comes along when you open another page or a room. Tap it to hide it; it shows once. One that is due while you adopt, wish or say goodbye waits until you are done. |
 | **Android APK:** turn on the first reminder | Android 13 and later ask "Allow BAIby to send you notifications?". Saying no shows "Phone notifications are off for BAIby. The reminder still shows while BAIby is open." |
 | **Android APK:** with a reminder on, close BAIby before its time (for example Dinner before 17:30) | At the reminder time a "BAIby" notification reads "Dinner time for Mia". Feeding dinner first, then closing BAIby, drops it. Opening BAIby clears shown reminders. Turning all reminders off cancels them. |
 
@@ -482,6 +482,7 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Home → the lock → the check → **Shop**; or **Shop** on the main menu → its last row, **Grown-ups' shop** → the check | A page with five tabs: **Helpers, Pets, Looks, Rooms, Bundles**. Each item is a card with its picture (the machine, the breed, the outfit colours or the room), its name and its price ("$2.99 a month"), or a tick and **Yours**, **Active** or **Included**. **Pets** has a row to choose the kind of pet. At the end, **Restore purchases** and "Prices in US dollars. The app store shows yours." |
 | Tap a card | Its own sheet: a big picture, what is inside, and **Get it · $1.99** or **Start plan · $2.99 a month**. A test build adds it for free, then offers **Remove (test)**; other builds say checkout opens when BAIby is in the app stores and charge nothing. The cross goes back to the same shelf. |
+| The cross of the check, or of the shop | Back to where it was opened: the Star shop, a pet's **Tricks**, or the grown-ups' settings. |
 | Grown-ups → **Helpers** | Four rows with a switch: Feeding, Play, Tidy and Rest. |
 
 ## Adoption story
@@ -525,7 +526,9 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Open the nursery or a pet's room two to four hours after adopting (or after the last present) | A drawn red present with a mint bow bobs on the floor, at the left of a baby's room or beside the pet. Tap it: "Toffee left you a present: 3 stars!" (1 to 5) with floating stars; the star count goes up (outside the daily care cap). The next one comes two to four hours later. |
 | Keep every bar at 75% or more on seven days in a row (any visit that day counts) | About half the time the present is the drawn golden one with a plum bow and a star: "A rare golden present from Toffee: 30 stars!". For a pet, about 1 in 20 rare presents is a colour palette instead (Bubblegum pink, Mint, Lavender, Sky blue or Sunset), never one you already have. |
-| Pet's room → **Style → Room** → **Coat** | Steps through the breed's own coats and then any palette coats won; the pet is recoloured at once and it is saved. With no palettes yet, the line explains that rare presents can hold one. |
+| Pet's room → **Style → Room** → **Coat** | Steps through the coats the household has for the breed and then any palette coats won; the pet changes at once and keeps it after a restart. A palette is dyed over the breed's own drawing, so the pet keeps its shading, markings, eyes, nose and blush in the new colour, awake, asleep, with fur grown out and with every feeling. |
+| The same on a pet from **Pet Wish** | Only its unlocked skins are in the round. With just the basic one: "Find this pet 3 more times in Pet Wish for its Sable coat.", on two lines where the screen is narrow, and nothing changes. |
+| The same on a pet with a single coat, or a street cat | The line says that rare golden presents can hold a colour palette; for a street cat, "Oyen is one of a kind: a street cat keeps the coat it came with." |
 
 ## Moods and dreams
 

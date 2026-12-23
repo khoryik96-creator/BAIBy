@@ -270,14 +270,25 @@ namespace BAIby.Presentation
             var total = HeaderRow;
             if (conditionChip != null && conditionChip.gameObject.activeSelf)
             {
-                var width = Mathf.Min(PillWidth(conditionChipLabel, 60) + 8, StackWidth - left);
-                PlaceInHeader((RectTransform)conditionChip.transform, left, HeaderRow + 20, width, ChipHeight, false);
+                // Under the plate's edge; a long one starts further left before it runs into the present's clock.
+                var free = StackWidth - PresentTimerRoom;
+                var width = Mathf.Min(PillWidth(conditionChipLabel, 60) + 8, free);
+                PlaceInHeader((RectTransform)conditionChip.transform, Mathf.Min(left, free - width), HeaderRow + 20, width, ChipHeight,
+                    false);
                 total += 20 + ChipHeight;
             }
 
             var root = (RectTransform)header.transform;
             root.offsetMin = new Vector2(-StackWidth / 2, -HeaderTop - total);
             root.offsetMax = new Vector2(StackWidth / 2, -HeaderTop);
+        }
+
+        // The plate of a screen that is nobody's room: its name alone, in the middle.
+        private void NameScreen(string name)
+        {
+            title.text = name;
+            age.text = string.Empty;
+            LayoutTopStack();
         }
 
         // Places a control in the header by its distance from the header's top and its left or right edge.

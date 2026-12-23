@@ -80,12 +80,13 @@ namespace BAIby.Presentation
                 case HouseholdView.Looks: return looksPanel.Feedback;
                 case HouseholdView.Reminders: return remindersPanel.Feedback;
                 case HouseholdView.Shop: return shopPanel.Feedback;
-                case HouseholdView.Wish: return wishMode == WishMode.Shortlist ? wishPicker.Feedback : wishHome.Feedback;
+                case HouseholdView.Wish:
+                    return wishMode == WishMode.Shortlist ? wishPicker.Feedback
+                        : wishMode == WishMode.Reveal ? wishReveal.Line : wishHome.Feedback;
                 case HouseholdView.Upgrades: return upgradesPanel.Feedback;
                 case HouseholdView.Badges: return journeyPanel.Feedback;
                 case HouseholdView.Premium: return premiumPanel.Feedback;
                 case HouseholdView.Offer: return offerSheet.Feedback;
-                case HouseholdView.Journal: return journal.Feedback;
                 case HouseholdView.Wake: return wakePanel.Feedback;
                 case HouseholdView.Choose: return choice.Feedback;
                 case HouseholdView.PetAdoption: return petAdoption.Feedback;
@@ -139,6 +140,13 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Looks:
                     looksPanel.Show(Owned, playtest);
+                    break;
+                case HouseholdView.Premium:
+                    premiumPanel.Refresh(Owned);
+                    break;
+                case HouseholdView.Offer:
+                    premiumPanel.Refresh(Owned);
+                    offerSheet.Show(offerSheet.Offer, Owned, household.PetCatalog, playtest);
                     break;
                 case HouseholdView.PetAdoption:
                     // A grant or refund can lock or unlock a premium breed in the picker.

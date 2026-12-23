@@ -392,10 +392,11 @@ namespace BAIby.Presentation
             PaintBondHearts(petSlot, state.Bond);
 
             var species = household.PetCatalog.Get(state.Species);
+            var jump = BarsChangeHands(companion);
             for (var i = 0; i < petMeters.Count; i++)
             {
                 var meter = species.Meters[i].Meter;
-                petMeters[i].Set(state.Meter(meter));
+                petMeters[i].Set(state.Meter(meter), jump);
                 petMeters[i].SetFloor(PetFloor(state, meter));
             }
 

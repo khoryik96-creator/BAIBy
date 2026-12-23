@@ -413,7 +413,24 @@ namespace BAIby.Presentation
                 newer.gameObject.SetActive(turns);
                 older.gameObject.SetActive(turns);
                 pageLabel.text = turns ? $"{page + 1} of {pageCount}" : string.Empty;
-                SetSheetHeight(content, PageBottom + (turns ? ArrowHeight + 6 : 0));
+                Feedback.text = string.Empty;
+                Fit();
+            }
+
+            // What went wrong, under the pages until one is turned.
+            public void Say(string message)
+            {
+                Feedback.text = message;
+                if (pages.activeSelf)
+                    Fit();
+            }
+
+            // The sheet ends under the pages, or under the note when there is one.
+            private void Fit()
+            {
+                var bottom = PageBottom + (older.gameObject.activeSelf ? ArrowHeight + 6 : 0);
+                PlaceFromTop(Feedback.rectTransform, 0, 1, bottom + 4, bottom + 56, 4, 4);
+                SetSheetHeight(content, string.IsNullOrEmpty(Feedback.text) ? bottom : bottom + 56);
             }
 
             private List<JournalRow> Rows()

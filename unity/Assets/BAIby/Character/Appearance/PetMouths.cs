@@ -12,7 +12,8 @@ namespace BAIby.Character
     //
     // Each breed's awake pose lists its drawn mouth (tongue, lip corners and the line from the nose; image pixels from
     // the top-left) and its nose, which is never painted over. Every coat of a breed shares its drawing, so the boxes are
-    // listed once per breed and pose; the fur is read from the coat being shown.
+    // listed once per breed and pose (grown-out coats that were drawn a little elsewhere have their own); the fur is read
+    // from the coat being shown.
     public static class PetMouths
     {
         public const string Path = "BAIby/PetArt/Mouths";
@@ -36,7 +37,8 @@ namespace BAIby.Character
 
         public readonly struct Spot
         {
-            public Spot(int left, int top, int right, int bottom, int noseLeft, int noseTop, int noseRight, int noseBottom)
+            public Spot(int left, int top, int right, int bottom, int noseLeft, int noseTop, int noseRight, int noseBottom,
+                int furX = -1, int furY = -1)
             {
                 Left = left;
                 Top = top;
@@ -46,6 +48,8 @@ namespace BAIby.Character
                 NoseTop = noseTop;
                 NoseRight = noseRight;
                 NoseBottom = noseBottom;
+                FurX = furX;
+                FurY = furY;
             }
 
             // The drawn mouth, inclusive.
@@ -58,9 +62,13 @@ namespace BAIby.Character
             public int NoseTop { get; }
             public int NoseRight { get; }
             public int NoseBottom { get; }
+            // A spot on the muzzle's own fur, for a dark muzzle on a paler face (-1 none): the mouth is covered with
+            // that fur, not the cheeks'.
+            public int FurX { get; }
+            public int FurY { get; }
         }
 
-        // "Species/Breed/Pose x0 y0 x1 y1 nose=x0,y0,x1,y1" per line; blank lines and # comments are skipped.
+        // "Species/Breed/Pose x0 y0 x1 y1 nose=x0,y0,x1,y1 [fur=x,y]" per line; blank lines and # comments are skipped.
         public static Dictionary<string, Spot> Parse(string text)
         {
             var mouths = new Dictionary<string, Spot>(StringComparer.Ordinal);
@@ -72,12 +80,18 @@ namespace BAIby.Character
                 if (line.Length == 0 || line[0] == '#')
                     continue;
                 var parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length != 6 || !parts[5].StartsWith("nose=", StringComparison.Ordinal))
-                    throw new FormatException("A mouth line is a key, four numbers and nose=x0,y0,x1,y1: " + line);
+                if (parts.Length < 6 || parts.Length > 7 || !parts[5].StartsWith("nose=", StringComparison.Ordinal) ||
+                        (parts.Length == 7 && !parts[6].StartsWith("fur=", StringComparison.Ordinal)))
+                    throw new FormatException("A mouth line is a key, four numbers, nose=x0,y0,x1,y1 and at most fur=x,y: " + line);
                 var nose = parts[5].Substring(5).Split(',');
                 if (nose.Length != 4)
                     throw new FormatException("A nose is nose=x0,y0,x1,y1: " + line);
-                var n = new int[8];
+                var fur = parts.Length == 7 ? parts[6].Substring(4).Split(',') : new[] { "0", "0" };
+                if (fur.Length != 2)
+                    throw new FormatException("A spot of muzzle fur is fur=x,y: " + line);
+                var n = new int[10];
+                for (var i = 0; i < 2; i++)
+                    n[i + 8] = int.Parse(fur[i], NumberStyles.Integer, CultureInfo.InvariantCulture);
                 for (var i = 0; i < 4; i++)
                 {
                     n[i] = int.Parse(parts[i + 1], NumberStyles.Integer, CultureInfo.InvariantCulture);
@@ -90,7 +104,8 @@ namespace BAIby.Character
                     throw new FormatException("A mouth or nose box is empty: " + line);
                 if (n[3] <= n[7])
                     throw new FormatException("A mouth hangs below its nose: " + line);
-                mouths[parts[0]] = new Spot(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7]);
+                mouths[parts[0]] = parts.Length == 7 ? new Spot(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9])
+                    : new Spot(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7]);
             }
 
             return mouths;
@@ -104,6 +119,10 @@ namespace BAIby.Character
         private const double EyeReach = 1.2;
         // How far out a ray looks for fur to fill a covered pixel from.
         private const int Look = 14;
+        // How far a dark muzzle's fur runs from its named spot (the channels' differences together), and how much lighter
+        // than it the cheeks are.
+        private const int MuzzleRun = 110;
+        private const int CheekLuma = 40;
 
         // The drawn mouth covered over with fur, worked out once per pose and laid on each face that has a mouth.
         public sealed class Cover
@@ -128,7 +147,8 @@ namespace BAIby.Character
             if (pixels.Length != width * height * 4)
                 throw new ArgumentException("The pixels must be width x height RGBA.", nameof(pixels));
             int left = spot.Left - Margin, top = spot.Top, right = spot.Right + Margin, bottom = spot.Bottom + Margin;
-            if (left - Look < 0 || top - Look < 0 || right + Look >= width || bottom + Look >= height)
+            if (left - Look < 0 || top - Look < 0 || right + Look >= width || bottom + Look >= height ||
+                    spot.FurX >= width - 2 || spot.FurY >= height - 2)
                 return null;
             int Index(int x, int y) => ((bottomUp ? height - 1 - y : y) * width + x) * 4;
             // The nose, as the oval its box holds (a little larger, for its soft edge): the fur and lines beside and
@@ -168,6 +188,14 @@ namespace BAIby.Character
             ring.Sort();
             var furLuma = ring[ring.Count * 3 / 4];
 
+            // A dark muzzle's own colour, where the line names a spot on it.
+            var muzzle = spot.FurX < 2 || spot.FurY < 2 ? null : new double[3];
+            if (muzzle != null)
+                for (var y = spot.FurY - 2; y <= spot.FurY + 2; y++)
+                    for (var x = spot.FurX - 2; x <= spot.FurX + 2; x++)
+                        for (var k = 0; k < 3; k++)
+                            muzzle[k] += pixels[Index(x, y) + k] / 25.0;
+
             // Fur a pixel can be filled from: opaque, not the nose, and no darker than the fur less a margin (so the
             // mouth's own lines, the tongue and shadows are never copied in).
             bool Fur(int x, int y)
@@ -177,6 +205,9 @@ namespace BAIby.Character
                 var i = Index(x, y);
                 if (pixels[i + 3] < 128)
                     return false;
+                if (muzzle != null)
+                    return Math.Abs(pixels[i] - muzzle[0]) + Math.Abs(pixels[i + 1] - muzzle[1]) +
+                        Math.Abs(pixels[i + 2] - muzzle[2]) <= MuzzleRun;
                 var l = Luma(i);
                 var pink = pixels[i] - pixels[i + 1] > 40 && l < furLuma - 25;
                 return !pink && l >= furLuma - Math.Max(30, furLuma * .3);
@@ -215,13 +246,16 @@ namespace BAIby.Character
             // then is smoothed as a membrane held by the fur all round (so no streaks run out from the mouth), and
             // gets the fine grain of one of those fur pixels (picked by position, so the cover is steady).
             int w = right - left + 1, h = bottom - top + 1;
+            var cheek = muzzle == null ? null
+                : Cheeks(left, top, w, h, .299 * muzzle[0] + .587 * muzzle[1] + .114 * muzzle[2] + CheekLuma,
+                    (x, y) => Nose(x, y) || pixels[Index(x, y) + 3] < 128 ? 0 : Luma(Index(x, y)));
             var value = new double[w * h * 3];
             var pick = new int[w * h];
             for (var y = top; y <= bottom; y++)
                 for (var x = left; x <= right; x++)
                 {
                     var c = (y - top) * w + (x - left);
-                    if (Nose(x, y) || pixels[Index(x, y) + 3] < 128)
+                    if (Nose(x, y) || pixels[Index(x, y) + 3] < 128 || (cheek != null && cheek[c]))
                         continue;
                     double sr = 0, sg = 0, sb = 0, sw = 0;
                     var hits = new List<int>(16);
@@ -350,6 +384,32 @@ namespace BAIby.Character
             }
 
             return cover;
+        }
+
+        // The cheeks that reach into the box beside a dark muzzle: what is lighter than the given brightness and joins fur as
+        // light outside the box (the tongue, ringed by the muzzle, does not).
+        private static bool[] Cheeks(int left, int top, int w, int h, double lighter, Func<int, int, double> luma)
+        {
+            var cheek = new bool[w * h];
+            var next = new Queue<(int X, int Y)>();
+            for (var y = -1; y <= h; y++)
+                for (var x = -1; x <= w; x++)
+                    if ((x < 0 || y < 0 || x == w || y == h) && luma(left + x, top + y) > lighter)
+                        next.Enqueue((x, y));
+            while (next.Count > 0)
+            {
+                var (x, y) = next.Dequeue();
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int nx = x + dx, ny = y + dy;
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || cheek[ny * w + nx] || luma(left + nx, top + ny) <= lighter)
+                        continue;
+                    cheek[ny * w + nx] = true;
+                    next.Enqueue((nx, ny));
+                }
+            }
+
+            return cheek;
         }
 
         // Lays the cover over a face, then the feeling's mouth (RGBA, StickerSize square, rows in the same order as the

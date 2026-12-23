@@ -73,7 +73,6 @@ namespace BAIby.Presentation
                 // SoftShapes' sliced cards keep a 2-pixel margin between their corner and the slice.
                 radius = (image.sprite.border.x - 2) / Mathf.Max(0.01f, image.pixelsPerUnitMultiplier);
             }
-
             else if (image.type == Image.Type.Filled)
             {
                 // A bar: as long as its fill amount, and never shorter than its two round ends.

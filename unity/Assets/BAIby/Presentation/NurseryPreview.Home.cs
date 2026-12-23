@@ -164,9 +164,10 @@ namespace BAIby.Presentation
                 pageBehind = view;
             else if (!IsSheet(view))
                 pageBehind = HouseholdView.Nursery;
-            // What care earned or a reminder belongs to the room it was said in.
-            if (view != HouseholdView.Nursery && view != HouseholdView.PetRoom)
+            if (!HintStays)
                 HideReminderHint();
+            else if (reminderHintSince >= 0)
+                PlaceTopHint();
             if (view != viewShown)
                 ClearFloating();
             viewShown = view;
@@ -512,6 +513,8 @@ namespace BAIby.Presentation
         {
             private const float TopPad = PageHead.Top;
             private const float ChipSize = StarChip.Size;
+            // Under the title and the line that says who lives here.
+            public const float HeadBottom = TopPad + ChipSize + 46;
             // The space between two cards; a card that stands on a lip needs that much more under it.
             private const float Gap = 24;
             private const float FamilyHeight = 416;
@@ -538,6 +541,8 @@ namespace BAIby.Presentation
             private readonly RectTransform kept;
             private readonly RectTransform keptFaces;
             private readonly List<Resident> family = new List<Resident>();
+            // The free room's words that change when a free wish comes in; none without that card.
+            private (Text Detail, Text Wish, Image WishIcon) room;
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
@@ -649,6 +654,7 @@ namespace BAIby.Presentation
                 game.UpdateMenuDots();
                 foreach (var one in family)
                     Describe(one, household);
+                TellRoom(household);
             }
 
             public void Tick() => page.Tick();
@@ -767,6 +773,7 @@ namespace BAIby.Presentation
             private void Clear()
             {
                 family.Clear();
+                room = default;
                 // Detach before destroying so the rebuilt cards are the only ones in the hierarchy this frame.
                 foreach (var area in new[] { cards, keptFaces })
                     for (var i = area.childCount - 1; i >= 0; i--)
@@ -945,14 +952,13 @@ namespace BAIby.Presentation
                 SoftShapes.Radius(ground, Px(22));
                 Edge(ground, 3);
                 ArtAt("Home room Art", root, "House", new Vector2(0, 1), new Vector2(88, -84), 118);
-                var free = household.FreeWishes > 0;
                 Label("Home room Title", root, household.CanAdopt && household.CanAdoptPet ? "Room for one more"
                     : household.CanAdopt ? "Room for one more baby" : "Room for one more pet", 38, Ink, TextAnchor.LowerLeft, new Vector2(164, 0), Vector2.one,
                     new Vector2(-24, -24), FontStyle.Bold).rectTransform.anchorMin = new Vector2(0, 0.7f);
-                FitText(Label("Home room Detail", root, !household.CanAdoptPet ? "A new little one can move in today."
-                    : free ? "Adopt one, or use today's free wish." : "Adopt one, or wish for a cat or dog.", 26, Secondary,
-                    TextAnchor.UpperLeft, new Vector2(164, 0), new Vector2(1, 0.7f), new Vector2(-24, -2)), 22, 26);
-                root.Find("Home room Detail").GetComponent<RectTransform>().anchorMin = new Vector2(0, 0.44f);
+                room.Detail = Label("Home room Detail", root, "", 26, Secondary, TextAnchor.UpperLeft, new Vector2(164, 0),
+                    new Vector2(1, 0.7f), new Vector2(-24, -2));
+                FitText(room.Detail, 22, 26);
+                room.Detail.rectTransform.anchorMin = new Vector2(0, 0.44f);
 
                 var both = household.CanAdoptPet;
                 var adopt = ActionButton("+ Adopt", root, 0, both ? 0.5f : 1, 0, 0, game.StartAdoption, Paper, Ink);
@@ -962,11 +968,12 @@ namespace BAIby.Presentation
                 if (both)
                 {
                     var wish = ActionButton("Home wish", root, 0.5f, 1, 0, 0, () => game.ShowWish(), Honey, Ink);
-                    wish.GetComponentInChildren<Text>().text = free ? "Free wish" : "Make a wish";
+                    room.Wish = wish.GetComponentInChildren<Text>();
                     Side((RectTransform)wish.transform, 0.5f, 1, 8, 24);
-                    WithIcon(wish, "Sparkle");
+                    room.WishIcon = WithIcon(wish, "Sparkle");
                 }
 
+                TellRoom(household);
                 return adopt;
 
                 static void Side(RectTransform rect, float left, float right, float insetLeft, float insetRight)
@@ -976,6 +983,20 @@ namespace BAIby.Presentation
                     rect.offsetMin = new Vector2(insetLeft, 22);
                     rect.offsetMax = new Vector2(-insetRight, 22 + 88);
                 }
+            }
+
+            // The free room's words, with the free wish while there is one.
+            private void TellRoom(HouseholdSession household)
+            {
+                if (room.Detail == null)
+                    return;
+                var free = household.FreeWishes > 0;
+                room.Detail.text = room.Wish == null ? "A new little one can move in today."
+                    : free ? "Adopt one, or use today's free wish." : "Adopt one, or wish for a cat or dog.";
+                if (room.Wish == null)
+                    return;
+                room.Wish.text = free ? "Free wish" : "Make a wish";
+                CentreIcon(room.Wish, room.WishIcon);
             }
 
             // A small, quiet way to part, behind the parental gate.

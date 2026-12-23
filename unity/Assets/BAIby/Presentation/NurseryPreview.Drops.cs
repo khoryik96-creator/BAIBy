@@ -275,20 +275,18 @@ namespace BAIby.Presentation
         private void ShowGiftPop(int stars)
         {
             var from = LocalOf((RectTransform)present.transform);
-            var rect = Box("Gift pop", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-70, -30),
-                new Vector2(70, 30));
-            rect.anchoredPosition = from + new Vector2(0, 50);
-            // A white pill with a big gold star and the amount, so it reads at a glance over any room.
-            var pill = Surface(rect, Color.white);
+            // A pill with a big star and the amount, so it reads at a glance over any room.
+            const float lead = 72;
+            var rect = Box("Gift pop", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var pill = Surface(rect, Paper);
             SoftShapes.Pill(pill);
-            SoftShapes.Lift(rect.gameObject);
-            pill.raycastTarget = false;
-            var star = IconAt("Star", rect, "Star", new Color(0.96f, 0.72f, 0.2f, 1), new Vector2(0.5f, 0.5f), new Vector2(-30, 0), 48);
-            star.raycastTarget = false;
-            var amount = Label("Amount", rect, "+" + stars, 46, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+            Edge(pill);
+            ArtAt("Star", rect, "Star", new Vector2(0, 0.5f), new Vector2(41, 1), 50);
+            var amount = Label("Amount", rect, "+" + stars, 46, Ink, TextAnchor.MiddleLeft, new Vector2(lead, 0), Vector2.one,
                 Vector2.zero, FontStyle.Bold);
-            amount.rectTransform.offsetMin = new Vector2(70, 0);
-            amount.raycastTarget = false;
+            amount.horizontalOverflow = HorizontalWrapMode.Overflow;
+            rect.sizeDelta = new Vector2(lead + TextWidth(amount) + 26, 68);
+            rect.anchoredPosition = from + new Vector2(0, 50);
             var fade = rect.gameObject.AddComponent<CanvasGroup>();
             fade.blocksRaycasts = false;
             fade.interactable = false;
@@ -427,29 +425,29 @@ namespace BAIby.Presentation
         {
             if (stampCard != null)
                 Destroy(stampCard.gameObject);
-            const float size = 38, gap = 8;
-            var width = VisitGifts.CardSize * size + (VisitGifts.CardSize - 1) * gap + 28;
+            const float size = 50, gap = 9;
+            var width = VisitGifts.CardSize * size + (VisitGifts.CardSize - 1) * gap + 34;
             stampCard = Box("Paw card", safeArea, new Vector2(0.5f, 0.72f), new Vector2(0.5f, 0.72f),
-                new Vector2(-width / 2, -30), new Vector2(width / 2, 30));
-            var pill = Surface(stampCard, Color.white);
+                new Vector2(-width / 2, -40), new Vector2(width / 2, 40));
+            var pill = Surface(stampCard, Paper);
             SoftShapes.Pill(pill);
-            SoftShapes.Lift(stampCard.gameObject);
-            pill.raycastTarget = false;
+            Edge(pill);
             stampNew = null;
             for (var i = 1; i <= VisitGifts.CardSize; i++)
             {
-                var x = -width / 2 + 14 + (i - 1) * (size + gap) + size / 2;
+                var x = -width / 2 + 17 + (i - 1) * (size + gap) + size / 2;
                 var last = i == VisitGifts.CardSize;
                 var stamped = i <= stamp;
                 var spot = Box("Paw " + i, stampCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                     new Vector2(x - size / 2, -size / 2), new Vector2(x + size / 2, size / 2));
-                var disc = Surface(spot, stamped ? new Color(1f, 0.86f, 0.45f) : new Color(0.93f, 0.92f, 0.89f));
-                SoftShapes.Pill(disc);
-                disc.raycastTarget = false;
-                var icon = IconAt("Mark", spot, last ? "Star" : "Paw",
-                    stamped ? new Color(0.62f, 0.4f, 0.12f) : new Color(0.78f, 0.76f, 0.72f), new Vector2(0.5f, 0.5f),
-                    Vector2.zero, last ? 30 : 24);
-                icon.raycastTarget = false;
+                var disc = Surface(spot, stamped ? Honey : Cream);
+                SoftShapes.Disc(disc);
+                Edge(disc, 2);
+                // Berry behind a yellow star, so the seventh stands out once it is stamped.
+                if (last && stamped)
+                    disc.color = Berry;
+                ArtAt("Mark", spot, last ? "Star" : "Paw", new Vector2(0.5f, 0.5f), Vector2.zero, last ? 38 : 32).color =
+                    new Color(1, 1, 1, stamped ? 1 : 0.35f);
                 if (i == stamp)
                     stampNew = spot;
             }

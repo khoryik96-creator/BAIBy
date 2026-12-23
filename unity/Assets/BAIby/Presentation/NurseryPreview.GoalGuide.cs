@@ -1,5 +1,7 @@
 using System;
+using BAIby.Application;
 using BAIby.Simulation;
+using BAIby.Simulation.Pets;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -251,18 +253,36 @@ namespace BAIby.Presentation
             if (safeArea == null)
                 return;
             if (unlockCard == null)
-                unlockCard = new UnlockCard(safeArea, CloseUnlock);
+                unlockCard = new UnlockCard(safeArea, SeeUnlock);
             var goals = GuideGoals;
             var built = Math.Max(GuideBuilt, (int)area + 1);
-            unlockCard.Show(area, GoalTarget(built, goals));
+            unlockCard.Show(area, GoalTarget(built, goals), PetWithRoom() != null);
         }
 
-        // See it: back to the room, where the new prop now stands.
-        private void CloseUnlock()
+        // See it: a pet's room, where the new thing stands now. With no pet up to show it to, the card just goes.
+        private void SeeUnlock()
         {
-            unlockCard?.Hide();
-            if (view == HouseholdView.Badges)
-                CloseJourney();
+            unlockCard.Hide();
+            var pet = PetWithRoom();
+            if (pet != null && !(view == HouseholdView.PetRoom && petSlot == pet.Slot))
+                OpenCompanion(pet.Slot);
+        }
+
+        // The pet whose room shows the dream home's things: the active one, else the first that is up. Nothing stands in a
+        // fish's tank.
+        private HouseholdCompanion PetWithRoom()
+        {
+            HouseholdCompanion found = null;
+            foreach (var companion in household.Companions)
+            {
+                if (companion.PetState == null || companion.PetState.Species == Species.Fish || household.IsResting(companion.Slot))
+                    continue;
+                if (companion == household.Active)
+                    return companion;
+                found ??= companion;
+            }
+
+            return found;
         }
 
         // Back closes the road or the celebration before anything else.
@@ -270,7 +290,7 @@ namespace BAIby.Presentation
         {
             if (unlockCard != null && unlockCard.Shown)
             {
-                CloseUnlock();
+                unlockCard.Hide();
                 return true;
             }
 

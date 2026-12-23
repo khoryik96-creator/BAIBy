@@ -10,8 +10,8 @@ namespace BAIby.Presentation
     // Opt-in reminders (docs/care-and-growth.md, Notifications), in Grown-ups behind the parental gate. Off by default;
     // a grown-up picks at most two moments, and each is one gentle note a day for the whole household, 30 minutes after
     // its window opens and only if it is not done yet (ReminderPlanner). While BAIby is open the note shows as a small
-    // hint at the top; on Android it is also a phone notification (NurseryPreview.Notifications). It never mentions
-    // consequences.
+    // hint at the top, in a room or on a page; on Android it is also a phone notification (NurseryPreview.Notifications).
+    // It never mentions consequences.
     public sealed partial class NurseryPreview
     {
         private RemindersPanel remindersPanel;
@@ -20,6 +20,9 @@ namespace BAIby.Presentation
         private float reminderHintSince = -1;
         private float reminderHintFor = 50;
         private float reminderHintWidth;
+        // Where the hint was said, and whether it is a reminder, which goes along to other places.
+        private HouseholdView hintPlace;
+        private bool hintIsReminder;
 
         private void ShowRemindersPanel()
         {
@@ -71,11 +74,11 @@ namespace BAIby.Presentation
         }
 
         // On each refresh: a picked moment whose reminder time has come (in the last 30 minutes) and is still not done
-        // shows once as a hint; the hint goes at the next refresh or when tapped.
+        // shows once as a hint; the hint goes when tapped, or about a minute later.
         private void UpdateReminderHint()
         {
             ExpireTopHint();
-            if (household == null || household.ReminderMoments.Count == 0 || view != HouseholdView.Nursery && view != HouseholdView.PetRoom)
+            if (household == null || household.ReminderMoments.Count == 0 || !ReminderFits)
                 return;
 
             IReadOnlyList<Reminder> due;
@@ -97,20 +100,37 @@ namespace BAIby.Presentation
                 if (!remindersShown.Add(reminder.At.UtcTicks * 8 + (int)reminder.Moment))
                     continue;
                 ShowTopHint(reminder.Text, "Clock", 50);
+                hintIsReminder = true;
                 break;
             }
         }
+
+        private static bool IsRoom(HouseholdView view) => view == HouseholdView.Nursery || view == HouseholdView.PetRoom;
+
+        // Rooms and pages have a place for a reminder, also over a sheet (none reaches that high). It never breaks into
+        // welcoming someone, a wish or a goodbye: one that is due then comes after it.
+        private bool ReminderFits => IsRoom(view) || IsPage(view) && (view != HouseholdView.Wish || wishMode == WishMode.Home) ||
+            IsSheet(view) && view != HouseholdView.Goodbye;
+
+        // Where the player is, for a hint: the rooms are one place, a page another, and a sheet is where it lies over.
+        private HouseholdView HintPlace => IsSheet(view) ? pageBehind : IsRoom(view) ? HouseholdView.Nursery : view;
+
+        // What care earned stays in the rooms, and any other word on the page it was said on.
+        private bool HintStays => hintIsReminder ? ReminderFits : hintPlace == HintPlace;
 
         // A small pill at the top of the screen (a reminder, or what care just earned) with its picture; it goes when tapped
         // or a minute later.
         private void ShowTopHint(string text, string art, float seconds = 4)
         {
             reminderHintFor = seconds;
+            hintPlace = HintPlace;
+            hintIsReminder = false;
             if (reminderHint.Pill == null)
             {
                 reminderHint = Pill("Reminder Hint", safeArea, "", Paper, Ink, Color.white, "Star");
                 Place(reminderHint.Mark.rectTransform, new Vector2(0, 0.5f), new Vector2(18, 1), new Vector2(46, 46));
                 reminderHint.Label.rectTransform.offsetMin = new Vector2(TopHintLead, 0);
+                FitText(reminderHint.Label, 19, 24);
                 var rect = (RectTransform)reminderHint.Pill.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1);
                 rect.pivot = new Vector2(0.5f, 1);
@@ -133,17 +153,40 @@ namespace BAIby.Presentation
 
         private const float TopHintLead = 74;
 
+        // A line too long for the screen takes a second one.
+        private bool TopHintWraps => reminderHintWidth > safeArea.rect.width - Px(32);
+        private float TopHintHeight => Px(TopHintWraps ? 60 : 44);
+
         // Every frame while it shows: right after launch the canvas does not know its own size yet.
         private void PlaceTopHint()
         {
             var root = (RectTransform)reminderHint.Pill.transform;
-            root.sizeDelta = new Vector2(Mathf.Min(reminderHintWidth, ((RectTransform)safeArea).rect.width - Px(32)), Px(44));
+            root.sizeDelta = new Vector2(Mathf.Min(reminderHintWidth, safeArea.rect.width - Px(32)), TopHintHeight);
+            reminderHint.Label.horizontalOverflow = TopHintWraps ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
             root.anchoredPosition = new Vector2(0, -TopHintTop());
         }
 
-        // How far down the top toast sits: below the header when it shows, else near the top.
-        private float TopHintTop() =>
-            header.activeInHierarchy ? HeaderTop + ((RectTransform)header.transform).rect.height + 20 : Px(10);
+        // How far down the top toast sits: clear of a room's header or of a page's title row and tabs, else near the top.
+        private float TopHintTop()
+        {
+            if (header.activeInHierarchy)
+            {
+                var top = HeaderTop + ((RectTransform)header.transform).rect.height + 20;
+                // The present's clock hangs under the stars, in the condition chip's row when there is one.
+                var chip = conditionChip != null && conditionChip.gameObject.activeSelf;
+                return PresentTimerRoom > 0 && !chip ? top + ChipHeight + 20 : top;
+            }
+
+            switch (HintPlace)
+            {
+                case HouseholdView.Home: return HomePanel.HeadBottom;
+                case HouseholdView.Badges: return JourneyPanel.HeaderHeight;
+                case HouseholdView.Premium: return PremiumPanel.HeaderHeight;
+                case HouseholdView.Shop:
+                case HouseholdView.Wish: return PageHead.Bottom;
+                default: return Px(10);
+            }
+        }
 
         // A care toast goes after a few seconds; a reminder stays about a minute (checked every frame).
         private void ExpireTopHint()
