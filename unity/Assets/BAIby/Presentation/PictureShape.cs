@@ -19,6 +19,8 @@ namespace BAIby.Presentation
         private float radius = 30;
         private Vector2 focus = new Vector2(0.5f, 0.5f);
         private float zoom = 1;
+        // The part that shows, once Slide has chosen it.
+        private Rect? window;
 
         // The corner radius in canvas units, and which part shows when the picture is larger than the card: (0, 0) keeps its
         // lower left corner, (1, 1) its upper right one. A zoom of 2 shows half of it each way.
@@ -27,6 +29,19 @@ namespace BAIby.Presentation
             radius = cornerRadius;
             focus = focusPoint;
             zoom = Mathf.Max(1, zoomIn);
+            window = null;
+            if (graphic != null)
+                graphic.SetVerticesDirty();
+        }
+
+        // Shows exactly this part of the picture, measured in its own widths and heights from its lower left corner. Past the
+        // picture's edges it goes on the way its texture wraps: a road starts again, a sky keeps its colour.
+        public void Slide(float cornerRadius, Rect part)
+        {
+            if (radius == cornerRadius && window == part)
+                return;
+            radius = cornerRadius;
+            window = part;
             if (graphic != null)
                 graphic.SetVerticesDirty();
         }
@@ -48,6 +63,8 @@ namespace BAIby.Presentation
             var shape = card.width / card.height;
             var part = (picture > shape ? new Vector2(shape / picture, 1) : new Vector2(1, picture / shape)) / zoom;
             var from = new Vector2((1 - part.x) * focus.x, (1 - part.y) * focus.y);
+            if (window is Rect chosen)
+                (part, from) = (chosen.size, chosen.position);
 
             var colour = image.color;
             var clear = colour;
@@ -55,8 +72,8 @@ namespace BAIby.Presentation
             var corner = Mathf.Clamp(radius, 0, Mathf.Min(card.width, card.height) / 2);
 
             Vector2 At(Vector2 point) => new Vector2(
-                Mathf.Lerp(whole.x, whole.z, from.x + part.x * Mathf.Clamp01((point.x - card.xMin) / card.width)),
-                Mathf.Lerp(whole.y, whole.w, from.y + part.y * Mathf.Clamp01((point.y - card.yMin) / card.height)));
+                Mathf.LerpUnclamped(whole.x, whole.z, from.x + part.x * Mathf.Clamp01((point.x - card.xMin) / card.width)),
+                Mathf.LerpUnclamped(whole.y, whole.w, from.y + part.y * Mathf.Clamp01((point.y - card.yMin) / card.height)));
 
             int Ring(float inset, Color32 shade)
             {

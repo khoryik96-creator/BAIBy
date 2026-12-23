@@ -310,6 +310,7 @@ namespace BAIby.Presentation
             petAdoption.Root.SetActive(view == HouseholdView.PetAdoption);
             rescue.Root.SetActive(view == HouseholdView.Rescue);
             ApplyWish();
+            ApplyTrips();
             homeReady.Root.SetActive(view == HouseholdView.HomeReady);
             certificate.Root.SetActive(view == HouseholdView.Certificate);
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);

@@ -13,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -131,6 +131,7 @@ namespace BAIby.Presentation
             BuildShopPanel();
             BuildPremiumPanel();
             BuildWish();
+            BuildTrips();
             BuildMenu();
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, GoodbyePanel.Height), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();

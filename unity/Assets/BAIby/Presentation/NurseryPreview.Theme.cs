@@ -52,6 +52,9 @@ namespace BAIby.Presentation
         private const float SheetChrome = SheetTopPad + SheetBottomPad;
         // A sheet's contents sit this far in from the screen's sides.
         private const float SheetPad = 38;
+        // How wide they are together, and how far in a page's contents sit.
+        private const float SheetInside = 720 - 2 * SheetPad;
+        private const float PagePad = (720 - StackWidth) / 2;
 
         private static float Px(float pixels) => pixels * PxUnits;
 

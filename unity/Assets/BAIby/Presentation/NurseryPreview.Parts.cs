@@ -465,20 +465,23 @@ namespace BAIby.Presentation
         {
             private readonly RectTransform view;
             private readonly RectTransform slide;
+            private readonly float pad;
 
             // Cards are placed from its top left corner; the first one is in line with the rest of the sheet.
             public RectTransform Cards { get; }
 
-            public Strip(string objectName, RectTransform sheet, float top, float bottom)
+            // The row runs `pad` past both sides of what it is on, to the edges of a phone's screen.
+            public Strip(string objectName, RectTransform sheet, float top, float bottom, float pad = SheetPad)
             {
+                this.pad = pad;
                 view = Box(objectName, sheet, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(view, 0, 1, top, bottom, -SheetPad, -SheetPad);
+                PlaceFromTop(view, 0, 1, top, bottom, -pad, -pad);
                 Surface(view, Color.clear).raycastTarget = true;
                 // Tags and lips stand out over the row's edges.
                 view.gameObject.AddComponent<RectMask2D>().padding = new Vector4(0, -20, 0, -26);
                 slide = Box("Slide", view, Vector2.zero, Vector2.up, Vector2.zero, Vector2.zero);
                 slide.pivot = new Vector2(0, 0.5f);
-                Cards = Box("Cards", slide, Vector2.zero, Vector2.one, new Vector2(SheetPad, 0), new Vector2(-SheetPad, 0));
+                Cards = Box("Cards", slide, Vector2.zero, Vector2.one, new Vector2(pad, 0), new Vector2(-pad, 0));
                 var scroll = view.gameObject.AddComponent<ScrollRect>();
                 scroll.viewport = view;
                 scroll.content = slide;
@@ -489,11 +492,12 @@ namespace BAIby.Presentation
                 scroll.inertia = true;
             }
 
-            // How wide the cards are together.
-            public void SetWidth(float width)
+            // How wide the cards are together; the row starts from its first one again, unless it is to stay where it is.
+            public void SetWidth(float width, bool start = true)
             {
-                slide.sizeDelta = new Vector2(width + 2 * SheetPad, 0);
-                slide.anchoredPosition = Vector2.zero;
+                slide.sizeDelta = new Vector2(width + 2 * pad, 0);
+                if (start)
+                    slide.anchoredPosition = Vector2.zero;
             }
 
             // Brings a card into view, with a piece of the next one.
@@ -501,7 +505,7 @@ namespace BAIby.Presentation
             {
                 const float peek = 56;
                 const float room = 720;
-                var at = Mathf.Clamp(-slide.anchoredPosition.x, left + width + 2 * SheetPad + peek - room, left - peek);
+                var at = Mathf.Clamp(-slide.anchoredPosition.x, left + width + 2 * pad + peek - room, left - peek);
                 slide.anchoredPosition = new Vector2(-Mathf.Clamp(at, 0, Mathf.Max(0, slide.sizeDelta.x - room)), 0);
             }
         }

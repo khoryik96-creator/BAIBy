@@ -44,6 +44,18 @@ namespace BAIby.Character
             return sprite;
         }
 
+        // Lets a large picture go again when no screen shows it; the next Load decodes it anew.
+        public static void Release(string path)
+        {
+            if (!Decoded.TryGetValue(path, out var sprite))
+                return;
+            Decoded.Remove(path);
+            if (sprite == null)
+                return;
+            Object.Destroy(sprite.texture);
+            Object.Destroy(sprite);
+        }
+
         // A room's illustration, for a theme the household may show (CosmeticCatalog.Displayed).
         public static Sprite Room(NurseryTheme theme) => Load("Nursery/" + NurseryVisuals.RoomArtName(theme));
     }

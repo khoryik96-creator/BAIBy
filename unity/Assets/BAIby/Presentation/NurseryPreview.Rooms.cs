@@ -83,6 +83,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Wish:
                     return wishMode == WishMode.Shortlist ? wishPicker.Feedback
                         : wishMode == WishMode.Reveal ? wishReveal.Line : wishHome.Feedback;
+                case HouseholdView.Trip: return TripFeedback();
                 case HouseholdView.Upgrades: return upgradesPanel.Feedback;
                 case HouseholdView.Badges: return journeyPanel.Feedback;
                 case HouseholdView.Premium: return premiumPanel.Feedback;

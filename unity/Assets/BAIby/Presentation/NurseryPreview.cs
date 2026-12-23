@@ -81,6 +81,7 @@ namespace BAIby.Presentation
             shopPanel.Tick();
             premiumPanel.Tick();
             UpdateWish();
+            UpdateTrips();
             if (Input.GetKeyDown(KeyCode.Escape) && !CloseGoalOverlays())
                 GoBack();
 
@@ -145,6 +146,9 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Wish:
                     WishBack();
+                    break;
+                case HouseholdView.Trip:
+                    TripBack();
                     break;
                 case HouseholdView.Shop:
                     CloseShop();
@@ -260,6 +264,9 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Wish when wishMode == WishMode.Home:
                     RefreshWishHome();
+                    break;
+                case HouseholdView.Trip:
+                    RefreshTrips();
                     break;
                 case HouseholdView.Badges:
                     ShowBadges();

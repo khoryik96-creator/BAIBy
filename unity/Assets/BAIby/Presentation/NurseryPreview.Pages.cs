@@ -29,7 +29,7 @@ namespace BAIby.Presentation
 
         private static bool IsPage(HouseholdView view) =>
             view == HouseholdView.Home || view == HouseholdView.Badges || view == HouseholdView.Wish || view == HouseholdView.Shop ||
-            view == HouseholdView.Premium;
+            view == HouseholdView.Premium || view == HouseholdView.Trip;
 
         // Sheets that open over whatever was on screen: a room or a page.
         private static bool IsSheet(HouseholdView view)
@@ -118,6 +118,8 @@ namespace BAIby.Presentation
                 from = journeyReturn;
             else if (from == HouseholdView.Wish)
                 from = wishReturn;
+            else if (from == HouseholdView.Trip)
+                from = tripReturn;
             return from == HouseholdView.Nursery || from == HouseholdView.PetRoom ? from : HouseholdView.Home;
         }
 
@@ -125,9 +127,9 @@ namespace BAIby.Presentation
         private void ApplyPages()
         {
             var page = PageShown(HouseholdView.Home) ? 0 : PageShown(HouseholdView.Badges) ? 1 : PageShown(HouseholdView.Wish) ? 2
-                : PageShown(HouseholdView.Shop) ? 3 : PageShown(HouseholdView.Premium) ? 4 : -1;
-            // Choosing pets to wish for and finding them fill the screen, and the grown-ups' shop is not a child's to wander in
-            // and out of; before anyone lives here there is nowhere else to go.
+                : PageShown(HouseholdView.Shop) ? 3 : PageShown(HouseholdView.Premium) ? 4 : PageShown(HouseholdView.Trip) ? 5 : -1;
+            // Choosing pets to wish for and finding them fill the screen, as trips do, and the grown-ups' shop is not a child's
+            // to wander in and out of; before anyone lives here there is nowhere else to go.
             var inMenu = page >= 0 && page < 4 && !(page == 2 && wishMode != WishMode.Home) && household != null &&
                 household.Companions.Count > 0;
             menuRoot.SetActive(inMenu);

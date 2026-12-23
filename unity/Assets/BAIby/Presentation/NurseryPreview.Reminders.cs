@@ -108,9 +108,9 @@ namespace BAIby.Presentation
         private static bool IsRoom(HouseholdView view) => view == HouseholdView.Nursery || view == HouseholdView.PetRoom;
 
         // Rooms and pages have a place for a reminder, also over a sheet (none reaches that high). It never breaks into
-        // welcoming someone, a wish or a goodbye: one that is due then comes after it.
-        private bool ReminderFits => IsRoom(view) || IsPage(view) && (view != HouseholdView.Wish || wishMode == WishMode.Home) ||
-            IsSheet(view) && view != HouseholdView.Goodbye;
+        // welcoming someone, a wish, what a pet brings home from its trip or a goodbye: one that is due then comes after it.
+        private bool ReminderFits => IsRoom(view) || IsSheet(view) && view != HouseholdView.Goodbye ||
+            IsPage(view) && (view != HouseholdView.Wish || wishMode == WishMode.Home) && (view != HouseholdView.Trip || TripTakesHints);
 
         // Where the player is, for a hint: the rooms are one place, a page another, and a sheet is where it lies over.
         private HouseholdView HintPlace => IsSheet(view) ? pageBehind : IsRoom(view) ? HouseholdView.Nursery : view;
@@ -184,6 +184,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Premium: return PremiumPanel.HeaderHeight;
                 case HouseholdView.Shop:
                 case HouseholdView.Wish: return PageHead.Bottom;
+                case HouseholdView.Trip: return TripHintTop;
                 default: return Px(10);
             }
         }
