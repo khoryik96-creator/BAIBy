@@ -30,6 +30,18 @@ test('every place of the pet trips has its scene and its things', () => {
   }
   for (const name of enumMembers('PetTrips.cs', 'TripPlace'))
     assert.equal(readFileSync(new URL(`${name}Things.bytes`, trips)).toString('latin1', 1, 4), 'PNG', `${name}'s things are a packed PNG`);
+  // The map shows a place as a round picture, or in the mist; the passport as a stamp. A toy leads down its own road.
+  for (const name of enumMembers('PetTrips.cs', 'TripPlace')) {
+    assert.deepEqual(jpegSize(readFileSync(new URL(`Spot${name}.bytes`, trips))), { height: 240, width: 240 }, `${name} is on the map`);
+    assert.deepEqual(jpegSize(readFileSync(new URL(`Mist${name}.bytes`, trips))), { height: 84, width: 120 }, `${name} can be seen in the mist`);
+    assert.ok(existsSync(new URL(`Trips/Stamp${name}.png`, stickers)), `${name} has a stamp`);
+  }
+  for (const name of enumMembers('PetTrips.cs', 'TripToy')) {
+    assert.deepEqual(jpegSize(readFileSync(new URL(`Far${name}.bytes`, trips))), { height: 680, width: 1560 }, `the ${name} has a road`);
+    assert.equal(readFileSync(new URL(`Near${name}.bytes`, trips)).toString('latin1', 1, 4), 'PNG', `the ${name} has a road`);
+  }
+  for (const name of ['Map', 'Clouds', 'BagBack', 'BagFront', 'Bed', 'Sign', 'BowlBack', 'BowlFront', 'Presents'])
+    assert.ok(existsSync(new URL(`${name}.bytes`, trips)), `${name} is there`);
   for (const file of readdirSync(trips).filter(file => !file.endsWith('.meta')))
     assert.match(readFileSync(new URL(`${file}.meta`, trips), 'utf8'), /^guid: [a-f0-9]{32}$/m, `${file} has a Unity .meta file`);
 });

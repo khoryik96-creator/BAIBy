@@ -12,9 +12,13 @@ first needs them):
 - `Cards.txt`: where each thing is on its sheet, and every postcard's layers (see `layer`).
 - `BowlBack.bytes` and `BowlFront.bytes`: the bowl a fish travels in, behind it and in front of it.
 - `Presents.bytes` and `Pieces.txt`: the loose pieces of the presents that friends give and of the backpack, and where each is on that sheet.
+- `Far{Toy}.bytes` and `Near{Toy}.bytes`: the two bands that pass by while a pet walks the road its toy leads it.
+- `Map.bytes`, `Spot{Place}.bytes` and `Mist{Place}.bytes`: the map, a place's round picture on it, and what can be seen of a place
+  nobody has been to, with `Clouds.bytes` to lay over that where it is shown big.
+- `BagBack.bytes`, `BagFront.bytes`, `Bed.bytes` and `Sign.bytes`: the bag to pack, and the empty bed of a pet that is out.
 
-and unity/Assets/Resources/BAIby/UI/Stickers/Trips/: the trips' stickers and a picture of each present, as sprites like the
-interface's own.
+and unity/Assets/Resources/BAIby/UI/Stickers/Trips/: the trips' stickers, the passport's stamps and a picture of each present, as
+sprites like the interface's own.
 """
 
 import io
@@ -22,6 +26,7 @@ import os
 import sys
 import uuid
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 from PIL import Image, ImageChops
 
@@ -34,13 +39,16 @@ import extras  # noqa: E402
 import lucky  # noqa: E402
 import places  # noqa: E402
 import presents  # noqa: E402
+import roads  # noqa: E402
+import stamps  # noqa: E402
 import stickers  # noqa: E402
+import worldmap  # noqa: E402
 from render_icons import FOLDER_META, META, ROOT, ensure_meta  # noqa: E402
 
 SCALE = 2
 OUT = os.path.join(ROOT, 'unity', 'Assets', 'Resources', 'BAIby', 'Trips')
 STICKERS = os.path.join(ROOT, 'unity', 'Assets', 'Resources', 'BAIby', 'UI', 'Stickers', 'Trips')
-STICKER_SIZE = 192
+STICKER_SIZE, STAMP_SIZE = 192, 256
 PACKED_META = 'fileFormatVersion: 2\nguid: {guid}\nTextScriptImporter:\n  externalObjects: {{}}\n  userData:\n  assetBundleName:\n  assetBundleVariant:\n'
 SHEET_WIDTH = 1600
 
@@ -197,21 +205,43 @@ def build_presents():
 
 
 def build_sticker(name):
+    if name.startswith('Stamp'):
+        return packed_png(draw.raster(stamps.stamp(name[len('Stamp'):]), 100, 100, STAMP_SIZE / 100))
     return packed_png(presents.button(name, STICKER_SIZE) if name in presents.BUTTONS else stickers.picture(name, STICKER_SIZE))
-
-
-def build_bowl():
-    """What a fish travels in, behind it and in front of it."""
-    return [(name, packed_png(draw.raster(content, *extras.BOWL, SCALE)))
-            for name, content in (('BowlBack', extras.bowl_back()), ('BowlFront', extras.bowl_front()))]
 
 
 SCENES = {**{place: getattr(places, place.lower()) for place in cards.PLACES}, 'MountainNight': lucky.mountain_night}
 
 
 def build_scene(name):
+    """The scene, and what the map shows of the place."""
     draw.restart()
-    return packed_jpeg(draw.raster(SCENES[name](), scale=SCALE))
+    picture = draw.raster(SCENES[name](), scale=SCALE)
+    files = {name: packed_jpeg(picture)}
+    if name in cards.PLACES:
+        for thing in cards.USUAL.get(name, ()):
+            draw.restart(1000)
+            picture.alpha_composite(*drawn(thing))
+        files['Spot' + name] = packed_jpeg(worldmap.spot(name, picture))
+        files['Mist' + name] = packed_jpeg(worldmap.mist(name, picture))
+    return files
+
+
+# name -> (what draws it, its size in units, how many pixels a unit takes, whether something shows through it)
+OTHERS = {
+    'BowlBack': (extras.bowl_back, *extras.BOWL, SCALE, True), 'BowlFront': (extras.bowl_front, *extras.BOWL, SCALE, True),
+    'Map': (worldmap.ground, worldmap.WIDTH, worldmap.HEIGHT, SCALE, False), 'Clouds': (worldmap.clouds, draw.WIDTH, draw.HEIGHT, 1.2, True),
+    **{name: (*picture, True) for name, picture in extras.PICTURES.items()},
+    **{'Far' + toy: (partial(roads.far, toy), roads.WIDTH, roads.FAR, SCALE, False) for toy in roads.TOYS},
+    **{'Near' + toy: (partial(roads.near, toy), roads.WIDTH, roads.NEAR, SCALE, True) for toy in roads.TOYS},
+}
+
+
+def build_other(name):
+    content, width, height, scale, clear = OTHERS[name]
+    draw.restart()
+    picture = draw.raster(content(), width, height, scale)
+    return packed_png(picture) if clear else packed_jpeg(picture)
 
 
 def main():
@@ -221,10 +251,10 @@ def main():
     text = ["# Where each thing is on its place's sheet (name x y width height, from the top left), and every postcard's layers from",
             '# back to front, once for a dog, once for a cat and once for a still picture. Made by tools/trips/build.py.']
     with ProcessPoolExecutor() as pool:
-        scenes, sheets = pool.map(build_scene, SCENES), pool.map(build_place, cards.PLACES)
-        names = [*stickers.TRIP_STICKERS, *presents.BUTTONS]
+        scenes, sheets, others = pool.map(build_scene, SCENES), pool.map(build_place, cards.PLACES), pool.map(build_other, OTHERS)
+        names = [*stickers.TRIP_STICKERS, *presents.BUTTONS, *('Stamp' + place for place in cards.PLACES)]
         pictures = pool.map(build_sticker, names)
-        total = sum(write(name + '.bytes', data) for name, data in zip(SCENES, scenes))
+        total = sum(write(name + '.bytes', data) for files in scenes for name, data in files.items())
         print(f'{len(SCENES)} places, {total // 1024} KB')
         total = 0
         for place, (data, lines) in zip(cards.PLACES, sheets):
@@ -236,8 +266,9 @@ def main():
             save(target, data)
             ensure_meta(target, META.replace('maxTextureSize: 128', 'maxTextureSize: 256'), sprite_id=uuid.uuid4().hex[:16] + '0800000000000000')
         print(f'{len(names)} stickers')
+        sizes = {name: write(name + '.bytes', data) for name, data in zip(OTHERS, others)}
+        print('; '.join(f'{name} {size // 1024} KB' for name, size in sizes.items()))
     write('Cards.txt', '\n'.join(text) + '\n')
-    print(f'the bowl, {sum(write(name + ".bytes", data) for name, data in build_bowl()) // 1024} KB')
     data, text = build_presents()
     print(f'the presents, {(write("Presents.bytes", data) + write("Pieces.txt", text)) // 1024} KB')
 
