@@ -140,11 +140,13 @@ namespace BAIby.Presentation
             UpdateMenuDots();
         }
 
-        // A dot on the Journey while a badge or a room of the dream home is ready, and on Wish while a free wish waits.
+        // A dot on Home while a pet on a trip has a question or a bag to open, on the Journey while a badge or a room of the dream
+        // home is ready, and on Wish while a free wish waits.
         private void UpdateMenuDots()
         {
             if (menu == null || household == null)
                 return;
+            menu.SetDot(0, TripCalls && !PageShown(HouseholdView.Home));
             menu.SetDot(1, Journey.Claimable(household.Journey) > 0 || household.HomeBuildable.HasValue);
             menu.SetDot(2, household.FreeWishes > 0);
         }

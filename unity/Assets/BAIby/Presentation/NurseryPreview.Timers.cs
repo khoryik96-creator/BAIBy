@@ -50,6 +50,8 @@ namespace BAIby.Presentation
                 if (petPhotoButton != null && pet != null)
                     Badge(petPhotoButton, ActionClock.Photos(pet.PhotosLeft, now,
                         pet.State != null ? ActionClock.NextAgeDay(pet.State.TimeCheckpoint, pet.State.Age, now) : (DateTimeOffset?)null), now);
+                var (chip, ground) = TripChip();
+                Badge(petTripButton, chip, ground);
             }
 
             UpdatePresentTimer(now);
@@ -57,11 +59,14 @@ namespace BAIby.Presentation
 
         // A pill on the tile's top edge, coloured by how the action stands; none when there is nothing to say, or when the
         // tile already asks for attention.
-        private void Badge(Button tile, ActionStatus status, DateTimeOffset now)
+        private void Badge(Button tile, ActionStatus status, DateTimeOffset now) =>
+            Badge(tile, status.Badge(now), status.Gate == ActionGate.Due ? Fern : status.Gate == ActionGate.Late ? Berry
+                : status.Gate == ActionGate.DoneToday ? Mist : Paper);
+
+        private void Badge(Button tile, string text, Color ground)
         {
             if (tile == null)
                 return;
-            var text = status.Badge(now);
             if (!tileBadges.TryGetValue(tile, out var badge))
             {
                 if (string.IsNullOrEmpty(text))
@@ -82,8 +87,7 @@ namespace BAIby.Presentation
             if (!shown)
                 return;
             badge.Label.text = text;
-            badge.Pill.color = status.Gate == ActionGate.Due ? Fern : status.Gate == ActionGate.Late ? Berry
-                : status.Gate == ActionGate.DoneToday ? Mist : Paper;
+            badge.Pill.color = ground;
             var rectTransform = (RectTransform)badge.Pill.transform;
             rectTransform.sizeDelta = new Vector2(Mathf.Max(TextWidth(badge.Label) + 26, 48), 40);
             rectTransform.anchoredPosition = new Vector2(0, 2);

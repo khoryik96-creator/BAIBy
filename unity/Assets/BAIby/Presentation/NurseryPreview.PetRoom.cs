@@ -58,6 +58,7 @@ namespace BAIby.Presentation
                 return;
 
             petNextDay.gameObject.SetActive(DeveloperModeOn);
+            petTripButton.gameObject.SetActive(TripTileShown);
             var all = new List<Button>(petNeedTiles);
             foreach (var tile in petVerbButtons)
             {
@@ -66,9 +67,10 @@ namespace BAIby.Presentation
             }
 
             all.AddRange(new[] { petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
-                petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton, petWishButton });
+                petNextDay, petDecorButton, petShopButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
+            var isOut = view == HouseholdView.PetRoom && PetIsOut(petSlot);
             LayoutRoomSheet((RectTransform)petCare.transform, petHead, petTitle, petStatus, petVerbArea, petTabBar,
-                TabTiles(all, petHealthButton));
+                isOut ? EmptyRoomTiles(all) : TabTiles(all, petHealthButton), isOut ? FindCompanion(petSlot).Name + " is out" : null);
         }
 
         // Bond as three hearts at the end of the name plate: the first fills on the way to Trusting, the second on the way to
@@ -157,6 +159,14 @@ namespace BAIby.Presentation
                 return;
             }
 
+            // Of one that is out there is only the room.
+            if (PetIsOut(companion.Slot))
+            {
+                PaintPetRoom(null);
+                petTripButton.Select();
+                return;
+            }
+
             message ??= TripTale(companion.Slot);
             var celebration = TakePetCelebrations(out var failure);
             // The first week's story line, once a day, when nothing else has to be said.
@@ -208,8 +218,8 @@ namespace BAIby.Presentation
                 return;
             }
 
-            // (while its bag is still to be opened, a pet's news waits for the room's own words)
-            if (petPanel == PetPanel.Bag)
+            // (while it is out, or its bag still to be opened, a pet's news waits for the room's own words)
+            if (OnTrip(petSlot))
             {
                 PaintPetRoom(null, keepStatus: true);
                 if (failure != null)
@@ -428,6 +438,12 @@ namespace BAIby.Presentation
             petStage.SetKnownTricks(household.KnownTricks(petSlot));
             petStage.SetMood(PetMoodOf(state));
             petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
+            if (PetIsOut(petSlot))
+            {
+                PaintEmptyRoom(state);
+                return;
+            }
+
             // A fussy pet (a need running low and not yet answered) frowns until it is seen to.
             petStage.SetGrumpy(state.Care?.Mood == BAIby.Simulation.CareMood.Fussy && !IsPoorly(state));
             // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
@@ -437,7 +453,7 @@ namespace BAIby.Presentation
             if (message != null)
                 petStatus.text = message;
             else if (!keepStatus || string.IsNullOrEmpty(petStatus.text))
-                petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? DescribePetNeeds(state);
+                petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? TripWishLine(companion) ?? DescribePetNeeds(state);
             UpdateHelperMachines(state);
             PaintPetCare(companion);
             LayoutTopStack();
@@ -454,7 +470,7 @@ namespace BAIby.Presentation
             petMealTiles.Clear();
             var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
                 petNextDay.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform,
-                petUpgradesButton.transform, petWishButton.transform };
+                petUpgradesButton.transform, petWishButton.transform, petTripButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
             {
                 var child = petVerbArea.GetChild(i);

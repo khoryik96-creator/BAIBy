@@ -49,6 +49,7 @@ namespace BAIby.Presentation
             placePage = new PlacePage(this, new Page("Trip Place Page", pageLayer, "Place Feedback"));
             cardView = new CardView(this, pageLayer);
             homeBag = new HomeBag(this);
+            BuildTripRoom();
         }
 
         // Paints the pets on their way, the places and the postcards; needs a household for its pets.
@@ -109,7 +110,9 @@ namespace BAIby.Presentation
         {
             FollowTrip();
             var trip = ShownTrip;
-            if (trip == null)
+            if (trip == null && !household.TripsOpen)
+                ShowTopHint(ComesWith("backpack", HomeArea.Garden), "Trips/Backpack", 6);
+            else if (trip == null)
                 ShowTripPack(null, null);
             else if (trip.IsHome)
                 OpenHomeBag();
@@ -327,7 +330,7 @@ namespace BAIby.Presentation
             }
 
             packGift = PetGift.None;
-            tripShown = TripNow();
+            NoteTrip();
             Sfx("chime", 0.8f);
             ShowTripWay(true);
         }
@@ -350,7 +353,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            tripShown = TripNow();
+            NoteTrip();
             ShowTripPack(trip.Snack, trip.Toy);
             packSlot = trip.Slot;
             packGift = trip.Gift;
@@ -390,7 +393,7 @@ namespace BAIby.Presentation
             }
 
             Sfx("chime", 0.8f);
-            tripShown = TripNow();
+            NoteTrip();
             if (household.Trip != null && !household.Trip.IsHome)
                 ShowTripWay(false);
             else
@@ -409,6 +412,7 @@ namespace BAIby.Presentation
             placePage.Tick();
             cardView.Tick();
             homeBag.Tick(Time.unscaledTime);
+            emptyBed.Tick();
             if (!homeBag.Root.activeInHierarchy)
                 petStage.StandLeftOf(null);
             tripCheckIn -= delta;
@@ -418,6 +422,7 @@ namespace BAIby.Presentation
             LetPicturesGo();
             FollowTrip();
             TellOfTrip();
+            TellTripNews();
             if (view != HouseholdView.Trip || ShownTrip == null)
                 return;
             if (tripScreen == TripScreen.Way)
@@ -454,12 +459,8 @@ namespace BAIby.Presentation
 
             var before = tripShown;
             tripShown = TripNow();
-            if (before == tripShown)
-                return;
-            if (view == HouseholdView.Trip && (tripScreen == TripScreen.Way || tripScreen == TripScreen.Ask))
-                FollowOnScreen();
-            else if (view == HouseholdView.Trip && tripScreen == TripScreen.Place)
-                placePage.ShowFoot();
+            if (before != tripShown)
+                TripMoved(before.Step);
         }
 
         // The trip has moved on under a screen that shows it.

@@ -212,17 +212,19 @@ namespace BAIby.Presentation
         private string AreaTip(HomeArea area, int built, long goals)
         {
             var name = DreamHome.Name(area);
-            var gift = DreamHome.Gift(area).ToLowerInvariant();
+            var trips = TripGift(area);
+            var gift = DreamHome.Gift(area).ToLowerInvariant() + (trips == null ? string.Empty : " and " + trips.Value.Thing);
             if (DreamHome.IsBuilt(built, area))
                 return $"{name} is built! {DreamHome.Gift(area)} now sits in your pets' rooms.";
             var aim = GoalTarget(built, goals);
             if (aim.HasValue && aim.Value.Area == area)
             {
                 if (aim.Value.Ready)
-                    return $"Tap it to build {gift} for your pets.";
+                    return trips == null ? $"Tap it to build {gift} for your pets." : $"Tap it to build it. It brings {gift}.";
                 var left = Math.Max(1, aim.Value.Need - goals);
                 var next = NextGoalHint();
-                var more = $"{left} more {(left == 1 ? "goal opens" : "goals open")} the {name}.";
+                var more = $"{left} more {(left == 1 ? "goal opens" : "goals open")} the {name}" +
+                    (trips == null ? "." : $" and {trips.Value.Trips}.");
                 return next == null
                     ? $"{more} Today's goals are done. More tomorrow!"
                     : $"{more} Next goal: {next}.";
@@ -275,7 +277,8 @@ namespace BAIby.Presentation
             HouseholdCompanion found = null;
             foreach (var companion in household.Companions)
             {
-                if (companion.PetState == null || companion.PetState.Species == Species.Fish || household.IsResting(companion.Slot))
+                if (companion.PetState == null || companion.PetState.Species == Species.Fish || household.IsResting(companion.Slot) ||
+                    PetIsOut(companion.Slot))
                     continue;
                 if (companion == household.Active)
                     return companion;

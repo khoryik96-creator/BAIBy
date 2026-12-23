@@ -23,6 +23,10 @@ namespace BAIby.Presentation
         // Where the hint was said, and whether it is a reminder, which goes along to other places.
         private HouseholdView hintPlace;
         private bool hintIsReminder;
+        // The hint tells how the trip stands: it goes along like a reminder, but not to where that can be seen.
+        private bool hintIsTrip;
+        // What a tap on the hint does besides taking it away.
+        private Action hintTap;
 
         private void ShowRemindersPanel()
         {
@@ -73,6 +77,30 @@ namespace BAIby.Presentation
                 ScheduleReminderNotifications();
         }
 
+        // A note when a pet is home from its trip: a switch of its own beside the four moments.
+        private void ToggleTripReminder()
+        {
+            if (household == null)
+                return;
+            var on = !household.TripReminder;
+            try
+            {
+                household.SetTripReminder(on);
+            }
+            catch (Exception error)
+            {
+                ReportFailure(error, "That setting couldn't be saved. Please try again.");
+                return;
+            }
+
+            remindersPanel.Show(household);
+            remindersPanel.Feedback.text = on ? "A note will say when a pet is home again." : "The note for trips is off.";
+            if (on)
+                AskForReminderPermission();
+            else
+                ScheduleReminderNotifications();
+        }
+
         // On each refresh: a picked moment whose reminder time has come (in the last 30 minutes) and is still not done
         // shows once as a hint; the hint goes when tapped, or about a minute later.
         private void UpdateReminderHint()
@@ -97,6 +125,9 @@ namespace BAIby.Presentation
             {
                 if (reminder.At > now)
                     break;
+                // (while the game is open a pet's homecoming is told as it happens: TellTripNews)
+                if (reminder.IsTrip)
+                    continue;
                 if (!remindersShown.Add(reminder.At.UtcTicks * 8 + (int)reminder.Moment))
                     continue;
                 ShowTopHint(reminder.Text, "Clock", 50);
@@ -116,15 +147,16 @@ namespace BAIby.Presentation
         private HouseholdView HintPlace => IsSheet(view) ? pageBehind : IsRoom(view) ? HouseholdView.Nursery : view;
 
         // What care earned stays in the rooms, and any other word on the page it was said on.
-        private bool HintStays => hintIsReminder ? ReminderFits : hintPlace == HintPlace;
+        private bool HintStays => hintIsReminder ? ReminderFits && !(hintIsTrip && TripIsSeen) : hintPlace == HintPlace;
 
         // A small pill at the top of the screen (a reminder, or what care just earned) with its picture; it goes when tapped
         // or a minute later.
-        private void ShowTopHint(string text, string art, float seconds = 4)
+        private void ShowTopHint(string text, string art, float seconds = 4, Action tap = null)
         {
             reminderHintFor = seconds;
+            hintTap = tap;
             hintPlace = HintPlace;
-            hintIsReminder = false;
+            hintIsReminder = hintIsTrip = false;
             if (reminderHint.Pill == null)
             {
                 reminderHint = Pill("Reminder Hint", safeArea, "", Paper, Ink, Color.white, "Star");
@@ -137,7 +169,7 @@ namespace BAIby.Presentation
                 var button = rect.gameObject.AddComponent<Button>();
                 button.targetGraphic = reminderHint.Pill;
                 reminderHint.Pill.raycastTarget = true;
-                button.onClick.AddListener(HideReminderHint);
+                button.onClick.AddListener(TapTopHint);
                 SoftShapes.Lift(rect.gameObject);
             }
 
@@ -200,6 +232,13 @@ namespace BAIby.Presentation
                 PlaceTopHint();
         }
 
+        private void TapTopHint()
+        {
+            var tap = hintTap;
+            HideReminderHint();
+            tap?.Invoke();
+        }
+
         private void HideReminderHint()
         {
             if (reminderHint.Pill != null)
@@ -209,16 +248,17 @@ namespace BAIby.Presentation
 
         private sealed class RemindersPanel
         {
-            public const float Height = RowsTop + 4 * ListRow.Step + 60;
+            public const float Height = RowsTop + 5 * ListRow.Step + 60;
             private const float RowsTop = 244;
 
             private readonly ListRow[] rows;
+            private readonly ListRow trip;
 
             public GameObject Root { get; }
             public Button Close { get; }
             public Text Feedback { get; }
 
-            public RemindersPanel(RectTransform content, Action close, Action<CareMoment> toggle)
+            public RemindersPanel(RectTransform content, Action close, Action<CareMoment> toggle, Action toggleTrip)
             {
                 Root = content.parent.gameObject;
                 Close = SheetTitle("Reminders Heading", content, "Reminders", "Close reminders", close).Close;
@@ -234,6 +274,9 @@ namespace BAIby.Presentation
                         RowEnd.Switch);
                     rows[i].Place(RowsTop + i * ListRow.Step);
                 }
+
+                trip = new ListRow("Reminder Trip", content, "Trips/Backpack", "Home from a trip", string.Empty, toggleTrip, RowEnd.Switch);
+                trip.Place(RowsTop + rows.Length * ListRow.Step);
 
                 Feedback = SheetNote("Reminders Feedback", content, Height - 60, Height);
                 SetSheetHeight(content, Height);
@@ -267,6 +310,7 @@ namespace BAIby.Presentation
                 Feedback.text = string.Empty;
                 for (var i = 0; i < rows.Length; i++)
                     rows[i].SetSwitch(Contains(household.ReminderMoments, ReminderPlanner.Choices[i]));
+                trip.SetSwitch(household.TripReminder);
             }
 
             private static bool Contains(IReadOnlyList<CareMoment> list, CareMoment moment)

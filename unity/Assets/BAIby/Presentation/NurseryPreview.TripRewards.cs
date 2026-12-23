@@ -124,9 +124,10 @@ namespace BAIby.Presentation
                 return;
             }
 
-            tripShown = TripNow();
+            NoteTrip();
             if (bag == null)
                 return;
+            outings.Add((trip.Slot, PetCareDays.DayNumber(household.Now)));
             var pet = FindCompanion(trip.Slot).PetState;
             FillPrizes(bag, pet);
             tripStars = true;

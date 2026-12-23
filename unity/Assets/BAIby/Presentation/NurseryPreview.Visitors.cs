@@ -41,7 +41,7 @@ namespace BAIby.Presentation
             if (petStage == null || household == null)
                 return;
             var now = Time.unscaledTime;
-            var pet = view == HouseholdView.PetRoom ? FindCompanion(petSlot)?.PetState : null;
+            var pet = view == HouseholdView.PetRoom && !PetIsOut(petSlot) ? FindCompanion(petSlot)?.PetState : null;
             var catHere = pet != null && pet.Species == Species.Cat && petPanel == PetPanel.Care;
             if (!catHere)
             {

@@ -78,6 +78,8 @@ namespace BAIby.Presentation
             Tab(petTricksButton, RoomTab.Grow);
             petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "WishCapsule", () => ShowWish());
             Tab(petWishButton, RoomTab.Play);
+            petTripButton = CareTile("Pet trip", petVerbArea, "Trip", "Trips/Backpack", OpenTrip);
+            Tab(petTripButton, RoomTab.Play);
             Tab(petUpgradesButton, RoomTab.Grow);
             Tab(petArcadeButton, RoomTab.Play);
             Tab(petGrowthButton, RoomTab.Grow);
@@ -176,7 +178,8 @@ namespace BAIby.Presentation
                     break;
                 case PetPanel.Decor:
                     var pet = companion.PetState;
-                    decor.Layout(true, household.PetCatalog.Get(pet.Species).Accessories.Count > 1);
+                    // (a pet that is out can't change its clothes)
+                    decor.Layout(true, !PetIsOut(petSlot) && household.PetCatalog.Get(pet.Species).Accessories.Count > 1);
                     ApplyPetRoomTheme();
                     petWearDraft = pet.Appearance;
                     decor.ShowWear(pet.Appearance, Owned);

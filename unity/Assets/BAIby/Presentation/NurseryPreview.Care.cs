@@ -341,15 +341,17 @@ namespace BAIby.Presentation
                 TabTiles(careTiles, healthButton));
         }
 
-        // From the bottom up: the tabs, the open tab's tiles, then the heading. The sheet is as tall as they are.
+        // From the bottom up: the tabs, the open tab's tiles, then the heading. The sheet is as tall as they are. A room with
+        // nobody in it has a heading of its own, `named`, and no tabs.
         private void LayoutRoomSheet(RectTransform sheet, RectTransform head, Text heading, Text words, RectTransform tiles,
-            TabBar tabs, IReadOnlyList<(Button Button, float Weight)> shown)
+            TabBar tabs, IReadOnlyList<(Button Button, float Weight)> shown, string named = null)
         {
             var metrics = Metrics();
+            tabs.Root.gameObject.SetActive(named == null);
             tabs.Place(0, metrics.Tabs);
-            var y = metrics.Tabs + metrics.Gap;
+            var y = named == null ? metrics.Tabs + metrics.Gap : 0;
             y += LayoutTabTiles(tiles, shown, y, metrics.Tile, metrics.Gap) + metrics.Gap;
-            y += LayoutRoomHeading(head, heading, words, y, metrics.Title);
+            y += LayoutRoomHeading(head, heading, named ?? RoomTabs[(int)roomTab].Label, words, y, metrics.Title);
             sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + SheetChrome);
         }
 
@@ -357,17 +359,17 @@ namespace BAIby.Presentation
 
         // The open tab's name with the chips at its right and, under them, the words on as many lines as they take. Returns
         // the heading's height.
-        private float LayoutRoomHeading(RectTransform head, Text heading, Text words, float bottom, float row)
+        private float LayoutRoomHeading(RectTransform head, Text heading, string title, Text words, float bottom, float row)
         {
             const float width = 720 - 2 * SheetPad;
-            heading.text = RoomTabs[(int)roomTab].Label;
+            heading.text = title;
             var right = 0f;
             right = PlaceChip(switchChip, head, right, row, row);
             if (newSoundNotice != null && newSoundNotice.gameObject.activeSelf && newSoundNotice.transform.parent == head)
-                PlaceChip(newSoundNotice, head, right, row, HeadingChipWidth(newSoundNotice.GetComponentInChildren<Text>()));
+                right = PlaceChip(newSoundNotice, head, right, row, HeadingChipWidth(newSoundNotice.GetComponentInChildren<Text>()));
             else
-                PlaceChip(goalsChip, head, right, row, HeadingChipWidth(goalsLabel));
-            Stretch(heading.rectTransform, 0, 0, 0, row);
+                right = PlaceChip(goalsChip, head, right, row, HeadingChipWidth(goalsLabel));
+            Stretch(heading.rectTransform, 0, right, 0, row);
 
             var size = WordsSize;
             Vector2 needed;

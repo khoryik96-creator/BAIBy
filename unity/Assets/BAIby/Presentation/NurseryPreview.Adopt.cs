@@ -337,6 +337,7 @@ namespace BAIby.Presentation
 
             nursery.SetBabyShown(!petInRoom && !petBehindHome);
             petStage.SetShown(petInRoom || petBehindHome);
+            petStage.SetOut(view == HouseholdView.PetRoom ? PetIsOut(petSlot) : !petInRoom && active != null && PetIsOut(active.Slot));
             if (petBehindHome && !petInRoom)
                 petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
                     FurOf(active.Slot));

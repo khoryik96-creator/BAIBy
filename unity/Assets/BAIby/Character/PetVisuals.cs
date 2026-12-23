@@ -261,7 +261,7 @@ namespace BAIby.Character
         {
             rect = default;
             var shown = side >= .5f && catWalk != null ? catWalk.Renderer : restBlend >= 0.5f ? rest : awake;
-            if (room == null || shown == null || shown.sprite == null || !gameObject.activeInHierarchy)
+            if (isOut || room == null || shown == null || shown.sprite == null || !gameObject.activeInHierarchy)
                 return false;
             var bounds = catWalk != null && shown == catWalk.Renderer && catWalk.IsHd ? catWalk.CellBounds() : shown.bounds;
             var min = room.ToScreen(bounds.min);
@@ -279,7 +279,7 @@ namespace BAIby.Character
         {
             rect = default;
             var shown = side >= .5f && catWalk != null ? catWalk.Renderer : restBlend >= 0.5f ? rest : awake;
-            if (room == null || shown == null || shown.sprite == null || !gameObject.activeInHierarchy)
+            if (isOut || room == null || shown == null || shown.sprite == null || !gameObject.activeInHierarchy)
                 return false;
             var sideView = catWalk != null && shown == catWalk.Renderer;
             var bounds = sideView && catWalk.IsHd ? catWalk.CellBounds() : shown.bounds;
@@ -316,7 +316,7 @@ namespace BAIby.Character
         public bool TryGetSideBodyWidth(out float width)
         {
             width = 0;
-            if (room == null || !SideReady || !gameObject.activeInHierarchy)
+            if (isOut || room == null || !SideReady || !gameObject.activeInHierarchy)
                 return false;
             float length = catWalk.StandLength * SideSize() / CatWalk.PixelsPerUnit;
             var at = transform.position;
@@ -327,6 +327,9 @@ namespace BAIby.Character
             width = Mathf.Abs(b.Value.x - a.Value.x);
             return width > 1;
         }
+
+        // Which end of the pet its head is at, seen from the side: -1 left, 1 right; 0 while it faces you.
+        public int HeadSide => side < .5f || catWalk == null || catWalk.Renderer == null ? 0 : catWalk.Renderer.flipX ? -1 : 1;
 
         // How high on screen the floor is (pixels from the bottom), for what the interface stands beside the pet.
         public bool TryGetFloorScreenY(out float y)
@@ -369,7 +372,7 @@ namespace BAIby.Character
         // can't come (not a cat, in a pen, another visitor here, or the pet is not shown).
         public bool Invite(string name, int seed)
         {
-            if (visitor != null || look == null || look.Species != Species.Cat || swimHeight > 0 ||
+            if (isOut || visitor != null || look == null || look.Species != Species.Cat || swimHeight > 0 ||
                 (habitatBack != null && habitatBack.enabled) || !isActiveAndEnabled)
                 return false;
             visitor = new CatVisitor(this, transform, name, roamX > 0, Time.unscaledTime, seed);
@@ -627,6 +630,34 @@ namespace BAIby.Character
                 gameObject.SetActive(shown);
         }
 
+        // On a trip: its room stays as it is, with its pen, cage or tank and the things that stand in it, but nothing of the pet
+        // is there to be seen or touched.
+        private bool isOut;
+
+        public bool IsOut => isOut;
+
+        public void SetOut(bool gone)
+        {
+            if (isOut == gone)
+                return;
+            isOut = gone;
+            rig.gameObject.SetActive(!gone);
+            healthBubble.Root.gameObject.SetActive(!gone);
+            // Back again, it is in the middle of its room.
+            roamX = roamFrom = roamTo = 0;
+            idleMove = IdleMove.None;
+            if (!gone)
+                return;
+            shade.enabled = false;
+            feelings.Clear();
+            CancelSwat();
+            DropQueuedMove();
+            EndRoutine();
+            side = 0;
+            HideSideView();
+            SendVisitorHome();
+        }
+
         // Shows a pet's look at a stage. resting shows the rest pose (napping or sleepy). Building happens
         // here and in Update, only for the poses that are about to be visible.
         // fur: how grown out a cat's or dog's coat is (CoatCare); a grown-out coat is drawn with tufts round the pose.
@@ -673,6 +704,7 @@ namespace BAIby.Character
         // the places that show a pet outside its room: the breed picker, rescue meetings and the certificate.
         public void ResetState()
         {
+            SetOut(false);
             SetCondition(CareCondition.Well, false);
             hazeTarget = hazeShown = 0;
             cueStarted = reunionStarted = binkyStarted = helloStarted = -100;
@@ -1798,6 +1830,12 @@ namespace BAIby.Character
             }
 
             var now = Time.unscaledTime;
+            if (isOut)
+            {
+                PlaceRoom(now);
+                return;
+            }
+
             var sinceCue = now - cueStarted;
             bool play = IsPlay(cue);
             bool swims = swimHeight > 0;
@@ -2049,9 +2087,6 @@ namespace BAIby.Character
                 wiggle += fresh ? Mathf.Sin(sinceCue * 5f) * active * 6f : 0;
             }
 
-            // The habitat's haze layer (a fish's cloudy water, a rabbit's scattered hay) eases towards its strength.
-            hazeShown = Mathf.MoveTowards(hazeShown, hazeTarget, Time.unscaledDeltaTime * .5f);
-
             // A feeling in the body. Shy: tucked in, head down and turned away. Hurt or sore: a flinch, then trembling. Angry:
             // puffed up, two stomps and a shake of the head. Scared: a jump, then a crouch and a shiver. Unsure: a head tilt.
             if (condition == CareCondition.Sick && Feeling == PetFeeling.None && now > nextWince && resting < .05f)
@@ -2185,26 +2220,7 @@ namespace BAIby.Character
             bend.Breath = (Mathf.Sin(now * 1.3f) * .5f + .5f) * .035f;
             restBody?.Draw(bend);
 
-            if (habitatBack.enabled)
-            {
-                var place = new Vector3(visibleWidth * -.02f, floorY, 0);
-                var size = new Vector3(pixelScale, pixelScale, 1);
-                habitatBack.transform.localPosition = place;
-                habitatBack.transform.localScale = size;
-                habitatFront.transform.localPosition = place;
-                habitatFront.transform.localScale = size;
-                foreach (var layer in new[] { habitatHaze, habitatCastle })
-                {
-                    layer.transform.localPosition = place;
-                    layer.transform.localScale = size;
-                }
-
-                habitatHaze.enabled = habitatHaze.sprite != null && hazeShown > .01f;
-                habitatHaze.color = new Color(1, 1, 1, hazeShown);
-            }
-
-            machines?.Place(now, visibleWidth, floorY, habitatBack.enabled, swims);
-            homeProps?.Place(visibleWidth, floorY, habitatBack.enabled, swims);
+            PlaceRoom(now);
 
             // A swimming pet has no contact shade on the floor.
             shade.enabled = !swims;
@@ -2226,6 +2242,33 @@ namespace BAIby.Character
                 healthBubble.Root.localPosition = new Vector3(Mathf.Clamp(ground + healthSide * aside, -reach, reach),
                     up - lower + Mathf.Sin(now * 1.8f) * .03f, 0);
             }
+        }
+
+        // The pen, cage or tank and the things that stand in the room, on its floor.
+        private void PlaceRoom(float now)
+        {
+            // The habitat's haze layer (a fish's cloudy water, a rabbit's scattered hay) eases towards its strength.
+            hazeShown = Mathf.MoveTowards(hazeShown, hazeTarget, Time.unscaledDeltaTime * .5f);
+            if (habitatBack.enabled)
+            {
+                var place = new Vector3(visibleWidth * -.02f, floorY, 0);
+                var size = new Vector3(pixelScale, pixelScale, 1);
+                habitatBack.transform.localPosition = place;
+                habitatBack.transform.localScale = size;
+                habitatFront.transform.localPosition = place;
+                habitatFront.transform.localScale = size;
+                foreach (var layer in new[] { habitatHaze, habitatCastle })
+                {
+                    layer.transform.localPosition = place;
+                    layer.transform.localScale = size;
+                }
+
+                habitatHaze.enabled = habitatHaze.sprite != null && hazeShown > .01f;
+                habitatHaze.color = new Color(1, 1, 1, hazeShown);
+            }
+
+            machines?.Place(now, visibleWidth, floorY, habitatBack.enabled, swimHeight > 0);
+            homeProps?.Place(visibleWidth, floorY, habitatBack.enabled, swimHeight > 0);
         }
 
         // The side view's sheets are in and the pet is a cat (CatWalk).

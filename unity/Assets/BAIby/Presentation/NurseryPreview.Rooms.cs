@@ -43,7 +43,8 @@ namespace BAIby.Presentation
             BuildMiniGamePanel();
             BuildTricksPanel();
             BuildLifeEventPanel();
-            remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder);
+            remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder,
+                ToggleTripReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,
                 (look, stage, rest) => nursery.PhotoSprite(ShownLook(look), stage, rest));
             wakePanel = new WakePanel(Tray("Wake Panel", false, 360), ShowHome, ConfirmWake, CompanionPortrait);
@@ -322,7 +323,8 @@ namespace BAIby.Presentation
             var awake = new List<HouseholdCompanion>();
             foreach (var other in household.Companions)
             {
-                if (!household.IsResting(other.Slot))
+                // (one that is out, or has its bag still to open, can't lie down now)
+                if (!household.IsResting(other.Slot) && !OnTrip(other.Slot))
                     awake.Add(other);
             }
 
@@ -336,7 +338,7 @@ namespace BAIby.Presentation
         {
             var waking = FindCompanion(wakeSlot);
             var resting = FindCompanion(restSlot);
-            if (waking == null || !waking.IsReadable || resting == null)
+            if (waking == null || !waking.IsReadable || resting == null || LeftMeanwhile(restSlot))
                 return;
 
             try

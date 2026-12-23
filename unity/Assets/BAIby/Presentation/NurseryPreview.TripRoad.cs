@@ -196,6 +196,43 @@ namespace BAIby.Presentation
             }
         }
 
+        // How long something still takes: a clock and the time on a butter chip, placed from its parent's right edge.
+        private sealed class TimeChip
+        {
+            private readonly RectTransform root;
+            private readonly Text label;
+            private readonly float height;
+
+            public bool Shown => root.gameObject.activeSelf;
+
+            public TimeChip(string objectName, Transform parent, float height, int size)
+            {
+                this.height = height;
+                root = Box(objectName, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var ground = Surface(root, Butter);
+                SoftShapes.Pill(ground);
+                Edge(ground, 3);
+                ArtAt(objectName + " Art", root, "Clock", new Vector2(0, 0.5f), new Vector2(height * 0.56f, 1), height * 0.63f);
+                label = Label(objectName + " Label", root, "", size, Ink, TextAnchor.MiddleLeft, new Vector2(height * 0.97f, 0), Vector2.one,
+                    Vector2.zero, FontStyle.Bold);
+                SetRole(label, TextRole.Heading);
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
+
+            // In the middle of its parent's height, or of a row at its top (`row` units high). Returns how much of the parent's
+            // right end it takes, nothing without words.
+            public float Show(string words, float right, float row = 0)
+            {
+                root.gameObject.SetActive(words != null);
+                if (words == null)
+                    return 0;
+                label.text = words;
+                var width = height * 0.97f + TextWidth(label) + height * 0.37f;
+                Place(root, new Vector2(1, row > 0 ? 1 : 0.5f), new Vector2(-right, row > 0 ? -(row - height) / 2 : 0), new Vector2(width, height));
+                return right + width + 14;
+            }
+        }
+
         // What a pet says: a white bubble, its tail towards the one who speaks.
         private sealed class SpeechBubble
         {
@@ -304,8 +341,7 @@ namespace BAIby.Presentation
             private readonly RoadScene road;
             private readonly TripBar bar;
             private readonly Text title;
-            private readonly RectTransform chip;
-            private readonly Text chipText;
+            private readonly TimeChip time;
             private readonly Image spot;
             private readonly GameObject unknown;
             private readonly RectTransform traveller;
@@ -340,15 +376,7 @@ namespace BAIby.Presentation
 
                 title = Label("Trip Title", sheet, "", 48, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(title, 32, 48);
-                chip = Box("Trip Time", sheet, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var ground = Surface(chip, Butter);
-                SoftShapes.Pill(ground);
-                Edge(ground, 3);
-                ArtAt("Trip Time Art", chip, "Clock", new Vector2(0, 0.5f), new Vector2(39, 1), 44);
-                chipText = Label("Trip Time Label", chip, "", 29, Ink, TextAnchor.MiddleLeft, new Vector2(68, 0), Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                SetRole(chipText, TextRole.Heading);
-                chipText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                time = new TimeChip("Trip Time", sheet, 70, 29);
 
                 // There and back again, on one line.
                 var line = Box("Trip Road Line", sheet, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -420,10 +448,8 @@ namespace BAIby.Presentation
                 var homeward = trip.Picked.HasValue || share > 0.5f;
                 bar.Show(pet.Name, game.TripLine(trip), game.household.Trips.HasGoldenBackpack(trip.Slot));
                 title.text = !trip.Left ? "All packed!" : homeward ? "Coming home" : "On the way";
-                chipText.text = trip.Left ? game.TimeLeft(trip) + " left" : ClockTime(game.household.TripClock(trip.Leaves));
-                var chipWidth = 68 + TextWidth(chipText) + 26;
-                PlaceFromTop(chip, 1, 1, 6, 76, -chipWidth, 0);
-                PlaceFromTop(title.rectTransform, 0, 1, 0, TitleRow, 0, chipWidth + 14);
+                var taken = time.Show(trip.Left ? game.TimeLeft(trip) + " left" : ClockTime(game.household.TripClock(trip.Leaves)), 0, TitleRow);
+                PlaceFromTop(title.rectTransform, 0, 1, 0, TitleRow, 0, taken);
 
                 // The place shows itself once the pet has been there, on this trip or an earlier one.
                 var known = homeward || game.household.Trips.Knows(stop.Place);
