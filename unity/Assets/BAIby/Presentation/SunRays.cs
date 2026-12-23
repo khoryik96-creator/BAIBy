@@ -3,14 +3,27 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Draws its Image as sunrays: wedges of its colour, every other one left out, around the middle of its rect and as long
-    // as half its width. Turning the rect turns the rays without drawing them again.
+    // Draws its Image as sunrays: wedges of its colour, every other one left out, or of many colours side by side, around the
+    // middle of its rect and as long as half its width. Turning the rect turns the rays without drawing them again.
     [RequireComponent(typeof(Image))]
     [DisallowMultipleComponent]
     public sealed class SunRays : BaseMeshEffect
     {
         private const int Rays = 20;
         private const float Feather = 1.4f;
+
+        // For rays of many colours, side by side all the way round; null for the Image's own colour.
+        private Color[] colours;
+
+        // Each colour in turn, `rays` in all, in place of the Image's colour; none to go back to it.
+        public void Set(int rays, params Color[] next)
+        {
+            colours = next.Length == 0 ? null : new Color[rays];
+            for (var i = 0; colours != null && i < rays; i++)
+                colours[i] = next[i % next.Length];
+            if (graphic != null)
+                graphic.SetVerticesDirty();
+        }
 
         public override void ModifyMesh(VertexHelper mesh)
         {
@@ -24,13 +37,14 @@ namespace BAIby.Presentation
             if (reach <= 0)
                 return;
 
-            Color32 colour = image.color;
-            var clear = colour;
-            clear.a = 0;
-            var half = Mathf.PI / (2 * Rays);
-            for (var i = 0; i < Rays; i++)
+            var count = colours?.Length ?? Rays;
+            var half = Mathf.PI / (colours == null ? 2 * count : count);
+            for (var i = 0; i < count; i++)
             {
-                var middle = 2 * Mathf.PI * i / Rays;
+                Color32 colour = colours == null ? image.color : colours[i];
+                var clear = colour;
+                clear.a = 0;
+                var middle = 2 * Mathf.PI * i / count;
                 var from = Toward(middle - half);
                 var to = Toward(middle + half);
                 var first = mesh.currentVertCount;

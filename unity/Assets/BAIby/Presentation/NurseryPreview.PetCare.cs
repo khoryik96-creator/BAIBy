@@ -46,7 +46,7 @@ namespace BAIby.Presentation
         // A photo catches the moment of the last care for this long, as for the baby.
         private const float PetMomentSeconds = 120;
 
-        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks }
+        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag }
 
         private PetPanel petPanel;
         private Button petRoutineButton;
@@ -147,7 +147,7 @@ namespace BAIby.Presentation
                 return;
 
             var previous = petPanel;
-            petPanel = companion.PetSession.HasCare || next == PetPanel.Decor ? next : PetPanel.Care;
+            petPanel = companion.PetSession.HasCare || next == PetPanel.Decor || next == PetPanel.Bag ? next : PetPanel.Care;
             if (previous == PetPanel.Decor && petPanel != PetPanel.Decor)
                 EndDecorPreview();
             if (petPanel == PetPanel.Journal)

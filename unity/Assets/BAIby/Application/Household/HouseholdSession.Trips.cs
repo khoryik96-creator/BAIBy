@@ -215,6 +215,14 @@ namespace BAIby.Application
                 AddGift(trip.Slot, trip.Gift, trip.PackedAt);
         }
 
+        // What the closed bag of a trip holds, so that its pictures can be painted ahead; null when no bag waits.
+        public TripBag PeekIntoBag()
+        {
+            var trip = trips.Current;
+            var pet = trip == null ? null : Find(trip.Slot)?.PetState;
+            return pet == null || !trip.IsHome ? null : trips.Open(pet.Name, pet.Stage, pet.Appearance).Bag;
+        }
+
         // Opens the bag of the pet that came home: its finds go on its shelf and its stars to the carer (outside the daily
         // cap), and the outing counts toward today's goals as the walk or the game it was. Null when there is no bag to open.
         public TripBag OpenBag()

@@ -26,6 +26,7 @@ namespace BAIby.Presentation
             };
 
             private readonly float unit;
+            private readonly (Vector2 At, float Lean, float Size)[] places;
             private readonly Image[] things = new Image[Places.Length];
             private readonly string[] shown = new string[Places.Length];
             private readonly float[] dropped = new float[Places.Length];
@@ -33,8 +34,11 @@ namespace BAIby.Presentation
             // Placed by its lower left corner.
             public RectTransform Root { get; }
 
-            public TripBagPicture(string objectName, Transform parent, Vector2 anchor, float width)
+            // `standing`: where its three things stand, when it is not a bag being packed.
+            public TripBagPicture(string objectName, Transform parent, Vector2 anchor, float width,
+                (Vector2 At, float Lean, float Size)[] standing = null)
             {
+                places = standing ?? Places;
                 unit = width / Wide;
                 Root = Box(objectName, parent, anchor, anchor, Vector2.zero, Vector2.zero);
                 Root.pivot = Vector2.zero;
@@ -42,7 +46,7 @@ namespace BAIby.Presentation
                 Part("Bag Back", "BagBack");
                 for (var i = 0; i < things.Length; i++)
                 {
-                    things[i] = ArtAt("Bag Thing " + i, Root, "Trips/Apple", Vector2.up, Places[i].At * unit, Places[i].Size * unit);
+                    things[i] = ArtAt("Bag Thing " + i, Root, "Trips/Apple", Vector2.up, places[i].At * unit, places[i].Size * unit);
                     things[i].enabled = false;
                 }
 
@@ -84,8 +88,8 @@ namespace BAIby.Presentation
                     // It falls a little too far, and settles.
                     var fall = age < 0.7f ? Mathf.Lerp(64, -5, age * age / 0.49f) : Mathf.Lerp(-5, 0, (age - 0.7f) / 0.3f);
                     var rect = things[i].rectTransform;
-                    rect.anchoredPosition = (Places[i].At + new Vector2(0, fall)) * unit;
-                    rect.localRotation = Quaternion.Euler(0, 0, Places[i].Lean + 14 * (1 - age));
+                    rect.anchoredPosition = (places[i].At + new Vector2(0, fall)) * unit;
+                    rect.localRotation = Quaternion.Euler(0, 0, places[i].Lean + 14 * (1 - age));
                     things[i].color = new Color(1, 1, 1, Mathf.Clamp01(age * 5));
                 }
             }

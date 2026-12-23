@@ -412,6 +412,23 @@ namespace BAIby.Character
             return Rect.MinMaxRect(rect.xMin - pad, rect.yMin - pad, rect.xMax + pad, rect.yMax + pad).Contains(screen);
         }
 
+        // Where the middle of the pet's walk about is, as a share of the visible width from the middle of the screen.
+        private const float HomeShare = -.02f;
+        private float? company;
+
+        // Where something begins that the interface stands on the floor beside the pet (its bag, a friend come to visit), as a
+        // share of the screen's width from the left; null when there is nothing. The pet keeps to the left of it.
+        public void StandLeftOf(float? share)
+        {
+            bool comes = share.HasValue && !company.HasValue;
+            company = share;
+            // It stands aside already when the room opens.
+            if (!comes || visitor != null || !VisitorEdge(out float edge, out _) || roamX <= edge)
+                return;
+            roamX = roamFrom = roamTo = Mathf.Max(edge, -WalkRange());
+            idleMove = IdleMove.None;
+        }
+
         // A tap on the floor: an awake pet that walks about trots over to that spot. False when it can't (asleep, busy,
         // swimming, or in a pen or cage).
         public bool WalkToward(Vector2 screen)
@@ -1984,7 +2001,7 @@ namespace BAIby.Character
 
             float scale = pixelScale * (float)RuntimeScale();
             float squash = 1 - .05f * eat + .03f * Mathf.Sin(pop * Mathf.PI);
-            float home = visibleWidth * -.02f;
+            float home = visibleWidth * HomeShare;
             float x = home + (swims ? 0 : roamX * visibleWidth);
             float ground = x;
             float lift = 0;
@@ -2993,16 +3010,27 @@ namespace BAIby.Character
         }
 
         // While a neighbourhood cat is coming in or settled: the furthest the pet's middle may go towards it (roamX, a share
-        // of the visible width from the middle), keeping the two cats apart, and the visitor's side (-1 left, 1 right).
+        // of the visible width from the middle), keeping the two cats apart, and the visitor's side (-1 left, 1 right). What
+        // the interface stands in the room (StandLeftOf) is kept clear of in the same way.
         private bool VisitorEdge(out float edge, out float visitorSide)
         {
             edge = visitorSide = 0;
-            if (visitor == null || !visitor.Settling || visibleWidth <= 0 || look == null)
+            bool calls = visitor != null && visitor.Settling;
+            if (!calls && !company.HasValue || visibleWidth <= 0 || look == null || swimHeight > 0)
                 return false;
-            visitorSide = visitor.Side;
             float front = PoseWidth() * pixelScale * (float)RuntimeScale() * .5f;
             float back = SideReady ? catWalk.StandLength * .5f * SideSize() / CatWalk.PixelsPerUnit : 0;
-            edge = visitorSide * (CatVisitor.SpotShare - (visitor.HalfLength + Mathf.Max(front, back)) / visibleWidth - .03f);
+            float half = Mathf.Max(front, back);
+            if (!calls)
+            {
+                // (the middle of its walk is a little to the left of the screen's)
+                visitorSide = 1;
+                edge = company.Value - .5f - HomeShare - half / visibleWidth - .01f;
+                return true;
+            }
+
+            visitorSide = visitor.Side;
+            edge = visitorSide * (CatVisitor.SpotShare - (visitor.HalfLength + half) / visibleWidth - .03f);
             return true;
         }
 

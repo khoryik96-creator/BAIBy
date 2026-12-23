@@ -92,7 +92,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Choose: return choice.Feedback;
                 case HouseholdView.PetAdoption: return petAdoption.Feedback;
                 // A shared sheet open in the pet's room shows its own message.
-                case HouseholdView.PetRoom: return petPanel == PetPanel.Care ? petStatus : null;
+                case HouseholdView.PetRoom: return petPanel == PetPanel.Care ? petStatus : petPanel == PetPanel.Bag ? homeBag.Feedback : null;
                 default: return null;
             }
         }

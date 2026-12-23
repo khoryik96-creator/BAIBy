@@ -380,6 +380,21 @@ namespace BAIby.Presentation
                 Content.anchoredPosition = Vector2.zero;
             }
 
+            // For a page that is read from its end upward.
+            public void ScrollToEnd()
+            {
+                glideTo = null;
+                Content.anchoredPosition = new Vector2(0, Mathf.Max(0, Content.rect.height - viewport.rect.height));
+            }
+
+            // Whether any of this part of the content is on screen, or about to be.
+            public bool InView(float top, float height)
+            {
+                const float near = 160;
+                var from = Content.anchoredPosition.y;
+                return top + height > from - near && top < from + viewport.rect.height + near;
+            }
+
             // Scrolls gently until this height of the content is at the top, or as near as the page's end allows.
             public void GlideTo(float top) => glideTo = top;
 

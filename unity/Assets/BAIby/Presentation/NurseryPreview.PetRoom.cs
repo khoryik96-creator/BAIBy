@@ -149,6 +149,15 @@ namespace BAIby.Presentation
             decorPreview = false;
             nursery.ResetPresentation();
             BuildPetVerbs(companion.PetState.Species);
+            // A pet that is back from a trip has its bag to show first; everything else waits until that is empty.
+            if (BagWaits(companion.Slot))
+            {
+                petStatus.text = string.Empty;
+                ShowHomeBag();
+                return;
+            }
+
+            message ??= TripTale(companion.Slot);
             var celebration = TakePetCelebrations(out var failure);
             // The first week's story line, once a day, when nothing else has to be said.
             if (message == null && celebration == null && TryStory(companion, out var story))
@@ -196,6 +205,15 @@ namespace BAIby.Presentation
             if (FindCompanion(petSlot)?.PetState == null || household.IsResting(petSlot))
             {
                 ShowHome();
+                return;
+            }
+
+            // (while its bag is still to be opened, a pet's news waits for the room's own words)
+            if (petPanel == PetPanel.Bag)
+            {
+                PaintPetRoom(null, keepStatus: true);
+                if (failure != null)
+                    ReportFailure(failure, "Your progress couldn't be saved. Please try again.");
                 return;
             }
 

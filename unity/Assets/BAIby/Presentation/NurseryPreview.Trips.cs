@@ -15,7 +15,7 @@ namespace BAIby.Presentation
     // household keeps the trip; the screens ask it once a second how far it is.
     public sealed partial class NurseryPreview
     {
-        private enum TripScreen { Pack, Way, Ask }
+        private enum TripScreen { Pack, Way, Ask, Prize, Place, Album }
 
         // Where a trip stands, for what changes on screen when it moves on.
         private enum TripStep { None, Packed, Out, Asking, Homeward, Home }
@@ -44,6 +44,11 @@ namespace BAIby.Presentation
             tripPack = new TripPack(this, new Page("Trip Pack", pageLayer, "Pack Feedback", TripPack.HeaderHeight));
             tripWay = new TripWay(this, pageLayer);
             tripAsk = new TripAsk(this, pageLayer);
+            prizeScreen = new PrizeScreen(this, pageLayer);
+            tripAlbum = new TripAlbum(this, new Page("Trip Album", pageLayer, "Trips Feedback", TripAlbum.HeaderHeight));
+            placePage = new PlacePage(this, new Page("Trip Place Page", pageLayer, "Place Feedback"));
+            cardView = new CardView(this, pageLayer);
+            homeBag = new HomeBag(this);
         }
 
         // Paints the pets on their way, the places and the postcards; needs a household for its pets.
@@ -92,6 +97,11 @@ namespace BAIby.Presentation
             tripPack.Root.SetActive(view == HouseholdView.Trip && tripScreen == TripScreen.Pack);
             tripWay.Root.SetActive(view == HouseholdView.Trip && tripScreen == TripScreen.Way);
             tripAsk.Root.SetActive(view == HouseholdView.Trip && tripScreen == TripScreen.Ask);
+            prizeScreen.Root.SetActive(view == HouseholdView.Trip && tripScreen == TripScreen.Prize);
+            var looking = view == HouseholdView.Trip && (tripScreen == TripScreen.Album || tripScreen == TripScreen.Place);
+            tripAlbum.Root.SetActive(looking && tripScreen == TripScreen.Album && cardShown == null);
+            placePage.Root.SetActive(looking && tripScreen == TripScreen.Place && cardShown == null);
+            cardView.Root.SetActive(looking && cardShown != null);
         }
 
         // Where a trip is now: a bag to pack, the pet on its way, its question, or its room with the bag to open.
@@ -102,11 +112,23 @@ namespace BAIby.Presentation
             if (trip == null)
                 ShowTripPack(null, null);
             else if (trip.IsHome)
-                OpenCompanion(trip.Slot);
+                OpenHomeBag();
             else if (trip.IsAsking(household.Now))
                 ShowTripAsk();
             else
                 ShowTripWay(false);
+        }
+
+        // The bag that is home, in its pet's room. A pet that rests has no room to open: its bag is opened at once.
+        private void OpenHomeBag()
+        {
+            var slot = household.Trip.Slot;
+            if (household.IsResting(slot))
+                OpenTheBag();
+            else if (view == HouseholdView.PetRoom && petSlot == slot)
+                ShowHomeBag();
+            else
+                OpenCompanion(slot);
         }
 
         // Back to where the trips were opened from.
@@ -117,12 +139,29 @@ namespace BAIby.Presentation
             ReturnTo(back);
         }
 
-        private void ShowTripAlbum(int tab)
-        {
-        }
-
         // The phone's Back key.
-        private void TripBack() => LeaveTrips();
+        private void TripBack()
+        {
+            switch (tripScreen)
+            {
+                case TripScreen.Prize:
+                    NextPrize();
+                    break;
+                case TripScreen.Album when cardShown != null:
+                case TripScreen.Place when cardShown != null:
+                    CloseCard();
+                    break;
+                case TripScreen.Album:
+                    CloseTripAlbum();
+                    break;
+                case TripScreen.Place:
+                    ShowTripAlbum(albumTab);
+                    break;
+                default:
+                    LeaveTrips();
+                    break;
+            }
+        }
 
         private Text TripFeedback()
         {
@@ -130,20 +169,26 @@ namespace BAIby.Presentation
             {
                 case TripScreen.Pack: return tripPack.Feedback;
                 case TripScreen.Way: return tripWay.Feedback;
+                case TripScreen.Prize: return prizeScreen.Feedback;
+                case TripScreen.Album: return tripAlbum.Feedback;
+                case TripScreen.Place: return placePage.Feedback;
                 default: return tripAsk.Feedback;
             }
         }
 
-        // Nothing else is said while a pet waits for an answer.
-        private bool TripTakesHints => tripScreen != TripScreen.Ask;
+        // Nothing else is said while a pet waits for an answer, or while its bag is being emptied.
+        private bool TripTakesHints => tripScreen != TripScreen.Ask && tripScreen != TripScreen.Prize;
 
-        private float TripHintTop => tripScreen == TripScreen.Pack ? TripPack.HeaderHeight : HeaderTop + HeaderRow + 20;
+        private float TripHintTop => tripScreen == TripScreen.Pack ? TripPack.HeaderHeight
+            : tripScreen == TripScreen.Album ? TripAlbum.HeaderHeight : HeaderTop + HeaderRow + 20;
 
         // Once a minute, for a page that was left open.
         private void RefreshTrips()
         {
             if (tripScreen == TripScreen.Pack)
                 tripPack.Show();
+            else if (tripScreen == TripScreen.Place)
+                placePage.ShowFoot();
         }
 
         // Packing ---------------------------------------------------------------------------------------------------------------
@@ -359,12 +404,20 @@ namespace BAIby.Presentation
             tripPack.Tick(delta);
             tripWay.Tick(delta);
             tripAsk.Tick(delta);
+            prizeScreen.Tick(delta);
+            tripAlbum.Tick();
+            placePage.Tick();
+            cardView.Tick();
+            homeBag.Tick(Time.unscaledTime);
+            if (!homeBag.Root.activeInHierarchy)
+                petStage.StandLeftOf(null);
             tripCheckIn -= delta;
             if (tripCheckIn > 0 || household == null)
                 return;
             tripCheckIn = 1;
             LetPicturesGo();
             FollowTrip();
+            TellOfTrip();
             if (view != HouseholdView.Trip || ShownTrip == null)
                 return;
             if (tripScreen == TripScreen.Way)
@@ -405,6 +458,8 @@ namespace BAIby.Presentation
                 return;
             if (view == HouseholdView.Trip && (tripScreen == TripScreen.Way || tripScreen == TripScreen.Ask))
                 FollowOnScreen();
+            else if (view == HouseholdView.Trip && tripScreen == TripScreen.Place)
+                placePage.ShowFoot();
         }
 
         // The trip has moved on under a screen that shows it.
@@ -416,7 +471,7 @@ namespace BAIby.Presentation
                     LeaveTrips();
                     break;
                 case TripStep.Home:
-                    OpenCompanion(household.Trip.Slot);
+                    OpenHomeBag();
                     break;
                 case TripStep.Asking when tripScreen != TripScreen.Ask:
                     Sfx("chime", 0.8f);
