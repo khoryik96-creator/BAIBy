@@ -104,7 +104,7 @@ namespace BAIby.Presentation
             UpdateTripThought(now);
 
             var face = default(Rect);
-            var show = wantedTile != null && !quiet && TryGetFace(out face);
+            var show = wantedTile != null && !quiet && !PetIsCross && TryGetFace(out face);
             if (feeling == null)
             {
                 if (!show)
@@ -114,6 +114,9 @@ namespace BAIby.Presentation
 
             feeling.gameObject.SetActive(show && PlaceFeeling(face, now));
         }
+
+        // A cross pet has a storm cloud where its thoughts would be, or is swatting at you.
+        private bool PetIsCross => view == HouseholdView.PetRoom && petStage != null && petStage.Feeling == BAIby.Character.PetFeeling.Angry;
 
         // The head of whoever is in the room, on screen (pixels). The drawings have room around them, so the head is a share
         // of the drawing's box rather than its top.

@@ -518,7 +518,7 @@ namespace BAIby.Character
         }
 
         // Awake and not in the middle of a care's little scene: free to be coached or called.
-        public bool IsFree => look != null && restBlend < .05f && Time.unscaledTime - cueStarted >= CueDuration;
+        public bool IsFree => look != null && restBlend < .05f && Time.unscaledTime - cueStarted >= CueDuration && !IsAnswering;
 
         // Being stroked: a contented purr (a soft shiver and a lean into the hand).
         public void Purr() => purrStarted = Time.unscaledTime;
@@ -695,7 +695,7 @@ namespace BAIby.Character
                 return;
             shade.enabled = false;
             feelings.Clear();
-            CancelSwat();
+            reactions.End();
             DropQueuedMove();
             EndRoutine();
             side = 0;
@@ -760,7 +760,7 @@ namespace BAIby.Character
             trust = 0;
             drowsy = grumpy = false;
             feelings?.Clear();
-            CancelSwat();
+            reactions?.End();
             // Nor does a move asked of another pet (a trick, a life-event choice still waiting).
             pendingTrick = null;
             pendingDogKind = null;
@@ -802,9 +802,15 @@ namespace BAIby.Character
         // A short body cue for a care action. A nap blends into the rest pose for a while.
         public void PlayCue(PetVerb verb)
         {
-            CancelSwat();
             cue = verb;
             cueStarted = Time.unscaledTime;
+            // Looking after a cross cat makes up with it: it breaks off its swats and calms down.
+            if (AngryCat)
+            {
+                reactions.Stop(cueStarted);
+                feelings.EndBy(cueStarted + .4f);
+            }
+
             // Put to bed just after a trick (or a shy pet's quiet rest): it lies down now, not when its wake (StayUp) is over.
             // A game while it is still up from one keeps it up until the game starts, then to its end (UpdateSideView).
             if (LiesDownFor(verb))
@@ -1028,59 +1034,156 @@ namespace BAIby.Character
         // A little "new arrival" pop, for adoption and the breed picker.
         public void PlayArrival() => arrived = Time.unscaledTime;
 
-        private readonly CatSwat swat = new CatSwat();
-        private SpriteRenderer swatPaw, swatArm;
+        // A cat that was tapped too often is cross for a moment and answers each tap (CatReactions), harder each time: it swats
+        // sitting down, stands up to swat, pounces, or wiggles and dashes at you. It begins with a swat or a bite (CatTap.Answer),
+        // with the other one of the two every other time, and goes on from there.
+        private static readonly CatReaction[] CrossAnswers =
+        {
+            CatReaction.SeatedTriple, CatReaction.StandingSix, CatReaction.HighPounce, CatReaction.WiggleDash,
+        };
+        private CatReactionShow reactions;
+        private int nextAnswer, swatMoods, biteMoods;
+        // The seconds it is still cross after an answer: a tap then gets the next one.
+        private const float StaysCross = 1.2f;
+        // An answer needs room: a cat this far from the middle (a share of the visible width) gives it towards the middle.
+        private const float AnswerRoom = .12f;
+
         private bool AngryCat => look != null && look.Species == Species.Cat && Feeling == PetFeeling.Angry;
 
-        // Taps during recoil are consumed too, without more hearts or a fresh angry timer.
-        public bool TrySwat(Vector2 tap) => TrySwat(tap, out _);
+        // A cat is in the middle of an answer: it minds nothing else on the screen...
+        public bool IsAnswering => reactions != null && reactions.Playing;
+        // ...until it sits down again: a tap on it then gets the next one.
+        public bool AnswersAgain => reactions != null && reactions.Ending(Time.unscaledTime);
 
-        // As TrySwat; `bit` is true when the cat bit at the tap instead of swatting (Annoy chose a biting mood).
-        public bool TrySwat(Vector2 tap, out bool bit)
+        // Tapped a few times in a row, a cat may soon have had enough: its answers are made ready meanwhile.
+        public void ExpectAnswer()
         {
-            bit = false;
-            if (!AngryCat)
-                return false;
-            boopStarted = followUntil = -100;
-            idleMove = IdleMove.None;
-            hopOnArrival = false;
-            EndRoutine();
-            var now = Time.unscaledTime;
-            if (wantsRest || restBlend >= .05f || now - feelings.Started > feelings.Length - .6f)
-                return true;
-            if (angerBites)
-            {
-                if (now - biteStarted >= BiteCooldown)
-                {
-                    biteStarted = now;
-                    bit = true;
-                }
-            }
-            else
-            {
-                swat.Start(now, TryGetScreenRect(out var rect) && tap.x < rect.center.x);
-            }
-
-            return true;
+            if (look != null && look.Species == Species.Cat)
+                reactions.Expect(FindReactionCat);
         }
 
-        // Tapped too often: the cat gets cross, and this time it swats or bites at each tap (CatTap.Answer).
+        // Tapped too often: the cat gets cross, and answers this tap and the next ones with swats, or bites first.
         public void Annoy(bool bites)
         {
-            angerBites = bites;
+            nextAnswer = bites ? 2 + biteMoods++ % 2 : swatMoods++ % 2;
             Feel(PetFeeling.Angry, 2.6f);
         }
 
-        private const float BiteCooldown = .8f;
-        private const float BiteLength = .42f;
-        private bool angerBites;
-        private float biteStarted = -100;
-
-        // A bite: a quick lunge at the finger, bigger and lower, then back (0 to 1 to 0 over BiteLength).
-        private float BiteLunge(float now)
+        // Whether a cross cat takes the tap; anyone else gets an ordinary one. `bite`: when it answers with a bite, how many
+        // seconds it takes until it has you, else null.
+        public bool TrySwat(Vector2 tap, out float? bite)
         {
-            var t = (now - biteStarted) / BiteLength;
-            return t <= 0 || t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI);
+            bite = null;
+            if (!AngryCat)
+                return false;
+            if (IsAnswering && !AnswersAgain || wantsRest || restBlend >= .05f)
+                return true;
+            var answer = CrossAnswers[nextAnswer];
+            float wait = 0;
+            if (IsAnswering)
+            {
+                wait = reactions.Follow(answer, Time.unscaledTime);
+                Feel(PetFeeling.Angry, wait + CatReactions.Whole(answer) + StaysCross);
+            }
+            else if (!Answer(answer, TryGetScreenRect(out var rect) && tap.x < rect.center.x))
+            {
+                return true;
+            }
+
+            nextAnswer = (nextAnswer + 1) % CrossAnswers.Length;
+            if (answer == CatReaction.HighPounce || answer == CatReaction.WiggleDash)
+                bite = wait + CatReactions.Hits(answer)[0];
+            return true;
+        }
+
+        // Too grumpy to play: it swats the wand away. False when it cannot (it is resting, or not a cat).
+        public bool SwatAway()
+        {
+            if (look == null || look.Species != Species.Cat || wantsRest || restBlend >= .05f)
+                return false;
+            return reactions.Playing || Answer(CatReaction.SeatedTriple, idleRandom.Next(2) == 0);
+        }
+
+        private bool Answer(CatReaction answer, bool toTheLeft)
+        {
+            boopStarted = perkStarted = purrStarted = followUntil = -100;
+            idleMove = IdleMove.None;
+            hopOnArrival = false;
+            EndRoutine();
+            if (Mathf.Abs(roamX) > AnswerRoom)
+                toTheLeft = roamX > 0;
+            ExpectAnswer();
+            // The drawings go to the left; the pet may be turned round (or just be turning: then it is round at once).
+            facingShown = facing;
+            if (!reactions.Play(answer, Time.unscaledTime, toTheLeft == facing < 0))
+                return false;
+            Feel(PetFeeling.Angry, CatReactions.Whole(answer) + StaysCross);
+            return true;
+        }
+
+        // Where the cats' faces lie in their portraits (CatReactionFaces), read once.
+        private static Dictionary<string, CatReactionFace.Marks> reactionFaces;
+
+        private static Dictionary<string, CatReactionFace.Marks> ReactionFaces()
+        {
+            if (reactionFaces != null)
+                return reactionFaces;
+            var asset = Resources.Load<TextAsset>(CatReactionFaces.Path);
+            try
+            {
+                reactionFaces = CatReactionFaces.Parse(asset != null ? asset.text : null);
+            }
+            catch (System.FormatException exception)
+            {
+                Debug.LogWarning("The cats' faces could not be read, so cross cats only look cross: " + exception.Message);
+                reactionFaces = new Dictionary<string, CatReactionFace.Marks>();
+            }
+            finally
+            {
+                if (asset != null)
+                    Resources.UnloadAsset(asset);
+            }
+
+            return reactionFaces;
+        }
+
+        // The cat in the room for its answers: its portrait without anything on, what it wears, and its colours.
+        private CatReactionShow.Cat FindReactionCat()
+        {
+            var layout = LayoutFor(look.Species);
+            if (layout == null || !HasDrawnArt(look))
+                return null;
+            try
+            {
+                var pose = PetLayout.PoseName(look.Stage, false);
+                var pixels = PaintPose(look.Undressed, layout, pose, false, true, out var width, out var height, out _, out var drawnFur);
+                var design = look.Breed == PetBreed.StreetCat ? StreetCats.MotionId(look.DrawnCoat) : look.Breed + "/" + look.DrawnCoat;
+                // (a coat without a grown-out drawing is the trimmed one, with a fringe that the reactions draw themselves)
+                var key = CatReactionFaces.Key(design, drawnFur ? look.Fur : CoatState.Neat, look.Stage);
+                System.Func<Tint, Tint> dye = null;
+                if (look.IsDyed)
+                {
+                    var colour = PetPalette.FallbackCoat(look.Coat);
+                    dye = tint =>
+                    {
+                        var (r, g, b) = PaletteDye.Dyed(tint.R, tint.G, tint.B, look.Breed, colour, furLight[look.Breed]);
+                        return new Tint(r, g, b, tint.A);
+                    };
+                }
+
+                var colours = CatReactionLook.For(design, dye);
+                if (colours == null || !ReactionFaces().TryGetValue(key, out var marks))
+                    return null;
+                return new CatReactionShow.Cat
+                {
+                    Portrait = pixels, Worn = WornAlone(look, layout, pose, pixels, width, height), Width = width, Height = height,
+                    Coat = (int)look.Fur, Young = look.Stage == PetStage.Young, Look = colours, Marks = marks,
+                };
+            }
+            finally
+            {
+                ReleaseBuildScratch();
+            }
         }
 
         // Tapped too often, but this cat likes it: it bats its yarn ball with you, the same side-view play as the wand
@@ -1095,74 +1198,6 @@ namespace BAIby.Character
             idleMove = IdleMove.None;
             PlayCue(PetVerb.Wand);
             return true;
-        }
-
-        private void CancelSwat()
-        {
-            swat.Cancel();
-            biteStarted = -100;
-            if (swatPaw != null)
-                swatPaw.enabled = swatArm.enabled = false;
-        }
-
-        // Prepare once per look using the same decoder and lifetime as the awake art.
-        private void PreparePaw(byte[] pixels, int width, int height)
-        {
-            const string path = "BAIby/CatMotion/Props/Swat";
-            if (!Exists(path))
-                return;
-            byte[] paw;
-            try
-            {
-                paw = ReadArt(path, 192, 192);
-            }
-            catch (System.InvalidOperationException error)
-            {
-                Debug.LogWarning(error.Message);
-                return;
-            }
-            var arm = CatSwat.MatchFur(paw, pixels, width, height);
-            if (swatPaw == null)
-            {
-                swatPaw = AddLayer(rig, "Cat swat", null, Color.white, 5);
-                swatArm = AddLayer(rig, "Cat foreleg", null, Color.white, 4);
-            }
-            swatArm.sprite = MakeSprite(arm, 64, 160, 1, "Cat foreleg", lookAssets);
-            swatArm.enabled = false;
-            swatPaw.sprite = MakeSprite(paw, 192, 192, 1, "Cat paw", lookAssets);
-            swatPaw.enabled = false;
-        }
-
-        // Keep the angry face and its accessories throughout the strike. The rig may
-        // be mirrored, so convert the screen side into the portrait's local space.
-        private void DrawSwat(float now)
-        {
-            if (swatPaw == null || swatPaw.sprite == null)
-                return;
-            var pose = swat.Sample(now);
-            SetAlpha(swatPaw, pose.Alpha);
-            SetAlpha(swatArm, pose.Alpha);
-            if (pose.Alpha <= 0)
-                return;
-
-            float sign = swat.Left == (rig.localScale.x < 0) ? 1 : -1;
-            float h = awakeDrawnShare * PoseHeight();
-            var wrist = new Vector3(sign * pose.X, pose.Y, 0) * h;
-            var elbow = new Vector3(sign * .085f, .107f, 0) * h;
-            var axis = wrist - elbow;
-            var arm = swatArm.transform;
-            arm.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(-axis.x, axis.y) * Mathf.Rad2Deg);
-            arm.localPosition = elbow - axis * .25f;
-            arm.localScale = new Vector3(.189f * h / swatArm.sprite.bounds.size.x,
-                1.25f * axis.magnitude / swatArm.sprite.bounds.size.y, 1);
-
-            // MakeSprite pivots at the floor. Rotate around the centre of the pad.
-            float width = h * pose.Width;
-            float scale = width / swatPaw.sprite.bounds.size.x;
-            var paw = swatPaw.transform;
-            paw.localRotation = Quaternion.Euler(0, 0, sign * pose.Angle);
-            paw.localPosition = wrist - paw.localRotation * new Vector3(0, width * .5f, 0);
-            paw.localScale = new Vector3(scale, scale, 1);
         }
 
         // A tap on the pet: a happy hop with a little head tilt (cosmetic).
@@ -1317,6 +1352,7 @@ namespace BAIby.Character
             awakeBody = new PetBody(awake);
             restBody = new PetBody(rest);
             feelings = new PetFeelings(rig);
+            reactions = new CatReactionShow(rig, 5);
             placeholder = SoftShape(false);
             habitatBack = AddLayer(transform, "Pet habitat back", null, Color.white, -6);
             habitatCastle = AddLayer(transform, "Pet habitat castle", null, Color.white, -5);
@@ -1494,8 +1530,6 @@ namespace BAIby.Character
             if (!resting && owner == lookAssets)
             {
                 artFacing = FacingOf(pixels, width, height);
-                if (key.Species == Species.Cat)
-                    PreparePaw(pixels, width, height);
                 // Where its face is, for the feeling stickers: the drawn eyes (Eyes.txt, or StickerFaces for a pose with
                 // no eye line), unless the procedural fringe grew the canvas. Set for every room pose, blinking or not,
                 // so a pet never borrows the last pet's face.
@@ -1585,8 +1619,7 @@ namespace BAIby.Character
                     PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, EyesOf(key, pose));
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                 {
-                    var wear = LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height);
-                    var accent = AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3));
+                    var (wear, accent) = DrawnWear(key, layout, pose, width, height);
                     DrawnPetArt.Wear(pixels, wear, accent);
                     if (faces != null)
                         foreach (var face in faces)
@@ -1607,6 +1640,24 @@ namespace BAIby.Character
             }
 
             return pixels;
+        }
+
+        // A look's collar, bandana or bow for a pose, and its colour.
+        private (byte[] Wear, AppearanceColor Accent) DrawnWear(Look key, PetLayout layout, string pose, int width, int height) =>
+            (LoadArt(DrawnPetArt.WearPath(key.Species, key.Breed, key.Accessory, pose), width, height),
+                AppearancePalette.OutfitAccent(key.Accent, layout.Reference.Region(3)));
+
+        // What a look wears in a drawn pose, alone on a clear picture; null when it wears nothing that shows.
+        private byte[] WornAlone(Look key, PetLayout layout, string pose, byte[] pixels, int width, int height)
+        {
+            if (key.Accessory == PetAccessory.None)
+                return null;
+            if (!HasDrawnWear(key, pose))
+                return PetTrips.IsPresent(key.Accessory) ? PresentFor(pixels, key, pose, width, height)?.Pixels : null;
+            var (wear, accent) = DrawnWear(key, layout, pose, width, height);
+            var alone = new byte[pixels.Length];
+            DrawnPetArt.Wear(alone, wear, accent);
+            return alone;
         }
 
         // How much of a pose's height is drawn: its highest opaque row over the picture's height (rows run from the bottom).
@@ -1712,16 +1763,22 @@ namespace BAIby.Character
             return dyed;
         }
 
-        // A present from a trip on a pose and on its faces (PetPresents): it goes round the neck or over the eyes. A grown-out
-        // drawing wears it as far from its own eyes as the trimmed one does.
-        private static void PutOnPresent(byte[] pixels, byte[][] faces, Look key, string pose, int width, int height)
+        // A present from a trip for a pose (PetPresents), alone on a clear picture: it goes round the neck or over the eyes. A
+        // grown-out drawing wears it as far from its own eyes as the trimmed one does. Null when there is no place for it.
+        private static Picture PresentFor(byte[] pixels, Look key, string pose, int width, int height)
         {
             var eyes = EyesOf(key, pose);
             var neck = TripArt.NeckOf(key.Species, key.Breed, key.DrawnCoat, pose);
             if (key.Fur != CoatState.Neat && neck != null)
                 neck = neck.Follow(EyesOf(key.Trimmed, pose), eyes);
-            var present = PetPresents.Draw(key.Accessory, new Picture(pixels, width, height, PixelRowOrder.BottomUp), TripArt.Presents,
+            return PetPresents.Draw(key.Accessory, new Picture(pixels, width, height, PixelRowOrder.BottomUp), TripArt.Presents,
                 neck, eyes ?? FishEye(key, pose, 2));
+        }
+
+        // Lays it on the pose and on its faces.
+        private static void PutOnPresent(byte[] pixels, byte[][] faces, Look key, string pose, int width, int height)
+        {
+            var present = PresentFor(pixels, key, pose, width, height);
             if (present == null)
                 return;
             new Picture(pixels, width, height, PixelRowOrder.BottomUp).Lay(present, present.All, 0, 0);
@@ -1906,7 +1963,14 @@ namespace BAIby.Character
             }
 
             float resting = Mathf.SmoothStep(0, 1, restBlend);
-            SetAlpha(awake, 1 - resting);
+            // A cat's reaction hides its portrait, and holds the pet still for it: what moves the drawing in the room (its
+            // breath, a tilt, a squash) comes back with the portrait.
+            reactions.Prepare();
+            if (!AngryCat || targetRest > 0)
+                reactions.Stop(now);
+            var (reacting, seated) = reactions.Shown(now);
+            float still = 1 - reacting;
+            SetAlpha(awake, (1 - resting) * seated);
             SetAlpha(rest, resting);
 
             float active = sinceCue < CueDuration ? Mathf.Sin(Mathf.Clamp01(sinceCue / CueDuration) * Mathf.PI) : 0;
@@ -1935,10 +1999,8 @@ namespace BAIby.Character
             float pop = Mathf.Clamp01(1 - (now - arrived) / .45f);
 
             // Idle life, only while awake and nothing else is playing.
-            // An angry cat stands its ground (and may swat at a tap) instead of wandering off.
+            // An angry cat stands its ground (and swats at a tap) instead of wandering off.
             bool angryCat = AngryCat;
-            if (!angryCat || targetRest > 0)
-                CancelSwat();
             bool busy = angryCat || sinceCue < CueDuration || resting > .05f || now - reunionStarted < 2f || now - binkyStarted < 4f;
             // A cat with its side view is on the go: it walks about more, does its own things where it is, and now and
             // then turns to look at you; it never bounces about on the spot like the front drawing does.
@@ -2176,9 +2238,8 @@ namespace BAIby.Character
                         if (angryCat)
                         {
                             hop = 0;
-                            var lunge = BiteLunge(now);
-                            feelWide += .035f * feel + .11f * lunge;
-                            feelTall -= .04f * feel - .08f * lunge;
+                            feelWide += .035f * feel;
+                            feelTall -= .04f * feel;
                             headTurn -= artFacing * 5f * feel;
                             break;
                         }
@@ -2225,7 +2286,7 @@ namespace BAIby.Character
             }
             if (sideShown > 0)
             {
-                SetAlpha(awake, (1 - resting) * (1 - sideShown));
+                SetAlpha(awake, (1 - resting) * (1 - sideShown) * seated);
                 SetAlpha(rest, resting * (1 - sideShown));
             }
 
@@ -2237,13 +2298,11 @@ namespace BAIby.Character
             // Drowsy: every few seconds the head drops as it nods off, then lifts again.
             if (drowsy && !swims)
                 headTurn -= artFacing * Mathf.Pow(Mathf.Max(0, Mathf.Sin(now * .8f)), 10) * 10f * (1 - resting);
-            rig.localRotation = Quaternion.Euler(0, 0, 1.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt));
-            rig.localScale = new Vector3(
-                idleFlip * turnScale * scale * (1 + closer + .02f * eat - .04f * idleStretch + feelWide),
-                scale * (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh + feelTall), 1);
-
-            if (angryCat)
-                DrawSwat(now);
+            rig.localRotation = Quaternion.Euler(0, 0, still * (1.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt)));
+            float wide = 1 + closer + .02f * eat - .04f * idleStretch + feelWide;
+            float tall = (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh + feelTall);
+            rig.localScale = new Vector3(idleFlip * turnScale * scale * Mathf.Lerp(1, wide, still), scale * Mathf.Lerp(1, tall, still), 1);
+            reactions.Show(now, (1 - resting) * (1 - sideShown));
 
             // Content squint: stroked, booped, purring or held. Excited sparkle: playing, a welcome, binkies or a happy hop.
             bool cued = sinceCue > .25f && sinceCue < CueDuration;
@@ -2258,13 +2317,13 @@ namespace BAIby.Character
                 ? new Vector2(restSprite.rect.width * .2f, restSprite.rect.height * .95f) / restSprite.pixelsPerUnit
                 : faceAt;
             feelings.Show(now, faceAt, span, restTop, resting > .9f, excited && resting < .05f,
-                resting < .05f && (now - purrStarted < 1.2f || (cued && cue == PetVerb.Pet)), swims);
+                resting < .05f && (now - purrStarted < 1.2f || (cued && cue == PetVerb.Pet)), swims, still);
             var bend = new PetBody.Bend
             {
-                Head = swims ? 0 : headTurn,
-                Lean = swims ? 0 : lean,
-                Feet = swims ? 0 : feet,
-                Breath = Mathf.Sin(now * 2.1f) * .022f,
+                Head = swims ? 0 : headTurn * still,
+                Lean = swims ? 0 : lean * still,
+                Feet = swims ? 0 : feet * still,
+                Breath = Mathf.Sin(now * 2.1f) * .022f * still,
                 Squish = stroked,
                 Ripple = swims ? .012f : 0,
                 RipplePhase = now * 5f,
@@ -2277,10 +2336,11 @@ namespace BAIby.Character
 
             PlaceRoom(now);
 
-            // A swimming pet has no contact shade on the floor.
+            // A swimming pet has no contact shade on the floor. A cat's leap or dash takes it along.
             shade.enabled = !swims;
-            float shadeWidth = PoseWidth() * scale * Mathf.Lerp(.78f, .62f, hop);
-            shade.transform.localPosition = new Vector3(ground, floorY - .03f, 0);
+            var leap = reactions.Moved(now) * scale;
+            float shadeWidth = PoseWidth() * scale * Mathf.Lerp(.78f, .62f, hop + leap.y / .32f);
+            shade.transform.localPosition = new Vector3(ground + (rig.localScale.x < 0 ? -leap.x : leap.x), floorY - .03f, 0);
             shade.transform.localScale = new Vector3(Mathf.Max(.4f, shadeWidth), .34f, 1);
 
             // The health bubble floats above the pet's head, a little lower when it rests, on the side its words leave free
@@ -3295,9 +3355,7 @@ namespace BAIby.Character
             foreach (var asset in lookAssets)
                 Destroy(asset);
             lookAssets.Clear();
-            CancelSwat();
-            if (swatPaw != null)
-                swatPaw.sprite = swatArm.sprite = null;
+            reactions?.Forget();
             awakeSprite = null;
             awakeDrawnShare = 0;
             restDrawn = Rect.zero;
@@ -3376,12 +3434,14 @@ namespace BAIby.Character
                 room.SetPetHeight(0);
             // Hiding the pet stops the side view's download; it starts again in OnEnable.
             catWalk?.Pause();
+            reactions?.End();
             SendVisitorHome();
         }
 
         private void OnDestroy()
         {
             catWalk?.Clear();
+            reactions?.Destroy();
             SendVisitorHome();
             awakeBody?.Destroy();
             restBody?.Destroy();
@@ -3437,6 +3497,9 @@ namespace BAIby.Character
 
                 return new Look(appearance.Species, appearance.Breed, coat, drawnCoat, accessory, appearance.AccessoryAccent, stage, fur);
             }
+
+            // The same look with nothing on.
+            public Look Undressed => new Look(Species, Breed, Coat, DrawnCoat, PetAccessory.None, Accent, Stage, Fur);
 
             // The same look with its coat trimmed.
             public Look Trimmed => new Look(Species, Breed, Coat, DrawnCoat, Accessory, Accent, Stage, CoatState.Neat);

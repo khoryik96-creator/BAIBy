@@ -12,6 +12,14 @@
     <Compile Include="../../unity/Assets/BAIby/Simulation/Care/*.cs" />
     <Compile Include="../../unity/Assets/BAIby/Simulation/Pets/*.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/Appearance/*.cs" />
-    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatSwat.cs" />
+    <!-- The cats' answers to too many taps: the parts that need no Unity. -->
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatTap.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactions.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionFace.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionFaces.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionLook.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionRig.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/PaintCanvas.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/PaintPath.cs" />
   </ItemGroup>
 </Project>

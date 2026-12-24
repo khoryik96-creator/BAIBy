@@ -29,21 +29,29 @@ namespace BAIby.Presentation
         private readonly System.Random tapRandom = BAIby.Character.Dice.New();
         private readonly List<(RectTransform Rect, float Born)> bites = new List<(RectTransform, float)>();
 
-        // A bite: "Chomp!" pops up where the finger was and fades (UpdateBites).
-        private void ShowBite(Vector2 screen)
+        // A bite: "Chomp!" pops up over the cat's head once it has the finger, and fades (UpdateBites).
+        private void ShowBite(Vector2 screen, float wait)
         {
             if (safeArea == null)
                 return;
-            var rect = Box("Bite", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-60, -20),
-                new Vector2(60, 20));
-            var word = Label("Chomp", rect, "Chomp!", 30, new Color(0.86f, 0.3f, 0.3f, 1), TextAnchor.MiddleCenter,
+            var rect = Box("Bite", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-110, -28),
+                new Vector2(110, 28));
+            var word = Label("Chomp", rect, "Chomp!", 38, new Color(0.86f, 0.3f, 0.3f, 1), TextAnchor.MiddleCenter,
                 Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
             word.raycastTarget = false;
             var outline = word.gameObject.AddComponent<UnityEngine.UI.Outline>();
             outline.effectColor = Color.white;
             outline.effectDistance = new Vector2(2, -2);
-            rect.anchoredPosition = HintLocal(screen) + new Vector2(0, 40);
-            bites.Add((rect, Time.unscaledTime));
+            // (its face is where it was tapped by then)
+            if (petStage.TryGetBodyScreenRect(out var pet))
+            {
+                rect.localRotation = Quaternion.Euler(0, 0, screen.x < pet.center.x ? 8 : -8);
+                screen = new Vector2((pet.center.x + screen.x) / 2, pet.yMax);
+            }
+
+            rect.anchoredPosition = HintLocal(screen) + new Vector2(0, 8);
+            rect.localScale = Vector3.zero;
+            bites.Add((rect, Time.unscaledTime + wait));
         }
 
         private void UpdateBites(float now)
@@ -52,7 +60,8 @@ namespace BAIby.Presentation
             {
                 var (rect, born) = bites[i];
                 var t = (now - born) / 0.9f;
-                if (rect == null || t >= 1)
+                // (a cat that is stopped on its way never gets there)
+                if (rect == null || t >= 1 || t < 0 && !petStage.IsAnswering)
                 {
                     if (rect != null)
                         Destroy(rect.gameObject);
@@ -60,6 +69,8 @@ namespace BAIby.Presentation
                     continue;
                 }
 
+                if (t < 0)
+                    continue;
                 // A quick pop, a small rise, then a fade.
                 rect.localScale = Vector3.one * (t < 0.15f ? 0.6f + t / 0.15f * 0.5f : 1.1f - Mathf.Min(0.1f, (t - 0.15f)));
                 rect.anchoredPosition += new Vector2(0, Time.unscaledDeltaTime * 30);
@@ -71,7 +82,10 @@ namespace BAIby.Presentation
                 }
             }
         }
+
         private const int BoopsTooMany = 6;
+        // From here on it may soon have had enough.
+        private const int BoopsPlenty = 3;
         private const float BoopWindow = 3.5f;
 
         private const float DragPixels = 18;
@@ -120,7 +134,8 @@ namespace BAIby.Presentation
             var now = Time.unscaledTime;
             if (Input.GetMouseButtonDown(0))
             {
-                petTouch = InOpenRoom(at);
+                // (a cat busy swatting at you minds nothing else, but a tap as it sits down again)
+                petTouch = InOpenRoom(at) && (!petStage.IsAnswering || petStage.AnswersAgain && petStage.IsOnPet(at));
                 if (!petTouch)
                     return;
                 // A visiting neighbourhood cat answers its own taps.
@@ -187,16 +202,18 @@ namespace BAIby.Presentation
             lastBoop = now;
             if (petTouchOnPet)
             {
-                if (petStage.TrySwat(at, out var bitAgain))
+                if (petStage.TrySwat(at, out var bitesAgain))
                 {
-                    if (bitAgain)
-                        ShowBite(at);
+                    if (bitesAgain.HasValue)
+                        ShowBite(at, bitesAgain.Value);
                     return;
                 }
 
                 boopTimes.Enqueue(now);
                 while (boopTimes.Count > 0 && now - boopTimes.Peek() > BoopWindow)
                     boopTimes.Dequeue();
+                if (boopTimes.Count >= BoopsPlenty)
+                    petStage.ExpectAnswer();
                 if (boopTimes.Count >= BoopsTooMany && petStage.Feeling == BAIby.Character.PetFeeling.None)
                 {
                     boopTimes.Clear();
@@ -218,8 +235,8 @@ namespace BAIby.Presentation
                         }
 
                         petStage.Annoy(answer == BAIby.Character.CatTapAnswer.Bite);
-                        if (petStage.TrySwat(at, out var bit) && bit)
-                            ShowBite(at);
+                        if (petStage.TrySwat(at, out var bite) && bite.HasValue)
+                            ShowBite(at, bite.Value);
                         return;
                     }
 
