@@ -13,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -37,6 +37,8 @@ namespace BAIby.Presentation
             IPlaytestUnlocks playtestUnlocks)
         {
             household = householdSession ?? throw new ArgumentNullException(nameof(householdSession));
+            if (QuickTrips)
+                household.TripHour = TimeSpan.FromSeconds(30);
             if (entitlements != null)
                 entitlements.Changed -= OnEntitlementsChanged;
             entitlements = ownedProducts;
@@ -59,7 +61,9 @@ namespace BAIby.Presentation
             }
 
             refreshIn = 60;
-            if (active != null)
+            MeetTrip();
+            // (the room of a pet that is out has nobody in it)
+            if (active != null && !PetIsOut(active.Slot))
                 launch = ShowCompanion(active, launch);
             else if (household.Companions.Count > 0)
                 ShowHome();
@@ -131,6 +135,7 @@ namespace BAIby.Presentation
             BuildShopPanel();
             BuildPremiumPanel();
             BuildWish();
+            BuildTrips();
             BuildMenu();
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, GoodbyePanel.Height), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
@@ -142,7 +147,7 @@ namespace BAIby.Presentation
         private Sprite RoomPicture(HouseholdCompanion companion)
         {
             var theme = ShownTheme(companion.State?.NurseryTheme ?? household.PetRoomTheme);
-            return Resources.Load<Sprite>("BAIby/Nursery/" + (NurseryVisuals.ThemeArtName(theme) ?? "Backdrop"));
+            return PackedPictures.Room(theme);
         }
 
         // Shows the chosen view's trays and hides the others. The nursery's own panels follow activePanel.
@@ -195,8 +200,9 @@ namespace BAIby.Presentation
                 switchFace.enabled = switchFace.sprite != null;
             }
 
-            // A new sound's chip takes the goals' place in the nursery until it is answered.
-            goalsChip.gameObject.SetActive(visible && !(view == HouseholdView.Nursery && session?.State?.HasPendingNewSound == true));
+            // A new sound's chip takes the goals' place in the nursery until it is answered; where a pet is out its name does.
+            goalsChip.gameObject.SetActive(visible && !(view == HouseholdView.Nursery && session?.State?.HasPendingNewSound == true) &&
+                !(view == HouseholdView.PetRoom && PetIsOut(petSlot)));
             ShowGoalsChip();
             var heading = view == HouseholdView.PetRoom ? petHead : careHead;
             if (heading != null && switchChip.transform.parent != heading)
@@ -205,8 +211,12 @@ namespace BAIby.Presentation
                 goalsChip.transform.SetParent(heading, false);
             }
 
-            homeDot.gameObject.SetActive(visible && AnotherNeedsAttention());
+            UpdateHomeDot();
         }
+
+        // Someone else needs something, or a pet on a trip has a question or a bag to open.
+        private void UpdateHomeDot() => homeDot.gameObject.SetActive(homeChip.gameObject.activeSelf &&
+            (AnotherNeedsAttention() || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
 
         private void ShowHome()
         {
@@ -372,6 +382,9 @@ namespace BAIby.Presentation
 
         private void ConfirmGoodbye()
         {
+            if (LeftMeanwhile(goodbyeSlot))
+                return;
+
             try
             {
                 household.SayGoodbye(goodbyeSlot);
@@ -435,7 +448,7 @@ namespace BAIby.Presentation
             for (var step = 1; step < companions.Count; step++)
             {
                 var candidate = companions[(start + step) % companions.Count];
-                if (candidate.IsReadable && !household.IsResting(candidate.Slot))
+                if (candidate.IsReadable && !household.IsResting(candidate.Slot) && !PetIsOut(candidate.Slot))
                     return candidate;
             }
 
@@ -450,7 +463,7 @@ namespace BAIby.Presentation
 
             foreach (var companion in household.Companions)
             {
-                if (companion != active && companion.IsReadable && !household.IsResting(companion.Slot) &&
+                if (companion != active && companion.IsReadable && !household.IsResting(companion.Slot) && !PetIsOut(companion.Slot) &&
                     companion.NeedsAttention)
                     return true;
             }
@@ -535,6 +548,7 @@ namespace BAIby.Presentation
             private readonly RectTransform playtestChip;
             private readonly RectTransform founderChip;
             private readonly Text founderBadge;
+            private readonly HomeTrip trip;
             private readonly TodayCard today;
             private readonly RectTransform full;
             private readonly Text fullDetail;
@@ -589,6 +603,7 @@ namespace BAIby.Presentation
                 founderBadge = Badge(founderChip, "Home founder badge", "Founder", Butter);
 
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                trip = new HomeTrip(game, content);
                 today = new TodayCard(content, game.ShowGoals);
 
                 // Every room taken: a quiet card that only informs, with a small way to more rooms behind the gate.
@@ -657,10 +672,17 @@ namespace BAIby.Presentation
                 TellRoom(household);
             }
 
-            public void Tick() => page.Tick();
+            public void Tick()
+            {
+                page.Tick();
+                trip.Tick(Time.unscaledDeltaTime);
+            }
+
+            // A pet has set off, is back or has a question: who is at home changes, and the page stays where it was scrolled to.
+            public void FollowTrip(HouseholdSession household) => Show(household, game.PlaytestOn, game.DeveloperModeOn, false);
 
             // Lays the page out for the household and returns the first of the family, for focus.
-            public Button Show(HouseholdSession household, bool playtestOn, bool developerMode)
+            public Button Show(HouseholdSession household, bool playtestOn, bool developerMode, bool fromTop = true)
             {
                 ShowProgress(household.Progress);
                 Clear();
@@ -671,9 +693,16 @@ namespace BAIby.Presentation
 
                 var awake = new List<HouseholdCompanion>();
                 var others = new List<HouseholdCompanion>();
+                HouseholdCompanion away = null;
                 foreach (var companion in household.Companions)
-                    (companion.IsReadable && !household.IsResting(companion.Slot) ? awake : others).Add(companion);
-                ShowResidents(awake);
+                {
+                    if (household.IsOut(companion.Slot) && companion.PetState != null)
+                        away = companion;
+                    else
+                        (companion.IsReadable && !household.IsResting(companion.Slot) ? awake : others).Add(companion);
+                }
+
+                ShowResidents(awake, away);
 
                 var y = TopPad + ChipSize + 42;
                 var x = 0f;
@@ -687,6 +716,13 @@ namespace BAIby.Presentation
                 }
 
                 y += x > 0 ? 54 + Gap : Gap - 4;
+
+                var travels = trip.Show();
+                if (travels)
+                {
+                    trip.Place(y);
+                    y += HomeTrip.Height + Px(4) + Gap;
+                }
 
                 Button first = null;
                 for (var i = 0; i < awake.Count; i += 2)
@@ -739,19 +775,23 @@ namespace BAIby.Presentation
                 {
                     foreach (var companion in awake)
                     {
+                        // (not in the middle of a trip)
+                        if (game.OnTrip(companion.Slot))
+                            continue;
                         Farewell(companion, y);
                         y += FarewellHeight + 2;
                     }
                 }
 
                 page.SetHeight(y);
-                page.ScrollToTop();
+                if (fromTop)
+                    page.ScrollToTop();
                 SettleText(content);
-                return first;
+                return first != null || !travels ? first : trip.Button;
             }
 
-            // Who lives here, in the longest words that fit on one line.
-            private void ShowResidents(IReadOnlyList<HouseholdCompanion> awake)
+            // Who lives here, or who is at home while a pet is out, in the longest words that fit on one line.
+            private void ShowResidents(IReadOnlyList<HouseholdCompanion> awake, HouseholdCompanion away)
             {
                 var names = new List<string>();
                 foreach (var companion in awake)
@@ -760,7 +800,9 @@ namespace BAIby.Presentation
                     : names.Count == 1 ? names[0]
                     : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
                 var phrases = names.Count == 0
-                    ? new[] { "Someone could live here soon" }
+                    ? new[] { away == null ? "Someone could live here soon" : away.Name + " is out exploring" }
+                    : away != null
+                        ? new[] { together + (names.Count == 1 ? " is home" : " are home"), together, $"{names.Count} little ones are home" }
                     : new[] { together + (names.Count == 1 ? " lives here" : " live here"), together, $"{names.Count} little ones live here" };
                 foreach (var phrase in phrases)
                 {

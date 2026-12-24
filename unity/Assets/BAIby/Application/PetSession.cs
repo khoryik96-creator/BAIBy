@@ -88,6 +88,29 @@ namespace BAIby.Application
             return update.BecameGrown;
         }
 
+        // Advances to the moment a trip leaves, which has passed: what comes after it is the trip (ComeHome).
+        public bool AdvanceTo(DateTimeOffset at)
+        {
+            Reached = NoSkills;
+            var update = Step(GetAdoptedPet(), at);
+            Reached = update.Reached;
+            if (update.State != State)
+                record.Commit(update.State);
+            return update.BecameGrown;
+        }
+
+        // A trip (PetTrips) from the last advance, the moment it left, until the pet is home, in one write. A trip already
+        // counted changes nothing. Returns whether the pet grew up on the way.
+        public bool ComeHome(DateTimeOffset home)
+        {
+            Reached = NoSkills;
+            var trip = simulation.Trip(GetAdoptedPet(), home);
+            Reached = trip.Reached;
+            if (trip.State != State)
+                record.Commit(trip.State);
+            return trip.BecameGrown;
+        }
+
         public bool CanUse(PetVerb verb) => State != null && simulation.CanUse(State, verb);
 
         // Time and care commit together in one write, as for the baby.
@@ -201,13 +224,15 @@ namespace BAIby.Application
             return step;
         }
 
-        private PetStep Step(PetState state)
+        private PetStep Step(PetState state) => Step(state, now());
+
+        private PetStep Step(PetState state, DateTimeOffset at)
         {
             // The feeder is a monthly plan that keeps itself filled: it is topped up before every catch-up.
             var helpers = CurrentHelpers;
             if (helpers.Feeder && state != null && PetSimulation.HasHelpers(state))
                 state = simulation.StockFeeder(state);
-            var step = simulation.Step(state, now(), helpers, helperEvents);
+            var step = simulation.Step(state, at, helpers, helperEvents);
             Trim();
             return step;
         }

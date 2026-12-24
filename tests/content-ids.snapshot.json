@@ -128,7 +128,8 @@
     "WalkOnTime": 37,
     "WalkLate": 38,
     "WalkExcused": 39,
-    "WalkOutsideWindow": 40
+    "WalkOutsideWindow": 40,
+    "TripHome": 41
   },
   "CareStyle": {
     "Standard": 0,
@@ -413,7 +414,16 @@
     "Collar": 1,
     "Bandana": 2,
     "Bow": 3,
-    "TankCastle": 4
+    "TankCastle": 4,
+    "Medal": 5,
+    "BellCollar": 6,
+    "Scarf": 7,
+    "WaterLily": 8,
+    "Sunglasses": 9,
+    "Garland": 10,
+    "LeafBow": 11,
+    "Pearls": 12,
+    "Crystal": 13
   },
   "PetBreed": {
     "DomesticShorthair": 100,
@@ -718,6 +728,34 @@
     "Friendly": 2,
     "Curious": 3,
     "Playful": 4
+  },
+  "TripCard": {
+    "First": 1,
+    "Second": 2,
+    "Friend": 3,
+    "BestFriends": 4,
+    "Lucky": 5
+  },
+  "TripPlace": {
+    "Park": 1,
+    "Farm": 2,
+    "Mountain": 3,
+    "Pond": 4,
+    "Seaside": 5,
+    "Island": 6,
+    "Wood": 7,
+    "Castle": 8,
+    "Cave": 9
+  },
+  "TripSnack": {
+    "Apple": 1,
+    "LunchBox": 2,
+    "Picnic": 3
+  },
+  "TripToy": {
+    "Ball": 1,
+    "Bucket": 2,
+    "Lantern": 3
   },
   "UpgradeItem": {
     "PresentBasket": 0,

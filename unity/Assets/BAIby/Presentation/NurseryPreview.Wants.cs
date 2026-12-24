@@ -24,7 +24,8 @@ namespace BAIby.Presentation
                     face.Heart.SetActive(wanted);
             }
 
-            if (!wanting)
+            // (a pet that is just back, or has a friend over, has something else on its mind)
+            if (!wanting || petPanel == PetPanel.Bag || petPanel == PetPanel.Visit)
                 return;
             var local = household.PetNow(companion.Slot).ToOffset(companion.PetState.Care.Offset);
             if (storiesShown.Add("want:" + companion.AdoptedAt.UtcTicks + ":" + PetWants.StretchOf(local)))

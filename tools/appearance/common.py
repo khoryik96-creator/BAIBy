@@ -13,7 +13,7 @@ from PIL import Image
 REPO = Path(__file__).resolve().parents[2]
 BABY_DIR = REPO / "unity" / "Assets" / "Resources" / "BAIby" / "Baby"
 OUT_DIR = BABY_DIR / "Appearance"
-BACKDROP = REPO / "unity" / "Assets" / "Resources" / "BAIby" / "Nursery" / "Backdrop.png"
+BACKDROP = REPO / "tools" / "rooms" / "source" / "Backdrop.png"
 
 POSES = ["Newborn", "NewbornRest", "Sitter", "SitterRest",
          "Crawler", "CrawlerRest", "Walker", "WalkerRest"]

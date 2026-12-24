@@ -101,6 +101,7 @@ namespace BAIby.Presentation
                 askedFace.Art.rectTransform.localScale = Vector3.one * (1 + 0.06f * (0.5f + 0.5f * Mathf.Sin(now * (wantedUrgent ? 6f : 3.5f))));
             careTabBar?.Pulse(now);
             petTabBar?.Pulse(now);
+            UpdateTripThought(now);
 
             var face = default(Rect);
             var show = wantedTile != null && !quiet && TryGetFace(out face);
@@ -134,13 +135,16 @@ namespace BAIby.Presentation
             return true;
         }
 
-        // The highest the tail's tip may go: the bubble keeps below the header and the note under it.
-        private float FeelingCeiling()
+        // The highest the tail's tip may go.
+        private float FeelingCeiling() => RoomCeiling() - FeelingTail - FeelingHeight;
+
+        // A bubble keeps below the header and the note under it.
+        private float RoomCeiling()
         {
             var over = HeaderTop + ((RectTransform)header.transform).rect.height;
             if (reminderHintSince >= 0)
                 over = TopHintTop() + TopHintHeight - 6;
-            return safeArea.rect.yMax - over - 24 - FeelingTail - FeelingHeight;
+            return safeArea.rect.yMax - over - 24;
         }
 
         // Above the head, on the side with more room, and kept on screen; beside the face where the header would push it down onto
@@ -304,7 +308,7 @@ namespace BAIby.Presentation
 
         private void UpdateSleepZs(float now)
         {
-            var state = view == HouseholdView.PetRoom && petPanel == PetPanel.Care ? FindCompanion(petSlot)?.PetState : null;
+            var state = view == HouseholdView.PetRoom && RoomSlot() >= 0 ? FindCompanion(petSlot)?.PetState : null;
             // A tired pet that is up (woken for a trick) is not asleep.
             var asleep = state != null && state.Species != Species.Fish &&
                 (household.IsResting(petSlot) || IsSleepy(state) && petStage != null && petStage.Resting);
@@ -342,10 +346,13 @@ namespace BAIby.Presentation
             }
         }
 
-        // The tile that helps turns yellow and its picture breathes; in another tab, that tab wears a dot.
+        // The tile that helps turns yellow and its picture breathes; in another tab, that tab wears a dot. With nothing wanted a
+        // trip that has something to tell, or that nobody has ever been on, has the dot.
         private void MarkWantedTile(Button tile)
         {
-            var dot = tile != null && TabOf(tile) != roomTab ? TabOf(tile) : (RoomTab?)null;
+            var calls = tile == null && view == HouseholdView.PetRoom && TripTileShown && (TripCalls || tripWished && household.Trips.Trips == 0)
+                ? petTripButton : tile;
+            var dot = calls != null && TabOf(calls) != roomTab ? TabOf(calls) : (RoomTab?)null;
             careTabBar?.SetDot(view == HouseholdView.PetRoom ? null : dot);
             petTabBar?.SetDot(view == HouseholdView.PetRoom ? dot : null);
             var next = tile == null ? null : tile.GetComponent<TileFace>();

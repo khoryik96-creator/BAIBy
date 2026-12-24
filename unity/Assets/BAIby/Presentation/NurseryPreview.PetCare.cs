@@ -46,7 +46,7 @@ namespace BAIby.Presentation
         // A photo catches the moment of the last care for this long, as for the baby.
         private const float PetMomentSeconds = 120;
 
-        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks }
+        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag, Presents, Visit }
 
         private PetPanel petPanel;
         private Button petRoutineButton;
@@ -78,6 +78,10 @@ namespace BAIby.Presentation
             Tab(petTricksButton, RoomTab.Grow);
             petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "WishCapsule", () => ShowWish());
             Tab(petWishButton, RoomTab.Play);
+            petTripButton = CareTile("Pet trip", petVerbArea, "Trip", "Trips/Backpack", OpenTrip);
+            Tab(petTripButton, RoomTab.Play);
+            petPresentsButton = CareTile("Pet presents", petVerbArea, "Presents", "Present", OpenPresents);
+            Tab(petPresentsButton, RoomTab.Style);
             Tab(petUpgradesButton, RoomTab.Grow);
             Tab(petArcadeButton, RoomTab.Play);
             Tab(petGrowthButton, RoomTab.Grow);
@@ -147,7 +151,8 @@ namespace BAIby.Presentation
                 return;
 
             var previous = petPanel;
-            petPanel = companion.PetSession.HasCare || next == PetPanel.Decor ? next : PetPanel.Care;
+            petPanel = companion.PetSession.HasCare || next == PetPanel.Decor || next == PetPanel.Bag || next == PetPanel.Presents ||
+                next == PetPanel.Visit ? next : PetPanel.Care;
             if (previous == PetPanel.Decor && petPanel != PetPanel.Decor)
                 EndDecorPreview();
             if (petPanel == PetPanel.Journal)
@@ -155,6 +160,8 @@ namespace BAIby.Presentation
                     entry => PetPhoto(companion.PetState, entry));
             if (petPanel == PetPanel.Vet && previous != PetPanel.Vet)
                 petVetText = null;
+            if (petPanel == PetPanel.Presents)
+                presentsPanel.Show(companion.PetState);
             PaintPetRoom(null, keepStatus: true);
 
             switch (petPanel)
@@ -176,17 +183,25 @@ namespace BAIby.Presentation
                     break;
                 case PetPanel.Decor:
                     var pet = companion.PetState;
-                    decor.Layout(true, household.PetCatalog.Get(pet.Species).Accessories.Count > 1);
+                    // (a pet that is out can't change its clothes)
+                    decor.Layout(true, !PetIsOut(petSlot) && household.PetCatalog.Get(pet.Species).Accessories.Count > 1);
                     ApplyPetRoomTheme();
                     petWearDraft = pet.Appearance;
                     decor.ShowWear(pet.Appearance, Owned);
                     decor.ChoiceFor(household.PetRoomTheme).Select();
+                    break;
+                case PetPanel.Presents:
+                    presentsPanel.Close.Select();
+                    break;
+                case PetPanel.Visit:
+                    visit.Go.Select();
                     break;
                 default:
                     var focus = previous switch
                     {
                         PetPanel.Growth or PetPanel.Journal => petGrowthButton,
                         PetPanel.Decor => petDecorButton,
+                        PetPanel.Presents => petPresentsButton,
                         PetPanel.Tricks => petTricksButton,
                         PetPanel.Routine => petRoutineButton,
                         PetPanel.Vet when petHealthButton != null && petHealthButton.gameObject.activeSelf &&

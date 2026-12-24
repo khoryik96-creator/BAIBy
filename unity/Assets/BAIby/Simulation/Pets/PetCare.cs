@@ -173,6 +173,107 @@ namespace BAIby.Simulation.Pets
                 isGrown && !state.IsGrown, Reached(state, step));
         }
 
+        // How much Comfort (or play, or exercise: the need a good time answers) a pet comes home from a trip with, at least.
+        private const double HomeComfort = 90;
+
+        // A trip (PetTrips) from the state's checkpoint until `home`: advance to the moment it leaves first. The needs hold
+        // while it is out, except that it gets hungry as usual down to what the packed snack keeps it at. It comes home
+        // glad: its favourite game played, calmed if it was cross, and as much closer to its people as that game makes it.
+        public PetStep Trip(PetState state, DateTimeOffset home)
+        {
+            state = Seeded(state);
+            if (home <= state.TimeCheckpoint)
+                return new PetStep(state, false);
+            // A record from before the ledger excuses the whole gap anyway.
+            if (state.Care.AwaitingAnchor)
+                return Advance(state, home);
+
+            var grown = false;
+            var reached = new List<MotorSkill>();
+            PetState Keep(PetStep step)
+            {
+                grown |= step.BecameGrown;
+                reached.AddRange(step.Reached);
+                return step.State;
+            }
+
+            // Trips leave after breakfast and are home by seven, so the care day only ends on the way when the clock's time
+            // zone moved: that day closes with nothing missed, and the outing goes on into the next.
+            var dayEnd = CareRules.DayEnd(state.Care, care);
+            if (home.UtcTicks >= dayEnd)
+            {
+                state = Keep(Out(state, new DateTimeOffset(dayEnd - 1, TimeSpan.Zero).ToOffset(home.Offset)));
+                state = Keep(Advance(state, new DateTimeOffset(dayEnd, TimeSpan.Zero).ToOffset(home.Offset)));
+            }
+
+            state = Keep(home.UtcTicks < CareRules.DayEnd(state.Care, care) ? Out(state, home) : Advance(state, home));
+            return new PetStep(BackFromTrip(state), grown, reached);
+        }
+
+        // The hours out, within one care day.
+        private PetStep Out(PetState state, DateTimeOffset until)
+        {
+            if (until <= state.TimeCheckpoint)
+                return new PetStep(state, false);
+
+            var growth = Growth(state);
+            var fullnessPerHour = Rates(state).Fullness;
+            var start = Values(state);
+            var packed = state.With(care: CareRules.ApplyCare(state.Care, CareTags.None, double.NaN, care));
+            BabyNeeds.Values NeedsAt(long at)
+            {
+                var needs = start;
+                var hours = (at - state.TimeCheckpoint.UtcTicks) / (double)TimeSpan.TicksPerHour;
+                needs.Satiety = Math.Max(care.AwayHoldLevel, start.Satiety - fullnessPerHour * hours);
+                return needs;
+            }
+
+            CareRecord RecordAt(DateTimeOffset at) => CareRules.Trip(packed.Care, at, care);
+
+            var step = growth.Real(Subject(packed), until, at =>
+                (RecordAt(new DateTimeOffset(at, TimeSpan.Zero).ToOffset(until.Offset)), NeedsAt(at), state.Bond));
+            var record = RecordAt(until);
+            var held = NeedsAt(until.UtcTicks);
+            if (step.ResampleAtEnd)
+                step.Draft.Sample = growth.SampleNow(held, record, state.Bond, step.Draft.Engagement, until.UtcTicks);
+            var elapsed = until - state.TimeCheckpoint;
+            var age = elapsed >= PetState.MaxAge - state.Age ? PetState.MaxAge : state.Age + elapsed;
+            var isGrown = state.IsGrown || age >= catalog.Get(state.Species).GrownAge;
+            var after = state.With(timeCheckpoint: until, age: age, meters: Meters(state, held), isGrown: isGrown, care: record,
+                development: step.Draft.Build(), milestones: step.Stage);
+            var together = new BondStep { Bond = state.Bond, Record = state.Bonding };
+            return new PetStep(after.With(journal: Chronicle(state, after, step, together, true)), isGrown && !state.IsGrown,
+                Reached(state, step));
+        }
+
+        // What an outing leaves a pet with: the credit of its favourite game (PetWants), without its cost.
+        private PetState BackFromTrip(PetState state)
+        {
+            var profile = Profile(state);
+            var verb = PetWants.Favourites(state.Species)[0];
+            var game = catalog.Get(state.Species).FindVerb(verb);
+            var values = Values(state);
+            values.Comfort = Math.Max(values.Comfort, HomeComfort);
+            var record = CareConsequences.AfterCare(state.Care, CareTags.Comfort, Snapshot(values), care);
+            var bonded = BondRules.Gain(state.Bond, state.Bonding, record.CareDay, game.Bond, bond);
+            var developed = Growth(state).AfterCare(Subject(state),
+                new BabyGrowth.CareKind(profile.KindOf(verb, false), profile.CategoryOf(verb), false, false, false), record, values,
+                BondRules.RhythmBonus(state.Bonding, bond), BondRules.CuriosityOf(state.Bonding, bond),
+                bond.TemperamentEngagement, bonus =>
+                {
+                    if (bonus > 0)
+                        bonded = BondRules.Gain(bonded.Bond, bonded.Record, record.CareDay, bonus, bond);
+                    return bonded.Bond;
+                });
+            var bonding = BondRules.Tally(bonded.Record, record.CareDay, false, true, false, false, developed.Kind);
+            var young = !state.IsGrown;
+            return state.With(meters: Meters(state, values), bond: bonded.Bond,
+                highestBond: Math.Max(state.HighestBond, bonded.Bond),
+                liveliness: young ? Personality(state.Liveliness + game.Lively) : state.Liveliness,
+                boldness: young ? Personality(state.Boldness + game.Bold) : state.Boldness, care: record,
+                development: developed.Record, bonding: bonding);
+        }
+
         // Fills the auto-feeder to its full stock. Free: not care, no credit, nothing else moves.
         public PetState StockFeeder(PetState state)
         {

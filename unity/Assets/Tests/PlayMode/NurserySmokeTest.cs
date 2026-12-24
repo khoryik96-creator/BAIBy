@@ -6,6 +6,8 @@ using BAIby.Application;
 using BAIby.Bootstrap;
 using BAIby.Character;
 using BAIby.Presentation;
+using BAIby.Simulation;
+using BAIby.Simulation.Pets;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -1825,6 +1827,109 @@ namespace BAIby.Tests
                 Tap(view.gameObject, "Home card Biscuit");
             Tap(view.gameObject, "Pet decor");
             Assert.That(Coat(), Is.EqualTo("Black coat"), "it stays on");
+        }
+
+        // A pet's trip on a fake clock, through the real buttons: three goals open the garden and with it the trips. With an apple
+        // and a ball packed the pet leaves at once; its room waits without it; halfway it asks one thing, also after the app was
+        // closed; and home again its bag holds the postcard its answer chose, which the album keeps.
+        [UnityTest]
+        public IEnumerator PetTripAsksOnTheWayAndBringsAPostcardHome()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            // A day whose three goals a dog's morning meets: its walk, breakfast, a game and a brush.
+            bool Suits(DateTimeOffset at) => ProgressRules.GoalsFor(PetCareDays.DayNumber(at)).All(goal =>
+                goal.Kind == GoalKind.OnTime || goal.Kind == GoalKind.Play || goal.Kind == GoalKind.Tidy);
+            var day = new DateTimeOffset(2026, 3, 2, 0, 0, 0, TimeSpan.Zero);
+            while (!Suits(day))
+                day = day.AddDays(1);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = day.AddDays(-3).AddHours(9);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Mixed breed");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
+            Tap(view.gameObject, "Adopt pet");
+            if (IsOpen(view.gameObject, "Close road"))
+                Tap(view.gameObject, "Close road");
+            Assert.That(IsOpen(view.gameObject, "Pet trip"), Is.False, "trips come with the garden");
+
+            clock = day.AddHours(7).AddMinutes(10);
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Home card Biscuit");
+            foreach (var care in new[] { "Pet care Walk", "Pet care Feed", "Pet care Fetch", "Pet care Brush" })
+                Tap(view.gameObject, care);
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Menu Journey");
+            Tap(view.gameObject, "Home Page Tab");
+            view.GetComponentsInChildren<Button>().Single(room => room.name == DreamHome.Name(HomeArea.Garden)).onClick.Invoke();
+            Tap(view.gameObject, "See it");
+            Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
+
+            // The bag: the snack is how far, the ball the road to the park.
+            Tap(view.gameObject, "Pet trip");
+            Assert.That(IsOpen(view.gameObject, "Trip Pack"), Is.True);
+            Assert.That(Child<Button>(view.gameObject, "Off you go").GetComponentInChildren<Text>().text, Is.EqualTo("Pack a snack and a toy"));
+            Tap(view.gameObject, "Off you go");
+            Assert.That(IsOpen(view.gameObject, "Trip Pack"), Is.True, "an empty bag goes nowhere");
+            Tap(view.gameObject, "Pack Apple");
+            Tap(view.gameObject, "Pack Ball");
+            Tap(view.gameObject, "Off you go");
+            Assert.That(IsOpen(view.gameObject, "Trip Way"), Is.True, "Biscuit is on the way");
+
+            Tap(view.gameObject, "Trip home");
+            Assert.That(IsOpen(view.gameObject, "Home Panel"), Is.True);
+            Assert.That(Child<Button>(view.gameObject, "Look at the trip").GetComponentsInChildren<Text>().Any(text => text.text.Contains("Biscuit")),
+                Is.True, "Home tells who is out");
+            view.SendMessage("OpenCompanion", 2);
+            Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
+            Assert.That(Child<Button>(view.gameObject, "Pet care Feed").GetComponent<CanvasGroup>().alpha, Is.EqualTo(0f), "nobody is home to feed");
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet awake artwork").gameObject.activeInHierarchy, Is.False);
+
+            // Closed on the way and opened when half the time is over.
+            UnityEngine.Object.Destroy(view.gameObject);
+            yield return null;
+            clock = clock.AddMinutes(65);
+            view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, IsOpen(view.gameObject, "Home Panel") ? "Look at the trip" : "Pet trip");
+            Assert.That(IsOpen(view.gameObject, "Trip Ask"), Is.True, "Biscuit asks one thing");
+            Tap(view.gameObject, "Trip choice 2");
+            Assert.That(IsOpen(view.gameObject, "Trip Way"), Is.True, "and goes on");
+            Tap(view.gameObject, "Trip home");
+
+            // Two hours after it left it is home, with its bag still to open.
+            clock = clock.AddMinutes(60);
+            view.SendMessage("OnApplicationFocus", true);
+            Tap(view.gameObject, "Look at the trip");
+            Assert.That(IsOpen(view.gameObject, "Trip Bag Panel"), Is.True);
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet awake artwork").gameObject.activeInHierarchy, Is.True, "Biscuit is back");
+            Tap(view.gameObject, "Open the bag");
+            Assert.That(IsOpen(view.gameObject, "Trip Prize"), Is.True);
+            for (var prize = 0; prize < 6 && IsOpen(view.gameObject, "Trip Prize"); prize++)
+            {
+                yield return new WaitForSecondsRealtime(0.5f);
+                Tap(view.gameObject, "Trip prize next");
+            }
+
+            Assert.That(IsOpen(view.gameObject, "Trip Place Page"), Is.True, "the page of the place it was at");
+            Tap(view.gameObject, "Back to map");
+            Assert.That(IsOpen(view.gameObject, "Trip Album"), Is.True);
+            Tap(view.gameObject, "Trips Postcards Tab");
+            Tap(view.gameObject, "Card Park Second");
+            Assert.That(IsOpen(view.gameObject, "Close postcard"), Is.True, "the postcard of the second answer");
+            Tap(view.gameObject, "Close postcard");
+            Assert.That(IsOpen(view.gameObject, "Card Park First"), Is.False, "the other one is still to come");
         }
 
         // Ring markers shown for active helpers.

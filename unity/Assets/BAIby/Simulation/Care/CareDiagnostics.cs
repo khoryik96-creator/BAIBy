@@ -48,6 +48,7 @@ namespace BAIby.Simulation
         WalkLate = 38,
         WalkExcused = 39,
         WalkOutsideWindow = 40,
+        TripHome = 41,
     }
 
     // Developer read-outs of the care ledger. Never shown to players.
@@ -98,6 +99,7 @@ namespace BAIby.Simulation
                 case CareReason.WalkLate: return "walk late";
                 case CareReason.WalkExcused: return "walk excused";
                 case CareReason.WalkOutsideWindow: return "walk outside a walk window";
+                case CareReason.TripHome: return "home from a trip";
                 default: throw new ArgumentOutOfRangeException(nameof(reason));
             }
         }

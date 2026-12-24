@@ -29,7 +29,7 @@ namespace BAIby.Presentation
 
         private static bool IsPage(HouseholdView view) =>
             view == HouseholdView.Home || view == HouseholdView.Badges || view == HouseholdView.Wish || view == HouseholdView.Shop ||
-            view == HouseholdView.Premium;
+            view == HouseholdView.Premium || view == HouseholdView.Trip;
 
         // Sheets that open over whatever was on screen: a room or a page.
         private static bool IsSheet(HouseholdView view)
@@ -118,6 +118,8 @@ namespace BAIby.Presentation
                 from = journeyReturn;
             else if (from == HouseholdView.Wish)
                 from = wishReturn;
+            else if (from == HouseholdView.Trip)
+                from = tripReturn;
             return from == HouseholdView.Nursery || from == HouseholdView.PetRoom ? from : HouseholdView.Home;
         }
 
@@ -125,9 +127,9 @@ namespace BAIby.Presentation
         private void ApplyPages()
         {
             var page = PageShown(HouseholdView.Home) ? 0 : PageShown(HouseholdView.Badges) ? 1 : PageShown(HouseholdView.Wish) ? 2
-                : PageShown(HouseholdView.Shop) ? 3 : PageShown(HouseholdView.Premium) ? 4 : -1;
-            // Choosing pets to wish for and finding them fill the screen, and the grown-ups' shop is not a child's to wander in
-            // and out of; before anyone lives here there is nowhere else to go.
+                : PageShown(HouseholdView.Shop) ? 3 : PageShown(HouseholdView.Premium) ? 4 : PageShown(HouseholdView.Trip) ? 5 : -1;
+            // Choosing pets to wish for and finding them fill the screen, as trips do, and the grown-ups' shop is not a child's
+            // to wander in and out of; before anyone lives here there is nowhere else to go.
             var inMenu = page >= 0 && page < 4 && !(page == 2 && wishMode != WishMode.Home) && household != null &&
                 household.Companions.Count > 0;
             menuRoot.SetActive(inMenu);
@@ -138,11 +140,13 @@ namespace BAIby.Presentation
             UpdateMenuDots();
         }
 
-        // A dot on the Journey while a badge or a room of the dream home is ready, and on Wish while a free wish waits.
+        // A dot on Home while a pet on a trip has a question or a bag to open, on the Journey while a badge or a room of the dream
+        // home is ready, and on Wish while a free wish waits.
         private void UpdateMenuDots()
         {
             if (menu == null || household == null)
                 return;
+            menu.SetDot(0, TripCalls && !PageShown(HouseholdView.Home));
             menu.SetDot(1, Journey.Claimable(household.Journey) > 0 || household.HomeBuildable.HasValue);
             menu.SetDot(2, household.FreeWishes > 0);
         }
@@ -213,10 +217,25 @@ namespace BAIby.Presentation
         {
             private readonly Rect box;
             private readonly float head;
+            private readonly Vector3 eye;
 
             public Sprite Sprite { get; }
 
-            public PetPicture(Sprite sprite, Rect box, float head) => (Sprite, this.box, this.head) = (sprite, box, head);
+            public PetPicture(Sprite sprite, Rect box, float head, Vector3 eye) => (Sprite, this.box, this.head, this.eye) = (sprite, box, head, eye);
+
+            // The part of the picture the pet fills, and how far across that its head is; a head to the right looks there.
+            public Rect Box => box;
+            public float Head => box.width > 0 ? Mathf.Clamp01((head - box.xMin) / box.width) : 0.5f;
+            public bool LooksRight => Head > 0.5f;
+
+            // The size of the pet itself when it is as large as fits.
+            public Vector2 Fit(float width, float height)
+            {
+                if (Sprite == null || box.width <= 0 || box.height <= 0)
+                    return Vector2.zero;
+                var size = Vector2.Scale(Sprite.rect.size, box.size);
+                return size * Mathf.Min(width / size.x, height / size.y);
+            }
 
             // As large as fits a width and a height, its feet in the middle of the given point of the image's anchor.
             public void Stand(Image image, Vector2 feet, float width, float height)
@@ -236,9 +255,12 @@ namespace BAIby.Presentation
             public (Vector2 Focus, float Zoom) Face()
             {
                 var size = Sprite.rect.size;
-                var side = Mathf.Min(box.height * size.y * 0.66f, box.width * size.x);
+                // A fish's face is round its one eye, which looks ahead.
+                var fish = eye.z > 0;
+                var side = fish ? eye.z * size.x * 3.2f : Mathf.Min(box.height * size.y * 0.66f, box.width * size.x);
                 var square = new Vector2(side / size.x, side / size.y);
-                var corner = new Vector2(head - square.x / 2, box.yMax + square.y * 0.07f - square.y);
+                var corner = fish ? new Vector2(eye.x - square.x * 0.62f, eye.y - square.y * 0.56f)
+                    : new Vector2(head - square.x / 2, box.yMax + square.y * 0.07f - square.y);
                 return (new Vector2(Mathf.Clamp01(corner.x / Mathf.Max(0.001f, 1 - square.x)),
                     Mathf.Clamp01(corner.y / Mathf.Max(0.001f, 1 - square.y))), Mathf.Max(1, Mathf.Min(size.x, size.y) / side));
             }
@@ -246,8 +268,8 @@ namespace BAIby.Presentation
 
         private PetPicture PictureOf(Sprite portrait)
         {
-            var (box, head) = petStage.PortraitBox(portrait);
-            return new PetPicture(portrait, box, head);
+            var (box, head, eye) = petStage.PortraitBox(portrait);
+            return new PetPicture(portrait, box, head, eye);
         }
 
         // Someone's face on a round chip, cut from their portrait.
@@ -326,6 +348,8 @@ namespace BAIby.Presentation
                 Content = Box("Content", viewport, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-StackWidth / 2, -1200),
                     new Vector2(StackWidth / 2, 0));
                 Content.pivot = new Vector2(0.5f, 1);
+                // (moving the pivot moved it down)
+                Content.anchoredPosition = Vector2.zero;
                 var scroll = Root.AddComponent<ScrollRect>();
                 scroll.viewport = viewport;
                 scroll.content = Content;
@@ -376,6 +400,21 @@ namespace BAIby.Presentation
             {
                 glideTo = null;
                 Content.anchoredPosition = Vector2.zero;
+            }
+
+            // For a page that is read from its end upward: down to its end, or as far as leaves this height of the content in view.
+            public void ScrollToEnd(float top)
+            {
+                glideTo = null;
+                Content.anchoredPosition = new Vector2(0, Mathf.Max(0, Mathf.Min(top, Content.rect.height - viewport.rect.height)));
+            }
+
+            // Whether any of this part of the content is on screen, or about to be.
+            public bool InView(float top, float height)
+            {
+                const float near = 160;
+                var from = Content.anchoredPosition.y;
+                return top + height > from - near && top < from + viewport.rect.height + near;
             }
 
             // Scrolls gently until this height of the content is at the top, or as near as the page's end allows.

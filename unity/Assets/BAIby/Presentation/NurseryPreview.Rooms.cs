@@ -43,7 +43,8 @@ namespace BAIby.Presentation
             BuildMiniGamePanel();
             BuildTricksPanel();
             BuildLifeEventPanel();
-            remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder);
+            remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder,
+                ToggleTripReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,
                 (look, stage, rest) => nursery.PhotoSprite(ShownLook(look), stage, rest));
             wakePanel = new WakePanel(Tray("Wake Panel", false, 360), ShowHome, ConfirmWake, CompanionPortrait);
@@ -83,6 +84,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Wish:
                     return wishMode == WishMode.Shortlist ? wishPicker.Feedback
                         : wishMode == WishMode.Reveal ? wishReveal.Line : wishHome.Feedback;
+                case HouseholdView.Trip: return TripFeedback();
                 case HouseholdView.Upgrades: return upgradesPanel.Feedback;
                 case HouseholdView.Badges: return journeyPanel.Feedback;
                 case HouseholdView.Premium: return premiumPanel.Feedback;
@@ -91,7 +93,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Choose: return choice.Feedback;
                 case HouseholdView.PetAdoption: return petAdoption.Feedback;
                 // A shared sheet open in the pet's room shows its own message.
-                case HouseholdView.PetRoom: return petPanel == PetPanel.Care ? petStatus : null;
+                case HouseholdView.PetRoom:
+                    return petPanel == PetPanel.Care ? petStatus : petPanel == PetPanel.Bag ? homeBag.Feedback
+                        : petPanel == PetPanel.Visit ? visit.Feedback : null;
                 default: return null;
             }
         }
@@ -321,7 +325,8 @@ namespace BAIby.Presentation
             var awake = new List<HouseholdCompanion>();
             foreach (var other in household.Companions)
             {
-                if (!household.IsResting(other.Slot))
+                // (one that is out, or has its bag still to open, can't lie down now)
+                if (!household.IsResting(other.Slot) && !OnTrip(other.Slot))
                     awake.Add(other);
             }
 
@@ -335,7 +340,7 @@ namespace BAIby.Presentation
         {
             var waking = FindCompanion(wakeSlot);
             var resting = FindCompanion(restSlot);
-            if (waking == null || !waking.IsReadable || resting == null)
+            if (waking == null || !waking.IsReadable || resting == null || LeftMeanwhile(restSlot))
                 return;
 
             try

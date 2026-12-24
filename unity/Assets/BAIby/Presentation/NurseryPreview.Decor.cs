@@ -143,6 +143,7 @@ namespace BAIby.Presentation
             {
                 decorPreview = true;
                 petStage.Show(next, household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
+                petStage.FaceYou();
                 decor.ShowWear(next, Owned);
                 decor.Feedback.text = CosmeticCatalog.LockedLine(locked);
                 return;
@@ -160,6 +161,7 @@ namespace BAIby.Presentation
 
             decorPreview = false;
             petStage.Show(ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
+            petStage.FaceYou();
             decor.ShowWear(next, Owned);
             decor.Feedback.text = string.Empty;
         }
@@ -260,7 +262,7 @@ namespace BAIby.Presentation
             {
                 case PetAccessory.None: return look.Species == Species.Fish ? "No castle" : "Nothing on";
                 case PetAccessory.TankCastle: return "Tank castle";
-                default: return look.Accessory.ToString();
+                default: return PetTrips.Name(look.Accessory);
             }
         }
 
@@ -383,7 +385,7 @@ namespace BAIby.Presentation
             {
                 if (look == null)
                     return;
-                var wearLocked = look.Accessory != PetAccessory.None &&
+                var wearLocked = look.Accessory != PetAccessory.None && !PetTrips.IsPresent(look.Accessory) &&
                     !owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, look.Accessory));
                 var portrait = Portrait?.Invoke(look);
                 wearPicture.Show(WearName(look), portrait, null, wearLocked);

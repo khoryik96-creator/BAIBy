@@ -81,6 +81,7 @@ namespace BAIby.Presentation
             shopPanel.Tick();
             premiumPanel.Tick();
             UpdateWish();
+            UpdateTrips();
             if (Input.GetKeyDown(KeyCode.Escape) && !CloseGoalOverlays())
                 GoBack();
 
@@ -146,6 +147,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Wish:
                     WishBack();
                     break;
+                case HouseholdView.Trip:
+                    TripBack();
+                    break;
                 case HouseholdView.Shop:
                     CloseShop();
                     break;
@@ -161,7 +165,9 @@ namespace BAIby.Presentation
                         break;
                     if (petPanel == PetPanel.Tricks)
                         tricksPanel.Finish();
-                    if (petPanel != PetPanel.Care)
+                    if (petPanel == PetPanel.Visit)
+                        LeaveVisit();
+                    else if (petPanel != PetPanel.Care)
                         ShowPetPanel(petPanel == PetPanel.Journal ? PetPanel.Growth : PetPanel.Care);
                     break;
                 default:
@@ -260,6 +266,9 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Wish when wishMode == WishMode.Home:
                     RefreshWishHome();
+                    break;
+                case HouseholdView.Trip:
+                    RefreshTrips();
                     break;
                 case HouseholdView.Badges:
                     ShowBadges();

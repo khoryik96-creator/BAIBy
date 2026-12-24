@@ -9,6 +9,7 @@ BAIby is a virtual baby raising game. The Android and iOS restart focuses on a c
 - [Nursery playtest checklist](docs/playtest.md)
 - [Interface style](docs/interface-style.md)
 - [Pet Wish gacha (proposal)](docs/gacha.md)
+- [Pet trips](docs/pet-trips.md)
 - [Original browser prototype](legacy/BAIby_v5.3.html) — download and open locally in a browser.
 
 Run the browser baseline and assembly checks with Node.js 22 using `node --test tests/*.test.mjs`.
@@ -54,6 +55,6 @@ dotnet run --project tests/Simulation/SimulationChecks.csproj --configuration Re
 dotnet run --project tests/Appearance/AppearanceChecks.csproj --configuration Release
 ```
 
-The baby's look comes from region maps and hair and headwear overlays generated from the pose illustrations. Regenerate them with the tool in [tools/appearance](tools/appearance), which also renders preview sheets for review (`build.py --only-hats PomBeanie,SunHat` redraws just the named hats). The cat's art and its neck wear come from [tools/pets](tools/pets), and the premium room themes (Cloud nursery, Starlight, Golden hour) are recoloured from the Sage nursery by [tools/rooms/build.py](tools/rooms/build.py) (`--preview` writes a contact sheet). The look packs, room themes, cat wear and Founder pack are listed in [monetization](docs/monetization.md#looks-and-rooms-built-in-m2b); [the playtest](docs/playtest.md#looks-and-rooms-monetization-m2b) shows how to see each one with `?dev=1` or `?ent=`.
+The baby's look comes from region maps and hair and headwear overlays generated from the pose illustrations. Regenerate them with the tool in [tools/appearance](tools/appearance), which also renders preview sheets for review (`build.py --only-hats PomBeanie,SunHat` redraws just the named hats). The cat's art and its neck wear come from [tools/pets](tools/pets), and the rooms' paintings are packed for the game by [tools/rooms/build.py](tools/rooms/build.py). The look packs, room themes, cat wear and Founder pack are listed in [monetization](docs/monetization.md#looks-and-rooms-built-in-m2b); [the playtest](docs/playtest.md#looks-and-rooms-monetization-m2b) shows how to see each one with `?dev=1` or `?ent=`.
 
 The character and milestone timing are for playtesting. The nursery uses layered 2D artwork, with awake and sleeping chibi poses for each developmental stage. The local adapter uses Unity PlayerPrefs with a previous valid payload for recovery. Verify persistence on each target before beta.

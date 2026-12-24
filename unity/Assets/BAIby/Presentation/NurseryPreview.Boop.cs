@@ -80,7 +80,7 @@ namespace BAIby.Presentation
         private void UpdateBoop()
         {
             var baby = view == HouseholdView.Nursery && session?.State != null;
-            var pet = view == HouseholdView.PetRoom && petPanel == PetPanel.Care && FindCompanion(petSlot)?.PetState != null;
+            var pet = view == HouseholdView.PetRoom && RoomSlot() >= 0 && FindCompanion(petSlot)?.PetState != null;
             if (pet)
             {
                 UpdatePetTouch();

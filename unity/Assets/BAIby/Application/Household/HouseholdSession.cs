@@ -80,7 +80,7 @@ namespace BAIby.Application
     // capped advance: needs decay for at most the cap, while age counts the whole rest, as after any absence,
     // so milestones reached meanwhile are celebrated on waking. Resting is computed at runtime and never
     // saved into records.
-    public sealed class HouseholdSession
+    public sealed partial class HouseholdSession
     {
         private readonly BabySimulation simulation;
         private readonly PetSimulation pets;
@@ -361,7 +361,7 @@ namespace BAIby.Application
         {
             var profile = ProfileOf(slot);
             var state = Find(slot)?.PetState;
-            if (profile == null || state == null || !OwnsTrick(trick))
+            if (profile == null || state == null || !OwnsTrick(trick) || IsAway(slot))
                 return null;
             var result = profile.Train(state.Species, trick, good, TrainingDay(slot));
             if (result == null)
@@ -612,7 +612,7 @@ namespace BAIby.Application
         public LifeEvent TodaysLifeEvent(int slot)
         {
             var companion = Find(slot);
-            if (companion == null || (companion.PetState == null && companion.State == null) || IsResting(slot))
+            if (companion == null || (companion.PetState == null && companion.State == null) || IsResting(slot) || IsAway(slot))
                 return null;
             var day = PetCareDays.DayNumber(PetNow(slot));
             var record = TraitsOf(slot);
@@ -1284,7 +1284,7 @@ namespace BAIby.Application
             verb = PetVerb.Feed;
             var companion = Find(slot);
             var state = companion?.PetState;
-            if (state?.Care == null || IsResting(slot))
+            if (state?.Care == null || IsResting(slot) || IsAway(slot))
                 return false;
             var local = PetNow(slot).ToOffset(state.Care.Offset);
             if (!PetWants.TryWant(state.Species, companion.AdoptedAt.UtcTicks, local, out verb, PersonalityOf(slot)))
@@ -1303,19 +1303,15 @@ namespace BAIby.Application
             var at = PetNow(slot);
             var stretch = PetWants.StretchOf(at.ToOffset(state.Care.Offset));
             var hadMet = wantsMet.TryGetValue(slot, out var before);
-            var giftsBefore = new List<GiftRecord>(gifts);
             wantsMet[slot] = stretch;
-            gift = PetWants.GiftFor(state.Species, companion.AdoptedAt.UtcTicks, stretch);
-            if (gift != PetGift.None)
-            {
-                gifts.Add(new GiftRecord(slot, gift, at.UtcTicks));
-                if (gifts.Count > PetWants.MaxGifts)
-                    gifts.RemoveAt(0);
-            }
-
+            var brought = PetWants.GiftFor(state.Species, companion.AdoptedAt.UtcTicks, stretch);
             try
             {
-                WriteManifest();
+                SaveTrips(() =>
+                {
+                    if (brought != PetGift.None)
+                        AddGift(slot, brought, at.UtcTicks);
+                });
             }
             catch
             {
@@ -1323,11 +1319,10 @@ namespace BAIby.Application
                     wantsMet[slot] = before;
                 else
                     wantsMet.Remove(slot);
-                gifts.Clear();
-                gifts.AddRange(giftsBefore);
                 throw;
             }
 
+            gift = brought;
             return true;
         }
 
@@ -1363,7 +1358,7 @@ namespace BAIby.Application
         {
             var companion = Find(slot);
             var breed = companion?.PetState?.Appearance.Breed;
-            if (breed == null || !CoatCare.CanTrim(breed.Value, TrimmedAt(slot), PetNow(slot)))
+            if (breed == null || IsAway(slot) || !CoatCare.CanTrim(breed.Value, TrimmedAt(slot), PetNow(slot)))
                 return false;
             var had = trims.TryGetValue(slot, out var before);
             trims[slot] = PetNow(slot).UtcTicks;
@@ -1546,21 +1541,29 @@ namespace BAIby.Application
         }
 
         // The reminders the household's picked moments ask for from now: every readable, awake companion with a care
-        // record (resting ones are paused), planned 48 hours ahead (ReminderPlanner).
+        // record (resting ones are paused), planned 48 hours ahead (ReminderPlanner). From the moment a pet sets off on a trip
+        // it is planned for as it will be when it is home, and its coming home is a reminder of its own when a grown-up asked
+        // for one.
         public IReadOnlyList<Reminder> PlanReminders(DateTimeOffset now)
         {
-            if (reminderMoments.Count == 0)
+            if (reminderMoments.Count == 0 && !tripReminder)
                 return Array.Empty<Reminder>();
+            var trip = trips.Current;
+            var home = HomeAgain();
             var list = new List<ReminderCompanion>();
             foreach (var companion in companions)
             {
-                if (!companion.IsReadable || IsResting(companion.Slot))
-                    continue;
                 var care = companion.IsPet ? companion.PetState?.Care : companion.State?.Care;
-                if (care != null && !string.IsNullOrWhiteSpace(companion.Name))
-                    list.Add(new ReminderCompanion(companion.Name, care));
+                if (!companion.IsReadable || IsResting(companion.Slot) || care == null || string.IsNullOrWhiteSpace(companion.Name))
+                    continue;
+                var travels = home?.Care != null && companion.Slot == trip.Slot;
+                if (!travels || !trip.Left)
+                    list.Add(new ReminderCompanion(companion.Name, care, travels ? TripClock(trip.Leaves) : (DateTimeOffset?)null));
+                if (travels)
+                    list.Add(new ReminderCompanion(companion.Name, home.Care, TripClock(trip.Leaves), TripClock(trip.Home)));
             }
-            return ReminderPlanner.Plan(now, list, reminderMoments);
+            return ReminderPlanner.Plan(now, list, reminderMoments,
+                tripReminder && home != null ? Reminder.HomeAgain(TripClock(trip.Home), home.Name) : null);
         }
 
         public void SetTalkTyping(bool on)
@@ -1701,6 +1704,8 @@ namespace BAIby.Application
             pets.Catalog.ValidateChoice(appearance);
             if (!CosmeticCatalog.CanWear(null, appearance, entitlements))
                 throw new InvalidOperationException("This accessory is part of a pack the household doesn't own.");
+            if (PetTrips.IsPresent(appearance.Accessory) && !trips.HasPresent(appearance.Accessory))
+                throw new InvalidOperationException("This is a present from a friend the household hasn't met yet.");
             if (IsFull)
                 throw new InvalidOperationException("The household is full.");
 
@@ -1781,9 +1786,15 @@ namespace BAIby.Application
             return outcome;
         }
 
-        // Away mode for a pet: up to 14 days, free. Any care brings the pet back to normal.
-        public PetCareOutcome StartPetAway(int slot, TimeSpan duration) =>
-            PetAction(slot, session => (PetCue.Content, session.StartAway(duration)));
+        // Away mode for a pet: up to 14 days, free. Any care brings the pet back to normal. A trip packed for tomorrow is
+        // called off: nobody would be there to see it leave.
+        public PetCareOutcome StartPetAway(int slot, TimeSpan duration)
+        {
+            var companion = AwakePet(slot);
+            if (trips.Current?.Slot == companion.Slot)
+                UnpackTrip();
+            return PetAction(slot, session => (PetCue.Content, session.StartAway(duration)));
+        }
 
         public PetCareOutcome EndPetAway(int slot) => PetAction(slot, session => (PetCue.Content, session.EndAway()));
 
@@ -1810,12 +1821,16 @@ namespace BAIby.Application
                 throw new InvalidOperationException("This colour is bought in the Star Shop.");
             if (!CosmeticCatalog.CanWear(current, appearance, entitlements))
                 throw new InvalidOperationException("This accessory is part of a pack the household doesn't own.");
+            if (PetTrips.IsPresent(appearance.Accessory) && appearance.Accessory != current.Accessory && !trips.HasPresent(appearance.Accessory))
+                throw new InvalidOperationException("This is a present from a friend the household hasn't met yet.");
             companion.PetSession.SetAppearance(appearance);
         }
 
-        // Playtest shortcut, like the nursery's Preview next day.
+        // Playtest shortcut, like the nursery's Preview next day. A trip is over by then.
         public PetCareOutcome AdvancePetPreview(int slot, TimeSpan elapsed)
         {
+            if (trips.Current?.Slot == slot)
+                trips = trips.WithCurrent(trips.Current.OverBy(now().UtcTicks));
             var companion = AwakePet(slot);
             var species = companion.PetState.Species;
             var before = RecordFor(species);
@@ -1872,11 +1887,12 @@ namespace BAIby.Application
             return added;
         }
 
-        // The pet's state advanced to now without any write, for Home's minute tick.
+        // The pet's state advanced to now without any write, for Home's minute tick. A pet that is out is shown as it was
+        // when it left.
         public PetState PreviewPetState(int slot)
         {
             var state = Find(slot)?.PetState;
-            if (state == null || IsResting(slot))
+            if (state == null || IsResting(slot) || IsAway(slot))
                 return state;
 
             return pets.Step(state, now(), Helpers).State;
@@ -1912,8 +1928,11 @@ namespace BAIby.Application
             friends.Remove(slot);
             wantsMet.Remove(slot);
             gifts.RemoveAll(gift => gift.Slot == slot);
+            trips = trips.Without(slot);
         }
 
+        // A pet that is home and awake. Its trip is moved on to now first, so care after a trip never reaches the pet before
+        // the trip has been counted.
         private HouseholdCompanion AwakePet(int slot)
         {
             var companion = Find(slot) ?? throw new ArgumentException($"Slot {slot} has no companion.", nameof(slot));
@@ -1921,6 +1940,10 @@ namespace BAIby.Application
                 throw new InvalidOperationException("This companion is not a pet that can be cared for.");
             if (IsResting(slot))
                 throw new InvalidOperationException("This companion is resting.");
+            if (trips.Current?.Slot == slot)
+                SettleTrip();
+            if (IsAway(slot))
+                throw new InvalidOperationException("This pet is out on a trip.");
             return companion;
         }
 
@@ -2012,6 +2035,7 @@ namespace BAIby.Application
                 throw new InvalidOperationException("This save couldn't be opened.");
             if (manifestFromNewerBuild)
                 throw new InvalidOperationException("This home was saved by a newer version of BAIby. Update the game to choose who rests.");
+            StayingIn(restSlot);
 
             // Commit the awake time first. If this write fails nothing has moved.
             if (resting.IsReadable)
@@ -2096,6 +2120,7 @@ namespace BAIby.Application
 
             if (!leaving.Contains(slot))
             {
+                StayingIn(slot);
                 var keepsake = KeepsakeOf(companion);
                 // A pet's Bond and growth stay with its species, so earned breeds outlive the goodbye.
                 var pet = companion.PetState;
@@ -2144,9 +2169,18 @@ namespace BAIby.Application
             var added = false;
             Exception failure = null;
             var shownSlot = Active?.Slot ?? 0;
+            try
+            {
+                SettleTrip();
+            }
+            catch (Exception error)
+            {
+                failure = error;
+            }
+
             foreach (var companion in companions)
             {
-                if (!companion.IsReadable || IsResting(companion.Slot))
+                if (!companion.IsReadable || IsResting(companion.Slot) || IsAway(companion.Slot))
                     continue;
 
                 try
@@ -2478,6 +2512,8 @@ namespace BAIby.Application
             shelter = manifest.Shelter;
             wish = manifest.Wish;
             journey = manifest.Journey;
+            trips = manifest.Trips;
+            tripReminder = manifest.TripReminder;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
                 wantsMet[pair.Key] = pair.Value;
@@ -2756,6 +2792,16 @@ namespace BAIby.Application
                 manifest = manifest.WithFriends(keptFriends);
             if (petRoomTheme != NurseryTheme.Sage)
                 manifest = manifest.WithPetRoomTheme(petRoomTheme);
+            foreach (var slot in trips.Travellers)
+            {
+                if (!companions.Exists(c => c.Slot == slot))
+                    trips = trips.Without(slot);
+            }
+
+            if (!trips.IsEmpty)
+                manifest = manifest.WithTrips(trips);
+            if (tripReminder)
+                manifest = manifest.WithTripReminder(true);
             var payload = HouseholdManifestCodec.Encode(manifest);
             if (payload != storedManifest)
             {

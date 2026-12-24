@@ -27,7 +27,9 @@ namespace BAIby.Presentation
                 {
                     FloatHearts(8, "House");
                     Sfx("levelup", 0.8f);
-                    journeyPanel.Feedback.text = $"{DreamHome.Name(built)} built! {DreamHome.Gift(built)} for the pets.";
+                    journeyPanel.Feedback.text = TripGift(built) is (string, string, string) trips
+                        ? $"{DreamHome.Name(built)} built! {DreamHome.Gift(built)}, and {trips.Item1}."
+                        : $"{DreamHome.Name(built)} built! {DreamHome.Gift(built)} for the pets.";
                     ShowUnlock(built);
                 }
             }

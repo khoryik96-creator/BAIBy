@@ -441,7 +441,7 @@ The included character is a prototype asset for checking animation and game feed
 | Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. |
 | **Nap** (or wait for night) | It lies down to sleep in its own drawn rest pose, crossfading from awake. |
 | Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
-| Room → **Style** → **Room**, step **Wears** and **Colour** | A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
+| Room → **Style** → **Room**, step **Wears** and **Colour** | The pet turns to you with each choice, also when it was walking about. A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
 | **A pet** → a species → **Choose a breed myself** | Picture cards in a row that slides sideways: each breed is its portrait (the chosen one in the chosen coat), with its name small underneath and its status (Free, Earned, Locked, Owned, Premium, Soon) as a chip over the picture; locked breeds are faded. The coats under them are small portraits of that breed in each coat. On the name page and in **Decor**, the wear button shows the pet wearing it, the colour button a colour swatch and the coat button the pet in that coat, each with a one-word caption. |
 | Adopt any cat or dog (try a few breeds and fur lengths) and watch it walk, play and nap | The browser console says "HD motion art in use for" that breed. The moving pet's outline is as sharp as its sitting portrait's, with no seams in the body, and the belly under a walking cat keeps its shape from step to step. A visiting neighbourhood cat is sharp too. |
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
@@ -668,6 +668,32 @@ Start with an empty household (no `?dev=1`, or Developer mode off).
 | Tap **1 wish** while it is free | One pet revealed; no stars are spent. Back on the page the button shows 50 stars. A day later (device clock) it reads "Free today!" again; after missing two days, "3 free!" at most. |
 | **1 wish** with too few stars | The button is white; a tap says how many stars it needs and where they come from. Nothing is drawn. |
 | With enough stars, **10 wishes** | Ten pets one after the other, then all of them on one page, at least one Exotic or better; repeats count towards the next coat or give 10 Paw sparkles. |
+
+## Pet trips
+
+The rules are in [pet-trips.md](pet-trips.md). A trip takes 2, 4 or 8 real hours. To see a whole one in a minute, add
+`?trips=fast` to the Web preview URL: an hour of a trip then takes half a minute, so the apple is 1 minute, the lunch box 2
+and the picnic 4, at any time of day, every place is open from the start, and a best friend drops by every day at any hour.
+Without it trips open with the garden (Journey → House, 3 daily goals), the lantern comes with the playroom and the picnic
+with the kitchen.
+
+| Step | Expected |
+| --- | --- |
+| Before the garden is built | No **Trip** tile. The garden on the road says what it brings: a flower pot for the pets, and pet trips. |
+| Build the garden, open a pet's room → **Play** | A **Trip** tile with a backpack and a pink **New!**. |
+| **Trip** | "Pack the bag": the pet (or a row of pets), a picture that says "Where to?", **How far?** (Apple 2 h, Lunch box 4 h, Picnic 8 h) and **Which road?** (Ball, Bucket, Lantern), then a little gift from the shelf if there is one. What isn't open yet is faded and says which room brings it. The green button says "Pack a snack and a toy" until both are in. |
+| Pick a snack and a toy | They drop into the bag and the picture shows the place: "Somewhere new!" in the clouds, or its name once a pet has been there, with the time it is home. At a place you know, its friend's clue stands under "Little gift". |
+| **Off you go!** | "On the way": the pet walks along its road with the bag on its back, says something now and then, and a line shows how far it is and when it is home. Late in the day the bag stands packed by the door instead: "Sets off tomorrow at 10:00", with **Unpack the bag**. |
+| The pet's room meanwhile | An empty bed and a sign that says when it is back, two tiles (**Trip**, **Map**), no needs to look after. Home shows a wide card with a little road. |
+| Halfway | A line at the top, "Mochi has a question for you!", and a pink dot on Home. The page asks one thing with two pictures, such as "Dig or splash?". "No hurry. If you’re busy, Mochi will pick one." |
+| Home again | The bag stands beside the pet: "I’m home! Look what I found!". **Open the bag**: the postcard with the pet in it on the whole screen, what else was in the bag and the stars, then a friend, a present or a lucky postcard if there is one, and at the end the page of the place. |
+| **Map** | Three tabs. **Map**: nine places on three roads, the ones not found yet in clouds. **Postcards**: "4 of 45 postcards", a row of five for each place; tap one to see it large with who went and the date. **Passport**: a page of nine stamps for each pet; all nine bring the golden backpack. |
+| A place on the map | Its picture, what to pack for it, its friend with a clue ("One of my paws is cold"), the five postcards, what is found there, and **Go again**, which packs the same bag. |
+| Bring the friend something it loves | "A new friend!" with a postcard of the two. The second time: a present to wear, **Wear it now** or **Keep it for later**. The third time: "Best friends!". |
+| Style → **Presents** | The nine presents. Tap one to put it on, tap it again to go back to what the pet wore before. A dashed one says who has it, or that it waits at a place you haven’t found yet. The pet turns to you with it on. A cat or dog wears it while it faces you or rests, greets you face to face when its room opens, and faces you more often with one on. |
+| A best friend, then open a pet's room between 8:00 and 20:00 | A few seconds later "Look who’s here!": the friend walks in and says something. **Say hello** brings a little gift, **Thank you!** lets it go home. One friend a day at most. Leave the room instead and it waits by the door. |
+| Grown-ups → **Reminders** | A switch **Home from a trip**, off by default: "Mochi is home with a full bag". |
+| Close the game while a pet is out, open it hours or days later | The trip went on. A bag nobody opened waits, nothing got hungrier or unhappier, and nothing was missed. |
 
 ## Sound
 

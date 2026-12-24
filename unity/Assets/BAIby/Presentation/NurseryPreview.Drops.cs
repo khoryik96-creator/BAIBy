@@ -31,13 +31,13 @@ namespace BAIby.Presentation
         private readonly System.Collections.Generic.List<(RectTransform Rect, CanvasGroup Fade, float Born)> giftPops =
             new System.Collections.Generic.List<(RectTransform, CanvasGroup, float)>();
 
-        // The companion whose room is on screen (-1 when no room is).
+        // The companion whose room is on screen (-1 when no room is, when it is out, or while a friend of its is there).
         private int RoomSlot()
         {
             if (household == null)
                 return -1;
             if (view == HouseholdView.PetRoom)
-                return petPanel == PetPanel.Care ? petSlot : -1;
+                return petPanel == PetPanel.Care && !PetIsOut(petSlot) && !visit.Here ? petSlot : -1;
             if (view == HouseholdView.Nursery && session?.State != null && activePanel == NurseryPanel.Care)
                 return household.Active?.Slot ?? -1;
             return -1;
