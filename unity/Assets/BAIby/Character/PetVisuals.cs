@@ -1876,6 +1876,7 @@ namespace BAIby.Character
                 floorY = room.FloorY;
                 pixelScale = room.PosePixelScale > 0 ? room.PosePixelScale : pixelScale;
                 visibleWidth = room.VisibleWidth > 0 ? room.VisibleWidth : visibleWidth;
+                room.SetPetHeight(isOut || swimHeight > 0 || awakeDrawnShare <= 0 ? 0 : SeatedHeight());
             }
 
             var now = Time.unscaledTime;
@@ -3371,6 +3372,8 @@ namespace BAIby.Character
 
         private void OnDisable()
         {
+            if (room != null)
+                room.SetPetHeight(0);
             // Hiding the pet stops the side view's download; it starts again in OnEnable.
             catWalk?.Pause();
             SendVisitorHome();

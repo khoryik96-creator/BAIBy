@@ -117,6 +117,7 @@ namespace BAIby.Character
         private float bandTop = 1;
         // The cards' lower edge as it is; bandTop is higher when a tall sheet leaves next to nothing open.
         private float cardsEdge = 1;
+        private float petHeight;
         private float reactionStarted;
         private Reaction reaction;
         private bool hasPresented;
@@ -198,14 +199,23 @@ namespace BAIby.Character
             // The floor lands on the band's bottom edge.
             PlaceCamera(size, floor + size - bandBottom * 2 * size);
 
-            // A tall sheet in a short window can leave this baby too little room even so. The camera steps back further, and
-            // what is still too much goes behind the sheet: the feet, never the face behind the header.
-            if (BabyTop() <= BandCeiling())
+            // A tall sheet in a short window can leave this baby or pet too little room even so. The camera steps back further,
+            // and what is still too much goes behind the sheet: the feet, never the face behind the header.
+            if (HeadTop() <= BandCeiling())
                 return;
-            size = Mathf.Clamp((BabyTop() - floor) / (2 * Mathf.Max(.05f, bandTop - bandBottom)), size, roomSize * 1.7f);
+            size = Mathf.Clamp((HeadTop() - floor) / (2 * Mathf.Max(.05f, bandTop - bandBottom)), size, roomSize * 1.7f);
             var y = floor + size - bandBottom * 2 * size;
             PlaceCamera(size, y);
-            PlaceCamera(size, y + Mathf.Clamp(BabyTop() - BandCeiling(), 0, (BabyTop() - floor) * .4f));
+            PlaceCamera(size, y + Mathf.Clamp(HeadTop() - BandCeiling(), 0, (HeadTop() - floor) * .4f));
+        }
+
+        // How tall the pet shown here sits (0 without one), from PetVisuals.
+        public void SetPetHeight(float height)
+        {
+            if (Mathf.Abs(height - petHeight) < .01f)
+                return;
+            petHeight = height;
+            ApplyOpenBand();
         }
 
         // The camera never rises above the room's centre, so the backdrop always covers the top of the screen.
@@ -216,10 +226,12 @@ namespace BAIby.Character
             Frame();
         }
 
-        // The top of the baby's head as it stands, sits or lies at its stage (no matter what it is doing), and the lower edge of
-        // the interface's top cards, both in the room.
-        private float BabyTop()
+        // The top of the head of the pet as it sits, or of the baby as it stands, sits or lies at its stage (no matter what they
+        // are doing), and the lower edge of the interface's top cards, both in the room.
+        private float HeadTop()
         {
+            if (petHeight > 0)
+                return QuiltSurface + petHeight + .06f;
             var pose = baby.gameObject.activeSelf ? PoseLayers()[targetStage * 2] : null;
             return pose == null || pose.sprite == null ? float.MinValue
                 : QuiltSurface + (targetStage == 3 ? WalkerGround : 0) + pose.sprite.bounds.size.y * pose.transform.localScale.y + .06f;
