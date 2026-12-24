@@ -47,6 +47,7 @@ namespace BAIby.Presentation
             PaintPetRoom(null, keepStatus: true);
             presentsPanel.Show(FindCompanion(petSlot).PetState);
             Sfx("pop", 0.8f);
+            petStage.FaceYou();
             if (!IsSleepy(pet) && !IsPoorly(pet))
                 petStage.PlayReunion(1, 0.05f);
         }

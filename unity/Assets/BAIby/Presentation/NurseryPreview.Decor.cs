@@ -143,6 +143,7 @@ namespace BAIby.Presentation
             {
                 decorPreview = true;
                 petStage.Show(next, household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
+                petStage.FaceYou();
                 decor.ShowWear(next, Owned);
                 decor.Feedback.text = CosmeticCatalog.LockedLine(locked);
                 return;
@@ -160,6 +161,7 @@ namespace BAIby.Presentation
 
             decorPreview = false;
             petStage.Show(ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
+            petStage.FaceYou();
             decor.ShowWear(next, Owned);
             decor.Feedback.text = string.Empty;
         }

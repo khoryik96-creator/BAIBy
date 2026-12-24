@@ -638,18 +638,20 @@ namespace BAIby.Character
 
             // One with a present from a trip on greets you where it is, with the present on show.
             if (ShowsOff)
-            {
-                EndRoutine();
-                idleMove = IdleMove.None;
-                boopStarted = Time.unscaledTime;
-                idleNext = Mathf.Max(idleNext, boopStarted + ShowsFor());
-                return;
-            }
-
-            if (Mathf.Abs(roamX) > .06f && WalkTowardSpot(0))
+                FaceYou();
+            if (!ShowsOff && Mathf.Abs(roamX) > .06f && WalkTowardSpot(0))
                 hopOnArrival = true;
             else
                 boopStarted = Time.unscaledTime;
+        }
+
+        // Turns round to you and stays so for a few seconds: what it wears is not drawn in its side view.
+        public void FaceYou()
+        {
+            EndRoutine();
+            idleMove = IdleMove.None;
+            sideHoldUntil = -100;
+            idleNext = Mathf.Max(idleNext, Time.unscaledTime + ShowsFor());
         }
 
         private bool WalkTowardSpot(float spot)

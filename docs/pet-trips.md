@@ -94,7 +94,8 @@ friends, presents and places on the map are the household's.
   leaves. There is nothing to win or lose, and leaving the room keeps it at the door.
 
 Presents are drawn while a pet faces you or rests. A cat's and a dog's walking drawings have no place for things to wear
-(bows and collars are the same), so a pet with a present on turns round to you sooner and stays so longer.
+(bows and collars are the same), so a pet with a present on greets you face to face when its room opens, turns round to
+you sooner and stays so longer. Whatever you put on it, a present or a bow, it turns to you to show it.
 
 ## Where it lives
 
