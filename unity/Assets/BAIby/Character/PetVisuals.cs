@@ -628,6 +628,9 @@ namespace BAIby.Character
         public void Greet()
         {
             hopOnArrival = false;
+            // One with a present from a trip on greets you where it is, with the present on show.
+            if (ShowsOff)
+                FaceYou();
             // A shy pet only looks up, blushing; others come over, and a best friend bounces when it arrives.
             if (trust == 0)
             {
@@ -636,9 +639,6 @@ namespace BAIby.Character
                 return;
             }
 
-            // One with a present from a trip on greets you where it is, with the present on show.
-            if (ShowsOff)
-                FaceYou();
             if (!ShowsOff && Mathf.Abs(roamX) > .06f && WalkTowardSpot(0))
                 hopOnArrival = true;
             else
