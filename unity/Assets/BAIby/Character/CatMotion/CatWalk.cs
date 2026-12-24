@@ -278,8 +278,11 @@ namespace BAIby.Character
                 {
                     if (asked[i] == null)
                         continue;
-                    while (!asked[i].isDone)
+                    while (requests.Contains(asked[i]) && !asked[i].isDone)
                         yield return null;
+                    // (dropped meanwhile, and disposed of: StopLoading)
+                    if (!requests.Contains(asked[i]))
+                        yield break;
                     if (asked[i].result == UnityWebRequest.Result.Success)
                     {
                         got[i] = asked[i].downloadHandler.data;
