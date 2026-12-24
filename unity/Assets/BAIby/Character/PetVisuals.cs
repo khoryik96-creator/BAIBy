@@ -2856,6 +2856,9 @@ namespace BAIby.Character
         // feels (sleepy, happy or neither) and never the same twice running, or just a sit.
         private void StartRoutine(float now)
         {
+            // Beside its bag it turns to that, not to the wall.
+            if (company.HasValue && visitor == null)
+                sideLeft = false;
             if (DogSide)
             {
                 StartDogRoutine(now);
