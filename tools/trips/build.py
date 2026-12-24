@@ -122,6 +122,23 @@ def packed_png(picture):
     return oxipng.optimize_from_memory(data, level=4)
 
 
+def spread(picture):
+    """The picture with the colour of its edges carried over into the see-through pixels next to them. Where the game draws a
+    picture itself, colours are smoothed apart from alpha: black in those pixels would show as a thin dark line."""
+    alpha = picture.getchannel('A')
+    under = Image.new('RGBA', picture.size, (0, 0, 0, 0))
+    # What hardly shows has no true colour left, so what shows well goes over it.
+    for least in (0, 24):
+        solid = picture.copy()
+        solid.putalpha(alpha.point([255 if a > least else 0 for a in range(256)]))
+        for step in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1), (0, 1), (-1, 0), (1, 0), (0, 0)):
+            moved = Image.new('RGBA', picture.size, (0, 0, 0, 0))
+            moved.paste(solid, step)
+            under.alpha_composite(moved)
+    under.putalpha(alpha)
+    return under
+
+
 def packed_jpeg(picture):
     data = io.BytesIO()
     picture.convert('RGB').save(data, 'JPEG', quality=90, subsampling=0, optimize=True)
@@ -241,7 +258,7 @@ def build_other(name):
     content, width, height, scale, clear = OTHERS[name]
     draw.restart()
     picture = draw.raster(content(), width, height, scale)
-    return packed_png(picture) if clear else packed_jpeg(picture)
+    return packed_png(spread(picture)) if clear else packed_jpeg(picture)
 
 
 def main():

@@ -22,6 +22,7 @@ namespace BAIby.Tests.Appearance
             Presents(check);
             Postcards(check);
             OnTheRoad(check);
+            SoftEdges(check);
         }
 
         private static Picture Read(string path, PixelRowOrder order = PixelRowOrder.TopDown)
@@ -443,6 +444,37 @@ namespace BAIby.Tests.Appearance
             check(Throws<ArgumentException>(() => RoadPet.Walking(new RoadPet.Step[0], sheet)) &&
                 Throws<ArgumentException>(() => RoadPet.Walking(new[] { new RoadPet.Step(new Picture(20, 20, PixelRowOrder.TopDown), 10, 20, 1) }, sheet)),
                 "a walk without a pet is refused");
+        }
+
+        // The game's own drawing smooths colours apart from alpha. So the see-through pixels beside an edge have to have that
+        // edge's colour (`spread` in tools/trips/build.py): black ones show as a thin dark line. Things and presents are painted
+        // by Picture, which leaves out what cannot be seen.
+        private static void SoftEdges(Action<bool, string> check)
+        {
+            var drawn = 0;
+            foreach (var path in Directory.GetFiles(Path.Combine(Resources, "BAIby", "Trips"), "*.bytes").OrderBy(path => path, StringComparer.Ordinal))
+            {
+                var name = Path.GetFileNameWithoutExtension(path);
+                if (name.EndsWith("Things", StringComparison.Ordinal) || name == "Presents" || File.ReadAllBytes(path)[0] != 0x89)
+                    continue;
+                drawn++;
+                var picture = Read(path);
+                var dark = 0;
+                for (var y = 0; y < picture.Height; y++)
+                    for (var x = 0; x < picture.Width; x++)
+                    {
+                        var (r, g, b, a) = Pixel(picture, x, y);
+                        if (a > 0 || r + g + b > 0)
+                            continue;
+                        if (x > 0 && Pixel(picture, x - 1, y).A > 24 || x + 1 < picture.Width && Pixel(picture, x + 1, y).A > 24 ||
+                            y > 0 && Pixel(picture, x, y - 1).A > 24 || y + 1 < picture.Height && Pixel(picture, x, y + 1).A > 24)
+                            dark++;
+                    }
+
+                check(dark == 0, $"{name}'s edges keep their colour when the game smooths them ({dark} black pixels beside them)");
+            }
+
+            check(drawn >= 10, "the pictures of trips that the game draws itself are there");
         }
 
         private static string FirstOf(string folder) =>
