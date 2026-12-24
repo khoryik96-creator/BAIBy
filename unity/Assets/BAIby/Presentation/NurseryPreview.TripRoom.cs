@@ -238,7 +238,7 @@ namespace BAIby.Presentation
             }
 
             var body = default(Rect);
-            var show = tripWished && wantedTile == null && now >= feelingQuietUntil && now - lastRoomTouch > 2.5f && reminderHintSince < 0 &&
+            var show = tripWished && wantedTile == null && !PetIsCross && now >= feelingQuietUntil && now - lastRoomTouch > 2.5f && reminderHintSince < 0 &&
                 petStage.Visitor == null && !petStage.Resting && !(coach != null && coach.gameObject.activeSelf) && petStage.TryGetBodyScreenRect(out body);
             tripThought.Show(show && PlaceTripThought(body), now);
         }

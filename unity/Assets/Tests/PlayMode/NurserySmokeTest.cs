@@ -987,6 +987,72 @@ namespace BAIby.Tests
             Assert.That(Child<RectTransform>(view.gameObject, "Pet Care Panel").gameObject.activeInHierarchy, Is.True);
         }
 
+        // A cat that was tapped too often answers with its whole body: a move hides the sitting cat while it plays and gives it
+        // back, the next tap gets the next move, a stroke makes up with it at once, and a bite says when it lands.
+        [UnityTest]
+        public IEnumerator CatTappedTooOftenAnswersWithItsWholeBody()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Cat");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Domestic shorthair");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Miso";
+            Tap(view.gameObject, "Adopt pet");
+            yield return null;
+
+            var cat = view.GetComponentInChildren<PetVisuals>(true);
+            var move = Child<SpriteRenderer>(view.gameObject, "Cat reaction");
+            var sitting = Child<SpriteRenderer>(view.gameObject, "Pet awake artwork");
+            Assert.That(cat.TrySwat(Vector2.zero, out _), Is.False, "a calm cat takes an ordinary tap");
+            cat.Annoy(false);
+            Assert.That(cat.TrySwat(Vector2.zero, out var bite) && cat.IsAnswering, Is.True, "the tap that was too much gets an answer");
+            Assert.That(bite.HasValue, Is.False, "it swats before it bites");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(move.enabled && move.color.a > 0.99f, Is.True);
+            Assert.That(sitting.color.a, Is.LessThan(0.01f), "the move hides the sitting cat");
+            for (var frame = 0; frame < 2000 && cat.IsAnswering; frame++)
+                yield return null;
+            yield return null;
+            Assert.That(move.enabled, Is.False);
+            Assert.That(sitting.color.a, Is.GreaterThan(0.99f), "and gives it back");
+
+            Assert.That(cat.Feeling, Is.EqualTo(PetFeeling.Angry), "it is still cross for a moment");
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && cat.IsAnswering, Is.True, "a tap then gets the next move");
+            yield return null;
+            Tap(view.gameObject, "Pet care Pet");
+            Assert.That(cat.IsAnswering, Is.False, "a stroke makes up with it");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.That(cat.Feeling, Is.Not.EqualTo(PetFeeling.Angry));
+
+            cat.Annoy(true);
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && bite.HasValue && bite.Value > 0.5f, Is.True, "a bite takes a moment to land");
+            // Tapped on and on, it goes straight from one move into the next.
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && !bite.HasValue, Is.True, "busy pouncing, it minds no tap");
+            for (var frame = 0; frame < 2000 && !cat.AnswersAgain; frame++)
+                yield return null;
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && bite.HasValue, Is.True, "a tap as it sits down lines up the next move");
+            Assert.That(cat.AnswersAgain, Is.False, "one at a time");
+            var lands = Time.unscaledTime + bite.Value;
+            for (var frame = 0; frame < 2000 && Time.unscaledTime < lands; frame++)
+            {
+                Assert.That(cat.IsAnswering && move.color.a > 0.99f && sitting.color.a < 0.01f, Is.True, "without the sitting cat in between");
+                yield return null;
+            }
+        }
+
         // P2 on a fake clock: a hamster adopted through the species row and the breed picker (an earned and a premium breed
         // preview, the free Syrian golden adopted), its habitat, its routine strip (day nap, wheel, dinner, bedding), a
         // day nap that care wakes it from, dinner and wheel time on time in the evening, its first spin on the wheel in the

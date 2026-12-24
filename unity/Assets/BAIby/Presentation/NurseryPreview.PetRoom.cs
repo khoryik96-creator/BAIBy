@@ -304,6 +304,11 @@ namespace BAIby.Presentation
                 FloatHearts();
                 PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
+            else if (outcome.Cue == PetCue.PushesToyAway && petStage.SwatAway())
+            {
+                // A grumpy cat swats at the wand.
+                ShowCareProp(verb);
+            }
             RememberPetMoment(verb, outcome.Cue);
             var state = FindCompanion(petSlot)?.PetState;
             if (state == null)

@@ -6,6 +6,7 @@ Use this folder as the handoff for both species. Each pack is self-contained. Th
 | --- | --- | --- |
 | [Dogs](dog-motion/) | 12 breeds, 36 coats, 216 combinations and 16 activities | Open dog-motion/Review.html |
 | [Cats](cat-motion/) | 44 looks, 200 combinations including the five street cats | Open cat-motion/Review.html and cat-motion/Moments.html |
+| [Painted swats](cat-swats/) | The four moves of a cat that was tapped too often, for the Persian and the Norwegian Forest Cat | cat-swats/README.md (the game reads these files) |
 
 [Watch the dog preview](dog-motion/Preview.mp4) · [Dog lineup](dog-motion/Lineup.png) · [Cat lineup](cat-motion/Lineup.png)
 
