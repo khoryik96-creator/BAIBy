@@ -230,7 +230,7 @@ namespace BAIby.Character
         private void Dress()
         {
             const float scale = 640 / 320f * 1.25f;
-            rig.Face.Prepare(cat.Look, cat.Marks, cat.Young, cat.Coat > 0, cat.Portrait, cat.Width, cat.Height, scale);
+            rig.Face.Prepare(cat.Look, cat.Marks, cat.Young, cat.Coat, cat.Portrait, cat.Width, cat.Height, scale);
             if (cat.Worn != null)
                 rig.Face.Wear(cat.Worn, cat.Width, cat.Height, scale);
             rig.Dress(cat.Look, cat.Young, cat.Coat);

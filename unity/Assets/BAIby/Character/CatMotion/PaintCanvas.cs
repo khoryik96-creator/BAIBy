@@ -677,6 +677,7 @@ namespace BAIby.Character
         // Lays another canvas on this one with its corner at x, y, stretched to the size given.
         public void Picture(PaintCanvas from, float x, float y, float width, float height)
         {
+            var clip = clips > 0 ? masks[clips - 1] : null;
             // From this canvas's pixels back to the picture's.
             float sx = width / from.Width, sy = height / from.Height, turn = a * d - b * c;
             if (MathF.Abs(turn * sx * sy) < 1e-9f)
@@ -696,6 +697,8 @@ namespace BAIby.Character
             float baseU = -x / sx - .5f, baseV = -y / sy - .5f, limitU = from.Width - 1, limitV = from.Height - 1;
             for (var row = Math.Max(0, (int)high); row < y1; row++)
             {
+                if (clip != null && (row < clip.Top || row >= clip.Bottom))
+                    continue;
                 float px = x0 + .5f - e, py = row + .5f - f;
                 float u = ux * px + uy * py + baseU, v = vx * px + vy * py + baseV;
                 // The part of this row that shows the picture.
@@ -703,8 +706,11 @@ namespace BAIby.Character
                 Within(u, ux, limitU, ref first, ref last);
                 Within(v, vx, limitV, ref first, ref last);
                 int start = Math.Max(0, (int)MathF.Ceiling(first)), stop = Math.Min(x1 - x0, (int)MathF.Floor(last) + 1);
+                if (clip != null)
+                    (start, stop) = (Math.Max(start, clip.From[row] - x0), Math.Min(stop, clip.To[row] - x0));
                 if (start < stop)
-                    from.Copy(this, (Height - 1 - row) * Width + x0 + start, stop - start, u + ux * start, v + vx * start, ux, vx);
+                    from.Copy(this, (Height - 1 - row) * Width + x0 + start, stop - start, u + ux * start, v + vx * start, ux, vx,
+                        clip?.Cover, row * Width + x0 + start);
             }
         }
 
@@ -723,7 +729,7 @@ namespace BAIby.Character
             last = MathF.Min(last, MathF.Max(one, two));
         }
 
-        private void Copy(PaintCanvas to, int at, int count, float u, float v, float du, float dv)
+        private void Copy(PaintCanvas to, int at, int count, float u, float v, float du, float dv, byte[] through, int mask)
         {
             int x = (int)(u * 65536), y = (int)(v * 65536), dx = (int)(du * 65536), dy = (int)(dv * 65536);
             int lastX = Width - 1, lastY = Height - 1;
@@ -744,8 +750,9 @@ namespace BAIby.Character
                     p = Between(p, Between(r, s, fx), fy);
                 }
 
-                if (alpha < 256)
-                    p = Between(0, p, (uint)alpha);
+                var much = through == null ? alpha : alpha * Full(through[mask + i]) >> 8;
+                if (much < 256)
+                    p = Between(0, p, (uint)much);
                 var held = p >> 24;
                 to.pixels[at] = held == 255 ? p : p + Between(0, to.pixels[at], 256 - held - (held >> 7));
             }

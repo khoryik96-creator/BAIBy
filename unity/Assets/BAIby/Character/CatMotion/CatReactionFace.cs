@@ -36,8 +36,16 @@ namespace BAIby.Character
         private static readonly PaintPath SnaggleLine = PaintPath.Of("M-.73 .5 Q-.62 .89 -.49 .81 L-.35 .53");
 
         private readonly PaintPath path = new PaintPath(), lid = new PaintPath();
+        private readonly Outline line = new Outline();
         private PaintCanvas head, worn;
         private float wornX, wornY, wornScale;
+        // The ruff of a very long coat, from `ruffTop` of the measure down to `ruffLow`, the same with a soft upper edge, and its
+        // tail with its corner's place beside where it meets the body.
+        private PaintCanvas ruff, pelt, tail;
+        private float ruffTop, ruffLow, tailX, tailY, pieceScale;
+        // The line between the head and the ruff.
+        private PaintPath seam;
+        private float seamWide;
         private CatReactionLook look;
         private Marks at;
         // Dark fur round the mouth, which then gets a pale line.
@@ -49,20 +57,28 @@ namespace BAIby.Character
         // The lowest place of the head in its portrait, in the measure: what it is drawn from.
         public float ChinX => middle;
         public float ChinY => chin;
+        // Where a tail that was cut out of the portrait lies on the floor there, and where it comes out of the body.
+        public float TailX { get; private set; }
+        public float TailY { get; private set; }
+        public float RootX { get; private set; }
+        public float RootY { get; private set; }
+        // Whether it lies round the front paws there.
+        public bool TailInFront => look.Body.TailInFront;
 
-        // Cuts the head out of a portrait (straight alpha, rows from the bottom) and covers its eyes and mouth. `scale` is how
-        // many pixels of the canvas it will be painted on show one of the measure.
-        public void Prepare(CatReactionLook newLook, Marks marks, bool isYoung, bool longCoat, byte[] portrait, int width, int height, float scale)
+        // Cuts the head out of a portrait (straight alpha, rows from the bottom) and covers its eyes and mouth. `coat`: 0 for a
+        // trimmed coat, 1 for a fluffy and 2 for an overgrown one. `scale` is how many pixels of the canvas it will be painted on
+        // show one of the measure.
+        public void Prepare(CatReactionLook newLook, Marks marks, bool isYoung, int coat, byte[] portrait, int width, int height, float scale)
         {
             look = newLook;
             at = marks;
             young = isYoung;
-            worn = null;
+            worn = ruff = pelt = tail = null;
             var body = look.Body;
             float span = MathF.Sqrt(Square(at.RightX - at.LeftX) + Square(at.RightY - at.LeftY)) / 2, level = (at.LeftY + at.RightY) / 2;
             middle = (at.LeftX + at.RightX) / 2;
             chin = at.Chin + body.Chin;
-            float down = chin - level, cheeks = span * (body.Plush ? 4.15f : longCoat || body.LongFur ? 3.82f : 3.32f);
+            float down = chin - level, cheeks = span * (body.Plush ? 4.15f : coat > 0 || body.LongFur ? 3.82f : 3.32f);
             Size = body.Head * MathF.Min(211 / (chin - (young ? 61 : 18)), (body.Plush ? 215 : 182) / cheeks);
 
             int w = (int)MathF.Ceiling(Across * scale), h = (int)MathF.Ceiling(Down * scale);
@@ -71,37 +87,162 @@ namespace BAIby.Character
             head.Clear();
             Bring(portrait, width, height, head, 0, 0, scale);
             head.Scale(scale, scale);
+            var cuts = young ? body.Young : body.Grown;
+            if (cuts != null)
+            {
+                // Fur that was left to grow reaches a little farther out.
+                var wide = coat == 2 ? 1.05f : coat == 1 ? 1.025f : 1;
+                if (cuts.Hidden)
+                    Mirror(cuts.Tail, wide);
+                head.Save();
+                ToFace(head, wide);
+                head.Clip(cuts.Ruff);
+                head.Crop();
+                head.Restore();
+                Cover();
+                Loosen(cuts, wide, scale);
+                Tail(cuts, wide, portrait, width, height, scale);
+                return;
+            }
+
             head.Save();
             if (at.TailX > 0)
                 head.Clip(path.Clear().M(0, 0).L(Across, 0).L(Across, at.TailTopY).L(at.TailTopX, at.TailTopY).L(at.TailX, at.TailY)
                     .L(at.TailX, Down).L(0, Down).Z());
             path.Clear().M(0, 0).L(Across, 0);
-            var edge = level + down * .39f;
-            if (body.RoundFace)
-            {
-                // The face goes over into the fur of the neck: it gets a round line of its own, down from the brows.
-                edge = level - down * .3f;
-                float brow = level - down * .35f, side = span * 3.02f, wide = span * 3.12f, under = span * 2.2f;
-                path.L(Across, brow).L(middle + side, brow).C(middle + wide, level + down * .35f, middle + under, chin, middle, chin)
-                    .C(middle - under, chin, middle - wide, level + down * .35f, middle - side, brow).L(0, brow).Z();
-            }
-            else
-            {
-                ToChin(at.NeckRightX, at.NeckRightY, cheeks, level, down);
-                FromChin(at.NeckLeftX, at.NeckLeftY, cheeks, level, down);
-            }
-
+            ToChin(at.NeckRightX, at.NeckRightY, cheeks, level, down);
+            FromChin(at.NeckLeftX, at.NeckLeftY, cheeks, level, down);
             head.Clip(path);
             head.Crop();
             // The chin and the cheeks get an edge where they were cut.
             head.OnlyOnTop = true;
-            head.Use(0, edge, 0, chin, Tint.Of(0x482617, 0), Tint.Of(0x482617, 0xcc), Tint.Of(0x482617, 0xa1), body.RoundFace ? .25f : .4f);
-            head.Stroke(path, body.RoundFace ? 3.4f : 2.55f);
+            head.Use(0, level + down * .39f, 0, chin, Tint.Of(0x482617, 0), Tint.Of(0x482617, 0xcc), Tint.Of(0x482617, 0xa1), .4f);
+            head.Stroke(path, 2.55f);
             head.OnlyOnTop = false;
             head.Restore();
 
             Cover();
         }
+
+        // Puts what the other side of the portrait shows where the tail is.
+        private void Mirror(PaintPath cut, float wide)
+        {
+            var other = new PaintCanvas(head.Width, head.Height);
+            other.Picture(head, 0, 0, head.Width, head.Height);
+            head.Save();
+            ToFace(head, wide);
+            head.Clip(cut);
+            head.Scale(-1 / wide, 1);
+            head.Move(-middle, -at.Chin);
+            head.Picture(other, 0, 0, Across, Down);
+            head.Restore();
+        }
+
+        // To the middle of the face, level with the chin, which the cuts of a long coat are measured from.
+        private void ToFace(PaintCanvas canvas, float wide)
+        {
+            canvas.Move(middle, at.Chin);
+            canvas.Scale(wide, 1);
+        }
+
+        // Parts the ruff from the head, so that it can slide up behind the cheeks when the cat crouches.
+        private void Loosen(CatReactionLook.Cuts cuts, float wide, float scale)
+        {
+            pieceScale = scale;
+            var first = (int)((at.Chin - 14) * scale);
+            ruffTop = first / scale;
+            cuts.Ruff.Flatten(line.Clear(), 1);
+            ruffLow = 0;
+            for (var i = 0; i < line.Count; i++)
+                ruffLow = MathF.Max(ruffLow, line.Y[i] + at.Chin);
+            ruff = new PaintCanvas(head.Width, Math.Min(head.Height, (int)MathF.Ceiling(ruffLow * scale) + 1) - first);
+            ruff.Picture(head, 0, -first, head.Width, head.Height);
+            ruff.Scale(scale, scale);
+            ruff.Move(0, -ruffTop);
+            ToFace(ruff, wide);
+            // It goes on a little way up behind the head, so that no seam shows between them.
+            ruff.Save();
+            ruff.Move(0, -3);
+            ruff.Clip(Beside(cuts.Cheeks, 200));
+            ruff.Crop();
+            ruff.Restore();
+            Soften();
+            // At its sides, where the portrait had the body beside it, it gets an outline.
+            ruff.OnlyOnTop = true;
+            ruff.Dye = look.Dye;
+            ruff.Use(-cuts.Wide, 0, cuts.Wide, 0, look.Ink, look.Ink.Fade(0), look.Ink.Fade(0), look.Ink.Fade(0), look.Ink);
+            ruff.Stroke(cuts.Ruff, 3.2f);
+
+            head.Save();
+            ToFace(head, wide);
+            head.Clip(Beside(cuts.Cheeks, -200));
+            head.Crop();
+            head.Restore();
+            (seam, seamWide) = (cuts.Cheeks, wide);
+        }
+
+        // What lies above a line from the right to the left, or below it.
+        private Outline Beside(PaintPath path, float far)
+        {
+            path.Flatten(line.Clear(), .1f);
+            line.Add(-200, line.Y[line.Count - 1]);
+            line.Add(-200, far);
+            line.Add(200, far);
+            line.Add(200, line.Y[0]);
+            line.Shut();
+            return line;
+        }
+
+        // Fur for the body: the ruff, its upper edge fading.
+        private void Soften()
+        {
+            pelt = new PaintCanvas(ruff.Width, ruff.Height);
+            const int Steps = 16;
+            var soft = ruff.Height * 2 / 5 / Steps;
+            for (var i = 0; i <= Steps; i++)
+            {
+                pelt.Save();
+                pelt.Alpha = i / (float)Steps;
+                pelt.Clip(path.Clear().Box(0, i * soft, pelt.Width, i < Steps ? soft : pelt.Height));
+                pelt.Picture(ruff, 0, 0, ruff.Width, ruff.Height);
+                pelt.Restore();
+            }
+        }
+
+        // Cuts the tail out of the portrait.
+        private void Tail(CatReactionLook.Cuts cuts, float wide, byte[] portrait, int width, int height, float scale)
+        {
+            cuts.Tail.Flatten(line.Clear(), 1);
+            (TailX, TailY) = (middle + line.X[0] * wide, at.Chin + line.Y[0]);
+            (RootX, RootY) = (middle + cuts.RootX * wide, at.Chin + cuts.RootY);
+            float left = Across, right = 0, top = Down, bottom = 0;
+            for (var i = 0; i < line.Count; i++)
+            {
+                float x = middle + line.X[i] * wide, y = at.Chin + line.Y[i];
+                (left, right, top, bottom) = (MathF.Min(left, x), MathF.Max(right, x), MathF.Min(top, y), MathF.Max(bottom, y));
+            }
+
+            tail = new PaintCanvas((int)MathF.Ceiling((right - left) * scale), (int)MathF.Ceiling((bottom - top) * scale));
+            Bring(portrait, width, height, tail, left, top, scale);
+            tail.Scale(scale, scale);
+            tail.Move(-left, -top);
+            ToFace(tail, wide);
+            tail.Clip(cuts.Tail);
+            tail.Crop();
+            // Where the body lay over it, it gets an outline like the rest has.
+            tail.OnlyOnTop = true;
+            tail.Dye = look.Dye;
+            tail.Stroke(cuts.Tail, 3.2f, look.Ink);
+            (tailX, tailY) = (left - TailX, top - TailY);
+        }
+
+        // Paints the tail with the place where it lies on the floor at the canvas's present place, a unit of the measure large.
+        public void PaintTail(PaintCanvas canvas) =>
+            canvas.Picture(tail, tailX, tailY, tail.Width / pieceScale, tail.Height / pieceScale);
+
+        // Paints fur like the ruff's, the middle of its upper edge at the canvas's present place, a unit of the measure large.
+        public void PaintPelt(PaintCanvas canvas) =>
+            canvas.Picture(pelt, -middle, 0, Across, pelt.Height / pieceScale);
 
         // The line the head is cut along, in from the right: to where the cheek meets the neck and round to the chin, or in one
         // sweep where fur hides the neck.
@@ -111,7 +252,7 @@ namespace BAIby.Character
             if (neckX > 0)
             {
                 var x = neckX - middle;
-                path.L(neckX, neckY).C(middle + x * Jaw, chin - (chin - neckY) * .3f, middle + x * Under, chin, middle, chin);
+                path.L(neckX, neckY).C(middle + x * Jaw, chin - (chin - neckY) * .3f, middle + x * Throat, chin, middle, chin);
             }
             else
             {
@@ -125,7 +266,7 @@ namespace BAIby.Character
             if (neckX > 0)
             {
                 var x = neckX - middle;
-                path.C(middle + x * Under, chin, middle + x * Jaw, chin - (chin - neckY) * .3f, neckX, neckY).L(middle - cheeks, level + down * .22f);
+                path.C(middle + x * Throat, chin, middle + x * Jaw, chin - (chin - neckY) * .3f, neckX, neckY).L(middle - cheeks, level + down * .22f);
             }
             else
             {
@@ -137,7 +278,7 @@ namespace BAIby.Character
 
         // How wide the jaw is under the cheeks: fur makes it round.
         private float Jaw => look.Body.LongFur ? .93f : .66f;
-        private float Under => look.Body.LongFur ? .6f : .4f;
+        private float Throat => look.Body.LongFur ? .6f : .4f;
 
         // Gives the head what the cat wears round its neck or over its eyes: a picture as large as the portrait, clear all round
         // it. After Prepare, at the same scale.
@@ -277,12 +418,45 @@ namespace BAIby.Character
             canvas.Scale(side * at.Eye * size, at.Eye * size);
         }
 
-        // Paints the head with its chin at the canvas's present place, a unit of the measure large. `floor`: how far down the
-        // canvas, in its pixels, the floor is.
-        public void Paint(PaintCanvas canvas, float strike, float back, float gaze, float jaw, float floor)
+        // Paints the head with its chin at the canvas's present place, a unit of the measure large. `floor` and `soles`: how far
+        // down the canvas, in its pixels, the floor and the cat's feet are.
+        public void Paint(PaintCanvas canvas, float strike, float back, float gaze, float jaw, float floor, float soles)
         {
             canvas.Save();
             canvas.Move(-middle, -chin);
+            if (ruff != null)
+            {
+                // Low on the floor the ruff folds a little and then slides up behind the cheeks, which get a fine line there.
+                float low = canvas.Down(middle, ruffLow), unit = low - canvas.Down(middle, ruffLow - 1), over = (low - soles) / unit;
+                float length = ruffLow - ruffTop, fold = Math.Clamp(over / length, 0, .14f), up = Math.Clamp(over - fold * length, 0, length - 28);
+                // Narrower, too, or its sides would come out beside the cheeks.
+                var narrow = 1 - .7f * fold - .1f * MathF.Min(1, up / 28);
+                canvas.Save();
+                if (up > 0)
+                {
+                    // Nothing of it may stand out beside the face.
+                    canvas.Save();
+                    ToFace(canvas, seamWide);
+                    canvas.Move(0, -3);
+                    canvas.Clip(Beside(seam, 200));
+                    canvas.Move(0, 3);
+                    canvas.Scale(1 / seamWide, 1);
+                    canvas.Move(-middle, -at.Chin);
+                }
+
+                canvas.Picture(ruff, middle * (1 - narrow), ruffTop - up, Across * narrow, ruff.Height / pieceScale * (1 - fold));
+                if (up > 0)
+                {
+                    canvas.Restore();
+                    ToFace(canvas, seamWide);
+                    canvas.Alpha *= MathF.Min(1, up / 8);
+                    var tint = look.Fur.To(look.Shade, .55f);
+                    canvas.Stroke(seam, 1.7f, look.Dye == null ? tint : look.Dye(tint));
+                }
+
+                canvas.Restore();
+            }
+
             canvas.Picture(head, 0, 0, Across, Down);
             var turn = Tilt;
             for (var side = -1; side <= 1; side += 2)
@@ -310,8 +484,12 @@ namespace BAIby.Character
             float width = worn.Width / wornScale, height = worn.Height / wornScale;
             float top = canvas.Down(wornX + width / 2, wornY);
             var bottom = MathF.Max(canvas.Down(wornX, wornY + height), canvas.Down(wornX + width, wornY + height));
-            canvas.Picture(worn, wornX, wornY, width, bottom <= floor ? height : height * Math.Clamp((floor - top) / (bottom - top), .3f, 1));
+            canvas.Picture(worn, wornX, wornY, width, height * Folded(top, bottom, floor));
         }
+
+        // How much of its length something has that hangs from `top` to `bottom` when it may not go below the floor.
+        private static float Folded(float top, float bottom, float floor) =>
+            bottom <= floor ? 1 : Math.Clamp((floor - top) / (bottom - top), .3f, 1);
 
         private void Eye(PaintCanvas canvas, int side, float amount, float back, float gaze)
         {

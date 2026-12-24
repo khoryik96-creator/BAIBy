@@ -19,6 +19,7 @@
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionFaces.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionLook.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionRig.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionShag.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/PaintCanvas.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/PaintPath.cs" />
   </ItemGroup>

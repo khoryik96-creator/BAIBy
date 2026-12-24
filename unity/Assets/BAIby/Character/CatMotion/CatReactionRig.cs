@@ -5,7 +5,7 @@ namespace BAIby.Character
     // Draws a cat in any moment of a reaction, after rig.cjs of GPT's program (art/cat-reactions): a tail, a body on two hind
     // legs, the chest, the head cut from the cat's own portrait, and forelegs that reach in front of it. Everything is measured
     // on a square of 800, the cat's feet on `FootX`, `FootY`.
-    internal sealed class CatReactionRig
+    internal sealed partial class CatReactionRig
     {
         public const float Square = 800, FootX = 385, FootY = 682;
 
@@ -36,10 +36,13 @@ namespace BAIby.Character
         private PaintCanvas g;
         private CatReactionLook look;
         private CatPattern pattern;
-        private Tint fur, mark, bib, paw, plume, ink;
+        // `dusk` is what they turn to in the shade: the outline's colour but for a shaggy coat.
+        private Tint fur, mark, bib, paw, plume, ink, dusk;
         private bool young;
         private int ruff;
         private float build, age, tailWidth, headSize;
+        // Where the middle of the cat stands: a shaggy one, which keeps the portrait's tail beside it, where it sits in the portrait.
+        private float standX;
 
         // The moment being drawn.
         private CatReaction move;
@@ -62,13 +65,14 @@ namespace BAIby.Character
         {
             look = newLook;
             pattern = look.Body.Pattern;
-            (fur, mark, bib, paw, plume, ink) = (look.Fur, look.Mark, look.Bib, look.Paw, look.Tail, look.Ink);
+            (fur, mark, bib, paw, plume, ink, dusk) = (look.Fur, look.Mark, look.Bib, look.Paw, look.Tail, look.Ink, look.Shade);
             young = isYoung;
             ruff = coat;
             build = look.Body.Build + (young ? .05f : 0) + ruff * .027f;
             age = young ? .755f : .94f;
             tailWidth = look.Body.TailWidth + ruff * 9;
             headSize = face.Size * (young ? 1.26f : 1.08f);
+            standX = Shaggy ? FootX + (face.ChinX - PortraitX) * Measure : FootX;
         }
 
         // One moment of a reaction. `mirrored` turns the move the other way, but not the cat's own marks. `settle`: how far the
@@ -98,10 +102,13 @@ namespace BAIby.Character
             g.Clear();
             g.Dye = look.Dye;
             g.Scale(g.Width / Square, g.Height / Square);
-            g.Move(FootX + travel, FootY + (size - 1) * 143);
+            g.Move(standX + travel, FootY + (size - 1) * 143);
             g.Scale(size * build * age, size * age);
             g.Move(-Middle, -600);
-            Tail();
+            if (Shaggy)
+                Plume();
+            else
+                Tail();
             Body();
             if (move == CatReaction.HighPounce && time > 1.2f && time < 1.58f)
                 Land();
@@ -112,13 +119,27 @@ namespace BAIby.Character
             Arm one = leftFirst != mirrored ? left : right, two = one == left ? right : left;
             Upper(one);
             Upper(two);
-            Chest();
+            // A ruff from the portrait comes with the head and hangs over the chest and the forelegs.
+            if (Shaggy)
+                Sleeves(one, two, false);
+            else
+                Chest();
             if (move == CatReaction.StandingSix)
                 Nod();
             else
                 Head(dx, dy, tilt);
-            Reach(one);
-            Reach(two);
+            if (Shaggy)
+            {
+                Sleeves(one, two, true);
+                if (face.TailInFront)
+                    Plume((1 - Cut(up * 4)) * (1 - Cut(low * 5)) * (1 - Cut(air / 20)), false);
+            }
+            else
+            {
+                Reach(one);
+                Reach(two);
+            }
+
             g.Dye = null;
         }
 
@@ -172,7 +193,8 @@ namespace BAIby.Character
 
         // ---- Colours ------------------------------------------------------------------------------------------------------
 
-        private Tint Shade(Tint tint, float part = .3f) => tint.To(ink, part);
+        private Tint Shade(Tint tint, float part = .3f) => tint.To(dusk, part);
+        private Tint Dim(Tint tint, float part) => Shaggy ? Shade(tint, part) : tint.Tone(-part);
         private static Tint Bright(Tint tint, float part = .23f) => tint.To(Pale, part);
         private bool LongFur => pattern == CatPattern.Points || pattern == CatPattern.Swirls || pattern == CatPattern.Forest || pattern == CatPattern.Mane;
         private bool Barred => pattern == CatPattern.Bars || pattern == CatPattern.Swirls || pattern == CatPattern.Forest;
@@ -267,6 +289,8 @@ namespace BAIby.Character
         {
             public int Side;
             public float KneeX, KneeY, Paw;
+            // The outside of a shaggy coat, before its tufts.
+            public readonly Outline Edge = new Outline();
         }
 
         // The standing pose stretches the hocks; each hind paw stays put until the cat takes off.
@@ -292,10 +316,11 @@ namespace BAIby.Character
             Flank(legs[1], stand, load, ground, top, hip, seat, sole, squat, flank);
             border.AddBackwards(flank);
             border.Shut();
-            g.Use(0, top, 0, ground, Shade(fur, .32f), Bright(fur, .12f), fur, Shade(fur, .38f));
+            g.Use(0, top, 0, ground, Shade(fur, .32f), Bright(fur, .12f), fur, Shade(fur, Shaggy ? .24f : .38f));
             g.Fill(border);
             g.Use(ink);
-            g.Stroke(border, 7.5f);
+            if (!Shaggy)
+                g.Stroke(border, 7.5f);
             g.Save();
             g.Clip(border);
             float belly = (pattern == CatPattern.Bib ? 42 : pattern == CatPattern.Mask ? 76 : pattern == CatPattern.Spots ? 72 : 99) -
@@ -313,16 +338,20 @@ namespace BAIby.Character
 
             foreach (var leg in legs)
                 Haunch(leg, hip, ground, load);
+            if (pattern == CatPattern.Mane)
+                Pelt(middle, hip, top, seat);
+            else if (pattern == CatPattern.Forest)
+                Belly(middle, hip, top, seat);
 
             // A narrow shadow shows which leg carries the weight, without drawing a seam up to the shoulder.
             var length = seat - top;
-            for (var side = -1; side <= 1; side += 2)
+            for (var side = -1; side <= 1 && !Shaggy; side += 2)
             {
                 g.Save();
                 g.Move(hip, ground);
                 g.Scale(side, 1);
                 g.Alpha = (1 - Cut(up * 1.4f)) * Cut((length - 130) / 125) * .87f;
-                g.Use(58, -134, 138, -113, ink.Fade(0xa0), ink.Fade(0x45), ink.Fade(0));
+                g.Use(58, -134, 138, -113, dusk.Fade(0xa0), dusk.Fade(0x45), dusk.Fade(0));
                 g.Fill(LegShadow);
                 g.Restore();
             }
@@ -337,6 +366,13 @@ namespace BAIby.Character
                 }
 
             g.Restore();
+            if (Shaggy)
+            {
+                // After the painted fur, which reaches up to the edge.
+                g.Use(ink);
+                g.Stroke(border, 4.3f);
+            }
+
             var rear = pattern == CatPattern.Bib || pattern == CatPattern.Mask || pattern == CatPattern.Spots || LongFur && pattern != CatPattern.Mane
                 ? paw : fur;
             foreach (var leg in legs)
@@ -347,7 +383,7 @@ namespace BAIby.Character
                 g.Use(0, -44, 0, -2, Shade(rear, .05f), Bright(rear, .18f), Shade(rear, .32f));
                 g.Fill(HindPaw);
                 g.Stroke(HindPawLine, 4.6f, ink);
-                g.Fill(HindPawShade, fur.Tone(-.25f));
+                g.Fill(HindPawShade, Dim(fur, .25f));
                 g.Fill(HindToes, ink);
                 g.Restore();
             }
@@ -364,11 +400,24 @@ namespace BAIby.Character
             float ankle = Middle + i * (foot + 33 + up * .6f), heel = ground - 30 - up * 31 - sole + up * dx * i * .14f;
             float waist = Middle + i * (126 - 17 * load + shift * .7f), waistY = leg.KneeY - 84 - up * 14 + 12 * squat;
             float neck = Middle + dx + i * 72, inside = leg.Paw - i * 33, groin = Middle + (hip - Middle) * .4f;
-            path.Clear().M(Middle + dx, top - 41).L(neck, top - 25)
+            // Down the outside, from the neck to the ankle.
+            PaintPath Side(PaintPath on) => on
                 .C(neck + i * (58 - 46 * squat), top - 4 - 58 * squat, waist - i * (26 - 20 * load + 8 * squat), waistY - 40 + 28 * squat, waist, waistY)
                 .C(waist + i * (39 - 38 * load), waistY + 31 - 19 * squat, leg.KneeX + i * (4 - 2 * load - 2 * squat), leg.KneeY - 37, leg.KneeX, leg.KneeY)
-                .C(leg.KneeX + i * (7 - 14 * load), leg.KneeY + 45 - 5 * load, ankle + i * (20 - 22 * load), heel + 7 - 31 * load, ankle, heel)
-                .Q(ankle, pads - 7, leg.Paw + i * 35, pads).L(inside, pads)
+                .C(leg.KneeX + i * (7 - 14 * load), leg.KneeY + 45 - 5 * load, ankle + i * (20 - 22 * load), heel + 7 - 31 * load, ankle, heel);
+
+            if (Shaggy)
+            {
+                Side(path.Clear().M(neck, top - 25)).Flatten(leg.Edge.Clear(), g.Closeness);
+                path.Clear().M(Middle + dx, top - 41).L(neck, top - 25);
+                Shag(leg.Edge, i, look.Body.Shag * (1 + ruff * .16f), 8);
+            }
+            else
+            {
+                Side(path.Clear().M(Middle + dx, top - 41).L(neck, top - 25));
+            }
+
+            path.Q(ankle, pads - 7, leg.Paw + i * 35, pads).L(inside, pads)
                 .C(inside + i * 6, pads - 41 * up, groin + i * (50 - 35 * load), seat + up, groin, seat)
                 .Flatten(into, g.Closeness);
         }
@@ -397,13 +446,21 @@ namespace BAIby.Character
                 case CatPattern.Swirls:
                     g.Fill(Swirl, mark);
                     break;
-                case CatPattern.Bars:
                 case CatPattern.Forest:
+                    Stripes(k, load);
+                    break;
+                case CatPattern.Bars:
                     g.Fill(path.Clear().M(k - 45, -105).Q(k - 8, -112, k + 8, -151).L(k + 22, -114).Q(k - 5, -92, k - 45, -105)
                         .M(k - 62, -54).Q(k - 20, -48, k + 6, -91).L(k + 19, -55).Q(k - 16, -32, k - 62, -54)
                         .M(k - 61, -4).Q(k - 28, 6, k + 10, -36).L(k + 12, 0).Q(k - 28, 22, k - 61, -4)
                         .M(k - 68, 43).Q(k - 33, 48, k, 20).L(k + 8, 46).Q(k - 40, 68, k - 68, 43), mark);
                     break;
+            }
+
+            if (Shaggy)
+            {
+                g.Restore();
+                return;
             }
 
             // The folded haunch has a curved light of its own, and a shadow where it touches.
@@ -458,12 +515,11 @@ namespace BAIby.Character
             g.Restore();
         }
 
-        private float Mane => pattern == CatPattern.Mane ? 1.17f : 1;
-        private float RuffLength => Mane * ((LongFur ? 1.12f : .87f) + ruff * .12f);
+        private float RuffLength => (LongFur ? 1.12f : .87f) + ruff * .12f;
 
         private void Ruff(Tint coat)
         {
-            g.Scale(Mane * (LongFur ? 1.07f : .88f), RuffLength);
+            g.Scale(LongFur ? 1.07f : .88f, RuffLength);
             Tint light = Bright(coat, .56f), shade = Shade(coat, LongFur ? .39f : .26f);
             g.Use(-79, 15, 71, 119, Shade(coat, .28f), light, bib, shade);
             g.Fill(RuffShape);
@@ -515,7 +571,8 @@ namespace BAIby.Character
 
         private void Head(float x, float y, float degrees)
         {
-            float turn = degrees * Degree, wide = look.Body.Plush ? 1.10f : 1.015f, drop = young ? 84 : 69;
+            float turn = degrees * Degree, wide = Shaggy ? 1 : look.Body.Plush ? 1.10f : 1.015f, drop = young ? 84 : 69;
+            var soles = g.Down(Middle, 588 - air);
             g.Save();
             if (settled < 1)
             {
@@ -523,8 +580,8 @@ namespace BAIby.Character
                 float tall = size * age, far = settled;
                 g.Move(Middle, 600);
                 g.Scale(1 / (tall * build), 1 / tall);
-                g.Move(-FootX - travel, -FootY - (size - 1) * 143);
-                g.Move(Between(FootX + (face.ChinX - PortraitX) * Measure, FootX + travel + tall * (build * x - MathF.Sin(turn) * drop), far),
+                g.Move(-standX - travel, -FootY - (size - 1) * 143);
+                g.Move(Between(FootX + (face.ChinX - PortraitX) * Measure, standX + travel + tall * (build * x - MathF.Sin(turn) * drop), far),
                     Between(FootY + (face.ChinY - PortraitY) * Measure, FootY + (size - 1) * 143 + tall * (y - 304 + MathF.Cos(turn) * drop), far));
                 g.Turn(turn * far);
                 g.Scale(Between(Measure, tall * headSize * wide, far), Between(Measure, tall * headSize, far));
@@ -541,7 +598,7 @@ namespace BAIby.Character
             var (strike, back, gaze, jaw) = CatReactions.Face(move, time);
             // The face is cut from the cat's portrait, which has its palette's colour already.
             g.Dye = null;
-            face.Paint(g, strike, back, gaze * way, jaw, (FootY + (size - 1) * 143) * g.Height / Square);
+            face.Paint(g, strike, back, gaze * way, jaw, (FootY + (size - 1) * 143) * g.Height / Square, soles);
             g.Dye = look.Dye;
             g.Restore();
         }
@@ -563,11 +620,15 @@ namespace BAIby.Character
             g.Move(Middle + dx - 9 * pitch * way, 298 + dy);
             g.Turn((tilt + lean) * Degree);
             g.Move(-Middle, -298);
-            float lower = 356 - 8 * pitch, side = 295 - pitch * 24;
-            g.Use(0, 307, 0, lower, Shade(bib, .34f), bib.Tone(-.11f), bib.Tone(-.05f));
-            g.Fill(path.Clear().M(111, side).C(139, lower + 19, 288, lower + 19, 317, side).L(269, 276).L(150, 279).Z());
-            g.Fill(path.Clear().M(126, 321 - 28 * pitch).Q(211, 388 - 7 * pitch, 303, 318 - 28 * pitch).Q(218, 392 + 3 * pitch, 126, 321 - pitch * 28),
-                Shade(bib, .7f).Fade(0x69));
+            if (!Shaggy)
+            {
+                float lower = 356 - 8 * pitch, side = 295 - pitch * 24;
+                g.Use(0, 307, 0, lower, Shade(bib, .34f), bib.Tone(-.11f), bib.Tone(-.05f));
+                g.Fill(path.Clear().M(111, side).C(139, lower + 19, 288, lower + 19, 317, side).L(269, 276).L(150, 279).Z());
+                g.Fill(path.Clear().M(126, 321 - 28 * pitch).Q(211, 388 - 7 * pitch, 303, 318 - 28 * pitch)
+                    .Q(218, 392 + 3 * pitch, 126, 321 - pitch * 28), Shade(bib, .7f).Fade(0x69));
+            }
+
             g.Move(Middle, 314 - pitch * 32);
             g.Scale(1 - .048f * pitch, 1 - .048f * pitch);
             g.Move(-Middle, -314);
@@ -594,15 +655,19 @@ namespace BAIby.Character
             p[2] += shift;
             p[0] += shift * .47f;
             p[5] *= 1 + MathF.Max(0, .83f - build) * .7f;
+            // The shoulder of a shaggy cat has a line all round, and stays above the seat.
+            if (Shaggy)
+                p[1] = MathF.Min(p[1], 561 - air - 78 * up - 6 * low - dy);
             float ex = p[0], ey = p[1], wx = p[2], wy = p[3], lift = Cut((430 - wy) / 135);
             const float X = 284, Y = 329;
             float root = X - 39, lower = Y + 52 - lift * 18, thick = Thick(wy), thin = 30 - 3 * (1 - Cut((wy - 463) / 90));
             float length = MathF.Sqrt((ex - wx) * (ex - wx) + (ey - wy) * (ey - wy)), turn = MathF.Atan2(ex - wx, wy - ey);
 
-            var close = g.Closeness;
+            // Its foreleg has one too, and the shoulder goes no farther than that.
+            float close = g.Closeness, round = Shaggy ? 26 : 44;
             path.Clear().M(X - 60, Y - 36).Q(X - 58, Y + 14, root, lower)
-                .C(root + 14, lower + 38, ex - 31, ey + 37 - lift * 5, ex - 9 * lift, ey + 44)
-                .C(ex + 54 - 6 * lift, ey + 44, ex + 51, Y + 17, X + 9, Y - 48).Z().Flatten(arm.Shoulder.Clear(), close);
+                .C(root + 14, lower + 38, ex - 31, ey + round - 7 - lift * 5, ex - 9 * lift, ey + round)
+                .C(ex + round + 10 - 6 * lift, ey + round, ex + round + 7, Y + 17, X + 9, Y - 48).Z().Flatten(arm.Shoulder.Clear(), close);
             path.Clear().M(-thick, 0).C(-thick, length * .44f, -thin, length * .7f, -thin, length)
                 .C(-thin, length + 35, thin, length + 35, thin, length)
                 .C(thin, length * .7f, thick, length * .44f, thick, 0)
@@ -614,8 +679,11 @@ namespace BAIby.Character
             sin = MathF.Sin(p[4] * Degree) * p[5];
             toes.Place(cos, sin, -sin, cos, wx, wy);
             joiner.Join(shaft, toes, arm.Fore);
-            joiner.Join(arm.Fore, arm.Shoulder, arm.Rim);
-            Edge(arm.Rim, X + 9, Y - 48, wx - sin * 48, wy + cos * 48, wx, wy, arm.Edge);
+            if (!Shaggy)
+            {
+                joiner.Join(arm.Fore, arm.Shoulder, arm.Rim);
+                Edge(arm.Rim, X + 9, Y - 48, wx - sin * 48, wy + cos * 48, wx, wy, arm.Edge);
+            }
 
             ToArm(arm);
             g.Use(X, Y, X + 35, ey + 44, fur, Bright(fur, .16f), Shade(fur, .22f));
@@ -630,8 +698,17 @@ namespace BAIby.Character
             }
 
             g.Restore();
-            UseLine(arm);
-            g.Stroke(arm.Edge, 6);
+            if (Shaggy)
+            {
+                g.Use(X - 20, 0, X + 30, 0, ink.Fade(0), ink);
+                g.Stroke(arm.Shoulder, 4.4f);
+            }
+            else
+            {
+                UseLine(arm);
+                g.Stroke(arm.Edge, 6);
+            }
+
             g.Restore();
         }
 
@@ -705,11 +782,11 @@ namespace BAIby.Character
             return best;
         }
 
-        // The forearm and the paw, in front of the head.
-        private void Reach(Arm arm)
+        // The forearm and the paw, in front of the head, or the paw alone.
+        private void Reach(Arm arm, bool pawOnly = false)
         {
             var p = arm.Pose;
-            float ex = p[0], ey = p[1], wx = p[2], wy = p[3], degrees = p[4], size = p[5], pads = p[6];
+            float ex = p[0], ey = p[1], wx = p[2], wy = p[3];
             float thick = Thick(wy), length = MathF.Sqrt((ex - wx) * (ex - wx) + (ey - wy) * (ey - wy)), turn = MathF.Atan2(ex - wx, wy - ey);
             float sin = MathF.Sin(turn), cos = MathF.Cos(turn);
             // A gradient from one place along the forearm to another.
@@ -718,53 +795,52 @@ namespace BAIby.Character
 
             ToArm(arm);
             g.Save();
-            Along(-thick * .95f, 5, fur.Fade(0), fur.Fade(0xef), fur);
-            g.Fill(arm.Fore);
-            Along(-thick * .1f, MathF.Max(length * .55f, 22), fur.Fade(0), fur, fur.Tone(.06f));
-            g.Fill(arm.Fore);
+            if (Shaggy)
+            {
+                Along(-thick * 1.2f, MathF.Max(length * .55f, 22), Shade(fur, .3f), fur, fur.Tone(.06f));
+                if (!pawOnly)
+                    g.Fill(arm.Fore);
+            }
+            else
+            {
+                Along(-thick * .95f, 5, fur.Fade(0), fur.Fade(0xef), fur);
+                g.Fill(arm.Fore);
+                Along(-thick * .1f, MathF.Max(length * .55f, 22), fur.Fade(0), fur, fur.Tone(.06f));
+                g.Fill(arm.Fore);
+            }
+
             g.Clip(arm.Fore);
-            g.Save();
-            g.Move(ex, ey);
-            g.Turn(turn);
-            g.Use(-thick, 0, thick, 0, ink.Fade(0x99), ink.Fade(0x32), ink.Fade(0), Tint.Of(0xfff5da, 0x2e), ink.Fade(0x3a));
-            for (var i = 0; i < 6; i++)
+            if (!pawOnly)
             {
-                g.Alpha = (i + .5f) / 6;
-                g.Fill(path.Clear().Box(-thick, i * 5, thick * 2, 5));
-            }
-
-            g.Alpha = 1;
-            if (length > 30)
-                g.Fill(path.Clear().Box(-thick, 30, thick * 2, length - 30));
-            Sleeve(arm.Side, thick, length);
-            g.Restore();
-
-            g.Move(wx, wy);
-            g.Turn(degrees * Degree);
-            g.Scale(size, size);
-            g.Clip(Toes);
-            var toe = pattern == CatPattern.Tortie && arm.Side < 0 ? mark : paw;
-            g.Use(0, -9, 0, 54, toe, Bright(toe, .32f), toe, Shade(toe, .34f));
-            g.Fill(ToeBack);
-            g.Fill(ToeShade, toe.Tone(-.21f));
-            g.Fill(ToeLines, ink);
-            g.Fill(ToeTop, toe.Tone(-.29f).Fade(0xa0));
-            pads = MathF.Max(0, 1.32f * pads - .32f);
-            if (pads > .29f)
-            {
-                g.Move(-29 * (1 - pads), 18);
-                g.Scale(pads, .9f);
-                g.Fill(Pad, Tint.Of(0xf59079));
-                g.Stroke(Pad, 2.2f, Tint.Of(0x9c461f));
-                for (var i = 0; i < 3; i++)
+                g.Save();
+                g.Move(ex, ey);
+                g.Turn(turn);
+                g.Use(-thick, 0, thick, 0, dusk.Fade(0x99), dusk.Fade(0x32), dusk.Fade(0), Tint.Of(0xfff5da, 0x2e), dusk.Fade(0x3a));
+                for (var i = 0; i < 6; i++)
                 {
-                    float x = i == 0 ? -25 : i == 1 ? 0 : 24, y = i == 1 ? 16 : 9;
-                    Oval(x, y, 7.6f, 8.6f, Tint.Of(0xac4624));
-                    Oval(x, y, 5.9f, 6.9f, Tint.Of(0xff9a85));
+                    g.Alpha = (i + .5f) / 6;
+                    g.Fill(path.Clear().Box(-thick, i * 5, thick * 2, 5));
                 }
+
+                g.Alpha = 1;
+                if (length > 30)
+                    g.Fill(path.Clear().Box(-thick, 30, thick * 2, length - 30));
+                Sleeve(arm.Side, thick, length);
+                g.Restore();
             }
 
+            ToPaw(arm);
+            g.Clip(Toes);
+            Paw(arm);
             g.Restore();
+            if (Shaggy)
+            {
+                // Softer at the elbow, which goes over into the fur behind it.
+                Along(-thick * .9f, thick * .5f, Shade(fur, .55f), Shade(fur, .7f), ink);
+                g.Stroke(arm.Fore, 4.4f);
+                g.Restore();
+                return;
+            }
 
             // The shoulder's line stays behind the head; only a raised paw may cover it.
             g.Save();
@@ -781,6 +857,38 @@ namespace BAIby.Character
             g.Stroke(arm.Rim, 4.85f);
             g.Restore();
             g.Restore();
+        }
+
+        // To the paw, which hangs down from the wrist.
+        private void ToPaw(Arm arm)
+        {
+            g.Move(arm.Pose[2], arm.Pose[3]);
+            g.Turn(arm.Pose[4] * Degree);
+            g.Scale(arm.Pose[5], arm.Pose[5]);
+        }
+
+        // The toes, and the pads of a paw that shows its underside.
+        private void Paw(Arm arm)
+        {
+            var toe = pattern == CatPattern.Tortie && arm.Side < 0 ? mark : paw;
+            g.Use(0, -9, 0, 54, toe, Bright(toe, .32f), toe, Shade(toe, .34f));
+            g.Fill(ToeBack);
+            g.Fill(ToeShade, Dim(toe, .21f));
+            g.Fill(ToeLines, ink);
+            g.Fill(ToeTop, Dim(toe, .29f).Fade(0xa0));
+            var pads = MathF.Max(0, 1.32f * arm.Pose[6] - .32f);
+            if (pads <= .29f)
+                return;
+            g.Move(-29 * (1 - pads), 18);
+            g.Scale(pads, .9f);
+            g.Fill(Pad, Tint.Of(0xf59079));
+            g.Stroke(Pad, 2.2f, Tint.Of(0x9c461f));
+            for (var i = 0; i < 3; i++)
+            {
+                float x = i == 0 ? -25 : i == 1 ? 0 : 24, y = i == 1 ? 16 : 9;
+                Oval(x, y, 7.6f, 8.6f, Tint.Of(0xac4624));
+                Oval(x, y, 5.9f, 6.9f, Tint.Of(0xff9a85));
+            }
         }
 
         // The marks on a forearm, which runs down from 0 to its length.

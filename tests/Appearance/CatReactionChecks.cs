@@ -69,6 +69,12 @@ namespace BAIby.Tests.Appearance
             copy.Clear();
             copy.Picture(canvas, 0, 0, 16, 12);
             check(Pixels(copy).SequenceEqual(pixels), "a picture laid on at its own size stays as it is");
+            copy.Clear();
+            copy.Save();
+            copy.Clip(path.Clear().Box(4, 3, 6, 5));
+            copy.Picture(canvas, 0, 0, 16, 12);
+            copy.Restore();
+            check(Bounds(copy) == (4, 3, 9, 7), "and only shows inside a clip");
 
             canvas.Clear();
             canvas.Dye = tint => new Tint(tint.B, tint.G, tint.R, tint.A);
@@ -177,7 +183,7 @@ namespace BAIby.Tests.Appearance
             var look = CatReactionLook.For(Design(breed, coat), dye);
             var rig = new CatReactionRig();
             var scale = size / 320f * 1.25f;
-            rig.Face.Prepare(look, faces[CatReactionFaces.Key(Design(breed, coat), fur, stage)], stage == PetStage.Young, fur != CoatState.Neat,
+            rig.Face.Prepare(look, faces[CatReactionFaces.Key(Design(breed, coat), fur, stage)], stage == PetStage.Young, (int)fur,
                 pixels, width, height, scale);
             if (PetTrips.IsPresent(wear))
                 rig.Face.Wear(Present(wear, breed, pixels, stage, width, height), width, height, scale);
@@ -192,10 +198,12 @@ namespace BAIby.Tests.Appearance
         private static void Moves(Action<bool, string> check, Dictionary<string, CatReactionFace.Marks> faces)
         {
             const int size = 160;
-            // The breeds one by one, a kitten and then the longest coats.
+            // The breeds one by one, some kittens and then the longest coats.
             var cats = PetCatalog.Default.AllBreeds.Where(b => b.Species == Species.Cat)
                 .Select(b => (b.Breed, Coat: b.DefaultCoat, Fur: CoatState.Neat, Stage: PetStage.Grown)).ToList();
             cats.Add((PetBreed.StreetCat, PetCoat.Ginger, CoatState.Neat, PetStage.Young));
+            cats.Add((PetBreed.Persian, PetCoat.Cream, CoatState.Neat, PetStage.Young));
+            cats.Add((PetBreed.NorwegianForestCat, PetCoat.Silver, CoatState.Fluffy, PetStage.Young));
             cats.Add((PetBreed.MaineCoon, PetCoat.Silver, CoatState.Overgrown, PetStage.Grown));
             cats.Add((PetBreed.Persian, PetCoat.White, CoatState.Overgrown, PetStage.Grown));
             var canvas = new PaintCanvas(size, size);
@@ -206,6 +214,7 @@ namespace BAIby.Tests.Appearance
                 float margin = size, highest = 0;
                 rig.Draw(canvas, Reactions[0], 0);
                 var sat = Pixels(canvas);
+                int floor = Bounds(canvas).Bottom, lowest = 0;
                 var together = 0.0;
                 foreach (var reaction in Reactions)
                 {
@@ -216,6 +225,8 @@ namespace BAIby.Tests.Appearance
                         var (left, top, right, bottom) = Bounds(canvas);
                         margin = Math.Min(margin, Math.Min(Math.Min(left, top), Math.Min(size - 1 - right, size - 1 - bottom)));
                         highest = Math.Max(highest, rig.Air);
+                        if (reaction == CatReaction.WiggleDash && time < .95f)
+                            lowest = Math.Max(lowest, bottom);
                     }
 
                     // It sits down again where it got up, and as every other move starts.
@@ -232,6 +243,7 @@ namespace BAIby.Tests.Appearance
                 check(margin >= 5, name + ": no move leaves its picture (" + margin + " of " + size + " left)");
                 check(together < .5, name + ": every move starts and ends in the same pose (" + together.ToString("0.00") + ")");
                 check(highest > 60, name + ": it leaves the ground to pounce (" + highest + ")");
+                check(lowest <= floor + 1, name + ": nothing of it goes through the floor while it crouches (" + (lowest - floor) + ")");
             }
 
             // To the right as to the left, but its own marks stay where they are.
