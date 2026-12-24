@@ -470,7 +470,7 @@ namespace BAIby.Character
         public bool WalkToward(Vector2 screen)
         {
             var now = Time.unscaledTime;
-            if (look == null || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f ||
+            if (look == null || StaysPut || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f ||
                 now - cueStarted < CueDuration || now - binkyStarted < 4f || now - reunionStarted < 2f ||
                 !TryGetScreenRect(out var rect) || Screen.width <= 0)
                 return false;
@@ -500,7 +500,8 @@ namespace BAIby.Character
             if (look == null || restBlend > .05f || !TryGetScreenRect(out var rect))
                 return;
             perkStarted = Time.unscaledTime;
-            if (swimHeight > 0 || Mathf.Abs(screen.x - rect.center.x) < rect.width * .3f)
+            // (one that sits still doesn't flip over to the other side)
+            if (SitsStill || swimHeight > 0 || Mathf.Abs(screen.x - rect.center.x) < rect.width * .3f)
                 return;
             roamDir = screen.x > rect.center.x ? 1 : -1;
             facing = roamDir * artFacing;
@@ -509,13 +510,19 @@ namespace BAIby.Character
         // Called each frame while a finger is held and dragged on the floor: it trots after it.
         public void Follow(Vector2 screen)
         {
-            if (look == null || !TryGetScreenRect(out var rect) || Screen.width <= 0)
+            if (look == null || StaysPut || !TryGetScreenRect(out var rect) || Screen.width <= 0)
                 return;
             float half = rect.width * .5f / Screen.width;
             float range = Mathf.Clamp(.5f - half - .03f, 0, .34f);
             followTo = Mathf.Clamp(roamX + (screen.x - rect.center.x) / Screen.width, -range, range);
             followUntil = Time.unscaledTime + .25f;
         }
+
+        // Cats and dogs have drawings of all they do (CatWalk). The one of them sitting and facing you only breathes, blinks and
+        // gives a little under a finger: rocked, hopped or slid along the floor, it looks like a paper cut-out.
+        private bool SitsStill => look != null && (look.Species == Species.Cat || look.Species == Species.Dog);
+        // So until its drawings are in, it stays where it is.
+        private bool StaysPut => SitsStill && !SideReady;
 
         // Awake and not in the middle of a care's little scene: free to be coached or called.
         public bool IsFree => look != null && restBlend < .05f && Time.unscaledTime - cueStarted >= CueDuration && !IsAnswering;
@@ -657,7 +664,7 @@ namespace BAIby.Character
         private bool WalkTowardSpot(float spot)
         {
             var now = Time.unscaledTime;
-            if (look == null || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f)
+            if (look == null || StaysPut || swimHeight > 0 || (habitatBack != null && habitatBack.enabled) || restBlend > .05f)
                 return false;
             roamFrom = roamX;
             roamTo = spot;
@@ -1214,7 +1221,7 @@ namespace BAIby.Character
             return true;
         }
 
-        // A tap on the pet: a happy hop with a little head tilt (cosmetic).
+        // A tap on the pet: a happy hop with a little head tilt; a cat or dog gives under the finger with its eyes closed (cosmetic).
         private float boopStarted = -100;
 
         public void Boop()
@@ -1245,9 +1252,16 @@ namespace BAIby.Character
         // A fish's hello: it swims up to the glass and back (its signature moment).
         public void PlaySwimToGlass() => helloStarted = Time.unscaledTime;
 
-        // A dog's welcome home: `bounces` happy hops `height` pose-heights high (more and higher the longer the time away).
+        // A dog's welcome home: `bounces` happy hops `height` pose-heights high (more and higher the longer the time away). A cat
+        // or a dog has drawings for it: the dog's hello, and a cat rolls over for you, as soon as they are in.
         public void PlayReunion(int bounces, float height)
         {
+            if (SitsStill && !ShowsOff && condition != CareCondition.Sick)
+            {
+                pendingDogKind = null;
+                QueueMove(look.Species == Species.Dog ? PetTrick.DogSit : PetTrick.CatRoll, 6f);
+            }
+
             reunionBounces = Mathf.Max(0, bounces);
             reunionHeight = Mathf.Max(0, height);
             reunionStarted = Time.unscaledTime;
@@ -1997,6 +2011,7 @@ namespace BAIby.Character
             // A hamster's wheel run is a quicker, smaller bounce than a cat's pounce; a dog's walk is a brisk little trot, and
             // so is a rabbit's hop about on the floor.
             bool trot = cue == PetVerb.Wheel || cue == PetVerb.Walk || cue == PetVerb.FloorTime;
+            bool sits = SitsStill;
             float hop = play && !shy && !swims
                 ? Mathf.Abs(Mathf.Sin(sinceCue * (trot ? 13f : 7.5f))) * active * (trot ? .45f : 1f)
                 : 0;
@@ -2049,12 +2064,12 @@ namespace BAIby.Character
                 }
                 else
                 {
-                    // It turns round to you, with a tilt of the head, for a few seconds.
+                    // It turns round to you for a few seconds.
                     sideHoldUntil = -100;
-                    idleMove = IdleMove.Tilt;
+                    idleMove = IdleMove.Look;
                 }
             }
-            else if (!busy && idleMove == IdleMove.None && routine == Routine.None && now >= idleNext)
+            else if (!sits && !busy && idleMove == IdleMove.None && routine == Routine.None && now >= idleNext)
             {
                 // Walking about is the most common thing a pet does on its own; a fish drifts in its tank instead.
                 var roll = idleRandom.Next(10);
@@ -2067,6 +2082,10 @@ namespace BAIby.Character
                     idleMove = IdleMove.Tilt;
             }
 
+            // Turned to you (a tap, a stroke, a feeling), it stops where it is and walks on after.
+            bool pauses = sits && (!SideReady || TurnsToYou(now));
+            if (pauses && idleMove == IdleMove.Wander)
+                idleStarted += Time.unscaledDeltaTime;
             float idleLength = idleMove == IdleMove.Look ? 2.6f : idleMove == IdleMove.Wander ? roamTime : 1.3f;
             float idleT = idleMove == IdleMove.None ? 0 : Mathf.Clamp01((now - idleStarted) / idleLength);
             float idleBell = Mathf.Sin(idleT * Mathf.PI);
@@ -2081,7 +2100,7 @@ namespace BAIby.Character
             float stepClock = 0;
             var gait = Gait();
             bool penned = habitatBack != null && habitatBack.enabled;
-            if (now < followUntil && !busy && !swims && !penned)
+            if (now < followUntil && !busy && !swims && !penned && !pauses)
             {
                 // Following a finger: straight after it at a hurry, no easing, until it stops.
                 if (idleMove != IdleMove.None)
@@ -2103,7 +2122,7 @@ namespace BAIby.Character
             {
                 float ease = idleT * idleT * (3 - 2 * idleT);
                 roamX = Mathf.Lerp(roamFrom, roamTo, ease);
-                moving = Mathf.Clamp01(Mathf.Min(idleT, 1 - idleT) * 8);
+                moving = pauses ? 0 : Mathf.Clamp01(Mathf.Min(idleT, 1 - idleT) * 8);
                 stepClock = now - idleStarted;
             }
 
@@ -2136,7 +2155,11 @@ namespace BAIby.Character
                     (1 + Low) * (1 - .3f * Glad);
             }
 
-            facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 10f);
+            // (a cat or dog turns round behind its side view)
+            if (!sits)
+                facingShown = Mathf.MoveTowards(facingShown, facing, Time.unscaledDeltaTime * 10f);
+            else if (side >= .99f)
+                facingShown = facing;
             // A turn is a quick flip, not a squash: the pose never gets thinner than about a third of its width.
             float turnScale = (facingShown < 0 ? -1 : 1) * (.35f + .65f * Mathf.Abs(facingShown));
 
@@ -2146,7 +2169,7 @@ namespace BAIby.Character
             float idleHop = idleMove == IdleMove.Hop ? Mathf.Abs(Mathf.Sin(idleT * Mathf.PI * 2)) * .35f * idleBell : 0;
             float idleStretch = idleMove == IdleMove.Stretch ? idleBell : 0;
             // Looking the other way flips the pose for a moment, with a quick turn at each end.
-            float idleFlip = idleMove == IdleMove.Look ? (idleT > .12f && idleT < .88f ? -1 : 1) : 1;
+            float idleFlip = idleMove == IdleMove.Look && !sits ? (idleT > .12f && idleT < .88f ? -1 : 1) : 1;
             // After any care: a happy little bounce at the end of the cue.
             float happy = sinceCue > CueDuration * .6f && sinceCue < CueDuration && !shy
                 ? Mathf.Sin((sinceCue - CueDuration * .6f) / (CueDuration * .4f) * Mathf.PI) * .25f
@@ -2287,14 +2310,12 @@ namespace BAIby.Character
 
             // A cat on the move or busy with a routine shows its side view instead of the front drawing.
             // The wand brings out the yarn ball for a cat in side view; anything else busy turns it to face you.
-            // (For a dog, the ball: a fetch it runs after in side view.)
-            bool wand = (cue == PetVerb.Wand || cue == PetVerb.Fetch && look != null && look.Species == Species.Dog) &&
-                sinceCue < CueDuration && !shy;
-            bool sideBusy = (sinceCue < CueDuration && !wand) || resting > .05f || now - reunionStarted < 2f ||
+            // (For a dog, the ball: a fetch it runs after in side view; and its walk.)
+            bool wand = SidePlay && sinceCue < CueDuration && !shy;
+            bool sideBusy = (sinceCue < CueDuration && !wand) || resting > .05f || !sits && now - reunionStarted < 2f ||
                 now - binkyStarted < 4f;
             // The ball or yarn may wait a moment for a happy feeling (the sparkle after a game) to finish first.
-            bool ball = (cue == PetVerb.Wand || cue == PetVerb.Fetch && look != null && look.Species == Species.Dog) &&
-                sinceCue < CueDuration + 3f && !shy;
+            bool ball = SidePlay && sinceCue < CueDuration + 3f && !shy;
             float sideShown = UpdateSideView(now, x, x - roamX * visibleWidth, moving, sideBusy, ball, swims, penned);
             if (visitor != null)
             {
@@ -2310,15 +2331,29 @@ namespace BAIby.Character
                 SetAlpha(rest, resting * (1 - sideShown));
             }
 
-            rig.localPosition = new Vector3(x, floorY + lift + .32f * hop - .02f * eat, 0);
             // Eating: leaning in to the food with munching nods of the head. Grooming turns the head side to side.
-            headTurn -= artFacing * Mathf.Abs(Mathf.Sin(sinceCue * 9f)) * 8f * eat;
+            float munch = Mathf.Abs(Mathf.Sin(sinceCue * 9f)) * eat;
+            headTurn -= artFacing * munch * 8f;
             lean += .03f * artFacing * eat;
             headTurn += 6f * groom;
             // Drowsy: every few seconds the head drops as it nods off, then lifts again.
             if (drowsy && !swims)
                 headTurn -= artFacing * Mathf.Pow(Mathf.Max(0, Mathf.Sin(now * .8f)), 10) * 10f * (1 - resting);
-            rig.localRotation = Quaternion.Euler(0, 0, still * (1.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt)));
+            float tilted = 1.5f * groom + .6f * purr + wiggle + (swims ? 0 : idleTilt);
+            float press = stroked;
+            if (sits)
+            {
+                // Both paws on the floor: a tap or a mouthful presses its soft fur down a little, and that is all. Hurt or
+                // scared, it trembles.
+                hop = headTurn = lean = feet = tilted = 0;
+                press = Mathf.Max(stroked, Mathf.Max(.6f * boop, .4f * munch));
+                x += feelings.Feeling == PetFeeling.Hurt || feelings.Feeling == PetFeeling.Sore || feelings.Feeling == PetFeeling.Scared
+                    ? Mathf.Sin(now * 44f) * .012f * feel
+                    : 0;
+            }
+
+            rig.localPosition = new Vector3(x, floorY + lift + .32f * hop - .02f * eat, 0);
+            rig.localRotation = Quaternion.Euler(0, 0, still * tilted);
             float wide = 1 + closer + .02f * eat - .04f * idleStretch + feelWide;
             float tall = (1 + closer) * (squash + breath + .07f * idleStretch + .05f * perk - .04f * stroked - droop + sigh + feelTall);
             rig.localScale = new Vector3(idleFlip * turnScale * scale * Mathf.Lerp(1, wide, still), scale * Mathf.Lerp(1, tall, still), 1);
@@ -2344,7 +2379,7 @@ namespace BAIby.Character
                 Lean = swims ? 0 : lean * still,
                 Feet = swims ? 0 : feet * still,
                 Breath = Mathf.Sin(now * 2.1f) * .022f * still,
-                Squish = stroked,
+                Squish = press,
                 Ripple = swims ? .012f : 0,
                 RipplePhase = now * 5f,
             };
@@ -2412,6 +2447,14 @@ namespace BAIby.Character
 
         private bool DogSide => catWalk != null && catWalk.IsDog;
 
+        // A touch, a stroke or a feeling: it faces you for it.
+        private bool TurnsToYou(float now) => Feeling != PetFeeling.None || now - perkStarted < .35f || now - purrStarted < 1f ||
+            now - boopStarted < .7f;
+
+        // Care that is a game in side view: the wand's yarn ball, and for a dog the ball and its walk.
+        private bool SidePlay => cue == PetVerb.Wand ||
+            (cue == PetVerb.Fetch || cue == PetVerb.Walk) && look != null && look.Species == Species.Dog;
+
         // The side view (CatWalk): walks with the steps the distance asks for, does its own things when it stops, and
         // sits a while before turning back to the front drawing, or straight away for care, a tap, a stroke or a feeling.
         // home is the floor's middle (where roamX is 0). Returns how much of it shows (0 when the front drawing is the
@@ -2432,8 +2475,7 @@ namespace BAIby.Character
             }
 
             sideHome = home;
-            bool interrupted = busy || Feeling != PetFeeling.None || now - perkStarted < .35f || now - purrStarted < 1f ||
-                now - boopStarted < .7f || reunionBounces > 0 && now - reunionStarted < 2f;
+            bool interrupted = busy || TurnsToYou(now) || !SitsStill && reunionBounces > 0 && now - reunionStarted < 2f;
             if (!can || interrupted)
             {
                 EndRoutine();
@@ -2441,13 +2483,14 @@ namespace BAIby.Character
             }
             else if (wand && playedCue != cueStarted && DogSide)
             {
-                // The ball: the dog runs after it and brings it back, if there is room.
+                // The ball: the dog runs after it and brings it back, if there is room. Its walk: off it trots, and back.
                 playedCue = cueStarted;
                 DropQueuedMove();
                 EndRoutine();
                 StayUp(WokenForMove);
                 // With no room to run for it, a play bow at the ball instead, or at least a hello.
-                if (motionFor != null && FitDog(AskedShare, DogMotion.Kind.Fetch, DogMotion.Kind.Play, DogMotion.Kind.Greet))
+                if (motionFor != null && FitDog(AskedShare, cue == PetVerb.Walk ? DogMotion.Kind.Walk : DogMotion.Kind.Fetch,
+                    DogMotion.Kind.Play, DogMotion.Kind.Greet))
                 {
                     lastDogKind = dogKind;
                     Begin(Routine.Dog, now);
@@ -3250,7 +3293,7 @@ namespace BAIby.Character
         private bool StartWalk()
         {
             float range = WalkRange();
-            if (range < .03f)
+            if (range < .03f || StaysPut)
                 return false;
             // While a neighbourhood cat is in, the pet keeps to its own side of the room.
             float lo = -range, hi = range;

@@ -46,7 +46,7 @@ namespace BAIby.Presentation
         private void BuildPresent()
         {
             var rect = Box("Present", safeArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(-Px(38), -Px(38)), new Vector2(Px(38), Px(38)));
+                new Vector2(-Px(31), -Px(31)), new Vector2(Px(31), Px(31)));
             // The drawn present (PresentEveryday or PresentRare); the hello gift is the everyday box with a paw badge.
             presentBox = rect.gameObject.AddComponent<Image>();
             presentBox.sprite = Icon("PresentEveryday");
@@ -168,14 +168,14 @@ namespace BAIby.Presentation
 
             // Whatever is left over (the pet passing right by, a big pet on a narrow screen): the box goes see-through
             // while it is over the pet, so it never hides the pet.
-            var half = ScreenPx(36);
+            var half = ScreenPx(30);
             var box = new Rect(spot.x - half, spot.y - half, half * 2, half * 2);
             var body = Rect.MinMaxRect(pet.xMin + pet.width * 0.15f, pet.yMin, pet.xMax - pet.width * 0.15f, pet.yMax - pet.height * 0.1f);
             presentFade.alpha = Mathf.MoveTowards(presentFade.alpha, box.Overlaps(body) ? 0.45f : 1f, Time.unscaledDeltaTime * 4f);
         }
 
         // How high on screen a present's middle is while it stands on the floor by the pet's feet.
-        private float PresentFloor(Rect pet) => Mathf.Clamp((petStage.TryGetFloorScreenY(out var floor) ? floor : pet.yMin) + ScreenPx(40),
+        private float PresentFloor(Rect pet) => Mathf.Clamp((petStage.TryGetFloorScreenY(out var floor) ? floor : pet.yMin) + ScreenPx(33),
             Screen.height * 0.34f, Screen.height * 0.78f);
 
         // Where it goes with no pet to stand by: at the left of the room. By a baby it stands on the floor, a little nearer
@@ -188,17 +188,17 @@ namespace BAIby.Presentation
                 return new Vector2(x, Screen.height * 0.5f);
             var unit = safeArea.lossyScale.x * Px(1);
             var floor = baby.yMin + 26 * unit;
-            return stageSide >= 78 * unit ? new Vector2(Mathf.Min(x, stageSide / 2), floor)
-                : new Vector2(x, Mathf.Max(floor, stageBottom + 36 * unit));
+            return stageSide >= 64 * unit ? new Vector2(Mathf.Min(x, stageSide / 2), floor)
+                : new Vector2(x, Mathf.Max(floor, stageBottom + 30 * unit));
         }
 
         // How far from the pet's middle (its body, TryGetBodyScreenRect) the present stands so it is beside the pet, not on it.
-        private static float PresentClear(Rect pet) => pet.width * 0.42f + ScreenPx(44);
+        private static float PresentClear(Rect pet) => pet.width * 0.42f + ScreenPx(37);
 
         // The present's box at x, y would sit on a machine standing in the room (feeder, ball launcher).
         private bool OnProp(float x, float y)
         {
-            var half = ScreenPx(40);
+            var half = ScreenPx(33);
             var box = new Rect(x - half, y - half, half * 2, half * 2);
             foreach (var prop in presentProps)
                 if (box.Overlaps(prop))

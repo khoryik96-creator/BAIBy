@@ -192,10 +192,12 @@ namespace BAIby.Character
                 return;
 
             const float roomSize = 3.60f;
+            // A pet has the room to itself, to walk about in: the camera stands further back.
+            var size = PetRoom ? roomSize * 1.25f : roomSize;
             const float floor = QuiltSurface - .14f;
             const float span = PoseCeiling + .06f - floor;
             var open = Mathf.Max(.25f, bandTop - bandBottom - .02f);
-            var size = Mathf.Clamp(span / (2 * open), roomSize, roomSize * 1.32f);
+            size = Mathf.Clamp(span / (2 * open), size, roomSize * 1.32f);
             // The floor lands on the band's bottom edge.
             PlaceCamera(size, floor + size - bandBottom * 2 * size);
 
@@ -208,6 +210,9 @@ namespace BAIby.Character
             PlaceCamera(size, y);
             PlaceCamera(size, y + Mathf.Clamp(HeadTop() - BandCeiling(), 0, (HeadTop() - floor) * .4f));
         }
+
+        // A pet's room, not the baby's.
+        private bool PetRoom => !baby.gameObject.activeSelf;
 
         // How tall the pet shown here sits (0 without one), from PetVisuals.
         public void SetPetHeight(float height)
@@ -1418,6 +1423,12 @@ namespace BAIby.Character
             if (layer == null)
                 return;
 
+            if (PetRoom && aspect <= SheetAspect)
+            {
+                FrameWholeRoom(layer, worldWidth, worldHeight);
+                return;
+            }
+
             float artHeight = Fit(layer, worldWidth, worldHeight, true);
             float overscan = Mathf.Max(0, (artHeight - worldHeight) * .5f);
             // On a phone the quilt's centre is 24% up the picture, whose wall meets its floor about 40% up. A wide window
@@ -1429,6 +1440,19 @@ namespace BAIby.Character
             // Beside the sheet the picture has to reach the window's bottom edge.
             if (aspect > SheetAspect)
                 y = Mathf.Min(y, nurseryCamera.transform.localPosition.y + overscan);
+            layer.transform.localPosition = new Vector3(0, y, 0);
+        }
+
+        // A pet's room on a phone: the picture only covers what the sheet leaves open and a little more, not what is behind the
+        // sheet too, so the room is seen from wall to wall, with a good piece of floor to walk about on.
+        private void FrameWholeRoom(SpriteRenderer layer, float worldWidth, float worldHeight)
+        {
+            const float wall = .40f, floorShown = .27f, behind = .04f;
+            float covered = Mathf.Max(0, bandBottom - behind);
+            float artHeight = Fit(layer, worldWidth, worldHeight * (1 - covered), true);
+            // The wall's foot a quarter of the way up the open part, as far as the picture reaches.
+            float y = InRoom(bandBottom + (bandTop - bandBottom) * floorShown) + artHeight * (.5f - wall);
+            y = Mathf.Clamp(y, InRoom(1) - artHeight * .5f, InRoom(covered) + artHeight * .5f);
             layer.transform.localPosition = new Vector3(0, y, 0);
         }
 
