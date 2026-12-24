@@ -1053,6 +1053,64 @@ namespace BAIby.Tests
             }
         }
 
+        // The drawing of a cat sitting and facing you stays upright, on the floor and in one place, whatever is going on: with its
+        // side view still loading it waits there, and once it is in, that is what walks, plays and welcomes you.
+        [UnityTest]
+        public IEnumerator CatSitsStillUnlessItIsDrawnMoving()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Cat");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Domestic shorthair");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Miso";
+            Tap(view.gameObject, "Adopt pet");
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            var cat = view.GetComponentInChildren<PetVisuals>(true);
+            var sitting = Child<SpriteRenderer>(view.gameObject, "Pet awake artwork");
+            var happenings = new Action[]
+            {
+                () => cat.SetMood(1), () => cat.Boop(), () => cat.PlayReunion(3, .3f), () => cat.LookToward(Vector2.zero),
+                () => Tap(view.gameObject, "Pet care Feed"), () => cat.WalkToward(Vector2.zero), () => cat.Feel(PetFeeling.Scared),
+                () => cat.Boop(),
+            };
+            Vector3? before = null;
+            foreach (var happening in happenings)
+            {
+                happening();
+                for (var until = Time.unscaledTime + 1.2f; Time.unscaledTime < until;)
+                {
+                    yield return null;
+                    // (its eyes and its breath move; so may the drawing, but only unseen, behind the side view)
+                    var at = sitting.enabled && sitting.color.a > .99f ? sitting.transform.position : (Vector3?)null;
+                    if (at.HasValue)
+                    {
+                        var side = sitting.transform.TransformPoint(Vector3.right) - at.Value;
+                        Assert.That(Mathf.Abs(side.y), Is.LessThan(.0001f), "it never tilts");
+                        if (before.HasValue)
+                        {
+                            Assert.That(Mathf.Abs(at.Value.x - before.Value.x), Is.LessThan(.04f), "it never slides along");
+                            Assert.That(Mathf.Abs(at.Value.y - before.Value.y), Is.LessThan(.04f), "it never hops");
+                        }
+                    }
+
+                    before = at;
+                }
+            }
+        }
+
         // P2 on a fake clock: a hamster adopted through the species row and the breed picker (an earned and a premium breed
         // preview, the free Syrian golden adopted), its habitat, its routine strip (day nap, wheel, dinner, bedding), a
         // day nap that care wakes it from, dinner and wheel time on time in the evening, its first spin on the wheel in the
