@@ -482,7 +482,7 @@ namespace BAIby.Presentation
                 slide = Box("Slide", view, Vector2.zero, Vector2.up, Vector2.zero, Vector2.zero);
                 slide.pivot = new Vector2(0, 0.5f);
                 Cards = Box("Cards", slide, Vector2.zero, Vector2.one, new Vector2(pad, 0), new Vector2(-pad, 0));
-                var scroll = view.gameObject.AddComponent<ScrollRect>();
+                var scroll = view.gameObject.AddComponent<RowScroll>();
                 scroll.viewport = view;
                 scroll.content = slide;
                 scroll.horizontal = true;
