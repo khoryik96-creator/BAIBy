@@ -215,8 +215,8 @@ namespace BAIby.Presentation
             foreach (var pet in pets)
                 if (pet.Slot == room && household.CanTravel(room) == TripWait.None)
                     packSlot = room;
-            packSnack = snack.HasValue && PetTrips.Has(snack.Value, household.HomeBuilt) ? snack : null;
-            packToy = toy.HasValue && PetTrips.Has(toy.Value, household.HomeBuilt) ? toy : null;
+            packSnack = snack.HasValue && PetTrips.Has(snack.Value, household.TripRooms) ? snack : null;
+            packToy = toy.HasValue && PetTrips.Has(toy.Value, household.TripRooms) ? toy : null;
             packGift = PetGift.None;
             SetTripScreen(TripScreen.Pack);
             tripPack.ScrollToTop();
@@ -254,7 +254,7 @@ namespace BAIby.Presentation
         // A second tap takes a thing out of the bag again.
         private void PickSnack(TripSnack snack)
         {
-            if (!PetTrips.Has(snack, household.HomeBuilt))
+            if (!PetTrips.Has(snack, household.TripRooms))
             {
                 tripPack.Feedback.text = ComesWith(PetTrips.Name(snack), PetTrips.BroughtBy(snack));
                 return;
@@ -266,7 +266,7 @@ namespace BAIby.Presentation
 
         private void PickToy(TripToy toy)
         {
-            if (!PetTrips.Has(toy, household.HomeBuilt))
+            if (!PetTrips.Has(toy, household.TripRooms))
             {
                 tripPack.Feedback.text = ComesWith(PetTrips.Name(toy), PetTrips.BroughtBy(toy));
                 return;

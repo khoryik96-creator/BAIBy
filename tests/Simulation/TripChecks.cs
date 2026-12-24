@@ -794,6 +794,15 @@ static class TripChecks
         home.Session.PackTrip(2, TripSnack.LunchBox, TripToy.Bucket);
         home.Session.AdvancePetPreview(2, TimeSpan.FromDays(1));
         Ensure(home.Session.OpenBag()?.Stop.Place == TripPlace.Seaside, "tomorrow's trip is over too");
+
+        // Quick trips need no rooms, and build none.
+        var fresh = new Home(0, Species.Cat);
+        fresh.Session.TripHour = TimeSpan.FromSeconds(30);
+        Ensure(fresh.Session.TripsOpen && fresh.Session.PackTrip(2, TripSnack.Picnic, TripToy.Lantern).Stop.Place == TripPlace.Cave, "a quick playtest has everything to pack");
+        fresh.Now = fresh.Now.AddMinutes(4);
+        fresh.Session.TripHour = Hour;
+        Ensure(fresh.Session.OpenBag() != null, "its bag opens on any link");
+        Ensure(!fresh.Session.TripsOpen && fresh.Session.HomeBuilt == 0, "and the garden is still to be built");
     }
 
     private static void Saved()

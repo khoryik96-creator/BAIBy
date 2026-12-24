@@ -35,7 +35,8 @@ namespace BAIby.Presentation
             visit = new Visit(this);
         }
 
-        // A playtest flag on a Web preview URL (?trips=fast): a trip's hour takes half a minute, at any time of day.
+        // A playtest flag on a Web preview URL (?trips=fast): a trip's hour takes half a minute, at any time of day, and every
+        // trip is open.
         private static bool QuickTrips
         {
             get

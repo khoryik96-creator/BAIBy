@@ -97,9 +97,9 @@ namespace BAIby.Presentation
             if (ShownTrip is TripRecord trip)
                 tripAlbum.Feedback.text = trip.Stop.Place != stop.Place || !trip.Left || trip.IsHome ? OneAtATime(trip)
                     : trip.Share(household.Now) <= 0.5 ? $"{NameOf(trip)} is on the way there now!" : $"{NameOf(trip)} is on the way home from there!";
-            else if (!PetTrips.Has(stop.Toy, household.HomeBuilt))
+            else if (!PetTrips.Has(stop.Toy, household.TripRooms))
                 tripAlbum.Feedback.text = ComesWith(PetTrips.Name(stop.Toy), PetTrips.BroughtBy(stop.Toy));
-            else if (!PetTrips.Has(stop.Snack, household.HomeBuilt))
+            else if (!PetTrips.Has(stop.Snack, household.TripRooms))
                 tripAlbum.Feedback.text = ComesWith(PetTrips.Name(stop.Snack), PetTrips.BroughtBy(stop.Snack));
             else if (PetsAtHome().Count == 0)
                 tripAlbum.Feedback.text = "Trips are for pets that are awake.";

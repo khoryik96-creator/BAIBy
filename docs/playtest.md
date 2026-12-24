@@ -673,8 +673,9 @@ Start with an empty household (no `?dev=1`, or Developer mode off).
 
 The rules are in [pet-trips.md](pet-trips.md). A trip takes 2, 4 or 8 real hours. To see a whole one in a minute, add
 `?trips=fast` to the Web preview URL: an hour of a trip then takes half a minute, so the apple is 1 minute, the lunch box 2
-and the picnic 4, at any time of day, and a best friend drops by every day at any hour. Trips open with the garden (Journey →
-House, 3 daily goals).
+and the picnic 4, at any time of day, every place is open from the start, and a best friend drops by every day at any hour.
+Without it trips open with the garden (Journey → House, 3 daily goals), the lantern comes with the playroom and the picnic
+with the kitchen.
 
 | Step | Expected |
 | --- | --- |

@@ -19,8 +19,14 @@ namespace BAIby.Application
         // How long a trip's hour lasts: an hour, unless a playtest speeds trips up.
         public TimeSpan TripHour { get; set; } = TimeSpan.FromHours(1);
 
+        // In such a playtest every trip is open from the start, and somebody visits every day, at any time.
+        private bool QuickTrips => TripHour < TimeSpan.FromHours(1);
+
+        // How many areas of the dream home count for trips.
+        public int TripRooms => QuickTrips ? DreamHome.Count : homeBuilt;
+
         // Trips come with the garden.
-        public bool TripsOpen => PetTrips.IsOpen(homeBuilt);
+        public bool TripsOpen => PetTrips.IsOpen(TripRooms);
 
         // The postcards, friends, places and passports so far.
         public TripBook Trips => trips;
@@ -66,7 +72,7 @@ namespace BAIby.Application
             var wait = CanTravel(slot);
             if (wait != TripWait.None)
                 throw new InvalidOperationException($"This pet can't set off now ({wait}).");
-            if (!PetTrips.Has(snack, homeBuilt) || !PetTrips.Has(toy, homeBuilt))
+            if (!PetTrips.Has(snack, TripRooms) || !PetTrips.Has(toy, TripRooms))
                 throw new InvalidOperationException("The household doesn't have this to pack yet.");
             // Its own gifts first, the oldest of that kind.
             var shelf = gifts.FindIndex(kept => kept.Gift == gift && kept.Slot == slot);
@@ -264,18 +270,16 @@ namespace BAIby.Application
             return bag;
         }
 
-        // The best friend who drops by today, until it has been greeted; null when nobody does (PetTrips.VisitorOn). In a
-        // playtest with quick trips somebody comes every day, at any time.
+        // The best friend who drops by today, until it has been greeted; null when nobody does (PetTrips.VisitorOn).
         public TripStop VisitingFriend
         {
             get
             {
                 var at = now();
                 var day = PetCareDays.DayNumber(at);
-                var quick = TripHour < TimeSpan.FromHours(1);
-                if (trips.LastVisitDay == day || !quick && (at.Hour < PetTrips.VisitFrom || at.Hour >= PetTrips.VisitUntil))
+                if (trips.LastVisitDay == day || !QuickTrips && (at.Hour < PetTrips.VisitFrom || at.Hour >= PetTrips.VisitUntil))
                     return null;
-                return PetTrips.VisitorOn(trips, day, quick) is TripPlace place ? PetTrips.Stop(place) : null;
+                return PetTrips.VisitorOn(trips, day, QuickTrips) is TripPlace place ? PetTrips.Stop(place) : null;
             }
         }
 

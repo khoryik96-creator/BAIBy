@@ -339,7 +339,7 @@ namespace BAIby.Presentation
 
                 bag.Show(toy.HasValue ? ToyArt(toy.Value) : null, snack.HasValue ? SnackArt(snack.Value) : null,
                     game.packGift == PetGift.None ? null : GiftArt(game.packGift));
-                var built = game.household.HomeBuilt;
+                var built = game.household.TripRooms;
                 for (var i = 0; i < snacks.Length; i++)
                     Paint(snacks[i], PetTrips.Snacks[i] == snack, PetTrips.Has(PetTrips.Snacks[i], built), PetTrips.Name(PetTrips.Snacks[i]));
                 for (var i = 0; i < toys.Length; i++)
