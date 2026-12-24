@@ -5,7 +5,8 @@ using Object = UnityEngine.Object;
 namespace BAIby.Character
 {
     // Plays a cat's reactions (CatReactions) in the pet room, laid over its sitting portrait. Each picture is drawn when it is
-    // needed (CatReactionRig), so a reaction needs no download and fits every coat, age, length of fur and thing a cat wears.
+    // needed (CatReactionRig), so a reaction needs no download and fits every coat, age, length of fur and thing a cat wears. The
+    // breeds that GPT painted by hand show those pictures instead (CatReactionPack).
     internal sealed class CatReactionShow
     {
         // A cat to play: its portrait with nothing on (RGBA, rows from the bottom), what it wears on a clear picture of the same
@@ -17,11 +18,17 @@ namespace BAIby.Character
             public bool Young;
             public CatReactionLook Look;
             public CatReactionFace.Marks Marks;
+            // The portrait drawn angry, for a cat that has one (CatReactionLook.Shape.Drawn).
+            public byte[] Angry;
+            // The painted pictures in place of all but the marks and the age, and the coat they are shown in.
+            public CatReactionPack Pack;
+            public string PackCoat;
+            public Func<Tint, Tint> PackDye;
         }
 
-        // How large the pictures are: the first is as sharp as the portrait is on a phone, and a device too slow for one size
-        // gets the next.
-        private static readonly int[] Sizes = { 640, 480, 360 };
+        // How large the pictures are: it starts with the second, as large as GPT's own. A device too slow for one size gets the
+        // next, and a quick one the first, where the head has all the portrait's pixels.
+        private static readonly int[] Sizes = { 800, 640, 480, 360 };
         // The seconds a picture takes there at least, and those it takes at most where every frame gets a new one, or a larger
         // size is worth a try again. Otherwise there is one for every other frame of a phone, as many as GPT drew.
         private const float TooSlow = .014f, Quick = .006f, Pause = 1 / 34f;
@@ -32,7 +39,7 @@ namespace BAIby.Character
         // Beside the drawing (its lines' colour), so its edges are not filtered to black.
         private static readonly Tint Beside = new Tint(67, 36, 28);
 
-        private static int size;
+        private static int size = 1;
         private static double cost;
 
         private readonly CatReactionRig rig = new CatReactionRig();
@@ -41,6 +48,9 @@ namespace BAIby.Character
         private uint[] pixels;
         private Texture2D texture;
         private Sprite sprite;
+        // The painted pictures of a cat that has them, or null.
+        private CatReactionPack pack;
+        private Sprite[] painted;
 
         // Getting a cat ready, one step a frame: 0 nobody asked for it yet, then the next step to do, `Ready`, or -1 for a cat
         // that has no reactions.
@@ -53,6 +63,8 @@ namespace BAIby.Character
         private CatReaction move, next;
         private bool playing, mirrored, follows, waiting;
         private float started, drawn, stopped, amount;
+        // How far it has gone to the side and off the ground, in the drawing's units.
+        private float travel, air;
 
         public CatReactionShow(Transform parent, int order)
         {
@@ -93,7 +105,18 @@ namespace BAIby.Character
                 else if (step == 2)
                 {
                     Dress();
+                    if (pack == null)
+                        cat = null;
+                }
+                else if (pack != null)
+                {
+                    // One picture a frame.
+                    var next = Array.IndexOf(painted, null);
+                    painted[next] = Decode(next);
+                    if (next < painted.Length - 1)
+                        return;
                     cat = null;
+                    step = Ready - 1;
                 }
                 else
                 {
@@ -131,14 +154,18 @@ namespace BAIby.Character
 
         private void Start(CatReaction reaction, float now)
         {
-            if (cost < Quick && size > 0)
+            if (pack == null)
             {
-                size--;
-                cost *= 1.7;
+                if (cost < Quick && size > 0)
+                {
+                    size--;
+                    cost *= 1.7;
+                }
+
+                for (; cost > TooSlow && size < Sizes.Length - 1; cost *= .6)
+                    size++;
             }
 
-            for (; cost > TooSlow && size < Sizes.Length - 1; cost *= .6)
-                size++;
             (move, started, stopped, playing, waiting) = (reaction, now, -1, true, false);
             drawn = -100;
         }
@@ -166,6 +193,17 @@ namespace BAIby.Character
             step = 0;
             find = null;
             cat = null;
+            pack = null;
+            foreach (var picture in painted ?? Array.Empty<Sprite>())
+                if (picture != null)
+                {
+                    Object.Destroy(picture.texture);
+                    Object.Destroy(picture);
+                }
+
+            if (painted != null)
+                layer.sprite = sprite;
+            painted = null;
         }
 
         // How much shows of the reaction and of the portrait under it, from 0 to 1.
@@ -180,7 +218,7 @@ namespace BAIby.Character
         }
 
         // How far the cat has gone to the side and off the floor, in the portrait's own units.
-        public Vector2 Moved(float now) => playing ? new Vector2(rig.Travel, rig.Air) * (unit * Shown(now).Reaction) : Vector2.zero;
+        public Vector2 Moved(float now) => playing ? new Vector2(travel, air) * (unit * Shown(now).Reaction) : Vector2.zero;
 
         // Draws the moment. `alpha`: how much of the portrait there would be without the reaction.
         public void Show(float now, float alpha)
@@ -200,7 +238,12 @@ namespace BAIby.Character
                 return;
             }
 
-            if (stopped < 0 && now - drawn >= (cost < Quick ? 0 : Pause))
+            if (pack != null)
+            {
+                if (stopped < 0)
+                    Lay(move, Mathf.Min(now - started, CatReactions.Length(move)), mirrored);
+            }
+            else if (stopped < 0 && now - drawn >= (cost < Quick ? 0 : Pause))
             {
                 try
                 {
@@ -230,15 +273,71 @@ namespace BAIby.Character
         private void Dress()
         {
             const float scale = 640 / 320f * 1.25f;
-            rig.Face.Prepare(cat.Look, cat.Marks, cat.Young, cat.Coat, cat.Portrait, cat.Width, cat.Height, scale);
-            if (cat.Worn != null)
-                rig.Face.Wear(cat.Worn, cat.Width, cat.Height, scale);
-            rig.Dress(cat.Look, cat.Young, cat.Coat);
+            pack = cat.Pack;
+            if (pack != null)
+            {
+                painted = new Sprite[pack.Count];
+            }
+            else
+            {
+                if (cat.Angry != null)
+                    rig.Face.PrepareDrawn(cat.Look, cat.Marks, cat.Angry, cat.Width, cat.Height, scale);
+                else
+                    rig.Face.Prepare(cat.Look, cat.Marks, cat.Young, cat.Coat > 0, cat.Portrait, cat.Width, cat.Height, scale);
+                if (cat.Worn != null)
+                    rig.Face.Wear(cat.Worn, cat.Width, cat.Height, scale);
+                rig.Dress(cat.Look, cat.Young, cat.Coat);
+            }
+
             // The portrait stands on the middle of its lower edge, and the drawing on the cat's feet.
             var (pixel, left, top) = CatReactionRig.Place(cat.Marks);
             unit = 1 / (pixel * PixelsPerUnit);
-            layer.transform.localPosition = new Vector3((CatReactionRig.FootX - left) * unit - cat.Width / (2 * PixelsPerUnit),
-                cat.Height / PixelsPerUnit - (CatReactionRig.FootY - top) * unit, 0);
+            feet = new Vector2((CatReactionRig.FootX - left) * unit - cat.Width / (2 * PixelsPerUnit),
+                cat.Height / PixelsPerUnit - (CatReactionRig.FootY - top) * unit);
+            young = cat.Young;
+            layer.transform.localPosition = feet;
+            layer.flipX = false;
+        }
+
+        private Vector2 feet;
+        private bool young;
+        // A pixel of the painted pictures' cell, in the drawing's units.
+        private const float CellPixel = CatReactionRig.Square / CatReactionPack.Cell;
+
+        // Lays the painted picture of a moment on the portrait. They go to the right by themselves.
+        private void Lay(CatReaction reaction, float at, bool mirror)
+        {
+            var (picture, x, y) = pack.At(reaction, at, young);
+            if (!mirror)
+                x = -x;
+            layer.sprite = painted[picture];
+            layer.flipX = !mirror;
+            layer.transform.localPosition = feet + new Vector2(x, y) * (CellPixel * unit);
+            var scale = CellPixel / CatReactionPack.Sharpness * pack.Size(young) * unit * PixelsPerUnit;
+            layer.transform.localScale = new Vector3(scale, scale, 1);
+            travel = x * CellPixel;
+            air = Mathf.Max(0, y * CellPixel);
+        }
+
+        // One of the painted pictures, standing on the middle of its lower edge.
+        private Sprite Decode(int index)
+        {
+            var file = pack.Picture(index, cat.PackCoat, cat.PackDye) ??
+                throw new InvalidOperationException("there are no pictures in " + cat.PackCoat + ".");
+            var picture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+            {
+                name = "Painted reaction " + index, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp,
+            };
+            if (!ImageConversion.LoadImage(picture, file, true))
+            {
+                Object.Destroy(picture);
+                throw new InvalidOperationException("picture " + index + " is not a readable PNG.");
+            }
+
+            var made = Sprite.Create(picture, new Rect(0, 0, picture.width, picture.height), new Vector2(.5f, 0), PixelsPerUnit, 0,
+                SpriteMeshType.FullRect, Vector4.zero, false);
+            made.name = picture.name;
+            return made;
         }
 
         private const float PixelsPerUnit = 100;
@@ -265,6 +364,7 @@ namespace BAIby.Character
             }
 
             rig.Draw(canvas, reaction, at, mirror, settle);
+            (travel, air) = (rig.Travel, rig.Air);
             canvas.Read(pixels, Beside);
             texture.SetPixelData(pixels, 0);
             texture.Apply(false);

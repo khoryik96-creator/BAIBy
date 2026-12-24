@@ -12,6 +12,8 @@ namespace BAIby.Tests.Appearance
     {
         private static readonly string Resources = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..",
             "unity", "Assets", "Resources"));
+        // The painted pictures of two breeds, which the game fetches from the repository.
+        private static readonly string Packs = Path.GetFullPath(Path.Combine(Resources, "..", "..", "..", "art", "cat-swats"));
         private static readonly Tint Beside = new Tint(67, 36, 28);
         private static readonly CatReaction[] Reactions = (CatReaction[])Enum.GetValues(typeof(CatReaction));
         private static readonly PetStage[] Stages = { PetStage.Young, PetStage.Grown };
@@ -23,8 +25,10 @@ namespace BAIby.Tests.Appearance
             Timing(check);
             var faces = Faces(check);
             Moves(check, faces);
+            Painted(check);
             Worn(check, faces);
             Palettes(check, faces);
+            PaintedPalettes(check);
         }
 
         // ---- The canvas ---------------------------------------------------------------------------------------------------
@@ -135,8 +139,8 @@ namespace BAIby.Tests.Appearance
             foreach (var breed in PetCatalog.Default.AllBreeds.Where(b => b.Species == Species.Cat))
                 foreach (var coat in breed.Coats)
                 {
-                    check(CatReactionLook.For(Design(breed.Breed, coat)) != null,
-                        breed.Breed + " " + coat + " has its colours in CatReactionLook, or it only looks cross when it is tapped too often");
+                    check(CatReactionLook.For(Design(breed.Breed, coat)) != null != CatReactionPack.Has(breed.Breed),
+                        breed.Breed + " " + coat + " has its colours in CatReactionLook, or painted pictures, or it only looks cross when it is tapped too often");
                     foreach (var stage in Stages)
                         foreach (var fur in Furs)
                         {
@@ -183,8 +187,12 @@ namespace BAIby.Tests.Appearance
             var look = CatReactionLook.For(Design(breed, coat), dye);
             var rig = new CatReactionRig();
             var scale = size / 320f * 1.25f;
-            rig.Face.Prepare(look, faces[CatReactionFaces.Key(Design(breed, coat), fur, stage)], stage == PetStage.Young, (int)fur,
-                pixels, width, height, scale);
+            var marks = faces[CatReactionFaces.Key(Design(breed, coat), fur, stage)];
+            if (look.Body.Drawn && stage == PetStage.Grown)
+                rig.Face.PrepareDrawn(look, marks, Turned(Png.Read(Path.Combine(Resources, "BAIby", "CatMotion", "Oyen.bytes"), width, height),
+                    width, height), width, height, scale);
+            else
+                rig.Face.Prepare(look, marks, stage == PetStage.Young, fur != CoatState.Neat, pixels, width, height, scale);
             if (PetTrips.IsPresent(wear))
                 rig.Face.Wear(Present(wear, breed, pixels, stage, width, height), width, height, scale);
             else if (wear != PetAccessory.None)
@@ -198,14 +206,12 @@ namespace BAIby.Tests.Appearance
         private static void Moves(Action<bool, string> check, Dictionary<string, CatReactionFace.Marks> faces)
         {
             const int size = 160;
-            // The breeds one by one, some kittens and then the longest coats.
-            var cats = PetCatalog.Default.AllBreeds.Where(b => b.Species == Species.Cat)
+            // The breeds one by one, then the cat with a drawing of its own as a kitten and grown, and the longest coat.
+            var cats = PetCatalog.Default.AllBreeds.Where(b => b.Species == Species.Cat && !CatReactionPack.Has(b.Breed))
                 .Select(b => (b.Breed, Coat: b.DefaultCoat, Fur: CoatState.Neat, Stage: PetStage.Grown)).ToList();
             cats.Add((PetBreed.StreetCat, PetCoat.Ginger, CoatState.Neat, PetStage.Young));
-            cats.Add((PetBreed.Persian, PetCoat.Cream, CoatState.Neat, PetStage.Young));
-            cats.Add((PetBreed.NorwegianForestCat, PetCoat.Silver, CoatState.Fluffy, PetStage.Young));
+            cats.Add((PetBreed.StreetCat, PetCoat.Ginger, CoatState.Neat, PetStage.Grown));
             cats.Add((PetBreed.MaineCoon, PetCoat.Silver, CoatState.Overgrown, PetStage.Grown));
-            cats.Add((PetBreed.Persian, PetCoat.White, CoatState.Overgrown, PetStage.Grown));
             var canvas = new PaintCanvas(size, size);
             foreach (var (breed, coat, fur, stage) in cats)
             {
@@ -256,6 +262,77 @@ namespace BAIby.Tests.Appearance
             var one = Pixels(canvas);
             calico.Draw(canvas, CatReaction.StandingSix, 0, true, 0);
             check(Apart(one, Pixels(canvas)) < 4, "a mirrored cat keeps its patches on their own side");
+        }
+
+        // The breeds whose pictures were painted (art/cat-swats): there is a pack for every length of their fur, with every coat.
+        private static void Painted(Action<bool, string> check)
+        {
+            var packs = new List<string>();
+            foreach (var breed in PetCatalog.Default.AllBreeds.Where(b => b.Species == Species.Cat && CatReactionPack.Has(b.Breed)))
+                foreach (var fur in Furs)
+                {
+                    var name = CatReactionPack.FileOf(breed.Breed, fur);
+                    packs.Add(name);
+                    var file = File.ReadAllBytes(Path.Combine(Packs, name));
+                    var pack = CatReactionPack.Read(file);
+                    check(pack.Count == 16 && breed.Coats.All(c => pack.Coats.Contains(c.ToString())), name + " has every coat");
+                    check(file.Length < 1 << 20, name + " is a small download (" + file.Length + " bytes)");
+                    foreach (var young in new[] { false, true })
+                    {
+                        var shown = new HashSet<int>();
+                        var sat = pack.At(Reactions[0], 0, young);
+                        float highest = 0, lowest = 0, jump = 0;
+                        foreach (var reaction in Reactions)
+                        {
+                            var last = pack.At(reaction, 0, young);
+                            for (var time = 0f; time <= CatReactions.Length(reaction); time += 1 / 120f)
+                            {
+                                var now = pack.At(reaction, time, young);
+                                shown.Add(now.Picture);
+                                highest = Math.Max(highest, now.Y);
+                                lowest = Math.Min(lowest, now.Y);
+                                if (now.Picture == last.Picture)
+                                    jump = Math.Max(jump, Math.Abs(now.X - last.X) + Math.Abs(now.Y - last.Y));
+                                last = now;
+                            }
+
+                            check(pack.At(reaction, 0, young).Picture == sat.Picture && pack.At(reaction, 99, young).Picture == sat.Picture &&
+                                pack.At(reaction, CatReactions.Sits(reaction), young).Picture == sat.Picture,
+                                name + " " + reaction + ": it starts and ends sitting, and sits when the next one may follow");
+                            check(CatReactions.Hits(reaction).All(hit => pack.At(reaction, hit, young).Picture != sat.Picture),
+                                name + " " + reaction + ": its paws are out when they land");
+                        }
+
+                        check(shown.Count == pack.Count, name + ": every picture is played (" + shown.Count + ")");
+                        check(highest > 15 && highest < 80 && lowest > -4, name + ": it leaves the ground, and never goes through the floor (" +
+                            lowest + " to " + highest + ")");
+                        check(jump < 4, name + ": it glides from one place to the next (" + jump + ")");
+                    }
+
+                    // Each picture reads as a PNG in every coat. The first coat's come out as they are in the file, checksum and all.
+                    check(Enumerable.Range(0, pack.Count).All(i => file.AsSpan().IndexOf(pack.Picture(i, pack.Coats[0])) > 0),
+                        name + ": the exchanged colours have the right checksum");
+                    var small = pack.Size(true);
+                    check(small > .8f && small < .87f && pack.Size(false) == 1, name + ": a kitten is a smaller cat");
+                    var looks = breed.Coats.Select(coat => Read(pack.Picture(0, coat.ToString()))).ToArray();
+                    check(looks.All(one => Changed(one, new byte[one.Length]) > 10) && looks.Skip(1).All(one => Changed(one, looks[0]) > 2),
+                        name + ": the coats have colours of their own");
+                    check(Changed(Read(pack.Picture(0, pack.Coats[0], tint => new Tint(tint.B, tint.G, tint.R, tint.A))), looks[0]) > 1,
+                        name + ": a palette dyes them");
+                    check(pack.Picture(0, "Plaid") == null, name + " has no other coats");
+                    check(Throws(() => CatReactionPack.Read(file.Take(file.Length / 2).ToArray())) && Throws(() => CatReactionPack.Read(new byte[0])) &&
+                        Throws(() => CatReactionPack.Read(File.ReadAllBytes(Portrait(breed.Breed, breed.DefaultCoat, fur, PetStage.Grown)))),
+                        name + ": half a file and other files are refused");
+                }
+
+            var there = Directory.GetFiles(Packs, "*.bytes").Select(Path.GetFileName).ToArray();
+            check(there.Length == packs.Count && there.All(packs.Contains), "every pack in art/cat-swats belongs to a breed");
+        }
+
+        private static byte[] Read(byte[] png)
+        {
+            var (width, height) = Png.Size(png);
+            return Png.Read(png, width, height);
         }
 
         // A present from a trip, on a cat's portrait.
@@ -313,7 +390,7 @@ namespace BAIby.Tests.Appearance
             var dyed = PaletteDye.Dyed(plain, 1, 1, PetBreed.Persian, colour, .9, null, true);
             check(PaletteDye.Dyed(246, 223, 202, PetBreed.Persian, colour, .9) == (dyed[0], dyed[1], dyed[2]),
                 "a single colour is dyed like the pixels of a drawing");
-            foreach (var breed in new[] { PetBreed.Persian, PetBreed.MaineCoon })
+            foreach (var breed in new[] { PetBreed.BritishShorthair, PetBreed.MaineCoon })
             {
                 PetCatalog.Default.TryGet(breed, out var info);
                 var rig = Cat(faces, breed, PaletteDye.Over(breed, info.Coats), CoatState.Neat, PetStage.Grown, size, PetAccessory.None, PetCoat.Sky);
@@ -330,6 +407,44 @@ namespace BAIby.Tests.Appearance
                 }
 
                 check(fur > 1500 && blue > fur * .85, breed + " in sky blue is blue all over (" + blue + " of " + fur + ")");
+            }
+        }
+
+        // The painted pictures too, but for the eyes.
+        private static void PaintedPalettes(Action<bool, string> check)
+        {
+            var colour = PetPalette.FallbackCoat(PetCoat.Sky);
+            foreach (var breed in PetCatalog.Default.AllBreeds.Where(b => b.Species == Species.Cat && CatReactionPack.Has(b.Breed)))
+            {
+                var pack = CatReactionPack.Read(File.ReadAllBytes(Path.Combine(Packs, CatReactionPack.FileOf(breed.Breed, CoatState.Neat))));
+                var coat = PaletteDye.Over(breed.Breed, breed.Coats).ToString();
+                Tint Dye(Tint tint)
+                {
+                    var (r, g, b) = PaletteDye.Dyed(tint.R, tint.G, tint.B, breed.Breed, colour, .9);
+                    return new Tint(r, g, b, tint.A);
+                }
+
+                byte[] before = Read(pack.Picture(0, coat)), after = Read(pack.Picture(0, coat, Dye));
+                int fur = 0, blue = 0, eyes = 0, kept = 0;
+                for (var i = 0; i < after.Length; i += 4)
+                {
+                    if (after[i + 3] < 250)
+                        continue;
+                    int most = Math.Max(before[i], before[i + 1]), sum = after[i] + after[i + 1] + after[i + 2];
+                    if (most > 130 && before[i + 2] < most * .3f)
+                    {
+                        eyes++;
+                        kept += before[i] == after[i] && before[i + 1] == after[i + 1] && before[i + 2] == after[i + 2] ? 1 : 0;
+                    }
+                    else if (sum >= 330)
+                    {
+                        fur++;
+                        blue += after[i + 2] > after[i] + 14 ? 1 : 0;
+                    }
+                }
+
+                check(fur > 40000 && blue > fur * .85, breed.Breed + " in sky blue is blue all over (" + blue + " of " + fur + ")");
+                check(eyes > 200 && kept == eyes, breed.Breed + " in sky blue keeps its eyes (" + kept + " of " + eyes + ")");
             }
         }
 
@@ -380,6 +495,8 @@ namespace BAIby.Tests.Appearance
             return sum / (4.0 * one.Length);
         }
 
+        private static double Changed(byte[] one, byte[] two) => one.Zip(two, (a, b) => Math.Abs(a - b)).Average();
+
         // The rows from the bottom, as in Unity.
         private static byte[] Turned(byte[] pixels, int width, int height)
         {
@@ -396,7 +513,7 @@ namespace BAIby.Tests.Appearance
                 action();
                 return false;
             }
-            catch (FormatException)
+            catch (Exception exception) when (exception is FormatException || exception is InvalidDataException)
             {
                 return true;
             }

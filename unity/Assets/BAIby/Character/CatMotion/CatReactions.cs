@@ -68,8 +68,11 @@ namespace BAIby.Character
                 look += Bell(t + .097f, .1f) * (reaction == CatReaction.StandingSix && i % 2 == 1 ? 1 : -1);
             }
 
-            return (strike, back, look, jaw);
+            return (Step(strike), Step(back), Step(look), Step(jaw));
         }
+
+        // The face has 24 steps from calm to its utmost, as GPT drew it.
+        private static float Step(float amount) => MathF.Floor(amount * 24 + .5f) / 24;
 
         private static float Bell(float t, float width) => MathF.Exp(-(t / width) * (t / width));
 

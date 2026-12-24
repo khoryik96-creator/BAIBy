@@ -14,13 +14,19 @@ namespace BAIby.Tests.Appearance
             var head = new byte[24];
             using (var stream = File.OpenRead(path))
                 stream.Read(head, 0, head.Length);
+            return Size(head);
+        }
+
+        public static (int Width, int Height) Size(byte[] head)
+        {
             int Int(int at) => (head[at] << 24) | (head[at + 1] << 16) | (head[at + 2] << 8) | head[at + 3];
             return (Int(16), Int(20));
         }
 
-        public static byte[] Read(string path, int width, int height)
+        public static byte[] Read(string path, int width, int height) => Read(File.ReadAllBytes(path), width, height, path);
+
+        public static byte[] Read(byte[] bytes, int width, int height, string path = "the picture")
         {
-            var bytes = File.ReadAllBytes(path);
             var data = new MemoryStream();
             int w = 0, h = 0, kind = 6;
             byte[] palette = null, alpha = null;

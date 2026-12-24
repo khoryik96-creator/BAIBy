@@ -738,6 +738,7 @@ namespace BAIby.Character
                 // New clothes or a trim while it is up for a trick: it stays up.
                 restBlend = resting && Time.unscaledTime >= wokenUntil ? 1 : 0;
                 catWalk?.Want(next.Species, next.Breed, next.Coat, next.Stage, next.Fur);
+                reactionPictures?.Want(CatReactionPack.Has(next.Breed) ? CatReactionPack.FileOf(next.Breed, next.Fur) : null);
                 side = 0;
             }
 
@@ -1042,6 +1043,8 @@ namespace BAIby.Character
             CatReaction.SeatedTriple, CatReaction.StandingSix, CatReaction.HighPounce, CatReaction.WiggleDash,
         };
         private CatReactionShow reactions;
+        // The answers of the breeds that GPT painted by hand.
+        private CatReactionPictures reactionPictures;
         private int nextAnswer, swatMoods, biteMoods;
         // The seconds it is still cross after an answer: a tap then gets the next one.
         private const float StaysCross = 1.2f;
@@ -1147,7 +1150,8 @@ namespace BAIby.Character
             return reactionFaces;
         }
 
-        // The cat in the room for its answers: its portrait without anything on, what it wears, and its colours.
+        // The cat in the room for its answers: its portrait without anything on, what it wears, and its colours; or the pictures
+        // of it, once they have come.
         private CatReactionShow.Cat FindReactionCat()
         {
             var layout = LayoutFor(look.Species);
@@ -1171,13 +1175,23 @@ namespace BAIby.Character
                     };
                 }
 
+                if (!ReactionFaces().TryGetValue(key, out var marks))
+                    return null;
+                var grown = look.Stage != PetStage.Young;
+                if (CatReactionPack.Has(look.Breed))
+                    return reactionPictures.Pack == null ? null : new CatReactionShow.Cat
+                    {
+                        Width = width, Height = height, Young = !grown, Marks = marks, Pack = reactionPictures.Pack,
+                        PackCoat = look.DrawnCoat.ToString(), PackDye = dye,
+                    };
                 var colours = CatReactionLook.For(design, dye);
-                if (colours == null || !ReactionFaces().TryGetValue(key, out var marks))
+                if (colours == null)
                     return null;
                 return new CatReactionShow.Cat
                 {
                     Portrait = pixels, Worn = WornAlone(look, layout, pose, pixels, width, height), Width = width, Height = height,
-                    Coat = (int)look.Fur, Young = look.Stage == PetStage.Young, Look = colours, Marks = marks,
+                    Coat = (int)look.Fur, Young = !grown, Look = colours, Marks = marks,
+                    Angry = colours.Body.Drawn && grown ? ReadArt("BAIby/CatMotion/Oyen", width, height) : null,
                 };
             }
             finally
@@ -1363,9 +1377,15 @@ namespace BAIby.Character
             homeProps = new HomeProps(transform, generatedAssets);
             healthBubble = new HealthBubble("Pet", transform, 10, generatedAssets);
             catWalk = new CatWalk(this, transform, 1);
+            // (a cat that was asked for its answers before they were there is asked again)
+            reactionPictures = new CatReactionPictures(this, () => reactions.Forget());
         }
 
-        private void OnEnable() => catWalk?.Resume();
+        private void OnEnable()
+        {
+            catWalk?.Resume();
+            reactionPictures?.Resume();
+        }
 
         // Loads the species' habitat layers, or hides them for a species without one.
         private void ShowHabitat(Species species)
@@ -3434,6 +3454,7 @@ namespace BAIby.Character
                 room.SetPetHeight(0);
             // Hiding the pet stops the side view's download; it starts again in OnEnable.
             catWalk?.Pause();
+            reactionPictures?.Pause();
             reactions?.End();
             SendVisitorHome();
         }
