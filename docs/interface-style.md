@@ -105,8 +105,8 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   `ChoiceRow` for a wide choice with its effects, `ListRow` for a row that opens something or carries a switch,
   `ChosenMark` for the tick on a chosen card.
 - **Small parts:** `Pill` and `Tag` (chips), `PriceTag` (stars or money), `Pips` (levels), `Bar`, `TimingBar` (the mini
-  games' green zone), `StepMark` with `StepLine` (steps on a line), `Strip` (a row of pictures to pick from), `FaceDisc`
-  (someone's face), `StarChip` (the stars to spend).
+  games' green zone), `StepMark` with `StepLine` (steps on a line), `Strip` (a row of pictures to pick from; a swipe up or
+  down on it moves the page, `RowScroll`), `FaceDisc` (someone's face), `StarChip` (the stars to spend).
 - **Pages:** `Page` is a full screen on Cream that scrolls under its `PageHead`; `TabBar` is the row of tabs with icons
   and names. What just happened shows for a few seconds on a Butter card over the menu or the page's own button.
 - **Special looks** (`CrownMark`): a premium look that is not owned wears a small crown on its corner, where an earned look

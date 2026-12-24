@@ -475,14 +475,14 @@ namespace BAIby.Presentation
             {
                 this.pad = pad;
                 view = Box(objectName, sheet, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(view, 0, 1, top, bottom, -pad, -pad);
+                Move(top, bottom);
                 Surface(view, Color.clear).raycastTarget = true;
                 // Tags and lips stand out over the row's edges.
                 view.gameObject.AddComponent<RectMask2D>().padding = new Vector4(0, -20, 0, -26);
                 slide = Box("Slide", view, Vector2.zero, Vector2.up, Vector2.zero, Vector2.zero);
                 slide.pivot = new Vector2(0, 0.5f);
                 Cards = Box("Cards", slide, Vector2.zero, Vector2.one, new Vector2(pad, 0), new Vector2(-pad, 0));
-                var scroll = view.gameObject.AddComponent<ScrollRect>();
+                var scroll = view.gameObject.AddComponent<RowScroll>();
                 scroll.viewport = view;
                 scroll.content = slide;
                 scroll.horizontal = true;
@@ -491,6 +491,8 @@ namespace BAIby.Presentation
                 scroll.scrollSensitivity = 30;
                 scroll.inertia = true;
             }
+
+            public void Move(float top, float bottom) => PlaceFromTop(view, 0, 1, top, bottom, -pad, -pad);
 
             // How wide the cards are together; the row starts from its first one again, unless it is to stay where it is.
             public void SetWidth(float width, bool start = true)

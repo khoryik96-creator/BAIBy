@@ -1930,6 +1930,23 @@ namespace BAIby.Tests
             Assert.That(IsOpen(view.gameObject, "Close postcard"), Is.True, "the postcard of the second answer");
             Tap(view.gameObject, "Close postcard");
             Assert.That(IsOpen(view.gameObject, "Card Park First"), Is.False, "the other one is still to come");
+            Tap(view.gameObject, "Close trips");
+
+            // What it found can go along next time. A swipe that sets off up or down on that row is the page's.
+            Tap(view.gameObject, "Pet trip");
+            var row = Child<RowScroll>(view.gameObject, "Pack Gifts");
+            Assert.That(row.isActiveAndEnabled, Is.True);
+            var press = new Vector2(200, 200);
+            foreach (var (way, own) in new[] { (new Vector2(9, 40), false), (new Vector2(9, -40), false), (new Vector2(-40, 9), true) })
+            {
+                var swipe = new PointerEventData(EventSystem.current)
+                {
+                    button = PointerEventData.InputButton.Left, pointerDrag = row.gameObject, pressPosition = press, position = press + way,
+                };
+                ExecuteEvents.Execute(swipe.pointerDrag, swipe, ExecuteEvents.beginDragHandler);
+                Assert.That(swipe.pointerDrag.name, Is.EqualTo(own ? "Pack Gifts" : "Trip Pack"));
+                ExecuteEvents.Execute(swipe.pointerDrag, swipe, ExecuteEvents.endDragHandler);
+            }
         }
 
         // Ring markers shown for active helpers.

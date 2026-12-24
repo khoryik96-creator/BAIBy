@@ -100,15 +100,12 @@ namespace BAIby.Presentation
             public const float HeaderHeight = PageHead.Top + StarChip.Size + 14;
             private const float Foot = 164;
             private const float WhoTop = 4, WhoHeight = 92, NameEnd = 32;
-            private const float PlaceTop = WhoTop + WhoHeight + 32;
-            private const float SmallestPlace = 300, LargestPlace = 480;
+            private const float LargestPlace = 480;
             private const float RowHead = 46;
-            private const float TileHeight = 155;
-            private const float GiftHeight = 114, GiftWidth = 118, GiftGap = 17;
-            // From one row's heading to the next one.
-            private const float ChoiceStep = RowHead + 32 + TileHeight + 24;
-            private const float RowsHeight = 2 * ChoiceStep + RowHead + 32 + GiftHeight + 10;
+            private const float GiftWidth = 118, GiftGap = 17;
             private const int MostPets = 6;
+            private static readonly Sizes Roomy = new Sizes(32, 300, 26, 32, 155, 24, 114);
+            private static readonly Sizes Tight = new Sizes(20, 244, 16, 24, 118, 14, 96);
 
             private readonly NurseryPreview game;
             private readonly Page page;
@@ -131,6 +128,7 @@ namespace BAIby.Presentation
             private readonly FaceDisc friend;
             private readonly Text giftLine;
             private readonly Strip gifts;
+            private readonly (Text Title, Text Line)[] heads = new (Text, Text)[3];
             private readonly List<Gift> giftTiles = new List<Gift>();
             private readonly RectTransform footGround;
             private readonly Button go;
@@ -144,6 +142,25 @@ namespace BAIby.Presentation
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
             public Button First => snacks[0].Button;
+
+            // What the page's height is made of, from top to bottom: the gap under the pets, the place, the gap under that, and in
+            // the rows the gap from a heading to its cards, the cards, the gap to the next heading and the gifts.
+            private readonly struct Sizes
+            {
+                public readonly float WhoGap, Place, PlaceGap, HeadGap, Card, CardGap, Gift;
+
+                public Sizes(float whoGap, float place, float placeGap, float headGap, float card, float cardGap, float gift) =>
+                    (WhoGap, Place, PlaceGap, HeadGap, Card, CardGap, Gift) = (whoGap, place, placeGap, headGap, card, cardGap, gift);
+
+                // From one row's heading to the next one.
+                public float Step => RowHead + HeadGap + Card + CardGap;
+                public float Rows => 2 * Step + RowHead + HeadGap + Gift + 10;
+                public float Height => WhoTop + WhoHeight + WhoGap + Place + PlaceGap + Rows;
+
+                public static Sizes Between(Sizes a, Sizes b, float t) => new Sizes(Mathf.Lerp(a.WhoGap, b.WhoGap, t),
+                    Mathf.Lerp(a.Place, b.Place, t), Mathf.Lerp(a.PlaceGap, b.PlaceGap, t), Mathf.Lerp(a.HeadGap, b.HeadGap, t),
+                    Mathf.Lerp(a.Card, b.Card, t), Mathf.Lerp(a.CardGap, b.CardGap, t), Mathf.Lerp(a.Gift, b.Gift, t));
+            }
 
             private sealed class Who
             {
@@ -221,7 +238,6 @@ namespace BAIby.Presentation
                 (mark.anchorMin, mark.anchorMax, mark.sizeDelta) = (Vector2.one * 0.13f, Vector2.one * 0.87f, Vector2.zero);
 
                 bag = new TripBagPicture("Pack Bag", place, new Vector2(1, 0), Px(142));
-                bag.Root.anchoredPosition = new Vector2(-Px(150), -Px(14));
                 words = Box("Pack Words", place, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
                 var paper = Surface(words, Paper);
                 SoftShapes.Radius(paper, Px(16));
@@ -237,7 +253,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < snacks.Length; i++)
                 {
                     var snack = PetTrips.Snacks[i];
-                    snacks[i] = BuildChoice(i, 0, PetTrips.Name(snack), SnackArt(snack), () => game.PickSnack(snack));
+                    snacks[i] = BuildChoice(PetTrips.Name(snack), SnackArt(snack), () => game.PickSnack(snack));
                     snacks[i].Hours = Tag("Snack Hours", snacks[i].Button.transform, "Snack Hours Label");
                     ShowTag(snacks[i].Hours, PetTrips.Hours(snack) + " h", Paper);
                 }
@@ -245,15 +261,15 @@ namespace BAIby.Presentation
                 for (var i = 0; i < toys.Length; i++)
                 {
                     var toy = PetTrips.Toys[i];
-                    toys[i] = BuildChoice(i, ChoiceStep, PetTrips.Name(toy), ToyArt(toy), () => game.PickToy(toy));
+                    toys[i] = BuildChoice(PetTrips.Name(toy), ToyArt(toy), () => game.PickToy(toy));
                 }
 
-                RowTitle("Snack", "How far?", 0);
-                RowTitle("Toy", "Which road?", ChoiceStep);
-                var (heading, line) = RowTitle("Little gift", "", 2 * ChoiceStep);
-                giftLine = line;
-                friend = new FaceDisc("Pack Friend", rows, Vector2.up, new Vector2(TextWidth(heading) + 18 + 28, -2 * ChoiceStep - RowHead / 2), 56, Cream);
-                gifts = new Strip("Pack Gifts", rows, 2 * ChoiceStep + RowHead + 8, 2 * ChoiceStep + RowHead + 32 + GiftHeight + 14, PagePad);
+                heads[0] = RowTitle("Snack", "How far?");
+                heads[1] = RowTitle("Toy", "Which road?");
+                heads[2] = RowTitle("Little gift", "");
+                giftLine = heads[2].Line;
+                friend = new FaceDisc("Pack Friend", rows, Vector2.up, Vector2.zero, 56, Cream);
+                gifts = new Strip("Pack Gifts", rows, 0, 0, PagePad);
 
                 // The button stays put while the page scrolls away under it.
                 var foot = Box("Pack Foot", page.Root.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-StackWidth / 2, 0),
@@ -285,29 +301,24 @@ namespace BAIby.Presentation
                 return one;
             }
 
-            private Choice BuildChoice(int column, float top, string label, string art, Action pick)
+            private Choice BuildChoice(string label, string art, Action pick)
             {
                 var one = new Choice { Button = ActionButton("Pack " + label, rows, 0, 1, 0, 0, pick, Paper, Ink) };
                 SoftShapes.Radius(one.Button.image, Px(18));
-                PlaceFromTop((RectTransform)one.Button.transform, column / 3f, (column + 1) / 3f, top + RowHead + 32, top + RowHead + 32 + TileHeight,
-                    column == 0 ? 3 : 9, column == 2 ? 3 : 9);
                 one.Dashes = Surface(Box("Dashes", one.Button.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Hex(0xC9AD8C));
                 SoftShapes.Dashed(one.Dashes, Px(18));
-                one.Art = ArtAt("Pack Art", one.Button.transform, art, new Vector2(0.5f, 1), new Vector2(0, -62), 84);
+                one.Art = ArtAt("Pack Art", one.Button.transform, art, new Vector2(0.5f, 1), Vector2.zero, 84);
                 one.Name = one.Button.GetComponentInChildren<Text>();
                 SetRole(one.Name, TextRole.Heading);
                 FitText(one.Name, 22, 29);
-                PlaceFromTop(one.Name.rectTransform, 0, 1, TileHeight - 48, TileHeight - 6, 8, 8);
                 return one;
             }
 
-            private (Text Title, Text Line) RowTitle(string title, string line, float top)
+            private (Text Title, Text Line) RowTitle(string title, string line)
             {
                 var heading = Label("Pack " + title + " Title", rows, title, 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
                     FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 1, top, top + RowHead);
                 var quiet = Label("Pack " + title + " Line", rows, line, 27, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(quiet.rectTransform, 0, 1, top, top + RowHead + 2, TextWidth(heading) + 16, 0);
                 return (heading, quiet);
             }
 
@@ -448,14 +459,19 @@ namespace BAIby.Presentation
                 if (known)
                     friend.ShowPet(game.FriendPicture(shown));
                 giftLine.text = known ? "“" + shown.Clue + "”" : shelf.Count > 0 ? "For a friend, if you meet one." : "Pets bring some home from trips.";
-                // A long clue takes two lines, about as long as each other.
-                var left = friend.Ground.rectTransform.anchoredPosition.x + (known ? 40 : -26);
+            }
+
+            // A friend's face stands between the heading and its clue. A long clue takes two lines, about as long as each other.
+            private void LayOutGiftLine(float top)
+            {
+                var after = TextWidth(heads[2].Title);
+                friend.Ground.rectTransform.anchoredPosition = new Vector2(after + 18 + 28, -top - RowHead / 2);
+                var left = after + (friend.Ground.gameObject.activeSelf ? 86 : 20);
                 var room = StackWidth - left;
                 giftLine.fontSize = 27;
                 while (giftLine.fontSize > 25 && TextWidth(giftLine) > room)
                     giftLine.fontSize--;
-                PlaceFromTop(giftLine.rectTransform, 0, 1, 2 * ChoiceStep, 2 * ChoiceStep + RowHead + 2, left,
-                    TextWidth(giftLine) > room ? room - Balance(giftLine, room) : 0);
+                PlaceFromTop(giftLine.rectTransform, 0, 1, top, top + RowHead + 2, left, TextWidth(giftLine) > room ? room - Balance(giftLine, room) : 0);
             }
 
             private Gift BuildGift(int index)
@@ -463,7 +479,6 @@ namespace BAIby.Presentation
                 var one = new Gift();
                 one.Button = Chunk("Pack gift " + index, gifts.Cards, () => game.PickGift(one.Kind), Paper);
                 SoftShapes.Radius(one.Button.image, Px(16));
-                Place((RectTransform)one.Button.transform, Vector2.up, new Vector2(index * (GiftWidth + GiftGap), -24), new Vector2(GiftWidth, GiftHeight));
                 one.Art = ArtAt("Gift Art", one.Button.transform, "Trips/Leaf", new Vector2(0.5f, 0.5f), new Vector2(0, -5), 78);
                 one.Count = Tag("Gift Count", one.Button.transform, "Gift Count Label");
                 return one;
@@ -494,22 +509,60 @@ namespace BAIby.Presentation
                     -questionTop + Px(4) * Mathf.Cos(Time.unscaledTime * 1.96f)), new Vector2(questionSize, questionSize));
             }
 
-            // The place takes the height that is left, so on most phones everything is in view at once.
+            // The place takes the height that is left, so on most phones everything is in view at once. With too little of it (a
+            // phone's browser keeps some for its bars) all of it moves closer together: the gaps and the pictures, never the words.
             private void Layout()
             {
                 var height = ((RectTransform)Root.transform).rect.height;
                 if (Mathf.Approximately(height, laidOut) || height <= 0)
                     return;
                 laidOut = height;
-                var tall = Mathf.Clamp(height - HeaderHeight - Foot - PlaceTop - 26 - RowsHeight, SmallestPlace, LargestPlace);
-                PlaceFromTop(place, 0, 1, PlaceTop, PlaceTop + tall);
+                var spare = height - HeaderHeight - Foot - Roomy.Height;
+                var sizes = Sizes.Between(Roomy, Tight, -spare / (Roomy.Height - Tight.Height));
+                var tall = Mathf.Min(sizes.Place + Mathf.Max(0, spare), LargestPlace);
+                var top = WhoTop + WhoHeight + sizes.WhoGap;
+                PlaceFromTop(place, 0, 1, top, top + tall);
+                var small = Mathf.Min(1, tall / Roomy.Place);
+                bag.Root.localScale = new Vector3(small, small, 1);
+                bag.Root.anchoredPosition = new Vector2(-Px(150), -Px(14)) * small;
                 // The question mark floats over the words.
                 var over = tall - Px(12) - 104;
                 questionSize = Mathf.Min(Px(76), over - Px(20));
                 questionTop = (over - questionSize) / 2;
-                var top = PlaceTop + tall + 26;
-                PlaceFromTop(rows, 0, 1, top, top + RowsHeight);
-                page.SetHeight(top + RowsHeight);
+                top += tall + sizes.PlaceGap;
+                PlaceFromTop(rows, 0, 1, top, top + sizes.Rows);
+                page.SetHeight(top + sizes.Rows);
+
+                for (var i = 0; i < heads.Length; i++)
+                {
+                    PlaceFromTop(heads[i].Title.rectTransform, 0, 1, i * sizes.Step, i * sizes.Step + RowHead);
+                    PlaceFromTop(heads[i].Line.rectTransform, 0, 1, i * sizes.Step, i * sizes.Step + RowHead + 2, TextWidth(heads[i].Title) + 16, 0);
+                }
+
+                LayOutGiftLine(2 * sizes.Step);
+                LayOut(snacks, RowHead + sizes.HeadGap, sizes.Card);
+                LayOut(toys, sizes.Step + RowHead + sizes.HeadGap, sizes.Card);
+                // (their tags stand 24 over the gifts, their lips under them)
+                var shelf = 2 * sizes.Step + RowHead + sizes.HeadGap;
+                gifts.Move(shelf - 24, shelf + sizes.Gift + 14);
+                for (var i = 0; i < giftTiles.Count; i++)
+                {
+                    Place((RectTransform)giftTiles[i].Button.transform, Vector2.up, new Vector2(i * (GiftWidth + GiftGap), -24), new Vector2(GiftWidth, sizes.Gift));
+                    giftTiles[i].Art.rectTransform.sizeDelta = Vector2.one * Mathf.Min(78, sizes.Gift - 24);
+                }
+            }
+
+            // A row of three cards, each with its name under its picture.
+            private static void LayOut(Choice[] row, float top, float height)
+            {
+                for (var i = 0; i < row.Length; i++)
+                {
+                    PlaceFromTop((RectTransform)row[i].Button.transform, i / 3f, (i + 1) / 3f, top, top + height, i == 0 ? 3 : 9, i == 2 ? 3 : 9);
+                    var art = row[i].Art.rectTransform;
+                    art.sizeDelta = Vector2.one * Mathf.Min(84, height - 54);
+                    art.anchoredPosition = new Vector2(0, -(height - 48) / 2 - 8.5f);
+                    PlaceFromTop(row[i].Name.rectTransform, 0, 1, height - 48, height - 6, 8, 8);
+                }
             }
         }
     }
