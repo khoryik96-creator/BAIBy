@@ -636,6 +636,16 @@ namespace BAIby.Character
                 return;
             }
 
+            // One with a present from a trip on greets you where it is, with the present on show.
+            if (ShowsOff)
+            {
+                EndRoutine();
+                idleMove = IdleMove.None;
+                boopStarted = Time.unscaledTime;
+                idleNext = Mathf.Max(idleNext, boopStarted + ShowsFor());
+                return;
+            }
+
             if (Mathf.Abs(roamX) > .06f && WalkTowardSpot(0))
                 hopOnArrival = true;
             else
