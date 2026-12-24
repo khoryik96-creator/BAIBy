@@ -77,7 +77,8 @@ friends, presents and places on the map are the household's.
 - **Clocks.** Trips run on real time. A clock turned back before the packing moves the trip along with it; a changed time
   zone changes nothing about when it is home.
 - **Reminders** are off by default. "Home again" is a switch of its own beside the four moments, one of at most two notes a
-  day, and says only "Mochi is home with a full bag". A pet that is out is not called to dinner.
+  day, and says only "Mochi is home with a full bag". A pet that is out is not called to dinner; one whose bag waits for
+  the morning is, until it sets off.
 
 ## Where a player meets it
 

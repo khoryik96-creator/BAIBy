@@ -881,6 +881,30 @@ static class TripChecks
         Throws<IOException>(() => home.Session.SetTripReminder(false), "a switch that isn't saved");
         Ensure(home.Session.TripReminder, "stays where it was");
 
+        // A bag packed for tomorrow: until it sets off the pet is called to its meals like any other.
+        string Said(IEnumerable<Reminder> reminders) => string.Join("; ", reminders.Select(reminder => $"{reminder.At:dd HH:mm} {reminder.Text}"));
+        foreach (var species in Breeds.Keys)
+        {
+            var waits = new Home(5, species);
+            foreach (var hour in new[] { 5, 14 })
+            {
+                waits.Now = At(hour, 30);
+                waits.Session.AdvanceAll();
+                waits.Session.SetReminderMoments(new[] { CareMoment.Morning, CareMoment.Evening });
+                var usual = waits.Session.PlanReminders(waits.Now);
+                var packed = waits.Session.PackTrip(2, TripSnack.Picnic, TripToy.Ball);
+                var leaves = waits.Session.TripClock(packed.Leaves);
+                Ensure(!packed.Left && leaves == At(10, 0).AddDays(hour < 7 ? 0 : 1), "it leaves at ten");
+                plan = waits.Session.PlanReminders(waits.Now);
+                Ensure(usual.Any(reminder => reminder.At < leaves) || species == Species.Hamster && hour < 7,
+                    "there is something to say before that, but a hamster sleeps in the morning");
+                Ensure(Said(plan.Where(reminder => reminder.At < leaves)) == Said(usual.Where(reminder => reminder.At < leaves)),
+                    $"{species}, packed at {hour}:30: {Said(plan)} instead of {Said(usual)}");
+                Ensure(plan.All(reminder => reminder.At < leaves || reminder.At >= waits.Session.TripClock(packed.Home)), "nothing while it is out");
+                waits.Session.UnpackTrip();
+            }
+        }
+
         // A hamster's dinner opens at five; it is out until seven.
         var late = new Home(3, Species.Hamster);
         late.Now = At(11, 0).AddDays(1);

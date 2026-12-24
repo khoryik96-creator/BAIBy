@@ -5,20 +5,28 @@ using System.Linq;
 namespace BAIby.Simulation
 {
     // One companion as the reminder planner sees it: its name and its care record (routine, preset, wake time, offset,
-    // Away mode and today's moments). A pet that is out on a trip comes with its record as it will be when it is home, and
-    // with that moment.
+    // Away mode and today's moments). A pet with a trip ahead comes twice: with its record as it is, up to the moment it
+    // sets off, and from then on with its record as it will be when it is home, and with that moment. One that is out
+    // already is only the second.
     public sealed class ReminderCompanion
     {
         public string Name { get; }
         public CareRecord Care { get; }
+        public DateTimeOffset? LeavesAt { get; }
         public DateTimeOffset? HomeAt { get; }
 
-        public ReminderCompanion(string name, CareRecord care, DateTimeOffset? homeAt = null)
+        public ReminderCompanion(string name, CareRecord care, DateTimeOffset? leavesAt = null, DateTimeOffset? homeAt = null)
         {
             Name = string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A companion needs a name.", nameof(name)) : name;
             Care = care ?? throw new ArgumentNullException(nameof(care));
+            if (homeAt.HasValue && !(homeAt > leavesAt))
+                throw new ArgumentException("A trip starts before it ends.", nameof(homeAt));
+            LeavesAt = leavesAt;
             HomeAt = homeAt;
         }
+
+        // Whether this is its record for that time.
+        internal bool Tells(DateTimeOffset at) => !LeavesAt.HasValue || (at >= LeavesAt) == HomeAt.HasValue;
     }
 
     public sealed class Reminder
@@ -91,20 +99,24 @@ namespace BAIby.Simulation
                 var careDay = RoutineCalendar.CareDayOf(now.UtcTicks, care.Offset, CareTunables.Default.DayStart);
                 var behind = care.CareDay < careDay;
                 var today = RoutineCalendar.CalendarDate(careDay);
+                // The day its record is about: today, or the day of its trip.
+                var own = companion.HomeAt.HasValue ? care.CareDay - careDay : 0;
                 for (int day = 0; day <= 2; day++)
                 {
-                    var preset = day == 0 && !behind ? care.Preset : care.NextPreset;
-                    var wake = day == 0 && !behind ? care.WakeTime : care.NextWakeTime;
+                    var preset = day <= own && !behind ? care.Preset : care.NextPreset;
+                    var wake = day <= own && !behind ? care.WakeTime : care.NextWakeTime;
                     var windows = RoutineCalendar.Windows(care.Routine, preset, wake);
                     foreach (var moment in moments)
                     {
                         var window = windows.FirstOrDefault(w => w.Moment == moment && !w.Nap);
                         if (window == null)
                             continue;
-                        if (day == 0 && !behind && care.StatusOf(moment) != MomentStatus.Pending)
+                        if (day == own && !behind && care.StatusOf(moment) != MomentStatus.Pending)
                             continue;
                         var date = today.AddDays(day);
                         var at = new DateTimeOffset(date + window.Open + AfterOpen, care.Offset);
+                        if (!companion.Tells(at))
+                            continue;
                         // Out on a trip then: a note of its own once it is home, while the moment is still open, unless its
                         // coming home is a note already.
                         var isOut = companion.HomeAt > at;

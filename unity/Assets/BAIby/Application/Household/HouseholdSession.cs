@@ -1541,25 +1541,29 @@ namespace BAIby.Application
         }
 
         // The reminders the household's picked moments ask for from now: every readable, awake companion with a care
-        // record (resting ones are paused), planned 48 hours ahead (ReminderPlanner). A pet on a trip is planned for as it
-        // will be when it is home, and its coming home is a reminder of its own when a grown-up asked for one.
+        // record (resting ones are paused), planned 48 hours ahead (ReminderPlanner). From the moment a pet sets off on a trip
+        // it is planned for as it will be when it is home, and its coming home is a reminder of its own when a grown-up asked
+        // for one.
         public IReadOnlyList<Reminder> PlanReminders(DateTimeOffset now)
         {
             if (reminderMoments.Count == 0 && !tripReminder)
                 return Array.Empty<Reminder>();
+            var trip = trips.Current;
             var home = HomeAgain();
             var list = new List<ReminderCompanion>();
             foreach (var companion in companions)
             {
-                if (!companion.IsReadable || IsResting(companion.Slot))
+                var care = companion.IsPet ? companion.PetState?.Care : companion.State?.Care;
+                if (!companion.IsReadable || IsResting(companion.Slot) || care == null || string.IsNullOrWhiteSpace(companion.Name))
                     continue;
-                var travels = home != null && companion.Slot == trips.Current.Slot;
-                var care = companion.IsPet ? (travels ? home : companion.PetState)?.Care : companion.State?.Care;
-                if (care != null && !string.IsNullOrWhiteSpace(companion.Name))
-                    list.Add(new ReminderCompanion(companion.Name, care, travels ? TripClock(trips.Current.Home) : (DateTimeOffset?)null));
+                var travels = home?.Care != null && companion.Slot == trip.Slot;
+                if (!travels || !trip.Left)
+                    list.Add(new ReminderCompanion(companion.Name, care, travels ? TripClock(trip.Leaves) : (DateTimeOffset?)null));
+                if (travels)
+                    list.Add(new ReminderCompanion(companion.Name, home.Care, TripClock(trip.Leaves), TripClock(trip.Home)));
             }
             return ReminderPlanner.Plan(now, list, reminderMoments,
-                tripReminder && home != null ? Reminder.HomeAgain(TripClock(trips.Current.Home), home.Name) : null);
+                tripReminder && home != null ? Reminder.HomeAgain(TripClock(trip.Home), home.Name) : null);
         }
 
         public void SetTalkTyping(bool on)
