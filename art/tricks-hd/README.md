@@ -1,5 +1,11 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Oyen Lean and tricolor Beagle](OyenLean-Beagle.mp4) · [Bara and red Shiba](Bara-Shiba.mp4) · [Susu and Golden Retriever](Susu-Golden.mp4)
+
+![Game portraits and new trick poses for the three street cats and three dogs](StreetDogs.jpg)
+
+All five street cats now have six Showtime tracks for their grown, neat coats. Young and longer-haired versions remain pending. Check [Coverage.csv](Coverage.csv) for every combination.
+
 [Watch the ginger Domestic Shorthair, black mixed breed and Biskut](Trio.mp4) · [All 518 combinations and current coverage](Coverage.csv)
 
 ![Original game portraits and trick drawings for the three new sets](Trio.jpg)
@@ -10,10 +16,16 @@
 
 ## What is ready for review
 
-The seven sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The thirteen sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Oyen Lean | Street/OyenLean | 21.8 MiB |
+| Tricolor Beagle | Beagle/Tricolor | 20.2 MiB |
+| Bara | Street/Bara | 27.0 MiB |
+| Red Shiba | Shiba/Red | 17.4 MiB |
+| Susu | Street/Susu | 16.6 MiB |
+| Golden Retriever | Golden/Golden | 25.6 MiB |
 | Ginger Domestic Shorthair | DomesticShorthair/Ginger | 17.1 MiB |
 | Black mixed breed | MixedBreed/Black | 20.3 MiB |
 | Biskut | Street/Biskut | 23.7 MiB |
@@ -22,7 +34,7 @@ The seven sets below cover grown pets with neat coats. Each has six tracks. The 
 | Oyen | Street/Oyen | 26.3 MiB |
 | Red Corgi | Corgi/Red | 16.7 MiB |
 
-The portraits come from the HD motion packs. In the new drawings, the ginger cat has smoother linework than its original portrait. Biskut’s tabby stripes vary slightly during the spin. Use the original-on-left comparison to check these transitions. The sets still need an in-game review.
+Coat markings and shading can vary slightly between drawings, especially during turns. The portraits come from the HD motion packs. In the new drawings, the ginger cat has smoother linework than its original portrait. Biskut’s tabby stripes vary slightly during the spin. Use the original-on-left comparison to check these transitions. The sets still need an in-game review.
 
 ## Review offline
 

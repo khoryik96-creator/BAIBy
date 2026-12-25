@@ -1,0 +1,239 @@
+{
+  "page": 0,
+  "file": "Cat/Street/Bara/Neat/Grown.p0.png",
+  "width": 1949,
+  "height": 1975,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 2,
+      "part": 0,
+      "x": 1559,
+      "y": 722,
+      "w": 361,
+      "h": 371,
+      "offsetX": 175,
+      "offsetY": 56
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 3,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 480,
+      "h": 362,
+      "offsetX": 94,
+      "offsetY": 65
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 486,
+      "y": 2,
+      "w": 514,
+      "h": 307,
+      "offsetX": 84,
+      "offsetY": 121
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 486,
+      "y": 313,
+      "w": 512,
+      "h": 269,
+      "offsetX": 85,
+      "offsetY": 159
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1004,
+      "y": 2,
+      "w": 551,
+      "h": 231,
+      "offsetX": 86,
+      "offsetY": 197
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 1004,
+      "y": 237,
+      "w": 512,
+      "h": 281,
+      "offsetX": 84,
+      "offsetY": 147
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1004,
+      "y": 522,
+      "w": 502,
+      "h": 278,
+      "offsetX": 91,
+      "offsetY": 150
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1559,
+      "y": 2,
+      "w": 388,
+      "h": 348,
+      "offsetX": 156,
+      "offsetY": 79
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 1559,
+      "y": 1097,
+      "w": 370,
+      "h": 353,
+      "offsetX": 136,
+      "offsetY": 73
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 2,
+      "y": 368,
+      "w": 394,
+      "h": 336,
+      "offsetX": 144,
+      "offsetY": 91
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 1559,
+      "y": 354,
+      "w": 372,
+      "h": 364,
+      "offsetX": 154,
+      "offsetY": 63
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 1559,
+      "y": 1454,
+      "w": 361,
+      "h": 358,
+      "offsetX": 160,
+      "offsetY": 69
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 17,
+      "part": 0,
+      "x": 486,
+      "y": 586,
+      "w": 379,
+      "h": 352,
+      "offsetX": 147,
+      "offsetY": 75
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 2,
+      "y": 1114,
+      "w": 357,
+      "h": 362,
+      "offsetX": 160,
+      "offsetY": 65
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 27,
+      "part": 0,
+      "x": 1004,
+      "y": 1614,
+      "w": 356,
+      "h": 359,
+      "offsetX": 161,
+      "offsetY": 69
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 37,
+      "part": 0,
+      "x": 486,
+      "y": 1356,
+      "w": 339,
+      "h": 382,
+      "offsetX": 178,
+      "offsetY": 45
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 38,
+      "part": 0,
+      "x": 2,
+      "y": 1480,
+      "w": 334,
+      "h": 390,
+      "offsetX": 184,
+      "offsetY": 38
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 39,
+      "part": 0,
+      "x": 1004,
+      "y": 1217,
+      "w": 331,
+      "h": 393,
+      "offsetX": 188,
+      "offsetY": 34
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 40,
+      "part": 0,
+      "x": 486,
+      "y": 942,
+      "w": 330,
+      "h": 410,
+      "offsetX": 185,
+      "offsetY": 18
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 41,
+      "part": 0,
+      "x": 1004,
+      "y": 804,
+      "w": 331,
+      "h": 409,
+      "offsetX": 188,
+      "offsetY": 19
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 42,
+      "part": 0,
+      "x": 2,
+      "y": 708,
+      "w": 338,
+      "h": 402,
+      "offsetX": 181,
+      "offsetY": 25
+    }
+  ]
+}
