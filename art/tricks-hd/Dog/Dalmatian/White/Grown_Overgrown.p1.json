@@ -1,0 +1,140 @@
+{
+  "page": 1,
+  "file": "Dog/Dalmatian/White/Grown_Overgrown.p1.png",
+  "width": 1932,
+  "height": 766,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 2,
+      "y": 321,
+      "w": 424,
+      "h": 270,
+      "offsetX": 127,
+      "offsetY": 156
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 430,
+      "y": 321,
+      "w": 408,
+      "h": 254,
+      "offsetX": 143,
+      "offsetY": 172
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1254,
+      "y": 321,
+      "w": 394,
+      "h": 224,
+      "offsetX": 143,
+      "offsetY": 202
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 842,
+      "y": 321,
+      "w": 408,
+      "h": 254,
+      "offsetX": 143,
+      "offsetY": 172
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 430,
+      "y": 579,
+      "w": 415,
+      "h": 185,
+      "offsetX": 136,
+      "offsetY": 241
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1254,
+      "y": 549,
+      "w": 383,
+      "h": 212,
+      "offsetX": 168,
+      "offsetY": 214
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1702,
+      "y": 2,
+      "w": 228,
+      "h": 312,
+      "offsetX": 225,
+      "offsetY": 114
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 427,
+      "h": 315,
+      "offsetX": 115,
+      "offsetY": 111
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 864,
+      "y": 2,
+      "w": 300,
+      "h": 315,
+      "offsetX": 186,
+      "offsetY": 111
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1472,
+      "y": 2,
+      "w": 226,
+      "h": 315,
+      "offsetX": 227,
+      "offsetY": 111
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 1168,
+      "y": 2,
+      "w": 300,
+      "h": 315,
+      "offsetX": 194,
+      "offsetY": 111
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 16,
+      "part": 0,
+      "x": 433,
+      "y": 2,
+      "w": 427,
+      "h": 315,
+      "offsetX": 138,
+      "offsetY": 111
+    }
+  ]
+}
