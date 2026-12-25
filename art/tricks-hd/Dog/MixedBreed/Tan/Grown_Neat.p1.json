@@ -1,96 +1,107 @@
 {
   "page": 1,
   "file": "Dog/MixedBreed/Tan/Grown_Neat.p1.png",
-  "width": 1939,
-  "height": 338,
+  "width": 1716,
+  "height": 581,
   "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 2,
+      "y": 344,
+      "w": 417,
+      "h": 234,
+      "offsetX": 131,
+      "offsetY": 193
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 863,
+      "y": 340,
+      "w": 449,
+      "h": 182,
+      "offsetX": 116,
+      "offsetY": 245
+    },
     {
       "atlas": "Tricks",
       "frame": 8,
       "part": 0,
-      "x": 1111,
-      "y": 2,
-      "w": 386,
-      "h": 183,
-      "offsetX": 161,
-      "offsetY": 243
+      "x": 471,
+      "y": 341,
+      "w": 388,
+      "h": 238,
+      "offsetX": 147,
+      "offsetY": 189
     },
     {
       "atlas": "Tricks",
-      "frame": 10,
+      "frame": 9,
       "part": 0,
-      "x": 1501,
+      "x": 1467,
       "y": 2,
-      "w": 221,
-      "h": 317,
-      "offsetX": 220,
-      "offsetY": 109
+      "w": 247,
+      "h": 305,
+      "offsetX": 205,
+      "offsetY": 122
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 1114,
+      "y": 2,
+      "w": 349,
+      "h": 332,
+      "offsetX": 149,
+      "offsetY": 95
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 794,
+      "y": 2,
+      "w": 316,
+      "h": 334,
+      "offsetX": 178,
+      "offsetY": 93
     },
     {
       "atlas": "Tricks",
       "frame": 14,
       "part": 0,
-      "x": 1726,
+      "x": 243,
       "y": 2,
-      "w": 211,
-      "h": 331,
-      "offsetX": 223,
-      "offsetY": 95
+      "w": 224,
+      "h": 337,
+      "offsetX": 239,
+      "offsetY": 90
     },
     {
       "atlas": "Tricks",
-      "frame": 25,
+      "frame": 15,
       "part": 0,
-      "x": 668,
+      "x": 471,
       "y": 2,
-      "w": 217,
-      "h": 334,
-      "offsetX": 237,
-      "offsetY": 92
-    },
-    {
-      "atlas": "Tricks",
-      "frame": 29,
-      "part": 0,
-      "x": 2,
-      "y": 2,
-      "w": 218,
-      "h": 334,
-      "offsetX": 240,
-      "offsetY": 92
-    },
-    {
-      "atlas": "Tricks",
-      "frame": 30,
-      "part": 0,
-      "x": 224,
-      "y": 2,
-      "w": 218,
-      "h": 334,
-      "offsetX": 240,
+      "w": 319,
+      "h": 335,
+      "offsetX": 202,
       "offsetY": 92
     },
     {
       "atlas": "Tricks",
       "frame": 31,
       "part": 0,
-      "x": 889,
+      "x": 2,
       "y": 2,
-      "w": 218,
-      "h": 330,
-      "offsetX": 240,
-      "offsetY": 96
-    },
-    {
-      "atlas": "Tricks",
-      "frame": 34,
-      "part": 0,
-      "x": 446,
-      "y": 2,
-      "w": 218,
-      "h": 334,
-      "offsetX": 223,
-      "offsetY": 92
+      "w": 237,
+      "h": 338,
+      "offsetX": 211,
+      "offsetY": 89
     }
   ]
 }
