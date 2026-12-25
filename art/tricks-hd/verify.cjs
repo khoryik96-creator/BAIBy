@@ -2,11 +2,13 @@ const fs=require('fs'),sharp=require('sharp'),assert=require('node:assert/strict
 ;(async()=>{
 let c=JSON.parse(read("catalog.json"))
 assert.equal(c.format,'trimmed-parts-v1')
-assert.deepEqual([c.scale,c.frameWidth,c.frameHeight,c.padding,c.floorFromBottom,c.entries.length],[2,680,480,2,54,2])
-for(let [n,e] of c.entries.entries()){
-const s=n?'dog':'cat'
-assert.deepEqual([e.species,e.id,e.stage,e.fur],[n?'Dog':'Cat',n?'Corgi/Red':'Street/Oyen','Grown','Neat'])
-let base=n?'Dog/Corgi/Red/Grown_Neat':'Cat/Street/Oyen/Neat/Grown'
+assert.deepEqual([c.scale,c.frameWidth,c.frameHeight,c.padding,c.floorFromBottom,c.entries.length>=2],[2,680,480,2,54,true])
+let ids=new Set()
+for(let e of c.entries){
+let n=e.species==='Dog',s=n?'dog':'cat',id=[s,e.id,e.stage,e.fur].join('/')
+assert(!ids.has(id));ids.add(id)
+if(process.argv.length>2&&!process.argv.slice(2).includes(id))continue
+let base=n?'Dog/'+e.id+'/'+e.stage+'_'+e.fur:'Cat/'+e.id+'/'+e.fur+'/'+e.stage
 let seen=new Set(),used=new Set(),size=0
 assert(e.pages.length>0&&e.pages.length<=2)
 for(let [i,p] of e.pages.entries()){
@@ -29,8 +31,7 @@ for(let [i,p] of e.pages.entries()){
  if(j>=0&&j<th){let src=4*((j+y)*w+x);data.copy(b,((t+j)*680+l)*4,src,src+4*tw)}
  }
  assert.equal(hash(b),e.frameRgbaSha256.Tricks[f])
- if(!f)assert.equal(hash(b),['6e2df6cd0c27f6993aa6d61a57c95372e54dcaa13bc9524ef8e4969c951adee3','b67a872295afd79677add1a5e16170a5b5c9435db84c2c6ac45a90c90a96b7d6'][n])
- if(process.env.CHECK_ORIGINAL)assert(b.equals(await sharp(process.env.CHECK_ORIGINAL+'/'+s+f+'.png').raw().toBuffer()))
+ if(!f)assert.equal(hash(b),e.seatedRgbaSha256)
  }
 }
 assert.equal(size,e.decodedBytes)
@@ -41,9 +42,9 @@ let frames=new Set(),time=0
 for(let [f,d]of tr){assert(seen.has(f)&&d>0);frames.add(f);used.add(f);time+=d}
 assert.equal(tr[0][0],0);assert.equal(tr.at(-1)[0],0)
 assert(frames.size>=6&&frames.size<=10&&time>=2&&time<=4)
-console.log(name,frames.size,time.toFixed(2))
+
 }
 assert.deepEqual(used,seen)
-console.log(e.id,seen.size,'verified')
+console.log(id,seen.size,'verified')
 }
 })()

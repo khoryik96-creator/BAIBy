@@ -38,3 +38,7 @@ Load only the requested set. Read `entries[].tricks[name]` as ordered pairs of f
 The two pages per set have two transparent pixels of padding on each side. The offline viewer embeds timing and crop records to avoid JSON fetches on local files. If installed, Node.js and sharp can run `node verify.cjs` here to validate the hashes, placements, transparent gutters, reference sits, frame uniqueness and playback tracks.
 
 This is an art review branch. The game and existing art packs are unchanged.
+
+## Catalog expansion in review
+
+The two painted sets above are the pilot. Additional entries marked `vector-draft` are a separate work in progress. Each was rendered from original vector poses with breed and coat settings. They have simpler shading, shape and markings than the painted sets. Their sitting frames match the HD catalogs exactly. Inspect the transitions and silhouettes before enabling these in the game. Review.html currently focuses on the pilot. No everyday trick assets have been replaced.
