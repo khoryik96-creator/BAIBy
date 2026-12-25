@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Cat/Sphynx/Cream/Neat/Grown.p1.png",
+  "width": 217,
+  "height": 1783,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 2,
+      "y": 702,
+      "w": 197,
+      "h": 330,
+      "offsetX": 242,
+      "offsetY": 96
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 1036,
+      "w": 196,
+      "h": 344,
+      "offsetX": 242,
+      "offsetY": 82
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 2,
+      "y": 354,
+      "w": 197,
+      "h": 344,
+      "offsetX": 242,
+      "offsetY": 82
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 213,
+      "h": 348,
+      "offsetX": 232,
+      "offsetY": 78
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 41,
+      "part": 0,
+      "x": 2,
+      "y": 1384,
+      "w": 194,
+      "h": 397,
+      "offsetX": 266,
+      "offsetY": 29
+    }
+  ]
+}

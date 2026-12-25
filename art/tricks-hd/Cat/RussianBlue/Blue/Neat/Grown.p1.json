@@ -1,0 +1,118 @@
+{
+  "page": 1,
+  "file": "Cat/RussianBlue/Blue/Neat/Grown.p1.png",
+  "width": 2017,
+  "height": 360,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 0,
+      "part": 0,
+      "x": 1027,
+      "y": 2,
+      "w": 196,
+      "h": 356,
+      "offsetX": 242,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1827,
+      "y": 2,
+      "w": 188,
+      "h": 301,
+      "offsetX": 246,
+      "offsetY": 125
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1432,
+      "y": 2,
+      "w": 199,
+      "h": 335,
+      "offsetX": 219,
+      "offsetY": 91
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 1635,
+      "y": 2,
+      "w": 188,
+      "h": 316,
+      "offsetX": 246,
+      "offsetY": 110
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 19,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 201,
+      "h": 352,
+      "offsetX": 237,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 207,
+      "y": 2,
+      "w": 201,
+      "h": 352,
+      "offsetX": 237,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 412,
+      "y": 2,
+      "w": 201,
+      "h": 352,
+      "offsetX": 237,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 617,
+      "y": 2,
+      "w": 201,
+      "h": 352,
+      "offsetX": 237,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 822,
+      "y": 2,
+      "w": 201,
+      "h": 352,
+      "offsetX": 237,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 1227,
+      "y": 2,
+      "w": 201,
+      "h": 348,
+      "offsetX": 237,
+      "offsetY": 78
+    }
+  ]
+}
