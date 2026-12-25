@@ -1,0 +1,85 @@
+{
+  "page": 1,
+  "file": "Cat/Tuxedo/Black/Neat/Grown.p1.png",
+  "width": 1453,
+  "height": 356,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1247,
+      "y": 2,
+      "w": 204,
+      "h": 313,
+      "offsetX": 238,
+      "offsetY": 113
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 830,
+      "y": 2,
+      "w": 205,
+      "h": 335,
+      "offsetX": 219,
+      "offsetY": 91
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 1039,
+      "y": 2,
+      "w": 204,
+      "h": 328,
+      "offsetX": 238,
+      "offsetY": 98
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 203,
+      "h": 352,
+      "offsetX": 244,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 209,
+      "y": 2,
+      "w": 203,
+      "h": 352,
+      "offsetX": 244,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 416,
+      "y": 2,
+      "w": 203,
+      "h": 352,
+      "offsetX": 244,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 623,
+      "y": 2,
+      "w": 203,
+      "h": 348,
+      "offsetX": 244,
+      "offsetY": 78
+    }
+  ]
+}

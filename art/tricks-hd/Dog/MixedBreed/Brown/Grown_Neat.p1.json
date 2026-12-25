@@ -1,0 +1,96 @@
+{
+  "page": 1,
+  "file": "Dog/MixedBreed/Brown/Grown_Neat.p1.png",
+  "width": 1939,
+  "height": 338,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1111,
+      "y": 2,
+      "w": 386,
+      "h": 183,
+      "offsetX": 161,
+      "offsetY": 243
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1501,
+      "y": 2,
+      "w": 221,
+      "h": 317,
+      "offsetX": 220,
+      "offsetY": 109
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1726,
+      "y": 2,
+      "w": 211,
+      "h": 331,
+      "offsetX": 223,
+      "offsetY": 95
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 25,
+      "part": 0,
+      "x": 668,
+      "y": 2,
+      "w": 217,
+      "h": 334,
+      "offsetX": 237,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 218,
+      "h": 334,
+      "offsetX": 240,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 224,
+      "y": 2,
+      "w": 218,
+      "h": 334,
+      "offsetX": 240,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 889,
+      "y": 2,
+      "w": 218,
+      "h": 330,
+      "offsetX": 240,
+      "offsetY": 96
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 446,
+      "y": 2,
+      "w": 218,
+      "h": 334,
+      "offsetX": 223,
+      "offsetY": 92
+    }
+  ]
+}
