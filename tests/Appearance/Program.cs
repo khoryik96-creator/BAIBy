@@ -12,6 +12,29 @@ namespace BAIby.Tests.Appearance
         private static int failures;
         private static int checks;
 
+        // Peekaboo and Sit pretty are drawn as a wash: asked for twice in a row (training), the cat washes twice.
+        private static void CatWashesTwiceInARow()
+        {
+            var motion = new CatMotion(100);
+            float Wash()
+            {
+                var paws = 0f;
+                for (var time = 0f; time < 8 && !motion.GroomComplete; time += 0.05f)
+                {
+                    motion.Tick(CatMotion.Goal.Groom, 0.05f, 0, 680);
+                    if (motion.Frame >= 38 && motion.Frame <= 43)
+                        paws += 0.05f;
+                }
+
+                return paws;
+            }
+
+            var first = Wash();
+            Check(first > 1 && motion.GroomComplete, "the cat washes");
+            motion.WashAgain();
+            Check(Math.Abs(Wash() - first) < 0.2f && motion.GroomComplete, "and washes just as long when asked again");
+        }
+
         // Too many taps: a chance, which a closer bond tips towards play.
         private static void CatTaps()
         {
@@ -54,6 +77,7 @@ namespace BAIby.Tests.Appearance
             PetArtChecks.Run(Check);
             TripArtChecks.Run(Check);
             CatTaps();
+            CatWashesTwiceInARow();
             CatReactionChecks.Run(Check);
             CoatFringeGrowsTuftsAboveTheFloor();
 

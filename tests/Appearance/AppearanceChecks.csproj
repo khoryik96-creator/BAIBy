@@ -13,6 +13,7 @@
     <Compile Include="../../unity/Assets/BAIby/Simulation/Pets/*.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/Appearance/*.cs" />
     <!-- The cats' answers to too many taps: the parts that need no Unity. -->
+    <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatMotion.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatTap.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactions.cs" />
     <Compile Include="../../unity/Assets/BAIby/Character/CatMotion/CatReactionFace.cs" />

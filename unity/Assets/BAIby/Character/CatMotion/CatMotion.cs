@@ -1,7 +1,7 @@
 using System;
 
 // Playback helper from the cat motion collection (art/cat-motion/CatMotion.cs), unchanged apart from the namespace and
-// Hold, which the game adds to pick up a posture a moment ended in.
+// two things the game adds: Hold, to pick up a posture a moment ended in, and WashAgain, for a second wash in a row.
 namespace BAIby.Character
 {
     // One instance per cat. No frame allocations. Positive horizontal travel faces right.
@@ -48,6 +48,9 @@ namespace BAIby.Character
             elapsed = 0;
             Frame = frame;
         }
+
+        // Another wash straight after one that is done (Peekaboo asked twice): without this it counts as washed already.
+        public void WashAgain() => washed = false;
 
         // Call once per update. Pass zero travel until ReadyToWalk, then the actual
         // signed displacement this tick. Use identical units for travel and width.

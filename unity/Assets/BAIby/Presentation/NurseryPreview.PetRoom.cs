@@ -68,7 +68,7 @@ namespace BAIby.Presentation
             }
 
             all.AddRange(new[] { petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
-                petNextDay, petDecorButton, petPresentsButton, petShopButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
+                petNextDay, petClothesButton, petDecorButton, petPresentsButton, petShopButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
             var isOut = view == HouseholdView.PetRoom && PetIsOut(petSlot);
             LayoutRoomSheet((RectTransform)petCare.transform, petHead, petTitle, petStatus, petVerbArea, petTabBar,
                 isOut ? EmptyRoomTiles(all) : TabTiles(all, petHealthButton), isOut ? FindCompanion(petSlot).Name + " is out" : null);
@@ -479,7 +479,7 @@ namespace BAIby.Presentation
             petVerbButtons.Clear();
             petMealTiles.Clear();
             var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
-                petNextDay.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform,
+                petNextDay.transform, petClothesButton.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform,
                 petUpgradesButton.transform, petWishButton.transform, petTripButton.transform, petPresentsButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
             {
@@ -525,6 +525,10 @@ namespace BAIby.Presentation
             }
 
             BuildPetCareTiles(species);
+            petClothesButton.gameObject.SetActive(definition.Accessories.Count > 1);
+            var clothes = petClothesButton.GetComponent<TileFace>();
+            clothes.Caption.text = ClothesTitle(species);
+            SetArt(clothes.Art, species == Species.Fish ? "Trips/StampCastle" : "Collar");
             petVerbsFor = species;
             SettleText(petVerbArea);
             LayoutPetSheet();

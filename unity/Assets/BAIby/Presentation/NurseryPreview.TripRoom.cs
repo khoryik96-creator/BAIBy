@@ -32,6 +32,7 @@ namespace BAIby.Presentation
             emptyBed = new EmptyBed(this);
             tripThought = new TripThought(safeArea, OpenTrip);
             presentsPanel = new PresentsPanel(this);
+            clothesPanel = new ClothesPanel(this);
             visit = new Visit(this);
         }
 

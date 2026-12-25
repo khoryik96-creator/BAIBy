@@ -1936,12 +1936,18 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt pet");
 
             string Coat() => Child<Button>(view.gameObject, "Pet coat").GetComponentInChildren<Text>().text;
-            Tap(view.gameObject, "Pet decor");
+            bool Worn(string wear) => Child<Transform>(view.gameObject, "Pet wear " + wear).GetComponent<Image>().color !=
+                Child<Transform>(view.gameObject, "Pet coat").GetComponent<Image>().color;
+            Tap(view.gameObject, "Pet clothes");
             Assert.That(Coat(), Is.EqualTo("Tan coat"));
             Tap(view.gameObject, "Pet coat");
             Assert.That(Coat(), Is.EqualTo("Black coat"), "the breed's next coat");
-            Assert.That(Child<Text>(view.gameObject, "Decor Feedback").text, Is.Empty);
-            Tap(view.gameObject, "Close decor");
+            Assert.That(Worn("Bow"), Is.False, "no bow at first");
+            Tap(view.gameObject, "Pet wear Bow");
+            Tap(view.gameObject, "Pet wear colour Blush");
+            Assert.That(Worn("Bow"), Is.True, "a dog's bow is free");
+            Assert.That(Child<Text>(view.gameObject, "Clothes Feedback").text, Is.Empty);
+            Tap(view.gameObject, "Close clothes");
 
             UnityEngine.Object.Destroy(view.gameObject);
             yield return null;
@@ -1949,8 +1955,9 @@ namespace BAIby.Tests
             yield return null;
             if (!IsOpen(view.gameObject, "Pet Care Panel"))
                 Tap(view.gameObject, "Home card Biscuit");
-            Tap(view.gameObject, "Pet decor");
+            Tap(view.gameObject, "Pet clothes");
             Assert.That(Coat(), Is.EqualTo("Black coat"), "it stays on");
+            Assert.That(Worn("Bow"), Is.True, "so does the bow");
         }
 
         // A pet's trip on a fake clock, through the real buttons: three goals open the garden and with it the trips. With an apple

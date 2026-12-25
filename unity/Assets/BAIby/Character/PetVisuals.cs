@@ -225,6 +225,8 @@ namespace BAIby.Character
         // The least share of its ground a moment may cover: one asked for (a trick, a life-event choice, the ball), and one
         // of its own (a run that would otherwise never fit a phone).
         private const float AskedShare = .34f, OwnShare = .45f;
+        // A cat's zoomies when asked for: a phone leaves a grown one about .3 of the run, still better than another trick.
+        private const float AskedCatRunShare = .25f;
         // The least a butterfly's flight is drawn nearer the pet.
         private const float LeastFlight = .4f;
         private bool momentLeft;
@@ -1344,6 +1346,9 @@ namespace BAIby.Character
             var key = Look.Of(appearance, catalog, stage);
             return CatWalk.EntryOf(key.Species, key.Breed, key.Coat, stage, CoatState.Neat);
         }
+
+        // The tank's castle, for the card that puts it there; null outside a fish's room.
+        public Sprite TankCastle => habitatCastle == null ? null : habitatCastle.sprite;
 
         // The part of a portrait its pet fills, as shares of the picture, and how far across its head is. Pets differ in how
         // much air they have above their ears, so a card sizes them by this box rather than by the picture. For a fish also
@@ -2969,6 +2974,8 @@ namespace BAIby.Character
                 hopOnArrival = false;
             }
 
+            if (kind == Routine.Groom)
+                catMotion?.WashAgain();
             routine = kind;
             routineBegun = false;
             routineTime = 0;
@@ -3093,7 +3100,8 @@ namespace BAIby.Character
                 PetTrick.CatPeekaboo => Routine.Groom,
                 _ => Routine.Stretch,
             };
-            bool fitted = IsMoment(pick) && catWalk.HasMoments && motionFor != null && FitMoment(pick, AskedShare);
+            bool fitted = IsMoment(pick) && catWalk.HasMoments && motionFor != null &&
+                FitMoment(pick, pick == Routine.Zoomies ? AskedCatRunShare : AskedShare);
             // Zoomies on a screen too narrow for the run: it chases its tail on the spot instead.
             if (IsMoment(pick) && !fitted && pick == Routine.Zoomies && catWalk.HasMoments && motionFor != null &&
                 FitMoment(Routine.TailChase, AskedShare))
