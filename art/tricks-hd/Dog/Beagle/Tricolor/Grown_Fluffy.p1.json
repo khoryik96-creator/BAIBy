@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/Beagle/Tricolor/Grown_Fluffy.p1.png",
+  "width": 241,
+  "height": 1770,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 237,
+      "h": 334,
+      "offsetX": 227,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 2,
+      "y": 340,
+      "w": 237,
+      "h": 334,
+      "offsetX": 227,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 2,
+      "y": 678,
+      "w": 237,
+      "h": 330,
+      "offsetX": 227,
+      "offsetY": 96
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 37,
+      "part": 0,
+      "x": 2,
+      "y": 1012,
+      "w": 231,
+      "h": 374,
+      "offsetX": 225,
+      "offsetY": 52
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 40,
+      "part": 0,
+      "x": 2,
+      "y": 1390,
+      "w": 229,
+      "h": 378,
+      "offsetX": 226,
+      "offsetY": 48
+    }
+  ]
+}

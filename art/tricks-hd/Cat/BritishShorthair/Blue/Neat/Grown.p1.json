@@ -1,0 +1,250 @@
+{
+  "page": 1,
+  "file": "Cat/BritishShorthair/Blue/Neat/Grown.p1.png",
+  "width": 1910,
+  "height": 1445,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 0,
+      "part": 0,
+      "x": 938,
+      "y": 1073,
+      "w": 294,
+      "h": 358,
+      "offsetX": 192,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 617,
+      "y": 367,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 323,
+      "y": 761,
+      "w": 288,
+      "h": 337,
+      "offsetX": 196,
+      "offsetY": 89
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1264,
+      "y": 1070,
+      "w": 254,
+      "h": 352,
+      "offsetX": 206,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 323,
+      "y": 405,
+      "w": 288,
+      "h": 352,
+      "offsetX": 196,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 19,
+      "part": 0,
+      "x": 938,
+      "y": 361,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 1264,
+      "y": 358,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 1581,
+      "y": 358,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 22,
+      "part": 0,
+      "x": 2,
+      "y": 735,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 23,
+      "part": 0,
+      "x": 1590,
+      "y": 2,
+      "w": 318,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 24,
+      "part": 0,
+      "x": 2,
+      "y": 379,
+      "w": 315,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 25,
+      "part": 0,
+      "x": 617,
+      "y": 723,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 26,
+      "part": 0,
+      "x": 938,
+      "y": 717,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 1264,
+      "y": 714,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 1581,
+      "y": 714,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 2,
+      "y": 1091,
+      "w": 313,
+      "h": 352,
+      "offsetX": 173,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 617,
+      "y": 1079,
+      "w": 313,
+      "h": 347,
+      "offsetX": 173,
+      "offsetY": 79
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 1264,
+      "y": 2,
+      "w": 322,
+      "h": 352,
+      "offsetX": 191,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 617,
+      "y": 2,
+      "w": 317,
+      "h": 361,
+      "offsetX": 196,
+      "offsetY": 65
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 317,
+      "h": 373,
+      "offsetX": 196,
+      "offsetY": 53
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 41,
+      "part": 0,
+      "x": 323,
+      "y": 2,
+      "w": 290,
+      "h": 399,
+      "offsetX": 230,
+      "offsetY": 27
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 42,
+      "part": 0,
+      "x": 938,
+      "y": 2,
+      "w": 322,
+      "h": 355,
+      "offsetX": 191,
+      "offsetY": 71
+    }
+  ]
+}
