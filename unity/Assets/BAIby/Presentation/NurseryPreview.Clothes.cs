@@ -26,7 +26,11 @@ namespace BAIby.Presentation
             if (pet == null)
                 return;
             if (StreetCats.HasWear(pet.Breed))
+            {
                 ShowPetPanel(PetPanel.Clothes);
+                // What it has on shows only from the front.
+                petStage.FaceYou();
+            }
             else if (TripTileShown)
                 ShowTopHint($"No clothes for {pet.Name} yet, but trip presents fit!", "Present", 6, OpenPresents);
             else
