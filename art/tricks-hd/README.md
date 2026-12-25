@@ -1,5 +1,7 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Compare the gray and ginger Domestic Shorthairs](DomesticPair.mp4) · [Contact sheet](DomesticPair.jpg)
+
 [Oyen Lean and tricolor Beagle](OyenLean-Beagle.mp4) · [Bara and red Shiba](Bara-Shiba.mp4) · [Susu and Golden Retriever](Susu-Golden.mp4)
 
 ![Game portraits and new trick poses for the three street cats and three dogs](StreetDogs.jpg)
@@ -16,10 +18,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The thirteen sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The fourteen sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Gray Domestic Shorthair | DomesticShorthair/Gray | 17.4 MiB |
 | Oyen Lean | Street/OyenLean | 21.8 MiB |
 | Tricolor Beagle | Beagle/Tricolor | 20.2 MiB |
 | Bara | Street/Bara | 27.0 MiB |
