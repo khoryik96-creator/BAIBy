@@ -1,0 +1,129 @@
+{
+  "page": 1,
+  "file": "Cat/Calico/Tricolor/Overgrown/Grown.p1.png",
+  "width": 1762,
+  "height": 811,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 1320,
+      "y": 2,
+      "w": 440,
+      "h": 262,
+      "offsetX": 104,
+      "offsetY": 164
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1320,
+      "y": 268,
+      "w": 425,
+      "h": 246,
+      "offsetX": 119,
+      "offsetY": 180
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1320,
+      "y": 518,
+      "w": 425,
+      "h": 215,
+      "offsetX": 119,
+      "offsetY": 211
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 2,
+      "y": 347,
+      "w": 425,
+      "h": 246,
+      "offsetX": 119,
+      "offsetY": 180
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 2,
+      "y": 597,
+      "w": 392,
+      "h": 212,
+      "offsetX": 152,
+      "offsetY": 214
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 431,
+      "y": 347,
+      "w": 371,
+      "h": 237,
+      "offsetX": 173,
+      "offsetY": 189
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1098,
+      "y": 2,
+      "w": 218,
+      "h": 322,
+      "offsetX": 232,
+      "offsetY": 104
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 320,
+      "h": 341,
+      "offsetX": 164,
+      "offsetY": 85
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 650,
+      "y": 2,
+      "w": 222,
+      "h": 341,
+      "offsetX": 213,
+      "offsetY": 85
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 326,
+      "y": 2,
+      "w": 320,
+      "h": 341,
+      "offsetX": 196,
+      "offsetY": 85
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 876,
+      "y": 2,
+      "w": 218,
+      "h": 337,
+      "offsetX": 232,
+      "offsetY": 89
+    }
+  ]
+}

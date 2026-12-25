@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/MixedBreed/Black/Young_Overgrown.p1.png",
+  "width": 210,
+  "height": 325,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 40,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 206,
+      "h": 321,
+      "offsetX": 237,
+      "offsetY": 105
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/Shiba/Black/Grown_Neat.p1.png",
+  "width": 189,
+  "height": 322,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 185,
+      "h": 318,
+      "offsetX": 245,
+      "offsetY": 108
+    }
+  ]
+}
