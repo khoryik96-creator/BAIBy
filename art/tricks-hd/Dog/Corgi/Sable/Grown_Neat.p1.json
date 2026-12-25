@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/Corgi/Sable/Grown_Neat.p1.png",
+  "width": 224,
+  "height": 283,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 220,
+      "h": 279,
+      "offsetX": 230,
+      "offsetY": 147
+    }
+  ]
+}

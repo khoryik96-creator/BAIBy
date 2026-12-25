@@ -1,0 +1,118 @@
+{
+  "page": 1,
+  "file": "Dog/Dalmatian/White/Grown_Neat.p1.png",
+  "width": 2030,
+  "height": 533,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 444,
+      "y": 2,
+      "w": 371,
+      "h": 216,
+      "offsetX": 154,
+      "offsetY": 210
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1631,
+      "y": 2,
+      "w": 397,
+      "h": 181,
+      "offsetX": 142,
+      "offsetY": 245
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1260,
+      "y": 2,
+      "w": 367,
+      "h": 200,
+      "offsetX": 172,
+      "offsetY": 226
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1260,
+      "y": 206,
+      "w": 216,
+      "h": 293,
+      "offsetX": 232,
+      "offsetY": 133
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1631,
+      "y": 187,
+      "w": 216,
+      "h": 309,
+      "offsetX": 232,
+      "offsetY": 117
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 444,
+      "y": 222,
+      "w": 216,
+      "h": 309,
+      "offsetX": 232,
+      "offsetY": 117
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 217,
+      "h": 371,
+      "offsetX": 238,
+      "offsetY": 55
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 223,
+      "y": 2,
+      "w": 217,
+      "h": 371,
+      "offsetX": 238,
+      "offsetY": 55
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 1039,
+      "y": 2,
+      "w": 217,
+      "h": 367,
+      "offsetX": 238,
+      "offsetY": 59
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 819,
+      "y": 2,
+      "w": 216,
+      "h": 371,
+      "offsetX": 232,
+      "offsetY": 55
+    }
+  ]
+}
