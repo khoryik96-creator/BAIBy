@@ -1,4 +1,4 @@
-# BAIBy · Showtime pilot · revision 2
+# BAIBy · Showtime pilot · revision 3
 
 [Watch the side-by-side clip](Pilot.mp4) · [View the catalog](catalog.json)
 
@@ -21,7 +21,7 @@ Each grown, neat pet has 43 unique full poses, including its original sitting dr
 
 | Action | Additional frames | Unique poses including sit | Duration |
 | --- | --- | ---: | ---: |
-| Play dead | 1–9 | 10 | 2.83 s cat, 2.81 s dog |
+| Play dead | 1–9 | 10 | 3.84 s |
 | Spin | 10–18 | 10 | 2.01 s |
 | High five | 19–24 | 7 | 2.05 s |
 | Wave | 19–22 and 25–27 | 8 | 2.30 s |
