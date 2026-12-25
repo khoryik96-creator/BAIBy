@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "file": "Dog/Pomeranian/Black/Grown_Fluffy.p1.png",
+  "width": 1125,
+  "height": 236,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 381,
+      "h": 232,
+      "offsetX": 133,
+      "offsetY": 194
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 746,
+      "y": 2,
+      "w": 377,
+      "h": 206,
+      "offsetX": 156,
+      "offsetY": 220
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 387,
+      "y": 2,
+      "w": 355,
+      "h": 224,
+      "offsetX": 178,
+      "offsetY": 202
+    }
+  ]
+}
