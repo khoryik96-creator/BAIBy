@@ -1,4 +1,4 @@
-# BAIBy · Showtime pilot
+# BAIBy · Showtime pilot · revision 2
 
 [Watch the side-by-side clip](Pilot.mp4) · [View the catalog](catalog.json)
 
@@ -21,15 +21,15 @@ Each grown, neat pet has 43 unique full poses, including its original sitting dr
 
 | Action | Additional frames | Unique poses including sit | Duration |
 | --- | --- | ---: | ---: |
-| Play dead | 1–9 | 10 | 3.36 s |
-| Spin | 10–18 | 10 | 2.24 s |
-| High five | 19–24 | 7 | 2.64 s |
-| Wave | 19–22 and 25–27 | 8 | 3.09 s |
-| Oyen sits pretty | 34–42 | 10 | 3.29 s |
-| Corgi dances | 34–42 | 10 | 3.65 s |
-| Peekaboo | 28–33 | 7 | 3.26 s |
+| Play dead | 1–9 | 10 | 2.83 s cat, 2.81 s dog |
+| Spin | 10–18 | 10 | 2.01 s |
+| High five | 19–24 | 7 | 2.05 s |
+| Wave | 19–22 and 25–27 | 8 | 2.30 s |
+| Oyen sits pretty | 34–42 | 10 | 2.38 s |
+| Corgi dances | 34–42 | 10 | 2.88 s |
+| Peekaboo | 28–33 | 7 | 2.83 s |
 
-The new poses were illustrated with image generation using each pet's HD art as reference. Each cel is a complete drawing. The high five and wave share their paw lift and return. Holds, repeated gestures, and returns reuse cels. Precise playback order is in the catalog, including three waves and two reveals. The video rounds exposure boundaries to 50 fps and holds the last seated pose briefly between pairs.
+The new poses were illustrated with image generation using each pet's HD art as reference. Each cel is a complete drawing. The high five and wave share their paw lift and return. Holds, repeated gestures, and returns reuse cels. Precise playback order is in the catalog, including three waves and two reveals. The video rounds exposure boundaries to 60 fps and holds the last seated pose briefly between pairs.
 
 ## Playback
 
