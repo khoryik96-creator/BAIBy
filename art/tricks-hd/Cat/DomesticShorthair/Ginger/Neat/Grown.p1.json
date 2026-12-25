@@ -1,0 +1,107 @@
+{
+  "page": 1,
+  "file": "Cat/DomesticShorthair/Ginger/Neat/Grown.p1.png",
+  "width": 1725,
+  "height": 372,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 196,
+      "h": 361,
+      "offsetX": 243,
+      "offsetY": 66
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1572,
+      "y": 2,
+      "w": 151,
+      "h": 348,
+      "offsetX": 265,
+      "offsetY": 79
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 22,
+      "part": 0,
+      "x": 603,
+      "y": 2,
+      "w": 198,
+      "h": 357,
+      "offsetX": 241,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 805,
+      "y": 2,
+      "w": 192,
+      "h": 356,
+      "offsetX": 252,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 1193,
+      "y": 2,
+      "w": 186,
+      "h": 355,
+      "offsetX": 254,
+      "offsetY": 71
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 1383,
+      "y": 2,
+      "w": 185,
+      "h": 354,
+      "offsetX": 254,
+      "offsetY": 72
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 1001,
+      "y": 2,
+      "w": 188,
+      "h": 358,
+      "offsetX": 256,
+      "offsetY": 69
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 202,
+      "y": 2,
+      "w": 203,
+      "h": 351,
+      "offsetX": 237,
+      "offsetY": 76
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 409,
+      "y": 2,
+      "w": 190,
+      "h": 368,
+      "offsetX": 241,
+      "offsetY": 59
+    }
+  ]
+}

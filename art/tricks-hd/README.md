@@ -1,21 +1,28 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Watch the ginger Domestic Shorthair, black mixed breed and Biskut](Trio.mp4) · [All 518 combinations and current coverage](Coverage.csv)
+
+![Original game portraits and trick drawings for the three new sets](Trio.jpg)
+
 [Watch the cream British Shorthair and tan mixed breed](PaintedPair.mp4) · [Watch Oyen and the red Corgi](Pilot.mp4) · [Catalog](catalog.json)
 
 ![HD seated poses next to four new drawings for each pet](Compare.jpg)
 
 ## What is ready for review
 
-The four sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The seven sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Ginger Domestic Shorthair | DomesticShorthair/Ginger | 17.1 MiB |
+| Black mixed breed | MixedBreed/Black | 20.3 MiB |
+| Biskut | Street/Biskut | 23.7 MiB |
 | Cream British Shorthair | BritishShorthair/Cream | 23.1 MiB |
 | Tan mixed breed | MixedBreed/Tan | 17.9 MiB |
 | Oyen | Street/Oyen | 26.3 MiB |
 | Red Corgi | Corgi/Red | 16.7 MiB |
 
-The new drawings have small variations in shading and proportions, particularly the cat in profile and the dog's facial markings. Check the transition into movement with the original alongside it. These animations still need an in-game review.
+The portraits come from the HD motion packs. In the new drawings, the ginger cat has smoother linework than its original portrait. Biskut’s tabby stripes vary slightly during the spin. Use the original-on-left comparison to check these transitions. The sets still need an in-game review.
 
 ## Review offline
 
@@ -31,6 +38,7 @@ Open Review.html with the Cat and Dog folders beside it. Select the two pets, th
 ## Drawings and timing
 
 Each set has 43 distinct full poses. Every track starts and ends on frame 0, the exact seated image from cat motion frame 34 or dog motion frame 20. The other poses were made with image generation using the original artwork as reference. High five and wave share their initial paw lift. Repeated gestures, holds and returns reuse poses.
+
 | Action | Additional frames | Unique poses including sit | Duration |
 | --- | --- | ---: | ---: |
 | Play dead | 1–9 | 10 | 3.84 s |
