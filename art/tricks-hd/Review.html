@@ -1,0 +1,70 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>BAIBy · Showtime</title>
+<style>
+*{box-sizing:border-box}body{background:#fffbf3;color:#462f32;font:16px system-ui;margin:0}main{max-width:1460px;margin:0 auto;padding:clamp(12px,3vw,40px)}
+header,nav,section,footer,.ctrl{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,footer{justify-content:space-between}h1{font-size:clamp(24px,4vw,38px);letter-spacing:-1px;margin:0}
+small{letter-spacing:2px;color:#92523b;font-size:12px;font-weight:800}button,select{border:1px solid #ddccbd;background:#fffdf9;padding:10px 16px;border-radius:28px;color:inherit;font:inherit;cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible{outline:3px solid #24a499}button:hover{border-color:#9a523b}button[aria-pressed=true],#play{background:#493236;color:white;border-color:#493236}
+nav{margin:22px 0;gap:7px}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{background:#ffe9ce;text-align:center;border-radius:26px;padding:17px 0;min-width:0}article+article{background:#def0e9}h2{font-size:clamp(19px,2.3vw,28px);margin:0}canvas{display:block;width:100%;height:auto;margin:0 auto;max-width:680px}
+output{font-size:14px;font-variant-numeric:tabular-nums}section.dark article{background:#273843;color:#fffaf0}footer{margin-top:18px}.track{display:flex;gap:10px;align-items:center;margin-top:18px}input[type=range]{flex:1;min-width:36px;accent-color:#bd4f2e;cursor:pointer}label{display:inline-flex;gap:7px;align-items:center}input[type=checkbox]{accent-color:#733e2f;width:18px;height:18px}#play{min-width:88px}#msg{color:#9f311f}#msg:empty{display:none}
+@media(max-width:690px){section{gap:6px}article{border-radius:18px;padding:10px 0}output{font-size:12px}button,select{font-size:14px;padding:9px 11px}header small{font-size:10px}nav{margin:13px 0}section.one{grid-template-columns:1fr}}
+section.one{grid-template-columns:1fr;max-width:700px;margin:auto}
+</style>
+<main><header><div><small>BAIBy &nbsp; / &nbsp; SHOWTIME</small><h1>Trick studio</h1></div>
+<select id="pet" aria-label="Pets"><option>Both pets</option><option>Oyen</option><option>Red Corgi</option></select></header>
+<nav aria-label="Tricks"></nav><p id="msg" role=status>Loading the four local pages…</p>
+<section><article><h2>Oyen</h2><canvas width=680 height=480></canvas><output></output></article>
+<article><h2>Red Corgi</h2><canvas width=680 height=480></canvas><output></output></article></section>
+<div class=track><input type=range id=seek aria-label="Playhead" value=0 min=0 max=100 step=1><output id=time></output></div>
+<footer><div class=ctrl><button id=play>Pause</button><button id=prev aria-label="Previous drawing">‹</button><button id=next aria-label="Next drawing">›</button><button id=reset>Replay</button>
+<select id=speed aria-label="Playback speed"><option value=.25>¼ speed</option><option value=.5>½ speed</option><option selected value=1>1× speed</option></select></div>
+<div class=ctrl><label><input type=checkbox id=cycle checked>Play all</label><label><input type=checkbox id=dark>Dark stage</label></div></footer></main>
+<script>
+const sets=[{"pages":["Cat/Street/Oyen/Neat/Grown.p0.png","Cat/Street/Oyen/Neat/Grown.p1.png"],"tricks":{"CatPlayDead":[[0,0.18],[1,0.27],[2,0.17],[3,0.19],[2,0.13],[3,0.11],[4,0.1],[5,0.54],[6,0.12],[5,0.45],[7,0.39],[5,0.12],[8,0.17],[9,0.17],[0,0.25]],"CatSpin":[[0,0.21],[10,0.16],[11,0.16],[12,0.15],[13,0.14],[14,0.15],[15,0.14],[16,0.15],[17,0.16],[18,0.44],[10,0.12],[0,0.26]],"CatHighFive":[[0,0.24],[19,0.12],[20,0.14],[21,0.12],[22,0.13],[23,0.65],[24,0.23],[23,0.3],[22,0.12],[21,0.1],[20,0.1],[19,0.12],[0,0.27]],"CatWave":[[0,0.2],[19,0.11],[20,0.11],[21,0.09],[22,0.13],[25,0.18],[26,0.1],[27,0.19],[26,0.1],[25,0.16],[26,0.1],[27,0.17],[26,0.1],[25,0.16],[26,0.1],[27,0.2],[26,0.1],[25,0.12],[22,0.13],[21,0.1],[20,0.1],[19,0.12],[0,0.22]],"CatSitPretty":[[0,0.21],[34,0.12],[35,0.13],[36,0.14],[37,0.14],[38,0.32],[40,0.22],[38,0.12],[41,0.22],[38,0.19],[39,0.52],[38,0.16],[37,0.13],[36,0.14],[35,0.13],[42,0.13],[0,0.27]],"CatPeekaboo":[[0,0.16],[28,0.12],[29,0.11],[30,0.11],[31,0.47],[32,0.21],[33,0.36],[30,0.14],[31,0.53],[33,0.45],[30,0.12],[29,0.11],[28,0.12],[0,0.25]]},"frames":[[0,882,364,368,360,156,68],[0,468,715,366,356,158,71],[0,468,352,372,359,165,67],[0,882,2,395,358,129,70],[0,2,2,462,308,97,119],[1,1093,1543,534,211,75,216],[1,1093,1097,539,225,76,202],[1,1093,1326,534,213,73,215],[0,1281,2,488,287,102,139],[1,356,353,396,317,157,111],[1,356,1035,354,300,158,128],[1,725,2,364,346,150,82],[0,468,2,410,346,134,81],[0,882,728,368,352,153,76],[1,756,747,299,350,190,77],[0,2,670,371,356,158,72],[0,2,314,390,352,142,77],[0,1281,293,381,356,142,72],[1,1093,357,351,357,181,70],[0,1666,293,357,358,172,69],[0,468,1075,358,358,172,69],[0,882,1084,358,358,172,69],[0,1666,655,357,358,172,69],[0,468,1437,358,358,172,69],[0,882,1446,358,358,172,69],[0,1666,1017,357,358,172,69],[0,2,1435,358,358,172,69],[0,1281,1072,358,358,172,69],[1,356,674,347,357,172,69],[1,2,734,346,357,173,70],[1,1093,718,346,357,172,69],[1,1455,2,347,362,172,64],[1,2,368,346,362,172,64],[1,2,2,350,362,169,64],[1,356,2,365,347,152,80],[1,1093,2,358,351,162,76],[1,1455,732,337,361,175,66],[1,756,352,320,391,184,36],[0,2,1030,320,401,184,26],[0,1666,1379,313,405,188,22],[0,1281,1434,309,414,188,14],[0,1281,653,316,415,187,12],[1,1455,368,347,360,165,67]]},{"pages":["Dog/Corgi/Red/Grown_Neat.p0.png","Dog/Corgi/Red/Grown_Neat.p1.png"],"tricks":{"DogPlayDead":[[0,0.18],[1,0.27],[2,0.17],[3,0.19],[2,0.13],[3,0.11],[4,0.1],[5,0.54],[6,0.12],[5,0.45],[7,0.39],[5,0.12],[8,0.17],[9,0.17],[0,0.25]],"DogSpin":[[0,0.21],[10,0.16],[11,0.16],[12,0.15],[13,0.14],[14,0.15],[15,0.14],[16,0.15],[17,0.16],[18,0.44],[10,0.12],[0,0.26]],"DogHighFive":[[0,0.24],[19,0.12],[20,0.14],[21,0.12],[22,0.13],[23,0.65],[24,0.23],[23,0.3],[22,0.12],[21,0.1],[20,0.1],[19,0.12],[0,0.27]],"DogWave":[[0,0.2],[19,0.11],[20,0.11],[21,0.09],[22,0.13],[25,0.18],[26,0.1],[27,0.19],[26,0.1],[25,0.16],[26,0.1],[27,0.17],[26,0.1],[25,0.16],[26,0.1],[27,0.2],[26,0.1],[25,0.12],[22,0.13],[21,0.1],[20,0.1],[19,0.12],[0,0.22]],"DogDance":[[0,0.18],[34,0.15],[35,0.13],[36,0.16],[37,0.12],[38,0.2],[37,0.11],[39,0.13],[40,0.12],[41,0.2],[40,0.11],[39,0.13],[37,0.12],[38,0.2],[37,0.11],[39,0.13],[40,0.12],[41,0.2],[40,0.11],[36,0.12],[42,0.29],[39,0.14],[34,0.13],[0,0.24]],"DogPeekaboo":[[0,0.16],[28,0.12],[29,0.11],[30,0.11],[31,0.47],[32,0.21],[33,0.36],[30,0.14],[31,0.53],[33,0.45],[30,0.12],[29,0.11],[28,0.12],[0,0.25]]},"frames":[[0,1520,1341,236,301,223,126],[0,1243,1345,238,300,230,127],[0,400,1202,260,305,238,122],[0,2,626,274,306,210,121],[0,1520,415,339,274,170,153],[0,1520,2,398,201,141,227],[0,400,382,381,201,141,227],[0,1520,207,395,204,142,223],[0,2,2,394,253,143,174],[0,963,382,318,276,195,151],[1,454,2,254,257,211,170],[0,400,895,270,303,207,124],[0,1520,693,316,300,179,127],[0,963,1592,246,309,218,118],[1,712,2,205,311,238,116],[0,2,1285,235,312,221,116],[0,400,587,302,304,194,124],[0,963,968,261,312,227,115],[1,2,2,218,313,247,114],[0,706,1505,233,301,230,126],[0,1520,1646,233,302,230,124],[0,706,587,233,302,230,125],[0,2,1601,234,302,230,125],[0,706,893,233,302,230,124],[0,1243,1040,251,301,230,126],[0,706,1199,233,302,230,125],[0,1243,1649,234,302,230,124],[0,963,662,276,302,230,125],[0,1764,1608,227,303,233,124],[1,224,2,226,302,233,125],[0,1764,1303,229,301,234,126],[0,1764,997,231,302,230,125],[0,963,1284,253,304,231,123],[0,400,1511,252,303,233,124],[0,1243,736,252,300,234,128],[0,2,936,238,345,234,83],[0,1285,366,219,366,236,61],[0,2,259,274,363,193,64],[0,963,2,270,376,213,52],[0,1520,997,240,340,230,87],[0,679,2,280,366,256,61],[0,400,2,275,376,247,52],[0,1237,2,279,360,220,67]]}],q=s=>document.querySelector(s),ui=id=>q('#'+id),cards=[...document.querySelectorAll('article')],names=['Play dead','Spin','High five','Wave','Sit pretty / Dance','Peekaboo']
+let index=0,tracks=[],stops=[],now=0,end=0,playing=true,stamp=0,ready=false
+function pause(p){playing=!p;ui('play').textContent=p?'Play':'Pause';stamp=performance.now()}
+function select(i){
+ index=i;now=0;stamp=performance.now();end=0
+ let times=new Set()
+ tracks=sets.map((e,p)=>{
+ let t=0,tr=Object.values(e.tricks)[i].map(([f,d])=>{let start=t;t+=Math.round(100*d);if(!cards[p].hidden)times.add(start);return [start,f]})
+ if(!cards[p].hidden)end=Math.max(end,t)
+ return tr
+ })
+ stops=[...times].sort((a,b)=>a-b)
+ ui('seek').max=end
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ draw()
+}
+function draw(){
+ if(!ready)return
+ sets.forEach((e,p)=>{
+ let card=cards[p];if(card.hidden)return
+ let f=tracks[p].findLast(([t])=>t<=now)[1],canvas=card.querySelector('canvas'),ctx=canvas.getContext('2d')
+ if(canvas.dataset.frame!=f){
+ let [page,x,y,w,h,l,t]=e.frames[f]
+ ctx.clearRect(0,0,680,480);ctx.drawImage(e.images[page],x,y,w,h,l,t,w,h);canvas.dataset.frame=f
+ }
+ card.querySelector('output').textContent=(index===4?['Sit pretty','Dance'][p]:names[index])+' · Cel '+f
+ })
+ ui('seek').value=Math.floor(now)
+ ui('time').textContent=(now/100).toFixed(2)+' / '+(end/100).toFixed(2)+' s'
+}
+const buttons=names.map((n,j)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{ui('cycle').checked=false;select(j);pause(false)};q('nav').append(b);return b})
+ui('pet').onchange=()=>{let p=ui('pet').selectedIndex;cards.forEach((c,j)=>c.hidden=!!p&&p!==j+1);q('section').classList.toggle('one',!!p);select(index)}
+ui('dark').onchange=()=>q('section').classList.toggle('dark',ui('dark').checked)
+ui('play').onclick=()=>pause(playing)
+ui('reset').onclick=()=>{select(index);pause(false)}
+ui('seek').oninput=()=>{pause(true);now=+ui('seek').value;draw()}
+ui('prev').onclick=()=>{pause(true);now=stops.findLast(t=>t<now)??stops.at(-1);draw()}
+ui('next').onclick=()=>{pause(true);now=stops.find(t=>t>now)??0;draw()}
+function tick(t){
+ if(playing&&!document.hidden){
+ now+=Math.max(0,t-stamp)*ui('speed').value/10
+ if(now>=end)select(ui('cycle').checked?(index+1)%6:index)
+ draw()
+ }
+ stamp=t;requestAnimationFrame(tick)
+}
+document.addEventListener('visibilitychange',()=>stamp=performance.now())
+Promise.all(sets.flatMap(e=>{e.images=e.pages.map(file=>{let im=new Image();im.src=file;return im});return e.images.map(im=>im.decode())})).then(()=>{ready=true;ui('msg').textContent='';select(index);requestAnimationFrame(tick)}).catch(()=>ui('msg').textContent='Keep Review.html beside the Cat and Dog folders and open it again.')
+</script></html>

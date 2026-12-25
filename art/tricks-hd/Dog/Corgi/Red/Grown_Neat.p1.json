@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Dog/Corgi/Red/Grown_Neat.p1.png",
+  "width": 919,
+  "height": 317,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 454,
+      "y": 2,
+      "w": 254,
+      "h": 257,
+      "offsetX": 211,
+      "offsetY": 170
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 712,
+      "y": 2,
+      "w": 205,
+      "h": 311,
+      "offsetX": 238,
+      "offsetY": 116
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 218,
+      "h": 313,
+      "offsetX": 247,
+      "offsetY": 114
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 224,
+      "y": 2,
+      "w": 226,
+      "h": 302,
+      "offsetX": 233,
+      "offsetY": 125
+    }
+  ]
+}
