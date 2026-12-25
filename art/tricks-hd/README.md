@@ -1,44 +1,49 @@
-# BAIBy · Showtime pilot · revision 3
+# BAIBy · Showtime
 
-[Watch the side-by-side clip](Pilot.mp4) · [View the catalog](catalog.json)
+[Watch the painted pilot](Pilot.mp4) · [Open the timing data](catalog.json) · [Check coverage](Coverage.csv) · [View a draft comparison](Drafts.jpg) · [Watch draft examples](Drafts.mp4)
 
-![Oyen and Red Corgi performing six tricks each](Pilot.jpg)
+![Oyen and the red Corgi](Pilot.jpg)
 
-## Review
+## Review the artwork
 
-Open `Review.html` in a browser with the Cat and Dog folders beside it. No network or package installation is needed. Select a trick to loop it, or choose Play all to cycle through the six pairs. Pause and step through the drawings using the arrows. Select one pet on narrow screens for a larger view. The dark stage helps check edges.
+There are 242 cat sets and 276 dog sets across both HD catalogs, including young and grown variants in their available fur lengths. With six Showtime tracks per set, this covers 3,108 tracks. The 516 vector drafts are for review before integration.
 
-To download just this folder from an existing checkout, run these commands from the repo root and extract the ZIP.
+Open Review.html locally beside the extracted Cat and Dog folders. The menus select the breed, coat, age and fur length. The viewer decodes only the active pair. Choose a trick to loop it. Use Original on left to compare against the HD seated drawing, dark stage to inspect transparent edges and the arrows to step through the timeline.
+
+The default pair uses the two painted pilot sets. The revised Play dead lasts 3.84 seconds, with a longer hold on the back and a one-eye peek. Spin uses eight new directional views and a starting crouch. Timings are stored in seconds.
+
+The additional sets are **vector drafts for art review**. Their seated drawings are the exact HD originals. In motion their shading is simpler, individual features and markings are approximate, and moving from the seat to the first pose may visibly change the silhouette. Long coats and the side-facing portraits especially need visual review. Keep automatic rollout disabled while these are under review. The catalog records either `pilot` or `vector-draft` in each entry's `reviewStatus`.
+
+## Get just the art
+
+In an existing checkout, run these commands and extract the ZIP.
 
 ```sh
 git fetch origin art/tricks-hd
 git archive --format=zip -o BAIBy-tricks.zip FETCH_HEAD art/tricks-hd
 ```
 
-## Contents
+## Data contract
 
-Each grown, neat pet has 43 unique full poses, including its original sitting drawing. Frame 0 is the seat at both ends of every track. Oyen uses frame 34 of the cat pack at 79817f69a63648bd8ceea8251e724d76df78019f. Red Corgi uses front frame 20 of the dog pack at d43f8e164424aa77f9aa96defc8f7cf43cb882b0.
+Cells are 680 × 480 RGBA. Read the named track in `entries[].tricks` as ordered pairs of drawing index and duration in seconds. Load only the selected set. All page paths are relative to this folder. Restore each page rectangle at its original pixel dimensions at offsetX, offsetY on the cleared cell. Coordinates start at the top left. The floor pivot is (340, 426). Use point-in-time exposure changes without interpolating position, scale or rotation. Each frame has one part. The maps exclude the two pixels of transparent padding around each drawing.
 
-| Action | Additional frames | Unique poses including sit | Duration |
-| --- | --- | ---: | ---: |
-| Play dead | 1–9 | 10 | 3.84 s |
-| Spin | 10–18 | 10 | 2.01 s |
-| High five | 19–24 | 7 | 2.05 s |
-| Wave | 19–22 and 25–27 | 8 | 2.30 s |
-| Oyen sits pretty | 34–42 | 10 | 2.38 s |
-| Corgi dances | 34–42 | 10 | 2.88 s |
-| Peekaboo | 28–33 | 7 | 2.83 s |
+| Trick | Frame numbers after the original sit | Time in seconds |
+| --- | --- | ---: |
+| Play dead | 1–9 | 3.84 |
+| Spin | 10–18 | 2.01 |
+| High five | 19–24 | 2.05 |
+| Wave | 19–22, 25–27 | 2.30 |
+| Sit pretty, cats | 34–42 | 2.38 |
+| Dance, dogs | 34–42 | 2.88 |
+| Peekaboo | 28–33 | 2.83 |
 
-The new poses were illustrated with image generation using each pet's HD art as reference. Each cel is a complete drawing. The high five and wave share their paw lift and return. Holds, repeated gestures, and returns reuse cels. Precise playback order is in the catalog, including three waves and two reveals. The video rounds exposure boundaries to 60 fps and holds the last seated pose briefly between pairs.
+Both endpoints use frame 0, the pose from frame 34 in art/cat-motion-hd or frame 20 in art/dog-motion-hd. Each set has 43 separate drawings including the seat. The paw lift is shared between wave and high five within a set. The catalog includes return paths, pauses and repeated gestures. With Node and sharp available, run `node verify.cjs` in this folder to check the pages and frame data.
 
-## Playback
+## Scope
 
-Load only the requested set. Read `entries[].tricks[name]` as ordered pairs of frame index and seconds. Page paths are relative to this folder. For each exposure, clear a 680 × 480 transparent cell and copy the map's Tricks rectangle at (x, y, w, h) to (offsetX, offsetY) at its original pixel size. Coordinates start at top left. Pivot (340, 426) is 54 pixels above the bottom. Each frame has one part. Keep the drawing fixed for the duration, with no tween or transform.
+This branch contains graphics and an offline review tool. No game code or other art pack has changed. All six Showtime actions per species are included. In PetProfile.cs, the other 19 tricks are everyday actions and use separate art.
 
-The two pages per set have two transparent pixels of padding on each side. The offline viewer embeds timing and crop records to avoid JSON fetches on local files. If installed, Node.js and sharp can run `node verify.cjs` here to validate the hashes, placements, transparent gutters, reference sits, frame uniqueness and playback tracks.
+- Cat actions include stretch, loaf, big yawn, ear scratch, roll over, pounce, make biscuits, tail chase, catch and zoomies.
+- Dog actions include sit, paw, shake it off, beg, roll over, sing, play bow, fetch and zoomies.
 
-This is an art review branch. The game and existing art packs are unchanged.
-
-## Catalog expansion in review
-
-The two painted sets above are the pilot. Additional entries marked `vector-draft` are a separate work in progress. Each was rendered from original vector poses with breed and coat settings. They have simpler shading, shape and markings than the painted sets. Their sitting frames match the HD catalogs exactly. Inspect the transitions and silhouettes before enabling these in the game. Review.html currently focuses on the pilot. No everyday trick assets have been replaced.
+Tail chase is CatChase, number 107. It currently alternates poses 59 and 60 with movement around a circle in CatMoment.cs. Keep it separate from CatSpin, number 121.
