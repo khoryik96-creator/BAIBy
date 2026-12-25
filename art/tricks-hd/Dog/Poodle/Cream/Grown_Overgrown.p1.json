@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/Poodle/Cream/Grown_Overgrown.p1.png",
+  "width": 2009,
+  "height": 254,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 410,
+      "h": 250,
+      "offsetX": 147,
+      "offsetY": 176
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 830,
+      "y": 2,
+      "w": 388,
+      "h": 236,
+      "offsetX": 147,
+      "offsetY": 190
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 416,
+      "y": 2,
+      "w": 410,
+      "h": 250,
+      "offsetX": 147,
+      "offsetY": 176
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1605,
+      "y": 2,
+      "w": 402,
+      "h": 175,
+      "offsetX": 155,
+      "offsetY": 251
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1222,
+      "y": 2,
+      "w": 379,
+      "h": 207,
+      "offsetX": 178,
+      "offsetY": 219
+    }
+  ]
+}

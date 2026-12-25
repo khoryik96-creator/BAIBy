@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Dog/FrenchBulldog/Brindle/Young_Fluffy.p1.png",
+  "width": 225,
+  "height": 1186,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 0,
+      "part": 0,
+      "x": 2,
+      "y": 886,
+      "w": 212,
+      "h": 298,
+      "offsetX": 234,
+      "offsetY": 132
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 221,
+      "h": 292,
+      "offsetX": 244,
+      "offsetY": 134
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 2,
+      "y": 298,
+      "w": 221,
+      "h": 292,
+      "offsetX": 244,
+      "offsetY": 134
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 2,
+      "y": 594,
+      "w": 221,
+      "h": 288,
+      "offsetX": 244,
+      "offsetY": 138
+    }
+  ]
+}

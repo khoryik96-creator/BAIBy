@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/Poodle/Chocolate/Young_Overgrown.p1.png",
+  "width": 228,
+  "height": 264,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 224,
+      "h": 260,
+      "offsetX": 228,
+      "offsetY": 166
+    }
+  ]
+}

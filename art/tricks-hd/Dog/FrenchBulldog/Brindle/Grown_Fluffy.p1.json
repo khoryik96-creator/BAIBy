@@ -1,0 +1,118 @@
+{
+  "page": 1,
+  "file": "Dog/FrenchBulldog/Brindle/Grown_Fluffy.p1.png",
+  "width": 749,
+  "height": 1806,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 503,
+      "y": 2,
+      "w": 244,
+      "h": 335,
+      "offsetX": 218,
+      "offsetY": 91
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 255,
+      "y": 742,
+      "w": 244,
+      "h": 349,
+      "offsetX": 218,
+      "offsetY": 77
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 250,
+      "y": 1410,
+      "w": 244,
+      "h": 349,
+      "offsetX": 218,
+      "offsetY": 77
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 249,
+      "h": 349,
+      "offsetX": 233,
+      "offsetY": 77
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 355,
+      "w": 249,
+      "h": 349,
+      "offsetX": 233,
+      "offsetY": 77
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 2,
+      "y": 708,
+      "w": 249,
+      "h": 349,
+      "offsetX": 233,
+      "offsetY": 77
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 2,
+      "y": 1061,
+      "w": 249,
+      "h": 345,
+      "offsetX": 233,
+      "offsetY": 81
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 255,
+      "y": 379,
+      "w": 244,
+      "h": 359,
+      "offsetX": 218,
+      "offsetY": 67
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 255,
+      "y": 2,
+      "w": 244,
+      "h": 373,
+      "offsetX": 218,
+      "offsetY": 53
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 39,
+      "part": 0,
+      "x": 2,
+      "y": 1410,
+      "w": 244,
+      "h": 394,
+      "offsetX": 218,
+      "offsetY": 32
+    }
+  ]
+}

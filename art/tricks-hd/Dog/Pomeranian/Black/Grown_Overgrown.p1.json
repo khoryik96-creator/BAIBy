@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "file": "Dog/Pomeranian/Black/Grown_Overgrown.p1.png",
+  "width": 725,
+  "height": 291,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 483,
+      "y": 2,
+      "w": 240,
+      "h": 277,
+      "offsetX": 220,
+      "offsetY": 149
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 247,
+      "y": 2,
+      "w": 232,
+      "h": 287,
+      "offsetX": 224,
+      "offsetY": 139
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 241,
+      "h": 286,
+      "offsetX": 234,
+      "offsetY": 140
+    }
+  ]
+}

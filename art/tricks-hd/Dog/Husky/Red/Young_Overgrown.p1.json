@@ -1,0 +1,74 @@
+{
+  "page": 1,
+  "file": "Dog/Husky/Red/Young_Overgrown.p1.png",
+  "width": 1334,
+  "height": 301,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1116,
+      "y": 2,
+      "w": 216,
+      "h": 284,
+      "offsetX": 226,
+      "offsetY": 142
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 708,
+      "y": 2,
+      "w": 196,
+      "h": 297,
+      "offsetX": 242,
+      "offsetY": 129
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 274,
+      "h": 297,
+      "offsetX": 200,
+      "offsetY": 129
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 280,
+      "y": 2,
+      "w": 216,
+      "h": 297,
+      "offsetX": 226,
+      "offsetY": 129
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 908,
+      "y": 2,
+      "w": 204,
+      "h": 295,
+      "offsetX": 253,
+      "offsetY": 131
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 500,
+      "y": 2,
+      "w": 204,
+      "h": 297,
+      "offsetX": 238,
+      "offsetY": 129
+    }
+  ]
+}
