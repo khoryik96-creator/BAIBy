@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/Pekingese/Cream/Young_Fluffy.p1.png",
+  "width": 239,
+  "height": 320,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 41,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 235,
+      "h": 316,
+      "offsetX": 224,
+      "offsetY": 110
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/ShihTzu/LiverAndWhite/Young_Overgrown.p1.png",
+  "width": 1971,
+  "height": 265,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 825,
+      "y": 2,
+      "w": 410,
+      "h": 242,
+      "offsetX": 122,
+      "offsetY": 184
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 420,
+      "y": 2,
+      "w": 401,
+      "h": 261,
+      "offsetX": 118,
+      "offsetY": 165
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 414,
+      "h": 261,
+      "offsetX": 118,
+      "offsetY": 165
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1599,
+      "y": 2,
+      "w": 370,
+      "h": 219,
+      "offsetX": 162,
+      "offsetY": 207
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1239,
+      "y": 2,
+      "w": 356,
+      "h": 238,
+      "offsetX": 176,
+      "offsetY": 188
+    }
+  ]
+}

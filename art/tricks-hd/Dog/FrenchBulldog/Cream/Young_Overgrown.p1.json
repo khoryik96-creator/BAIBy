@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/FrenchBulldog/Cream/Young_Overgrown.p1.png",
+  "width": 228,
+  "height": 1474,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 0,
+      "part": 0,
+      "x": 2,
+      "y": 1174,
+      "w": 212,
+      "h": 298,
+      "offsetX": 234,
+      "offsetY": 132
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 2,
+      "y": 890,
+      "w": 224,
+      "h": 280,
+      "offsetX": 228,
+      "offsetY": 146
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 224,
+      "h": 292,
+      "offsetX": 228,
+      "offsetY": 134
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 2,
+      "y": 298,
+      "w": 224,
+      "h": 292,
+      "offsetX": 242,
+      "offsetY": 134
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 2,
+      "y": 594,
+      "w": 224,
+      "h": 292,
+      "offsetX": 228,
+      "offsetY": 134
+    }
+  ]
+}

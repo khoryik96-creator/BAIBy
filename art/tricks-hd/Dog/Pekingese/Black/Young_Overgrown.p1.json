@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/Pekingese/Black/Young_Overgrown.p1.png",
+  "width": 243,
+  "height": 320,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 41,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 239,
+      "h": 316,
+      "offsetX": 222,
+      "offsetY": 110
+    }
+  ]
+}
