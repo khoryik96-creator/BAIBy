@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Dog/BorderCollie/Black/Young_Fluffy.p1.png",
+  "width": 935,
+  "height": 300,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 469,
+      "y": 2,
+      "w": 230,
+      "h": 274,
+      "offsetX": 225,
+      "offsetY": 152
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 703,
+      "y": 2,
+      "w": 230,
+      "h": 273,
+      "offsetX": 225,
+      "offsetY": 153
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 235,
+      "y": 2,
+      "w": 230,
+      "h": 286,
+      "offsetX": 225,
+      "offsetY": 140
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 229,
+      "h": 296,
+      "offsetX": 240,
+      "offsetY": 130
+    }
+  ]
+}

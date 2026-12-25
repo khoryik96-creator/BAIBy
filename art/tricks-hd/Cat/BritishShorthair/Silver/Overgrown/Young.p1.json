@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Cat/BritishShorthair/Silver/Overgrown/Young.p1.png",
+  "width": 1608,
+  "height": 235,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 409,
+      "h": 231,
+      "offsetX": 120,
+      "offsetY": 195
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 415,
+      "y": 2,
+      "w": 409,
+      "h": 231,
+      "offsetX": 120,
+      "offsetY": 195
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 828,
+      "y": 2,
+      "w": 409,
+      "h": 231,
+      "offsetX": 120,
+      "offsetY": 195
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1241,
+      "y": 2,
+      "w": 365,
+      "h": 221,
+      "offsetX": 164,
+      "offsetY": 205
+    }
+  ]
+}
