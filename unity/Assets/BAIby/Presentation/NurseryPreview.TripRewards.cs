@@ -44,6 +44,7 @@ namespace BAIby.Presentation
         {
             homeBag.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Bag && BagWaits(petSlot));
             presentsPanel.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Presents);
+            clothesPanel.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Clothes);
             visit.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Visit);
         }
 

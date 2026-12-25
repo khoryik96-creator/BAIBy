@@ -127,8 +127,8 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   tap on the name plate opens Growth.
 - **Room tabs** (`NurseryPreview.Tabs`): the care sheet shows one tab at a time, and its title is the tab's name. **Care**
   has the tile for each need (meals, soothing, rest, washing, grooming, trims, the doctor or vet), **Play** toys, games,
-  walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits, the
-  room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
+  walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits
+  (a pet's Clothes), the room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
   Going Home opens the next room on Care.
   A pet's verbs split between Care and Play (petting, wand, walks, fetch, the wheel, holding, following a finger and floor
   time are Play), but the best way to fill a need is always on Care.

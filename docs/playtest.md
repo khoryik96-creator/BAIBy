@@ -266,7 +266,7 @@ The dog is the third species on the care profile mechanism, with placeholder art
 | **Next day** with care before each tap | Its first fetch around day 3 ("Fetch!", always by 4.2), walking nicely on the lead around day 6 and agility around day 9 (always by 12.6), each announced once and kept in the journal ("First fetch", "Walking nicely on the lead", "Agility star"); it grows up on day 10 ("Grown dog"). **Growth** shows the path **Fetch**, **Lead walk**, **Agility**. |
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it rests in the basket; **Fetch** and **Brush** are gently refused, but a **Walk** is "a slow sniff round the garden". **Vet** → Dr. Rosa; **Medicine** goes with breakfast and dinner, two doses in two meals. |
 | Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | An auto-feeder (it keeps itself filled), a ball launcher and a doggy door with a paw mat hold Fullness, Exercise and Clean at their floors; they never count as care, and nothing ever walks the dog: "Walks still need you." |
-| **Decor** in its room | A collar, a bandana or a bow, in any open colour (dog wear is free). |
+| **Style → Clothes** in its room | A collar, a bandana or a bow, in any open colour (dog wear is free). |
 
 ## Fish (P4)
 
@@ -308,7 +308,7 @@ The rabbit is the fifth species on the care profile mechanism, with procedural p
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it stays "tucked in the hutch"; **Floor time** and **Groom** are gently refused, but **Hay**, **Greens** and **Litter** are always fine. **Vet** → Dr. Rosa checks its teeth and tummy; **Medicine** goes with breakfast and dinner greens. |
 | **Routine** → Away, or leave it 36 hours | A neighbour pops in with greens and hay: windows are covered and needs stay steady. |
 | Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | A pellet feeder (it keeps itself filled), a willow tunnel and a tray liner hold Fullness, Comfort and Litter at their floors; they never count as care, nothing is floor time and nothing fills the hay rack ("Floor time and hay still need you."). |
-| **Decor** in its room | A collar, a bandana or a bow, in any open colour (rabbit wear is free). |
+| **Style → Clothes** in its room | A collar, a bandana or a bow, in any open colour (rabbit wear is free). |
 
 ## Helpers (monetization M4)
 
@@ -354,7 +354,7 @@ For example `/nursery/?ent=look.cozy-knits,room.starlight`.
 | Tap an item with a crown | The baby shows it as a preview and the sheet says "Part of the Cozy knits pack — a grown-up can get it in Grown-ups." Nothing is saved: the tick stays on the saved look, and closing Style puts the saved look back. There is no price, buy button or shop link anywhere outside Grown-ups. |
 | Open **Decor** | Eight room cards: Sage and Peach (free), Cloud nursery and Starlight, Golden hour (Founder), and the storybook rooms (Rainy room, Orchard cottage, Tidepool studio). Locked cards wear a crown; tapping one shows it in the room with the calm line, and the saved card keeps **Selected**. |
 | Open **Grown-ups → Looks & rooms** (behind the check) | Two tabs (**Baby looks**, **Rooms & pets**), three packs each with what is inside. A test build shows **Add** / **Remove**; a release build shows **Owned** for owned packs and says they are coming to the app stores. |
-| Add a pack, then choose its items | The crowns disappear and the items save like free ones. In a pet's room **Decor** sets one theme for every pet room; a cat's **Wears** and **Colour** step through what it can wear and save at once. |
+| Add a pack, then choose its items | The crowns disappear and the items save like free ones. In a pet's room **Room** sets one theme for every pet room, and **Clothes** shows what a cat can wear and its colours, saved at once. |
 | Remove the pack (the refund path), or reload with the flag gone | The saved choice is kept (the tick stays on it) but the baby shows Sage and no hat, the room shows Sage, and a cat shows a Sage collar. Changing another part (say the hair) still works and keeps the saved premium ID. Adding the pack again shows the look again. |
 | Reopen a save from before this build | Byte for byte the same: looks and rooms are content IDs in the existing appearance and decor fields; a pet room theme is a `<rooms pet-theme="N"/>` manifest element written only when it is not Sage. |
 
@@ -442,7 +442,8 @@ The included character is a prototype asset for checking animation and game feed
 | Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. |
 | **Nap** (or wait for night) | It lies down to sleep in its own drawn rest pose, crossfading from awake. |
 | Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
-| Room → **Style** → **Room**, step **Wears** and **Colour** | The pet turns to you with each choice, also when it was walking about. A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
+| Room → **Style** → **Clothes**, tap a card and a colour | Each card is a picture of this pet wearing it, the one it has on is yellow, and its colour has a tick. The pet turns to you with each choice, also when it was walking about. A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow; a fish has a tank castle, and its tile says **Castle**. Each shows in the chosen colour, awake and asleep, and comes off with **Nothing on**. The coat is the button under the colours. |
+| **Style** → **Clothes** with a street cat (Oyen, Susu ...) | Nothing is drawn for it yet: a line at the top says that trip presents fit, and a tap on that opens **Presents**. |
 | **A pet** → a species → **Choose a breed myself** | Picture cards in a row that slides sideways: each breed is its portrait (the chosen one in the chosen coat), with its name small underneath and its status (Free, Earned, Locked, Owned, Premium, Soon) as a chip over the picture; locked breeds are faded. The coats under them are small portraits of that breed in each coat. On the name page and in **Decor**, the wear button shows the pet wearing it, the colour button a colour swatch and the coat button the pet in that coat, each with a one-word caption. |
 | Adopt any cat or dog (try a few breeds and fur lengths) and watch it walk, play and nap | The browser console says "HD motion art in use for" that breed. The moving pet's outline is as sharp as its sitting portrait's, with no seams in the body, and the belly under a walking cat keeps its shape from step to step. A visiting neighbourhood cat is sharp too. |
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
@@ -648,6 +649,7 @@ The included character is a prototype asset for checking animation and game feed
 | Pick a trick and **Train · 3 left** | The command shows big ("Paw!") over a bar. Tap **Treat!** in the green: "Good girl!" (or boy) and the pet does the move side-on. Three tries, then "+N Smarts" or the trick's practice. |
 | Train the same trick until 5/5 | "{Name} learned Paw! +10 stars", stars float and the star toast shows. The card gets a tick and **Learned**; **Show me** makes the pet do it any time. |
 | Play with the wand until the pet curls up asleep (energy under 30), then **Train** or **Show me** | It wakes and stays up for the whole game, does the move on every good try, and lies down again a few seconds after. A sick pet stays in bed: **Show me** and **Train** are greyed ("When well") and the line says it feels too poorly for tricks. |
+| **Show me** on the same trick again and again; a grown cat's **Zoomies** on a phone | It does the move each time. The cat dashes left and right across the room rather than chasing its tail. |
 | Train three times in a day | The button says **Tomorrow**. **Next day** (playtests) brings three more. Show me still works. |
 | Leave a dog alone after it learns Paw, Beg, Roll over or Sing | It does that move now and then on its own; before learning, it never does. Cats keep all their own moves. |
 | Hamster, rabbit or fish | No Tricks tile. |

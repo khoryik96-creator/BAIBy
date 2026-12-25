@@ -46,7 +46,7 @@ namespace BAIby.Presentation
         // A photo catches the moment of the last care for this long, as for the baby.
         private const float PetMomentSeconds = 120;
 
-        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag, Presents, Visit }
+        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag, Presents, Visit, Clothes }
 
         private PetPanel petPanel;
         private Button petRoutineButton;
@@ -60,7 +60,7 @@ namespace BAIby.Presentation
         private int petStickerSlot;
         private int petShownLongest;
 
-        // The Grow tab's Growth and Routine tiles and the Style tab's Room tile; they stay when the species' tiles are
+        // The Grow tab's Growth and Routine tiles and the Style tab's Clothes and Room tiles; they stay when the species' tiles are
         // rebuilt.
         private void BuildPetCareControls(RectTransform panel)
         {
@@ -70,6 +70,8 @@ namespace BAIby.Presentation
             TileDetail("Pet Routine Next", petRoutineButton);
             petRoutineButton.gameObject.SetActive(false);
             petDecorButton = CareTile("Pet decor", petVerbArea, "Room", "Roller", OpenDecor);
+            petClothesButton = CareTile("Pet clothes", petVerbArea, "Clothes", "Collar", OpenClothes);
+            Tab(petClothesButton, RoomTab.Style);
             petShopButton = CareTile("Pet shop", petVerbArea, "Shop", "Bag", ShowShop);
             petArcadeButton = CareTile("Pet arcade", petVerbArea, "Arcade", "Arcade", ShowArcade);
             petUpgradesButton = CareTile("Pet upgrades", petVerbArea, "Upgrades", "Hammer", ShowUpgrades);
@@ -152,8 +154,8 @@ namespace BAIby.Presentation
 
             var previous = petPanel;
             petPanel = companion.PetSession.HasCare || next == PetPanel.Decor || next == PetPanel.Bag || next == PetPanel.Presents ||
-                next == PetPanel.Visit ? next : PetPanel.Care;
-            if (previous == PetPanel.Decor && petPanel != PetPanel.Decor)
+                next == PetPanel.Clothes || next == PetPanel.Visit ? next : PetPanel.Care;
+            if ((previous == PetPanel.Decor || previous == PetPanel.Clothes) && petPanel != previous)
                 EndDecorPreview();
             if (petPanel == PetPanel.Journal)
                 journal.ShowPetPages(companion.PetState, companion.PetSession.Journal, companion.PetSession.Bonding, null,
@@ -162,6 +164,8 @@ namespace BAIby.Presentation
                 petVetText = null;
             if (petPanel == PetPanel.Presents)
                 presentsPanel.Show(companion.PetState);
+            if (petPanel == PetPanel.Clothes)
+                ShowClothes(companion.PetState);
             PaintPetRoom(null, keepStatus: true);
 
             switch (petPanel)
@@ -182,16 +186,15 @@ namespace BAIby.Presentation
                     glass.StartControl.Select();
                     break;
                 case PetPanel.Decor:
-                    var pet = companion.PetState;
-                    // (a pet that is out can't change its clothes)
-                    decor.Layout(true, !PetIsOut(petSlot) && household.PetCatalog.Get(pet.Species).Accessories.Count > 1);
+                    decor.Layout(true);
                     ApplyPetRoomTheme();
-                    petWearDraft = pet.Appearance;
-                    decor.ShowWear(pet.Appearance, Owned);
                     decor.ChoiceFor(household.PetRoomTheme).Select();
                     break;
                 case PetPanel.Presents:
                     presentsPanel.Close.Select();
+                    break;
+                case PetPanel.Clothes:
+                    clothesPanel.Close.Select();
                     break;
                 case PetPanel.Visit:
                     visit.Go.Select();
@@ -202,6 +205,7 @@ namespace BAIby.Presentation
                         PetPanel.Growth or PetPanel.Journal => petGrowthButton,
                         PetPanel.Decor => petDecorButton,
                         PetPanel.Presents => petPresentsButton,
+                        PetPanel.Clothes => petClothesButton,
                         PetPanel.Tricks => petTricksButton,
                         PetPanel.Routine => petRoutineButton,
                         PetPanel.Vet when petHealthButton != null && petHealthButton.gameObject.activeSelf &&
