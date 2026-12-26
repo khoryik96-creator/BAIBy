@@ -415,7 +415,7 @@ namespace BAIby.Presentation
                 dark.raycastTarget = true;
                 var middle = new Vector2(0.5f, 0.5f);
                 column = Box("Column", root, middle, middle, Vector2.zero, Vector2.zero);
-                rays = Box("Gold Rays", column, middle, middle, new Vector2(-900, -900), new Vector2(900, 900));
+                rays = Box("Gold Rays", column, middle, middle, Vector2.zero, Vector2.zero);
                 Surface(rays, GoldRay);
                 rays.gameObject.AddComponent<SunRays>();
                 title = Label("Family Photo Title", column, "", 58, Paper, TextAnchor.MiddleCenter, middle, middle, Vector2.zero, FontStyle.Bold);
@@ -630,6 +630,8 @@ namespace BAIby.Presentation
 
                 print.Root.anchoredPosition = new Vector2(0, top - print.Size.y / 2) + off;
                 rays.anchoredPosition = new Vector2(0, top - print.Size.y / 2);
+                // Past every corner of the screen, the notch's side included.
+                rays.sizeDelta = Vector2.one * (2 * (root.rect.size.magnitude * 0.6f + 200) / scale);
                 rays.localRotation = Quaternion.Euler(0, 0, now * 5 % 360);
                 top -= print.Size.y;
                 if (noted)
