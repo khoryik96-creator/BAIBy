@@ -52,9 +52,9 @@ cat,Neighborhood/Bean,Grown,Neat,Illustrated,6
 cat,Neighborhood/Kopi,Young,Neat,Pending,0
 cat,Neighborhood/Kopi,Grown,Neat,Illustrated,6
 cat,Neighborhood/Marble,Young,Neat,Pending,0
-cat,Neighborhood/Marble,Grown,Neat,Pending,0
+cat,Neighborhood/Marble,Grown,Neat,Illustrated,6
 cat,Neighborhood/Noodle,Young,Neat,Pending,0
-cat,Neighborhood/Noodle,Grown,Neat,Pending,0
+cat,Neighborhood/Noodle,Grown,Neat,Illustrated,6
 cat,Neighborhood/Pipit,Young,Neat,Pending,0
 cat,Neighborhood/Pipit,Grown,Neat,Pending,0
 cat,Neighborhood/Socks,Young,Neat,Pending,0
@@ -278,11 +278,11 @@ dog,Beagle/Tan,Grown,Neat,Illustrated,6
 dog,Beagle/Tricolor,Young,Neat,Pending,0
 dog,Beagle/Tricolor,Grown,Neat,Illustrated,6
 dog,Golden/Cream,Young,Neat,Pending,0
-dog,Golden/Cream,Grown,Neat,Pending,0
+dog,Golden/Cream,Grown,Neat,Illustrated,6
 dog,Golden/Golden,Young,Neat,Pending,0
 dog,Golden/Golden,Grown,Neat,Illustrated,6
 dog,Golden/Red,Young,Neat,Pending,0
-dog,Golden/Red,Grown,Neat,Pending,0
+dog,Golden/Red,Grown,Neat,Illustrated,6
 dog,Shiba/Black,Young,Neat,Pending,0
 dog,Shiba/Black,Grown,Neat,Illustrated,6
 dog,Shiba/Cream,Young,Neat,Pending,0

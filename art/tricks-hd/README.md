@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Marble and Cream Golden Retriever](Marble-CreamGolden.mp4) · [Noodle and Red Golden Retriever](Noodle-RedGolden.mp4)
+
+![HD portraits and new trick poses](Tricks50.jpg)
+
 [Black Domestic Shorthair and Brown Mixed Breed](BlackShorthair-BrownMix.mp4) · [Cream Domestic Shorthair and Cream Mixed Breed](CreamShorthair-CreamMix.mp4) · [White Domestic Shorthair and White Mixed Breed](WhiteShorthair-WhiteMix.mp4) · [Kopi and Tan Beagle](Kopi-TanBeagle.mp4)
 
 ![HD portraits and new trick poses](Tricks46.jpg)
@@ -38,10 +42,14 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 46 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 50 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Marble | Neighborhood/Marble | 17.3 MiB |
+| Cream Golden Retriever | Golden/Cream | 22.4 MiB |
+| Noodle | Neighborhood/Noodle | 19.9 MiB |
+| Red Golden Retriever | Golden/Red | 22.3 MiB |
 | Black Domestic Shorthair | DomesticShorthair/Black | 16.9 MiB |
 | Brown Mixed Breed | MixedBreed/Brown | 19.4 MiB |
 | Cream Domestic Shorthair | DomesticShorthair/Cream | 16.4 MiB |

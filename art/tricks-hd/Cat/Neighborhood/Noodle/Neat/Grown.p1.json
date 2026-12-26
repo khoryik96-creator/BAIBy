@@ -1,0 +1,107 @@
+{
+  "page": 1,
+  "file": "Cat/Neighborhood/Noodle/Neat/Grown.p1.png",
+  "width": 1969,
+  "height": 687,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 1514,
+      "y": 2,
+      "w": 453,
+      "h": 244,
+      "offsetX": 109,
+      "offsetY": 183
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 766,
+      "y": 512,
+      "w": 496,
+      "h": 173,
+      "offsetX": 92,
+      "offsetY": 254
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 768,
+      "y": 333,
+      "w": 493,
+      "h": 175,
+      "offsetX": 94,
+      "offsetY": 252
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 290,
+      "y": 337,
+      "w": 472,
+      "h": 215,
+      "offsetX": 104,
+      "offsetY": 212
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1134,
+      "y": 2,
+      "w": 376,
+      "h": 297,
+      "offsetX": 153,
+      "offsetY": 131
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 284,
+      "h": 341,
+      "offsetX": 188,
+      "offsetY": 86
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 768,
+      "y": 2,
+      "w": 362,
+      "h": 327,
+      "offsetX": 158,
+      "offsetY": 100
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 290,
+      "y": 2,
+      "w": 241,
+      "h": 331,
+      "offsetX": 221,
+      "offsetY": 96
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 535,
+      "y": 2,
+      "w": 229,
+      "h": 330,
+      "offsetX": 225,
+      "offsetY": 97
+    }
+  ]
+}
