@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Socks and Blue French Bulldog](Socks-BlueFrenchie.mp4) · [Soot and Brindle French Bulldog](Soot-BrindleFrenchie.mp4)
+
+![HD portraits and new trick poses](Tricks58.jpg)
+
 [Cream Calico and Cream Shiba](CreamCalico-CreamShiba.mp4) · [Pipit and Sable Shiba](Pipit-SableShiba.mp4)
 
 ![HD portraits and new trick poses](Tricks54.jpg)
@@ -46,10 +50,14 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 54 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 58 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Socks | Neighborhood/Socks | 19.1 MiB |
+| Blue French Bulldog | FrenchBulldog/Blue | 18.2 MiB |
+| Soot | Neighborhood/Soot | 24.1 MiB |
+| Brindle French Bulldog | FrenchBulldog/Brindle | 20.1 MiB |
 | Cream Calico | Calico/Cream | 19.5 MiB |
 | Cream Shiba | Shiba/Cream | 17.1 MiB |
 | Pipit | Neighborhood/Pipit | 17.8 MiB |

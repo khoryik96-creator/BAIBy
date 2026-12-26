@@ -58,9 +58,9 @@ cat,Neighborhood/Noodle,Grown,Neat,Illustrated,6
 cat,Neighborhood/Pipit,Young,Neat,Pending,0
 cat,Neighborhood/Pipit,Grown,Neat,Illustrated,6
 cat,Neighborhood/Socks,Young,Neat,Pending,0
-cat,Neighborhood/Socks,Grown,Neat,Pending,0
+cat,Neighborhood/Socks,Grown,Neat,Illustrated,6
 cat,Neighborhood/Soot,Young,Neat,Pending,0
-cat,Neighborhood/Soot,Grown,Neat,Pending,0
+cat,Neighborhood/Soot,Grown,Neat,Illustrated,6
 cat,Neighborhood/Toast,Young,Neat,Pending,0
 cat,Neighborhood/Toast,Grown,Neat,Pending,0
 cat,Siamese/Blue,Young,Neat,Pending,0
@@ -310,9 +310,9 @@ dog,Shiba/Red,Grown,Fluffy,Pending,0
 dog,Shiba/Sable,Young,Fluffy,Pending,0
 dog,Shiba/Sable,Grown,Fluffy,Pending,0
 dog,FrenchBulldog/Blue,Young,Neat,Pending,0
-dog,FrenchBulldog/Blue,Grown,Neat,Pending,0
+dog,FrenchBulldog/Blue,Grown,Neat,Illustrated,6
 dog,FrenchBulldog/Brindle,Young,Neat,Pending,0
-dog,FrenchBulldog/Brindle,Grown,Neat,Pending,0
+dog,FrenchBulldog/Brindle,Grown,Neat,Illustrated,6
 dog,FrenchBulldog/Cream,Young,Neat,Pending,0
 dog,FrenchBulldog/Cream,Grown,Neat,Pending,0
 dog,FrenchBulldog/Fawn,Young,Neat,Pending,0
