@@ -48,7 +48,7 @@ cat,Calico/Cream,Grown,Neat,Pending,0
 cat,Calico/Tricolor,Young,Neat,Pending,0
 cat,Calico/Tricolor,Grown,Neat,Illustrated,6
 cat,Neighborhood/Bean,Young,Neat,Pending,0
-cat,Neighborhood/Bean,Grown,Neat,Pending,0
+cat,Neighborhood/Bean,Grown,Neat,Illustrated,6
 cat,Neighborhood/Kopi,Young,Neat,Pending,0
 cat,Neighborhood/Kopi,Grown,Neat,Pending,0
 cat,Neighborhood/Marble,Young,Neat,Pending,0
@@ -122,7 +122,7 @@ cat,Tuxedo/Gray,Grown,Overgrown,Pending,0
 cat,Bengal/Brown,Young,Neat,Pending,0
 cat,Bengal/Brown,Grown,Neat,Pending,0
 cat,Bengal/Golden,Young,Neat,Pending,0
-cat,Bengal/Golden,Grown,Neat,Pending,0
+cat,Bengal/Golden,Grown,Neat,Illustrated,6
 cat,Bengal/Silver,Young,Neat,Pending,0
 cat,Bengal/Silver,Grown,Neat,Pending,0
 cat,BritishShorthair/Blue,Young,Neat,Pending,0
@@ -146,7 +146,7 @@ cat,RussianBlue/Blue,Grown,Neat,Illustrated,6
 cat,Sphynx/Black,Young,Neat,Pending,0
 cat,Sphynx/Black,Grown,Neat,Pending,0
 cat,Sphynx/Cream,Young,Neat,Pending,0
-cat,Sphynx/Cream,Grown,Neat,Pending,0
+cat,Sphynx/Cream,Grown,Neat,Illustrated,6
 cat,Sphynx/Gray,Young,Neat,Pending,0
 cat,Sphynx/Gray,Grown,Neat,Pending,0
 cat,Bengal/Brown,Young,Fluffy,Pending,0
@@ -284,7 +284,7 @@ dog,Golden/Golden,Grown,Neat,Illustrated,6
 dog,Golden/Red,Young,Neat,Pending,0
 dog,Golden/Red,Grown,Neat,Pending,0
 dog,Shiba/Black,Young,Neat,Pending,0
-dog,Shiba/Black,Grown,Neat,Pending,0
+dog,Shiba/Black,Grown,Neat,Illustrated,6
 dog,Shiba/Cream,Young,Neat,Pending,0
 dog,Shiba/Cream,Grown,Neat,Pending,0
 dog,Shiba/Red,Young,Neat,Pending,0
@@ -354,7 +354,7 @@ dog,BorderCollie/Blue,Grown,Neat,Pending,0
 dog,BorderCollie/Red,Young,Neat,Pending,0
 dog,BorderCollie/Red,Grown,Neat,Pending,0
 dog,Corgi/Sable,Young,Neat,Pending,0
-dog,Corgi/Sable,Grown,Neat,Pending,0
+dog,Corgi/Sable,Grown,Neat,Illustrated,6
 dog,Corgi/Tricolor,Young,Neat,Pending,0
 dog,Corgi/Tricolor,Grown,Neat,Pending,0
 dog,Dachshund/Black,Young,Neat,Pending,0
@@ -382,7 +382,7 @@ dog,Poodle/Black,Grown,Neat,Pending,0
 dog,Poodle/Chocolate,Young,Neat,Pending,0
 dog,Poodle/Chocolate,Grown,Neat,Pending,0
 dog,Poodle/Cream,Young,Neat,Pending,0
-dog,Poodle/Cream,Grown,Neat,Pending,0
+dog,Poodle/Cream,Grown,Neat,Illustrated,6
 dog,Poodle/White,Young,Neat,Pending,0
 dog,Poodle/White,Grown,Neat,Pending,0
 dog,Samoyed/Cream,Young,Neat,Pending,0

@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Golden Bengal and Cream Poodle](Bengal-Poodle.mp4) · [Cream Sphynx and Sable Corgi](Sphynx-Corgi.mp4) · [Bean and Black Shiba](Bean-Shiba.mp4)
+
+![HD portraits and new trick poses](Tricks38.jpg)
+
 [Brown Maine Coon and Black Border Collie](MaineCoon-Collie.mp4) · [Brown Tabby and Red Dachshund](Tabby-Dachshund.mp4) · [Russian Blue and Orange Pomeranian](RussianBlue-Pom.mp4)
 
 ![HD portraits and new trick poses](Tricks32.jpg)
@@ -30,10 +34,16 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 32 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 38 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Golden Bengal | Bengal/Golden | 20.0 MiB |
+| Cream Poodle | Poodle/Cream | 19.8 MiB |
+| Cream Sphynx | Sphynx/Cream | 20.0 MiB |
+| Sable Corgi | Corgi/Sable | 14.8 MiB |
+| Bean | Neighborhood/Bean | 20.9 MiB |
+| Black Shiba | Shiba/Black | 18.1 MiB |
 | Brown Maine Coon | MaineCoon/Brown | 20.3 MiB |
 | Black Border Collie | BorderCollie/Black | 22.7 MiB |
 | Brown Tabby | Tabby/Brown | 17.5 MiB |
