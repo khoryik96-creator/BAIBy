@@ -110,7 +110,8 @@ namespace BAIby.Character
                     yield break;
             }
 
-            while (cutting != null && cutting != this)
+            // (one whose scene has gone never finishes)
+            while (cutting != null && cutting != this && cutting.host != null)
                 yield return null;
             if (gone)
                 yield break;

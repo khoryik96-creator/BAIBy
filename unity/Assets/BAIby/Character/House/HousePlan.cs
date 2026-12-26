@@ -45,7 +45,7 @@ namespace BAIby.Character
         public static readonly Vector2[] InBed =
         {
             new Vector2(795, 1056), new Vector2(1000, 1052), new Vector2(766, 1128), new Vector2(905, 1150), new Vector2(1042, 1124),
-            new Vector2(890, 1198),
+            new Vector2(890, 1189),
         };
 
         // Against the wall: a hamster's own home, which it shares with one more.
@@ -84,16 +84,38 @@ namespace BAIby.Character
             }
         }
 
-        // How tall one sits, in the walking sheets' pixels, for a pet shown by its portrait.
-        internal static float SeatOf(Species species, PetStage stage)
+        // How tall one sits, in the walking sheets' pixels, for a pet shown by its portrait: the same as in its sheet, so it
+        // does not grow or shrink when that comes.
+        internal static float SeatOf(PetBreed breed, Species species, PetStage stage)
         {
             var young = stage == PetStage.Young;
             switch (species)
             {
-                case Species.Cat: return young ? 135 : 178;
-                case Species.Dog: return young ? 132 : 168;
+                case Species.Cat:
+                    return breed == PetBreed.NorwegianForestCat ? young ? 163 : 196 : breed == PetBreed.Persian ? young ? 146 : 175 : young ? 136 : 178;
+                case Species.Dog: return GrownDogSeat(breed) * (young ? .81f : 1);
                 case Species.Rabbit: return young ? 112 : 132;
                 default: return young ? 72 : 84;
+            }
+        }
+
+        private static float GrownDogSeat(PetBreed breed)
+        {
+            switch (breed)
+            {
+                case PetBreed.Husky:
+                case PetBreed.Dalmatian: return 188;
+                case PetBreed.Golden: return 185;
+                case PetBreed.BorderCollie: return 179;
+                case PetBreed.FrenchBulldog: return 176;
+                case PetBreed.Samoyed: return 173;
+                case PetBreed.Shiba: return 164;
+                case PetBreed.Beagle:
+                case PetBreed.Pekingese: return 159;
+                case PetBreed.Corgi: return 148;
+                case PetBreed.Pomeranian: return 142;
+                case PetBreed.Dachshund: return 134;
+                default: return 171;
             }
         }
 

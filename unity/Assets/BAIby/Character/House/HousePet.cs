@@ -123,7 +123,7 @@ namespace BAIby.Character
             (awake, awakeBox, rest, restBox) = (awakePicture, awakePart, restPicture, restPart);
             Species = look.Species;
             build = HousePlan.Build(look.Breed);
-            seat = HousePlan.SeatOf(look.Species, stage);
+            seat = HousePlan.SeatOf(look.Breed, look.Species, stage);
             var next = PetVisuals.MotionOf(look, catalog, stage, fur);
             if (next == entry && (art != null || next == null))
                 return;

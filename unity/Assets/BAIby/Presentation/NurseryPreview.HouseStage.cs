@@ -618,8 +618,8 @@ namespace BAIby.Presentation
                 for (var x = -2; x <= 2; x++)
                     for (var y = -2; y <= 2; y++)
                     {
-                        var place = new Vector2(Mathf.Clamp(near.x + x * 85, HousePlan.Centre - HousePlan.HalfPhone + 50,
-                            HousePlan.Centre + HousePlan.HalfPhone - 50), Mathf.Clamp(near.y + y * 62, floor.yMin, floor.yMax));
+                        var place = new Vector2(Mathf.Clamp(near.x + x * 85, HousePlan.Centre - HousePlan.HalfPhone + 85,
+                            HousePlan.Centre + HousePlan.HalfPhone - 85), Mathf.Clamp(near.y + y * 62, floor.yMin, floor.yMax));
                         var way = (place - near).sqrMagnitude;
                         foreach (var other in taken)
                             if (Mathf.Abs(other.x - place.x) < 140 && Mathf.Abs(other.y - place.y) < 58)
