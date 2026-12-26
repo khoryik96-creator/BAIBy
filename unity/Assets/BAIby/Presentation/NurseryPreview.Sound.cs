@@ -94,7 +94,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            var wanted = Clip(view == HouseholdView.PetRoom ? "music_pets" : "music_nursery");
+            var wanted = Clip(view == HouseholdView.PetRoom || view == HouseholdView.BigHouse ? "music_pets" : "music_nursery");
             if (wanted == null)
                 return;
             if (music.clip != wanted)

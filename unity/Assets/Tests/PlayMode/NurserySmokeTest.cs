@@ -1991,7 +1991,8 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Breed next");
             Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
             Tap(view.gameObject, "Adopt pet");
-            if (IsOpen(view.gameObject, "Close road"))
+            // (the road shows itself once on a device, so not again when another test has already been welcomed)
+            if (HasObject(view.gameObject, "Close road") && IsOpen(view.gameObject, "Close road"))
                 Tap(view.gameObject, "Close road");
             Assert.That(IsOpen(view.gameObject, "Pet trip"), Is.False, "trips come with the garden");
 
@@ -2078,6 +2079,91 @@ namespace BAIby.Tests
                 Assert.That(swipe.pointerDrag.name, Is.EqualTo(own ? "Pack Gifts" : "Trip Pack"));
                 ExecuteEvents.Execute(swipe.pointerDrag, swipe, ExecuteEvents.endDragHandler);
             }
+        }
+
+        // The Big House, on a fake clock: a test build adds it in the grown-ups' shop, Home opens it, one tap cares for
+        // everyone there and one on a pet opens its room. A refund closes it, and nobody is lost.
+        [UnityTest]
+        public IEnumerator BigHouseBringsEveryoneTogetherUntilARefund()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 8, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Adopt(view.gameObject, "Mia");
+            Tap(view.gameObject, "Home");
+            Assert.That(HasButton(view.gameObject, "Open the Big House"), Is.False, "Home never advertises it");
+
+            void Trade(string says)
+            {
+                Tap(view.gameObject, "Menu Shop");
+                Tap(view.gameObject, "Shop for grown-ups");
+                PassGate(view.gameObject);
+                Tap(view.gameObject, "Rooms Shelf Tab");
+                Tap(view.gameObject, "Offer " + ProductIds.BigHouse);
+                Tap(view.gameObject, "Get it");
+                Assert.That(view.GetComponentsInChildren<Text>().Any(text => text.text.StartsWith(says, StringComparison.Ordinal)), Is.True, says);
+                view.SendMessage("CloseOffer");
+                Tap(view.gameObject, "Close premium");
+                Tap(view.gameObject, "Menu Home");
+                Assert.That(IsOpen(view.gameObject, "Home Panel"), Is.True);
+            }
+
+            // Nobody but the baby yet: the house is empty, and its button leads to the pets.
+            Trade("The Big House added for testing");
+            Tap(view.gameObject, "Open the Big House");
+            Assert.That(IsOpen(view.gameObject, "Big House Empty"), Is.True, "babies keep their nursery");
+            Tap(view.gameObject, "Adopt for the Big House");
+            Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Mixed breed");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
+            Tap(view.gameObject, "Adopt pet");
+
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "+ Adopt");
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Rabbit");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Dutch");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Clover";
+            Tap(view.gameObject, "Adopt pet");
+
+            clock = clock.AddHours(4);
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Open the Big House");
+            yield return null;
+            Assert.That(IsOpen(view.gameObject, "Big House Empty"), Is.False);
+            Assert.That(HasButton(view.gameObject, "Go to Biscuit") && HasButton(view.gameObject, "Go to Clover"), Is.True, "both pets are here");
+            Assert.That(HasButton(view.gameObject, "Go to Mia"), Is.False);
+
+            var before = PlayerPrefs.GetString(saveKey + ".slot2") + PlayerPrefs.GetString(saveKey + ".slot3");
+            foreach (var call in new[] { "Dinner for all", "Play for all", "Nap time for all" })
+            {
+                Tap(view.gameObject, call);
+                Assert.That(IsOpen(view.gameObject, "Big House Dock"), Is.True, call);
+                yield return new WaitForSeconds(0.5f);
+            }
+
+            Assert.That(PlayerPrefs.GetString(saveKey + ".slot2") + PlayerPrefs.GetString(saveKey + ".slot3"), Is.Not.EqualTo(before),
+                "everyone's care is saved");
+            Tap(view.gameObject, "Go to Clover");
+            Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
+            Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Clover"));
+
+            Tap(view.gameObject, "Home");
+            Trade("The Big House removed");
+            Assert.That(HasButton(view.gameObject, "Open the Big House"), Is.False);
+            Assert.That(HasButton(view.gameObject, "Wake Clover"), Is.True, "whoever has no room now rests at home");
         }
 
         // Ring markers shown for active helpers.

@@ -132,6 +132,9 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   Going Home opens the next room on Care.
   A pet's verbs split between Care and Play (petting, wand, walks, fetch, the wheel, holding, following a finger and floor
   time are Play), but the best way to fill a need is always on Care.
+- **The Big House** (`NurseryPreview.BigHouse`, `HouseStage`) is a room wider than the screen: it swipes sideways, its pets
+  are small enough for all six to stand on one screen, and its dock has three tiles that call everyone at once. Its own
+  drawings come from [`tools/rooms/render_big_house.py`](../tools/rooms/render_big_house.py).
 - **Need bars** sit on the tile that fills them, so there is no separate card of rings. An active helper's floor is a
   small Ink dot on the bar (`NeedMeter.SetFloor`).
 - **The heading's chips:** the other companion's face and "0 of 3 goals" stand at the right of the tab's name. Once goals

@@ -14,8 +14,8 @@ namespace BAIby.Application
     public enum ShopBilling { Once, Monthly }
 
     // How a card is drawn: a helper's machine, one breed's portrait, a few breeds, outfit colours, a pet in its wear, a
-    // room or a few rooms, the Founder pack, more home rooms, or a pet showing off a Showtime trick.
-    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks }
+    // room or a few rooms, the Founder pack, more home rooms, a pet showing off a Showtime trick, or the Big House.
+    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks, House }
 
     public enum ShopOwnership { NotOwned, Owned, Included }
 
@@ -72,6 +72,7 @@ namespace BAIby.Application
         public const int SpeciesPackCents = 499;
         public const int AllBreedsCents = 1499;
         public const int ShowtimeCents = 199;
+        public const int BigHouseCents = 699;
         // An item page shows at most this many lines of what is inside.
         public const int MaxInside = 5;
 
@@ -149,6 +150,9 @@ namespace BAIby.Application
             if (entitlements == null || item == null)
                 return null;
             catalog = catalog ?? PetCatalog.Default;
+            // The Big House opens every place in the home, so two more rooms would add nothing.
+            if (item.ProductId == ProductIds.HomeRooms2 && entitlements.Owns(ProductIds.BigHouse))
+                return Find(catalog, ProductIds.BigHouse);
             if (item.Helper is HelperKind kind && kind != HelperKind.Rest && item.ProductId != ProductIds.HelperSet &&
                 entitlements.Owns(ProductIds.HelperSet))
                 return Find(catalog, ProductIds.HelperSet);
@@ -364,6 +368,13 @@ namespace BAIby.Application
                     "Yours to keep" })
             { Species = Species.Cat, Outfits = new[] { Outfit.Butter, Outfit.Lilac, Outfit.Terracotta } });
 
+            items.Add(new PremiumOffer(ProductIds.BigHouse, ShopShelf.Rooms, ShopArt.House, "The Big House", "One big room for all your pets",
+                BigHouseCents, ShopBilling.Once,
+                new[]
+                {
+                    $"Up to {BigHouse.Places} pets together (fish keep their tank)", "Dinner, play and nap time for everyone at once",
+                    $"Room for {HouseholdRules.PhysicalSlots} little ones in your home", "Yours to keep",
+                }, "New"));
             items.Add(new PremiumOffer(CosmeticCatalog.CloudNursery, ShopShelf.Rooms, ShopArt.Room, "Cloud nursery", "Sky blue with soft clouds",
                 199, ShopBilling.Once, new[] { "Painted clouds and a cloud-white rug", "For the nursery and every pet room", "Yours to keep" })
             { Rooms = new[] { NurseryTheme.CloudNursery } });

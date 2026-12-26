@@ -160,7 +160,7 @@ Care slice 3 of [care and growth](care-and-growth.md). Health is a second track 
 
 A household holds up to two babies for free (`HouseholdRules.FreeCompanions`). The first baby, and any baby saved before households existed, is slot 1 and keeps the original save key. Other babies are saved as `{key}.slot2` to `{key}.slot8`, and the household manifest is `{key}.household`. Each key has a `.backup`.
 
-Owned products are cached offline at `{key}.entitlements` (with a `.backup`, written from the first grant on). The **More rooms** product (`home.rooms2`) adds two rooms, for four. The cache is trusted at launch; only a definitive refund or revocation removes a product, and a network error never does. A cache that can't be read and has no readable backup counts as unknown, not as owning nothing: every existing baby stays awake until a store answers. This build has no store. Web, Editor and Development builds offer a playtest toggle for the extra rooms instead, and a Web preview URL can grant products with `?ent=home.rooms2`. Release builds ignore playtest grants left in the cache by a test build. Which companions rest is computed at runtime and never written into a save.
+Owned products are cached offline at `{key}.entitlements` (with a `.backup`, written from the first grant on). The **More rooms** product (`home.rooms2`) adds two rooms, for four; **The Big House** (`home.bighouse`) opens all eight. The cache is trusted at launch; only a definitive refund or revocation removes a product, and a network error never does. A cache that can't be read and has no readable backup counts as unknown, not as owning nothing: every existing baby stays awake until a store answers. This build has no store. Web, Editor and Development builds offer a playtest toggle for the extra rooms instead, and a Web preview URL can grant products with `?ent=home.rooms2`. Release builds ignore playtest grants left in the cache by a test build. Which companions rest is computed at runtime and never written into a save.
 
 | Step | Expected result |
 | --- | --- |
@@ -186,6 +186,23 @@ Owned products are cached offline at `{key}.entitlements` (with a `.backup`, wri
 | At the end of Home, select **Say goodbye to …**, pass the check, then **Continue** and **Say goodbye** | Two confirmations are needed. The slot is freed, **Adopt** returns, and **Keepsakes** on Home keeps their picture, name and dates. **Keep** at either step changes nothing. |
 | Corrupt one slot's save in storage and reopen | Home shows "Couldn't open this save" for that slot. The slot still counts toward the limit and is never reused or deleted. |
 | Open the Web build in two tabs | Each tab overwrites the other's saves. Test with one tab at a time. |
+
+### The Big House
+
+Open with `?ent=home.bighouse`, or add it in **Grown-ups' shop → Rooms → The Big House**. It opens all eight places at home.
+
+| Step | Expected result |
+| --- | --- |
+| Open **Home** without the Big House | Nothing mentions it. |
+| Add it and open **Home** | A wide card, **The Big House**, stands first with the faces of the pets who live there. |
+| Select it with no pet but a fish or a baby | The room is empty: "Lots of room, and nobody here yet!" and **Adopt a pet**, which opens "Which pet?". |
+| Select it with up to six pets | One wide room; swipe sideways for the sunny window and the reading corner. Cats and dogs walk, sit and lie down; hamsters stay in their cage; rabbits sit. A thought shows over anyone who needs food, play or sleep, and that button is yellow. Resting pets, pets on a trip and fish are not there. |
+| Tap a pet | Its own room opens. |
+| Select **Dinner** | Everyone comes to a bowl of their own and eats. Whoever is still full says hello and is not overfed. |
+| Select **Play** | A red ball: dogs carry it back, cats bat it, and the others watch. |
+| Select **Nap time** | The light goes down and everyone curls up in one bed. **Nap time** again, or another call, wakes them; they wake by themselves after a minute. |
+| Turn the network off and open it | Pets stand in their places as still pictures; every button works. |
+| Remove it in the shop while more little ones live at home than there are free rooms | Those beyond the free rooms rest on **Home**, safe and sound. |
 
 ## Cats (P1)
 
