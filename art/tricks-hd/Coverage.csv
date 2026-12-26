@@ -62,7 +62,7 @@ cat,Neighborhood/Socks,Grown,Neat,Illustrated,6
 cat,Neighborhood/Soot,Young,Neat,Pending,0
 cat,Neighborhood/Soot,Grown,Neat,Illustrated,6
 cat,Neighborhood/Toast,Young,Neat,Pending,0
-cat,Neighborhood/Toast,Grown,Neat,Pending,0
+cat,Neighborhood/Toast,Grown,Neat,Illustrated,6
 cat,Siamese/Blue,Young,Neat,Pending,0
 cat,Siamese/Blue,Grown,Neat,Pending,0
 cat,Siamese/Lilac,Young,Neat,Pending,0
@@ -314,7 +314,7 @@ dog,FrenchBulldog/Blue,Grown,Neat,Illustrated,6
 dog,FrenchBulldog/Brindle,Young,Neat,Pending,0
 dog,FrenchBulldog/Brindle,Grown,Neat,Illustrated,6
 dog,FrenchBulldog/Cream,Young,Neat,Pending,0
-dog,FrenchBulldog/Cream,Grown,Neat,Pending,0
+dog,FrenchBulldog/Cream,Grown,Neat,Illustrated,6
 dog,FrenchBulldog/Fawn,Young,Neat,Pending,0
 dog,FrenchBulldog/Fawn,Grown,Neat,Illustrated,6
 dog,Pekingese/Black,Young,Neat,Pending,0

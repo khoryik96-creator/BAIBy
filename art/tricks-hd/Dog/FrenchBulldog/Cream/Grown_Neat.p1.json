@@ -1,0 +1,162 @@
+{
+  "page": 1,
+  "file": "Dog/FrenchBulldog/Cream/Grown_Neat.p1.png",
+  "width": 1949,
+  "height": 728,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 1238,
+      "y": 2,
+      "w": 237,
+      "h": 355,
+      "offsetX": 222,
+      "offsetY": 72
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 993,
+      "y": 361,
+      "w": 416,
+      "h": 172,
+      "offsetX": 123,
+      "offsetY": 255
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 993,
+      "y": 537,
+      "w": 416,
+      "h": 172,
+      "offsetX": 123,
+      "offsetY": 255
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1479,
+      "y": 366,
+      "w": 221,
+      "h": 344,
+      "offsetX": 231,
+      "offsetY": 83
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 735,
+      "y": 2,
+      "w": 254,
+      "h": 343,
+      "offsetX": 213,
+      "offsetY": 85
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 993,
+      "y": 2,
+      "w": 241,
+      "h": 354,
+      "offsetX": 219,
+      "offsetY": 73
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 19,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 251,
+      "h": 352,
+      "offsetX": 220,
+      "offsetY": 76
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 481,
+      "y": 2,
+      "w": 250,
+      "h": 351,
+      "offsetX": 220,
+      "offsetY": 76
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 481,
+      "y": 357,
+      "w": 218,
+      "h": 356,
+      "offsetX": 233,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 735,
+      "y": 349,
+      "w": 222,
+      "h": 357,
+      "offsetX": 229,
+      "offsetY": 69
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 1715,
+      "y": 2,
+      "w": 232,
+      "h": 357,
+      "offsetX": 225,
+      "offsetY": 69
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 1479,
+      "y": 2,
+      "w": 232,
+      "h": 360,
+      "offsetX": 223,
+      "offsetY": 66
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 2,
+      "y": 358,
+      "w": 220,
+      "h": 368,
+      "offsetX": 231,
+      "offsetY": 59
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 257,
+      "y": 2,
+      "w": 220,
+      "h": 383,
+      "offsetX": 225,
+      "offsetY": 45
+    }
+  ]
+}
