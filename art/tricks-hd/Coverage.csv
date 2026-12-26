@@ -70,7 +70,7 @@ cat,Siamese/Lilac,Grown,Neat,Pending,0
 cat,Siamese/Seal,Young,Neat,Pending,0
 cat,Siamese/Seal,Grown,Neat,Illustrated,6
 cat,Tabby/Brown,Young,Neat,Pending,0
-cat,Tabby/Brown,Grown,Neat,Pending,0
+cat,Tabby/Brown,Grown,Neat,Illustrated,6
 cat,Tabby/Ginger,Young,Neat,Pending,0
 cat,Tabby/Ginger,Grown,Neat,Pending,0
 cat,Tabby/Silver,Young,Neat,Pending,0
@@ -130,7 +130,7 @@ cat,BritishShorthair/Blue,Grown,Neat,Pending,0
 cat,BritishShorthair/Silver,Young,Neat,Pending,0
 cat,BritishShorthair/Silver,Grown,Neat,Pending,0
 cat,MaineCoon/Brown,Young,Neat,Pending,0
-cat,MaineCoon/Brown,Grown,Neat,Pending,0
+cat,MaineCoon/Brown,Grown,Neat,Illustrated,6
 cat,MaineCoon/Red,Young,Neat,Pending,0
 cat,MaineCoon/Red,Grown,Neat,Pending,0
 cat,MaineCoon/Silver,Young,Neat,Pending,0
@@ -142,7 +142,7 @@ cat,Ragdoll/Lilac,Grown,Neat,Pending,0
 cat,Ragdoll/Seal,Young,Neat,Pending,0
 cat,Ragdoll/Seal,Grown,Neat,Illustrated,6
 cat,RussianBlue/Blue,Young,Neat,Pending,0
-cat,RussianBlue/Blue,Grown,Neat,Pending,0
+cat,RussianBlue/Blue,Grown,Neat,Illustrated,6
 cat,Sphynx/Black,Young,Neat,Pending,0
 cat,Sphynx/Black,Grown,Neat,Pending,0
 cat,Sphynx/Cream,Young,Neat,Pending,0
@@ -348,7 +348,7 @@ dog,Shiba/Red,Grown,Overgrown,Pending,0
 dog,Shiba/Sable,Young,Overgrown,Pending,0
 dog,Shiba/Sable,Grown,Overgrown,Pending,0
 dog,BorderCollie/Black,Young,Neat,Pending,0
-dog,BorderCollie/Black,Grown,Neat,Pending,0
+dog,BorderCollie/Black,Grown,Neat,Illustrated,6
 dog,BorderCollie/Blue,Young,Neat,Pending,0
 dog,BorderCollie/Blue,Grown,Neat,Pending,0
 dog,BorderCollie/Red,Young,Neat,Pending,0
@@ -362,7 +362,7 @@ dog,Dachshund/Black,Grown,Neat,Pending,0
 dog,Dachshund/Chocolate,Young,Neat,Pending,0
 dog,Dachshund/Chocolate,Grown,Neat,Pending,0
 dog,Dachshund/Red,Young,Neat,Pending,0
-dog,Dachshund/Red,Grown,Neat,Pending,0
+dog,Dachshund/Red,Grown,Neat,Illustrated,6
 dog,Dalmatian/White,Young,Neat,Pending,0
 dog,Dalmatian/White,Grown,Neat,Illustrated,6
 dog,Husky/Black,Young,Neat,Pending,0
@@ -376,7 +376,7 @@ dog,Pomeranian/Black,Grown,Neat,Pending,0
 dog,Pomeranian/Cream,Young,Neat,Pending,0
 dog,Pomeranian/Cream,Grown,Neat,Pending,0
 dog,Pomeranian/Orange,Young,Neat,Pending,0
-dog,Pomeranian/Orange,Grown,Neat,Pending,0
+dog,Pomeranian/Orange,Grown,Neat,Illustrated,6
 dog,Poodle/Black,Young,Neat,Pending,0
 dog,Poodle/Black,Grown,Neat,Pending,0
 dog,Poodle/Chocolate,Young,Neat,Pending,0

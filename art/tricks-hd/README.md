@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Brown Maine Coon and Black Border Collie](MaineCoon-Collie.mp4) · [Brown Tabby and Red Dachshund](Tabby-Dachshund.mp4) · [Russian Blue and Orange Pomeranian](RussianBlue-Pom.mp4)
+
+![HD portraits and new trick poses](Tricks32.jpg)
+
 [Seal Siamese and black Husky](Siamese-Husky.mp4) · [Black Tuxedo and Dalmatian](Tuxedo-Dalmatian.mp4) · [Seal Ragdoll and white Samoyed](Ragdoll-Samoyed.mp4)
 
 ![HD portraits and new trick poses](MoreTricks.jpg)
@@ -26,10 +30,16 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 26 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 32 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Brown Maine Coon | MaineCoon/Brown | 20.3 MiB |
+| Black Border Collie | BorderCollie/Black | 22.7 MiB |
+| Brown Tabby | Tabby/Brown | 17.5 MiB |
+| Red Dachshund | Dachshund/Red | 15.2 MiB |
+| Russian Blue | RussianBlue/Blue | 18.5 MiB |
+| Orange Pomeranian | Pomeranian/Orange | 15.6 MiB |
 | Seal Siamese | Siamese/Seal | 16.5 MiB |
 | Black Husky | Husky/Black | 23.7 MiB |
 | Black Tuxedo | Tuxedo/Black | 18.4 MiB |
