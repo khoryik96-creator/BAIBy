@@ -4,8 +4,8 @@ using BAIby.Application;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 
-// The Big House (home.bighouse): a place for eight little ones, six pets and no fish in the room, and dinner, play and nap
-// time for everyone by the same rules as in each pet's own room.
+// The Big House (home.bighouse): a place for eight little ones, six pets and no fish in the room, dinner, play and nap time
+// for everyone by the same rules as in each pet's own room, and the family photos.
 static class BigHouseChecks
 {
     private static readonly DateTimeOffset Morning = new DateTimeOffset(2026, 6, 10, 9, 0, 0, TimeSpan.Zero);
@@ -19,6 +19,10 @@ static class BigHouseChecks
         OnlyWhatWasGiven();
         PlayAndNap();
         EverySpeciesHasItsCare();
+        PhotoFaces();
+        PhotosAreKept();
+        PhotosCount();
+        PhotosOfAnotherBuild();
         Console.WriteLine("Big House checks passed.");
     }
 
@@ -42,6 +46,10 @@ static class BigHouseChecks
             foreach (var one in species)
                 Session.AdoptPet("Pet" + Session.Companions.Count, Look(one));
         }
+
+        // The same home after a restart.
+        public HouseholdSession Reopen() => new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4),
+            TimeSpan.FromDays(7), TimeSpan.FromDays(12)), Pets, Store, () => Now, Owned);
 
         public PetState Pet(int slot) => Session.Companions.Single(companion => companion.Slot == slot).PetState;
     }
@@ -167,6 +175,114 @@ static class BigHouseChecks
                 if (species != Species.Fish && time != HouseTime.Nap)
                     Ensure(verbs.Count > 0, $"{species}: {time} is for everyone");
             }
+    }
+
+    private static FamilyPhoto Photo(Home home, params PhotoFace[] faces)
+    {
+        var there = home.Session.HousePets;
+        return new FamilyPhoto(home.Now.UtcTicks, there.Select((pet, i) => new PhotoPet(pet.Name, pet.PetState.Appearance,
+            pet.PetState.Stage, i < faces.Length ? faces[i] : PhotoFace.Smile)));
+    }
+
+    private static void PhotoFaces()
+    {
+        var dice = new Random(5);
+        var awake = Enumerable.Repeat((false, false), 6).ToList();
+        int shots = 0, bad = 0, row = 0, most = 0;
+        for (; shots < 3000; shots++)
+        {
+            var missed = FamilyPhoto.Faces(awake, row, dice).Count(face => face == PhotoFace.Blink || face == PhotoFace.Asleep);
+            Ensure(missed <= 1, "at most one spoils it");
+            bad += missed;
+            row = missed == 0 ? 0 : row + 1;
+            most = Math.Max(most, row);
+        }
+
+        Ensure(bad > shots * .25 && bad < shots * .36, $"about one in three is spoilt ({bad} of {shots})");
+        Ensure(most == 2, "never three in a row");
+        var mixed = new[] { (false, false), (true, false), (false, true) };
+        for (var i = 0; i < 500; i++)
+        {
+            var faces = FamilyPhoto.Faces(mixed, 0, dice);
+            Ensure(faces[0] <= PhotoFace.Wow && faces[2] == PhotoFace.Smile, "a sleepy one spoils it before the others, and a poorly one smiles");
+        }
+
+        var six = new Home(Enumerable.Repeat(Species.Cat, 6).ToArray());
+        Ensure(Photo(six).IsGolden && Photo(six, PhotoFace.Wow).IsGolden, "all six with open eyes are golden");
+        Ensure(!Photo(six, PhotoFace.Blink).IsGolden && Photo(six, PhotoFace.Smile, PhotoFace.Asleep).Spoiler.Name == six.Session.HousePets[1].Name, "one that misses it is named");
+        Ensure(!Photo(new Home(Enumerable.Repeat(Species.Cat, 5).ToArray())).IsGolden, "five are not enough");
+        Throws<ArgumentException>(() => new FamilyPhoto(1, new PhotoPet[0]), "a photo of nobody");
+        Throws<ArgumentException>(() => new FamilyPhoto(1, Photo(six).Pets.Concat(Photo(six).Pets.Take(1))), "a photo of seven");
+    }
+
+    private static void PhotosAreKept()
+    {
+        var home = new Home(Species.Cat, Species.Dog, Species.Rabbit);
+        Ensure(home.Session.FamilyAlbum.IsEmpty && !home.Store.ManifestPrimary.Contains("family-photos"), "nothing is saved before the first photo");
+        home.Session.KeepFamilyPhoto(Photo(home, PhotoFace.Wow, PhotoFace.Blink));
+        var kept = home.Reopen().FamilyAlbum.Photos.Single();
+        Ensure(kept.At == home.Now.UtcTicks && kept.Spoiler.Name == home.Session.HousePets[1].Name && kept.Pets[0].Face == PhotoFace.Wow &&
+               kept.Pets.Select(pet => pet.Look.Species).SequenceEqual(new[] { Species.Cat, Species.Dog, Species.Rabbit }) &&
+               kept.Pets.All(pet => pet.Look.Coat == Look(pet.Look.Species).Coat && pet.Stage == PetStage.Young), "it is the same photo after a restart");
+
+        // It outlives the pets on it.
+        home.Session.SayGoodbye(2);
+        Ensure(home.Reopen().FamilyAlbum.Photos.Single().Pets.Count == 3, "someone who left stays on it");
+
+        for (var i = 1; i <= FamilyAlbum.Size + 3; i++)
+        {
+            home.Now = Morning.AddHours(i);
+            home.Session.KeepFamilyPhoto(Photo(home));
+        }
+
+        var all = home.Reopen().FamilyAlbum.Photos;
+        Ensure(all.Count == FamilyAlbum.Size && all[0].At == home.Now.UtcTicks && all[^1].At == Morning.AddHours(4).UtcTicks, "the newest 24, the newest first");
+    }
+
+    private static void PhotosCount()
+    {
+        var home = new Home(Species.Cat);
+        long Stars() => home.Session.Progress.LifetimeStars;
+        bool Pays()
+        {
+            var before = Stars();
+            home.Session.KeepFamilyPhoto(Photo(home));
+            return Stars() > before;
+        }
+
+        Ensure(Enumerable.Range(1, 5).All(i => Pays() == i <= FamilyAlbum.CountedPerDay), "three a day bring stars");
+        home.Now = Morning.AddDays(1);
+        Ensure(Pays(), "and again the next day");
+
+        // A full disk: the album, the stars and the save are as they were.
+        home.Now = Morning.AddDays(2);
+        var (stars, saved) = (Stars(), home.Store.ManifestPrimary);
+        home.Store.FailManifestWrites = true;
+        Throws<Exception>(() => home.Session.KeepFamilyPhoto(Photo(home)), "it says when it can't be saved");
+        home.Store.FailManifestWrites = false;
+        Ensure(home.Session.FamilyAlbum.Photos.Count == 6 && Stars() == stars && home.Store.ManifestPrimary == saved, "and nothing was kept");
+    }
+
+    // A later build's breeds, coats, faces and clothes.
+    private static void PhotosOfAnotherBuild()
+    {
+        var home = new Home(Species.Cat, Species.Dog);
+        home.Session.KeepFamilyPhoto(Photo(home));
+        home.Now = Morning.AddHours(1);
+        home.Session.KeepFamilyPhoto(Photo(home, PhotoFace.Blink));
+        var text = home.Store.ManifestPrimary;
+        FamilyAlbum With(string old, string changed)
+        {
+            var at = text.IndexOf(old, text.IndexOf("<family-photos", StringComparison.Ordinal), StringComparison.Ordinal);
+            Ensure(at > 0, "the save holds " + old);
+            return HouseholdManifestCodec.Decode(text[..at] + changed + text[(at + old.Length)..]).FamilyAlbum;
+        }
+
+        Ensure(With("face=\"3\"", "face=\"77\"").Photos[0].Pets[0].Face == PhotoFace.Smile, "an unknown face smiles");
+        Ensure(With("accessory=\"0\"", "accessory=\"900\"").Photos[0].Pets[0].Look.Accessory == PetAccessory.None, "an unknown thing to wear is taken off");
+        Ensure(With($"breed=\"{(int)Look(Species.Cat).Breed}\"", "breed=\"9000\"").Photos.Single().At == Morning.UtcTicks,
+            "a photo with an unknown breed is left out, the others stay");
+        Ensure(With("at=\"", "at=\"-").Photos.Count == 1, "so is one from no day at all");
     }
 
     private static void Ensure(bool condition, string description)

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 
 namespace BAIby.Application
@@ -154,6 +156,34 @@ namespace BAIby.Application
             }
 
             return new HouseOutcome(answer, cue, given, completed, unlocked);
+        }
+
+        // The family photos the household has kept, the newest first.
+        public FamilyAlbum FamilyAlbum => familyAlbum;
+
+        // Keeps a family photo. The first few of a day count as a photo taken, as in a pet's own room. When it can't be saved
+        // it throws, and nothing was kept.
+        public void KeepFamilyPhoto(FamilyPhoto photo)
+        {
+            if (photo == null)
+                throw new ArgumentNullException(nameof(photo));
+            var (albumBefore, progressBefore, journeyBefore, newsBefore, streakBefore) =
+                (familyAlbum, progress, journey, pendingNews, StreakBonusWaiting);
+            var today = PetCareDays.DayNumber(now());
+            var counts = familyAlbum.Photos.Count(kept => PetCareDays.DayNumber(TripClock(kept.At)) == today) < FamilyAlbum.CountedPerDay;
+            familyAlbum = familyAlbum.With(photo);
+            if (counts)
+                NoteProgress(new[] { Deed.Photo }, 0, false);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                (familyAlbum, progress, journey, pendingNews, StreakBonusWaiting) =
+                    (albumBefore, progressBefore, journeyBefore, newsBefore, streakBefore);
+                throw;
+            }
         }
     }
 }

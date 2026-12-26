@@ -332,6 +332,8 @@ namespace BAIby.Application
 
             if (!manifest.Trips.IsEmpty)
                 root.Add(EncodeTrips(manifest.Trips));
+            if (!manifest.FamilyAlbum.IsEmpty)
+                root.Add(EncodeAlbum(manifest.FamilyAlbum));
 
             return root.ToString(SaveOptions.DisableFormatting);
         }
@@ -901,6 +903,9 @@ namespace BAIby.Application
                 var travels = root.Element("trips");
                 if (travels != null)
                     manifest = manifest.WithTrips(DecodeTrips(travels));
+                var pictures = root.Element("family-photos");
+                if (pictures != null)
+                    manifest = manifest.WithFamilyAlbum(DecodeAlbum(pictures));
                 var rooms = root.Element("rooms");
                 if (rooms != null)
                 {
@@ -966,19 +971,67 @@ namespace BAIby.Application
 
             foreach (var card in book.Postcards)
             {
-                var look = card.Look;
-                var saved = new XElement("card", new XAttribute("place", (int)card.Place), new XAttribute("kind", (int)card.Card),
+                element.Add(new XElement("card", new XAttribute("place", (int)card.Place), new XAttribute("kind", (int)card.Card),
                     new XAttribute("at", card.At), new XAttribute("name", card.Name), new XAttribute("stage", (int)card.Stage),
-                    new XAttribute("breed", (int)look.Breed), new XAttribute("coat", (int)look.Coat),
-                    new XAttribute("accessory", (int)look.Accessory), new XAttribute("accent", (int)look.AccessoryAccent));
-                if (look.SpecialCoatId != null)
-                    saved.Add(new XAttribute("special-coat", look.SpecialCoatId));
-                element.Add(saved);
+                    LookOf(card.Look)));
             }
 
             foreach (var pair in book.Stamps)
                 element.Add(new XElement("stamps", new XAttribute("slot", pair.Key), new XAttribute("places", pair.Value)));
             return element;
+        }
+
+        // How a pet looked when a picture of it was kept: a postcard, a family photo.
+        private static IEnumerable<XAttribute> LookOf(PetAppearance look)
+        {
+            yield return new XAttribute("breed", (int)look.Breed);
+            yield return new XAttribute("coat", (int)look.Coat);
+            yield return new XAttribute("accessory", (int)look.Accessory);
+            yield return new XAttribute("accent", (int)look.AccessoryAccent);
+            if (look.SpecialCoatId != null)
+                yield return new XAttribute("special-coat", look.SpecialCoatId);
+        }
+
+        // Throws an ArgumentException for a breed or a coat this build does not know; an unknown thing to wear is taken off.
+        private static PetAppearance LookIn(XElement element)
+        {
+            if (!(OptionalInt(element, "breed") is int breed) || !(OptionalInt(element, "coat") is int coat))
+                throw new ArgumentException("A look needs a breed and a coat.", nameof(element));
+            var worn = (PetAccessory)(OptionalInt(element, "accessory") ?? 0);
+            var accent = (Outfit)(OptionalInt(element, "accent") ?? 0);
+            return new PetAppearance((PetBreed)breed, (PetCoat)coat, (string)element.Attribute("special-coat"),
+                Enum.IsDefined(typeof(PetAccessory), worn) ? worn : PetAccessory.None,
+                Enum.IsDefined(typeof(Outfit), accent) ? accent : Outfit.Sage);
+        }
+
+        private static XElement EncodeAlbum(FamilyAlbum album) => new XElement("family-photos",
+            album.Photos.Select(photo => new XElement("photo", new XAttribute("at", photo.At),
+                photo.Pets.Select(pet => new XElement("pet", new XAttribute("name", pet.Name), new XAttribute("stage", (int)pet.Stage),
+                    new XAttribute("face", (int)pet.Face), LookOf(pet.Look))))));
+
+        // A photo with a pet on it that this build cannot show is left out: without that pet it would not be the photo it was.
+        // A face it does not know becomes a smile.
+        private static FamilyAlbum DecodeAlbum(XElement element)
+        {
+            var photos = new List<FamilyPhoto>();
+            foreach (var photo in element.Elements("photo"))
+            {
+                try
+                {
+                    photos.Add(new FamilyPhoto(OptionalLong(photo, "at") ?? 0, photo.Elements("pet").Select(pet =>
+                    {
+                        var face = (PhotoFace)(OptionalInt(pet, "face") ?? 0);
+                        return new PhotoPet((string)pet.Attribute("name"), LookIn(pet), (PetStage)(OptionalInt(pet, "stage") ?? -1),
+                            Enum.IsDefined(typeof(PhotoFace), face) ? face : PhotoFace.Smile);
+                    })));
+                }
+                catch (ArgumentException)
+                {
+                    // Not one this build can show.
+                }
+            }
+
+            return new FamilyAlbum(photos);
         }
 
         // Whatever does not read is left out, never the whole home: a trip is then not under way, a postcard can be found
@@ -1017,17 +1070,12 @@ namespace BAIby.Application
             foreach (var card in element.Elements("card"))
             {
                 if (OptionalInt(card, "place") is int place && OptionalInt(card, "kind") is int kind &&
-                    OptionalLong(card, "at") is long at && OptionalInt(card, "stage") is int stage &&
-                    OptionalInt(card, "breed") is int breed && OptionalInt(card, "coat") is int coat)
+                    OptionalLong(card, "at") is long at && OptionalInt(card, "stage") is int stage)
                 {
-                    var worn = (PetAccessory)(OptionalInt(card, "accessory") ?? 0);
-                    var accent = (Outfit)(OptionalInt(card, "accent") ?? 0);
                     try
                     {
                         cards.Add(new Postcard((TripPlace)place, (TripCard)kind, at, (string)card.Attribute("name"), (PetStage)stage,
-                            new PetAppearance((PetBreed)breed, (PetCoat)coat, (string)card.Attribute("special-coat"),
-                                Enum.IsDefined(typeof(PetAccessory), worn) ? worn : PetAccessory.None,
-                                Enum.IsDefined(typeof(Outfit), accent) ? accent : Outfit.Sage)));
+                            LookIn(card)));
                     }
                     catch (ArgumentException)
                     {

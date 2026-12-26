@@ -2156,6 +2156,24 @@ namespace BAIby.Tests
 
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2") + PlayerPrefs.GetString(saveKey + ".slot3"), Is.Not.EqualTo(before),
                 "everyone's care is saved");
+
+            // A photo of everyone: again until it is a good one, then kept, and still there after leafing through.
+            Assert.That(IsOpen(view.gameObject, "Family photos"), Is.False, "no photo hangs there yet");
+            Tap(view.gameObject, "Photo of everyone");
+            for (var waited = 0f; !IsOpen(view.gameObject, "Keep the photo") && waited < 15; waited += Time.deltaTime)
+                yield return null;
+            Tap(view.gameObject, "Take it again");
+            Assert.That(IsOpen(view.gameObject, "Keep the photo"), Is.False);
+            for (var waited = 0f; !IsOpen(view.gameObject, "Keep the photo") && waited < 15; waited += Time.deltaTime)
+                yield return null;
+            Assert.That(PlayerPrefs.GetString(saveKey + ".household"), Does.Not.Contain("family-photos"), "nothing is kept before Keep");
+            Tap(view.gameObject, "Keep the photo");
+            Assert.That(PlayerPrefs.GetString(saveKey + ".household"), Does.Contain("family-photos"));
+            yield return new WaitForSeconds(0.7f);
+            Tap(view.gameObject, "Family photos");
+            Assert.That(view.GetComponentsInChildren<Text>().Any(text => text.text == "Biscuit and Clover" || text.text == "Clover and Biscuit"),
+                Is.True, "the print names everyone on it");
+            Tap(view.gameObject, "Close photo");
             Tap(view.gameObject, "Go to Clover");
             Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Clover"));

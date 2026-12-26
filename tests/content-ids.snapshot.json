@@ -641,6 +641,12 @@
     "Litter": 19,
     "FollowFinger": 20
   },
+  "PhotoFace": {
+    "Smile": 1,
+    "Wow": 2,
+    "Blink": 3,
+    "Asleep": 4
+  },
   "PhotoMoment": {
     "Calm": 0,
     "Playing": 1,

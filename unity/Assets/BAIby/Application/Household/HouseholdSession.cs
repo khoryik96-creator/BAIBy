@@ -111,6 +111,7 @@ namespace BAIby.Application
         private int homeBuilt;
         private int neighboursMet;
         private ShelterRecord shelter = ShelterRecord.Empty;
+        private FamilyAlbum familyAlbum = FamilyAlbum.Empty;
         private WishRecord wish;
         private JourneyRecord journey = JourneyRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
@@ -2510,6 +2511,7 @@ namespace BAIby.Application
             homeBuilt = manifest.HomeBuilt;
             neighboursMet = manifest.NeighboursMet;
             shelter = manifest.Shelter;
+            familyAlbum = manifest.FamilyAlbum;
             wish = manifest.Wish;
             journey = manifest.Journey;
             trips = manifest.Trips;
@@ -2694,6 +2696,8 @@ namespace BAIby.Application
                 manifest = manifest.WithNeighboursMet(neighboursMet);
             if (!shelter.IsEmpty)
                 manifest = manifest.WithShelter(shelter);
+            if (!familyAlbum.IsEmpty)
+                manifest = manifest.WithFamilyAlbum(familyAlbum);
             if (wish != null && !wish.IsEmpty)
                 manifest = manifest.WithWish(wish);
             if (!journey.IsEmpty)

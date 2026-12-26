@@ -9,9 +9,9 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // The Big House (Application/Household/BigHouse): up to six of the family's pets together in one wide room. A swipe looks
-    // along it, a tap on a pet goes to its own room, and one tap calls everyone: to dinner, to play or to bed. The room, the
-    // pets and what they do there are HouseStage; this is how it is opened, what each call does for the pets' care, and the
-    // words for it. Only a household that owns it ever sees it or its card on Home.
+    // along it, a tap on a pet goes to its own room, and one tap calls everyone: to dinner, to play, to bed or before the
+    // camera (NurseryPreview.HousePhotos). The room, the pets and what they do there are HouseStage; this is how it is opened,
+    // what each call does for the pets' care, and the words for it. Only a household that owns it ever sees it or its card on Home.
     public sealed partial class NurseryPreview
     {
         private HouseStage house;
@@ -41,6 +41,7 @@ namespace BAIby.Presentation
             houseButtons[HouseTime.Dinner] = CareTile("Dinner for all", houseTiles, "Dinner", "Bell", () => CallHouse(HouseTime.Dinner));
             houseButtons[HouseTime.Play] = CareTile("Play for all", houseTiles, "Play", "Ball", () => CallHouse(HouseTime.Play));
             houseButtons[HouseTime.Nap] = CareTile("Nap time for all", houseTiles, "Nap time", "Moon", () => CallHouse(HouseTime.Nap));
+            housePhotoTile = CareTile("Photo of everyone", houseTiles, "Photo", "Camera", TakeHousePhoto);
 
             houseEmpty = Label("Big House Empty", tray, "Lots of room, and nobody here yet!", 30, Ink, TextAnchor.UpperCenter, Vector2.zero,
                 Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -48,6 +49,7 @@ namespace BAIby.Presentation
             houseAdopt = ActionButton("Adopt for the Big House", tray, 0, 1, 0, 96, StartPetAdoption, Fern, Ink);
             houseAdopt.GetComponentInChildren<Text>().text = "Adopt a pet";
             houseDock.gameObject.SetActive(false);
+            BuildHousePhotos();
         }
 
         private void ShowBigHouse()
@@ -76,12 +78,16 @@ namespace BAIby.Presentation
         {
             var shown = PageShown(HouseholdView.BigHouse);
             houseDock.gameObject.SetActive(view == HouseholdView.BigHouse);
+            if (view != HouseholdView.BigHouse)
+                LeaveHousePhoto();
             if (!shown)
             {
                 house.Close();
                 return;
             }
 
+            if (housePhotos.Shown)
+                header.SetActive(false);
             LayoutHouseDock();
             house.Open();
             if (view != HouseholdView.BigHouse)
@@ -105,7 +111,9 @@ namespace BAIby.Presentation
                 house.Settle(pets);
             foreach (var pair in houseButtons)
                 pair.Value.GetComponent<TileFace>().SetLow(false);
+            housePhotoTile.GetComponent<TileFace>().SetLow(false);
             LayoutHouseDock();
+            ShowHousePrint();
             if (view == HouseholdView.BigHouse)
                 UpdateHomeDot();
             TellHouse();
@@ -126,6 +134,7 @@ namespace BAIby.Presentation
                 var tiles = new List<(Button, float)>();
                 foreach (var time in new[] { HouseTime.Dinner, HouseTime.Play, HouseTime.Nap })
                     tiles.Add((houseButtons[time], 1));
+                tiles.Add((housePhotoTile, 1));
                 PlaceTileRow(tiles, 0, tiles.Count, 0, metrics.Tile, metrics.Gap);
             }
 
@@ -150,6 +159,7 @@ namespace BAIby.Presentation
             if (safeArea.rect.size != houseArea)
                 LayoutHouseDock();
             house.Tick(Time.unscaledDeltaTime);
+            UpdateHousePhotos();
             TellHouseNews();
         }
 
@@ -170,6 +180,7 @@ namespace BAIby.Presentation
                 }
 
             age.text = pets.Count == 0 ? HousePetOut() is HouseholdCompanion away ? away.Name + " is out exploring" : "Room for six pets"
+                : house.Posing ? "Say cheese!"
                 : house.Now == HouseTime.Dinner ? "Dinner time"
                 : house.Now == HouseTime.Play ? "Catch the ball!"
                 : house.Now == HouseTime.Nap ? house.AllAsleep ? "Shh, all asleep" : "Off to bed"
@@ -179,8 +190,10 @@ namespace BAIby.Presentation
             foreach (var pair in houseButtons)
             {
                 var face = pair.Value.GetComponent<TileFace>();
-                face.SetAsked(house.Now == null ? asking.ContainsKey(pair.Key) : house.Now == pair.Key);
+                face.SetAsked(!house.Posing && (house.Now == null ? asking.ContainsKey(pair.Key) : house.Now == pair.Key));
             }
+
+            housePhotoTile.GetComponent<TileFace>().SetAsked(house.Posing);
 
             LayoutTopStack();
 
@@ -342,7 +355,7 @@ namespace BAIby.Presentation
         // The day's news after a call: what each care completed, then the stars it brought.
         private void TellHouseNews()
         {
-            if (houseNewsAt < 0 || Time.unscaledTime < houseNewsAt || view != HouseholdView.BigHouse)
+            if (houseNewsAt < 0 || Time.unscaledTime < houseNewsAt || view != HouseholdView.BigHouse || AtHousePhoto)
                 return;
             if (houseNews.Count > 0)
             {
