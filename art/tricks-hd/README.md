@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Black Domestic Shorthair and Brown Mixed Breed](BlackShorthair-BrownMix.mp4) · [Cream Domestic Shorthair and Cream Mixed Breed](CreamShorthair-CreamMix.mp4) · [White Domestic Shorthair and White Mixed Breed](WhiteShorthair-WhiteMix.mp4) · [Kopi and Tan Beagle](Kopi-TanBeagle.mp4)
+
+![HD portraits and new trick poses](Tricks46.jpg)
+
 [Golden Bengal and Cream Poodle](Bengal-Poodle.mp4) · [Cream Sphynx and Sable Corgi](Sphynx-Corgi.mp4) · [Bean and Black Shiba](Bean-Shiba.mp4)
 
 ![HD portraits and new trick poses](Tricks38.jpg)
@@ -34,10 +38,18 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 38 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 46 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Black Domestic Shorthair | DomesticShorthair/Black | 16.9 MiB |
+| Brown Mixed Breed | MixedBreed/Brown | 19.4 MiB |
+| Cream Domestic Shorthair | DomesticShorthair/Cream | 16.4 MiB |
+| Cream Mixed Breed | MixedBreed/Cream | 18.5 MiB |
+| White Domestic Shorthair | DomesticShorthair/White | 17.2 MiB |
+| White Mixed Breed | MixedBreed/White | 17.9 MiB |
+| Kopi | Neighborhood/Kopi | 23.4 MiB |
+| Tan Beagle | Beagle/Tan | 19.4 MiB |
 | Golden Bengal | Bengal/Golden | 20.0 MiB |
 | Cream Poodle | Poodle/Cream | 19.8 MiB |
 | Cream Sphynx | Sphynx/Cream | 20.0 MiB |

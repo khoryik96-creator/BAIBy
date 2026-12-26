@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Cat/DomesticShorthair/White/Neat/Grown.p1.png",
+  "width": 1383,
+  "height": 351,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1078,
+      "y": 2,
+      "w": 303,
+      "h": 262,
+      "offsetX": 186,
+      "offsetY": 165
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 755,
+      "y": 2,
+      "w": 319,
+      "h": 318,
+      "offsetX": 164,
+      "offsetY": 109
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 263,
+      "y": 2,
+      "w": 150,
+      "h": 347,
+      "offsetX": 253,
+      "offsetY": 80
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 257,
+      "h": 347,
+      "offsetX": 240,
+      "offsetY": 80
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 17,
+      "part": 0,
+      "x": 417,
+      "y": 2,
+      "w": 334,
+      "h": 331,
+      "offsetX": 209,
+      "offsetY": 96
+    }
+  ]
+}

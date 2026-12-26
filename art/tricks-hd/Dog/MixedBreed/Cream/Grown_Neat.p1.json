@@ -1,0 +1,74 @@
+{
+  "page": 1,
+  "file": "Dog/MixedBreed/Cream/Grown_Neat.p1.png",
+  "width": 1731,
+  "height": 435,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 817,
+      "y": 2,
+      "w": 429,
+      "h": 206,
+      "offsetX": 118,
+      "offsetY": 221
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1250,
+      "y": 202,
+      "w": 463,
+      "h": 186,
+      "offsetX": 109,
+      "offsetY": 242
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 371,
+      "y": 248,
+      "w": 481,
+      "h": 185,
+      "offsetX": 99,
+      "offsetY": 243
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 1250,
+      "y": 2,
+      "w": 479,
+      "h": 196,
+      "offsetX": 101,
+      "offsetY": 232
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 371,
+      "y": 2,
+      "w": 442,
+      "h": 242,
+      "offsetX": 116,
+      "offsetY": 186
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 365,
+      "h": 300,
+      "offsetX": 160,
+      "offsetY": 127
+    }
+  ]
+}

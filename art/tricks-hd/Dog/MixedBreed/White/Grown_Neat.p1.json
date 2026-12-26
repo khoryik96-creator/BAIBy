@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/MixedBreed/White/Grown_Neat.p1.png",
+  "width": 1776,
+  "height": 394,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 898,
+      "y": 2,
+      "w": 421,
+      "h": 197,
+      "offsetX": 122,
+      "offsetY": 230
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1323,
+      "y": 2,
+      "w": 451,
+      "h": 190,
+      "offsetX": 115,
+      "offsetY": 237
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 440,
+      "y": 204,
+      "w": 467,
+      "h": 188,
+      "offsetX": 106,
+      "offsetY": 239
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 440,
+      "y": 2,
+      "w": 454,
+      "h": 198,
+      "offsetX": 113,
+      "offsetY": 229
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 434,
+      "h": 223,
+      "offsetX": 124,
+      "offsetY": 204
+    }
+  ]
+}
