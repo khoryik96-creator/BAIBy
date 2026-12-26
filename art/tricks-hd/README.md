@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[White Persian and fawn French Bulldog](Persian-Frenchie.mp4) · [Brown Norwegian Forest Cat and red Pekingese](Forest-Peke.mp4) · [Tricolor Calico and gold and white Shih Tzu](Calico-ShihTzu.mp4)
+
+![HD portraits and new trick poses](NewBreeds.jpg)
+
 [Compare the gray and ginger Domestic Shorthairs](DomesticPair.mp4) · [Contact sheet](DomesticPair.jpg)
 
 [Oyen Lean and tricolor Beagle](OyenLean-Beagle.mp4) · [Bara and red Shiba](Bara-Shiba.mp4) · [Susu and Golden Retriever](Susu-Golden.mp4)
@@ -18,10 +22,16 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The fourteen sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 20 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| White Persian | Persian/White | 23.4 MiB |
+| Fawn French Bulldog | FrenchBulldog/Fawn | 19.7 MiB |
+| Brown Norwegian Forest | NorwegianForestCat/Brown | 23.7 MiB |
+| Red Pekingese | Pekingese/Red | 21.5 MiB |
+| Tricolor Calico | Calico/Tricolor | 18.3 MiB |
+| Gold-white Shih Tzu | ShihTzu/GoldAndWhite | 22.6 MiB |
 | Gray Domestic Shorthair | DomesticShorthair/Gray | 17.4 MiB |
 | Oyen Lean | Street/OyenLean | 21.8 MiB |
 | Tricolor Beagle | Beagle/Tricolor | 20.2 MiB |

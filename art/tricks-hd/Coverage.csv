@@ -46,7 +46,7 @@ cat,DomesticShorthair/White,Grown,Overgrown,Pending,0
 cat,Calico/Cream,Young,Neat,Pending,0
 cat,Calico/Cream,Grown,Neat,Pending,0
 cat,Calico/Tricolor,Young,Neat,Pending,0
-cat,Calico/Tricolor,Grown,Neat,Pending,0
+cat,Calico/Tricolor,Grown,Neat,Illustrated,6
 cat,Neighborhood/Bean,Young,Neat,Pending,0
 cat,Neighborhood/Bean,Grown,Neat,Pending,0
 cat,Neighborhood/Kopi,Young,Neat,Pending,0
@@ -200,7 +200,7 @@ cat,Ragdoll/Seal,Grown,Overgrown,Pending,0
 cat,RussianBlue/Blue,Young,Overgrown,Pending,0
 cat,RussianBlue/Blue,Grown,Overgrown,Pending,0
 cat,NorwegianForestCat/Brown,Young,Neat,Pending,0
-cat,NorwegianForestCat/Brown,Grown,Neat,Pending,0
+cat,NorwegianForestCat/Brown,Grown,Neat,Illustrated,6
 cat,NorwegianForestCat/Red,Young,Neat,Pending,0
 cat,NorwegianForestCat/Red,Grown,Neat,Pending,0
 cat,NorwegianForestCat/Silver,Young,Neat,Pending,0
@@ -212,7 +212,7 @@ cat,Persian/Blue,Grown,Neat,Pending,0
 cat,Persian/Cream,Young,Neat,Pending,0
 cat,Persian/Cream,Grown,Neat,Pending,0
 cat,Persian/White,Young,Neat,Pending,0
-cat,Persian/White,Grown,Neat,Pending,0
+cat,Persian/White,Grown,Neat,Illustrated,6
 cat,NorwegianForestCat/Brown,Young,Fluffy,Pending,0
 cat,NorwegianForestCat/Brown,Grown,Fluffy,Pending,0
 cat,NorwegianForestCat/Red,Young,Fluffy,Pending,0
@@ -316,17 +316,17 @@ dog,FrenchBulldog/Brindle,Grown,Neat,Pending,0
 dog,FrenchBulldog/Cream,Young,Neat,Pending,0
 dog,FrenchBulldog/Cream,Grown,Neat,Pending,0
 dog,FrenchBulldog/Fawn,Young,Neat,Pending,0
-dog,FrenchBulldog/Fawn,Grown,Neat,Pending,0
+dog,FrenchBulldog/Fawn,Grown,Neat,Illustrated,6
 dog,Pekingese/Black,Young,Neat,Pending,0
 dog,Pekingese/Black,Grown,Neat,Pending,0
 dog,Pekingese/Cream,Young,Neat,Pending,0
 dog,Pekingese/Cream,Grown,Neat,Pending,0
 dog,Pekingese/Red,Young,Neat,Pending,0
-dog,Pekingese/Red,Grown,Neat,Pending,0
+dog,Pekingese/Red,Grown,Neat,Illustrated,6
 dog,ShihTzu/BlackAndWhite,Young,Neat,Pending,0
 dog,ShihTzu/BlackAndWhite,Grown,Neat,Pending,0
 dog,ShihTzu/GoldAndWhite,Young,Neat,Pending,0
-dog,ShihTzu/GoldAndWhite,Grown,Neat,Pending,0
+dog,ShihTzu/GoldAndWhite,Grown,Neat,Illustrated,6
 dog,ShihTzu/LiverAndWhite,Young,Neat,Pending,0
 dog,ShihTzu/LiverAndWhite,Grown,Neat,Pending,0
 dog,Beagle/Tan,Young,Overgrown,Pending,0

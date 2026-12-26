@@ -1,0 +1,96 @@
+{
+  "page": 1,
+  "file": "Cat/Calico/Tricolor/Neat/Grown.p1.png",
+  "width": 1826,
+  "height": 363,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 1142,
+      "y": 2,
+      "w": 213,
+      "h": 357,
+      "offsetX": 229,
+      "offsetY": 71
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1359,
+      "y": 2,
+      "w": 261,
+      "h": 301,
+      "offsetX": 206,
+      "offsetY": 127
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1624,
+      "y": 2,
+      "w": 200,
+      "h": 347,
+      "offsetX": 241,
+      "offsetY": 81
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 917,
+      "y": 2,
+      "w": 221,
+      "h": 355,
+      "offsetX": 229,
+      "offsetY": 71
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 463,
+      "y": 2,
+      "w": 223,
+      "h": 355,
+      "offsetX": 228,
+      "offsetY": 71
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 690,
+      "y": 2,
+      "w": 223,
+      "h": 355,
+      "offsetX": 228,
+      "offsetY": 71
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 234,
+      "y": 2,
+      "w": 225,
+      "h": 359,
+      "offsetX": 227,
+      "offsetY": 67
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 32,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 228,
+      "h": 359,
+      "offsetX": 223,
+      "offsetY": 67
+    }
+  ]
+}
