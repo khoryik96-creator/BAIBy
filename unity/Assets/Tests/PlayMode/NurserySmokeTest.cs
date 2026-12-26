@@ -1991,7 +1991,8 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Breed next");
             Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
             Tap(view.gameObject, "Adopt pet");
-            if (IsOpen(view.gameObject, "Close road"))
+            // (the road shows itself once on a device, so not again when another test has already been welcomed)
+            if (HasObject(view.gameObject, "Close road") && IsOpen(view.gameObject, "Close road"))
                 Tap(view.gameObject, "Close road");
             Assert.That(IsOpen(view.gameObject, "Pet trip"), Is.False, "trips come with the garden");
 
@@ -2080,7 +2081,6 @@ namespace BAIby.Tests
             }
         }
 
-        // Ring markers shown for active helpers.
         // The Big House, on a fake clock: a test build adds it in the grown-ups' shop, Home opens it, one tap cares for
         // everyone there and one on a pet opens its room. A refund closes it, and nobody is lost.
         [UnityTest]
@@ -2166,6 +2166,7 @@ namespace BAIby.Tests
             Assert.That(HasButton(view.gameObject, "Wake Clover"), Is.True, "whoever has no room now rests at home");
         }
 
+        // Ring markers shown for active helpers.
         private static int ActiveFloors(GameObject view) =>
             view.GetComponentsInChildren<RectTransform>(true).Count(rect => rect.name == "Helper floor" && rect.gameObject.activeInHierarchy);
 

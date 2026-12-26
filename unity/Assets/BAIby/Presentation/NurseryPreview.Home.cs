@@ -463,9 +463,11 @@ namespace BAIby.Presentation
             if (active == null)
                 return false;
 
+            // In the Big House everyone who is there shows how it is; from there "another" is anyone who is not.
+            var inHouse = view == HouseholdView.BigHouse ? new HashSet<HouseholdCompanion>(household.HousePets) : null;
             foreach (var companion in household.Companions)
             {
-                if (companion != active && companion.IsReadable && !household.IsResting(companion.Slot) && !PetIsOut(companion.Slot) &&
+                if ((inHouse == null ? companion != active : !inHouse.Contains(companion)) && companion.IsReadable && !household.IsResting(companion.Slot) && !PetIsOut(companion.Slot) &&
                     companion.NeedsAttention)
                     return true;
             }
@@ -554,6 +556,7 @@ namespace BAIby.Presentation
             private readonly TodayCard today;
             private readonly RectTransform full;
             private readonly Text fullDetail;
+            private readonly Button more;
             private readonly RectTransform kept;
             private readonly RectTransform keptFaces;
             private readonly List<Resident> family = new List<Resident>();
@@ -619,7 +622,7 @@ namespace BAIby.Presentation
                 fullDetail = Label("Home full Detail", full, "", 24, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(fullDetail, 21, 24);
                 PlaceFromTop(fullDetail.rectTransform, 0, 1, 64, 130, 122, 252);
-                var more = ActionButton("More rooms", full, 1, 1, 0, 0, () => game.RequestGate(game.ShowMoreRooms), Paper, Ink);
+                more = ActionButton("More rooms", full, 1, 1, 0, 0, () => game.RequestGate(game.ShowMoreRooms), Paper, Ink);
                 Place((RectTransform)more.transform, new Vector2(1, 0.5f), new Vector2(-18, 3), new Vector2(210, 80));
                 var moreLabel = more.GetComponentInChildren<Text>();
                 moreLabel.fontSize = 27;
@@ -762,6 +765,8 @@ namespace BAIby.Presentation
                 }
 
                 full.gameObject.SetActive(household.IsFull);
+                // With every place in the home open there are no more to be had.
+                more.gameObject.SetActive(household.Capacity < HouseholdRules.PhysicalSlots);
                 fullDetail.text = household.HasResting
                     ? "Wake someone to swap who has a room."
                     : "Every room has a little one to care for.";

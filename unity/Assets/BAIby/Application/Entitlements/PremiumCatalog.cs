@@ -150,6 +150,9 @@ namespace BAIby.Application
             if (entitlements == null || item == null)
                 return null;
             catalog = catalog ?? PetCatalog.Default;
+            // The Big House opens every place in the home, so two more rooms would add nothing.
+            if (item.ProductId == ProductIds.HomeRooms2 && entitlements.Owns(ProductIds.BigHouse))
+                return Find(catalog, ProductIds.BigHouse);
             if (item.Helper is HelperKind kind && kind != HelperKind.Rest && item.ProductId != ProductIds.HelperSet &&
                 entitlements.Owns(ProductIds.HelperSet))
                 return Find(catalog, ProductIds.HelperSet);

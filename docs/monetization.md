@@ -27,7 +27,7 @@ It merges an economy proposal and a policy review with the user's decisions: pai
 | Product | Does | Does not | Placeholder |
 | --- | --- | --- | --- |
 | `home.rooms2` "More rooms" | +2 household slots (4 total) | Speed growth or unlock species or breeds | $2.99 |
-| `home.bighouse` "The Big House" | One wide room where up to six pets (no fish) are together, with Dinner, Play and Nap time for everyone at once, and every household slot (8 total) | Give more than the same care in each pet's own room, or change any care rule | $6.99 |
+| `home.bighouse` "The Big House" | One wide room where up to six pets (no fish) are together, with Dinner, Play and Nap time for everyone at once, and every household slot (8 total), so **More rooms** then counts as **Included** | Give more than the same care in each pet's own room, or change any care rule | $6.99 |
 | `breed.<species>.<breed>` premium breed (for example `breed.rabbit.angora`) | Unlocks one premium breed for adoption, household-wide, as listed in [pet mode](pet-mode.md). **Retired for cats and dogs**: their premium breeds come from [Pet Wish](gacha.md) | Change care rules, tendencies or Bond, or skip any earned-breed goal | $1.99 |
 | `breedpack.<species>` | Every current premium breed of one species (`breedpack.cat` and `breedpack.dog` retired) | Include breeds added later | $4.99 |
 | `breedpack.all` "Every breed" (retired) | Every current premium breed of every shipped species. No longer sold; an earlier purchase still unlocks what it covered | Include breeds added later | $14.99 |

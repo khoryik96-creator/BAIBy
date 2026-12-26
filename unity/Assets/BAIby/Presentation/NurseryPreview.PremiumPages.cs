@@ -309,7 +309,7 @@ namespace BAIby.Presentation
                 var removable = ownership == ShopOwnership.Owned && playtest != null && playtest.Owns(offer.ProductId);
                 buttonLabel.text = !mine ? (monthly ? "Start plan · " : "Get it · ") + PriceWords(offer)
                     : ownership == ShopOwnership.Included
-                        ? "In your " + (PremiumCatalog.IncludedIn(owned, offer, catalog)?.Title ?? "earlier purchase")
+                        ? "In your " + HeldBy(owned, offer, catalog)
                         : removable ? "Remove (test)" : monthly ? "Active" : "Yours";
                 action.interactable = !mine || removable;
                 action.image.color = mine ? Paper : Fern;

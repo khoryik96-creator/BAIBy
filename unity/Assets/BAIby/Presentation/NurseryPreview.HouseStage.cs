@@ -70,7 +70,7 @@ namespace BAIby.Presentation
             private readonly List<Thing> bowls = new List<Thing>();
             private readonly List<(RectTransform Rect, Image Image, float Born, float Drift, float Life)> floating =
                 new List<(RectTransform, Image, float, float, float)>();
-            private readonly System.Random random = new System.Random();
+            private readonly System.Random random = Dice.New();
 
             private Vector2 fitted;
             private float scale = 1;
@@ -203,6 +203,9 @@ namespace BAIby.Presentation
                     if (one != null)
                         Drop(one);
                 bed = bedFront = ball = null;
+                // (and what was still fading away)
+                foreach (var one in things.FindAll(thing => thing.Goes))
+                    Drop(one);
                 players.Clear();
                 fetcher = null;
                 AllAsleep = false;
@@ -364,8 +367,14 @@ namespace BAIby.Presentation
                     var button = one.Touch.gameObject.AddComponent<Button>();
                     button.targetGraphic = touch;
                     button.transition = Selectable.Transition.None;
-                    button.onClick.AddListener(Clicked);
-                    button.onClick.AddListener(() => game.OpenCompanion(slot));
+                    button.onClick.AddListener(() =>
+                    {
+                        // (beside a sheet on a wide screen it can be seen, but the sheet comes first)
+                        if (game.view != HouseholdView.BigHouse)
+                            return;
+                        Clicked();
+                        game.OpenCompanion(slot);
+                    });
                     BuildThought(one);
                     dwellers.Add(one);
                     Dress(one, companion);
@@ -381,7 +390,7 @@ namespace BAIby.Presentation
                     }
                     else
                     {
-                        one.Pet.At = HousePlan.Starts[dwellers.Count - 1];
+                        one.Pet.Settle(HousePlan.Starts[dwellers.Count - 1]);
                         one.Pet.FacesLeft = one.Pet.Walks && random.Next(2) == 0;
                     }
                 }
@@ -476,7 +485,7 @@ namespace BAIby.Presentation
             {
                 Rest(false);
                 now = time;
-                since = 0;
+                since = nextZ = 0;
                 foreach (var one in dwellers)
                 {
                     one.Answer = answers.TryGetValue(one.Slot, out var answer) ? answer : HouseAnswer.Refused;
@@ -567,7 +576,7 @@ namespace BAIby.Presentation
                     var left = one.Bowl.x > HousePlan.Centre;
                     var place = one.Bowl + new Vector2(0, -34);
                     if (one.Answer == HouseAnswer.Joined)
-                        place.x -= (left ? -1 : 1) * pet.NoseReach;
+                        place.x -= (left ? -1 : 1) * pet.NoseReach(place.y);
                     pet.Go(place, one.Answer == HouseAnswer.Joined ? HouseAct.Eat : HouseAct.Sit, left, true, 0.15f * dwellers.IndexOf(one));
                 }
             }
@@ -732,8 +741,8 @@ namespace BAIby.Presentation
                     }
                 }
 
-                var shown = !carried;
-                ball.Wanted = shown ? 1 : 0;
+                // (a dog that is done has put it down again)
+                ball.Wanted = carried && fetching >= 0 ? 0 : 1;
                 ball.Foot = ballAt.y;
                 ball.Place.anchoredPosition = new Vector2(ballAt.x, -ballAt.y);
                 var depth = HousePlan.Depth(ballAt.y);
@@ -745,6 +754,8 @@ namespace BAIby.Presentation
 
             private void Next()
             {
+                fetching = -1;
+                ballUp = 0;
                 if (throwsLeft > 0)
                 {
                     Send(Somewhere(), 1);
@@ -777,8 +788,6 @@ namespace BAIby.Presentation
                     var spot = HousePlan.InBed[i];
                     order[i].Pet.Go(spot, HouseAct.Sleep, spot.x > HousePlan.Centre, true, 0.3f + 0.2f * i);
                 }
-
-                nextZ = 0;
 
                 static int Size(Dweller one) => one.Pet.Species == Species.Dog ? 0 : one.Pet.Species == Species.Cat ? 1
                     : one.Pet.Species == Species.Rabbit ? 2 : 3;
@@ -818,7 +827,7 @@ namespace BAIby.Presentation
                 for (var i = things.Count - 1; i >= 0; i--)
                 {
                     var thing = things[i];
-                    if (thing.Shown == thing.Wanted)
+                    if (thing.Shown == thing.Wanted && !thing.Goes)
                         continue;
                     thing.Shown = Mathf.MoveTowards(thing.Shown, thing.Wanted, dt * (thing == ball ? 30 : 3));
                     thing.Group.alpha = thing.Shown;

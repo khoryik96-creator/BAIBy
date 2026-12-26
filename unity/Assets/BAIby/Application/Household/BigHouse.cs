@@ -80,10 +80,12 @@ namespace BAIby.Application
     // What one pet of the Big House made of dinner, play or nap time.
     public readonly struct HouseOutcome
     {
-        public HouseOutcome(HouseAnswer answer, PetCue cue, bool completedCareDay, IReadOnlyList<PetBreed> unlockedBreeds)
+        public HouseOutcome(HouseAnswer answer, PetCue cue, IReadOnlyList<PetVerb> given, bool completedCareDay,
+            IReadOnlyList<PetBreed> unlockedBreeds)
         {
             Answer = answer;
             Cue = cue;
+            Given = given ?? Array.Empty<PetVerb>();
             CompletedCareDay = completedCareDay;
             UnlockedBreeds = unlockedBreeds ?? Array.Empty<PetBreed>();
         }
@@ -91,6 +93,8 @@ namespace BAIby.Application
         public HouseAnswer Answer { get; }
         // The last care's cue; Content when none was given.
         public PetCue Cue { get; }
+        // The care it really had: not what it has plenty of, nor what it would not take.
+        public IReadOnlyList<PetVerb> Given { get; }
         public bool CompletedCareDay { get; }
         // Breeds this care earned, announced once (as PetCareOutcome does).
         public IReadOnlyList<PetBreed> UnlockedBreeds { get; }
@@ -127,6 +131,7 @@ namespace BAIby.Application
             var answer = verbs.Count == 0 ? HouseAnswer.Joined : HouseAnswer.NoNeed;
             var cue = PetCue.Content;
             var completed = false;
+            var given = new List<PetVerb>();
             var unlocked = new List<PetBreed>();
             foreach (var verb in verbs)
             {
@@ -135,14 +140,20 @@ namespace BAIby.Application
                 var outcome = ApplyPetCare(slot, verb);
                 cue = outcome.Cue;
                 if (!Refused(cue))
+                {
                     answer = HouseAnswer.Joined;
+                    given.Add(verb);
+                }
                 else if (answer != HouseAnswer.Joined)
+                {
                     answer = HouseAnswer.Refused;
+                }
+
                 completed |= outcome.CompletedCareDay;
                 unlocked.AddRange(outcome.UnlockedBreeds);
             }
 
-            return new HouseOutcome(answer, cue, completed, unlocked);
+            return new HouseOutcome(answer, cue, given, completed, unlocked);
         }
     }
 }

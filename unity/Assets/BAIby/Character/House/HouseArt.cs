@@ -21,7 +21,8 @@ namespace BAIby.Character
         private const int Floor = CatWalk.FloorLine;
         private const int Middle = Cell / 2;
         private const byte Drawn = 10;
-        private static readonly float[] Waits = { 1, 3, 8, 20 };
+        // The seconds between two tries of a sheet; the last again and again, for as long as the pet is there.
+        private static readonly float[] Waits = { 1, 3, 8, 20, 30 };
 
         // One sheet is taken apart at a time, whoever's it is: decoding six at once would stop the game for a second.
         private static HouseArt cutting;
@@ -103,7 +104,7 @@ namespace BAIby.Character
             {
                 if (round > 0)
                     yield return new WaitForSecondsRealtime(Waits[Math.Min(round, Waits.Length) - 1]);
-                if (gone || round > Waits.Length)
+                if (gone)
                     yield break;
                 yield return CatWalk.Fetch(file, got => data = got, IsDog);
                 if (gone)

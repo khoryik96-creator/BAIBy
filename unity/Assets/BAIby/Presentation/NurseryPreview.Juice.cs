@@ -24,7 +24,7 @@ namespace BAIby.Presentation
         private void FlyStars(int stars)
         {
             if (safeArea == null || starPill == null || !starPill.gameObject.activeInHierarchy || stars <= 0 ||
-                view != HouseholdView.Nursery && view != HouseholdView.PetRoom)
+                view != HouseholdView.Nursery && view != HouseholdView.PetRoom && view != HouseholdView.BigHouse)
                 return;
             var to = LocalOf((RectTransform)starPill.transform);
             var count = Mathf.Clamp(stars, 1, 6);

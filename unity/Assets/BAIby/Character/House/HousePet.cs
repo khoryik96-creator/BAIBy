@@ -134,6 +134,9 @@ namespace BAIby.Character
             drawnOnce = false;
             posture = 0;
             art = next == null ? null : new HouseArt(host, next);
+            // It grew up, or its fur did, in the middle of something: it goes on with it.
+            if (mode == Mode.Go || mode == Mode.Stay)
+                Go(spot, act, spotLeft, hurries);
         }
 
         public void Dispose()
@@ -146,7 +149,7 @@ namespace BAIby.Character
         public void Roam(float after = 0)
         {
             Asleep = false;
-            if (!Walks)
+            if (!Ready)
             {
                 Wake();
                 return;
@@ -220,7 +223,7 @@ namespace BAIby.Character
             swatTime = 0;
         }
 
-        // A still pet wakes where it is, or is carried home to its place.
+        // A still picture wakes where it is, or is carried home to its place.
         private void Wake()
         {
             mode = Mode.Roam;
@@ -230,11 +233,12 @@ namespace BAIby.Character
 
         private Vector2 home;
 
-        // The place a pet that does not walk keeps to.
+        // Its place: where one that does not walk keeps to, and any other goes back to until its drawings have come.
         public void Settle(Vector2 place)
         {
             home = At = place;
-            idleFor = Seconds(12, 24);
+            if (!Walks)
+                idleFor = Seconds(12, 24);
         }
 
         public void Tick(float now, float dt)
@@ -255,6 +259,7 @@ namespace BAIby.Character
                 activity = new CatActivity(entry.pawX, entry.pawY, art.Young);
                 // Its drawings came while it was on its way somewhere, or already there.
                 carryTo = null;
+                dozing = false;
                 if (mode == Mode.Stay)
                 {
                     var (place, doing, side) = (spot, act, spotLeft);
@@ -650,8 +655,9 @@ namespace BAIby.Character
             return pose.Frame;
         }
 
-        // How far in front of its feet a dog's nose is when it eats, on the plan.
-        public float NoseReach => IsDog ? (entry.sniffEdge - CatWalk.Cell / 2 - 14) * Unit : 0;
+        // How far in front of its feet a dog's nose is when it eats, on the plan: at the place it will eat, not where it is now.
+        public float NoseReach(float y) =>
+            IsDog ? (entry.sniffEdge - CatWalk.Cell / 2 - 14) * HousePlan.PerPixel * build * HousePlan.Depth(y) : 0;
 
         // How far in front of its feet, and how high, a dog carries the ball.
         public Vector2 Mouth => new Vector2((FacesLeft ? -1 : 1) * 62, 62) * Unit;

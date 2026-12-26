@@ -26,6 +26,8 @@ namespace BAIby.Presentation
         private readonly Queue<(string Text, string Art, float Seconds)> houseNews = new Queue<(string, string, float)>();
         private float houseNewsAt = -1;
         private bool houseProgressWaits;
+        // How many seconds it waits for someone who went to look elsewhere; after that it is news no more.
+        private const float HouseNewsKeeps = 300;
 
         // The dock's upper edge in canvas units: the room's floor ends there.
         private float HouseDockTop => houseDockTop;
@@ -59,8 +61,9 @@ namespace BAIby.Presentation
             var failure = CommitHomeTime();
             view = HouseholdView.BigHouse;
             ResetRoomTab();
-            houseNews.Clear();
-            houseNewsAt = -1;
+            // (what a call brought is told only once, so it waits through a look at a sheet or a room)
+            if (Time.unscaledTime - houseNewsAt > HouseNewsKeeps)
+                houseNews.Clear();
             ApplyHouseholdView();
             RefreshBigHouse();
             homeChip.Select();
@@ -86,7 +89,7 @@ namespace BAIby.Presentation
             homeChip.gameObject.SetActive(true);
             starPill.gameObject.SetActive(true);
             UpdateStarPill();
-            homeDot.gameObject.SetActive(TripCalls);
+            UpdateHomeDot();
             TellHouse();
         }
 
@@ -103,6 +106,8 @@ namespace BAIby.Presentation
             foreach (var pair in houseButtons)
                 pair.Value.GetComponent<TileFace>().SetLow(false);
             LayoutHouseDock();
+            if (view == HouseholdView.BigHouse)
+                UpdateHomeDot();
             TellHouse();
         }
 
@@ -114,6 +119,7 @@ namespace BAIby.Presentation
             houseDock.offsetMax = new Vector2(houseDock.offsetMax.x, metrics.Tile + SheetChrome);
             houseTiles.gameObject.SetActive(!empty);
             houseEmpty.gameObject.SetActive(empty);
+            houseEmpty.text = HousePetOut() == null ? "Lots of room, and nobody here yet!" : "Nobody is home just now";
             houseAdopt.gameObject.SetActive(empty && household != null && household.CanAdoptPet);
             if (!empty)
             {
@@ -125,6 +131,16 @@ namespace BAIby.Presentation
 
             // (the safe area may start above the screen's edge)
             houseDockTop = metrics.Tile + SheetChrome - 24 + safeArea.anchorMin.y * ((RectTransform)safeArea.parent).rect.height;
+        }
+
+        // The pet of the house that is on a trip, if one is.
+        private HouseholdCompanion HousePetOut()
+        {
+            if (household != null)
+                foreach (var companion in household.Companions)
+                    if (companion.PetState != null && BigHouse.Welcomes(companion.PetState.Species) && PetIsOut(companion.Slot))
+                        return companion;
+            return null;
         }
 
         private void UpdateBigHouse()
@@ -153,7 +169,7 @@ namespace BAIby.Presentation
                     names.Add(companion.Name);
                 }
 
-            age.text = pets.Count == 0 ? "Room for six pets"
+            age.text = pets.Count == 0 ? HousePetOut() is HouseholdCompanion away ? away.Name + " is out exploring" : "Room for six pets"
                 : house.Now == HouseTime.Dinner ? "Dinner time"
                 : house.Now == HouseTime.Play ? "Catch the ball!"
                 : house.Now == HouseTime.Nap ? house.AllAsleep ? "Shh, all asleep" : "Off to bed"
@@ -235,8 +251,7 @@ namespace BAIby.Presentation
             var answers = new Dictionary<int, HouseAnswer>();
             var full = new List<string>();
             var not = new List<string>();
-            var joined = 0;
-            var news = new List<(string, string, float)>();
+            var joined = new List<Species>();
             Exception failure = null;
             foreach (var companion in pets)
             {
@@ -249,14 +264,14 @@ namespace BAIby.Presentation
                     else if (outcome.Answer == HouseAnswer.Refused)
                         not.Add(companion.Name);
                     else
-                        joined++;
+                        joined.Add(companion.PetState.Species);
+                    // What an earlier call still has to tell stays before it: each is said only once.
                     if (outcome.CompletedCareDay)
-                        news.Add(($"That’s a full day of care for {companion.Name}!", "Star", 4));
+                        houseNews.Enqueue(($"That’s a full day of care for {companion.Name}!", "Star", 4));
                     if (!household.UnlockEarnedBreeds)
                         foreach (var breed in outcome.UnlockedBreeds)
-                            news.Add(($"New breed to adopt: {BreedName(breed)}!", "Paw", 5));
-                    if (outcome.Answer == HouseAnswer.Joined)
-                        MeetHouseWant(companion, time, news);
+                            houseNews.Enqueue(($"New breed to adopt: {BreedName(breed)}!", "Paw", 5));
+                    MeetHouseWant(companion, outcome.Given);
                 }
                 catch (Exception error)
                 {
@@ -268,33 +283,32 @@ namespace BAIby.Presentation
             house.Call(time, answers);
             house.Refresh(household.HousePets);
             Sfx(time == HouseTime.Play ? "giggle" : "chime", time == HouseTime.Nap ? 0.5f : 0.9f);
-            if (joined > 0 && time != HouseTime.Nap)
-                PetVoice(pets[UnityEngine.Random.Range(0, pets.Count)].PetState.Species);
+            if (joined.Count > 0 && time != HouseTime.Nap)
+                PetVoice(joined[UnityEngine.Random.Range(0, joined.Count)]);
             TellHouse();
+            // The others had their care all the same, so its news follows what went wrong too.
+            houseProgressWaits = true;
             if (failure != null)
             {
-                houseNews.Clear();
                 ReportFailure(failure, "This care couldn't be saved. Please try again.");
+                houseNewsAt = Time.unscaledTime + 6.2f;
                 return;
             }
 
-            ShowTopHint(HouseWords(time, pets.Count, joined, full, not), time == HouseTime.Dinner ? "Bell" : time == HouseTime.Play ? "Ball" : "Moon", 4);
-            houseNews.Clear();
-            foreach (var line in news)
-                houseNews.Enqueue(line);
-            houseProgressWaits = true;
+            ShowTopHint(HouseWords(time, pets.Count, joined.Count, full, not),
+                time == HouseTime.Dinner ? "Bell" : time == HouseTime.Play ? "Ball" : "Moon", 4);
             houseNewsAt = Time.unscaledTime + 4.2f;
         }
 
         // A wish of its own that this was: the pet brings its present here too.
-        private void MeetHouseWant(HouseholdCompanion companion, HouseTime time, List<(string, string, float)> news)
+        private void MeetHouseWant(HouseholdCompanion companion, IReadOnlyList<PetVerb> given)
         {
-            foreach (var verb in BigHouse.CareAt(time, companion.PetState.Species))
+            foreach (var verb in given)
             {
                 try
                 {
                     if (household.MeetPetWant(companion.Slot, verb, out var gift) && gift != PetGift.None)
-                        news.Add(($"{companion.Name} brought you a present: {PetWants.GiftName(gift)}!", "Present", 5));
+                        houseNews.Enqueue(($"{companion.Name} brought you a present: {PetWants.GiftName(gift)}!", "Present", 5));
                 }
                 catch (Exception error)
                 {
@@ -308,7 +322,7 @@ namespace BAIby.Presentation
             switch (time)
             {
                 case HouseTime.Dinner:
-                    if (joined == 0 && full.Count > 0)
+                    if (joined == 0 && full.Count > 0 && not.Count == 0)
                         return full.Count == 1 ? $"{full[0]} is still full." : "Everyone is still full, and came to say hello!";
                     if (not.Count > 0)
                         return $"Dinner time! {Names(not)} would rather not.";

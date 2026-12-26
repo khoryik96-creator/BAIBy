@@ -16,6 +16,7 @@ static class BigHouseChecks
         Places();
         WhoLivesThere();
         Dinner();
+        OnlyWhatWasGiven();
         PlayAndNap();
         EverySpeciesHasItsCare();
         Console.WriteLine("Big House checks passed.");
@@ -52,6 +53,12 @@ static class BigHouseChecks
         Ensure(HouseholdRules.CapacityFor(new FakeEntitlements(ProductIds.BigHouse, ProductIds.HomeRooms2)) == 8, "and no more with More rooms");
         var offer = PremiumCatalog.Find(PetCatalog.Default, ProductIds.BigHouse);
         Ensure(offer != null && offer.Billing == ShopBilling.Once && offer.Shelf == ShopShelf.Rooms, "it is bought once, on the Rooms shelf");
+        var rooms = PremiumCatalog.Find(PetCatalog.Default, ProductIds.HomeRooms2);
+        var owner = new FakeEntitlements(ProductIds.BigHouse);
+        Ensure(PremiumCatalog.Ownership(owner, rooms, PetCatalog.Default) == ShopOwnership.Included &&
+               PremiumCatalog.IncludedIn(owner, rooms, PetCatalog.Default).ProductId == ProductIds.BigHouse, "More rooms is not sold on top of it");
+        Ensure(PremiumCatalog.Ownership(new FakeEntitlements(ProductIds.HomeRooms2), offer, PetCatalog.Default) == ShopOwnership.NotOwned,
+            "and More rooms does not hold the Big House");
 
         var without = new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
             TimeSpan.FromDays(12)), Pets, new MemoryHouseholdStore(), () => Morning, NoEntitlements.Instance);
@@ -105,6 +112,23 @@ static class BigHouseChecks
             var outcome = home.Session.CareInHouse(pet.Slot, HouseTime.Dinner);
             Ensure(outcome.Answer == HouseAnswer.NoNeed && home.Store.SlotStore(pet.Slot).Writes == writes, pet.PetState.Species + " is full, so nothing happens");
         }
+    }
+
+    // What a pet had plenty of was not given, so it meets no want of its own.
+    private static void OnlyWhatWasGiven()
+    {
+        var home = new Home(Species.Rabbit);
+        home.Now = Morning.AddHours(6);
+        home.Session.ApplyPetCare(2, PetVerb.Hay);
+        Ensure(home.Session.CareInHouse(2, HouseTime.Dinner).Given.SequenceEqual(new[] { PetVerb.Greens }), "a full rack: only the greens are given");
+        while (!Pets.IsFull(home.Session.PreviewPetState(2)))
+            home.Session.ApplyPetCare(2, PetVerb.Greens);
+        home.Now = home.Now.AddHours(3);
+        while (!Pets.IsFull(home.Session.PreviewPetState(2)))
+            home.Session.ApplyPetCare(2, PetVerb.Greens);
+        Ensure(home.Session.CareInHouse(2, HouseTime.Dinner).Given.SequenceEqual(new[] { PetVerb.Hay }), "a full tummy: only the hay is given");
+        Ensure(home.Session.CareInHouse(2, HouseTime.Dinner).Given.Count == 0, "and plenty of both: nothing is");
+        Ensure(home.Session.CareInHouse(2, HouseTime.Nap).Given.Count == 0, "a rabbit's nap is no care");
     }
 
     private static void PlayAndNap()
