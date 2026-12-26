@@ -395,6 +395,12 @@ namespace BAIby.Presentation
                         Onesie(offer.Outfits.Count > 0 ? offer.Outfits[0] : Outfit.Sage, 0.5f, 0.46f, 0.76f);
                         Sticker("Medal", big ? 0.66f : 0.76f, 0.66f, 0.42f);
                         break;
+                    case ShopArt.House:
+                        View(PackedPictures.Load("House/Card"), 0, 1, new Vector2(0.52f, 0.5f));
+                        Pet(PetBreed.Corgi, PetAccessory.None, Outfit.Sage, 0.3f, 0.5f, 0.3f);
+                        Pet(PetBreed.DomesticShorthair, PetAccessory.None, Outfit.Sage, 0.52f, 0.54f, 0.3f);
+                        Pet(PetBreed.HollandLop, PetAccessory.None, Outfit.Sage, 0.73f, 0.46f, 0.3f);
+                        break;
                     case ShopArt.Slots:
                         Sticker("House", 0.5f, 0.52f, 0.84f);
                         break;
@@ -500,6 +506,13 @@ namespace BAIby.Presentation
             // A room's painting, cut to the card; several stand side by side.
             private void Room(NurseryTheme theme, int index, int count, bool big)
             {
+                // The small picture cards suit a shelf; a sheet needs the painting itself.
+                View(big ? PackedPictures.Room(theme) : ThemeCard(theme), index, count, new Vector2(0.5f, big ? 0.62f : 0.5f));
+            }
+
+            // A picture that fills the card, or its share of it, showing most of what is round the focus.
+            private void View(Sprite sprite, int index, int count, Vector2 focus)
+            {
                 if (roomsUsed == rooms.Count)
                 {
                     var box = Box("Room " + roomsUsed, roomLayer, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -509,15 +522,14 @@ namespace BAIby.Presentation
 
                 var (picture, shape) = rooms[roomsUsed++];
                 picture.gameObject.SetActive(true);
-                // The small picture cards suit a shelf; a sheet needs the painting itself.
-                picture.sprite = big ? PackedPictures.Room(theme) : ThemeCard(theme);
+                picture.sprite = sprite;
                 picture.enabled = picture.sprite != null;
                 var rect = picture.rectTransform;
                 rect.anchorMin = new Vector2(index / (float)count, 0);
                 rect.anchorMax = new Vector2((index + 1f) / count, 1);
                 rect.offsetMin = new Vector2(index == 0 ? 0 : 4, 0);
                 rect.offsetMax = new Vector2(index == count - 1 ? 0 : -4, 0);
-                shape.Set(corner, new Vector2(0.5f, big ? 0.62f : 0.5f));
+                shape.Set(corner, focus);
             }
 
             private Image Next(Vector2 anchor)

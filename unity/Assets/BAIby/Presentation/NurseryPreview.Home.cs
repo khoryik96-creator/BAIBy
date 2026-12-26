@@ -13,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -161,11 +161,12 @@ namespace BAIby.Presentation
             var newHome = household == null || household.Companions.Count == 0;
             logo.Root.gameObject.SetActive(choosing && newHome);
             header.SetActive(view == HouseholdView.Nursery || choosing && !newHome || view == HouseholdView.PetAdoption ||
-                view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.HomeReady);
+                view == HouseholdView.PetRoom || view == HouseholdView.Rescue || view == HouseholdView.HomeReady ||
+                view == HouseholdView.BigHouse);
             welcome.SetActive(view == HouseholdView.Adoption);
             backToHome.gameObject.SetActive(view == HouseholdView.Adoption && household != null &&
                 household.Companions.Count > 0);
-            if (IsPage(view))
+            if (IsPage(view) || view == HouseholdView.BigHouse)
                 pageBehind = view;
             else if (!IsSheet(view))
                 pageBehind = HouseholdView.Nursery;
@@ -184,6 +185,7 @@ namespace BAIby.Presentation
             if (!nurseryShown)
                 HideHealthChip();
             ApplyPetViews();
+            ApplyBigHouse();
         }
 
         private void UpdateHouseholdChips(bool visible)
@@ -725,6 +727,12 @@ namespace BAIby.Presentation
                 }
 
                 Button first = null;
+                if (household.HasBigHouse)
+                {
+                    first = game.HouseCard(cards, y);
+                    y += HouseCardHeight + Px(5) + Gap;
+                }
+
                 for (var i = 0; i < awake.Count; i += 2)
                 {
                     var button = FamilyCard(household, awake.GetRange(i, Math.Min(2, awake.Count - i)), y);

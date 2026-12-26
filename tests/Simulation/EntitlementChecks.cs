@@ -39,6 +39,7 @@ static class EntitlementChecks
         var pets = new PetSimulation();
         var products = DeveloperUnlocks.Products(pets.Catalog);
         Equal(true, products.Contains(ProductIds.HomeRooms2), "developer mode grants the extra rooms");
+        Equal(true, products.Contains(ProductIds.BigHouse), "developer mode grants the Big House");
         Equal(true, products.Contains("breed.dog.corgi"), "developer mode grants premium breeds such as the Corgi");
         Equal(true, products.Contains("breed.cat.bengal"), "developer mode grants the premium cats");
         foreach (var helper in new[] { "helper.feeder", "helper.play", "helper.tidy", "helper.set" })
@@ -67,7 +68,7 @@ static class EntitlementChecks
             owned.Grant(product);
         Equal(true, household.CanAdoptBreed(PetBreed.Tabby), "developer mode opens earned breeds");
         Equal(true, household.CanAdoptBreed(PetBreed.Bengal), "developer mode opens premium breeds");
-        Equal(HouseholdRules.FreeCompanions + 2, household.Capacity, "developer mode opens the extra rooms");
+        Equal(HouseholdRules.PhysicalSlots, household.Capacity, "developer mode opens every place, the Big House's included");
         Equal(new HelperSettings(true, true, true, true), household.Helpers, "developer mode turns every helper on, rest included");
         Equal(progress.FullCareDays, household.ProgressFor(Species.Cat).FullCareDays, "real progress is untouched");
         Equal(progress.HighestBond, household.ProgressFor(Species.Cat).HighestBond, "real Bond progress is untouched");

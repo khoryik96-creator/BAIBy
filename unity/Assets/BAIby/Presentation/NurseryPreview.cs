@@ -82,6 +82,7 @@ namespace BAIby.Presentation
             premiumPanel.Tick();
             UpdateWish();
             UpdateTrips();
+            UpdateBigHouse();
             if (Input.GetKeyDown(KeyCode.Escape) && !CloseGoalOverlays())
                 GoBack();
 
@@ -99,6 +100,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Settings:
                 case HouseholdView.Journal:
                 case HouseholdView.Wake:
+                case HouseholdView.BigHouse:
                     ShowHome();
                     break;
                 case HouseholdView.Goals:
@@ -269,6 +271,9 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Trip:
                     RefreshTrips();
+                    break;
+                case HouseholdView.BigHouse:
+                    RefreshBigHouse();
                     break;
                 case HouseholdView.Badges:
                     ShowBadges();
@@ -680,6 +685,7 @@ namespace BAIby.Presentation
             BuildHealth(panel);
             BuildTalk();
             BuildRoutine();
+            BuildBigHouse();
             BuildHome();
             controls.SetActive(false);
             SettleText(canvas.transform);

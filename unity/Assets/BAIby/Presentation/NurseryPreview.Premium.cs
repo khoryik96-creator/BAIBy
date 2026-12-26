@@ -144,8 +144,8 @@ namespace BAIby.Presentation
             premiumPanel.Refresh(Owned);
             offerSheet.Show(offer, Owned, catalog, playtest);
             offerSheet.Feedback.text = adding ? $"{offer.Title} added for testing. No money involved."
-                : offer.ProductId == ProductIds.HomeRooms2 && household.HasResting
-                    ? "More rooms removed. Little ones beyond the free rooms are resting."
+                : (offer.ProductId == ProductIds.HomeRooms2 || offer.ProductId == ProductIds.BigHouse) && household.HasResting
+                    ? $"{offer.Title} removed. Little ones beyond the free rooms are resting."
                     : $"{offer.Title} removed.";
         }
 

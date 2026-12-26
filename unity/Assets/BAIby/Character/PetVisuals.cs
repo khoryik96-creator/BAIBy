@@ -1341,10 +1341,11 @@ namespace BAIby.Character
         // has none).
         internal CatWalk Motion => catWalk;
 
-        internal static CatWalk.Entry MotionOf(PetAppearance appearance, PetCatalog catalog, PetStage stage)
+        internal static CatWalk.Entry MotionOf(PetAppearance appearance, PetCatalog catalog, PetStage stage,
+            CoatState fur = CoatState.Neat)
         {
             var key = Look.Of(appearance, catalog, stage);
-            return CatWalk.EntryOf(key.Species, key.Breed, key.Coat, stage, CoatState.Neat);
+            return CatWalk.EntryOf(key.Species, key.Breed, key.Coat, stage, fur);
         }
 
         // The tank's castle, for the card that puts it there; null outside a fish's room.
