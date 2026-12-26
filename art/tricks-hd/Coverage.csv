@@ -44,7 +44,7 @@ cat,DomesticShorthair/Gray,Grown,Overgrown,Pending,0
 cat,DomesticShorthair/White,Young,Overgrown,Pending,0
 cat,DomesticShorthair/White,Grown,Overgrown,Pending,0
 cat,Calico/Cream,Young,Neat,Pending,0
-cat,Calico/Cream,Grown,Neat,Pending,0
+cat,Calico/Cream,Grown,Neat,Illustrated,6
 cat,Calico/Tricolor,Young,Neat,Pending,0
 cat,Calico/Tricolor,Grown,Neat,Illustrated,6
 cat,Neighborhood/Bean,Young,Neat,Pending,0
@@ -56,7 +56,7 @@ cat,Neighborhood/Marble,Grown,Neat,Illustrated,6
 cat,Neighborhood/Noodle,Young,Neat,Pending,0
 cat,Neighborhood/Noodle,Grown,Neat,Illustrated,6
 cat,Neighborhood/Pipit,Young,Neat,Pending,0
-cat,Neighborhood/Pipit,Grown,Neat,Pending,0
+cat,Neighborhood/Pipit,Grown,Neat,Illustrated,6
 cat,Neighborhood/Socks,Young,Neat,Pending,0
 cat,Neighborhood/Socks,Grown,Neat,Pending,0
 cat,Neighborhood/Soot,Young,Neat,Pending,0
@@ -286,11 +286,11 @@ dog,Golden/Red,Grown,Neat,Illustrated,6
 dog,Shiba/Black,Young,Neat,Pending,0
 dog,Shiba/Black,Grown,Neat,Illustrated,6
 dog,Shiba/Cream,Young,Neat,Pending,0
-dog,Shiba/Cream,Grown,Neat,Pending,0
+dog,Shiba/Cream,Grown,Neat,Illustrated,6
 dog,Shiba/Red,Young,Neat,Pending,0
 dog,Shiba/Red,Grown,Neat,Illustrated,6
 dog,Shiba/Sable,Young,Neat,Pending,0
-dog,Shiba/Sable,Grown,Neat,Pending,0
+dog,Shiba/Sable,Grown,Neat,Illustrated,6
 dog,Beagle/Tan,Young,Fluffy,Pending,0
 dog,Beagle/Tan,Grown,Fluffy,Pending,0
 dog,Beagle/Tricolor,Young,Fluffy,Pending,0

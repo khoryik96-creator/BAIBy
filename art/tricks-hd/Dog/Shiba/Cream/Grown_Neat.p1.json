@@ -1,0 +1,74 @@
+{
+  "page": 1,
+  "file": "Dog/Shiba/Cream/Grown_Neat.p1.png",
+  "width": 242,
+  "height": 1998,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 2,
+      "y": 658,
+      "w": 224,
+      "h": 329,
+      "offsetX": 227,
+      "offsetY": 98
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 1690,
+      "w": 202,
+      "h": 306,
+      "offsetX": 239,
+      "offsetY": 121
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 238,
+      "h": 325,
+      "offsetX": 219,
+      "offsetY": 102
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 2,
+      "y": 331,
+      "w": 233,
+      "h": 323,
+      "offsetX": 219,
+      "offsetY": 104
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 2,
+      "y": 991,
+      "w": 224,
+      "h": 328,
+      "offsetX": 227,
+      "offsetY": 100
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 2,
+      "y": 1323,
+      "w": 211,
+      "h": 363,
+      "offsetX": 247,
+      "offsetY": 64
+    }
+  ]
+}

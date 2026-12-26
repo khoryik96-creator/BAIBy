@@ -1,0 +1,96 @@
+{
+  "page": 1,
+  "file": "Dog/Shiba/Sable/Grown_Neat.p1.png",
+  "width": 1986,
+  "height": 337,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 756,
+      "y": 2,
+      "w": 246,
+      "h": 323,
+      "offsetX": 202,
+      "offsetY": 104
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1006,
+      "y": 2,
+      "w": 273,
+      "h": 295,
+      "offsetX": 198,
+      "offsetY": 131
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 1283,
+      "y": 2,
+      "w": 252,
+      "h": 306,
+      "offsetX": 214,
+      "offsetY": 121
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1796,
+      "y": 2,
+      "w": 188,
+      "h": 308,
+      "offsetX": 246,
+      "offsetY": 119
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 1539,
+      "y": 2,
+      "w": 253,
+      "h": 304,
+      "offsetX": 214,
+      "offsetY": 123
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 501,
+      "y": 2,
+      "w": 251,
+      "h": 320,
+      "offsetX": 197,
+      "offsetY": 106
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 252,
+      "h": 321,
+      "offsetX": 196,
+      "offsetY": 106
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 258,
+      "y": 2,
+      "w": 239,
+      "h": 333,
+      "offsetX": 215,
+      "offsetY": 95
+    }
+  ]
+}

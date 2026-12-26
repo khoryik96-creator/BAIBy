@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Cream Calico and Cream Shiba](CreamCalico-CreamShiba.mp4) · [Pipit and Sable Shiba](Pipit-SableShiba.mp4)
+
+![HD portraits and new trick poses](Tricks54.jpg)
+
 [Marble and Cream Golden Retriever](Marble-CreamGolden.mp4) · [Noodle and Red Golden Retriever](Noodle-RedGolden.mp4)
 
 ![HD portraits and new trick poses](Tricks50.jpg)
@@ -42,10 +46,14 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 50 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 54 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Cream Calico | Calico/Cream | 19.5 MiB |
+| Cream Shiba | Shiba/Cream | 17.1 MiB |
+| Pipit | Neighborhood/Pipit | 17.8 MiB |
+| Sable Shiba | Shiba/Sable | 18.4 MiB |
 | Marble | Neighborhood/Marble | 17.3 MiB |
 | Cream Golden Retriever | Golden/Cream | 22.4 MiB |
 | Noodle | Neighborhood/Noodle | 19.9 MiB |
