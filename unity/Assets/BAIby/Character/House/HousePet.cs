@@ -43,6 +43,7 @@ namespace BAIby.Character
         private Idle idle = Idle.Sit;
         private float idleTime, idleFor = 2;
         private bool strolling;
+        private bool offFirst;
         // Has caught up with what it chases; it sets off again once that is a few steps away.
         private bool settling;
         private float actTime;
@@ -159,6 +160,8 @@ namespace BAIby.Character
 
             if (mode == Mode.Roam)
                 return;
+            // After a photo they stand close together: a walk comes before anything else.
+            offFirst = act == HouseAct.Pose;
             Begin(mode == Mode.Stay && act == HouseAct.Sleep ? Idle.Stretch : Idle.Sit, after + Seconds(.5f, 2.5f));
         }
 
@@ -362,10 +365,10 @@ namespace BAIby.Character
         {
             if (idle != Idle.Doze || !Drowsy)
             {
-                if (!strolling && random.NextDouble() < (Drowsy ? .25 : .62))
+                if (!strolling && (offFirst || random.NextDouble() < (Drowsy ? .25 : .62)))
                 {
                     var floor = HousePlan.Floor;
-                    for (var tries = 0; tries < 6; tries++)
+                    for (var tries = offFirst ? -18 : 0; tries < 6; tries++)
                     {
                         // Two in three stay about the middle, where a phone looks.
                         var middle = random.NextDouble() < .66;
@@ -377,6 +380,7 @@ namespace BAIby.Character
                             (IsFree == null || IsFree(this, spot)))
                         {
                             strolling = true;
+                            offFirst = false;
                             return;
                         }
                     }
