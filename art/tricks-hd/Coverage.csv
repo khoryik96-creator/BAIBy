@@ -68,7 +68,7 @@ cat,Siamese/Blue,Grown,Neat,Pending,0
 cat,Siamese/Lilac,Young,Neat,Pending,0
 cat,Siamese/Lilac,Grown,Neat,Pending,0
 cat,Siamese/Seal,Young,Neat,Pending,0
-cat,Siamese/Seal,Grown,Neat,Pending,0
+cat,Siamese/Seal,Grown,Neat,Illustrated,6
 cat,Tabby/Brown,Young,Neat,Pending,0
 cat,Tabby/Brown,Grown,Neat,Pending,0
 cat,Tabby/Ginger,Young,Neat,Pending,0
@@ -76,7 +76,7 @@ cat,Tabby/Ginger,Grown,Neat,Pending,0
 cat,Tabby/Silver,Young,Neat,Pending,0
 cat,Tabby/Silver,Grown,Neat,Pending,0
 cat,Tuxedo/Black,Young,Neat,Pending,0
-cat,Tuxedo/Black,Grown,Neat,Pending,0
+cat,Tuxedo/Black,Grown,Neat,Illustrated,6
 cat,Tuxedo/Gray,Young,Neat,Pending,0
 cat,Tuxedo/Gray,Grown,Neat,Pending,0
 cat,Calico/Cream,Young,Fluffy,Pending,0
@@ -140,7 +140,7 @@ cat,Ragdoll/Blue,Grown,Neat,Pending,0
 cat,Ragdoll/Lilac,Young,Neat,Pending,0
 cat,Ragdoll/Lilac,Grown,Neat,Pending,0
 cat,Ragdoll/Seal,Young,Neat,Pending,0
-cat,Ragdoll/Seal,Grown,Neat,Pending,0
+cat,Ragdoll/Seal,Grown,Neat,Illustrated,6
 cat,RussianBlue/Blue,Young,Neat,Pending,0
 cat,RussianBlue/Blue,Grown,Neat,Pending,0
 cat,Sphynx/Black,Young,Neat,Pending,0
@@ -364,9 +364,9 @@ dog,Dachshund/Chocolate,Grown,Neat,Pending,0
 dog,Dachshund/Red,Young,Neat,Pending,0
 dog,Dachshund/Red,Grown,Neat,Pending,0
 dog,Dalmatian/White,Young,Neat,Pending,0
-dog,Dalmatian/White,Grown,Neat,Pending,0
+dog,Dalmatian/White,Grown,Neat,Illustrated,6
 dog,Husky/Black,Young,Neat,Pending,0
-dog,Husky/Black,Grown,Neat,Pending,0
+dog,Husky/Black,Grown,Neat,Illustrated,6
 dog,Husky/Gray,Young,Neat,Pending,0
 dog,Husky/Gray,Grown,Neat,Pending,0
 dog,Husky/Red,Young,Neat,Pending,0
@@ -388,7 +388,7 @@ dog,Poodle/White,Grown,Neat,Pending,0
 dog,Samoyed/Cream,Young,Neat,Pending,0
 dog,Samoyed/Cream,Grown,Neat,Pending,0
 dog,Samoyed/White,Young,Neat,Pending,0
-dog,Samoyed/White,Grown,Neat,Pending,0
+dog,Samoyed/White,Grown,Neat,Illustrated,6
 dog,BorderCollie/Black,Young,Fluffy,Pending,0
 dog,BorderCollie/Black,Grown,Fluffy,Pending,0
 dog,BorderCollie/Blue,Young,Fluffy,Pending,0

@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Cat/Siamese/Seal/Neat/Grown.p1.png",
+  "width": 661,
+  "height": 380,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 531,
+      "y": 2,
+      "w": 128,
+      "h": 376,
+      "offsetX": 276,
+      "offsetY": 52
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 25,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 172,
+      "h": 363,
+      "offsetX": 256,
+      "offsetY": 64
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 178,
+      "y": 2,
+      "w": 173,
+      "h": 359,
+      "offsetX": 255,
+      "offsetY": 68
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 355,
+      "y": 2,
+      "w": 172,
+      "h": 359,
+      "offsetX": 255,
+      "offsetY": 68
+    }
+  ]
+}

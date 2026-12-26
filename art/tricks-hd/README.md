@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Seal Siamese and black Husky](Siamese-Husky.mp4) · [Black Tuxedo and Dalmatian](Tuxedo-Dalmatian.mp4) · [Seal Ragdoll and white Samoyed](Ragdoll-Samoyed.mp4)
+
+![HD portraits and new trick poses](MoreTricks.jpg)
+
 [White Persian and fawn French Bulldog](Persian-Frenchie.mp4) · [Brown Norwegian Forest Cat and red Pekingese](Forest-Peke.mp4) · [Tricolor Calico and gold and white Shih Tzu](Calico-ShihTzu.mp4)
 
 ![HD portraits and new trick poses](NewBreeds.jpg)
@@ -22,10 +26,16 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 20 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 26 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Seal Siamese | Siamese/Seal | 16.5 MiB |
+| Black Husky | Husky/Black | 23.7 MiB |
+| Black Tuxedo | Tuxedo/Black | 18.4 MiB |
+| Dalmatian | Dalmatian/White | 24.2 MiB |
+| Seal Ragdoll | Ragdoll/Seal | 22.6 MiB |
+| White Samoyed | Samoyed/White | 22.1 MiB |
 | White Persian | Persian/White | 23.4 MiB |
 | Fawn French Bulldog | FrenchBulldog/Fawn | 19.7 MiB |
 | Brown Norwegian Forest | NorwegianForestCat/Brown | 23.7 MiB |
