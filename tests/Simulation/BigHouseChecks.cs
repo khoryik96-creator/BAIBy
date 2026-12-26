@@ -1,0 +1,191 @@
+using System;
+using System.Linq;
+using BAIby.Application;
+using BAIby.Simulation;
+using BAIby.Simulation.Pets;
+
+// The Big House (home.bighouse): a place for eight little ones, six pets and no fish in the room, and dinner, play and nap
+// time for everyone by the same rules as in each pet's own room.
+static class BigHouseChecks
+{
+    private static readonly DateTimeOffset Morning = new DateTimeOffset(2026, 6, 10, 9, 0, 0, TimeSpan.Zero);
+    private static readonly PetSimulation Pets = new PetSimulation();
+
+    public static void Run()
+    {
+        Places();
+        WhoLivesThere();
+        Dinner();
+        OnlyWhatWasGiven();
+        PlayAndNap();
+        EverySpeciesHasItsCare();
+        Console.WriteLine("Big House checks passed.");
+    }
+
+    private static PetAppearance Look(Species species)
+    {
+        var breed = Pets.Catalog.BreedsOf(species).First(one => one.Unlock == BreedUnlock.Free && one.AvailableNow);
+        return new PetAppearance(breed.Breed, breed.DefaultCoat, null, PetAccessory.None, Outfit.Sage);
+    }
+
+    private sealed class Home
+    {
+        public DateTimeOffset Now = Morning;
+        public readonly MemoryHouseholdStore Store = new MemoryHouseholdStore();
+        public readonly FakeEntitlements Owned = new FakeEntitlements(ProductIds.BigHouse);
+        public readonly HouseholdSession Session;
+
+        public Home(params Species[] species)
+        {
+            Session = new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
+                TimeSpan.FromDays(12)), Pets, Store, () => Now, Owned);
+            foreach (var one in species)
+                Session.AdoptPet("Pet" + Session.Companions.Count, Look(one));
+        }
+
+        public PetState Pet(int slot) => Session.Companions.Single(companion => companion.Slot == slot).PetState;
+    }
+
+    private static void Places()
+    {
+        Ensure(ProductIds.BigHouse == "home.bighouse" && ProductIds.IsKnownFamily(ProductIds.BigHouse), "its product ID is stable");
+        Ensure(HouseholdRules.CapacityFor(new FakeEntitlements(ProductIds.BigHouse)) == 8, "it has a place for eight");
+        Ensure(HouseholdRules.CapacityFor(new FakeEntitlements(ProductIds.BigHouse, ProductIds.HomeRooms2)) == 8, "and no more with More rooms");
+        var offer = PremiumCatalog.Find(PetCatalog.Default, ProductIds.BigHouse);
+        Ensure(offer != null && offer.Billing == ShopBilling.Once && offer.Shelf == ShopShelf.Rooms, "it is bought once, on the Rooms shelf");
+        var rooms = PremiumCatalog.Find(PetCatalog.Default, ProductIds.HomeRooms2);
+        var owner = new FakeEntitlements(ProductIds.BigHouse);
+        Ensure(PremiumCatalog.Ownership(owner, rooms, PetCatalog.Default) == ShopOwnership.Included &&
+               PremiumCatalog.IncludedIn(owner, rooms, PetCatalog.Default).ProductId == ProductIds.BigHouse, "More rooms is not sold on top of it");
+        Ensure(PremiumCatalog.Ownership(new FakeEntitlements(ProductIds.HomeRooms2), offer, PetCatalog.Default) == ShopOwnership.NotOwned,
+            "and More rooms does not hold the Big House");
+
+        var without = new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
+            TimeSpan.FromDays(12)), Pets, new MemoryHouseholdStore(), () => Morning, NoEntitlements.Instance);
+        Ensure(!without.HasBigHouse, "nobody has it to begin with");
+
+        // A refund: the pets beyond the free rooms rest, and nobody is lost.
+        var home = new Home(Species.Cat, Species.Dog, Species.Rabbit, Species.Hamster);
+        Ensure(home.Session.HasBigHouse && !home.Session.HasResting, "four pets and no More rooms");
+        home.Owned.Revoke(ProductIds.BigHouse);
+        Ensure(!home.Session.HasBigHouse && home.Session.HasResting && home.Session.Companions.Count == 4, "after a refund two rest");
+        home.Owned.Grant(ProductIds.BigHouse);
+        Ensure(!home.Session.HasResting, "and a restore wakes them");
+    }
+
+    private static void WhoLivesThere()
+    {
+        var home = new Home(Species.Cat, Species.Fish, Species.Dog, Species.Rabbit, Species.Hamster, Species.Cat, Species.Dog);
+        home.Session.Adopt("Mia");
+        Ensure(home.Session.Companions.Count == 8 && home.Session.IsFull, "a baby, a fish and six pets fill the home");
+        Ensure(home.Session.HousePets.Count == BigHouse.Places && home.Session.HousePets.All(pet => pet.PetState.Species != Species.Fish),
+            "the six pets are in the room, without the fish and the baby");
+        Throws<InvalidOperationException>(() => home.Session.CareInHouse(home.Session.Companions[1].Slot, HouseTime.Dinner), "a fish stays in its tank");
+        Throws<InvalidOperationException>(() => home.Session.CareInHouse(1, HouseTime.Dinner), "a baby is no pet");
+
+        var many = new Home(Enumerable.Repeat(Species.Cat, 7).ToArray());
+        Ensure(many.Session.HousePets.Select(pet => pet.Slot).SequenceEqual(new[] { 2, 3, 4, 5, 6, 7 }), "a seventh pet keeps to its own room");
+        many.Owned.Revoke(ProductIds.BigHouse);
+        Ensure(many.Session.HousePets.Count == 2, "a resting pet is not in the room");
+    }
+
+    private static void Dinner()
+    {
+        var home = new Home(Species.Cat, Species.Dog, Species.Rabbit, Species.Hamster);
+        home.Now = Morning.AddHours(6);
+        foreach (var pet in home.Session.HousePets)
+        {
+            var slot = pet.Slot;
+            var meter = Pets.Catalog.Get(pet.PetState.Species).FindVerb(BigHouse.CareAt(HouseTime.Dinner, pet.PetState.Species)[0]).Effects[0].Meter;
+            var before = home.Session.PreviewPetState(slot).Meter(meter);
+            var outcome = home.Session.CareInHouse(slot, HouseTime.Dinner);
+            Ensure(outcome.Answer == HouseAnswer.Joined && home.Pet(slot).Meter(meter) > before, pet.PetState.Species + " has its dinner");
+        }
+
+        // The bell again at once, and again: nobody is overfed, and once full nothing changes at all.
+        for (var again = 0; again < 4; again++)
+            foreach (var pet in home.Session.HousePets)
+                Ensure(home.Session.CareInHouse(pet.Slot, HouseTime.Dinner).Cue != PetCue.TooFull, pet.PetState.Species + " is never overfed");
+        foreach (var pet in home.Session.HousePets)
+        {
+            var writes = home.Store.SlotStore(pet.Slot).Writes;
+            var outcome = home.Session.CareInHouse(pet.Slot, HouseTime.Dinner);
+            Ensure(outcome.Answer == HouseAnswer.NoNeed && home.Store.SlotStore(pet.Slot).Writes == writes, pet.PetState.Species + " is full, so nothing happens");
+        }
+    }
+
+    // What a pet had plenty of was not given, so it meets no want of its own.
+    private static void OnlyWhatWasGiven()
+    {
+        var home = new Home(Species.Rabbit);
+        home.Now = Morning.AddHours(6);
+        home.Session.ApplyPetCare(2, PetVerb.Hay);
+        Ensure(home.Session.CareInHouse(2, HouseTime.Dinner).Given.SequenceEqual(new[] { PetVerb.Greens }), "a full rack: only the greens are given");
+        while (!Pets.IsFull(home.Session.PreviewPetState(2)))
+            home.Session.ApplyPetCare(2, PetVerb.Greens);
+        home.Now = home.Now.AddHours(3);
+        while (!Pets.IsFull(home.Session.PreviewPetState(2)))
+            home.Session.ApplyPetCare(2, PetVerb.Greens);
+        Ensure(home.Session.CareInHouse(2, HouseTime.Dinner).Given.SequenceEqual(new[] { PetVerb.Hay }), "a full tummy: only the hay is given");
+        Ensure(home.Session.CareInHouse(2, HouseTime.Dinner).Given.Count == 0, "and plenty of both: nothing is");
+        Ensure(home.Session.CareInHouse(2, HouseTime.Nap).Given.Count == 0, "a rabbit's nap is no care");
+    }
+
+    private static void PlayAndNap()
+    {
+        // The same care as in the pet's own room, to the last digit.
+        var house = new Home(Species.Cat, Species.Dog, Species.Hamster);
+        var rooms = new Home(Species.Cat, Species.Dog, Species.Hamster);
+        house.Now = rooms.Now = Morning.AddHours(3);
+        foreach (var time in new[] { HouseTime.Play, HouseTime.Nap })
+            foreach (var pet in house.Session.HousePets)
+            {
+                var together = house.Session.CareInHouse(pet.Slot, time);
+                var cue = PetCue.Content;
+                foreach (var verb in BigHouse.CareAt(time, pet.PetState.Species))
+                    cue = rooms.Session.ApplyPetCare(pet.Slot, verb).Cue;
+                Ensure(together.Cue == cue && PetSaveCodec.Encode(house.Pet(pet.Slot)) == PetSaveCodec.Encode(rooms.Pet(pet.Slot)),
+                    $"{pet.PetState.Species}: {time} is the care of its own room");
+            }
+
+        // A rabbit has no nap to give: it lies down with the others, and nothing is saved.
+        var rabbit = new Home(Species.Rabbit);
+        var writes = rabbit.Store.SlotStore(2).Writes;
+        Ensure(rabbit.Session.CareInHouse(2, HouseTime.Nap).Answer == HouseAnswer.Joined && rabbit.Store.SlotStore(2).Writes == writes,
+            "a rabbit simply lies down");
+    }
+
+    private static void EverySpeciesHasItsCare()
+    {
+        foreach (Species species in Enum.GetValues(typeof(Species)))
+            foreach (HouseTime time in Enum.GetValues(typeof(HouseTime)))
+            {
+                var verbs = BigHouse.CareAt(time, species);
+                Ensure(species != Species.Fish || verbs.Count == 0, "a fish has nothing to do there");
+                foreach (var verb in verbs)
+                    Ensure(Pets.Catalog.Get(species).FindVerb(verb) != null, $"{species}: {verb} is one of its cares");
+                if (species != Species.Fish && time != HouseTime.Nap)
+                    Ensure(verbs.Count > 0, $"{species}: {time} is for everyone");
+            }
+    }
+
+    private static void Ensure(bool condition, string description)
+    {
+        if (!condition)
+            throw new InvalidOperationException("Big House: " + description);
+    }
+
+    private static void Throws<TException>(Action attempt, string description) where TException : Exception
+    {
+        try
+        {
+            attempt();
+        }
+        catch (TException)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Big House: expected " + typeof(TException).Name + ": " + description);
+    }
+}

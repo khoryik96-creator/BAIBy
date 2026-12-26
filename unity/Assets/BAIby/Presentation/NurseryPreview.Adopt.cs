@@ -327,7 +327,8 @@ namespace BAIby.Presentation
             // household's active pet, which may be another one).
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
                 view == HouseholdView.HomeReady || view == HouseholdView.Certificate;
-            var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
+            var inHouse = PageShown(HouseholdView.BigHouse);
+            var petBehindHome = !inHouse && view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)
             {
@@ -335,7 +336,8 @@ namespace BAIby.Presentation
                 nursery.SetCondition(CareMood.Content, 0);
             }
 
-            nursery.SetBabyShown(!petInRoom && !petBehindHome);
+            // Nobody stands behind the Big House: its pets are its own.
+            nursery.SetBabyShown(!petInRoom && !petBehindHome && !inHouse);
             petStage.SetShown(petInRoom || petBehindHome);
             petStage.SetOut(view == HouseholdView.PetRoom ? PetIsOut(petSlot) : !petInRoom && active != null && PetIsOut(active.Slot));
             if (petBehindHome && !petInRoom)

@@ -120,7 +120,7 @@ namespace BAIby.Presentation
                 from = wishReturn;
             else if (from == HouseholdView.Trip)
                 from = tripReturn;
-            return from == HouseholdView.Nursery || from == HouseholdView.PetRoom ? from : HouseholdView.Home;
+            return from == HouseholdView.Nursery || from == HouseholdView.PetRoom || from == HouseholdView.BigHouse ? from : HouseholdView.Home;
         }
 
         // Shows the page the view is on or lies over, its place in the menu and what waits elsewhere.

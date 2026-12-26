@@ -142,6 +142,9 @@ namespace BAIby.Presentation
                         RefreshCosmetics();
                     }
                     break;
+                case HouseholdView.BigHouse:
+                    ShowBigHouse();
+                    break;
                 case HouseholdView.Looks:
                     looksPanel.Show(Owned, playtest);
                     break;

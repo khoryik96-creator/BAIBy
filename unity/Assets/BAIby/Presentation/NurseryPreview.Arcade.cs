@@ -56,6 +56,8 @@ namespace BAIby.Presentation
                 ShowWishHome();
             else if (back == HouseholdView.PetRoom && FindCompanion(petSlot)?.PetState != null && !household.IsResting(petSlot))
                 ShowPetRoom(FindCompanion(petSlot));
+            else if (back == HouseholdView.BigHouse)
+                ShowBigHouse();
             else if (back == HouseholdView.Nursery && household?.Active != null)
                 ShowActiveCompanion();
             else

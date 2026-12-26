@@ -10,6 +10,9 @@ namespace BAIby.Application
         // "More rooms": two extra household rooms.
         public const string HomeRooms2 = "home.rooms2";
 
+        // "The Big House": one large room where up to six pets are together, and a place in the home for each (BigHouse).
+        public const string BigHouse = "home.bighouse";
+
         // Helpers (docs/monetization.md): each on its own, or the household set of all three.
         public const string HelperFeeder = "helper.feeder";
         public const string HelperPlay = "helper.play";

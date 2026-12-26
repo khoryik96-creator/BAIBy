@@ -33,6 +33,7 @@ Non-goals: babies and pets in one scene (needs paired art); death, running away 
 | --- | --- |
 | Free companions | `HouseholdRules.FreeCompanions = 2`, one tunable constant, babies and pets combined |
 | Paid unlock | One non-consumable that adds extra slots. The pack size and price tier are open; +2 is recommended. |
+| The Big House | `home.bighouse` opens all 8 slots and one wide room for up to six pets (`BigHouse.Places`; no fish, and babies keep the nursery) |
 | Physical slot range | 8, so a larger pack or free limit needs no save migration |
 | Full household on the free tier | A calm "Your home is full" card with a small "More rooms" link behind the parental gate |
 

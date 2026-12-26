@@ -253,8 +253,9 @@ namespace BAIby.Presentation
             headerCard.offsetMin = new Vector2(left, -HeaderRow);
             headerCard.offsetMax = new Vector2(starsShown ? -starsWidth - HeaderGap : 0, 0);
             // It can be pressed only where it leads somewhere, and only then stands on a lip.
-            namePlate.enabled = room;
-            Sticker(namePlate.image, 3, room ? 4 : 0);
+            var opens = room && view != HouseholdView.BigHouse;
+            namePlate.enabled = opens;
+            Sticker(namePlate.image, 3, opens ? 4 : 0);
 
             var baby = view == HouseholdView.Nursery && session?.State != null;
             var pet = view == HouseholdView.PetRoom;

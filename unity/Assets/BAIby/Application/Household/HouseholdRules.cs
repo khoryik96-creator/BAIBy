@@ -30,10 +30,14 @@ namespace BAIby.Application
         // A need below this shows as a dot on the Home chip. Matches the simulation's low-need threshold.
         public const double LowNeedThreshold = 30;
 
-        // How many companions can be awake: the free rooms plus any owned pack, never beyond the
-        // physical slots. Companions beyond this rest; the count is computed at runtime and never saved.
+        // How many companions can be awake: the free rooms plus any owned pack, or every slot with the Big House (its six
+        // pets, a baby and a fish), never beyond the physical slots. Companions beyond this rest; the count is computed at
+        // runtime and never saved.
         public static int CapacityFor(IEntitlements entitlements)
         {
+            if (entitlements != null && entitlements.Owns(ProductIds.BigHouse))
+                return PhysicalSlots;
+
             var capacity = FreeCompanions;
             if (entitlements != null && entitlements.Owns(ProductIds.HomeRooms2))
                 capacity += RoomsPerPack;

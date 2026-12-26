@@ -38,7 +38,9 @@ namespace BAIby.Character
         public const int DogColumns = 4;
         public const int Cell = 340;
         public const int CellHeight = 240;
-        private const int Floor = 27;
+        // Where the floor is in a cell, from its bottom.
+        public const int FloorLine = 27;
+        private const int Floor = FloorLine;
         public const int BaseFrames = 44;
         public const int ActionFrames = 9;
         public const int MomentFrames = 16;

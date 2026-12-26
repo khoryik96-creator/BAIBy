@@ -120,6 +120,11 @@ namespace BAIby.Presentation
                 else
                     PaintPetRoom(null, keepStatus: true);
             }
+            else if (view == HouseholdView.BigHouse)
+            {
+                // It walks out of the house, or is back in it.
+                RefreshBigHouse();
+            }
 
             UpdateHomeDot();
             UpdateMenuDots();
