@@ -355,8 +355,9 @@ namespace BAIby.Presentation
             // that does (an offer over the shelf it came from), a pet's journal and its Clothes sheet are full of them, and a
             // bag about to be opened has its own ready. The faces on the switch button and the road stay even then, and so does a
             // friend that is visiting. The babies' pictures go by the same rule; their journal is full of them too.
-            if (view == HouseholdView.Nursery ||
-                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag)
+            if ((view == HouseholdView.Nursery ||
+                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag) &&
+                !HeartsCardShown)
                 petStage.ReleasePortraits(switchFace.sprite, road?.WalkerFace, visit.Sprite);
             if (view == HouseholdView.Nursery && activePanel != NurseryPanel.Journal ||
                 view == HouseholdView.PetRoom && petPanel != PetPanel.Journal)
@@ -365,7 +366,8 @@ namespace BAIby.Presentation
             if (view == HouseholdView.PetRoom)
             {
                 UpdateHouseholdChips(petPanel == PetPanel.Care || petPanel == PetPanel.Bag || petPanel == PetPanel.Presents ||
-                    petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit);
+                    petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit || petPanel == PetPanel.Power);
+                PaintPawChip();
                 LayoutTopStack();
             }
         }

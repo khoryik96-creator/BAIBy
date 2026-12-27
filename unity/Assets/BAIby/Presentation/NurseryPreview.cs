@@ -198,14 +198,21 @@ namespace BAIby.Presentation
             }
 
             ClearShownReminderNotifications();
-            if (household != null)
-                Refresh(resumed: true);
+            Resume();
         }
 
         private void OnApplicationFocus(bool focused)
         {
-            if (focused && household != null)
-                Refresh(resumed: true);
+            if (focused)
+                Resume();
+        }
+
+        private void Resume()
+        {
+            if (household == null)
+                return;
+            Refresh(resumed: true);
+            OfferHearts();
         }
 
         // Advances every companion on resume and on the minute tick. Milestones of companions that are

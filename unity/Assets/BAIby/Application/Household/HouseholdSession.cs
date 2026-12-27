@@ -1836,6 +1836,7 @@ namespace BAIby.Application
             var species = companion.PetState.Species;
             var before = RecordFor(species);
             var grown = companion.PetSession.AdvancePreview(elapsed);
+            hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
             AddPetCelebrations(slot, companion.PetSession.Reached, grown);
             SaveProgress(species, before);
             return new PetCareOutcome(PetCue.Content, grown, false, NewlyUnlocked(species, before));
@@ -1904,6 +1905,7 @@ namespace BAIby.Application
             // A slot freed by a goodbye (in this session or before a relaunch) may still hold the last companion's
             // records in memory; a newcomer starts with none of them.
             ForgetSlot(companion.Slot);
+            SettleHearts();
             companions.Add(companion);
             occupied.Add(companion.Slot);
             activeSlot = companion.Slot;
@@ -1926,6 +1928,7 @@ namespace BAIby.Application
             paths.Remove(slot);
             petJourneys.Remove(slot);
             profiles.Remove(slot);
+            hearts = hearts.Without(slot);
             friends.Remove(slot);
             wantsMet.Remove(slot);
             gifts.RemoveAll(gift => gift.Slot == slot);
@@ -1941,6 +1944,7 @@ namespace BAIby.Application
                 throw new InvalidOperationException("This companion is not a pet that can be cared for.");
             if (IsResting(slot))
                 throw new InvalidOperationException("This companion is resting.");
+            SettleHearts();
             if (trips.Current?.Slot == slot)
                 SettleTrip();
             if (IsAway(slot))
@@ -2122,6 +2126,7 @@ namespace BAIby.Application
             if (!leaving.Contains(slot))
             {
                 StayingIn(slot);
+                SettleHearts();
                 var keepsake = KeepsakeOf(companion);
                 // A pet's Bond and growth stay with its species, so earned breeds outlive the goodbye.
                 var pet = companion.PetState;
@@ -2170,6 +2175,7 @@ namespace BAIby.Application
             var added = false;
             Exception failure = null;
             var shownSlot = Active?.Slot ?? 0;
+            SettleHearts();
             try
             {
                 SettleTrip();
@@ -2498,6 +2504,7 @@ namespace BAIby.Application
             profiles.Clear();
             foreach (var pair in manifest.Profiles)
                 profiles[pair.Key] = pair.Value;
+            hearts = manifest.Hearts;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2783,6 +2790,14 @@ namespace BAIby.Application
 
             if (keptProfiles.Count > 0)
                 manifest = manifest.WithProfiles(keptProfiles);
+            foreach (var slot in hearts.Levels.Keys.Union(hearts.Jar.Keys).ToList())
+            {
+                if (!companions.Exists(c => c.Slot == slot))
+                    hearts = hearts.Without(slot);
+            }
+
+            if (!hearts.IsEmpty)
+                manifest = manifest.WithHearts(hearts);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {

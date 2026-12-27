@@ -293,6 +293,12 @@ namespace BAIby.Presentation
         // Back closes the road or the celebration before anything else.
         private bool CloseGoalOverlays()
         {
+            if (HeartsCardShown)
+            {
+                heartsCard.Hide();
+                return true;
+            }
+
             if (unlockCard != null && unlockCard.Shown)
             {
                 unlockCard.Hide();
@@ -315,6 +321,7 @@ namespace BAIby.Presentation
                 ShowGoalsChip();
             road?.Tick(Time.unscaledTime);
             unlockCard?.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
+            UpdatePawPower();
         }
     }
 }

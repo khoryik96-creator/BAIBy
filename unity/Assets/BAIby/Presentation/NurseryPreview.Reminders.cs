@@ -207,7 +207,7 @@ namespace BAIby.Presentation
             {
                 var top = HeaderTop + ((RectTransform)header.transform).rect.height + 20;
                 // The present's clock hangs under the stars, in the condition chip's row when there is one.
-                var chip = conditionChip != null && conditionChip.gameObject.activeSelf;
+                var chip = PawChipShown || conditionChip != null && conditionChip.gameObject.activeSelf;
                 return PresentTimerRoom > 0 && !chip ? top + ChipHeight + 20 : top;
             }
 

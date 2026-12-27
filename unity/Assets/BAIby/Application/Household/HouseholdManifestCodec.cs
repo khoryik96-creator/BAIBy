@@ -162,6 +162,19 @@ namespace BAIby.Application
                 root.Add(profiles);
             }
 
+            if (!manifest.Hearts.IsEmpty)
+            {
+                var hearts = manifest.Hearts;
+                var element = new XElement("hearts", new XAttribute("have", hearts.Hearts));
+                if (hearts.FilledTo.HasValue)
+                    element.Add(new XAttribute("filled", hearts.FilledTo.Value));
+                element.Add(new XAttribute("hours", hearts.Hours.ToString("0.####", CultureInfo.InvariantCulture)));
+                foreach (var slot in hearts.Levels.Keys.Union(hearts.Jar.Keys).OrderBy(slot => slot))
+                    element.Add(new XElement("pet", new XAttribute("slot", slot), new XAttribute("level", hearts.LevelOf(slot)),
+                        new XAttribute("jar", (hearts.Jar.TryGetValue(slot, out var its) ? its : 0).ToString("0.##", CultureInfo.InvariantCulture))));
+                root.Add(element);
+            }
+
             if (manifest.Paths.Count > 0)
             {
                 var paths = new XElement("paths");
@@ -349,6 +362,10 @@ namespace BAIby.Application
                 System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : (int?)null;
         }
 
+        // A number with a fraction; 0 and false when it does not read.
+        private static bool Fraction(XElement element, string name, out double value) =>
+            double.TryParse((string)element.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+
         private static long? OptionalLong(XElement element, string name) =>
             long.TryParse((string)element.Attribute(name), System.Globalization.NumberStyles.Integer,
                 System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : (long?)null;
@@ -524,6 +541,27 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithProfiles(profiles);
+                }
+
+                var heartsElement = root.Element("hearts");
+                if (heartsElement != null)
+                {
+                    // Each part that does not read starts again, and leaves the others as they were.
+                    var levels = new Dictionary<int, int>();
+                    var jar = new Dictionary<int, double>();
+                    foreach (var element in heartsElement.Elements("pet"))
+                    {
+                        var slot = OptionalInt(element, "slot");
+                        if (!slot.HasValue)
+                            continue;
+                        levels[slot.Value] = OptionalInt(element, "level") ?? 1;
+                        if (Fraction(element, "jar", out var its))
+                            jar[slot.Value] = its;
+                    }
+
+                    Fraction(heartsElement, "hours", out var hours);
+                    manifest = manifest.WithHearts(new HeartRecord(OptionalLong(heartsElement, "have") ?? HeartRecord.Welcome,
+                        OptionalLong(heartsElement, "filled"), hours, levels, jar));
                 }
 
                 var pathsElement = root.Element("paths");

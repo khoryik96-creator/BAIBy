@@ -678,6 +678,22 @@ The included character is a prototype asset for checking animation and game feed
 | Get the pack (test build: "Get it", or `?ent=tricks.cat.showtime` / `tricks.dog.showtime`), back to Tricks → Showtime | The tricks are ready to learn (0/5) and train like the others; learned ones show with **Show me**. Until their own art arrives each uses the nearest drawn move (Play dead rolls over, Spin chases its tail or plays, High five and Wave paw or bat, Dance begs, Sit pretty and Peekaboo groom). The pack is per species: the cat pack does nothing for a dog. |
 | Remove the test pack | Showtime goes back to "In the shop"; what the pet learned comes back if the pack does. |
 
+## Paw Power and the heart jar
+
+The rules are in [paw-power.md](paw-power.md).
+
+| Step | Expected |
+| --- | --- |
+| Open a saved home with pets, from before this feature or after four hours away | A full screen: "Good morning!" (04:00 to noon) or "Welcome back!", the hearts counting up, and each pet with its share. |
+| **Collect** | Hearts fly out, "Collected!", and the hearts there are to spend. **Level up {Name}** opens that pet's sheet; **Later** closes. With too few hearts for any level it closes by itself. |
+| A pet's room | Its number on a chip under the house; a berry dot while a level can be paid for. The condition chip stands beside it, or under it when it is long. |
+| Tap the chip | "Paw Power": the number, the level, Smarts, Energy and Charm filling one after the other, a word with the total out of 30, and **Level up** with "+N" and its price. |
+| **Level up** | The number climbs by the "+N" the button showed, hearts float and the pet reacts. Every tenth level throws confetti. With too few hearts the button is grey and a tap says where hearts come from. |
+| Home | The jar's card on top, climbing, with "Full in …" and **Collect**; every pet's number beside it; babies have none. |
+| **Next day** (playtests) | The jar is full. |
+| Train a trick | The result adds "Paw Power +N!" when the number went up. |
+| Reload | Hearts, levels and the gifts are the same. |
+
 ## Pet Wish
 
 Start with an empty household (no `?dev=1`, or Developer mode off).

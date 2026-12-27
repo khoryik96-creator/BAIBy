@@ -72,6 +72,7 @@ namespace BAIby.Presentation
             health.Root.offsetMin = new Vector2(46, -11);
             health.Root.offsetMax = new Vector2(0, 11);
             BuildStarPill(top);
+            BuildPawPower(top);
         }
 
         // A small berry dot on a control's corner: something waits there.
@@ -269,14 +270,29 @@ namespace BAIby.Presentation
             Stretch(age.rectTransform, 24, blockShown ? PlateBlock + 30 : 24, 49, 82);
 
             var total = HeaderRow;
+            var beside = 0f;
+            if (PawChipShown)
+            {
+                // The pet's Paw Power, under the house.
+                PlaceInHeader((RectTransform)pawChip.transform, 0, HeaderRow + 20, PawChipWidth, PawChipHeight, false);
+                beside = PawChipWidth + 14;
+                total += 20 + PawChipHeight;
+            }
+
             if (conditionChip != null && conditionChip.gameObject.activeSelf)
             {
-                // Under the plate's edge; a long one starts further left before it runs into the present's clock.
+                // Under the plate's edge; a long one starts further left before it runs into the present's clock, and goes under
+                // the Paw Power when there is no room beside it.
                 var free = StackWidth - PresentTimerRoom;
-                var width = Mathf.Min(PillWidth(conditionChipLabel, 60) + 8, free);
-                PlaceInHeader((RectTransform)conditionChip.transform, Mathf.Min(left, free - width), HeaderRow + 20, width, ChipHeight,
-                    false);
-                total += 20 + ChipHeight;
+                var width = Mathf.Min(PillWidth(conditionChipLabel, 60) + 8, StackWidth);
+                var fits = width <= free - beside;
+                if (!fits && beside > 0)
+                    total += 14 + ChipHeight;
+                else if (beside <= 0)
+                    total += 20 + ChipHeight;
+                PlaceInHeader((RectTransform)conditionChip.transform, !fits && beside > 0 ? 0 : Mathf.Max(beside, Mathf.Min(left, free - width)),
+                    !fits && beside > 0 ? total - ChipHeight : HeaderRow + 20 + (beside > 0 ? (PawChipHeight - ChipHeight) / 2 : 0), width,
+                    ChipHeight, false);
             }
 
             var root = (RectTransform)header.transform;

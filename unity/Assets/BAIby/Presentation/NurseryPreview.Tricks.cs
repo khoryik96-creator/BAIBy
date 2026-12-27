@@ -63,6 +63,7 @@ namespace BAIby.Presentation
             var info = PetProfile.Find(trick);
             if (state == null || info == null)
                 return;
+            var power = household.PawOf(petSlot).Power;
             TrainingResult result;
             try
             {
@@ -105,6 +106,11 @@ namespace BAIby.Presentation
             {
                 text = "No treats that time. Try again!";
             }
+
+            var gain = household.PawOf(petSlot).Power - power;
+            if (gain > 0)
+                text += $" Paw Power +{gain}!";
+            PaintPawChip();
 
             PaintTricks(text);
             if (result.Learned)

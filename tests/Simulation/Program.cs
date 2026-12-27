@@ -992,6 +992,7 @@ TeenChecks.Run();
 GrownUpChecks.Run();
 PetJourneyChecks.Run();
 ProfileChecks.Run();
+PawPowerChecks.Run();
 ActionClockChecks.Run();
 UpgradeChecks.Run();
 JourneyChecks.Run();
