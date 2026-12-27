@@ -315,7 +315,7 @@ namespace BAIby.Presentation
 
             private string ShopLine() =>
                 $"Showtime: {tricks.Count} tricks for every {(species == Species.Dog ? "dog" : "cat")}, " +
-                $"{BAIby.Application.PremiumCatalog.Money(BAIby.Application.PremiumCatalog.ShowtimeCents)} in the shop.";
+                "in the grown-ups' shop.";
 
             private void SetTab(int index)
             {

@@ -37,7 +37,7 @@ namespace BAIby.Presentation
 
             view = HouseholdView.Helpers;
             ApplyHouseholdView();
-            helpersPanel.Show(household, playtest, HelperCopyFor(household.Active?.Name));
+            helpersPanel.Show(household, playtest, storeFront.SellsProducts, HelperCopyFor(household.Active?.Name));
             helpersPanel.Close.Select();
         }
 
@@ -60,7 +60,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            helpersPanel.Show(household, playtest, HelperCopyFor(household.Active?.Name));
+            helpersPanel.Show(household, playtest, storeFront.SellsProducts, HelperCopyFor(household.Active?.Name));
             helpersPanel.Feedback.text = $"{HelperName(kind, false)} {(on ? "is on" : "is off")} for the whole household.";
         }
 
@@ -82,7 +82,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            helpersPanel.Show(household, playtest, HelperCopyFor(household.Active?.Name));
+            helpersPanel.Show(household, playtest, storeFront.SellsProducts, HelperCopyFor(household.Active?.Name));
             helpersPanel.Feedback.text = adding
                 ? "Test helpers added. See what they did after a while away, or after Next day."
                 : "Test helpers removed. What they already did stays.";
@@ -336,9 +336,10 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(HouseholdSession household, IPlaytestUnlocks playtest, string copy)
+            public void Show(HouseholdSession household, IPlaytestUnlocks playtest, bool isSold, string copy)
             {
                 Feedback.text = household.OwnsAnyHelper ? string.Empty
+                    : isSold ? "Each one is a monthly plan in the Shop."
                     : playtest == null ? "Helpers are coming to the app stores later."
                     : "In this test build, adding them is free.";
                 // Short enough to read at phone size: what helpers are, what never changes. Each room's Routine sheet
