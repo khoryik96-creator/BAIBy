@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Silver Norwegian Forest Cat and Cream Samoyed](SilverNorwegianForestCat-CreamSamoyed.mp4)
+
+![HD portraits and new trick poses](Tricks94.jpg)
+
 [Red Norwegian Forest Cat and White Poodle](RedNorwegianForestCat-WhitePoodle.mp4)
 
 ![HD portraits and new trick poses](Tricks92.jpg)
@@ -94,10 +98,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 92 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 94 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Silver Norwegian Forest Cat | NorwegianForestCat/Silver | 23.9 MiB |
+| Cream Samoyed | Samoyed/Cream | 25.1 MiB |
 | Red Norwegian Forest Cat | NorwegianForestCat/Red | 24.7 MiB |
 | White Poodle | Poodle/White | 20.0 MiB |
 | Black Sphynx | Sphynx/Black | 19.4 MiB |
