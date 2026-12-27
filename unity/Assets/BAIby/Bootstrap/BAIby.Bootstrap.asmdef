@@ -5,6 +5,7 @@
     "BAIby.Application",
     "BAIby.Infrastructure",
     "BAIby.Presentation",
-    "BAIby.Simulation"
+    "BAIby.Simulation",
+    "BAIby.Store"
   ]
 }

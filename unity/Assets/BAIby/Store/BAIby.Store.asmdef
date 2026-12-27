@@ -1,0 +1,13 @@
+{
+  "name": "BAIby.Store",
+  "rootNamespace": "BAIby.Store",
+  "references": [
+    "BAIby.Application",
+    "Unity.Purchasing"
+  ],
+  "includePlatforms": [
+    "Android",
+    "Editor",
+    "iOS"
+  ]
+}

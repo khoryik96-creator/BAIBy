@@ -8,10 +8,13 @@ namespace BAIby.Application
     //  - nothing is owned until it is paid for, and a paid purchase is handed over before the store is told so;
     //  - a purchase finished on another day, by a grown-up's approval or after a crash, still arrives;
     //  - something bought once is taken back only when the store says it was refunded, never because an answer lacks it;
-    //  - a monthly plan ends when the store answers and no longer lists it; without an answer it keeps running.
+    //  - a monthly plan ends when the store's answers have not listed it for a day; without an answer it keeps running. One
+    //    answer is not enough: Google Play's plugin passes a failed question on as an answer without any purchases.
     // It knows no platform: BAIby.Store links it to Unity IAP, and the checks to a pretend store.
-    public sealed class StoreDesk : IStoreFront, IStoreListener
+    public sealed class StoreDesk : IStoreFront, IStoreEvents
     {
+        public static readonly TimeSpan PlanGrace = TimeSpan.FromDays(1);
+
         private readonly IStoreLink link;
         private readonly CachedEntitlements entitlements;
         private readonly IReadOnlyList<StoreItem> items;
@@ -19,8 +22,6 @@ namespace BAIby.Application
         private readonly Dictionary<string, StoreItem> byProduct = new Dictionary<string, StoreItem>(StringComparer.Ordinal);
         private readonly Dictionary<string, StorePrice> prices = new Dictionary<string, StorePrice>(StringComparer.Ordinal);
         private readonly HashSet<string> waiting = new HashSet<string>(StringComparer.Ordinal);
-        // Paid for since launch. An answer asked for before the payment can't end a plan that has only just begun.
-        private readonly HashSet<string> paid = new HashSet<string>(StringComparer.Ordinal);
         private bool opening;
         // The purchase on the payment sheet, and who is told how it ended.
         private string buying;
@@ -118,7 +119,7 @@ namespace BAIby.Application
             Try(link.Restore, () => EndRestore(false));
         }
 
-        void IStoreListener.OnPrices(IReadOnlyDictionary<string, StorePrice> found) => OnPrices(found);
+        void IStoreEvents.OnPrices(IReadOnlyDictionary<string, StorePrice> found) => OnPrices(found);
 
         private void OnPrices(IReadOnlyDictionary<string, StorePrice> found)
         {
@@ -144,7 +145,7 @@ namespace BAIby.Application
             }
         }
 
-        void IStoreListener.OnPurchases(IReadOnlyCollection<string> owned, IReadOnlyCollection<string> refunded)
+        void IStoreEvents.OnPurchases(IReadOnlyCollection<string> owned, IReadOnlyCollection<string> refunded)
         {
             if (owned != null)
                 Apply(owned, refunded ?? Array.Empty<string>());
@@ -154,14 +155,13 @@ namespace BAIby.Application
                 EndRestore(owned != null);
         }
 
-        void IStoreListener.OnPaid(string storeId)
+        void IStoreEvents.OnPaid(string storeId)
         {
             // Something only a newer build sells is left for that build to hand over.
             if (storeId == null || !byStoreId.TryGetValue(storeId, out var item))
                 return;
 
             var wasWaiting = waiting.Remove(item.ProductId);
-            paid.Add(item.ProductId);
             entitlements.Grant(item.ProductId, EntitlementSource.Store);
             Try(() => link.Finish(storeId), () => { });
             if (buying == item.ProductId)
@@ -170,7 +170,7 @@ namespace BAIby.Application
                 Changed?.Invoke();
         }
 
-        void IStoreListener.OnWaiting(string storeId)
+        void IStoreEvents.OnWaiting(string storeId)
         {
             if (storeId == null || !byStoreId.TryGetValue(storeId, out var item) || entitlements.Owns(item.ProductId))
                 return;
@@ -181,7 +181,7 @@ namespace BAIby.Application
             Changed?.Invoke();
         }
 
-        void IStoreListener.OnRefused(string storeId, StoreRefusal why)
+        void IStoreEvents.OnRefused(string storeId, StoreRefusal why)
         {
             StoreItem item = null;
             if (storeId != null && !byStoreId.TryGetValue(storeId, out item))
@@ -209,14 +209,16 @@ namespace BAIby.Application
 
         private void Apply(IReadOnlyCollection<string> owned, IReadOnlyCollection<string> refunded)
         {
+            // An empty answer may be a failed one, so it can't settle what a damaged cache left unknown either.
+            if (owned.Count == 0 && refunded.Count == 0 && entitlements.OwnershipUnknown)
+                return;
+
             var mine = Products(owned);
             var gone = Products(refunded);
-            foreach (var grant in entitlements.Grants)
-            {
-                if (grant.Source == EntitlementSource.Store && byProduct.TryGetValue(grant.ProductId, out var item) && item.IsMonthly &&
-                    !mine.Contains(grant.ProductId) && !gone.Contains(grant.ProductId) && !paid.Contains(grant.ProductId))
-                    gone.Add(grant.ProductId);
-            }
+            foreach (var item in items)
+                if (item.IsMonthly && !mine.Contains(item.ProductId) && !gone.Contains(item.ProductId) &&
+                    entitlements.IsMissing(item.ProductId, PlanGrace))
+                    gone.Add(item.ProductId);
 
             var arrived = false;
             foreach (var product in mine)

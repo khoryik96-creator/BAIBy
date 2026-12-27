@@ -15,5 +15,6 @@
     <Compile Include="../../unity/Assets/BAIby/Application/Household/*.cs" />
     <Compile Include="../../unity/Assets/BAIby/Application/Entitlements/*.cs" />
     <Compile Include="../../unity/Assets/BAIby/Presentation/WipeGeometry.cs" />
+    <Compile Include="../../unity/Assets/BAIby/Store/UnityStoreLink.cs" />
   </ItemGroup>
 </Project>

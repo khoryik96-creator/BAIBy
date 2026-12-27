@@ -8,7 +8,8 @@ namespace BAIby.Application
 {
     // <entitlements version="1"><grant product="home.rooms2" source="0" confirmed="ticks" /></entitlements>
     // An optional unverified="1" marks grants written after an unreadable cache, before any store answer, so
-    // a relaunch still treats ownership as unknown instead of as "owns nothing".
+    // a relaunch still treats ownership as unknown instead of as "owns nothing". A grant's optional missing="ticks" is
+    // when a store's answer first lacked that plan.
     internal static class EntitlementCacheCodec
     {
         private const int Version = 1;
@@ -23,10 +24,13 @@ namespace BAIby.Application
                 root.Add(new XAttribute("unverified", 1));
             foreach (var grant in grants)
             {
-                root.Add(new XElement("grant",
+                var element = new XElement("grant",
                     new XAttribute("product", grant.ProductId),
                     new XAttribute("source", (int)grant.Source),
-                    new XAttribute("confirmed", grant.ConfirmedAt.UtcDateTime.Ticks)));
+                    new XAttribute("confirmed", grant.ConfirmedAt.UtcDateTime.Ticks));
+                if (grant.MissingSince.HasValue)
+                    element.Add(new XAttribute("missing", grant.MissingSince.Value.UtcDateTime.Ticks));
+                root.Add(element);
             }
 
             return root.ToString(SaveOptions.DisableFormatting);
@@ -62,9 +66,11 @@ namespace BAIby.Application
                 var products = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var element in root.Elements("grant"))
                 {
+                    var missing = element.Attribute("missing");
                     var grant = new EntitlementGrant((string)Attribute(element, "product"),
                         (EntitlementSource)(int)Attribute(element, "source"),
-                        new DateTimeOffset((long)Attribute(element, "confirmed"), TimeSpan.Zero));
+                        new DateTimeOffset((long)Attribute(element, "confirmed"), TimeSpan.Zero),
+                        missing == null ? (DateTimeOffset?)null : new DateTimeOffset((long)missing, TimeSpan.Zero));
                     if (!products.Add(grant.ProductId))
                         throw new InvalidDataException($"{grant.ProductId} is cached twice.");
                     grants.Add(grant);

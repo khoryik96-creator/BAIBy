@@ -56,8 +56,8 @@ namespace BAIby.Application
         // The store's page for stopping or changing a monthly plan, or null.
         string PlansAddress { get; }
 
-        // Connects and asks for prices. Answers with IStoreListener.OnPrices, and may be asked again after a failure.
-        void Open(IReadOnlyList<StoreItem> items, IStoreListener listener);
+        // Connects and asks for prices. Answers with IStoreEvents.OnPrices, and may be asked again after a failure.
+        void Open(IReadOnlyList<StoreItem> items, IStoreEvents listener);
 
         // Asks what this account owns. Answers with OnPurchases.
         void Fetch();
@@ -72,7 +72,7 @@ namespace BAIby.Application
         void Restore();
     }
 
-    public interface IStoreListener
+    public interface IStoreEvents
     {
         // The prices by store ID, or null when the store couldn't be reached.
         void OnPrices(IReadOnlyDictionary<string, StorePrice> prices);

@@ -166,6 +166,24 @@ namespace BAIby.Application
                 Changed?.Invoke();
         }
 
+        // A monthly plan that a store's answer lacks. The first such answer is remembered, across restarts, until the plan is
+        // confirmed again. True once answers have lacked it for `grace`, when it can be taken as ended.
+        public bool IsMissing(string productId, TimeSpan grace)
+        {
+            var grant = Find(productId);
+            if (grant == null || grant.Source != EntitlementSource.Store)
+                return false;
+
+            var time = now();
+            // A clock that was set back starts the wait again.
+            if (grant.MissingSince.HasValue && grant.MissingSince.Value <= time)
+                return time - grant.MissingSince.Value >= grace;
+
+            grants[grants.IndexOf(grant)] = new EntitlementGrant(productId, grant.Source, grant.ConfirmedAt, time);
+            Save();
+            return false;
+        }
+
         // Returns true when the product became owned. A playtest grant never replaces a store grant.
         private bool Put(string productId, EntitlementSource source)
         {

@@ -12,8 +12,11 @@ namespace BAIby.Application
         public string ProductId { get; }
         public EntitlementSource Source { get; }
         public DateTimeOffset ConfirmedAt { get; }
+        // A monthly plan only: when a store's answer first lacked it, or null while the answers list it.
+        public DateTimeOffset? MissingSince { get; }
 
-        public EntitlementGrant(string productId, EntitlementSource source, DateTimeOffset confirmedAt)
+        public EntitlementGrant(string productId, EntitlementSource source, DateTimeOffset confirmedAt,
+            DateTimeOffset? missingSince = null)
         {
             if (!ProductIds.IsWellFormed(productId))
                 throw new ArgumentException("A product ID is not well formed.", nameof(productId));
@@ -23,6 +26,7 @@ namespace BAIby.Application
             ProductId = productId;
             Source = source;
             ConfirmedAt = confirmedAt;
+            MissingSince = missingSince;
         }
     }
 

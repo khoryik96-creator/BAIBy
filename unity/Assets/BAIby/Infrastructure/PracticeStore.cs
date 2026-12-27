@@ -20,7 +20,7 @@ namespace BAIby.Infrastructure
 
         private string mode;
         private string accountKey;
-        private IStoreListener listener;
+        private IStoreEvents listener;
 
         public string PlansAddress => "https://play.google.com/store/account/subscriptions";
 
@@ -44,7 +44,7 @@ namespace BAIby.Infrastructure
             return store;
         }
 
-        public void Open(IReadOnlyList<StoreItem> items, IStoreListener listener)
+        public void Open(IReadOnlyList<StoreItem> items, IStoreEvents listener)
         {
             this.listener = listener;
             StartCoroutine(After(1, () =>

@@ -174,15 +174,29 @@ static class StoreChecks
         shop.Link.Pay(Knits);
         shop.Desk.Buy(Feeder, how => { });
         shop.Link.Pay(Feeder);
+        // An empty answer: the plan has stopped, or the question failed. Nobody can tell yet.
         shop.Link.Account.Clear();
         shop.Desk.Refresh();
-        Ensure(shop.Owned.Owns(Feeder), "an old answer can't end a plan that has just begun");
-
-        // The next launch: the plan has stopped, and the outfits are missing from the answer.
-        var later = shop.Reopened();
+        var hours = shop.Reopened(23);
+        hours.Desk.Refresh();
+        Ensure(shop.Owned.Owns(Feeder) && hours.Owned.Owns(Feeder), "a plan doesn't end because answers lack it for a few hours");
+        hours.Link.Account.Add(StoreIds.For(Feeder));
+        hours.Desk.Refresh();
+        hours.Link.Account.Clear();
+        var glitch = hours.Reopened(200);
+        glitch.Desk.Refresh();
+        Ensure(glitch.Owned.Owns(Feeder), "once listed again, one bad answer days later doesn't end it either");
+        var later = glitch.Reopened(224);
+        Ensure(later.Owned.Owns(Feeder), "without an answer a plan keeps running");
         later.Desk.Refresh();
-        Ensure(!later.Owned.Owns(Feeder), "a plan the store no longer lists has ended");
+        Ensure(!later.Owned.Owns(Feeder), "a plan the store hasn't listed for a day has ended");
         Ensure(later.Owned.Owns(Knits), "something bought once isn't lost because an answer lacks it");
+        later.Desk.Buy(Feeder, how => { });
+        later.Link.Pay(Feeder);
+        later.Link.Refunded.Add(StoreIds.For(Feeder));
+        later.Link.Account.Clear();
+        later.Desk.Refresh();
+        Ensure(!later.Owned.Owns(Feeder), "a refunded plan ends at once");
         later.Link.Refunded.Add(StoreIds.For(Knits));
         later.Desk.Refresh();
         Ensure(!later.Owned.Owns(Knits), "a refund takes it back");
@@ -191,7 +205,17 @@ static class StoreChecks
         var test = new Shop();
         test.Owned.Grant(Feeder, EntitlementSource.Playtest);
         test.Desk.Refresh();
-        Ensure(test.Owned.Owns(Feeder), "a test unlock stays");
+        var testLater = test.Reopened(48);
+        testLater.Desk.Refresh();
+        Ensure(testLater.Owned.Owns(Feeder), "a test unlock stays");
+
+        // A damaged cache: whether anything is owned is unknown, and an empty answer may be a failed one.
+        var damaged = new Shop(false, new MemoryEntitlementCache { Primary = "<not a cache", Backup = null });
+        damaged.Desk.Refresh();
+        Ensure(damaged.Owned.OwnershipUnknown, "an empty answer doesn't settle what a damaged cache left unknown");
+        damaged.Link.Account.Add(StoreIds.For(Knits));
+        damaged.Desk.Refresh();
+        Ensure(!damaged.Owned.OwnershipUnknown && damaged.Owned.Owns(Knits), "an answer with purchases does");
     }
 
     private static void ABrokenStore()
@@ -242,19 +266,20 @@ static class StoreChecks
         public CachedEntitlements Owned { get; }
         public PretendStore Link { get; } = new PretendStore();
         public StoreDesk Desk { get; }
-        public IStoreListener Listener => Desk;
+        public IStoreEvents Listener => Desk;
 
-        public Shop(bool open = false, MemoryEntitlementCache cache = null)
+        public Shop(bool open = false, MemoryEntitlementCache cache = null, double hours = 0)
         {
             this.cache = cache ?? new MemoryEntitlementCache();
-            Owned = new CachedEntitlements(this.cache, () => Start, true);
+            Owned = new CachedEntitlements(this.cache, () => Start.AddHours(hours), true);
             Desk = new StoreDesk(Link, Owned, StoreIds.Items(PetCatalog.Default));
             Link.Owned = Owned;
             if (open)
                 Desk.Refresh();
         }
 
-        public Shop Reopened() => new Shop(false, cache);
+        // The next launch, some hours after the first.
+        public Shop Reopened(double hours = 0) => new Shop(false, cache, hours);
 
         // For answers that come at once.
         public PurchaseOutcome? Buy(string product)
@@ -267,7 +292,7 @@ static class StoreChecks
 
     private sealed class PretendStore : IStoreLink
     {
-        private IStoreListener listener;
+        private IStoreEvents listener;
         private IReadOnlyList<StoreItem> items;
 
         public bool Online = true;
@@ -281,7 +306,7 @@ static class StoreChecks
 
         public string PlansAddress => null;
 
-        public void Open(IReadOnlyList<StoreItem> items, IStoreListener listener)
+        public void Open(IReadOnlyList<StoreItem> items, IStoreEvents listener)
         {
             this.items = items;
             this.listener = listener;

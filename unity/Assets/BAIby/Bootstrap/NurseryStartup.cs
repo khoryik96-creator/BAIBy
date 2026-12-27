@@ -80,6 +80,8 @@ namespace BAIby.Bootstrap
             var practice = PracticeStore.ModeIn(UnityEngine.Application.absoluteURL);
             if (practice != null)
                 link = PracticeStore.Create(owner, practice, saveKey);
+#elif UNITY_ANDROID || UNITY_IOS
+            link = Store.UnityStoreLink.ForThisPhone();
 #endif
             return link == null ? null : new StoreDesk(link, entitlements, StoreIds.Items(catalog));
         }
