@@ -127,7 +127,7 @@ namespace BAIby.Presentation
             meetCard ??= new MeetCard(safeArea);
             meetCard.Celebrate(picture, prize.Place <= 3 ? $"{Ordinal(prize.Place)} place!" : "What a show!", new List<(string, string, string)>
             {
-                (RibbonArt(prize.Ribbon), $"{entry.Name}'s {prize.Ribbon.ToString().ToLowerInvariant()} ribbon", household.Show.Ribbons[(int)prize.Ribbon] + " now"),
+                (RibbonArt(prize.Ribbon), prize.Ribbon + " ribbon", household.Show.Ribbons[(int)prize.Ribbon] + " now"),
                 ("Heart", $"+{Number(prize.Hearts)} hearts", Number(household.Hearts) + " now"),
                 ("Treat", $"+{prize.Treats} {BreedName(entry.Breed)} {(prize.Treats == 1 ? "treat" : "treats")}", household.Gate.TreatsOf(entry.Breed) + " now")
             }, RibbonArt(prize.Ribbon), prize.Place == 1 ? Butter : prize.Place == 2 ? Sky : prize.Place == 3 ? Peach : FernSoft);
@@ -806,7 +806,11 @@ namespace BAIby.Presentation
                     else if (move == 0)
                         Pose((0, 80 * wave, new Vector2(1 - 0.07f * wave, 1 + 0.1f * wave)));
                     else if (move == 1)
-                        Pose((0, 34 * wave, new Vector2(Mathf.Cos(t * Mathf.PI * 4), 1)));
+                    {
+                        // (never quite edge on, where there would be nothing to see)
+                        var side = Mathf.Cos(t * Mathf.PI * 4);
+                        Pose((0, 34 * wave, new Vector2(Mathf.Abs(side) < 0.15f ? 0.15f : side, 1)));
+                    }
                     else
                         Pose((-17 * wave, 0, new Vector2(1 + 0.05f * wave, 1 - 0.09f * wave)));
                 }

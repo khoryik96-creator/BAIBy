@@ -609,7 +609,9 @@ namespace BAIby.Presentation
                 SetArt(badge, won);
                 NurseryPreview.Place(badge.rectTransform, new Vector2(0.5f, 1), Vector2.zero, Vector2.one * (picture.Sprite == null ? 340 : 190));
                 badge.rectTransform.pivot = Vector2.one * 0.5f;
-                badge.rectTransform.anchoredPosition = picture.Sprite == null ? new Vector2(0, -PetTop - PetHeight / 2) : new Vector2(170, -PetTop - PetHeight + 84);
+                badge.rectTransform.anchoredPosition = picture.Sprite == null ? new Vector2(0, -PetTop - PetHeight / 2)
+                    // (a fish has its face at the right)
+                    : new Vector2(picture.Head > 0.62f ? -170 : 170, -PetTop - PetHeight + 84);
                 sky.color = colour;
                 rayColour.color = Color.Lerp(colour, Color.white, 0.55f);
                 glow.enabled = true;
