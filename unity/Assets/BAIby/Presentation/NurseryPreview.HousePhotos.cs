@@ -355,6 +355,9 @@ namespace BAIby.Presentation
                 {
                     var pet = photo.Pets[i];
                     var (foot, tall) = PhotoPlan.OnPrint(i, count, pet.Look.Breed, pet.Look.Species, pet.Stage);
+                    // One that lies asleep lies in front of those beside it.
+                    if (pet.Face == PhotoFace.Asleep)
+                        foot.y += 0.012f;
                     order.Add((i, foot, tall));
                 }
 
@@ -380,16 +383,23 @@ namespace BAIby.Presentation
                     game.petStage.PortraitFor(pet.Look, game.household.PetCatalog, pet.Stage) is Sprite awake && awake != null)
                     (sits, sitBox) = (awake, game.petStage.PortraitBox(awake).Box);
                 var unit = tall / Mathf.Max(1, sits.rect.height * sitBox.height);
+                var turned = PhotoPlan.FacesLeft(new Vector2(HousePlan.Centre + foot.x - side / 2, 0)) is bool left &&
+                    left != PhotoPlan.DrawnLeft(pet.Look.Species);
+                // Every sleeper is drawn with its head on the left: that comes to the outside, where nobody hides its face.
+                if (pet.Face == PhotoFace.Asleep)
+                    turned = foot.x > side / 2 + 1;
+                // Nobody sticks out of the picture.
+                var wide = portrait.rect.width * box.width * unit;
+                var reach = Mathf.Min(wide / 2 + side * 0.015f, side / 2);
+                foot.x = Mathf.Clamp(foot.x, reach, side - reach);
                 body.sprite = portrait;
                 body.rectTransform.pivot = new Vector2(box.center.x, box.yMin);
                 body.rectTransform.sizeDelta = portrait.rect.size * unit;
                 body.rectTransform.anchoredPosition = foot;
-                var turned = PhotoPlan.FacesLeft(new Vector2(HousePlan.Centre + foot.x - side / 2, 0)) is bool left &&
-                    left != PhotoPlan.DrawnLeft(pet.Look.Species);
                 body.rectTransform.localScale = new Vector3(turned ? -1 : 1, 1, 1);
                 shadow.sprite = PackedPictures.Load("House/Shadow");
                 shadow.color = new Color(1, 1, 1, 0.5f);
-                shadow.rectTransform.sizeDelta = new Vector2(portrait.rect.width * box.width * unit * 1.3f, portrait.rect.width * box.width * unit * 0.33f);
+                shadow.rectTransform.sizeDelta = new Vector2(Mathf.Min(wide * 1.3f, 2 * Mathf.Min(foot.x, side - foot.x)), wide * 0.33f);
                 shadow.rectTransform.anchoredPosition = foot;
             }
         }
