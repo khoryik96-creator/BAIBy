@@ -136,12 +136,13 @@ namespace BAIby.Character
         }
 
         // One pixel in the palette's colour. keep: how much of its own colour it keeps whatever it is, from 0 to 1.
-        private static void Dye(ref byte red, ref byte green, ref byte blue, AppearanceColor colour, double light, double blush,
-            double keep)
+        // orange: how far towards orange a red may lean and still count as pink (Pink).
+        internal static void Dye(ref byte red, ref byte green, ref byte blue, AppearanceColor colour, double light, double blush,
+            double keep, double orange = PinkOrange)
         {
             double r = red, g = green, b = blue;
             var luma = Luma(r, g, b);
-            keep = Math.Max(keep, Math.Max(Line(luma), Pink(r, g, b, luma, blush)));
+            keep = Math.Max(keep, Math.Max(Line(luma), Pink(r, g, b, luma, blush, orange)));
             if (keep >= 1)
                 return;
             var shade = Math.Min(luma / light, 1);
@@ -171,17 +172,20 @@ namespace BAIby.Character
         private static double Line(double luma) => 1 - Step(0.20, 0.34, luma);
 
         // How red a colour is before it counts as pink. The siamese's ears are a duller pink than any other's.
-        private static double PinkFrom(PetBreed breed) => breed == PetBreed.Siamese ? 0.10 : 0.20;
+        internal static double PinkFrom(PetBreed breed) => breed == PetBreed.Siamese ? 0.10 : 0.20;
+
+        // How far towards orange pink goes, before it starts to count as ginger fur.
+        private const double PinkOrange = 0.40;
 
         // 1 for the pink parts: a red that leans neither to orange, like ginger fur, nor to a strong red, like a koi's
         // patches.
-        private static double Pink(double r, double g, double b, double luma, double from)
+        private static double Pink(double r, double g, double b, double luma, double from, double most = PinkOrange)
         {
             if (r <= g)
                 return 0;
             var strength = (r - g) / r;
             var orange = (g - b) / (r - g);
-            return Step(from, from + 0.10, strength) * (1 - Step(0.52, 0.60, strength)) * (1 - Step(0.40, 0.56, orange)) *
+            return Step(from, from + 0.10, strength) * (1 - Step(0.52, 0.60, strength)) * (1 - Step(most, most + 0.16, orange)) *
                 Step(0.40, 0.56, luma);
         }
 
@@ -193,7 +197,7 @@ namespace BAIby.Character
             return 1 - Step(1.0, 1.12, Math.Sqrt(across * across + down * down));
         }
 
-        private static double Step(double from, double to, double x)
+        internal static double Step(double from, double to, double x)
         {
             var t = Math.Min(Math.Max((x - from) / (to - from), 0), 1);
             return t * t * (3 - 2 * t);

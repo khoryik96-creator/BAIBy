@@ -408,7 +408,7 @@ namespace BAIby.Tests.Appearance
         }
 
         // Runs a slow check for many things at once, and reports what it found in their order.
-        private static List<TResult> SideBySide<T, TResult>(IEnumerable<T> things, Action<bool, string> check,
+        internal static List<TResult> SideBySide<T, TResult>(IEnumerable<T> things, Action<bool, string> check,
             Func<T, Action<bool, string>, TResult> run)
         {
             var results = things.AsParallel().AsOrdered().Select(thing =>
@@ -553,7 +553,7 @@ namespace BAIby.Tests.Appearance
         }
 
         // An inner ear, a nose or a blush: redder than fur, and not orange.
-        private static bool Pink(byte[] pixels, int i)
+        internal static bool Pink(byte[] pixels, int i)
         {
             int r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
             return r - g > r * .1 && g - b < (r - g) * .6;

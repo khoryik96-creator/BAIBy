@@ -131,7 +131,8 @@ namespace BAIby.Character
                 var whole = TripArt.Read(bytes, sheet.File);
                 foreach (var frame in known.Wanted)
                     if (frame >= sheet.First && frame < sheet.First + sheet.Count)
-                        known.Plain[frame] = Cut(whole, sheet.Columns, frame - sheet.First, !known.Entry.dog && frame <= CatWalk.StandFrame);
+                        known.Plain[frame] = Cut(whole, sheet.Columns, frame - sheet.First, !known.Entry.dog && frame <= CatWalk.StandFrame,
+                            known.Entry.Dye);
             }
             catch (Exception error)
             {
@@ -145,7 +146,8 @@ namespace BAIby.Character
         }
 
         // Cuts a drawing out of a plain sheet. `ragged`: a walking or standing cat, whose belly needs tidying (SheetRepair).
-        private static Drawing Cut(Picture sheet, int columns, int index, bool ragged)
+        // `dye`: a palette coat's, or null.
+        private static Drawing Cut(Picture sheet, int columns, int index, bool ragged, SideDye dye)
         {
             var cell = new PictureBox(index % columns * CatWalk.Cell, index / columns * CatWalk.CellHeight, CatWalk.Cell, CatWalk.CellHeight);
             if (cell.Left + cell.Width > sheet.Width || cell.Top + cell.Height > sheet.Height)
@@ -159,6 +161,7 @@ namespace BAIby.Character
                 throw new InvalidOperationException("its drawing " + index + " is empty.");
             var picture = new Picture(drawn.Width, drawn.Height, PixelRowOrder.TopDown);
             picture.Lay(whole, drawn, 0, 0);
+            dye?.Colour(picture.Pixels);
             return new Drawing(picture, PostcardPet.FrameFootX - drawn.Left, PostcardPet.FrameFootY - drawn.Top, 1);
         }
 
