@@ -58,7 +58,7 @@ namespace BAIby.Application
             var companion = Find(slot);
             if (companion?.PetState == null)
                 return null;
-            var gifts = BirthGifts.Born(PetProfile.SeedFor(companion.AdoptedAt, slot));
+            var gifts = GiftsOf(slot);
             var level = hearts.LevelOf(slot);
             var power = PowerOf(slot, gifts, level);
             return new PawCard(gifts, level, power, level >= PawPower.MaxLevel ? power : PowerOf(slot, gifts, level + 1),
@@ -112,6 +112,10 @@ namespace BAIby.Application
             }
         }
 
+        // What its adoption drew, unless treats made them grow or it came from the gate.
+        private BirthGifts GiftsOf(int slot) => hearts.Gifts.TryGetValue(slot, out var its) ? its
+            : BirthGifts.Born(PetProfile.SeedFor(Find(slot).AdoptedAt, slot));
+
         private int PowerOf(int slot, BirthGifts gifts, int level)
         {
             var profile = ProfileOf(slot);
@@ -142,9 +146,8 @@ namespace BAIby.Application
                 var state = companion.PetState;
                 if (state == null || IsResting(companion.Slot))
                     continue;
-                var gifts = BirthGifts.Born(PetProfile.SeedFor(companion.AdoptedAt, companion.Slot));
                 var happiness = state.Meters.Count == 0 ? 0 : state.Meters.Values.Average() / 100;
-                perHour[companion.Slot] = PawPower.HeartsPerHour(PowerOf(companion.Slot, gifts, hearts.LevelOf(companion.Slot)), happiness);
+                perHour[companion.Slot] = PawPower.HeartsPerHour(PowerOf(companion.Slot, GiftsOf(companion.Slot), hearts.LevelOf(companion.Slot)), happiness);
             }
 
             return perHour;

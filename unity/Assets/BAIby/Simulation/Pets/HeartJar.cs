@@ -18,9 +18,10 @@ namespace BAIby.Simulation.Pets
 
         private readonly Dictionary<int, int> levels = new Dictionary<int, int>();
         private readonly Dictionary<int, double> jar = new Dictionary<int, double>();
+        private readonly Dictionary<int, BirthGifts> gifts = new Dictionary<int, BirthGifts>();
 
         public HeartRecord(long hearts, long? filledTo, double hours, IReadOnlyDictionary<int, int> levels,
-            IReadOnlyDictionary<int, double> jar)
+            IReadOnlyDictionary<int, double> jar, IReadOnlyDictionary<int, BirthGifts> gifts = null)
         {
             Hearts = Math.Max(0, Math.Min(MaxHearts, hearts));
             FilledTo = filledTo;
@@ -31,6 +32,8 @@ namespace BAIby.Simulation.Pets
             foreach (var pair in jar ?? new Dictionary<int, double>())
                 if (pair.Value > 0 && pair.Value <= MaxHearts)
                     this.jar[pair.Key] = pair.Value;
+            foreach (var pair in gifts ?? new Dictionary<int, BirthGifts>())
+                this.gifts[pair.Key] = pair.Value;
         }
 
         // Hearts to spend.
@@ -44,7 +47,10 @@ namespace BAIby.Simulation.Pets
         public IReadOnlyDictionary<int, int> Levels => levels;
         // What each pet has put in the jar.
         public IReadOnlyDictionary<int, double> Jar => jar;
-        public bool IsEmpty => FilledTo == null && Hearts == Welcome && levels.Count == 0 && jar.Count == 0;
+        // The gifts of the pets whose own are not the ones their adoption drew (GardenGate): treats made them grow, or the pet is
+        // the best of its breed that came to the gate.
+        public IReadOnlyDictionary<int, BirthGifts> Gifts => gifts;
+        public bool IsEmpty => FilledTo == null && Hearts == Welcome && levels.Count == 0 && jar.Count == 0 && gifts.Count == 0;
         // The whole hearts in it.
         public long InJar => jar.Values.Sum(hearts => (long)Math.Floor(hearts));
 
@@ -62,16 +68,19 @@ namespace BAIby.Simulation.Pets
         public HeartRecord Add(IReadOnlyDictionary<int, double> perHour, double hours, long filledTo)
         {
             if (perHour.Count == 0)
-                return new HeartRecord(Hearts, filledTo, Hours, levels, jar);
+                return new HeartRecord(Hearts, filledTo, Hours, levels, jar, gifts);
             hours = Math.Max(0, Math.Min(FullAfter - Hours, hours));
             var next = new Dictionary<int, double>(jar);
             foreach (var pair in perHour)
                 next[pair.Key] = (next.TryGetValue(pair.Key, out var had) ? had : 0) + pair.Value * hours;
-            return new HeartRecord(Hearts, filledTo, Hours + hours, levels, next);
+            return new HeartRecord(Hearts, filledTo, Hours + hours, levels, next, gifts);
         }
 
         // Empties the jar into the hearts to spend.
-        public HeartRecord Collect() => new HeartRecord(Hearts + InJar, FilledTo, 0, levels, null);
+        public HeartRecord Collect() => new HeartRecord(Hearts + InJar, FilledTo, 0, levels, null, gifts);
+
+        public HeartRecord WithGifts(int slot, BirthGifts its) =>
+            new HeartRecord(Hearts, FilledTo, Hours, levels, jar, new Dictionary<int, BirthGifts>(gifts) { [slot] = its });
 
         // A pet's next level, for its cost; null when there are too few hearts or no level left.
         public HeartRecord Raise(int slot)
@@ -81,20 +90,22 @@ namespace BAIby.Simulation.Pets
             if (level >= PawPower.MaxLevel || Hearts < cost)
                 return null;
             var next = new Dictionary<int, int>(levels) { [slot] = level + 1 };
-            return new HeartRecord(Hearts - cost, FilledTo, Hours, next, jar);
+            return new HeartRecord(Hearts - cost, FilledTo, Hours, next, jar, gifts);
         }
 
         // The pet that lived there has gone: what it put in the jar stays the household's.
         public HeartRecord Without(int slot)
         {
-            if (!levels.ContainsKey(slot) && !jar.ContainsKey(slot))
+            if (!levels.ContainsKey(slot) && !jar.ContainsKey(slot) && !gifts.ContainsKey(slot))
                 return this;
             var left = new Dictionary<int, int>(levels);
             left.Remove(slot);
             var kept = new Dictionary<int, double>(jar);
             kept.TryGetValue(slot, out var its);
             kept.Remove(slot);
-            return new HeartRecord(Hearts + (long)Math.Floor(its), FilledTo, Hours, left, kept);
+            var others = new Dictionary<int, BirthGifts>(gifts);
+            others.Remove(slot);
+            return new HeartRecord(Hearts + (long)Math.Floor(its), FilledTo, Hours, left, kept, others);
         }
     }
 }

@@ -110,7 +110,9 @@ namespace BAIby.Presentation
             petStage.FaceYou();
             clothesPanel.Show(next);
             clothesPanel.Feedback.text = string.Empty;
-            if (Drops.IsPaletteCoat(next.Coat))
+            if (next.Coat == PetCoat.Shiny)
+                ShowTopHint("A shiny friend at the garden gate brought this coat!", "Twinkle", 4);
+            else if (Drops.IsPaletteCoat(next.Coat))
                 ShowTopHint($"{Drops.PaletteName(next.Coat)}: a palette coat from a rare present!", "Star", 4);
         }
 
@@ -224,8 +226,8 @@ namespace BAIby.Presentation
 
                 var top = ColoursTop + (open.Count == 0 ? 0 : (open.Count + columns - 1) / columns * (DotHeight + 6) + 14);
                 PlaceFromTop((RectTransform)coat.transform, 0, 1, top, top + CoatHeight, 3, 3);
-                var coatName = Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat);
-                coat.GetComponentInChildren<Text>().text = Drops.IsPaletteCoat(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
+                var coatName = CoatName(look.Breed, look.Coat);
+                coat.GetComponentInChildren<Text>().text = Drops.IsDyed(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
                 top += CoatHeight + 8;
                 PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 70, 4, 4);
                 SetSheetHeight(content, top + 70);

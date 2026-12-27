@@ -518,7 +518,7 @@ namespace BAIby.Tests.Appearance
                         main.Add(i);
                 }
 
-            foreach (var palette in Drops.PaletteCoats)
+            foreach (var palette in Drops.PaletteCoats.Append(PetCoat.Shiny))
             {
                 var colour = PetPalette.FallbackCoat(palette);
                 var dyed = PaletteDye.Dyed(pixels, width, height, breed.Breed, colour, light, boxes, false);

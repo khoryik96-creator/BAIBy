@@ -993,6 +993,7 @@ GrownUpChecks.Run();
 PetJourneyChecks.Run();
 ProfileChecks.Run();
 PawPowerChecks.Run();
+GateChecks.Run();
 ActionClockChecks.Run();
 UpgradeChecks.Run();
 JourneyChecks.Run();

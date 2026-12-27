@@ -65,6 +65,7 @@ namespace BAIby.Presentation
             shopPanel.Root.SetActive(PageShown(HouseholdView.Shop));
             premiumPanel.Root.SetActive(PageShown(HouseholdView.Premium));
             offerSheet.Root.SetActive(view == HouseholdView.Offer);
+            friendsPage.Root.SetActive(PageShown(HouseholdView.Friends));
             journal.Root.SetActive(view == HouseholdView.Journal);
             wakePanel.Root.SetActive(view == HouseholdView.Wake);
         }
@@ -85,6 +86,7 @@ namespace BAIby.Presentation
                     return wishMode == WishMode.Shortlist ? wishPicker.Feedback
                         : wishMode == WishMode.Reveal ? wishReveal.Line : wishHome.Feedback;
                 case HouseholdView.Trip: return TripFeedback();
+                case HouseholdView.Friends: return friendsPage.Feedback;
                 case HouseholdView.Upgrades: return upgradesPanel.Feedback;
                 case HouseholdView.Badges: return journeyPanel.Feedback;
                 case HouseholdView.Premium: return premiumPanel.Feedback;

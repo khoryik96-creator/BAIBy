@@ -155,6 +155,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Trip:
                     TripBack();
                     break;
+                case HouseholdView.Friends:
+                    CloseFriends();
+                    break;
                 case HouseholdView.Shop:
                     CloseShop();
                     break;
@@ -213,6 +216,8 @@ namespace BAIby.Presentation
                 return;
             Refresh(resumed: true);
             OfferHearts();
+            if (LetVisitorsIn())
+                TellVisitor();
         }
 
         // Advances every companion on resume and on the minute tick. Milestones of companions that are

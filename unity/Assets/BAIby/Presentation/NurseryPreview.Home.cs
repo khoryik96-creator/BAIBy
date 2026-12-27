@@ -13,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse, Friends }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -75,6 +75,8 @@ namespace BAIby.Presentation
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", launch);
             OfferHearts();
+            if (LetVisitorsIn())
+                TellVisitor();
         }
 
         // The chips at the right of a room's title: the other companion's face, and today's goals (NurseryPreview.GoalGuide).
@@ -143,6 +145,7 @@ namespace BAIby.Presentation
             BuildAdoptionPanels();
             BuildPetRoom();
             BuildPawPanel();
+            BuildGardenGate();
         }
 
         // The room a companion is in: a baby's own nursery, or the pets' room.
@@ -220,7 +223,7 @@ namespace BAIby.Presentation
 
         // Someone else needs something, or a pet on a trip has a question or a bag to open.
         private void UpdateHomeDot() => homeDot.gameObject.SetActive(homeChip.gameObject.activeSelf &&
-            (AnotherNeedsAttention() || household.HeartJar.IsFull || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
+            (AnotherNeedsAttention() || household.HeartJar.IsFull || WaitingAtGate > 0 || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
 
         private void ShowHome()
         {
@@ -555,6 +558,7 @@ namespace BAIby.Presentation
             private readonly RectTransform founderChip;
             private readonly Text founderBadge;
             private readonly JarCard jar;
+            private readonly GardenCard garden;
             private readonly HomeTrip trip;
             private readonly TodayCard today;
             private readonly RectTransform full;
@@ -614,6 +618,7 @@ namespace BAIby.Presentation
 
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 jar = new JarCard(game, content);
+                garden = new GardenCard(game, content);
                 trip = new HomeTrip(game, content);
                 today = new TodayCard(content, game.ShowGoals);
 
@@ -679,6 +684,7 @@ namespace BAIby.Presentation
                 today.Show(household.Progress, household.Now);
                 game.UpdateMenuDots();
                 jar.Show();
+                garden.Show();
                 foreach (var one in family)
                     Describe(one, household);
                 TellRoom(household);
@@ -688,6 +694,7 @@ namespace BAIby.Presentation
             {
                 page.Tick();
                 jar.Tick();
+                garden.Tick();
                 trip.Tick(Time.unscaledDeltaTime);
             }
 
@@ -734,6 +741,12 @@ namespace BAIby.Presentation
                 {
                     jar.Place(y);
                     y += JarCard.Height + Gap;
+                }
+
+                if (garden.Show())
+                {
+                    garden.Place(y);
+                    y += GardenCard.Height + Px(5) + Gap;
                 }
 
                 var travels = trip.Show();

@@ -3654,7 +3654,7 @@ namespace BAIby.Character
                 if (catalog.TryGet(appearance.Breed, out var breed))
                 {
                     coat = catalog.EffectiveCoat(appearance);
-                    drawnCoat = Drops.IsPaletteCoat(coat) ? PaletteDye.Over(breed.Breed, breed.Coats) : coat;
+                    drawnCoat = Drops.IsDyed(coat) ? PaletteDye.Over(breed.Breed, breed.Coats) : coat;
                     accessory = catalog.EffectiveAccessory(appearance);
                 }
 

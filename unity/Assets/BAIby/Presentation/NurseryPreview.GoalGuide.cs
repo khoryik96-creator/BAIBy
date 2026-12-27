@@ -299,6 +299,12 @@ namespace BAIby.Presentation
                 return true;
             }
 
+            if (MeetCardShown)
+            {
+                CloseMeeting();
+                return true;
+            }
+
             if (unlockCard != null && unlockCard.Shown)
             {
                 unlockCard.Hide();
@@ -322,6 +328,7 @@ namespace BAIby.Presentation
             road?.Tick(Time.unscaledTime);
             unlockCard?.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
             UpdatePawPower();
+            UpdateGardenGate();
         }
     }
 }

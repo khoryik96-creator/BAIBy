@@ -70,7 +70,7 @@ namespace BAIby.Tests.Appearance
 
                 (width, height) = Png.Size(sheet);
                 var stand = Stand(Png.Read(sheet, width, height), width, dog ? 4 : 6, dog ? 4 : 32);
-                foreach (var palette in Drops.PaletteCoats)
+                foreach (var palette in Drops.PaletteCoats.Append(PetCoat.Shiny))
                     DyesWell(id + " (" + stage + ") in " + palette, stand, new SideDye(breed.Breed, palette, light), light,
                         !StrongFur.Contains(breed.Breed), !RedFur.Contains(breed.Breed), check);
             }

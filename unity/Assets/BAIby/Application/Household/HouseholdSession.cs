@@ -1090,12 +1090,20 @@ namespace BAIby.Application
             return IsWishOnly(breed) ? PetWish.Skins(Wish, definition) : definition.Coats;
         }
 
+        // The coats a new pet of a breed can come home in: those, and the shiny one once a shiny one of its breed was met.
+        public IReadOnlyList<PetCoat> HomecomingCoats(PetBreed breed)
+        {
+            var coats = CoatsFor(breed);
+            return coats.Count > 0 && Gate.HasShiny(breed) ? coats.Append(PetCoat.Shiny).ToList() : coats;
+        }
+
         // The coats a pet can change into (Decor in its room): the ones the household has for its breed, then the palettes
         // it won. A street cat's coat is who it is, and a coat the household couldn't give back stays on.
         public IReadOnlyList<PetCoat> CoatChoices(int slot)
         {
             var look = AwakePet(slot).PetState.Appearance;
-            var coats = CoatsFor(look.Breed).Concat(palettes).ToList();
+            var coats = CoatsFor(look.Breed).Concat(palettes).Concat(Gate.HasShiny(look.Breed) ? new[] { PetCoat.Shiny } : Array.Empty<PetCoat>())
+                .ToList();
             return look.Breed != PetBreed.StreetCat && coats.Contains(look.Coat) ? coats : new List<PetCoat> { look.Coat };
         }
 
@@ -1703,6 +1711,8 @@ namespace BAIby.Application
             if (!CanAdoptBreed(appearance.Breed))
                 throw new InvalidOperationException($"The {appearance.Breed} breed is not unlocked yet.");
             pets.Catalog.ValidateChoice(appearance);
+            if (appearance.Coat == PetCoat.Shiny && !Gate.HasShiny(appearance.Breed))
+                throw new InvalidOperationException("The household hasn't met a shiny one of this breed.");
             if (!CosmeticCatalog.CanWear(null, appearance, entitlements))
                 throw new InvalidOperationException("This accessory is part of a pack the household doesn't own.");
             if (PetTrips.IsPresent(appearance.Accessory) && !trips.HasPresent(appearance.Accessory))
@@ -1716,7 +1726,11 @@ namespace BAIby.Application
 
             var session = Wired(new PetSession(pets, store.Slot(slot), now));
             session.Adopt(name, appearance);
-            return Welcome(new HouseholdCompanion(slot, session.State.TimeCheckpoint, CompanionKind.Pet, null, session));
+            // The best of its breed that came to the gate is the one that moves in, unless this one was born better.
+            var best = Gate.FriendOf(appearance.Breed)?.Best;
+            var born = BirthGifts.Born(PetProfile.SeedFor(session.State.TimeCheckpoint, slot));
+            return Welcome(new HouseholdCompanion(slot, session.State.TimeCheckpoint, CompanionKind.Pet, null, session),
+                best.HasValue && best.Value.Total > born.Total ? best : null);
         }
 
         // Household-wide progress toward a species' earned breeds: the saved record plus what every
@@ -1731,13 +1745,13 @@ namespace BAIby.Application
         // Owned or earned, whether or not the art has shipped.
         public bool IsBreedUnlocked(PetBreed breed) =>
             PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts()) ||
-            PetWish.IsWish(breed) && Wish.Owns(breed);
+            PetWish.IsWish(breed) && Wish.Owns(breed) || MetAtGate(breed);
 
         // Unlocked and its art is available now.
         public bool CanAdoptBreed(PetBreed breed) =>
             PetIds.IsDefined(breed) && pets.Catalog.TryGet(breed, out _) &&
             (PetUnlocks.CanAdopt(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts()) ||
-                PetWish.IsWish(breed) && Wish.Owns(breed));
+                PetWish.IsWish(breed) && Wish.Owns(breed) || MetAtGate(breed) && pets.Catalog.Get(breed).AvailableNow);
 
         // Every goal met while developer mode unlocks earned breeds; otherwise the household's real progress.
         private SpeciesGoalProgress UnlockProgress(Species species) =>
@@ -1837,6 +1851,7 @@ namespace BAIby.Application
             var before = RecordFor(species);
             var grown = companion.PetSession.AdvancePreview(elapsed);
             hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
+            gate = Gate.Earlier(elapsed.TotalHours, GateSince());
             AddPetCelebrations(slot, companion.PetSession.Reached, grown);
             SaveProgress(species, before);
             return new PetCareOutcome(PetCue.Content, grown, false, NewlyUnlocked(species, before));
@@ -1900,12 +1915,14 @@ namespace BAIby.Application
             return pets.Step(state, now(), Helpers).State;
         }
 
-        private HouseholdCompanion Welcome(HouseholdCompanion companion)
+        private HouseholdCompanion Welcome(HouseholdCompanion companion, BirthGifts? gifts = null)
         {
             // A slot freed by a goodbye (in this session or before a relaunch) may still hold the last companion's
             // records in memory; a newcomer starts with none of them.
             ForgetSlot(companion.Slot);
             SettleHearts();
+            if (gifts.HasValue)
+                hearts = hearts.WithGifts(companion.Slot, gifts.Value);
             companions.Add(companion);
             occupied.Add(companion.Slot);
             activeSlot = companion.Slot;
@@ -2505,6 +2522,7 @@ namespace BAIby.Application
             foreach (var pair in manifest.Profiles)
                 profiles[pair.Key] = pair.Value;
             hearts = manifest.Hearts;
+            gate = manifest.Gate;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2790,7 +2808,7 @@ namespace BAIby.Application
 
             if (keptProfiles.Count > 0)
                 manifest = manifest.WithProfiles(keptProfiles);
-            foreach (var slot in hearts.Levels.Keys.Union(hearts.Jar.Keys).ToList())
+            foreach (var slot in hearts.Levels.Keys.Union(hearts.Jar.Keys).Union(hearts.Gifts.Keys).ToList())
             {
                 if (!companions.Exists(c => c.Slot == slot))
                     hearts = hearts.Without(slot);
@@ -2798,6 +2816,8 @@ namespace BAIby.Application
 
             if (!hearts.IsEmpty)
                 manifest = manifest.WithHearts(hearts);
+            if (gate != null && gate.Count > 0)
+                manifest = manifest.WithGate(gate);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {

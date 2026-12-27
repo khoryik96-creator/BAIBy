@@ -39,7 +39,7 @@ namespace BAIby.Presentation
             var jar = household.HeartJar;
             if (jar.InJar <= 0)
                 return;
-            heartsCard ??= new HeartsCard(safeArea, CollectHearts, SpendHearts);
+            heartsCard ??= new HeartsCard(safeArea, CollectHearts, SpendHearts, LookAtGate);
             var hour = household.Now.Hour;
             var night = afterTime && hour >= 4 && hour < 12;
             var given = new List<(string Name, long Hearts, PetPicture Face)>();
@@ -71,11 +71,20 @@ namespace BAIby.Presentation
 
             Sfx("present");
             var next = NextToRaise();
-            heartsCard.Collected(had, household.Hearts, next?.Name);
+            LetVisitorsIn();
+            heartsCard.Collected(had, household.Hearts, next?.Name, WaitingAtGate > 0);
             PaintPawChip();
             UpdateHomeDot();
             if (view == HouseholdView.Home)
                 home.Refresh(household);
+        }
+
+        // The morning goes on at the garden gate.
+        private void LookAtGate()
+        {
+            heartsCard.Hide();
+            ShowHome();
+            MeetVisitor(0);
         }
 
         // Who the hearts could raise: the pet whose room is open, or the one whose next level costs least.
@@ -205,6 +214,7 @@ namespace BAIby.Presentation
             private readonly Button collect;
             private readonly Button spend;
             private readonly Button later;
+            private readonly Button gate;
             private readonly List<(RectTransform Rect, Vector2 Speed)> flying = new List<(RectTransform, Vector2)>();
             private float shownAt, countAt, burstAt = -10;
             private long from, to;
@@ -212,7 +222,7 @@ namespace BAIby.Presentation
 
             public bool Shown => root.gameObject.activeSelf;
 
-            public HeartsCard(RectTransform safeArea, Action collect, Action spend)
+            public HeartsCard(RectTransform safeArea, Action collect, Action spend, Action look)
             {
                 root = Box("Hearts", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 Surface(Box("Sky", root, Vector2.zero, Vector2.one, new Vector2(-800, -800), new Vector2(800, 800)), Blush).raycastTarget = true;
@@ -251,6 +261,7 @@ namespace BAIby.Presentation
                 this.collect = Wide("Collect", collect, Fern);
                 this.spend = Wide("Spend hearts", spend, Fern);
                 later = Wide("Later", Hide, Paper);
+                gate = Wide("Who's at the gate?", look, Paper);
                 root.gameObject.SetActive(false);
 
                 Button Wide(string name, Action tap, Color colour)
@@ -285,6 +296,7 @@ namespace BAIby.Presentation
                 collect.gameObject.SetActive(true);
                 spend.gameObject.SetActive(false);
                 later.gameObject.SetActive(false);
+                gate.gameObject.SetActive(false);
                 jar.gameObject.SetActive(true);
                 closing = false;
                 Count(0, hearts);
@@ -299,14 +311,19 @@ namespace BAIby.Presentation
                 var buttons = RowsTop + lines * RowHeight + 26;
                 PlaceFromTop((RectTransform)collect.transform, 0.12f, 0.88f, buttons, buttons + ButtonHeight);
                 PlaceFromTop((RectTransform)spend.transform, 0.12f, 0.88f, buttons, buttons + ButtonHeight);
-                PlaceFromTop((RectTransform)later.transform, 0.28f, 0.72f, buttons + ButtonHeight + 30, buttons + 2 * ButtonHeight + 16);
+                foreach (var other in new[] { later, gate })
+                {
+                    var inset = other == later ? 0.28f : 0.18f;
+                    PlaceFromTop((RectTransform)other.transform, inset, 1 - inset, buttons + ButtonHeight + 30, buttons + 2 * ButtonHeight + 16);
+                }
+
                 // The second button's room is kept from the start, so nothing jumps when it comes.
                 var height = buttons + 2 * ButtonHeight + 16;
                 stack.offsetMin = new Vector2(-StackWidth / 2, -height / 2);
                 stack.offsetMax = new Vector2(StackWidth / 2, height / 2);
             }
 
-            public void Collected(long had, long have, string next)
+            public void Collected(long had, long have, string next, bool visitors)
             {
                 title.text = "Collected!";
                 words.text = "hearts to spend";
@@ -315,10 +332,12 @@ namespace BAIby.Presentation
                     row.SetActive(false);
                 collect.gameObject.SetActive(false);
                 spend.gameObject.SetActive(next != null);
-                later.gameObject.SetActive(next != null);
+                later.gameObject.SetActive(next != null && !visitors);
+                gate.gameObject.SetActive(visitors);
+                gate.image.color = next == null ? Fern : Paper;
                 if (next != null)
                     spend.GetComponentInChildren<Text>().text = "Level up " + next;
-                closing = next == null;
+                closing = next == null && !visitors;
                 Burst();
                 confetti.Start();
             }
