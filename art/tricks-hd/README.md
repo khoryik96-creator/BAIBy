@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue Ragdoll and Black Pomeranian](BlueRagdoll-BlackPomeranian.mp4)
+
+![HD portraits and new trick poses](Tricks84.jpg)
+
 [Red Maine Coon and Gray Husky](RedMaineCoon-GrayHusky.mp4) · [Silver Maine Coon and Red Husky](SilverMaineCoon-RedHusky.mp4)
 
 ![HD portraits and new trick poses](Tricks82.jpg)
@@ -78,10 +82,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 82 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 84 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue Ragdoll | Ragdoll/Blue | 21.4 MiB |
+| Black Pomeranian | Pomeranian/Black | 16.7 MiB |
 | Red Maine Coon | MaineCoon/Red | 20.6 MiB |
 | Gray Husky | Husky/Gray | 25.7 MiB |
 | Silver Maine Coon | MaineCoon/Silver | 20.9 MiB |

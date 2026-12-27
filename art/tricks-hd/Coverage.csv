@@ -136,7 +136,7 @@ cat,MaineCoon/Red,Grown,Neat,Illustrated,6
 cat,MaineCoon/Silver,Young,Neat,Pending,0
 cat,MaineCoon/Silver,Grown,Neat,Illustrated,6
 cat,Ragdoll/Blue,Young,Neat,Pending,0
-cat,Ragdoll/Blue,Grown,Neat,Pending,0
+cat,Ragdoll/Blue,Grown,Neat,Illustrated,6
 cat,Ragdoll/Lilac,Young,Neat,Pending,0
 cat,Ragdoll/Lilac,Grown,Neat,Pending,0
 cat,Ragdoll/Seal,Young,Neat,Pending,0
@@ -372,7 +372,7 @@ dog,Husky/Gray,Grown,Neat,Illustrated,6
 dog,Husky/Red,Young,Neat,Pending,0
 dog,Husky/Red,Grown,Neat,Illustrated,6
 dog,Pomeranian/Black,Young,Neat,Pending,0
-dog,Pomeranian/Black,Grown,Neat,Pending,0
+dog,Pomeranian/Black,Grown,Neat,Illustrated,6
 dog,Pomeranian/Cream,Young,Neat,Pending,0
 dog,Pomeranian/Cream,Grown,Neat,Pending,0
 dog,Pomeranian/Orange,Young,Neat,Pending,0

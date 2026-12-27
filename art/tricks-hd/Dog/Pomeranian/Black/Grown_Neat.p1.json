@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Dog/Pomeranian/Black/Grown_Neat.p1.png",
+  "width": 978,
+  "height": 296,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 510,
+      "y": 2,
+      "w": 248,
+      "h": 290,
+      "offsetX": 221,
+      "offsetY": 136
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 762,
+      "y": 2,
+      "w": 214,
+      "h": 292,
+      "offsetX": 233,
+      "offsetY": 135
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 250,
+      "h": 289,
+      "offsetX": 219,
+      "offsetY": 137
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 256,
+      "y": 2,
+      "w": 250,
+      "h": 289,
+      "offsetX": 219,
+      "offsetY": 137
+    }
+  ]
+}
