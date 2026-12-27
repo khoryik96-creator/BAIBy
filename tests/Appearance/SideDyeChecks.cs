@@ -57,7 +57,17 @@ namespace BAIby.Tests.Appearance
 
                 var front = Path.Combine(Shipped, "PetArt", breed.Species.ToString(), breed.Breed.ToString(), over.ToString(), "YoungAwake.bytes");
                 var (width, height) = Png.Size(front);
-                var light = PaletteDye.FurLight(Png.Read(front, width, height), breed.Breed);
+                var portrait = Png.Read(front, width, height);
+                var light = PaletteDye.FurLight(portrait, breed.Breed);
+                // Their tan fur, nearly the red of their tongues, is dyed from the front too.
+                if (RedFur.Contains(breed.Breed))
+                {
+                    var mint = PetPalette.FallbackCoat(PetCoat.Mint);
+                    var (missed, all) = Missed(portrait, PaletteDye.Dyed(portrait, width, height, breed.Breed, mint, light, null, false),
+                        mint, light, false, false);
+                    check(all > 200 && missed < all * .02, id + " is mint all over from the front (" + missed + " of " + all + ")");
+                }
+
                 (width, height) = Png.Size(sheet);
                 var stand = Stand(Png.Read(sheet, width, height), width, dog ? 4 : 6, dog ? 4 : 32);
                 foreach (var palette in Drops.PaletteCoats)
@@ -76,7 +86,7 @@ namespace BAIby.Tests.Appearance
             check(again.SequenceEqual(dyed), name + " is dyed the same every time");
 
             var colour = PetPalette.FallbackCoat(dye.Palette);
-            int shape = 0, lines = 0, eyes = 0, fur = 0, left = 0;
+            int shape = 0, lines = 0, eyes = 0, tongue = 0, pale = 0;
             for (var i = 0; i < drawn.Length; i += 4)
             {
                 shape += dyed[i + 3] == drawn[i + 3] ? 0 : 1;
@@ -85,26 +95,53 @@ namespace BAIby.Tests.Appearance
                 int r = drawn[i], g = drawn[i + 1], b = drawn[i + 2];
                 var luma = (.299 * r + .587 * g + .114 * b) / 255;
                 var same = dyed[i] == r && dyed[i + 1] == g && dyed[i + 2] == b;
-                int most = Math.Max(r, Math.Max(g, b)), least = Math.Min(r, Math.Min(g, b));
                 if (luma < .19)
                     lines += same ? 0 : 1;
-                else if (keepsEyes && most > 110 && most - least > most * .61)
+                else if (keepsEyes && Strong(r, g, b))
                     eyes += same ? 0 : 1;
-                // (paler fur than the coat's own fades to white; ears, nose, blush and tongue stay pink)
-                else if (luma > .45 && luma < light + .02 && !(hasPink && PetArtChecks.Pink(drawn, i)))
+                else if (!hasPink && luma > .45 && r - g > r * .35 && r - g < r * .7 && g - b < (r - g) * .2)
                 {
-                    // Far from the dye's own shade of what was drawn is a patch it missed.
-                    fur++;
-                    var shade = Math.Min(luma / light, 1);
-                    var off = Math.Abs(dyed[i] - dyed[i + 1] - (colour.R - colour.G) * shade) +
-                        Math.Abs(dyed[i + 1] - dyed[i + 2] - (colour.G - colour.B) * shade);
-                    left += off > 60 ? 1 : 0;
+                    tongue++;
+                    pale += same ? 0 : 1;
                 }
             }
 
+            var (left, fur) = Missed(drawn, dyed, colour, light, keepsEyes, hasPink);
             check(shape == 0 && lines == 0, name + " keeps its shape and its lines (" + shape + ", " + lines + ")");
             check(eyes == 0, name + " keeps the colour of its eyes (" + eyes + ")");
+            check(hasPink || tongue > 10 && pale == 0, name + " keeps its tongue pink (" + pale + " of " + tongue + ")");
             check(fur > 200 && left < fur * .1, name + " is that colour all over (" + left + " of " + fur + ")");
+        }
+
+        // How much of a drawing's fur is far from the dye's own shade of what was drawn: the patches it missed. Paler fur than
+        // the coat's own fades to white, the eyes keep their colour, and ears, nose, blush and tongue stay pink: none of these
+        // count.
+        private static (int Missed, int Fur) Missed(byte[] drawn, byte[] dyed, AppearanceColor colour, double light, bool keepsEyes,
+            bool hasPink)
+        {
+            int missed = 0, fur = 0;
+            for (var i = 0; i < drawn.Length; i += 4)
+            {
+                int r = drawn[i], g = drawn[i + 1], b = drawn[i + 2];
+                var luma = (.299 * r + .587 * g + .114 * b) / 255;
+                if (drawn[i + 3] < 200 || luma <= .45 || luma >= light + .02 || keepsEyes && Strong(r, g, b) ||
+                    hasPink && PetArtChecks.Pink(drawn, i))
+                    continue;
+                fur++;
+                var shade = Math.Min(luma / light, 1);
+                var off = Math.Abs(dyed[i] - dyed[i + 1] - (colour.R - colour.G) * shade) +
+                    Math.Abs(dyed[i + 1] - dyed[i + 2] - (colour.G - colour.B) * shade);
+                missed += off > 60 ? 1 : 0;
+            }
+
+            return (missed, fur);
+        }
+
+        // A colour as strong as the eyes'.
+        private static bool Strong(int r, int g, int b)
+        {
+            int most = Math.Max(r, Math.Max(g, b)), least = Math.Min(r, Math.Min(g, b));
+            return most > 110 && most - least > most * .61;
         }
 
         // The drawing of the pet standing, cut out of its sheet.

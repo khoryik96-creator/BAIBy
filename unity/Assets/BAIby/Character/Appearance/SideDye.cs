@@ -17,8 +17,7 @@ namespace BAIby.Character
 
         private readonly AppearanceColor colour;
         private readonly double light;
-        private readonly double blush;
-        private readonly double orange;
+        private readonly PaletteDye.Pinks pinks;
         private readonly bool strongFur;
         private readonly int[] known = new int[Mixed];
         private readonly (byte R, byte G, byte B)[] mixed = new (byte R, byte G, byte B)[Mixed];
@@ -33,10 +32,8 @@ namespace BAIby.Character
             Palette = palette;
             colour = PetPalette.FallbackCoat(palette);
             this.light = light;
-            blush = PaletteDye.PinkFrom(breed);
+            pinks = PaletteDye.PinksOf(breed);
             strongFur = HasStrongFur(breed);
-            // The fur of these two is as red as a blush, only more orange.
-            orange = breed == PetBreed.Dachshund || breed == PetBreed.Beagle ? 0.16 : 0.40;
         }
 
         public PetCoat Palette { get; }
@@ -49,7 +46,7 @@ namespace BAIby.Character
             if (known[at] == name)
                 return mixed[at];
             var eye = strongFur ? 0 : InEye(r, g, b);
-            PaletteDye.Dye(ref r, ref g, ref b, colour, light, blush, eye, orange);
+            PaletteDye.Dye(ref r, ref g, ref b, colour, light, pinks, eye);
             known[at] = name;
             return mixed[at] = (r, g, b);
         }
