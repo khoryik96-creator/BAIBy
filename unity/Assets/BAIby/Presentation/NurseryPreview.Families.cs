@@ -575,7 +575,7 @@ namespace BAIby.Presentation
                 // They look at each other.
                 var turned = picture.Sprite != null && picture.LooksRight != parent.Side < 0 && Mathf.Abs(picture.Head - 0.5f) > 0.08f;
                 parent.Root.localScale = new Vector3(turned ? -1 : 1, 1, 1);
-                parent.Tag.Show(null, Brief(companion?.Name ?? words, 13), companion == null && mode == Mode.Choose ? Cream : Paper, companion == null && mode == Mode.Choose);
+                parent.Tag.Show(null, Brief(companion?.Name ?? words), companion == null && mode == Mode.Choose ? Cream : Paper, companion == null && mode == Mode.Choose);
             }
 
             private void PaintTiles(IReadOnlyList<FamilyCard> pets, ref float y)
