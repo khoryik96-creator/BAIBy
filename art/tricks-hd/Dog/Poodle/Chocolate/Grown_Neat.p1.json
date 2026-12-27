@@ -1,0 +1,107 @@
+{
+  "page": 1,
+  "file": "Dog/Poodle/Chocolate/Grown_Neat.p1.png",
+  "width": 1993,
+  "height": 673,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 0,
+      "part": 0,
+      "x": 1179,
+      "y": 2,
+      "w": 272,
+      "h": 334,
+      "offsetX": 204,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 331,
+      "y": 340,
+      "w": 297,
+      "h": 331,
+      "offsetX": 193,
+      "offsetY": 95
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 321,
+      "h": 334,
+      "offsetX": 181,
+      "offsetY": 94
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 16,
+      "part": 0,
+      "x": 2,
+      "y": 340,
+      "w": 325,
+      "h": 331,
+      "offsetX": 180,
+      "offsetY": 96
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 19,
+      "part": 0,
+      "x": 327,
+      "y": 2,
+      "w": 280,
+      "h": 334,
+      "offsetX": 198,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 611,
+      "y": 2,
+      "w": 280,
+      "h": 334,
+      "offsetX": 197,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 22,
+      "part": 0,
+      "x": 895,
+      "y": 2,
+      "w": 280,
+      "h": 334,
+      "offsetX": 195,
+      "offsetY": 93
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 23,
+      "part": 0,
+      "x": 1713,
+      "y": 2,
+      "w": 278,
+      "h": 333,
+      "offsetX": 195,
+      "offsetY": 93
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 1455,
+      "y": 2,
+      "w": 254,
+      "h": 334,
+      "offsetX": 214,
+      "offsetY": 93
+    }
+  ]
+}

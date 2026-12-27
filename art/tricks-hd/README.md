@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Black Sphynx and Black Poodle](BlackSphynx-BlackPoodle.mp4) · [Gray Sphynx and Chocolate Poodle](GraySphynx-ChocolatePoodle.mp4)
+
+![HD portraits and new trick poses](Tricks90.jpg)
+
 [Lilac Ragdoll and Cream Pomeranian](LilacRagdoll-CreamPomeranian.mp4)
 
 ![HD portraits and new trick poses](Tricks86.jpg)
@@ -86,10 +90,14 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 86 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 90 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Black Sphynx | Sphynx/Black | 19.4 MiB |
+| Black Poodle | Poodle/Black | 22.1 MiB |
+| Gray Sphynx | Sphynx/Gray | 20.3 MiB |
+| Chocolate Poodle | Poodle/Chocolate | 20.7 MiB |
 | Lilac Ragdoll | Ragdoll/Lilac | 21.1 MiB |
 | Cream Pomeranian | Pomeranian/Cream | 15.0 MiB |
 | Blue Ragdoll | Ragdoll/Blue | 21.4 MiB |

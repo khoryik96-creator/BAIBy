@@ -144,11 +144,11 @@ cat,Ragdoll/Seal,Grown,Neat,Illustrated,6
 cat,RussianBlue/Blue,Young,Neat,Pending,0
 cat,RussianBlue/Blue,Grown,Neat,Illustrated,6
 cat,Sphynx/Black,Young,Neat,Pending,0
-cat,Sphynx/Black,Grown,Neat,Pending,0
+cat,Sphynx/Black,Grown,Neat,Illustrated,6
 cat,Sphynx/Cream,Young,Neat,Pending,0
 cat,Sphynx/Cream,Grown,Neat,Illustrated,6
 cat,Sphynx/Gray,Young,Neat,Pending,0
-cat,Sphynx/Gray,Grown,Neat,Pending,0
+cat,Sphynx/Gray,Grown,Neat,Illustrated,6
 cat,Bengal/Brown,Young,Fluffy,Pending,0
 cat,Bengal/Brown,Grown,Fluffy,Pending,0
 cat,Bengal/Golden,Young,Fluffy,Pending,0
@@ -378,9 +378,9 @@ dog,Pomeranian/Cream,Grown,Neat,Illustrated,6
 dog,Pomeranian/Orange,Young,Neat,Pending,0
 dog,Pomeranian/Orange,Grown,Neat,Illustrated,6
 dog,Poodle/Black,Young,Neat,Pending,0
-dog,Poodle/Black,Grown,Neat,Pending,0
+dog,Poodle/Black,Grown,Neat,Illustrated,6
 dog,Poodle/Chocolate,Young,Neat,Pending,0
-dog,Poodle/Chocolate,Grown,Neat,Pending,0
+dog,Poodle/Chocolate,Grown,Neat,Illustrated,6
 dog,Poodle/Cream,Young,Neat,Pending,0
 dog,Poodle/Cream,Grown,Neat,Illustrated,6
 dog,Poodle/White,Young,Neat,Pending,0
