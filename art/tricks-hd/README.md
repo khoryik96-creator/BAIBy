@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Red Maine Coon and Gray Husky](RedMaineCoon-GrayHusky.mp4) · [Silver Maine Coon and Red Husky](SilverMaineCoon-RedHusky.mp4)
+
+![HD portraits and new trick poses](Tricks82.jpg)
+
 [Blue British Shorthair and Black Dachshund](BlueBritishShorthair-BlackDachshund.mp4) · [Silver British Shorthair and Chocolate Dachshund](SilverBritishShorthair-ChocolateDachshund.mp4)
 
 ![HD portraits and new trick poses](Tricks78.jpg)
@@ -74,10 +78,14 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 78 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 82 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Red Maine Coon | MaineCoon/Red | 20.6 MiB |
+| Gray Husky | Husky/Gray | 25.7 MiB |
+| Silver Maine Coon | MaineCoon/Silver | 20.9 MiB |
+| Red Husky | Husky/Red | 25.4 MiB |
 | Blue British Shorthair | BritishShorthair/Blue | 23.3 MiB |
 | Black Dachshund | Dachshund/Black | 15.1 MiB |
 | Silver British Shorthair | BritishShorthair/Silver | 23.7 MiB |
