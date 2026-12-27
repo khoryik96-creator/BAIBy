@@ -86,13 +86,13 @@ namespace BAIby.Simulation.Pets
         public long? NextAt(long now) => CoinsFrom.HasValue
             ? Math.Min(CoinsFrom.Value, now) + (Waiting(now) + 1L) * CrownRecord.CoinEvery.Ticks : (long?)null;
 
-        internal PetCrown Taken(long now) => !HasCrown ? this : new PetCrown(Points, Day, DayPoints,
+        public PetCrown Taken(long now) => !HasCrown ? this : new PetCrown(Points, Day, DayPoints,
             Math.Min(CoinsFrom.Value, now) + Waiting(now) * CrownRecord.CoinEvery.Ticks, Seen);
 
-        internal PetCrown AsSeen() => new PetCrown(Points, Day, DayPoints, CoinsFrom, true);
+        public PetCrown AsSeen() => new PetCrown(Points, Day, DayPoints, CoinsFrom, true);
 
         // A playtest skipped days: today is a new day, and the coins are that much closer.
-        internal PetCrown Later(int days) => new PetCrown(Points, Math.Max(0, Day - days), DayPoints,
+        public PetCrown Later(int days) => new PetCrown(Points, Math.Max(0, Day - days), DayPoints,
             CoinsFrom.HasValue ? CoinsFrom.Value - days * TimeSpan.TicksPerDay : (long?)null, Seen);
     }
 
