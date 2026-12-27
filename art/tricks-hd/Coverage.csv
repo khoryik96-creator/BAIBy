@@ -3,7 +3,7 @@ cat,BritishShorthair/Cream,Grown,Neat,Illustrated,6
 cat,BritishShorthair/Cream,Young,Neat,Pending,0
 cat,BritishShorthair/Cream,Grown,Overgrown,Pending,0
 cat,BritishShorthair/Cream,Young,Overgrown,Pending,0
-cat,DomesticShorthair/Black,Young,Neat,Pending,0
+cat,DomesticShorthair/Black,Young,Neat,Illustrated,6
 cat,DomesticShorthair/Black,Grown,Neat,Illustrated,6
 cat,DomesticShorthair/Cream,Young,Neat,Pending,0
 cat,DomesticShorthair/Cream,Grown,Neat,Illustrated,6
@@ -243,7 +243,7 @@ cat,Persian/White,Young,Overgrown,Pending,0
 cat,Persian/White,Grown,Overgrown,Pending,0
 dog,Corgi/Red,Grown,Neat,Illustrated,6
 dog,Corgi/Red,Young,Neat,Illustrated,6
-dog,MixedBreed/Black,Young,Neat,Pending,0
+dog,MixedBreed/Black,Young,Neat,Illustrated,6
 dog,MixedBreed/Black,Grown,Neat,Illustrated,6
 dog,MixedBreed/Brown,Young,Neat,Pending,0
 dog,MixedBreed/Brown,Grown,Neat,Illustrated,6

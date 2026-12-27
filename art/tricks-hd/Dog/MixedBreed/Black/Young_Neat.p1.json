@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Dog/MixedBreed/Black/Young_Neat.p1.png",
+  "width": 973,
+  "height": 275,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 719,
+      "y": 2,
+      "w": 252,
+      "h": 232,
+      "offsetX": 216,
+      "offsetY": 195
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 271,
+      "h": 263,
+      "offsetX": 209,
+      "offsetY": 164
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 277,
+      "y": 2,
+      "w": 225,
+      "h": 271,
+      "offsetX": 228,
+      "offsetY": 156
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 506,
+      "y": 2,
+      "w": 209,
+      "h": 271,
+      "offsetX": 235,
+      "offsetY": 156
+    }
+  ]
+}
