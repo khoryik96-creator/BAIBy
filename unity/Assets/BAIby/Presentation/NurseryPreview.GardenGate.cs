@@ -205,7 +205,8 @@ namespace BAIby.Presentation
                 new List<(string, string, string)>
                 {
                     ("Present", $"{treat.Raises} {after.Gifts.Of(treat.Raises)}/{BirthGifts.Best}", "+1"),
-                    ("Paw", "Paw Power " + Number(after.Power), "+" + Number(after.Power - before.Power))
+                    ("Paw", "Paw Power " + Number(after.Power), "+" + Number(after.Power - before.Power)),
+                    ("Treat", BreedName(met.Visitor.Breed) + " treats", household.TreatOf(slot).Have + " left")
                 }, after.Gifts.IsPerfect);
             OfferAfterMeeting(new GateMeeting(met.Visitor, false, met.Treats, false, false, null));
             PaintPawChip();
@@ -247,7 +248,7 @@ namespace BAIby.Presentation
         private sealed class GardenCard
         {
             public const float Height = 292;
-            private const float Feet = 26, Tall = 156, Wide = 184;
+            private const float Feet = 24, Tall = 140, Wide = 176;
 
             private sealed class Spot
             {
@@ -279,6 +280,9 @@ namespace BAIby.Presentation
                 scene.sprite = Art("GardenGate");
                 scene.enabled = scene.sprite != null;
                 scene.gameObject.AddComponent<PictureShape>().Set(Px(24) - rim, new Vector2(0.5f, 0.5f));
+                // The glows stay inside the picture.
+                var glows = Box("Garden gate Glows", scene.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                glows.gameObject.AddComponent<RectMask2D>();
 
                 for (var i = 0; i < spots.Length; i++)
                 {
@@ -286,7 +290,7 @@ namespace BAIby.Presentation
                     var spot = spots[i] = new Spot();
                     spot.Rect = Box("Visitor " + (i + 1), card.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero);
                     spot.Root = spot.Rect.gameObject;
-                    spot.Glow = ArtAt("Glow", spot.Rect, "Glow", new Vector2(0.5f, 0), new Vector2(0, Tall * 0.5f), 300);
+                    spot.Glow = ArtAt("Glow " + (i + 1), glows, "Glow", new Vector2(0.5f, 0), Vector2.zero, 290);
                     spot.Pet = Surface(Box("Shadow", spot.Rect, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), InShadow);
                     for (var s = 0; s < spot.Stars.Length; s++)
                         spot.Stars[s] = ArtAt("Twinkle " + s, spot.Rect, "Twinkle", new Vector2(0.5f, 0),
@@ -339,12 +343,14 @@ namespace BAIby.Presentation
                     if (i >= waiting.Count)
                     {
                         spot.Visitor = null;
+                        spot.Glow.enabled = false;
                         continue;
                     }
 
                     var x = (i - (waiting.Count - 1) / 2f) * (waiting.Count == 2 ? 240 : 206);
                     spot.Rect.offsetMin = new Vector2(x - Wide / 2, Feet);
                     spot.Rect.offsetMax = new Vector2(x + Wide / 2, Feet + Tall);
+                    spot.Glow.rectTransform.anchoredPosition = new Vector2(x, Feet + Tall / 2);
                     // (drawn in Tick, one a frame; a room lets the pictures go)
                     if (spot.Visitor != waiting[i])
                         spot.Pet.sprite = null;
@@ -462,7 +468,9 @@ namespace BAIby.Presentation
                 FitText(title, 36, 62);
                 PlaceFromTop(title.rectTransform, 0, 1, 0, 88);
                 mark = new TierMark("Tier", stack, new Vector2(0.5f, 1), new Vector2(0, -MarkTop - 28), 56);
+                // Behind the words, which it would wash out.
                 glow = ArtAt("Glow", stack, "Glow", new Vector2(0.5f, 1), new Vector2(0, -PetTop - PetHeight / 2), 760);
+                glow.transform.SetAsFirstSibling();
                 pet = Surface(Box("Pet", stack, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero), Color.white);
                 for (var i = 0; i < stars.Length; i++)
                     stars[i] = ArtAt("Star " + i, stack, "Twinkle", new Vector2(0.5f, 1),
@@ -510,13 +518,13 @@ namespace BAIby.Presentation
                 glow.color = met.Visitor.IsShiny ? Honey : special ? TierColour(met.Visitor.Tier) : Color.white;
                 foreach (var star in stars)
                     star.enabled = met.Visitor.IsShiny;
-                Fill(brought, true);
+                Fill(brought);
                 root.SetAsLastSibling();
                 root.gameObject.SetActive(true);
                 Sfx("pop", 0.7f);
             }
 
-            private void Fill(List<(string Art, string Words, string Side)> brought, bool layout)
+            private void Fill(List<(string Art, string Words, string Side)> brought)
             {
                 for (var i = 0; i < Most; i++)
                 {
@@ -531,16 +539,13 @@ namespace BAIby.Presentation
                     words.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(side.text) ? -24 : -TextWidth(side) - 44, 0);
                 }
 
-                if (layout)
-                {
-                    count = Mathf.Min(Most, brought.Count);
-                    var buttons = LinesTop + count * LineHeight + 24;
-                    PlaceFromTop((RectTransform)first.transform, 0.12f, 0.88f, buttons, buttons + ButtonHeight);
-                    PlaceFromTop((RectTransform)second.transform, 0.22f, 0.78f, buttons + ButtonHeight + 28, buttons + 2 * ButtonHeight + 14);
-                    var height = buttons + 2 * ButtonHeight + 14;
-                    stack.offsetMin = new Vector2(-StackWidth / 2, -height / 2);
-                    stack.offsetMax = new Vector2(StackWidth / 2, height / 2);
-                }
+                count = Mathf.Min(Most, brought.Count);
+                var buttons = LinesTop + count * LineHeight + 24;
+                PlaceFromTop((RectTransform)first.transform, 0.12f, 0.88f, buttons, buttons + ButtonHeight);
+                PlaceFromTop((RectTransform)second.transform, 0.22f, 0.78f, buttons + ButtonHeight + 28, buttons + 2 * ButtonHeight + 14);
+                var height = buttons + 2 * ButtonHeight + 14;
+                stack.offsetMin = new Vector2(-StackWidth / 2, -height / 2);
+                stack.offsetMax = new Vector2(StackWidth / 2, height / 2);
             }
 
             // Out of the shadow: its colours, its name and what it brought.
@@ -576,7 +581,7 @@ namespace BAIby.Presentation
                 glow.enabled = false;
                 foreach (var star in stars)
                     star.enabled = perfect;
-                Fill(what, false);
+                Fill(what);
                 outAt = Time.unscaledTime;
                 if (perfect)
                     confetti.Start();

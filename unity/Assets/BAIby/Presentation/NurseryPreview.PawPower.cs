@@ -74,7 +74,7 @@ namespace BAIby.Presentation
         private string PawAdvice(PetState state)
         {
             var jar = household.HeartJar.InJar;
-            return jar > 0 ? $"{Number(jar)} hearts wait in the jar on Home."
+            return jar > 0 ? $"{Number(jar)} {(jar == 1 ? "heart waits" : "hearts wait")} in the jar on Home."
                 : PetProfile.HasTricks(state.Species) ? "Pets earn hearts by the hour. Tricks help too!"
                 : "Pets earn hearts by the hour, happy ones more.";
         }
