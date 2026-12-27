@@ -120,7 +120,7 @@ namespace BAIby.Presentation
             // and something really owned stays.
             if (ownership == ShopOwnership.Included)
             {
-                offerSheet.Feedback.text = $"Already in your {PremiumCatalog.IncludedIn(Owned, offer, catalog)?.Title ?? "earlier purchase"}.";
+                offerSheet.Feedback.text = $"Already in your {HeldBy(Owned, offer, catalog)}.";
                 return;
             }
 
@@ -144,9 +144,16 @@ namespace BAIby.Presentation
             premiumPanel.Refresh(Owned);
             offerSheet.Show(offer, Owned, catalog, playtest);
             offerSheet.Feedback.text = adding ? $"{offer.Title} added for testing. No money involved."
-                : offer.ProductId == ProductIds.HomeRooms2 && household.HasResting
-                    ? "More rooms removed. Little ones beyond the free rooms are resting."
+                : (offer.ProductId == ProductIds.HomeRooms2 || offer.ProductId == ProductIds.BigHouse) && household.HasResting
+                    ? $"{offer.Title} removed. Little ones beyond the free rooms are resting."
                     : $"{offer.Title} removed.";
+        }
+
+        // What already holds an item, after "your": "Helper set", "Big House".
+        private static string HeldBy(IEntitlements owned, PremiumOffer offer, PetCatalog catalog)
+        {
+            var title = PremiumCatalog.IncludedIn(owned, offer, catalog)?.Title ?? "earlier purchase";
+            return title.StartsWith("The ", StringComparison.Ordinal) ? title.Substring(4) : title;
         }
 
         private void RestorePremium()

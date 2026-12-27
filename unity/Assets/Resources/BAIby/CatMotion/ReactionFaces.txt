@@ -1,0 +1,234 @@
+# Where each cat's face lies in its sitting portrait, for the moves of a cat that was tapped too often (CatReactions): the head
+# is cut out of the portrait and gets angry eyes and an angry mouth (CatReactionFace). One line for each portrait: its design as
+# in the motion drawings, its fur and its age, and then
+#   left eye x y, right eye x y, nose x y, how low the chin is, how large an eye is
+#   a portrait pixel's size, and where the portrait's top left corner lies
+#   where the left and the right cheek meet the neck, x y each (not for fur that hides it)
+#   from where to where a line runs down between the right cheek and a tail held up beside it, x y each (only with such a tail)
+# in the measure of the art pack's seated cats (art/cat-reactions): a grown cat sits about 200 high on the place 90, 196.
+Bengal/Brown/Fluffy/Grown 63.1 75.55 104.9 75.55 84 86 105 12.35 0.2988 18.58 15.56 55.6 101.8 109.1 101.8
+Bengal/Brown/Fluffy/Young 70 113 109 113 90 123 141 12 0.255 32.24 59.39 67.2 138.6 110.8 138.4
+Bengal/Brown/Neat/Grown 65 79 109 79 87 90 110 13 0.2966 19.41 16.53 60.3 107.2 111.1 107.5
+Bengal/Brown/Neat/Young 70 115 109 115 90 125 143 12 0.2542 32.93 59.75 69.5 141.6 110.7 141.6
+Bengal/Brown/Overgrown/Grown 61 74 105 74 83 85 105 13 0.2982 18.44 15.61 55.4 100.6 108.2 100.6
+Bengal/Brown/Overgrown/Young 69 113 108 113 89 123 141 12 0.2555 32 59.14 67 138.2 111.7 138.2
+Bengal/Golden/Fluffy/Grown 64.1 76.55 105.9 76.55 85 87 106 12.35 0.2991 18.82 15.33 59.2 103.7 112.4 103.1
+Bengal/Golden/Fluffy/Young 71 114 110 114 91 124 142 12 0.2559 32.04 59.02 68.6 140 111.9 139.7
+Bengal/Golden/Neat/Grown 65 79 109 79 87 90 110 13 0.2966 19.41 16.53 60 107.2 111.1 107.5
+Bengal/Golden/Neat/Young 70 115 109 115 90 125 143 12 0.2542 32.93 59.75 69.5 141.6 110.7 141.6
+Bengal/Golden/Overgrown/Grown 64.1 76.55 105.9 76.55 85 87 106 12.35 0.2971 19.65 16.09 60.6 103.9 110.6 103.6
+Bengal/Golden/Overgrown/Young 72 114.5 109.05 114.5 91 124 141.1 11.4 0.2564 32.31 59.01 68.7 139.7 111.5 139.9
+Bengal/Silver/Fluffy/Grown 64.1 75.55 105.9 75.55 85 86 105 12.35 0.298 19.13 15.82 59.4 103.2 109.1 103.2
+Bengal/Silver/Fluffy/Young 71 112.5 108.05 112.5 90 122 139.1 11.4 0.2552 32.33 59.09 69.1 137.8 109.9 137.8
+Bengal/Silver/Neat/Grown 65 79 109 79 87 90 110 13 0.2966 19.41 16.53 60.3 107.2 111.1 107.5
+Bengal/Silver/Neat/Young 70 115 109 115 90 125 143 12 0.2542 32.93 59.75 69.5 141.6 110.7 141.6
+Bengal/Silver/Overgrown/Grown 65.1 75.55 106.9 75.55 86 86 105 12.35 0.2996 18.4 15.33 57.3 102.8 113.4 104.3
+Bengal/Silver/Overgrown/Young 69 111.5 106.05 111.5 88 121 138.1 11.4 0.256 31.77 58.86 66.3 137.4 107.8 137.4
+BritishShorthair/Blue/Fluffy/Grown 57 71 103 71 80 81 106 14 0.3885 -4.79 -38.68
+BritishShorthair/Blue/Fluffy/Young 69 106.45 107 106.45 88 115 136.85 12.35 0.3524 12.47 8.32
+BritishShorthair/Blue/Neat/Grown 57 69 103 69 80 79 104 14 0.3895 -4.35 -40.25
+BritishShorthair/Blue/Neat/Young 68 108 108 108 88 117 140 13 0.353 12.53 7.08
+BritishShorthair/Blue/Overgrown/Grown 62.15 70.5 105.85 70.5 84 80 103.75 13.3 0.3813 -3.05 -34.1
+BritishShorthair/Blue/Overgrown/Young 68 105 108 105 88 114 137 13 0.3441 14.65 12.38
+BritishShorthair/Cream/Fluffy/Grown 57 70 103 70 80 80 105 14 0.388 -4.08 -38.48
+BritishShorthair/Cream/Fluffy/Young 68 106.45 106 106.45 87 115 136.85 12.35 0.3514 12.51 8.48
+BritishShorthair/Cream/Neat/Grown 57 69 103 69 80 79 104 14 0.3895 -4.35 -40.25
+BritishShorthair/Cream/Neat/Young 68 108 108 108 88 117 140 13 0.353 12.53 7.08
+BritishShorthair/Cream/Overgrown/Grown 62.15 70.5 105.85 70.5 84 80 103.75 13.3 0.3818 -2.97 -34.28
+BritishShorthair/Cream/Overgrown/Young 68 105.45 106 105.45 87 114 135.85 12.35 0.3436 14.4 12.36
+BritishShorthair/Silver/Fluffy/Grown 57 70 103 70 80 80 105 14 0.3885 -4.4 -38.68
+BritishShorthair/Silver/Fluffy/Young 68 106.45 106 106.45 87 115 136.85 12.35 0.3524 12.47 8.32
+BritishShorthair/Silver/Neat/Grown 57 69 103 69 80 79 104 14 0.3895 -4.35 -40.25
+BritishShorthair/Silver/Neat/Young 68 108 108 108 88 117 140 13 0.353 12.53 7.08
+BritishShorthair/Silver/Overgrown/Grown 62.15 70.5 105.85 70.5 84 80 103.75 13.3 0.3818 -2.97 -34.28
+BritishShorthair/Silver/Overgrown/Young 68 104.45 106 104.45 87 113 134.85 12.35 0.3469 14.02 11.41
+Calico/Cream/Fluffy/Grown 63 74 103 74 83 83 104 12 0.2986 18.64 15.49 58.7 102.1 107.3 102.1
+Calico/Cream/Fluffy/Young 70.05 114.5 109 114.5 90 124 143 11.4 0.2575 31.54 58.32 65.5 140.6 113.7 140.6
+Calico/Cream/Neat/Grown 65 74 105 74 85 83 104 12 0.2974 19.87 15.99 63 102.6 107 102.6
+Calico/Cream/Neat/Young 69 116 110 116 90 126 146 12 0.2548 32.28 59.31 65.7 143.2 112.3 143.5
+Calico/Cream/Overgrown/Grown 62 74 102 74 82 83 104 12 0.2982 19.67 15.29 56.1 103.2 109.4 102
+Calico/Cream/Overgrown/Young 69.05 113.5 108 113.5 89 123 142 11.4 0.2559 31.92 58.91 62.4 139.2 114.1 139.5
+Calico/Tricolor/Fluffy/Grown 62 75 102 75 82 84 105 12 0.2971 19.63 15.78 55.3 101.5 109.9 101.8
+Calico/Tricolor/Fluffy/Young 69 115 110 115 90 125 145 12 0.2549 32.76 58.91 65.4 141 114.1 141.2
+Calico/Tricolor/Neat/Grown 65 74 105 74 85 83 104 12 0.2974 19.87 15.99 63.3 102.6 107 102.6
+Calico/Tricolor/Neat/Young 69 116 110 116 90 126 146 12 0.2548 32.28 59.31 65.7 143.2 112.3 143.5
+Calico/Tricolor/Overgrown/Grown 64 77.45 102 77.45 83 86 105.95 11.4 0.2982 17.09 15.75 55.3 102.1 109.5 102.7
+Calico/Tricolor/Overgrown/Young 71.05 115.5 110 115.5 91 125 144 11.4 0.2568 31.58 58.65 60.1 140 115 141.6
+DomesticShorthair/Black/Fluffy/Grown 88.6 64.6 116.1 60.2 104 69 86.6 7.48 0.3013 28.65 13.91 78.1 87.1 121.1 84.4
+DomesticShorthair/Black/Fluffy/Young 84 112 116 108 102 116 137 8 0.3174 24.94 26.15 71.6 135.5 120.8 132.6
+DomesticShorthair/Black/Neat/Grown 93 59 118 55 107 63 79 6.8 0.3004 28.86 13.71 81.7 77.6 122 76.7
+DomesticShorthair/Black/Neat/Young 83 112 115 108 101 116 137 8 0.3183 24.42 25.84 69.3 135.5 119.6 133
+DomesticShorthair/Black/Overgrown/Grown 89.6 64.6 117.1 60.2 105 69 86.6 7.48 0.2935 30.86 18.07 79.6 86.5 122.4 83.9
+DomesticShorthair/Black/Overgrown/Young 84 111 116 107 102 115 136 8 0.3102 26.25 29.84 71.2 134.9 121.2 132.4
+DomesticShorthair/Cream/Fluffy/Grown 90.3 57.8 116.55 53.6 105 62 78.8 7.14 0.3025 29.19 13.67 80.6 78.3 120.8 76.8
+DomesticShorthair/Cream/Fluffy/Young 84 111 116 107 102 115 136 8 0.3169 25.01 26.14 71 134.1 119.8 131.3
+DomesticShorthair/Cream/Neat/Grown 93 59 118 55 107 63 79 6.8 0.3004 28.86 13.71 82 77.6 122 76.7
+DomesticShorthair/Cream/Neat/Young 83 112 115 108 101 116 137 8 0.3183 24.42 25.84 69.3 135.5 119.6 133
+DomesticShorthair/Cream/Overgrown/Grown 90.6 58.6 118.1 54.2 106 63 80.6 7.48 0.2942 31.17 18.01 80.9 78.2 121.8 76.7
+DomesticShorthair/Cream/Overgrown/Young 84 111 116 107 102 115 136 8 0.3095 26.7 30.69 70.3 133.6 121.1 130.8
+DomesticShorthair/Ginger/Fluffy/Grown 91.9 60.4 120.65 55.8 108 65 83.4 7.82 0.3 28.95 14.31 81.5 81 124 79.8
+DomesticShorthair/Ginger/Fluffy/Young 87.1 108.8 120.7 104.6 106 113 135.05 8.4 0.3181 25.59 26.24 75.2 133.9 125.5 130.4
+DomesticShorthair/Ginger/Neat/Grown 93 59 118 55 107 63 79 6.8 0.3004 28.86 13.71 81.7 77.6 122 76.7
+DomesticShorthair/Ginger/Neat/Young 83 112 115 108 101 116 137 8 0.3183 24.42 25.84 69.3 135.5 119.3 133.3
+DomesticShorthair/Ginger/Overgrown/Grown 92.2 60.2 122.2 55.4 109 65 84.2 8.16 0.2934 30.14 18.09 80.3 80.8 124.3 79.1
+DomesticShorthair/Ginger/Overgrown/Young 85.1 108.8 118.7 104.6 104 113 135.05 8.4 0.3128 27.13 29.66 74.4 133.1 123.8 130.6
+DomesticShorthair/Gray/Fluffy/Grown 90.3 59.8 116.55 55.6 105 64 80.8 7.14 0.3003 28.69 13.91 80 79.9 120.3 78.1
+DomesticShorthair/Gray/Fluffy/Young 83 109 115 105 101 113 134 8 0.3166 25.41 26.71 71.3 132.7 119.1 129.9
+DomesticShorthair/Gray/Neat/Grown 93 59 118 55 107 63 79 6.8 0.3004 28.86 13.71 81.7 77.6 122 76.7
+DomesticShorthair/Gray/Neat/Young 83 112 115 108 101 116 137 8 0.3183 24.42 25.84 69.3 135.5 119.3 133.3
+DomesticShorthair/Gray/Overgrown/Grown 90.6 59.6 118.1 55.2 106 64 81.6 7.48 0.2947 30.03 17.71 80.4 79.5 121.4 77.8
+DomesticShorthair/Gray/Overgrown/Young 84 109 116 105 102 113 134 8 0.3095 26.58 30.53 72.4 132.8 121 129.7
+DomesticShorthair/White/Fluffy/Grown 91.3 61.8 117.55 57.6 106 66 82.8 7.14 0.3014 28.97 13.57 80.8 82 121.8 81
+DomesticShorthair/White/Fluffy/Young 85.9 109.2 116.3 105.4 103 113 132.95 7.6 0.3157 24.97 27.02 73.3 132.6 121.3 130.4
+DomesticShorthair/White/Neat/Grown 93 59 118 55 107 63 79 6.8 0.3004 28.86 13.71 81.7 77.6 122 76.7
+DomesticShorthair/White/Neat/Young 83 112 115 108 101 116 137 8 0.3183 24.42 25.84 69.3 135.5 119.3 133.3
+DomesticShorthair/White/Overgrown/Grown 91.3 61.8 117.55 57.6 106 66 82.8 7.14 0.2928 29.77 18.28 79.8 81.9 121.7 80.5
+DomesticShorthair/White/Overgrown/Young 85 108 117 104 103 112 133 8 0.3113 25.71 29.49 72.7 131.3 121.9 129.1
+MaineCoon/Brown/Fluffy/Grown 66 68 91 68 78 74 88 7.3 0.2972 19.11 15.9
+MaineCoon/Brown/Fluffy/Young 61.75 114.4 91.2 114.4 76 122 136.25 9.12 0.2864 25.5 42.59
+MaineCoon/Brown/Neat/Grown 71 68 96 68 83 74 88 7.3 0.2978 19.12 16.01
+MaineCoon/Brown/Neat/Young 62 118 93 118 77 126 141 9.6 0.2865 24.82 42.41
+MaineCoon/Brown/Overgrown/Grown 65.6 70.3 89.35 70.3 77 76 89.3 6.93 0.2977 19.3 14.96
+MaineCoon/Brown/Overgrown/Young 67.25 114.2 93.6 114.2 80 121 133.75 8.16 0.2797 26.5 46.26
+MaineCoon/Red/Fluffy/Grown 66.4 70.7 92.65 70.7 79 77 91.7 7.67 0.2993 18.76 15.26
+MaineCoon/Red/Fluffy/Young 61 117 92 117 76 125 140 9.6 0.2865 24.82 42.55
+MaineCoon/Red/Neat/Grown 71 68 96 68 83 74 88 7.3 0.2978 19.12 16.01
+MaineCoon/Red/Neat/Young 62 118 93 118 77 126 141 9.6 0.2865 24.82 42.41
+MaineCoon/Red/Overgrown/Grown 68.6 65.3 92.35 65.3 80 71 84.3 6.93 0.2967 19.38 16.2
+MaineCoon/Red/Overgrown/Young 64.25 114.2 90.6 114.2 77 121 133.75 8.16 0.2791 26.64 46.44
+MaineCoon/Silver/Fluffy/Grown 68 70 93 70 80 76 90 7.3 0.2972 19.11 15.9
+MaineCoon/Silver/Fluffy/Young 62 118 93 118 77 126 141 9.6 0.2875 24.45 42.25
+MaineCoon/Silver/Neat/Grown 71 68 96 68 83 74 88 7.3 0.2978 19.12 16.01
+MaineCoon/Silver/Neat/Young 62 118 93 118 77 126 141 9.6 0.2865 24.82 42.41
+MaineCoon/Silver/Overgrown/Grown 66.6 67.3 90.35 67.3 78 73 86.3 6.93 0.2976 19.33 15.65
+MaineCoon/Silver/Overgrown/Young 67.25 115.2 93.6 115.2 80 122 134.75 8.16 0.2794 26.44 46.09
+NorwegianForestCat/Brown/Fluffy/Grown 65.08 68.56 96.93 68.56 80.92 78.31 91 9.46 0.3364 9.94 -5.95 34 77 127.5 77.7
+NorwegianForestCat/Brown/Fluffy/Young 67.53 97.2 99.35 96.51 83.61 103.76 115.5 9.58 0.3452 11.63 12.79 41.7 104.6 124.2 103.8
+NorwegianForestCat/Brown/Neat/Grown 65.26 68.78 96.88 68.78 80.98 78.47 91 9.39 0.3339 10.53 -5.18 34.4 77.1 127.2 77.9
+NorwegianForestCat/Brown/Neat/Young 68.13 97.28 99.81 96.59 84.14 103.81 115.5 9.54 0.3437 12.47 13.24 42.5 104.7 124.5 103.8
+NorwegianForestCat/Brown/Overgrown/Grown 65.14 68.63 96.91 68.63 80.94 78.36 91 9.44 0.3356 10.14 -5.69 34.2 77 127.4 77.8
+NorwegianForestCat/Brown/Overgrown/Young 67.53 97.2 99.35 96.51 83.61 103.76 115.5 9.58 0.3452 11.63 12.79 41.7 104.6 124.2 103.8
+NorwegianForestCat/Red/Fluffy/Grown 65.08 68.56 96.93 68.56 80.92 78.31 91 9.46 0.3364 9.94 -5.95 34 77 127.5 77.7
+NorwegianForestCat/Red/Fluffy/Young 67.53 97.2 99.35 96.51 83.61 103.76 115.5 9.58 0.3452 11.63 12.79 41.7 104.6 124.2 103.8
+NorwegianForestCat/Red/Neat/Grown 65.26 68.78 96.88 68.78 80.98 78.47 91 9.39 0.3339 10.53 -5.18 34.4 77.1 127.2 77.9
+NorwegianForestCat/Red/Neat/Young 68.13 97.28 99.81 96.59 84.14 103.81 115.5 9.54 0.3437 12.47 13.24 42.5 104.7 124.5 103.8
+NorwegianForestCat/Red/Overgrown/Grown 65.14 68.63 96.91 68.63 80.94 78.36 91 9.44 0.3356 10.14 -5.69 34.2 77 127.4 77.8
+NorwegianForestCat/Red/Overgrown/Young 67.53 97.2 99.35 96.51 83.61 103.76 115.5 9.58 0.3452 11.63 12.79 41.7 104.6 124.2 103.8
+NorwegianForestCat/Silver/Fluffy/Grown 65.08 68.56 96.93 68.56 80.92 78.31 91 9.46 0.3364 9.94 -5.95 34 77 127.5 77.7
+NorwegianForestCat/Silver/Fluffy/Young 67.53 97.2 99.35 96.51 83.61 103.76 115.5 9.58 0.3452 11.63 12.79 41.7 104.6 124.2 103.8
+NorwegianForestCat/Silver/Neat/Grown 65.26 68.78 96.88 68.78 80.98 78.47 91 9.39 0.3339 10.53 -5.18 34.4 77.1 127.2 77.9
+NorwegianForestCat/Silver/Neat/Young 68.13 97.28 99.81 96.59 84.14 103.81 115.5 9.54 0.3437 12.47 13.24 42.5 104.7 124.5 103.8
+NorwegianForestCat/Silver/Overgrown/Grown 65.14 68.63 96.91 68.63 80.94 78.36 91 9.44 0.3356 10.14 -5.69 34.2 77 127.4 77.8
+NorwegianForestCat/Silver/Overgrown/Young 67.53 97.2 99.35 96.51 83.61 103.76 115.5 9.58 0.3452 11.63 12.79 41.7 104.6 124.2 103.8
+Persian/Black/Fluffy/Grown 84.52 74.02 124.4 71.11 105.73 75.28 97.5 11.02 0.3625 4.03 -22.42
+Persian/Black/Fluffy/Young 78.17 103.9 117.73 100.95 98.32 105.57 123.5 11.04 0.3697 5.88 -1.11
+Persian/Black/Neat/Grown 84.21 74.09 124.01 71.19 105.38 75.35 97.5 10.99 0.3618 3.89 -22.16
+Persian/Black/Neat/Young 78.34 103.88 117.95 100.92 98.52 105.54 123.5 11.06 0.3702 5.96 -1.26
+Persian/Black/Overgrown/Grown 84.52 74.02 124.76 71.11 105.73 75.28 97.5 11.2 0.3625 4.03 -22.42
+Persian/Black/Overgrown/Young 78.83 103.86 118.48 100.9 99.02 105.53 123.5 11.07 0.3706 6.38 -1.38
+Persian/Blue/Fluffy/Grown 84.52 74.02 124.4 71.11 105.73 75.28 97.5 11.02 0.3625 4.03 -22.42
+Persian/Blue/Fluffy/Young 78.17 103.9 117.73 100.95 98.32 105.57 123.5 11.04 0.3697 5.88 -1.11
+Persian/Blue/Neat/Grown 84.21 74.09 124.01 71.19 105.38 75.35 97.5 10.99 0.3618 3.89 -22.16
+Persian/Blue/Neat/Young 78.34 103.88 117.95 100.92 98.52 105.54 123.5 11.06 0.3702 5.96 -1.26
+Persian/Blue/Overgrown/Grown 84.52 74.02 124.76 71.11 105.73 75.28 97.5 11.2 0.3625 4.03 -22.42
+Persian/Blue/Overgrown/Young 78.83 103.86 118.48 100.9 99.02 105.53 123.5 11.07 0.3706 6.38 -1.38
+Persian/Cream/Fluffy/Grown 84.52 74.02 124.4 71.11 105.73 75.28 97.5 11.02 0.3625 4.03 -22.42
+Persian/Cream/Fluffy/Young 78.17 103.9 117.73 100.95 98.32 105.57 123.5 11.04 0.3697 5.88 -1.11
+Persian/Cream/Neat/Grown 84.21 74.09 124.01 71.19 105.38 75.35 97.5 10.99 0.3618 3.89 -22.16
+Persian/Cream/Neat/Young 78.34 103.88 117.95 100.92 98.52 105.54 123.5 11.06 0.3702 5.96 -1.26
+Persian/Cream/Overgrown/Grown 84.52 74.02 124.76 71.11 105.73 75.28 97.5 11.2 0.3625 4.03 -22.42
+Persian/Cream/Overgrown/Young 78.83 103.86 118.48 100.9 99.02 105.53 123.5 11.07 0.3706 6.38 -1.38
+Persian/White/Fluffy/Grown 84.52 74.02 124.4 71.11 105.73 75.28 97.5 11.02 0.3625 4.03 -22.42
+Persian/White/Fluffy/Young 78.17 103.9 117.73 100.95 98.32 105.57 123.5 11.04 0.3697 5.88 -1.11
+Persian/White/Neat/Grown 84.21 74.09 124.01 71.19 105.38 75.35 97.5 10.99 0.3618 3.89 -22.16
+Persian/White/Neat/Young 78.34 103.88 117.95 100.92 98.52 105.54 123.5 11.06 0.3702 5.96 -1.26
+Persian/White/Overgrown/Grown 84.52 74.02 124.76 71.11 105.73 75.28 97.5 11.2 0.3625 4.03 -22.42
+Persian/White/Overgrown/Young 78.83 103.86 118.48 100.9 99.02 105.53 123.5 11.07 0.3706 6.38 -1.38
+Ragdoll/Blue/Fluffy/Grown 67 71.5 105 71.5 86 81 99.05 11.4 0.3023 17.9 13.14
+Ragdoll/Blue/Fluffy/Young 67.95 106.5 104.05 106.5 86 116 133.1 10.83 0.2754 27.3 48.23
+Ragdoll/Blue/Neat/Grown 65 71 105 71 85 81 100 12 0.302 18.12 13.07
+Ragdoll/Blue/Neat/Young 67 110 105 110 86 120 138 11.4 0.2772 26.94 47.7
+Ragdoll/Blue/Overgrown/Grown 69 71 105 71 87 80 97.1 10.8 0.2988 18.24 15.27
+Ragdoll/Blue/Overgrown/Young 66.9 106 101.1 106 84 115 131.2 10.26 0.2677 29.88 52.22
+Ragdoll/Lilac/Fluffy/Grown 67 70 107 70 87 80 99 12 0.3023 17.9 13.14
+Ragdoll/Lilac/Fluffy/Young 67 109 105 109 86 119 137 11.4 0.2777 26.05 47.56
+Ragdoll/Lilac/Neat/Grown 65 71 105 71 85 81 100 12 0.302 18.12 13.07
+Ragdoll/Lilac/Neat/Young 67 110 105 110 86 120 138 11.4 0.2772 26.94 47.7
+Ragdoll/Lilac/Overgrown/Grown 68 71.5 106 71.5 87 81 99.05 11.4 0.2971 19.28 15.92
+Ragdoll/Lilac/Overgrown/Young 65.95 107.5 102.05 107.5 84 117 134.1 10.83 0.2711 28.34 51.25
+Ragdoll/Seal/Fluffy/Grown 65 71 105 71 85 81 100 12 0.3018 18.03 13.6
+Ragdoll/Seal/Fluffy/Young 66 108 104 108 85 118 136 11.4 0.2771 27.33 47.87
+Ragdoll/Seal/Neat/Grown 65 71 105 71 85 81 100 12 0.302 18.12 13.07
+Ragdoll/Seal/Neat/Young 67 110 105 110 86 120 138 11.4 0.2772 26.94 47.7
+Ragdoll/Seal/Overgrown/Grown 69 70 105 70 87 79 96.1 10.8 0.2977 19.29 15.6
+Ragdoll/Seal/Overgrown/Young 64.95 105.5 101.05 105.5 83 115 132.1 10.83 0.27 28.18 51.15
+RussianBlue/Blue/Fluffy/Grown 63.8 63.4 94.2 63.4 79 71 84.3 8.55 0.2983 19.16 15.43 65.7 83.8 94.6 83.5
+RussianBlue/Blue/Fluffy/Young 65.9 107.4 100.1 107.4 83 115 130.2 9.5 0.2545 31.86 59.29 67 129.2 99.8 129.4
+RussianBlue/Blue/Neat/Grown 67 65 99 65 83 73 87 9 0.2947 21 16.81 69 85.6 97.9 85.8
+RussianBlue/Blue/Neat/Young 68 111 104 111 86 119 135 10 0.2549 32.02 59.3 69.2 133.4 101.4 133.6
+RussianBlue/Blue/Overgrown/Grown 61.8 64.4 92.2 64.4 77 72 85.3 8.55 0.2979 18.59 15.69 61.8 83.3 91.9 83.3
+RussianBlue/Blue/Overgrown/Young 65 107 101 107 83 115 131 10 0.2567 31.6 58.41 64.7 128 99.4 128.2
+Siamese/Blue/Fluffy/Grown 67.2 66.65 99.75 66.65 84 74 86.6 8.4 0.2979 18.94 15.68 68.4 87.9 97.6 87.9
+Siamese/Blue/Fluffy/Young 70.85 110.4 102.2 110.4 87 118 131.3 8.55 0.2544 32.12 59.57 69.3 131.3 103.6 131.3
+Siamese/Blue/Neat/Grown 68 65 99 65 84 72 84 8 0.2951 20.41 16.69 70 82.8 98.3 83.1
+Siamese/Blue/Neat/Young 71 111 104 111 88 119 133 9 0.2552 32.08 59.48 69.8 131.8 105.6 131.5
+Siamese/Blue/Overgrown/Grown 64.2 67.65 96.75 67.65 81 75 87.6 8.4 0.2968 19.81 16.04 66.1 87.3 95.8 87.3
+Siamese/Blue/Overgrown/Young 69 110 102 110 86 118 132 9 0.2562 31.32 58.93 67.2 131.3 103.6 131.6
+Siamese/Lilac/Fluffy/Grown 67 63 98 63 83 70 82 8 0.2972 19.41 15.75 66.7 82.4 97.3 82.7
+Siamese/Lilac/Fluffy/Young 69 108 102 108 86 116 130 9 0.2576 31.89 58.43 69 129.7 104.5 129.7
+Siamese/Lilac/Neat/Grown 68 65 99 65 84 72 84 8 0.2951 20.41 16.69 70 82.8 98.3 83.1
+Siamese/Lilac/Neat/Young 71 111 104 111 88 119 133 9 0.2552 32.08 59.48 69.8 131.8 105.6 131.5
+Siamese/Lilac/Overgrown/Grown 68 61 99 61 84 68 80 8 0.2994 19.19 14.93 68 80.2 99.1 80.8
+Siamese/Lilac/Overgrown/Young 68 108 101 108 85 116 130 9 0.2562 31.84 58.93 66.4 128.8 102.6 129.1
+Siamese/Seal/Fluffy/Grown 68.2 65.65 100.75 65.65 85 73 85.6 8.4 0.2972 19.26 16.05 69.2 84.8 100.7 85.1
+Siamese/Seal/Fluffy/Young 70.85 107.4 102.2 107.4 87 115 128.3 8.55 0.256 31.51 59 69.4 127.4 103.7 127.1
+Siamese/Seal/Neat/Grown 68 65 99 65 84 72 84 8 0.2951 20.41 16.69 70 82.8 98.3 83.1
+Siamese/Seal/Neat/Young 71 111 104 111 88 119 133 9 0.2552 32.08 59.48 69.8 131.8 105.6 131.5
+Siamese/Seal/Overgrown/Grown 66.4 65.3 100.5 65.3 84 73 86.2 8.8 0.2979 18.64 15.53 66.9 85.1 99.4 85.1
+Siamese/Seal/Overgrown/Young 70 108 103 108 87 116 130 9 0.2556 31.58 59.22 69.2 128 103.9 128
+Sphynx/Black/Neat/Grown 70 81 110 81 90 93 110 12.5 0.2979 19.24 15.83 72.9 108.1 107.4 108.1
+Sphynx/Black/Neat/Young 71 116 109 116 90 127 145 11.5 0.2559 31.78 59.02 72.5 142 110.1 141.5
+Sphynx/Cream/Neat/Grown 70 81 110 81 90 93 110 12.5 0.2979 19.24 15.83 73.2 107.8 107.4 108.1
+Sphynx/Cream/Neat/Young 71 116 109 116 90 127 145 11.5 0.2559 31.78 59.02 71.7 141.8 110.1 141.5
+Sphynx/Gray/Neat/Grown 70 81 110 81 90 93 110 12.5 0.2979 19.24 15.83 73.2 107.8 107.4 108.1
+Sphynx/Gray/Neat/Young 71 116 109 116 90 127 145 11.5 0.2559 31.78 59.02 71.7 141.8 110.1 141.5
+Street/Bara/Neat/Grown 67 63 104 63 85 70 101 9 0.3819 -0.89 -34.49
+Street/Bara/Neat/Young 61 109 98 109 79 116 145 9 0.3234 16.92 23.22 49.3 140.9 112 138.6 135.4 112.6 121.5 130.6
+Street/Biskut/Neat/Grown 58 78 98 76 80 86 111 10.5 0.308 16.7 9.68 36.4 102.7 115.6 103.3 137.1 80.4 124.1 97.4
+Street/Biskut/Neat/Young 65 119 101 114 85 122 145 10 0.3013 21.45 35.09 61.8 143.2 102.2 139.9 134.1 110.8 116.6 130.8
+Street/Oyen/Neat/Grown 64 57 96 57 80 65 91 9 0.4 4.8 -44
+Street/Oyen/Neat/Young 60 112 99 112 79 120 148 10 0.344 12.08 12.07 50.3 146.8 111.2 144.8 131 115.6 124.2 133.6
+Street/OyenLean/Neat/Grown 54 71 94 71 74 80 105 11 0.32 12.87 2.51 34.3 101.8 112.4 101.2 136.8 74.4 123.4 91.4
+Street/OyenLean/Neat/Young 65 106 98 106 81 112 134 9 0.3013 21.31 34.95 63.5 134.2 99.9 133.6
+Street/Susu/Neat/Grown 75 67 106 64 91 74 90 7.8 0.3011 18.49 13.96 71.5 89.3 108.2 87.8
+Street/Susu/Neat/Young 71 121 110 115 92 126 146 10 0.3022 22 34.65 67.9 146.3 112.7 143.3
+Tabby/Brown/Fluffy/Grown 64 66 96 66 80 74 89 9.5 0.2989 18.71 15.24 62.1 88.1 98.5 88.1
+Tabby/Brown/Fluffy/Young 66.9 107.45 102.05 107.45 84 116 132.15 10.45 0.2575 31.41 58.84 62.6 130.1 105.8 130.3
+Tabby/Brown/Neat/Grown 64 62 96 62 80 70 85 9.5 0.2959 19.58 16.46 62.5 82.4 97.7 82.4
+Tabby/Brown/Neat/Young 67 113 104 113 85 122 139 11 0.2574 31.58 59.14 63.2 136.4 106.7 136.4
+Tabby/Brown/Overgrown/Grown 66.8 66.4 97.2 66.4 82 74 88.25 9.03 0.2985 18.87 15.37 64.5 88.4 100.7 89
+Tabby/Brown/Overgrown/Young 68.9 107.45 104.05 107.45 86 116 132.15 10.45 0.2573 31.21 58.65 66.2 130.6 107.6 130.8
+Tabby/Ginger/Fluffy/Grown 62 64 94 64 78 72 87 9.5 0.2975 19.34 15.96 60.4 84.8 96.4 84.5
+Tabby/Ginger/Fluffy/Young 64 111 101 111 82 120 137 11 0.256 32.01 59.37 60.9 134.1 104.2 133.8
+Tabby/Ginger/Neat/Grown 64 62 96 62 80 70 85 9.5 0.2959 19.58 16.46 62.5 82.4 97.7 82.4
+Tabby/Ginger/Neat/Young 67 113 104 113 85 122 139 11 0.2574 31.58 59.14 63.2 136.4 106.7 136.4
+Tabby/Ginger/Overgrown/Grown 63.8 64.4 94.2 64.4 79 72 86.25 9.03 0.2969 19.34 16.16 60.9 84.5 95.3 85.1
+Tabby/Ginger/Overgrown/Young 64.9 110.45 100.05 110.45 82 119 135.15 10.45 0.2568 31.21 59.16 60 134 103.4 134
+Tabby/Silver/Fluffy/Grown 62 63 94 63 78 71 86 9.5 0.2966 19.27 16.1 62.3 84.3 95.8 84.3
+Tabby/Silver/Fluffy/Young 68 111 105 111 86 120 137 11 0.2559 32.27 59.14 65.3 134.6 108 134.6
+Tabby/Silver/Neat/Grown 64 62 96 62 80 70 85 9.5 0.2959 19.58 16.46 62.5 82.4 97.7 82.4
+Tabby/Silver/Neat/Young 67 113 104 113 85 122 139 11 0.2574 31.58 59.14 63.2 136.4 106.7 136.4
+Tabby/Silver/Overgrown/Grown 64.8 63.4 95.2 63.4 80 71 85.25 9.03 0.298 19.22 15.35 63.9 85.4 98.5 84.8
+Tabby/Silver/Overgrown/Young 68 113 105 113 86 122 139 11 0.2579 31.33 58.74 66.1 137 106.6 137
+Tuxedo/Black/Fluffy/Grown 68.15 69.55 104.9 69.55 86 79 98.95 9.87 0.2967 20.03 15.91 60.7 95.3 112.3 95.6
+Tuxedo/Black/Fluffy/Young 70 111 106 111 88 121 141 10 0.2576 31.4 58.56 61.3 138 114.6 138
+Tuxedo/Black/Neat/Grown 69 68 104 68 86 77 96 9.4 0.2963 19.48 16.18 61.9 92.8 110.4 92.5
+Tuxedo/Black/Neat/Young 70 111 106 111 88 121 141 10 0.2562 32.34 59.2 62.8 138.4 114.6 138.1
+Tuxedo/Black/Overgrown/Grown 67.15 69.55 103.9 69.55 85 79 98.95 9.87 0.2971 19.44 15.8 59 94.8 110.9 94.8
+Tuxedo/Black/Overgrown/Young 69 111 105 111 87 121 141 10 0.2571 31.77 58.57 60.3 137.2 113.8 137.4
+Tuxedo/Gray/Fluffy/Grown 69 70 104 70 86 79 98 9.4 0.2973 19.59 15.88 61.2 95.2 111.5 94.9
+Tuxedo/Gray/Fluffy/Young 69.9 107.5 104.1 107.5 87 117 136 9.5 0.2579 31.45 58.47 61.1 133.9 114.2 133.7
+Tuxedo/Gray/Neat/Grown 69 68 104 68 86 77 96 9.4 0.2959 19.73 16.31 61.7 92.8 110.6 92.5
+Tuxedo/Gray/Neat/Young 70 111 106 111 88 121 141 10 0.2574 31.56 58.86 62.2 138.5 114.2 138.2
+Tuxedo/Gray/Overgrown/Grown 68 70 103 70 85 79 98 9.4 0.2981 19.19 15.03 61.2 96.4 110.1 96.1
+Tuxedo/Gray/Overgrown/Young 70 107 106 107 88 117 137 10 0.258 31.94 58.33 62.6 133.8 114.8 133.8

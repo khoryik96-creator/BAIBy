@@ -105,8 +105,8 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   `ChoiceRow` for a wide choice with its effects, `ListRow` for a row that opens something or carries a switch,
   `ChosenMark` for the tick on a chosen card.
 - **Small parts:** `Pill` and `Tag` (chips), `PriceTag` (stars or money), `Pips` (levels), `Bar`, `TimingBar` (the mini
-  games' green zone), `StepMark` with `StepLine` (steps on a line), `Strip` (a row of pictures to pick from), `FaceDisc`
-  (someone's face), `StarChip` (the stars to spend).
+  games' green zone), `StepMark` with `StepLine` (steps on a line), `Strip` (a row of pictures to pick from; a swipe up or
+  down on it moves the page, `RowScroll`), `FaceDisc` (someone's face), `StarChip` (the stars to spend).
 - **Pages:** `Page` is a full screen on Cream that scrolls under its `PageHead`; `TabBar` is the row of tabs with icons
   and names. What just happened shows for a few seconds on a Butter card over the menu or the page's own button.
 - **Special looks** (`CrownMark`): a premium look that is not owned wears a small crown on its corner, where an earned look
@@ -127,11 +127,17 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   tap on the name plate opens Growth.
 - **Room tabs** (`NurseryPreview.Tabs`): the care sheet shows one tab at a time, and its title is the tab's name. **Care**
   has the tile for each need (meals, soothing, rest, washing, grooming, trims, the doctor or vet), **Play** toys, games,
-  walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits, the
-  room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
+  walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits
+  (a pet's Clothes), the room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
   Going Home opens the next room on Care.
   A pet's verbs split between Care and Play (petting, wand, walks, fetch, the wheel, holding, following a finger and floor
   time are Play), but the best way to fill a need is always on Care.
+- **The Big House** (`NurseryPreview.BigHouse`, `HouseStage`) is a room wider than the screen: it swipes sideways, its pets
+  are small enough for all six to stand on one screen, and its dock has three tiles that call everyone at once and a fourth for
+  a photo of them all. Its own drawings come from [`tools/rooms/render_big_house.py`](../tools/rooms/render_big_house.py).
+- **Family photos** (`NurseryPreview.HousePhotos`, `PhotoPlan`) are prints on white paper, laid out afresh from the room and
+  the pets' portraits; no picture is saved. A golden one (six pets, every eye open) has Honey paper, three stars and a sunny
+  page behind it. The newest hangs small under the stars.
 - **Need bars** sit on the tile that fills them, so there is no separate card of rings. An active helper's floor is a
   small Ink dot on the bar (`NeedMeter.SetFloor`).
 - **The heading's chips:** the other companion's face and "0 of 3 goals" stand at the right of the tab's name. Once goals

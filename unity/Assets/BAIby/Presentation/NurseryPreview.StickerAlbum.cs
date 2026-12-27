@@ -15,14 +15,16 @@ namespace BAIby.Presentation
 
         private List<StickerAlbum.Page> AlbumPages()
         {
-            var gifts = new HashSet<PetGift>();
+            // (the ones given away on trips count too)
+            var gifts = 0;
+            foreach (PetGift gift in Enum.GetValues(typeof(PetGift)))
+                if (gift != PetGift.None && household.HasHadGift(gift))
+                    gifts++;
             var met = new HashSet<PetBreed>();
             // Cat friends: each street cat (by its coat, which is who it is) and each neighbourhood cat said hello to.
             var streetCats = new HashSet<PetCoat>();
             foreach (var companion in household.Companions)
             {
-                foreach (var gift in household.GiftsFrom(companion.Slot))
-                    gifts.Add(gift);
                 if (companion.IsPet && household.PreviewPetState(companion.Slot) is PetState pet)
                 {
                     met.Add(pet.Breed);
@@ -60,7 +62,7 @@ namespace BAIby.Presentation
                     "Colours and outfits from the Star shop, bought with stars."),
                 new StickerAlbum.Page("Palettes", "Roller", household.Palettes.Count, Drops.PaletteCoats.Count,
                     "Now and then a present holds new coat colours for the pets."),
-                new StickerAlbum.Page("Pet gifts", "Present", gifts.Count, Enum.GetValues(typeof(PetGift)).Length - 1,
+                new StickerAlbum.Page("Pet gifts", "Present", gifts, Enum.GetValues(typeof(PetGift)).Length - 1,
                     "Do what a pet wishes for, and it may bring you something."),
                 new StickerAlbum.Page("Upgrades", "Hammer", levels, Upgrades.All.Count * Upgrades.MaxLevel,
                     $"Each upgrade has {Upgrades.MaxLevel} levels to build with stars."),

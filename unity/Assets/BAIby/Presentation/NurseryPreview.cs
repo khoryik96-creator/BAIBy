@@ -81,6 +81,8 @@ namespace BAIby.Presentation
             shopPanel.Tick();
             premiumPanel.Tick();
             UpdateWish();
+            UpdateTrips();
+            UpdateBigHouse();
             if (Input.GetKeyDown(KeyCode.Escape) && !CloseGoalOverlays())
                 GoBack();
 
@@ -99,6 +101,10 @@ namespace BAIby.Presentation
                 case HouseholdView.Journal:
                 case HouseholdView.Wake:
                     ShowHome();
+                    break;
+                case HouseholdView.BigHouse:
+                    if (!CloseHousePhoto())
+                        ShowHome();
                     break;
                 case HouseholdView.Goals:
                     CloseGoals();
@@ -146,6 +152,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Wish:
                     WishBack();
                     break;
+                case HouseholdView.Trip:
+                    TripBack();
+                    break;
                 case HouseholdView.Shop:
                     CloseShop();
                     break;
@@ -161,7 +170,9 @@ namespace BAIby.Presentation
                         break;
                     if (petPanel == PetPanel.Tricks)
                         tricksPanel.Finish();
-                    if (petPanel != PetPanel.Care)
+                    if (petPanel == PetPanel.Visit)
+                        LeaveVisit();
+                    else if (petPanel != PetPanel.Care)
                         ShowPetPanel(petPanel == PetPanel.Journal ? PetPanel.Growth : PetPanel.Care);
                     break;
                 default:
@@ -260,6 +271,12 @@ namespace BAIby.Presentation
                     break;
                 case HouseholdView.Wish when wishMode == WishMode.Home:
                     RefreshWishHome();
+                    break;
+                case HouseholdView.Trip:
+                    RefreshTrips();
+                    break;
+                case HouseholdView.BigHouse:
+                    RefreshBigHouse();
                     break;
                 case HouseholdView.Badges:
                     ShowBadges();
@@ -573,6 +590,8 @@ namespace BAIby.Presentation
                 blocks.Feedback.text = message;
             else if (decor.Root.activeSelf)
                 decor.Feedback.text = message;
+            else if (clothesPanel.Root.activeSelf)
+                clothesPanel.Feedback.text = message;
             else if (routine.Root.activeSelf)
                 routine.Summary.text = message;
             else if (style.Root.activeSelf)
@@ -664,12 +683,12 @@ namespace BAIby.Presentation
                 () => ShowPanel(NurseryPanel.Care), OpenDiaperExercise, () => BabyGameTapped(CareAction.Bath));
             diaper = new DiaperPanel(Tray("Diaper Panel", false, 378),
                 () => ShowPanel(NurseryPanel.Hygiene), CompleteDiaper);
-            decor = new DecorPanel(Tray("Decor Panel", false, 360), CloseDecor, ChooseRoomTheme, CyclePetWear, CyclePetCoat);
-            decor.Portrait = look => WearPortrait(look, FindCompanion(petSlot)?.PetState?.Stage ?? BAIby.Simulation.Pets.PetStage.Young);
+            decor = new DecorPanel(Tray("Decor Panel", false, 360), CloseDecor, ChooseRoomTheme);
             style = new StylePanel(Tray("Style Panel", false, 378), () => ShowPanel(NurseryPanel.Care), ChooseAppearance);
             BuildHealth(panel);
             BuildTalk();
             BuildRoutine();
+            BuildBigHouse();
             BuildHome();
             controls.SetActive(false);
             SettleText(canvas.transform);

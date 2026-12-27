@@ -108,6 +108,14 @@ namespace BAIby.Simulation.Pets
             return new PetStep(legacy.State, legacy.BecameGrown);
         }
 
+        // A trip (PetTrips) from the state's checkpoint until the pet is home, in one step. Step to the moment it leaves first.
+        public PetStep Trip(PetState state, DateTimeOffset home)
+        {
+            if (state == null)
+                throw new ArgumentNullException(nameof(state));
+            return HasCareProfile(state) ? care.Trip(state, home) : Step(state, home);
+        }
+
         public (PetState State, bool BecameGrown) AdvancePreview(PetState state, TimeSpan elapsed)
         {
             var step = PreviewStep(state, elapsed);

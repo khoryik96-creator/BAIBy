@@ -96,11 +96,18 @@ namespace BAIby.Character
                     if (eyes != null)
                         foreach (var eye in eyes)
                             keep = Math.Max(keep, InEye(eye, x, row));
-                    Dye(dyed, i, colour, light, blush, keep);
+                    Dye(ref dyed[i], ref dyed[i + 1], ref dyed[i + 2], colour, light, blush, keep);
                 }
             }
 
             return dyed;
+        }
+
+        // One colour of a drawing's fur in a palette's colour.
+        public static (byte R, byte G, byte B) Dyed(byte r, byte g, byte b, PetBreed breed, AppearanceColor colour, double light)
+        {
+            Dye(ref r, ref g, ref b, colour, light, PinkFrom(breed), 0);
+            return (r, g, b);
         }
 
         // A face painted on a drawing (PetEyes.PaintFaces, which reads the drawing's own fur and lines), brought into the
@@ -124,23 +131,24 @@ namespace BAIby.Character
                         face[i + channel] = dyed[i + channel];
                 }
                 else if (!inEyes)
-                    Dye(face, i, colour, light, blush, 0);
+                    Dye(ref face[i], ref face[i + 1], ref face[i + 2], colour, light, blush, 0);
             }
         }
 
         // One pixel in the palette's colour. keep: how much of its own colour it keeps whatever it is, from 0 to 1.
-        private static void Dye(byte[] pixels, int i, AppearanceColor colour, double light, double blush, double keep)
+        private static void Dye(ref byte red, ref byte green, ref byte blue, AppearanceColor colour, double light, double blush,
+            double keep)
         {
-            double r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+            double r = red, g = green, b = blue;
             var luma = Luma(r, g, b);
             keep = Math.Max(keep, Math.Max(Line(luma), Pink(r, g, b, luma, blush)));
             if (keep >= 1)
                 return;
             var shade = Math.Min(luma / light, 1);
             var pale = Math.Min(Math.Max(0, luma - light) / Math.Max(1 - light, 0.06), 1) * Fade;
-            pixels[i] = Mix(r, colour.R, shade, pale, keep);
-            pixels[i + 1] = Mix(g, colour.G, shade, pale, keep);
-            pixels[i + 2] = Mix(b, colour.B, shade, pale, keep);
+            red = Mix(r, colour.R, shade, pale, keep);
+            green = Mix(g, colour.G, shade, pale, keep);
+            blue = Mix(b, colour.B, shade, pale, keep);
         }
 
         private static byte Mix(double drawn, double colour, double shade, double pale, double keep)

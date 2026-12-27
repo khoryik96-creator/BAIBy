@@ -319,13 +319,21 @@ namespace BAIby.Application
             if (manifest.ShopOwned.Count > 0)
                 root.Add(new XElement("shop", new XAttribute("owned", string.Join(" ", manifest.ShopOwned))));
 
-            if (manifest.ReminderMoments.Count > 0)
+            if (manifest.ReminderMoments.Count > 0 || manifest.TripReminder)
             {
                 var at = new List<string>();
                 foreach (var moment in manifest.ReminderMoments)
                     at.Add(((int)moment).ToString(System.Globalization.CultureInfo.InvariantCulture));
-                root.Add(new XElement("reminders", new XAttribute("at", string.Join(" ", at))));
+                var reminders = new XElement("reminders", new XAttribute("at", string.Join(" ", at)));
+                if (manifest.TripReminder)
+                    reminders.Add(new XAttribute("trips", true));
+                root.Add(reminders);
             }
+
+            if (!manifest.Trips.IsEmpty)
+                root.Add(EncodeTrips(manifest.Trips));
+            if (!manifest.FamilyAlbum.IsEmpty)
+                root.Add(EncodeAlbum(manifest.FamilyAlbum));
 
             return root.ToString(SaveOptions.DisableFormatting);
         }
@@ -340,6 +348,10 @@ namespace BAIby.Application
             return text != null && int.TryParse(text, System.Globalization.NumberStyles.Integer,
                 System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : (int?)null;
         }
+
+        private static long? OptionalLong(XElement element, string name) =>
+            long.TryParse((string)element.Attribute(name), System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : (long?)null;
 
         private static CarerProgress DecodeProgress(XElement element)
         {
@@ -885,7 +897,15 @@ namespace BAIby.Application
                             moments.Add((CareMoment)value);
                     }
                     manifest = manifest.WithReminderMoments(moments);
+                    if (bool.TryParse((string)reminders.Attribute("trips"), out var trips) && trips)
+                        manifest = manifest.WithTripReminder(true);
                 }
+                var travels = root.Element("trips");
+                if (travels != null)
+                    manifest = manifest.WithTrips(DecodeTrips(travels));
+                var pictures = root.Element("family-photos");
+                if (pictures != null)
+                    manifest = manifest.WithFamilyAlbum(DecodeAlbum(pictures));
                 var rooms = root.Element("rooms");
                 if (rooms != null)
                 {
@@ -928,6 +948,155 @@ namespace BAIby.Application
                 new XAttribute("hair-style", (int)keepsake.Appearance.HairStyle),
                 new XAttribute("outfit", (int)keepsake.Appearance.Outfit),
                 new XAttribute("headwear", (int)keepsake.Appearance.Headwear));
+
+        // Pet trips: the trip under way, the places visited and how well their friends know the home, the postcards (each
+        // with the pet on it as it was that day) and the pets' passports.
+        private static XElement EncodeTrips(TripBook book)
+        {
+            var element = new XElement("trips", new XAttribute("dry", book.Dry), new XAttribute("gifts", book.GiftsSeen));
+            if (book.LastVisitDay > 0)
+                element.Add(new XAttribute("visit", book.LastVisitDay));
+            var trip = book.Current;
+            if (trip != null)
+                element.Add(new XElement("out", new XAttribute("slot", trip.Slot), new XAttribute("snack", (int)trip.Snack),
+                    new XAttribute("toy", (int)trip.Toy), new XAttribute("gift", (int)trip.Gift),
+                    new XAttribute("packed", trip.PackedAt), new XAttribute("leaves", trip.Leaves), new XAttribute("home", trip.Home),
+                    new XAttribute("picked", (int)(trip.Picked ?? 0)), new XAttribute("left", trip.Left), new XAttribute("back", trip.IsHome)));
+            foreach (var stop in PetTrips.Stops)
+            {
+                if (book.Knows(stop.Place))
+                    element.Add(new XElement("place", new XAttribute("id", (int)stop.Place),
+                        new XAttribute("visits", book.TripsTo(stop.Place)), new XAttribute("hearts", book.HeartsOf(stop.Place))));
+            }
+
+            foreach (var card in book.Postcards)
+            {
+                element.Add(new XElement("card", new XAttribute("place", (int)card.Place), new XAttribute("kind", (int)card.Card),
+                    new XAttribute("at", card.At), new XAttribute("name", card.Name), new XAttribute("stage", (int)card.Stage),
+                    LookOf(card.Look)));
+            }
+
+            foreach (var pair in book.Stamps)
+                element.Add(new XElement("stamps", new XAttribute("slot", pair.Key), new XAttribute("places", pair.Value)));
+            return element;
+        }
+
+        // How a pet looked when a picture of it was kept: a postcard, a family photo.
+        private static IEnumerable<XAttribute> LookOf(PetAppearance look)
+        {
+            yield return new XAttribute("breed", (int)look.Breed);
+            yield return new XAttribute("coat", (int)look.Coat);
+            yield return new XAttribute("accessory", (int)look.Accessory);
+            yield return new XAttribute("accent", (int)look.AccessoryAccent);
+            if (look.SpecialCoatId != null)
+                yield return new XAttribute("special-coat", look.SpecialCoatId);
+        }
+
+        // Throws an ArgumentException for a breed or a coat this build does not know; an unknown thing to wear is taken off.
+        private static PetAppearance LookIn(XElement element)
+        {
+            if (!(OptionalInt(element, "breed") is int breed) || !(OptionalInt(element, "coat") is int coat))
+                throw new ArgumentException("A look needs a breed and a coat.", nameof(element));
+            var worn = (PetAccessory)(OptionalInt(element, "accessory") ?? 0);
+            var accent = (Outfit)(OptionalInt(element, "accent") ?? 0);
+            return new PetAppearance((PetBreed)breed, (PetCoat)coat, (string)element.Attribute("special-coat"),
+                Enum.IsDefined(typeof(PetAccessory), worn) ? worn : PetAccessory.None,
+                Enum.IsDefined(typeof(Outfit), accent) ? accent : Outfit.Sage);
+        }
+
+        private static XElement EncodeAlbum(FamilyAlbum album) => new XElement("family-photos",
+            album.Photos.Select(photo => new XElement("photo", new XAttribute("at", photo.At),
+                photo.Pets.Select(pet => new XElement("pet", new XAttribute("name", pet.Name), new XAttribute("stage", (int)pet.Stage),
+                    new XAttribute("face", (int)pet.Face), LookOf(pet.Look))))));
+
+        // A photo with a pet on it that this build cannot show is left out: without that pet it would not be the photo it was.
+        // A face it does not know becomes a smile.
+        private static FamilyAlbum DecodeAlbum(XElement element)
+        {
+            var photos = new List<FamilyPhoto>();
+            foreach (var photo in element.Elements("photo"))
+            {
+                try
+                {
+                    photos.Add(new FamilyPhoto(OptionalLong(photo, "at") ?? 0, photo.Elements("pet").Select(pet =>
+                    {
+                        var face = (PhotoFace)(OptionalInt(pet, "face") ?? 0);
+                        return new PhotoPet((string)pet.Attribute("name"), LookIn(pet), (PetStage)(OptionalInt(pet, "stage") ?? -1),
+                            Enum.IsDefined(typeof(PhotoFace), face) ? face : PhotoFace.Smile);
+                    })));
+                }
+                catch (ArgumentException)
+                {
+                    // Not one this build can show.
+                }
+            }
+
+            return new FamilyAlbum(photos);
+        }
+
+        // Whatever does not read is left out, never the whole home: a trip is then not under way, a postcard can be found
+        // again. A postcard of a breed or a coat this build does not know is dropped; an unknown thing to wear is taken off.
+        private static TripBook DecodeTrips(XElement element)
+        {
+            TripRecord current = null;
+            var away = element.Element("out");
+            if (away != null && OptionalInt(away, "slot") is int traveller && OptionalInt(away, "snack") is int snack &&
+                OptionalInt(away, "toy") is int toy && OptionalLong(away, "packed") is long packed &&
+                OptionalLong(away, "leaves") is long leaves && OptionalLong(away, "home") is long home)
+            {
+                var gift = (PetGift)(OptionalInt(away, "gift") ?? 0);
+                var picked = (TripCard)(OptionalInt(away, "picked") ?? 0);
+                try
+                {
+                    current = new TripRecord(traveller, (TripSnack)snack, (TripToy)toy,
+                        Enum.IsDefined(typeof(PetGift), gift) ? gift : PetGift.None, packed, leaves, home,
+                        picked == TripCard.First || picked == TripCard.Second ? picked : (TripCard?)null,
+                        IsTrue(away, "left"), IsTrue(away, "back"));
+                }
+                catch (ArgumentException)
+                {
+                    // Not a trip this build can follow: its pet is simply home.
+                }
+            }
+
+            var places = new List<(TripPlace, int, int)>();
+            foreach (var place in element.Elements("place"))
+            {
+                if (OptionalInt(place, "id") is int id)
+                    places.Add(((TripPlace)id, OptionalInt(place, "visits") ?? 0, OptionalInt(place, "hearts") ?? 0));
+            }
+
+            var cards = new List<Postcard>();
+            foreach (var card in element.Elements("card"))
+            {
+                if (OptionalInt(card, "place") is int place && OptionalInt(card, "kind") is int kind &&
+                    OptionalLong(card, "at") is long at && OptionalInt(card, "stage") is int stage)
+                {
+                    try
+                    {
+                        cards.Add(new Postcard((TripPlace)place, (TripCard)kind, at, (string)card.Attribute("name"), (PetStage)stage,
+                            LookIn(card)));
+                    }
+                    catch (ArgumentException)
+                    {
+                        // A postcard this build cannot show.
+                    }
+                }
+            }
+
+            var stamps = new Dictionary<int, int>();
+            foreach (var passport in element.Elements("stamps"))
+            {
+                if (OptionalInt(passport, "slot") is int slot)
+                    stamps[slot] = OptionalInt(passport, "places") ?? 0;
+            }
+
+            return TripBook.Restore(current, places, cards, stamps, OptionalInt(element, "dry") ?? 0,
+                OptionalLong(element, "visit") ?? 0, OptionalInt(element, "gifts") ?? 0);
+        }
+
+        private static bool IsTrue(XElement element, string name) =>
+            bool.TryParse((string)element.Attribute(name), out var value) && value;
 
         private static XElement EncodePetKeepsake(Keepsake keepsake)
         {

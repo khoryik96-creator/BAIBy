@@ -160,7 +160,7 @@ Care slice 3 of [care and growth](care-and-growth.md). Health is a second track 
 
 A household holds up to two babies for free (`HouseholdRules.FreeCompanions`). The first baby, and any baby saved before households existed, is slot 1 and keeps the original save key. Other babies are saved as `{key}.slot2` to `{key}.slot8`, and the household manifest is `{key}.household`. Each key has a `.backup`.
 
-Owned products are cached offline at `{key}.entitlements` (with a `.backup`, written from the first grant on). The **More rooms** product (`home.rooms2`) adds two rooms, for four. The cache is trusted at launch; only a definitive refund or revocation removes a product, and a network error never does. A cache that can't be read and has no readable backup counts as unknown, not as owning nothing: every existing baby stays awake until a store answers. This build has no store. Web, Editor and Development builds offer a playtest toggle for the extra rooms instead, and a Web preview URL can grant products with `?ent=home.rooms2`. Release builds ignore playtest grants left in the cache by a test build. Which companions rest is computed at runtime and never written into a save.
+Owned products are cached offline at `{key}.entitlements` (with a `.backup`, written from the first grant on). The **More rooms** product (`home.rooms2`) adds two rooms, for four; **The Big House** (`home.bighouse`) opens all eight. The cache is trusted at launch; only a definitive refund or revocation removes a product, and a network error never does. A cache that can't be read and has no readable backup counts as unknown, not as owning nothing: every existing baby stays awake until a store answers. This build has no store. Web, Editor and Development builds offer a playtest toggle for the extra rooms instead, and a Web preview URL can grant products with `?ent=home.rooms2`. Release builds ignore playtest grants left in the cache by a test build. Which companions rest is computed at runtime and never written into a save.
 
 | Step | Expected result |
 | --- | --- |
@@ -186,6 +186,26 @@ Owned products are cached offline at `{key}.entitlements` (with a `.backup`, wri
 | At the end of Home, select **Say goodbye to …**, pass the check, then **Continue** and **Say goodbye** | Two confirmations are needed. The slot is freed, **Adopt** returns, and **Keepsakes** on Home keeps their picture, name and dates. **Keep** at either step changes nothing. |
 | Corrupt one slot's save in storage and reopen | Home shows "Couldn't open this save" for that slot. The slot still counts toward the limit and is never reused or deleted. |
 | Open the Web build in two tabs | Each tab overwrites the other's saves. Test with one tab at a time. |
+
+### The Big House
+
+Open with `?ent=home.bighouse`, or add it in **Grown-ups' shop → Rooms → The Big House**. It opens all eight places at home.
+
+| Step | Expected result |
+| --- | --- |
+| Open **Home** without the Big House | Nothing mentions it. |
+| Add it and open **Home** | A wide card, **The Big House**, stands first with the faces of the pets who live there. |
+| Select it with no pet but a fish or a baby | The room is empty: "Lots of room, and nobody here yet!" and **Adopt a pet**, which opens "Which pet?". |
+| Select it with up to six pets | One wide room; swipe sideways for the sunny window and the reading corner. Cats and dogs walk, sit and lie down; hamsters stay in their cage; rabbits sit. A thought shows over anyone who needs food, play or sleep, and that button is yellow. Resting pets, pets on a trip and fish are not there. |
+| Tap a pet | Its own room opens. |
+| Select **Dinner** | Everyone comes to a bowl of their own and eats. Whoever is still full says hello and is not overfed. |
+| Select **Play** | A red ball: dogs carry it back, cats bat it, and the others watch. |
+| Select **Nap time** | The light goes down and everyone curls up in one bed. **Nap time** again, or another call, wakes them; they wake by themselves after a minute. |
+| Select **Photo** | Everyone lines up on the rug, in another order each time; the camera counts 3, 2, 1 and the print comes out. About one in three has someone who blinks or falls asleep, never more than two in a row. All six with open eyes make a golden photo. |
+| Select **Again**, **Keep**, or the cross | Again takes another; Keep hangs the print under the stars (the first three a day bring stars and count for "Take a photo"); the cross throws it away. |
+| Select the small print | The kept photos, the newest first, with arrows to leaf through them (24 at most). Pets that left stay on theirs. |
+| Turn the network off and open it | Pets stand in their places as still pictures; every button works. |
+| Remove it in the shop while more little ones live at home than there are free rooms | Those beyond the free rooms rest on **Home**, safe and sound. |
 
 ## Cats (P1)
 
@@ -216,7 +236,7 @@ Care slice 7 of [care and growth](care-and-growth.md): a cat keeps the baby's ca
 | On a later day, feed between 07:00 and 10:00 (or 18:00 and 20:30) | "crunches happily, right on time" and Breakfast in Routine gets its green tick. After 10:00 it is "a little late"; a meal missed by 12:00 makes the cat **Restless** ("meowing for a missed meal. A meal will help.") and costs a little Bond. |
 | Feed twice in a row | The second is "too full and leaves most of it": Comfort and Clean drop a little and it is not a meal. |
 | Wand play between 15:00 and 18:00 | "Playtime!" and Play in Routine is done. Petting is together time but not play; a play window missed by 19:00 lowers the CareScore (it is never owed). |
-| Select **Next day** twice without feeding, then tap **Pet** (or wait for the minute refresh) | Fullness falls below 35: the cat droops and moves slowly, and a restless line shows in the bubble. Left restless for 2 hours, or with a need below 15, the cat turns **Grumpy**: it swats the wand away. Two meals, then **Pet**, calm it. Answering within 30 minutes of it starting gives Bond +5. |
+| Select **Next day** twice without feeding, then tap **Pet** (or wait for the minute refresh) | Fullness falls below 35: the cat droops and moves slowly, and a restless line shows in the bubble. Left restless for 2 hours, or with a need below 15, the cat turns **Grumpy**: it swats the wand away (three quick swats, sitting down). Two meals, then **Pet**, calm it. Answering within 30 minutes of it starting gives Bond +5. |
 | Miss the evening brush (real time past 21:30) | "scratched the rug. A good brush settles them and tidies up." Each scratched rug cuts comfort gains by 5%, at most three; **Brush** tidies it. |
 | Select **Next day** four times with no care | Once Health is below 50 the next tap makes the cat **Under the weather** (yellow chip) with a sniffle bubble above its head, and a **Vet** (Free visit) tile joins the tiles. |
 | Stay 15 minutes with Health below 30 (keep tapping or keep the tab in front) | **Sick — needs the vet**: the cat rests in its rest pose with a thermometer bubble. **Wand play** and **Brush** are gently refused ("feels too poorly for that and stays curled up"); Feed, Pet and Nap still work. |
@@ -266,7 +286,7 @@ The dog is the third species on the care profile mechanism, with placeholder art
 | **Next day** with care before each tap | Its first fetch around day 3 ("Fetch!", always by 4.2), walking nicely on the lead around day 6 and agility around day 9 (always by 12.6), each announced once and kept in the journal ("First fetch", "Walking nicely on the lead", "Agility star"); it grows up on day 10 ("Grown dog"). **Growth** shows the path **Fetch**, **Lead walk**, **Agility**. |
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it rests in the basket; **Fetch** and **Brush** are gently refused, but a **Walk** is "a slow sniff round the garden". **Vet** → Dr. Rosa; **Medicine** goes with breakfast and dinner, two doses in two meals. |
 | Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | An auto-feeder (it keeps itself filled), a ball launcher and a doggy door with a paw mat hold Fullness, Exercise and Clean at their floors; they never count as care, and nothing ever walks the dog: "Walks still need you." |
-| **Decor** in its room | A collar, a bandana or a bow, in any open colour (dog wear is free). |
+| **Style → Clothes** in its room | A collar, a bandana or a bow, in any open colour (dog wear is free). |
 
 ## Fish (P4)
 
@@ -308,7 +328,7 @@ The rabbit is the fifth species on the care profile mechanism, with procedural p
 | Make it poorly (several **Next day** taps with no care) | Under the weather, then sick while present: it stays "tucked in the hutch"; **Floor time** and **Groom** are gently refused, but **Hay**, **Greens** and **Litter** are always fine. **Vet** → Dr. Rosa checks its teeth and tummy; **Medicine** goes with breakfast and dinner greens. |
 | **Routine** → Away, or leave it 36 hours | A neighbour pops in with greens and hay: windows are covered and needs stay steady. |
 | Helpers (Grown-ups → Helpers → Add test helpers, or Developer mode) | A pellet feeder (it keeps itself filled), a willow tunnel and a tray liner hold Fullness, Comfort and Litter at their floors; they never count as care, nothing is floor time and nothing fills the hay rack ("Floor time and hay still need you."). |
-| **Decor** in its room | A collar, a bandana or a bow, in any open colour (rabbit wear is free). |
+| **Style → Clothes** in its room | A collar, a bandana or a bow, in any open colour (rabbit wear is free). |
 
 ## Helpers (monetization M4)
 
@@ -354,7 +374,7 @@ For example `/nursery/?ent=look.cozy-knits,room.starlight`.
 | Tap an item with a crown | The baby shows it as a preview and the sheet says "Part of the Cozy knits pack — a grown-up can get it in Grown-ups." Nothing is saved: the tick stays on the saved look, and closing Style puts the saved look back. There is no price, buy button or shop link anywhere outside Grown-ups. |
 | Open **Decor** | Eight room cards: Sage and Peach (free), Cloud nursery and Starlight, Golden hour (Founder), and the storybook rooms (Rainy room, Orchard cottage, Tidepool studio). Locked cards wear a crown; tapping one shows it in the room with the calm line, and the saved card keeps **Selected**. |
 | Open **Grown-ups → Looks & rooms** (behind the check) | Two tabs (**Baby looks**, **Rooms & pets**), three packs each with what is inside. A test build shows **Add** / **Remove**; a release build shows **Owned** for owned packs and says they are coming to the app stores. |
-| Add a pack, then choose its items | The crowns disappear and the items save like free ones. In a pet's room **Decor** sets one theme for every pet room; a cat's **Wears** and **Colour** step through what it can wear and save at once. |
+| Add a pack, then choose its items | The crowns disappear and the items save like free ones. In a pet's room **Room** sets one theme for every pet room, and **Clothes** shows what a cat can wear and its colours, saved at once. |
 | Remove the pack (the refund path), or reload with the flag gone | The saved choice is kept (the tick stays on it) but the baby shows Sage and no hat, the room shows Sage, and a cat shows a Sage collar. Changing another part (say the hair) still works and keeps the saved premium ID. Adding the pack again shows the look again. |
 | Reopen a save from before this build | Byte for byte the same: looks and rooms are content IDs in the existing appearance and decor fields; a pet room theme is a `<rooms pet-theme="N"/>` manifest element written only when it is not Sage. |
 
@@ -378,9 +398,10 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | A baby's room, between meals | The **Feed** tile has a small white badge with the time to the next meal ("2h 10m"). When a meal window opens it turns green **Now**; past its time it is a pink **Late**. Feeding early still works. |
 | **Play** tab | **Photo** shows "3 left", then "2 left"…; after the third photo a quiet badge counts to midnight. |
-| A pet's room, watching for half a minute | The pet walks about: its feet swing out on each step and it leans into the walk, while its head stays steady. Standing still, its chest rises and falls; a head tilt turns only the head, and the paws stay on the floor. Lying down, its belly rises and falls. |
-| Stroke the pet, then tap it | Its eyes squint happily ("^ ^"), it leans its head into your hand and squishes a little under your finger; a tap gives a happy hop with the same squint. |
-| With a cat, tap it six times within a few seconds (a moment between taps), then tap it again; try it several times | It's a chance, tipped by Bond: most often (about 85% for a new cat, 70% once it trusts you, 55% for best friends) it gets cross, flattens and leans away, and each tap for the next couple of seconds gets a swat (a paw in its own fur colour reaching out on that side) or, about 3 times in 10, a bite (a quick lunge at your finger and a red "Chomp!" where you tapped). Otherwise it likes it: hearts, and it bats its yarn ball with you. Taps during a swat don't restart it; care or switching pets cancels it. |
+| A rabbit's or hamster's room, watching for half a minute | The pet moves about: its feet swing out on each step and it leans into the walk, while its head stays steady. Standing still, its chest rises and falls; a head tilt turns only the head, and the paws stay on the floor. Lying down, its belly rises and falls. |
+| Stroke the pet, then tap it | Its eyes squint happily ("^ ^"), it squishes a little under your finger; a tap gives the same squint. A rabbit or hamster also leans its head into your hand and hops at a tap; a cat or dog sits still, upright, with its paws on the floor. |
+| With a cat, tap it six times within a few seconds (a moment between taps), then tap it again; try it several times | It's a chance, tipped by Bond: most often (about 85% for a new cat, 70% once it trusts you, 55% for best friends) it gets cross and answers with its whole body, its ears back, its eyes narrow and its teeth showing. It starts with a swat, sitting down (three swats) or standing up (six), or, about 3 times in 10, with a bite (a high pounce, or a wiggle and a dash at you) and a red "Chomp!" as it lands. It ends sitting where it began and stays cross for about another second. A tap in that second gets the next move: sitting, standing, pouncing, dashing, and round again; a tap while it is still sitting down makes the next one follow on at once, so tapping on and on is one flowing string of moves. Otherwise it likes it: hearts, and it bats its yarn ball with you. Taps while its paws are flying do nothing. Care, or switching pets, stops the move at once, and after care it is friends again. |
+| The same with other cats: every breed, a kitten and a grown cat, untrimmed, in a palette coat, with something on | It is the same cat that moves: its own drawn face, coat, fur length and what it wears. The change into the move and back out of it shows no jump, and its head stays clear of the top bar on a small phone. |
 | Let a pet's Energy fall below 45 (but not under 30) | Its lids hang heavy, and every few seconds its head drops as it nods off, then lifts. |
 | Play **Wand** or **Fetch** with a pet, or come back after a while away | Its eyes go wide with a big white sparkle in each while it plays or bounces to greet you. |
 | Let a need run low until the pet is fussy (a thought bubble asks for it) | It frowns: lids slanting down toward the nose, brows drawn down. Answering the need clears it. |
@@ -441,7 +462,8 @@ The included character is a prototype asset for checking animation and game feed
 | Adopt any pet, in any coat | The room shows the hand-drawn pet (soft fur, glossy eyes, cocoa outline), standing on the floor line. |
 | **Nap** (or wait for night) | It lies down to sleep in its own drawn rest pose, crossfading from awake. |
 | Raise it to grown (playtest **Next day**) | The grown drawings: bigger and longer, the same face and markings. |
-| Room → **Style** → **Room**, step **Wears** and **Colour** | A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow. Each shows in the chosen colour, awake and asleep, and comes off with **None**. |
+| Room → **Style** → **Clothes**, tap a card and a colour | Each card is a picture of this pet wearing it, the one it has on is yellow, and its colour has a tick. The pet turns to you with each choice, also when it was walking about. A cat, dog or rabbit wears a plain collar, a small bow or a bandana; a hamster a bow; a fish has a tank castle, and its tile says **Castle**. Each shows in the chosen colour, awake and asleep, and comes off with **Nothing on**. The coat is the button under the colours. |
+| **Style** → **Clothes** with a street cat (Oyen, Susu ...) | Nothing is drawn for it yet: a line at the top says that trip presents fit, and a tap on that opens **Presents**. |
 | **A pet** → a species → **Choose a breed myself** | Picture cards in a row that slides sideways: each breed is its portrait (the chosen one in the chosen coat), with its name small underneath and its status (Free, Earned, Locked, Owned, Premium, Soon) as a chip over the picture; locked breeds are faded. The coats under them are small portraits of that breed in each coat. On the name page and in **Decor**, the wear button shows the pet wearing it, the colour button a colour swatch and the coat button the pet in that coat, each with a one-word caption. |
 | Adopt any cat or dog (try a few breeds and fur lengths) and watch it walk, play and nap | The browser console says "HD motion art in use for" that breed. The moving pet's outline is as sharp as its sitting portrait's, with no seams in the body, and the belly under a walking cat keeps its shape from step to step. A visiting neighbourhood cat is sharp too. |
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
@@ -631,7 +653,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Open a cat's room and leave it alone for a minute | The cat turns side-on and walks about (its legs step with the distance), then stops to do something: a wash, an ear scratch, a stretch, a yawn, a loaf, a belly roll, chasing its tail, zoomies, pouncing on a toy mouse or watching a butterfly. Sleepy, it kneads a quilt and naps on it. Now and then it turns round to you with a head tilt. The walking cat is drawn in the same cartoon style as its front portrait and at the same size as it sits, so turning to face you doesn't jump; the walk is smooth (64 steps a stride, not 32). |
+| Open a cat's room and leave it alone for a minute | The cat turns side-on and walks about (its legs step with the distance), then stops to do something: a wash, an ear scratch, a stretch, a yawn, a loaf, a belly roll, chasing its tail, zoomies, pouncing on a toy mouse or watching a butterfly. Sleepy, it kneads a quilt and naps on it. Now and then it turns round to you and sits. It never tilts, hops or slides along while it sits facing you, not even while its drawings are still loading (a slow connection): then it waits where it is. The walking cat is drawn in the same cartoon style as its front portrait and at the same size as it sits, so turning to face you doesn't jump; the walk is smooth (64 steps a stride, not 32). |
 | Tap or stroke it, or give care | It turns to face you straight away, with its face and feelings as before. |
 | Play with the wand | It sits side-on and bats at a yarn ball swinging on a cord. |
 | Adopt a cat and pick **Street cat** | Five cats, each with its own name: Oyen, Oyen Lean, Biskut, Susu and Bara. The Style tab keeps its coat ("one of a kind") and has nothing to wear yet. |
@@ -647,6 +669,7 @@ The included character is a prototype asset for checking animation and game feed
 | Pick a trick and **Train · 3 left** | The command shows big ("Paw!") over a bar. Tap **Treat!** in the green: "Good girl!" (or boy) and the pet does the move side-on. Three tries, then "+N Smarts" or the trick's practice. |
 | Train the same trick until 5/5 | "{Name} learned Paw! +10 stars", stars float and the star toast shows. The card gets a tick and **Learned**; **Show me** makes the pet do it any time. |
 | Play with the wand until the pet curls up asleep (energy under 30), then **Train** or **Show me** | It wakes and stays up for the whole game, does the move on every good try, and lies down again a few seconds after. A sick pet stays in bed: **Show me** and **Train** are greyed ("When well") and the line says it feels too poorly for tricks. |
+| **Show me** on the same trick again and again; a grown cat's **Zoomies** on a phone | It does the move each time. The cat dashes left and right across the room rather than chasing its tail. |
 | Train three times in a day | The button says **Tomorrow**. **Next day** (playtests) brings three more. Show me still works. |
 | Leave a dog alone after it learns Paw, Beg, Roll over or Sing | It does that move now and then on its own; before learning, it never does. Cats keep all their own moves. |
 | Hamster, rabbit or fish | No Tricks tile. |
@@ -668,6 +691,32 @@ Start with an empty household (no `?dev=1`, or Developer mode off).
 | Tap **1 wish** while it is free | One pet revealed; no stars are spent. Back on the page the button shows 50 stars. A day later (device clock) it reads "Free today!" again; after missing two days, "3 free!" at most. |
 | **1 wish** with too few stars | The button is white; a tap says how many stars it needs and where they come from. Nothing is drawn. |
 | With enough stars, **10 wishes** | Ten pets one after the other, then all of them on one page, at least one Exotic or better; repeats count towards the next coat or give 10 Paw sparkles. |
+
+## Pet trips
+
+The rules are in [pet-trips.md](pet-trips.md). A trip takes 2, 4 or 8 real hours. To see a whole one in a minute, add
+`?trips=fast` to the Web preview URL: an hour of a trip then takes half a minute, so the apple is 1 minute, the lunch box 2
+and the picnic 4, at any time of day, every place is open from the start, and a best friend drops by every day at any hour.
+Without it trips open with the garden (Journey → House, 3 daily goals), the lantern comes with the playroom and the picnic
+with the kitchen.
+
+| Step | Expected |
+| --- | --- |
+| Before the garden is built | No **Trip** tile. The garden on the road says what it brings: a flower pot for the pets, and pet trips. |
+| Build the garden, open a pet's room → **Play** | A **Trip** tile with a backpack and a pink **New!**. |
+| **Trip** | "Pack the bag": the pet (or a row of pets), a picture that says "Where to?", **How far?** (Apple 2 h, Lunch box 4 h, Picnic 8 h) and **Which road?** (Ball, Bucket, Lantern), then a little gift from the shelf if there is one. What isn't open yet is faded and says which room brings it. The green button says "Pack a snack and a toy" until both are in. |
+| Pick a snack and a toy | They drop into the bag and the picture shows the place: "Somewhere new!" in the clouds, or its name once a pet has been there, with the time it is home. At a place you know, its friend's clue stands under "Little gift". |
+| **Off you go!** | "On the way": the pet walks along its road with the bag on its back, says something now and then, and a line shows how far it is and when it is home. Late in the day the bag stands packed by the door instead: "Sets off tomorrow at 10:00", with **Unpack the bag**. |
+| The pet's room meanwhile | An empty bed and a sign that says when it is back, two tiles (**Trip**, **Map**), no needs to look after. Home shows a wide card with a little road. |
+| Halfway | A line at the top, "Mochi has a question for you!", and a pink dot on Home. The page asks one thing with two pictures, such as "Dig or splash?". "No hurry. If you’re busy, Mochi will pick one." |
+| Home again | The bag stands beside the pet: "I’m home! Look what I found!". **Open the bag**: the postcard with the pet in it on the whole screen, what else was in the bag and the stars, then a friend, a present or a lucky postcard if there is one, and at the end the page of the place. |
+| **Map** | Three tabs. **Map**: nine places on three roads, the ones not found yet in clouds. **Postcards**: "4 of 45 postcards", a row of five for each place; tap one to see it large with who went and the date. **Passport**: a page of nine stamps for each pet; all nine bring the golden backpack. |
+| A place on the map | Its picture, what to pack for it, its friend with a clue ("One of my paws is cold"), the five postcards, what is found there, and **Go again**, which packs the same bag. |
+| Bring the friend something it loves | "A new friend!" with a postcard of the two. The second time: a present to wear, **Wear it now** or **Keep it for later**. The third time: "Best friends!". |
+| Style → **Presents** | The nine presents. Tap one to put it on, tap it again to go back to what the pet wore before. A dashed one says who has it, or that it waits at a place you haven’t found yet. The pet turns to you with it on. A cat or dog wears it while it faces you or rests, greets you face to face when its room opens, and faces you more often with one on. |
+| A best friend, then open a pet's room between 8:00 and 20:00 | A few seconds later "Look who’s here!": the friend walks in and says something. **Say hello** brings a little gift, **Thank you!** lets it go home. One friend a day at most. Leave the room instead and it waits by the door. |
+| Grown-ups → **Reminders** | A switch **Home from a trip**, off by default: "Mochi is home with a full bag". |
+| Close the game while a pet is out, open it hours or days later | The trip went on. A bag nobody opened waits, nothing got hungrier or unhappier, and nothing was missed. |
 
 ## Sound
 

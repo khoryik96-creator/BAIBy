@@ -24,8 +24,8 @@
   ]
  },
  "runtimeScale": {
-  "young": 0.56,
-  "grown": 0.68
+  "young": 0.47,
+  "grown": 0.57
  },
  "breedBases": [
   "Corgi"

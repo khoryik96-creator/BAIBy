@@ -74,3 +74,24 @@ test('every appearance asset and folder has a Unity .meta file', () => {
     assertMeta(statSync(url).isDirectory() ? new URL(entry + '/', appearance) : url);
   }
 });
+
+// The rooms ship as packed JPEG data, one painting for each theme (PackedPictures.Room, tools/rooms/build.py).
+test('every room theme has its packed painting', () => {
+  const rooms = new URL('../unity/Assets/Resources/BAIby/Nursery/', import.meta.url);
+  const visuals = readFileSync(new URL('../unity/Assets/BAIby/Character/NurseryVisuals.cs', import.meta.url), 'utf8');
+  const themes = readFileSync(new URL('../unity/Assets/BAIby/Simulation/BabyState.cs', import.meta.url), 'utf8')
+    .match(/enum NurseryTheme\s*\{([^}]*)\}/)[1].replace(/\/\/.*$/gm, '').split(',').map(entry => entry.split('=')[0].trim()).filter(Boolean);
+  const names = new Map([...visuals.matchAll(/case NurseryTheme\.(\w+): return "(Backdrop\w+)";/g)].map(match => [match[1], match[2]]));
+  assert.ok(themes.includes('Sage') && !names.has('Sage'), 'Sage is the plain Backdrop');
+  const used = themes.map(theme => theme === 'Sage' ? 'Backdrop' : names.get(theme));
+  assert.ok(used.every(Boolean), `every theme names its painting: ${themes}`);
+  assert.equal(new Set(used).size, themes.length, 'no two themes share a painting');
+  for (const name of used) {
+    const url = new URL(`${name}.bytes`, rooms);
+    const bytes = readFileSync(url);
+    assert.ok(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes.length < 450_000, `${name} is a packed JPEG`);
+    assertMeta(url);
+  }
+  assert.deepEqual(readdirSync(rooms).filter(file => file.endsWith('.bytes')).sort(), used.map(name => `${name}.bytes`).sort(),
+    'nothing else is packed with the rooms');
+});

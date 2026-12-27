@@ -290,6 +290,7 @@ namespace BAIby.Presentation
             private readonly RectTransform card;
             private readonly Image panel;
             private readonly Image art;
+            private readonly Image extra;
             private readonly Text title;
             private readonly Text gift;
             private readonly GameObject next;
@@ -333,6 +334,7 @@ namespace BAIby.Presentation
                 art = Surface(Box("Art", picture, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-140, 46), new Vector2(140, 326)),
                     Color.white);
                 art.preserveAspect = true;
+                extra = ArtAt("Trip Gift", picture, "Trips/Backpack", new Vector2(0.5f, 0), new Vector2(178, 88), 132);
                 title = Label("Title", card, "", 70, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(title, 38, 70);
                 PlaceFromTop(title.rectTransform, 0, 1, Padding + PictureHeight + 8, Padding + PictureHeight + 92, 24, 24);
@@ -379,7 +381,11 @@ namespace BAIby.Presentation
                 art.sprite = AreaArt(area);
                 art.enabled = art.sprite != null;
                 title.text = DreamHome.Name(area) + " open!";
-                gift.text = DreamHome.Gift(area) + " for your pets' rooms";
+                var trips = TripGift(area);
+                gift.text = DreamHome.Gift(area) + (trips == null ? " for your pets' rooms" : ", and " + trips.Value.Thing + "!");
+                extra.gameObject.SetActive(trips != null);
+                if (trips != null)
+                    SetArt(extra, trips.Value.Art);
                 next.SetActive(following.HasValue);
                 if (following is (HomeArea Area, long Goals, long Need, float Share, bool Ready) then)
                 {

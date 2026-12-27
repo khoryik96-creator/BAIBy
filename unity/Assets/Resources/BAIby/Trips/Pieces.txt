@@ -1,0 +1,18 @@
+# Where each piece of the presents is on Presents.bytes (name x y width height, from the top left), and the point of it that
+# goes on the line of the pet's neck or between its eyes. Made by tools/trips/build.py.
+Medal 405 235 110 110 55 27
+Bell 352 363 104 105 52 17
+ScarfEnd 55 0 130 213 53 39
+Lily 265 235 138 120 69 53
+Bow 0 489 230 104 115 45
+Crystal 187 0 198 198 99 35
+Pearl 550 363 50 50 25 25
+PinkPearl 517 235 68 68 34 34
+FlowerPink 232 489 90 87 45 46
+FlowerWhite 416 489 90 87 45 46
+FlowerRed 324 489 90 87 45 46
+FlowerOrange 458 363 90 87 45 46
+Glasses 0 363 350 124 178 65
+GlassesSide 0 235 263 126 178 63
+Pack 387 0 173 178 93 130
+Strap 0 0 53 233 25 33

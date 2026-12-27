@@ -109,8 +109,13 @@ namespace BAIby.Simulation.Pets
         Brindle = 25, GoldAndWhite = 26, BlackAndWhite = 27, LiverAndWhite = 28,
     }
 
-    // Placeholders until the pet accessory art lands. The accent uses the baby outfit palette.
-    public enum PetAccessory { None = 0, Collar = 1, Bandana = 2, Bow = 3, TankCastle = 4 }
+    // What a pet wears. The accent uses the baby outfit palette. Medal to Crystal are presents from the friends a pet meets
+    // on its trips (PetTrips): any pet can wear one once the household has it, each in its own colours.
+    public enum PetAccessory
+    {
+        None = 0, Collar = 1, Bandana = 2, Bow = 3, TankCastle = 4,
+        Medal = 5, BellCollar = 6, Scarf = 7, WaterLily = 8, Sunglasses = 9, Garland = 10, LeafBow = 11, Pearls = 12, Crystal = 13,
+    }
 
     public enum PetStage { Young = 0, Grown = 1 }
     public enum BondTier { Acquainted = 0, Trusting = 1, BestFriends = 2 }

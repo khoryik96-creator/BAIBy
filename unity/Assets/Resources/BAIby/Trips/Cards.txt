@@ -1,0 +1,205 @@
+# Where each thing is on its place's sheet (name x y width height, from the top left), and every postcard's layers from
+# back to front, once for a dog, once for a cat and once for a still picture. Made by tools/trips/build.py.
+[Park]
+Kite 867 0 134 405
+Whoosh 644 647 200 112
+Ball 967 647 133 93
+Butterflies 404 647 238 217
+Sunny 1003 0 565 376
+Hearts 846 647 119 97
+Rainbow 0 0 865 645
+Sparkles 0 647 402 304
+Park Usual any: Kite 809 114
+Park First dog: Kite 809 114; shade 306 386 86 0.16; Whoosh 186 594; pose 312 352 1 0 0 0 17
+Park First cat: Kite 809 114; shade 306 386 86 0.16; pose 296 384 1 0 0 0 49; Ball 820 603
+Park First still: Kite 809 114; shade 306 386 86 0.16; still 280 386 0.95 0 0 0 0 0; Ball 820 603
+Park Second dog: shade 262 388 66 0.16; pose 262 352 0.97 0 0 0 10; Butterflies 618 186
+Park Second cat: shade 262 388 66 0.16; pose 270 384 1.02 0 0 0 49; Butterflies 618 186
+Park Second still: shade 262 388 66 0.16; still 264 386 1 0 0 0 0 0; Butterflies 618 186
+Park Friend dog: Kite 809 114; shade 206 390 74 0.16; shade 420 392 84 0.16; Sunny 554 412; pose 206 388 0.92 0 0 0 6; Hearts 583 354
+Park Friend cat: Kite 809 114; shade 206 390 74 0.16; shade 420 392 84 0.16; Sunny 554 412; pose 200 390 0.95 0 0 0 52; Hearts 583 354
+Park Friend still: Kite 809 114; shade 206 390 74 0.16; shade 420 392 84 0.16; Sunny 554 412; still 200 390 0.9 0 0 0 0 0; Hearts 583 354
+Park Lucky dog: Rainbow 0 147; shade 372 398 62 0.16; pose 372 398 1 0 0 0 21; Sparkles 556 456
+Park Lucky cat: Rainbow 0 147; shade 372 398 62 0.16; still 372 398 1 0 0 0 0 0; Sparkles 556 456
+Park Lucky still: Rainbow 0 147; shade 372 398 62 0.16; still 372 398 1 0 0 0 0 0; Sparkles 556 456
+[Farm]
+Hay 426 0 623 222
+Straws 0 465 676 200
+HayFront 775 465 614 100
+Chicks 1258 0 301 168
+Poppy 1051 0 205 220
+Hearts 1391 465 114 96
+Foal 0 0 424 463
+Hearts2 678 465 95 110
+Farm Usual any:
+Farm First dog: shade 304 406 160 0.14; Hay 294 614; pose 306 340 1 0 0 0 14; Straws 278 466; HayFront 299 717
+Farm First cat: shade 304 406 160 0.14; Hay 294 614; pose 306 344 1 0 0 0 62; Straws 278 466; HayFront 299 717
+Farm First still: shade 304 406 160 0.14; Hay 294 614; still 304 372 0.95 0 0 0 0 0; Straws 278 466; HayFront 299 717
+Farm Second dog: shade 332 390 84 0.16; pose 340 384 0.94 0 0 0 8; Chicks 140 654
+Farm Second cat: shade 332 390 84 0.16; pose 340 388 0.96 0 0 0 57; Chicks 140 654
+Farm Second still: shade 332 390 84 0.16; still 336 390 0.95 0 0 0 0 0; Chicks 140 654
+Farm Friend dog: shade 226 394 62 0.16; shade 390 394 54 0.16; Poppy 674 574; pose 226 394 0.94 0 0 0 21; Hearts 587 380
+Farm Friend cat: shade 226 394 62 0.16; shade 390 394 54 0.16; Poppy 674 574; still 226 394 1 0 0 0 0 0; Hearts 587 380
+Farm Friend still: shade 226 394 62 0.16; shade 390 394 54 0.16; Poppy 674 574; still 224 394 0.95 0 0 0 0 0; Hearts 587 380
+Farm Lucky dog: shade 190 394 60 0.16; shade 392 394 78 0.16; Foal 559 336; pose 190 394 0.94 0 0 0 11; Hearts2 510 323
+Farm Lucky cat: shade 190 394 60 0.16; shade 392 394 78 0.16; Foal 559 336; still 186 394 1 0 0 0 0 0; Hearts2 510 323
+Farm Lucky still: shade 190 394 60 0.16; shade 392 394 78 0.16; Foal 559 336; still 186 394 0.95 0 0 0 0 0; Hearts2 510 323
+[Mountain]
+Snowman 1062 0 124 212
+Slope 0 446 1200 306
+Sledge 0 754 540 206
+Powder 1188 0 178 126
+Snowball 1368 0 122 122
+Yuki 0 0 436 444
+Hearts 1492 0 52 49
+Dance 438 0 622 266
+Mountain Usual any: Snowman 938 588
+Mountain First dog: Snowman 938 588; Slope 0 534; Sledge 375 622; pose 312 352 1 7 0 0 12; Powder 208 696
+Mountain First cat: Snowman 938 588; Slope 0 534; Sledge 375 622; pose 312 354 1.02 7 0 0 52; Powder 208 696
+Mountain First still: Snowman 938 588; Slope 0 534; Sledge 375 622; still 306 354 0.92 7 0 0 0 0; Powder 208 696
+Mountain Second dog: Snowman 938 588; shade 236 394 64 0.16; pose 236 394 0.97 0 0 0 11; Snowball 639 687
+Mountain Second cat: Snowman 938 588; shade 236 394 64 0.16; pose 240 394 0.98 0 0 0 48; Snowball 639 687
+Mountain Second still: Snowman 938 588; shade 236 394 64 0.16; still 228 394 0.95 0 0 0 0 0; Snowball 639 687
+Mountain Friend dog: shade 216 392 64 0.16; shade 396 394 74 0.16; Yuki 566 348; pose 220 390 0.92 0 0 0 27; Hearts 577 322
+Mountain Friend cat: shade 216 392 64 0.16; shade 396 394 74 0.16; Yuki 566 348; still 214 392 1 0 0 0 0 0; Hearts 577 322
+Mountain Friend still: shade 216 392 64 0.16; shade 396 394 74 0.16; Yuki 566 348; still 214 392 0.95 0 0 0 0 0; Hearts 577 322
+Mountain Lucky dog: shade 300 398 64 0.22; pose 300 396 1.05 0 0 0 23; Dance 296 459; scene MountainNight
+Mountain Lucky cat: shade 300 398 64 0.22; pose 300 396 1.05 0 0 0 48; Dance 296 459; scene MountainNight
+Mountain Lucky still: shade 300 398 64 0.22; still 300 396 1.02 8 0 0 0 0; Dance 296 459; scene MountainNight
+[Pond]
+Jetty 0 371 562 171
+Ducks 794 371 318 131
+Lilies 1259 0 233 180
+Pad 0 544 490 100
+Ripples 559 0 698 183
+Splash 492 544 368 96
+Kiki 564 371 228 166
+SplashDrops 1114 371 328 109
+Hearts 1444 371 110 96
+Frogs 0 0 557 369
+Pond Usual any: Jetty 339 663; Ducks 554 397; Lilies 785 484
+Pond First dog: Jetty 339 663; Ducks 554 397; Lilies 785 484; shade 286 378 58 0.16; pose 284 378 0.94 0 0 0 11
+Pond First cat: Jetty 339 663; Ducks 554 397; Lilies 785 484; shade 286 378 58 0.16; pose 288 378 0.95 0 0 0 48
+Pond First still: Jetty 339 663; Ducks 554 397; Lilies 785 484; shade 286 378 58 0.16; still 284 380 0.92 0 0 0 0 0
+Pond Second dog: Pad 367 580; pose 306 316 0.92 0 0 0 22; Ripples 267 543
+Pond Second cat: Pad 367 580; still 306 318 0.92 0 0 0 0 0; Ripples 267 543
+Pond Second still: Pad 367 580; still 306 318 0.9 0 0 0 0 0; Ripples 267 543
+Pond Friend dog: Jetty 339 663; Splash 696 576; Kiki 764 474; SplashDrops 716 403; shade 268 378 58 0.16; pose 266 378 0.92 0 0 0 11; Hearts 655 280
+Pond Friend cat: Jetty 339 663; Splash 696 576; Kiki 764 474; SplashDrops 716 403; shade 268 378 58 0.16; pose 266 378 0.93 0 0 0 48; Hearts 655 280
+Pond Friend still: Jetty 339 663; Splash 696 576; Kiki 764 474; SplashDrops 716 403; shade 268 378 58 0.16; still 260 380 0.9 0 0 0 0 0; Hearts 655 280
+Pond Lucky dog: Jetty 339 663; shade 252 380 58 0.16; Frogs 579 281; pose 250 380 0.92 0 0 0 27
+Pond Lucky cat: Jetty 339 663; shade 252 380 58 0.16; Frogs 579 281; pose 252 380 0.95 0 0 0 51
+Pond Lucky still: Jetty 339 663; shade 252 380 58 0.16; Frogs 579 281; still 246 380 0.88 0 0 0 0 0
+[Seaside]
+Boat 1320 442 179 230
+Bucket 1501 442 99 108
+Hole 1309 759 266 74
+Sand 299 0 585 337
+Wave 0 759 1200 287
+Foam 886 0 632 321
+CaptainFinn 0 0 297 440
+Hearts 1202 759 105 108
+Whale 0 442 512 315
+Sparkles 514 442 804 290
+Seaside Usual any: Boat 527 183; Bucket 755 620
+Seaside First dog: Boat 527 183; Hole 635 739; shade 270 392 80 0.16; pose 288 392 0.97 0 0 0 5; Sand 287 464
+Seaside First cat: Boat 527 183; Hole 635 739; shade 270 392 80 0.16; pose 268 392 0.97 0 0 0 49; Sand 287 464
+Seaside First still: Boat 527 183; Hole 635 739; shade 270 392 80 0.16; still 262 394 0.92 0 0 0 0 0; Sand 287 464
+Seaside Second dog: Boat 527 183; Bucket 755 620; Wave 0 553; pose 296 352 1.03 0 0 0 10; Foam 286 519
+Seaside Second cat: Boat 527 183; Bucket 755 620; Wave 0 553; pose 300 366 1 0 0 0 49; Foam 286 519
+Seaside Second still: Boat 527 183; Bucket 755 620; Wave 0 553; still 300 366 0.95 8 0 0 0 0; Foam 286 519
+Seaside Friend dog: Bucket 755 620; shade 230 392 58 0.16; shade 376 394 58 0.16; CaptainFinn 616 352; pose 232 392 0.92 0 0 0 21; Hearts 524 327
+Seaside Friend cat: Bucket 755 620; shade 230 392 58 0.16; shade 376 394 58 0.16; CaptainFinn 616 352; still 226 392 1 0 0 0 0 0; Hearts 524 327
+Seaside Friend still: Bucket 755 620; shade 230 392 58 0.16; shade 376 394 58 0.16; CaptainFinn 616 352; still 226 392 0.95 0 0 0 0 0; Hearts 524 327
+Seaside Lucky dog: Bucket 755 620; Whale 499 149; shade 232 394 58 0.16; pose 232 394 0.94 0 0 0 22; Sparkles 272 234
+Seaside Lucky cat: Bucket 755 620; Whale 499 149; shade 232 394 58 0.16; still 232 394 0.95 0 0 0 0 0; Sparkles 272 234
+Seaside Lucky still: Bucket 755 620; Whale 499 149; shade 232 394 58 0.16; still 232 394 0.9 0 0 0 0 0; Sparkles 272 234
+[Island]
+Coconut 1251 0 112 116
+Ropes 247 0 836 327
+Hammock 0 354 637 258
+Sleepy 1085 0 164 175
+Bowling 1172 354 411 110
+Coco 0 0 245 352
+Hearts 1365 0 110 96
+Turtles 639 354 531 241
+Swimmer 0 614 156 79
+Island Usual any: Coconut 881 684
+Island First dog: Coconut 881 684; Ropes 218 422; pose 306 350 1 0 0 330 13; Hammock 293 499; Sleepy 772 346
+Island First cat: Coconut 881 684; Ropes 218 422; pose 306 352 1.02 0 0 330 68; Hammock 293 499; Sleepy 772 346
+Island First still: Coconut 881 684; Ropes 218 422; still 306 350 0.92 0 0 330 1 0; Hammock 293 499; Sleepy 772 346
+Island Second dog: shade 212 392 78 0.16; pose 214 392 0.94 0 0 0 6; Bowling 642 689
+Island Second cat: shade 212 392 78 0.16; pose 214 392 0.97 0 0 0 49; Bowling 642 689
+Island Second still: shade 212 392 78 0.16; still 206 392 0.93 0 0 0 0 0; Bowling 642 689
+Island Friend dog: Coconut 881 684; shade 228 394 60 0.16; shade 376 394 54 0.16; Coco 646 440; pose 226 394 0.94 0 0 0 21; Hearts 571 348
+Island Friend cat: Coconut 881 684; shade 228 394 60 0.16; shade 376 394 54 0.16; Coco 646 440; still 220 394 1 0 0 0 0 0; Hearts 571 348
+Island Friend still: Coconut 881 684; shade 228 394 60 0.16; shade 376 394 54 0.16; Coco 646 440; still 222 394 0.95 0 0 0 0 0; Hearts 571 348
+Island Lucky dog: shade 204 394 60 0.16; Turtles 604 593; Swimmer 520 495; pose 206 394 0.94 0 0 0 11
+Island Lucky cat: shade 204 394 60 0.16; Turtles 604 593; Swimmer 520 495; pose 206 394 0.96 0 0 0 48
+Island Lucky still: shade 204 394 60 0.16; Turtles 604 593; Swimmer 520 495; still 196 394 0.92 0 0 0 0 0
+[Wood]
+PawPrints 429 0 224 236
+Lantern 833 0 112 115
+Firefly 1159 0 20 20
+Hazel 655 0 176 184
+Hearts 1051 0 106 96
+Lantern2 947 0 102 106
+Fireflies 0 0 427 551
+Wood Usual any:
+Wood First dog: PawPrints 649 592; shade 266 392 80 0.24; pose 274 392 1 0 0 0 5
+Wood First cat: PawPrints 649 592; shade 266 392 80 0.24; pose 274 392 1 0 0 0 53
+Wood First still: PawPrints 649 592; shade 266 392 80 0.24; still 262 394 0.93 0 0 0 0 0
+Wood Second dog: shade 290 392 60 0.24; glow 196 340 90 FFE58A; pose 292 392 0.97 0 0 0 22; Lantern 296 635; glow 300 150 26 FFF3A0; Firefly 590 290
+Wood Second cat: shade 290 392 60 0.24; glow 196 340 90 FFE58A; still 292 392 1 0 0 0 0 0; Lantern 296 635; glow 300 150 26 FFF3A0; Firefly 590 290
+Wood Second still: shade 290 392 60 0.24; glow 196 340 90 FFE58A; still 292 392 0.95 0 0 0 0 0; Lantern 296 635; glow 300 150 26 FFF3A0; Firefly 590 290
+Wood Friend dog: shade 236 394 60 0.24; shade 386 396 54 0.24; Hazel 684 612; pose 232 394 0.94 0 0 0 21; Hearts 595 380
+Wood Friend cat: shade 236 394 60 0.24; shade 386 396 54 0.24; Hazel 684 612; still 226 394 1 0 0 0 0 0; Hearts 595 380
+Wood Friend still: shade 236 394 60 0.24; shade 386 396 54 0.24; Hazel 684 612; still 224 394 0.95 0 0 0 0 0; Hearts 595 380
+Wood Lucky dog: shade 296 396 58 0.24; glow 396 352 80 FFE58A; glow 288 118 150 FFE9A0; pose 296 396 0.92 0 0 0 22; Lantern2 741 671; Fireflies 368 55
+Wood Lucky cat: shade 296 396 58 0.24; glow 396 352 80 FFE58A; glow 288 118 150 FFE9A0; still 296 396 0.82 0 0 0 0 0; Lantern2 741 671; Fireflies 368 55
+Wood Lucky still: shade 296 396 58 0.24; glow 396 352 80 FFE58A; glow 288 118 150 FFE9A0; still 296 396 0.8 0 0 0 0 0; Lantern2 741 671; Fireflies 368 55
+[Castle]
+Carpet 1217 0 360 316
+Sparkles 374 430 484 154
+Ghost 232 430 140 162
+Sparkles2 875 0 340 320
+LadyPearl 0 0 387 428
+Hearts 968 430 110 96
+Lantern 860 430 106 110
+Dragon 389 0 484 396
+Crown 0 430 230 185
+Castle Usual any:
+Castle First dog: Carpet 420 524; shade 300 400 62 0.22; still 298 400 1.02 0 0 0 0 1; Sparkles 376 306
+Castle First cat: Carpet 420 524; shade 300 400 62 0.22; still 298 400 1.02 0 0 0 0 1; Sparkles 376 306
+Castle First still: Carpet 420 524; shade 300 400 62 0.22; still 298 400 1.05 0 0 0 0 1; Sparkles 376 306
+Castle Second dog: shade 228 396 66 0.22; Ghost 766 411; pose 232 396 0.97 0 0 0 3; Sparkles2 674 334
+Castle Second cat: shade 228 396 66 0.22; Ghost 766 411; pose 230 396 1 0 0 0 48; Sparkles2 674 334
+Castle Second still: shade 228 396 66 0.22; Ghost 766 411; still 220 396 0.95 0 0 0 0 0; Sparkles2 674 334
+Castle Friend dog: Carpet 420 524; shade 214 398 60 0.22; shade 388 398 72 0.22; LadyPearl 586 376; pose 212 398 0.94 0 0 0 21; Hearts 563 356
+Castle Friend cat: Carpet 420 524; shade 214 398 60 0.22; shade 388 398 72 0.22; LadyPearl 586 376; still 212 398 1 0 0 0 0 0; Hearts 563 356
+Castle Friend still: Carpet 420 524; shade 214 398 60 0.22; shade 388 398 72 0.22; LadyPearl 586 376; still 210 398 0.95 0 0 0 0 0; Hearts 563 356
+Castle Lucky dog: shade 170 396 60 0.22; shade 424 396 66 0.22; glow 300 362 74 FFE58A; Lantern 547 689; Dragon 577 424; pose 170 396 0.94 0 0 0 21
+Castle Lucky cat: shade 170 396 60 0.22; shade 424 396 66 0.22; glow 300 362 74 FFE58A; Lantern 547 689; Dragon 577 424; still 166 396 0.95 0 0 0 0 0
+Castle Lucky still: shade 170 396 60 0.22; shade 424 396 66 0.22; glow 300 362 74 FFE58A; Lantern 547 689; Dragon 577 424; still 166 396 0.9 0 0 0 0 0
+[Cave]
+Cart 974 360 470 123
+Echo 1159 0 196 274
+Rails 0 360 972 156
+RideCart 657 0 500 302
+Digby 362 0 293 320
+Hearts 1446 360 110 96
+Star 0 0 360 358
+Sleepy 1357 0 148 163
+Cave Usual any: Cart 135 706
+Cave First dog: glow 276 320 150 FFE9F5; shade 266 390 58 0.3; pose 264 390 1.03 0 0 0 27; Echo 705 241
+Cave First cat: glow 276 320 150 FFE9F5; shade 266 390 58 0.3; pose 268 390 1.02 0 0 0 51; Echo 705 241
+Cave First still: glow 276 320 150 FFE9F5; shade 266 390 58 0.3; still 252 392 0.95 0 0 0 0 0; Echo 705 241
+Cave Second dog: Rails 114 654; pose 318 338 0.84 0 0 300 7; RideCart 386 515
+Cave Second cat: Rails 114 654; still 318 344 0.82 0 0 300 0 0; RideCart 386 515
+Cave Second still: Rails 114 654; still 318 340 0.82 0 0 300 0 0; RideCart 386 515
+Cave Friend dog: glow 310 320 170 FFE9F5; shade 224 394 60 0.3; shade 392 394 54 0.3; Digby 638 472; pose 222 394 0.94 0 0 0 21; Hearts 575 348
+Cave Friend cat: glow 310 320 170 FFE9F5; shade 224 394 60 0.3; shade 392 394 54 0.3; Digby 638 472; still 216 394 1 0 0 0 0 0; Hearts 575 348
+Cave Friend still: glow 310 320 170 FFE9F5; shade 224 394 60 0.3; shade 392 394 54 0.3; Digby 638 472; still 218 394 0.95 0 0 0 0 0; Hearts 575 348
+Cave Lucky dog: shade 200 392 80 0.3; glow 396 318 160 FFF0A8; Star 612 451; pose 200 392 0.94 0 0 0 12; Sleepy 886 348
+Cave Lucky cat: shade 200 392 80 0.3; glow 396 318 160 FFF0A8; Star 612 451; pose 200 392 0.97 0 0 0 52; Sleepy 886 348
+Cave Lucky still: shade 200 392 80 0.3; glow 396 318 160 FFF0A8; Star 612 451; still 186 392 0.92 0 0 0 0 0; Sleepy 886 348

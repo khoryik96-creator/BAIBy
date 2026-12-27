@@ -251,6 +251,73 @@ namespace BAIby.Simulation
             return draft.Build();
         }
 
+        // When the record's care day ends (UTC ticks).
+        public static long DayEnd(CareRecord record, CareTunables tunables)
+        {
+            if (record == null)
+                throw new ArgumentNullException(nameof(record));
+            if (tunables == null)
+                throw new ArgumentNullException(nameof(tunables));
+
+            return RoutineCalendar.CareDayStart(record.CareDay + 1, record.NextOffset, tunables.DayStart);
+        }
+
+        // A trip (docs/pet-trips.md): the companion is out from the record's checkpoint until `until`, both in one care day.
+        // Packing its bag is hands-on care, and the snack in it answers an owed meal. The outing is that day's walk and
+        // playtime, on time whatever their windows say (excused in an excused window), and its together time. Anything else
+        // that closes meanwhile closes excused, never missed or owed, and a cross mood is no older when it is home. Coming
+        // home starts a new visit.
+        public static CareRecord Trip(CareRecord record, DateTimeOffset until, CareTunables tunables)
+        {
+            var dayEnd = DayEnd(record, tunables);
+            if (record.AwaitingAnchor)
+                throw new ArgumentException("A migrated record is advanced once before a trip.", nameof(record));
+            var through = until.UtcTicks;
+            if (through <= record.Checkpoint.UtcTicks)
+                return record;
+            if (through >= dayEnd)
+                throw new ArgumentOutOfRangeException(nameof(until), "A trip is counted one care day at a time.");
+
+            var draft = ApplyCare(record, CareTags.None, double.NaN, tunables).ToBuilder();
+            draft.Owed &= ~CareTags.Meal;
+            MarkTogether(draft, record.Checkpoint.UtcTicks, tunables);
+            // Out until the last moment of its day: the day's end closes every window that is still waiting.
+            var dayOver = through == dayEnd - 1;
+            foreach (var window in Windows(draft))
+            {
+                var index = (int)window.Moment;
+                if (draft.Moments[index] != MomentStatus.Pending)
+                    continue;
+
+                var outing = !window.Nap && (window.Core == CareTags.Play || window.Core == CareTags.Walk);
+                if (outing && !IsExcused(draft, Place(draft.CareDay, draft.Offset, window.Open)))
+                {
+                    draft.Moments[index] = MomentStatus.OnTime;
+                    draft.TogetherDays = draft.TogetherDays.Push(CareMark.OnTime, tunables.TogetherRing);
+                }
+                else if (outing || dayOver || Place(draft.CareDay, draft.Offset, window.LateUntil) <= through)
+                {
+                    draft.Moments[index] = MomentStatus.Excused;
+                    draft.ExcusedCount = Add(draft.ExcusedCount, 1);
+                }
+            }
+
+            if (draft.Wash == MomentStatus.Pending && (dayOver || Place(draft.CareDay, draft.Offset,
+                RoutineCalendar.WashWindow(draft.Routine, draft.Preset, draft.WakeTime).LateUntil) <= through))
+            {
+                draft.Wash = MomentStatus.Excused;
+                draft.ExcusedCount = Add(draft.ExcusedCount, 1);
+            }
+
+            if (draft.Mood != CareMood.Content)
+                draft.MoodSince = until;
+            draft.LastCareAt = until;
+            draft.SessionStart = until;
+            draft.Checkpoint = until;
+            draft.LastReason = CareReason.TripHome;
+            return draft.Build();
+        }
+
         // A meal window that is past its due time, still waiting, and counted (not excused or away).
         public static bool HasOverdueMeal(CareRecord record)
         {

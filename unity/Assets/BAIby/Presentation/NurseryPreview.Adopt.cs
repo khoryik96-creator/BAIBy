@@ -310,12 +310,14 @@ namespace BAIby.Presentation
             petAdoption.Root.SetActive(view == HouseholdView.PetAdoption);
             rescue.Root.SetActive(view == HouseholdView.Rescue);
             ApplyWish();
+            ApplyTrips();
             homeReady.Root.SetActive(view == HouseholdView.HomeReady);
             certificate.Root.SetActive(view == HouseholdView.Certificate);
             petCare.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Care);
             glass?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Glass);
             ApplyMiniGame();
             ApplyLifeEvent();
+            ApplyHomeBag();
             ApplyPetPanels();
             foreach (var meter in petMeters)
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom);
@@ -325,7 +327,8 @@ namespace BAIby.Presentation
             // household's active pet, which may be another one).
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
                 view == HouseholdView.HomeReady || view == HouseholdView.Certificate;
-            var petBehindHome = view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
+            var inHouse = PageShown(HouseholdView.BigHouse);
+            var petBehindHome = !inHouse && view != HouseholdView.Nursery && view != HouseholdView.Adoption && view != HouseholdView.Choose &&
                 active?.PetState != null;
             if (petInRoom || petBehindHome)
             {
@@ -333,8 +336,10 @@ namespace BAIby.Presentation
                 nursery.SetCondition(CareMood.Content, 0);
             }
 
-            nursery.SetBabyShown(!petInRoom && !petBehindHome);
+            // Nobody stands behind the Big House: its pets are its own.
+            nursery.SetBabyShown(!petInRoom && !petBehindHome && !inHouse);
             petStage.SetShown(petInRoom || petBehindHome);
+            petStage.SetOut(view == HouseholdView.PetRoom ? PetIsOut(petSlot) : !petInRoom && active != null && PetIsOut(active.Slot));
             if (petBehindHome && !petInRoom)
                 petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
                     FurOf(active.Slot));
@@ -347,15 +352,17 @@ namespace BAIby.Presentation
                     petStage.Show(ShownPet(certified.Appearance), household.PetCatalog, certified.Stage, false, FurOf(petSlot));
             }
             // Portraits are let go only in a room that shows none of its own: every page has some, a sheet may stand over one
-            // that does (an offer over the shelf it came from), and a pet's journal and its Style sheet are full of them. The
-            // faces on the switch button and the road stay even then.
+            // that does (an offer over the shelf it came from), a pet's journal and its Clothes sheet are full of them, and a
+            // bag about to be opened has its own ready. The faces on the switch button and the road stay even then, and so does a
+            // friend that is visiting.
             if (view == HouseholdView.Nursery ||
-                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Decor)
-                petStage.ReleasePortraits(switchFace.sprite, road?.WalkerFace);
+                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag)
+                petStage.ReleasePortraits(switchFace.sprite, road?.WalkerFace, visit.Sprite);
 
             if (view == HouseholdView.PetRoom)
             {
-                UpdateHouseholdChips(petPanel == PetPanel.Care);
+                UpdateHouseholdChips(petPanel == PetPanel.Care || petPanel == PetPanel.Bag || petPanel == PetPanel.Presents ||
+                    petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit);
                 LayoutTopStack();
             }
         }

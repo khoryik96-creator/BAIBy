@@ -35,18 +35,20 @@ namespace BAIby.Character
         public const string DogHdBase =
             "https://raw.githubusercontent.com/khoryik96-creator/BAIBy/d43f8e164424aa77f9aa96defc8f7cf43cb882b0/art/dog-motion-hd/";
         public const int DogFrames = 32;
-        private const int DogColumns = 4;
+        public const int DogColumns = 4;
         public const int Cell = 340;
         public const int CellHeight = 240;
-        private const int Floor = 27;
-        private const int BaseFrames = 44;
-        private const int ActionFrames = 9;
-        private const int MomentFrames = 16;
+        // Where the floor is in a cell, from its bottom.
+        public const int FloorLine = 27;
+        private const int Floor = FloorLine;
+        public const int BaseFrames = 44;
+        public const int ActionFrames = 9;
+        public const int MomentFrames = 16;
         public const int FirstMoment = BaseFrames + ActionFrames;
         // The in-between walk drawings (Steps): StepFrames more, one between each pair of walk frames.
         private const int StepFrames = 32;
         // The standing pose on the base sheet; the walk frames come before it.
-        private const int StandFrame = 32;
+        public const int StandFrame = 32;
         private const int FirstStep = FirstMoment + MomentFrames;
         public const float PixelsPerUnit = 100;
 
@@ -61,6 +63,8 @@ namespace BAIby.Character
         private static readonly Dictionary<string, Sprite> props = new Dictionary<string, Sprite>();
         private string key;
         private Coroutine loading;
+        // The look's sheets could not be had; it is tried again when the pet is next shown.
+        private bool gaveUp;
         // The loaded look's 2x frames, when it has them (then `frames` stays empty).
         private PackedFrames packed;
 
@@ -192,12 +196,20 @@ namespace BAIby.Character
         // Asks for the sheets of a look: a cat breed's coat at a stage and fur. Anything else clears them.
         public void Want(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
         {
+            Request(EntryOf(species, breed, coat, stage, fur));
+        }
+
+        // A look's entry in its catalog, or null when there are no drawings of it.
+        public static Entry EntryOf(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
+        {
             // Each street cat is its own design (Street/Oyen and so on); other breeds are listed as Breed/Coat.
             var id = breed == PetBreed.StreetCat ? StreetCats.MotionId(coat) : breed + "/" + coat;
-            var next = species == Species.Cat ? Lookup(id, stage, fur)
+            return species == Species.Cat ? Lookup(id, stage, fur)
                 : species == Species.Dog ? LookupIn(DogCatalog(), breed + "/" + coat, stage, fur) : null;
-            Request(next);
         }
+
+        // This look's sheets are on their way.
+        public bool IsLoading(Entry entry) => entry != null && key == entry.file && !Ready && loading != null && !gaveUp;
 
         // Asks for a grown cat's neat sheets by its design id (a neighbourhood cat: Neighborhood/Bean and so on).
         public void WantDesign(string id) => Request(Lookup(id, PetStage.Grown, CoatState.Neat));
@@ -209,22 +221,101 @@ namespace BAIby.Character
                 return;
             Clear();
             key = nextKey;
+            gaveUp = false;
             if (next != null && host != null && host.isActiveAndEnabled)
                 loading = host.StartCoroutine(Begin(next, nextKey));
         }
 
-        // The 2x frames when the look has them, else (or when they fail) the 1x.
+        // The 2x frames when the look has them, else (or when they fail) the 1x. When neither came through, it tries again after
+        // a while, for as long as the pet is there: without them it can only sit.
         private IEnumerator Begin(Entry entry, string wanted)
         {
-            var hd = FindHd(entry);
-            if (hd != null)
+            for (var round = 0; ; round++)
             {
-                yield return LoadPacked(entry, hd, wanted);
-                if (key != wanted || Ready)
+                unreached = false;
+                var hd = FindHd(entry);
+                if (hd != null)
+                    yield return LoadPacked(entry, hd, wanted);
+                if (key == wanted && !Ready)
+                    yield return entry.dog ? LoadDog(entry, wanted) : Load(entry, wanted);
+                if (key != wanted)
+                    yield break;
+                gaveUp = !Ready;
+                if (Ready || !unreached)
+                    break;
+                yield return new WaitForSecondsRealtime(RoundWaits[Math.Min(round, RoundWaits.Length - 1)]);
+                if (key != wanted)
                     yield break;
             }
 
-            yield return entry.dog ? LoadDog(entry, wanted) : Load(entry, wanted);
+            loading = null;
+        }
+
+        // The seconds between two tries of a file, and between two rounds of tries.
+        private static readonly float[] Waits = { 1, 3 };
+        private static readonly float[] RoundWaits = { 5, 15, 30, 60 };
+        // A file was not reached (offline, or the host was too busy): it may be another time.
+        private bool unreached;
+        private readonly List<UnityWebRequest> requests = new List<UnityWebRequest>();
+
+        // Several files at once, and once more those that did not come through; leaves null for one that can't be had.
+        private IEnumerator FetchAll(string[] files, byte[][] got, bool dog, bool hd)
+        {
+            for (var round = 0; round <= Waits.Length; round++)
+            {
+                if (round > 0)
+                    yield return new WaitForSecondsRealtime(Waits[round - 1]);
+                var asked = new UnityWebRequest[files.Length];
+                for (var i = 0; i < files.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(files[i]) || got[i] != null || (got[i] = Local(files[i], dog, hd)) != null)
+                        continue;
+                    asked[i] = UnityWebRequest.Get(Address(files[i], dog, hd));
+                    requests.Add(asked[i]);
+                    asked[i].SendWebRequest();
+                }
+
+                var again = false;
+                for (var i = 0; i < files.Length; i++)
+                {
+                    if (asked[i] == null)
+                        continue;
+                    while (requests.Contains(asked[i]) && !asked[i].isDone)
+                        yield return null;
+                    // (dropped meanwhile, and disposed of: StopLoading)
+                    if (!requests.Contains(asked[i]))
+                        yield break;
+                    if (asked[i].result == UnityWebRequest.Result.Success)
+                    {
+                        got[i] = asked[i].downloadHandler.data;
+                    }
+                    else
+                    {
+                        Debug.LogWarning("Motion art " + files[i] + " could not be fetched: " + asked[i].error);
+                        // (a file that is not there will not be there in a moment either)
+                        again |= asked[i].responseCode != 404;
+                    }
+
+                    requests.Remove(asked[i]);
+                    asked[i].Dispose();
+                }
+
+                if (!again)
+                    yield break;
+            }
+
+            unreached = true;
+        }
+
+        // Stops the load in progress, and what it is fetching.
+        private void StopLoading()
+        {
+            if (loading != null && host != null)
+                host.StopCoroutine(loading);
+            loading = null;
+            foreach (var request in requests)
+                request.Dispose();
+            requests.Clear();
         }
 
         // Frees the sheets and the renderers too (a visitor that has gone).
@@ -239,9 +330,7 @@ namespace BAIby.Character
         // The host is going inactive, which stops its coroutines: forget the load in progress, so Resume starts it again.
         public void Pause()
         {
-            if (loading != null && host != null)
-                host.StopCoroutine(loading);
-            loading = null;
+            StopLoading();
         }
 
         // A look that was asked for while the pet was hidden starts loading when it shows.
@@ -250,15 +339,14 @@ namespace BAIby.Character
             if (key == null || Ready || loading != null || host == null || !host.isActiveAndEnabled)
                 return;
             var entry = Find(key);
+            gaveUp = false;
             if (entry != null)
                 loading = host.StartCoroutine(Begin(entry, key));
         }
 
         public void Clear()
         {
-            if (loading != null && host != null)
-                host.StopCoroutine(loading);
-            loading = null;
+            StopLoading();
             key = null;
             Ready = false;
             Shown = null;
@@ -280,19 +368,21 @@ namespace BAIby.Character
         private IEnumerator LoadPacked(Entry entry, PackedFrames.PackedEntry hd, string wanted)
         {
             var count = hd.pages.Length;
-            var pages = new byte[count][];
-            var maps = new byte[count][];
+            var files = new string[count * 2];
             for (var p = 0; p < count; p++)
             {
-                var page = p;
-                yield return Fetch(hd.pages[p].map, bytes => maps[page] = bytes, entry.dog, true);
-                if (key != wanted || maps[p] == null)
-                    yield break;
-                yield return Fetch(hd.pages[p].file, bytes => pages[page] = bytes, entry.dog, true);
-                if (key != wanted || pages[p] == null)
-                    yield break;
+                files[p] = hd.pages[p].file;
+                files[count + p] = hd.pages[p].map;
             }
 
+            var got = new byte[files.Length][];
+            yield return FetchAll(files, got, entry.dog, true);
+            if (key != wanted || Array.IndexOf(got, null) >= 0)
+                yield break;
+            var pages = new byte[count][];
+            var maps = new byte[count][];
+            Array.Copy(got, 0, pages, 0, count);
+            Array.Copy(got, count, maps, 0, count);
             PackedFrames built = null;
             if (entry.dog)
                 yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, 4, 20, made => built = made);
@@ -313,7 +403,6 @@ namespace BAIby.Character
             HasSteps = !entry.dog && built.HasAll(FirstStep, StepFrames);
             Shown = entry;
             Ready = true;
-            loading = null;
             Debug.Log("HD motion art in use for " + entry.id + " (" + entry.stage + ", " + entry.fur + ").");
         }
 
@@ -334,9 +423,9 @@ namespace BAIby.Character
         // A dog's single sheet: 32 poses, four across, on the same 340 by 240 cells and floor line as the cats'.
         private IEnumerator LoadDog(Entry entry, string wanted)
         {
-            byte[] sheet = null;
-            yield return Fetch(entry.file, bytes => sheet = bytes, true);
-            loading = null;
+            var got = new byte[1][];
+            yield return FetchAll(new[] { entry.file }, got, true, false);
+            var sheet = got[0];
             if (key != wanted || sheet == null)
                 yield break;
             try
@@ -364,15 +453,9 @@ namespace BAIby.Character
 
         private IEnumerator Load(Entry entry, string wanted)
         {
-            byte[] sheet = null, actions = null, moments = null, steps = null;
-            yield return Fetch(entry.file, bytes => sheet = bytes);
-            if (sheet != null && !string.IsNullOrEmpty(entry.actionFile))
-                yield return Fetch(entry.actionFile, bytes => actions = bytes);
-            if (actions != null && !string.IsNullOrEmpty(entry.momentFile))
-                yield return Fetch(entry.momentFile, bytes => moments = bytes);
-            if (actions != null && !string.IsNullOrEmpty(entry.stepFile))
-                yield return Fetch(entry.stepFile, bytes => steps = bytes);
-            loading = null;
+            var got = new byte[4][];
+            yield return FetchAll(new[] { entry.file, entry.actionFile, entry.momentFile, entry.stepFile }, got, false, false);
+            byte[] sheet = got[0], actions = got[1], moments = got[2], steps = got[3];
             if (key != wanted || sheet == null || actions == null)
                 yield break;
             try
@@ -419,18 +502,32 @@ namespace BAIby.Character
             }
         }
 
-        private static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false, bool hd = false)
+        private static string Address(string file, bool dog, bool hd) =>
+            (hd ? dog ? DogHdBase : CatHdBase : dog ? DogRemoteBase : RemoteBase) + file;
+
+        // The Editor has the files in the repository's art folder.
+        private static byte[] Local(string file, bool dog, bool hd)
         {
 #if UNITY_EDITOR
             var local = System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath,
                 "../../art/" + (dog ? "dog-motion" : "cat-motion") + (hd ? "-hd" : ""), file));
             if (System.IO.File.Exists(local))
+                return System.IO.File.ReadAllBytes(local);
+#endif
+            return null;
+        }
+
+        // A sheet's bytes; `done` is not called when it can't be had.
+        public static IEnumerator Fetch(string file, Action<byte[]> done, bool dog = false, bool hd = false)
+        {
+            var local = Local(file, dog, hd);
+            if (local != null)
             {
-                done(System.IO.File.ReadAllBytes(local));
+                done(local);
                 yield break;
             }
-#endif
-            using (var request = UnityWebRequest.Get((hd ? dog ? DogHdBase : CatHdBase : dog ? DogRemoteBase : RemoteBase) + file))
+
+            using (var request = UnityWebRequest.Get(Address(file, dog, hd)))
             {
                 yield return request.SendWebRequest();
                 if (request.result == UnityWebRequest.Result.Success)

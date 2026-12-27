@@ -95,8 +95,13 @@ namespace BAIby.Simulation.Pets
             return null;
         }
 
+        // Whether this species can wear it. A present from a trip's friend suits every species; Accessories, what an adoption
+        // offers, leaves those out.
         public bool Offers(PetAccessory accessory)
         {
+            if (PetTrips.IsPresent(accessory))
+                return true;
+
             foreach (var offered in Accessories)
             {
                 if (offered == accessory)

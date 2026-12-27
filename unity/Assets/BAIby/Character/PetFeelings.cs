@@ -121,6 +121,9 @@ namespace BAIby.Character
 
         public void Clear() => Feeling = PetFeeling.None;
 
+        // It is over at this moment, or sooner.
+        public void EndBy(float moment) => Length = Mathf.Min(Length, moment - Started);
+
         // Seconds into the feeling, or -1 when none is showing.
         public float Age(float now)
         {
@@ -143,15 +146,16 @@ namespace BAIby.Character
         }
 
         // Lays the stickers for this frame. The face: the eyes' middle in the awake artwork's own units (from the pose's
-        // bottom middle), the span between the eyes, and, for "Z"s, the top of the resting pose.
+        // bottom middle), the span between the eyes, and, for "Z"s, the top of the resting pose. `strength`: how much of
+        // the artwork they are laid on shows, from 0 to 1.
         public void Show(float now, Vector2 face, float span, Vector2 restTop, bool asleep, bool excited, bool purring,
-            bool sideOn)
+            bool sideOn, float strength)
         {
             used.Clear();
             var age = Age(now);
             if (age >= 0 && Sets.TryGetValue(Feeling, out var set))
             {
-                var fade = Strength(now);
+                var fade = Strength(now) * strength;
                 foreach (var sticker in set)
                 {
                     if (age < sticker.From || (sticker.Until > 0 && age > sticker.Until) || (sideOn && sticker.Face))
@@ -164,9 +168,9 @@ namespace BAIby.Character
             if (asleep)
                 Place(Sleep, restTop, span, now, now, 1);
             else if (age < 0 && excited)
-                Place(Sparkle, face, span, now, now, 1);
+                Place(Sparkle, face, span, now, now, strength);
             else if (age < 0 && purring)
-                Place(Music, face, span, now, now, 1);
+                Place(Music, face, span, now, now, strength);
 
             foreach (var pair in shown)
                 if (pair.Value != null && !used.Contains(pair.Key) && pair.Value.enabled)

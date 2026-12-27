@@ -6,6 +6,8 @@ using BAIby.Application;
 using BAIby.Bootstrap;
 using BAIby.Character;
 using BAIby.Presentation;
+using BAIby.Simulation;
+using BAIby.Simulation.Pets;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -985,6 +987,130 @@ namespace BAIby.Tests
             Assert.That(Child<RectTransform>(view.gameObject, "Pet Care Panel").gameObject.activeInHierarchy, Is.True);
         }
 
+        // A cat that was tapped too often answers with its whole body: a move hides the sitting cat while it plays and gives it
+        // back, the next tap gets the next move, a stroke makes up with it at once, and a bite says when it lands.
+        [UnityTest]
+        public IEnumerator CatTappedTooOftenAnswersWithItsWholeBody()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Cat");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Domestic shorthair");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Miso";
+            Tap(view.gameObject, "Adopt pet");
+            yield return null;
+
+            var cat = view.GetComponentInChildren<PetVisuals>(true);
+            var move = Child<SpriteRenderer>(view.gameObject, "Cat reaction");
+            var sitting = Child<SpriteRenderer>(view.gameObject, "Pet awake artwork");
+            Assert.That(cat.TrySwat(Vector2.zero, out _), Is.False, "a calm cat takes an ordinary tap");
+            cat.Annoy(false);
+            Assert.That(cat.TrySwat(Vector2.zero, out var bite) && cat.IsAnswering, Is.True, "the tap that was too much gets an answer");
+            Assert.That(bite.HasValue, Is.False, "it swats before it bites");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(move.enabled && move.color.a > 0.99f, Is.True);
+            Assert.That(sitting.color.a, Is.LessThan(0.01f), "the move hides the sitting cat");
+            for (var frame = 0; frame < 2000 && cat.IsAnswering; frame++)
+                yield return null;
+            yield return null;
+            Assert.That(move.enabled, Is.False);
+            Assert.That(sitting.color.a, Is.GreaterThan(0.99f), "and gives it back");
+
+            Assert.That(cat.Feeling, Is.EqualTo(PetFeeling.Angry), "it is still cross for a moment");
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && cat.IsAnswering, Is.True, "a tap then gets the next move");
+            yield return null;
+            Tap(view.gameObject, "Pet care Pet");
+            Assert.That(cat.IsAnswering, Is.False, "a stroke makes up with it");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.That(cat.Feeling, Is.Not.EqualTo(PetFeeling.Angry));
+
+            cat.Annoy(true);
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && bite.HasValue && bite.Value > 0.5f, Is.True, "a bite takes a moment to land");
+            // Tapped on and on, it goes straight from one move into the next.
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && !bite.HasValue, Is.True, "busy pouncing, it minds no tap");
+            for (var frame = 0; frame < 2000 && !cat.AnswersAgain; frame++)
+                yield return null;
+            Assert.That(cat.TrySwat(Vector2.zero, out bite) && bite.HasValue, Is.True, "a tap as it sits down lines up the next move");
+            Assert.That(cat.AnswersAgain, Is.False, "one at a time");
+            var lands = Time.unscaledTime + bite.Value;
+            for (var frame = 0; frame < 2000 && Time.unscaledTime < lands; frame++)
+            {
+                Assert.That(cat.IsAnswering && move.color.a > 0.99f && sitting.color.a < 0.01f, Is.True, "without the sitting cat in between");
+                yield return null;
+            }
+        }
+
+        // The drawing of a cat sitting and facing you stays upright, on the floor and in one place, whatever is going on: with its
+        // side view still loading it waits there, and once it is in, that is what walks, plays and welcomes you.
+        [UnityTest]
+        public IEnumerator CatSitsStillUnlessItIsDrawnMoving()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Cat");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Domestic shorthair");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Miso";
+            Tap(view.gameObject, "Adopt pet");
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            var cat = view.GetComponentInChildren<PetVisuals>(true);
+            var sitting = Child<SpriteRenderer>(view.gameObject, "Pet awake artwork");
+            var happenings = new Action[]
+            {
+                () => cat.SetMood(1), () => cat.Boop(), () => cat.PlayReunion(3, .3f), () => cat.LookToward(Vector2.zero),
+                () => Tap(view.gameObject, "Pet care Feed"), () => cat.WalkToward(Vector2.zero), () => cat.Feel(PetFeeling.Scared),
+                () => cat.Boop(),
+            };
+            Vector3? before = null;
+            foreach (var happening in happenings)
+            {
+                happening();
+                for (var until = Time.unscaledTime + 1.2f; Time.unscaledTime < until;)
+                {
+                    yield return null;
+                    // (its eyes and its breath move; so may the drawing, but only unseen, behind the side view)
+                    var at = sitting.enabled && sitting.color.a > .99f ? sitting.transform.position : (Vector3?)null;
+                    if (at.HasValue)
+                    {
+                        var side = sitting.transform.TransformPoint(Vector3.right) - at.Value;
+                        Assert.That(Mathf.Abs(side.y), Is.LessThan(.0001f), "it never tilts");
+                        if (before.HasValue)
+                        {
+                            Assert.That(Mathf.Abs(at.Value.x - before.Value.x), Is.LessThan(.04f), "it never slides along");
+                            Assert.That(Mathf.Abs(at.Value.y - before.Value.y), Is.LessThan(.04f), "it never hops");
+                        }
+                    }
+
+                    before = at;
+                }
+            }
+        }
+
         // P2 on a fake clock: a hamster adopted through the species row and the breed picker (an earned and a premium breed
         // preview, the free Syrian golden adopted), its habitat, its routine strip (day nap, wheel, dinner, bedding), a
         // day nap that care wakes it from, dinner and wheel time on time in the evening, its first spin on the wheel in the
@@ -1810,12 +1936,18 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Adopt pet");
 
             string Coat() => Child<Button>(view.gameObject, "Pet coat").GetComponentInChildren<Text>().text;
-            Tap(view.gameObject, "Pet decor");
+            bool Worn(string wear) => Child<Transform>(view.gameObject, "Pet wear " + wear).GetComponent<Image>().color !=
+                Child<Transform>(view.gameObject, "Pet coat").GetComponent<Image>().color;
+            Tap(view.gameObject, "Pet clothes");
             Assert.That(Coat(), Is.EqualTo("Tan coat"));
             Tap(view.gameObject, "Pet coat");
             Assert.That(Coat(), Is.EqualTo("Black coat"), "the breed's next coat");
-            Assert.That(Child<Text>(view.gameObject, "Decor Feedback").text, Is.Empty);
-            Tap(view.gameObject, "Close decor");
+            Assert.That(Worn("Bow"), Is.False, "no bow at first");
+            Tap(view.gameObject, "Pet wear Bow");
+            Tap(view.gameObject, "Pet wear colour Blush");
+            Assert.That(Worn("Bow"), Is.True, "a dog's bow is free");
+            Assert.That(Child<Text>(view.gameObject, "Clothes Feedback").text, Is.Empty);
+            Tap(view.gameObject, "Close clothes");
 
             UnityEngine.Object.Destroy(view.gameObject);
             yield return null;
@@ -1823,8 +1955,233 @@ namespace BAIby.Tests
             yield return null;
             if (!IsOpen(view.gameObject, "Pet Care Panel"))
                 Tap(view.gameObject, "Home card Biscuit");
-            Tap(view.gameObject, "Pet decor");
+            Tap(view.gameObject, "Pet clothes");
             Assert.That(Coat(), Is.EqualTo("Black coat"), "it stays on");
+            Assert.That(Worn("Bow"), Is.True, "so does the bow");
+        }
+
+        // A pet's trip on a fake clock, through the real buttons: three goals open the garden and with it the trips. With an apple
+        // and a ball packed the pet leaves at once; its room waits without it; halfway it asks one thing, also after the app was
+        // closed; and home again its bag holds the postcard its answer chose, which the album keeps.
+        [UnityTest]
+        public IEnumerator PetTripAsksOnTheWayAndBringsAPostcardHome()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            // A day whose three goals a dog's morning meets: its walk, breakfast, a game and a brush.
+            bool Suits(DateTimeOffset at) => ProgressRules.GoalsFor(PetCareDays.DayNumber(at)).All(goal =>
+                goal.Kind == GoalKind.OnTime || goal.Kind == GoalKind.Play || goal.Kind == GoalKind.Tidy);
+            var day = new DateTimeOffset(2026, 3, 2, 0, 0, 0, TimeSpan.Zero);
+            while (!Suits(day))
+                day = day.AddDays(1);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = day.AddDays(-3).AddHours(9);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Mixed breed");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
+            Tap(view.gameObject, "Adopt pet");
+            // (the road shows itself once on a device, so not again when another test has already been welcomed)
+            if (HasObject(view.gameObject, "Close road") && IsOpen(view.gameObject, "Close road"))
+                Tap(view.gameObject, "Close road");
+            Assert.That(IsOpen(view.gameObject, "Pet trip"), Is.False, "trips come with the garden");
+
+            clock = day.AddHours(7).AddMinutes(10);
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Home card Biscuit");
+            foreach (var care in new[] { "Pet care Walk", "Pet care Feed", "Pet care Fetch", "Pet care Brush" })
+                Tap(view.gameObject, care);
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Menu Journey");
+            Tap(view.gameObject, "Home Page Tab");
+            view.GetComponentsInChildren<Button>().Single(room => room.name == DreamHome.Name(HomeArea.Garden)).onClick.Invoke();
+            Tap(view.gameObject, "See it");
+            Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
+
+            // The bag: the snack is how far, the ball the road to the park.
+            Tap(view.gameObject, "Pet trip");
+            Assert.That(IsOpen(view.gameObject, "Trip Pack"), Is.True);
+            Assert.That(Child<Button>(view.gameObject, "Off you go").GetComponentInChildren<Text>().text, Is.EqualTo("Pack a snack and a toy"));
+            Tap(view.gameObject, "Off you go");
+            Assert.That(IsOpen(view.gameObject, "Trip Pack"), Is.True, "an empty bag goes nowhere");
+            Tap(view.gameObject, "Pack Apple");
+            Tap(view.gameObject, "Pack Ball");
+            Tap(view.gameObject, "Off you go");
+            Assert.That(IsOpen(view.gameObject, "Trip Way"), Is.True, "Biscuit is on the way");
+
+            Tap(view.gameObject, "Trip home");
+            Assert.That(IsOpen(view.gameObject, "Home Panel"), Is.True);
+            Assert.That(Child<Button>(view.gameObject, "Look at the trip").GetComponentsInChildren<Text>().Any(text => text.text.Contains("Biscuit")),
+                Is.True, "Home tells who is out");
+            view.SendMessage("OpenCompanion", 2);
+            Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
+            Assert.That(Child<Button>(view.gameObject, "Pet care Feed").GetComponent<CanvasGroup>().alpha, Is.EqualTo(0f), "nobody is home to feed");
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet awake artwork").gameObject.activeInHierarchy, Is.False);
+
+            // Closed on the way and opened when half the time is over.
+            UnityEngine.Object.Destroy(view.gameObject);
+            yield return null;
+            clock = clock.AddMinutes(65);
+            view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Tap(view.gameObject, IsOpen(view.gameObject, "Home Panel") ? "Look at the trip" : "Pet trip");
+            Assert.That(IsOpen(view.gameObject, "Trip Ask"), Is.True, "Biscuit asks one thing");
+            Tap(view.gameObject, "Trip choice 2");
+            Assert.That(IsOpen(view.gameObject, "Trip Way"), Is.True, "and goes on");
+            Tap(view.gameObject, "Trip home");
+
+            // Two hours after it left it is home, with its bag still to open.
+            clock = clock.AddMinutes(60);
+            view.SendMessage("OnApplicationFocus", true);
+            Tap(view.gameObject, "Look at the trip");
+            Assert.That(IsOpen(view.gameObject, "Trip Bag Panel"), Is.True);
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Pet awake artwork").gameObject.activeInHierarchy, Is.True, "Biscuit is back");
+            Tap(view.gameObject, "Open the bag");
+            Assert.That(IsOpen(view.gameObject, "Trip Prize"), Is.True);
+            for (var prize = 0; prize < 6 && IsOpen(view.gameObject, "Trip Prize"); prize++)
+            {
+                yield return new WaitForSecondsRealtime(0.5f);
+                Tap(view.gameObject, "Trip prize next");
+            }
+
+            Assert.That(IsOpen(view.gameObject, "Trip Place Page"), Is.True, "the page of the place it was at");
+            Tap(view.gameObject, "Back to map");
+            Assert.That(IsOpen(view.gameObject, "Trip Album"), Is.True);
+            Tap(view.gameObject, "Trips Postcards Tab");
+            Tap(view.gameObject, "Card Park Second");
+            Assert.That(IsOpen(view.gameObject, "Close postcard"), Is.True, "the postcard of the second answer");
+            Tap(view.gameObject, "Close postcard");
+            Assert.That(IsOpen(view.gameObject, "Card Park First"), Is.False, "the other one is still to come");
+            Tap(view.gameObject, "Close trips");
+
+            // What it found can go along next time. A swipe that sets off up or down on that row is the page's.
+            Tap(view.gameObject, "Pet trip");
+            var row = Child<RowScroll>(view.gameObject, "Pack Gifts");
+            Assert.That(row.isActiveAndEnabled, Is.True);
+            var press = new Vector2(200, 200);
+            foreach (var (way, own) in new[] { (new Vector2(9, 40), false), (new Vector2(9, -40), false), (new Vector2(-40, 9), true) })
+            {
+                var swipe = new PointerEventData(EventSystem.current)
+                {
+                    button = PointerEventData.InputButton.Left, pointerDrag = row.gameObject, pressPosition = press, position = press + way,
+                };
+                ExecuteEvents.Execute(swipe.pointerDrag, swipe, ExecuteEvents.beginDragHandler);
+                Assert.That(swipe.pointerDrag.name, Is.EqualTo(own ? "Pack Gifts" : "Trip Pack"));
+                ExecuteEvents.Execute(swipe.pointerDrag, swipe, ExecuteEvents.endDragHandler);
+            }
+        }
+
+        // The Big House, on a fake clock: a test build adds it in the grown-ups' shop, Home opens it, one tap cares for
+        // everyone there and one on a pet opens its room. A refund closes it, and nobody is lost.
+        [UnityTest]
+        public IEnumerator BigHouseBringsEveryoneTogetherUntilARefund()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 8, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Adopt(view.gameObject, "Mia");
+            Tap(view.gameObject, "Home");
+            Assert.That(HasButton(view.gameObject, "Open the Big House"), Is.False, "Home never advertises it");
+
+            void Trade(string says)
+            {
+                Tap(view.gameObject, "Menu Shop");
+                Tap(view.gameObject, "Shop for grown-ups");
+                PassGate(view.gameObject);
+                Tap(view.gameObject, "Rooms Shelf Tab");
+                Tap(view.gameObject, "Offer " + ProductIds.BigHouse);
+                Tap(view.gameObject, "Get it");
+                Assert.That(view.GetComponentsInChildren<Text>().Any(text => text.text.StartsWith(says, StringComparison.Ordinal)), Is.True, says);
+                view.SendMessage("CloseOffer");
+                Tap(view.gameObject, "Close premium");
+                Tap(view.gameObject, "Menu Home");
+                Assert.That(IsOpen(view.gameObject, "Home Panel"), Is.True);
+            }
+
+            // Nobody but the baby yet: the house is empty, and its button leads to the pets.
+            Trade("The Big House added for testing");
+            Tap(view.gameObject, "Open the Big House");
+            Assert.That(IsOpen(view.gameObject, "Big House Empty"), Is.True, "babies keep their nursery");
+            Tap(view.gameObject, "Adopt for the Big House");
+            Tap(view.gameObject, "Species Dog");
+            Tap(view.gameObject, "Wish free pet");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Mixed breed");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Biscuit";
+            Tap(view.gameObject, "Adopt pet");
+
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "+ Adopt");
+            Tap(view.gameObject, "Adopt a pet");
+            Tap(view.gameObject, "Species Rabbit");
+            Tap(view.gameObject, "Rescue choose breed");
+            Tap(view.gameObject, "Breed Dutch");
+            Tap(view.gameObject, "Breed next");
+            Child<InputField>(view.gameObject, "Pet Name").text = "Clover";
+            Tap(view.gameObject, "Adopt pet");
+
+            clock = clock.AddHours(4);
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Open the Big House");
+            yield return null;
+            Assert.That(IsOpen(view.gameObject, "Big House Empty"), Is.False);
+            Assert.That(HasButton(view.gameObject, "Go to Biscuit") && HasButton(view.gameObject, "Go to Clover"), Is.True, "both pets are here");
+            Assert.That(HasButton(view.gameObject, "Go to Mia"), Is.False);
+
+            var before = PlayerPrefs.GetString(saveKey + ".slot2") + PlayerPrefs.GetString(saveKey + ".slot3");
+            foreach (var call in new[] { "Dinner for all", "Play for all", "Nap time for all" })
+            {
+                Tap(view.gameObject, call);
+                Assert.That(IsOpen(view.gameObject, "Big House Dock"), Is.True, call);
+                yield return new WaitForSeconds(0.5f);
+            }
+
+            Assert.That(PlayerPrefs.GetString(saveKey + ".slot2") + PlayerPrefs.GetString(saveKey + ".slot3"), Is.Not.EqualTo(before),
+                "everyone's care is saved");
+
+            // A photo of everyone: again until it is a good one, then kept, and still there after leafing through.
+            Assert.That(IsOpen(view.gameObject, "Family photos"), Is.False, "no photo hangs there yet");
+            Tap(view.gameObject, "Photo of everyone");
+            for (var waited = 0f; !IsOpen(view.gameObject, "Keep the photo") && waited < 15; waited += Time.deltaTime)
+                yield return null;
+            Tap(view.gameObject, "Take it again");
+            Assert.That(IsOpen(view.gameObject, "Keep the photo"), Is.False);
+            for (var waited = 0f; !IsOpen(view.gameObject, "Keep the photo") && waited < 15; waited += Time.deltaTime)
+                yield return null;
+            Assert.That(PlayerPrefs.GetString(saveKey + ".household"), Does.Not.Contain("family-photos"), "nothing is kept before Keep");
+            Tap(view.gameObject, "Keep the photo");
+            Assert.That(PlayerPrefs.GetString(saveKey + ".household"), Does.Contain("family-photos"));
+            yield return new WaitForSeconds(0.7f);
+            Tap(view.gameObject, "Family photos");
+            Assert.That(view.GetComponentsInChildren<Text>().Any(text => text.text == "Biscuit and Clover" || text.text == "Clover and Biscuit"),
+                Is.True, "the print names everyone on it");
+            Tap(view.gameObject, "Close photo");
+            Tap(view.gameObject, "Go to Clover");
+            Assert.That(IsOpen(view.gameObject, "Pet Care Panel"), Is.True);
+            Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Clover"));
+
+            Tap(view.gameObject, "Home");
+            Trade("The Big House removed");
+            Assert.That(HasButton(view.gameObject, "Open the Big House"), Is.False);
+            Assert.That(HasButton(view.gameObject, "Wake Clover"), Is.True, "whoever has no room now rests at home");
         }
 
         // Ring markers shown for active helpers.

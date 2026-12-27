@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BAIby.Character;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -51,6 +52,9 @@ namespace BAIby.Presentation
         private const float SheetChrome = SheetTopPad + SheetBottomPad;
         // A sheet's contents sit this far in from the screen's sides.
         private const float SheetPad = 38;
+        // How wide they are together, and how far in a page's contents sit.
+        private const float SheetInside = 720 - 2 * SheetPad;
+        private const float PagePad = (720 - StackWidth) / 2;
 
         private static float Px(float pixels) => pixels * PxUnits;
 
@@ -177,38 +181,8 @@ namespace BAIby.Presentation
 
         private static readonly Dictionary<string, Sprite> Arts = new Dictionary<string, Sprite>();
 
-        // A picture the art ships as packed PNG data (a helper machine, a hat), by its path under Resources/BAIby. Null when
-        // it is missing or cannot be read.
-        private static Sprite PackedArt(string path)
-        {
-            if (Packed.TryGetValue(path, out var sprite) && sprite != null)
-                return sprite;
-            sprite = null;
-            var asset = Resources.Load<TextAsset>("BAIby/" + path);
-            if (asset != null)
-            {
-                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = path };
-                if (ImageConversion.LoadImage(texture, asset.bytes, true))
-                {
-                    texture.filterMode = FilterMode.Bilinear;
-                    texture.wrapMode = TextureWrapMode.Clamp;
-                    sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100);
-                }
-                else
-                {
-                    Destroy(texture);
-                }
-
-                Resources.UnloadAsset(asset);
-            }
-
-            if (sprite == null)
-                Debug.LogWarning($"Missing packed picture {path}.");
-            Packed[path] = sprite;
-            return sprite;
-        }
-
-        private static readonly Dictionary<string, Sprite> Packed = new Dictionary<string, Sprite>();
+        // A picture the art ships as packed data (a helper machine, a hat), by its path under Resources/BAIby.
+        private static Sprite PackedArt(string path) => PackedPictures.Load(path);
 
         // A square picture centred on a point of its parent, in its own colours.
         private static Image ArtAt(string objectName, Transform parent, string art, Vector2 anchor, Vector2 offset, float size)

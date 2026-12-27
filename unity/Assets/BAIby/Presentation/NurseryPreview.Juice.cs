@@ -24,7 +24,7 @@ namespace BAIby.Presentation
         private void FlyStars(int stars)
         {
             if (safeArea == null || starPill == null || !starPill.gameObject.activeInHierarchy || stars <= 0 ||
-                view != HouseholdView.Nursery && view != HouseholdView.PetRoom)
+                view != HouseholdView.Nursery && view != HouseholdView.PetRoom && view != HouseholdView.BigHouse)
                 return;
             var to = LocalOf((RectTransform)starPill.transform);
             var count = Mathf.Clamp(stars, 1, 6);
@@ -61,6 +61,13 @@ namespace BAIby.Presentation
             levelCard.gameObject.SetActive(true);
             levelCard.SetAsLastSibling();
             levelCardAt = Time.unscaledTime;
+            ThrowConfetti();
+            Sfx("levelup", 0.9f);
+        }
+
+        // Paper in many colours, up from the middle of the screen and down again, in front of everything.
+        private void ThrowConfetti()
+        {
             var colours = new[] { Fern, Honey, Berry, Azure, Grape, FullnessBar };
             for (var i = 0; i < 48; i++)
             {
@@ -72,8 +79,6 @@ namespace BAIby.Presentation
                 confetti.Add((rect, image, new Vector2(Mathf.Cos(angle), Mathf.Abs(Mathf.Sin(angle)) + 0.4f) * speed,
                     (float)(juiceRandom.NextDouble() - 0.5) * 720, Time.unscaledTime));
             }
-
-            Sfx("levelup", 0.9f);
         }
 
         private void UpdateJuice()

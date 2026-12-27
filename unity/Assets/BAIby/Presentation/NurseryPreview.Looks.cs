@@ -74,7 +74,7 @@ namespace BAIby.Presentation
             var pack = CosmeticCatalog.PackForProduct(productId);
             looksPanel.Show(Owned, playtest);
             looksPanel.Feedback.text = adding
-                ? $"{pack?.Title} added for testing. Find it under Style, in Outfit or Room."
+                ? $"{pack?.Title} added for testing. Find it under Style."
                 : $"{pack?.Title} removed. Anything chosen from it stays saved and shows the free look until it's back.";
         }
 
@@ -92,9 +92,8 @@ namespace BAIby.Presentation
                 var pet = FindCompanion(petSlot)?.PetState;
                 if (pet != null)
                 {
-                    petWearDraft = pet.Appearance;
                     petStage.Show(ShownPet(pet.Appearance), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
-                    decor.ShowWear(pet.Appearance, Owned);
+                    ShowClothes(pet);
                 }
             }
         }
