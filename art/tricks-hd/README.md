@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Gray Shorthair kitten and tan mixed breed puppy](GrayKittenTanPuppy.png) · Animated PNG, all six tricks
+
+![Gray kitten and tan puppy performing all six tricks](GrayKittenTanPuppy.png)
+
 [Ginger Shorthair kitten and cream mixed breed puppy](GingerKittenCreamPuppy.png) · Animated PNG, all six tricks
 
 ![Young, neat coats performing all six tricks](GingerKittenCreamPuppy.png)
@@ -130,10 +134,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 104 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 106 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Gray Shorthair Kitten | DomesticShorthair/Gray | 12.4 MiB |
+| Tan Mixed Puppy | MixedBreed/Tan | 12.1 MiB |
 | Ginger Shorthair Kitten | DomesticShorthair/Ginger | 12.9 MiB |
 | Cream Mixed Puppy | MixedBreed/Cream | 11.6 MiB |
 | Brown Mixed Puppy | MixedBreed/Brown | 14.0 MiB |
