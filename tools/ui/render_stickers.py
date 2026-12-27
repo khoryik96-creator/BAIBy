@@ -409,6 +409,30 @@ STICKERS = {
 }
 
 
+# The Ribbon Show's ribbons: a rosette with two tails and what it is for in its middle.
+def rosette(petals, dark, middle, mark):
+    tails = path('M22 36 14 57l8-2 5 6 7-20Z', dark) + path('M42 36l8 21-8-2-5 6-7-20Z', dark)
+    frill = ''.join(f'{32 + r * math.cos(math.pi * i / 12):.1f} {25 + r * math.sin(math.pi * i / 12):.1f}L' for i in range(24) for r in [21 if i % 2 else 17.5])
+    return tails + path('M' + frill[:-1] + 'Z', petals) + disc(32, 25, 12.5, middle, 2.4) + mark + glint('M17.500 20a16 16 0 0 1 6-8', 2.4)
+
+
+def place(number):
+    # Drawn, not typed: the renderer has no font of ours.
+    return line({1: 'M28.500 21.500 32.500 18.500V31.500M28.500 31.500h8', 2: 'M28 21.500c.5-4.500 8-4 8 .3 0 3.500-5 5.500-8 9.700h8.500',
+                 3: 'M28 19.500c3-2.500 8-.8 7.500 2.300-.3 2-2.200 2.700-4 2.700 2.500 0 4.800 1 4.600 3.600-.3 3.600-5.600 4.200-8.600 1.700'}[number], INK, 3)
+
+
+STICKERS.update({
+    'RibbonGold': rosette(HONEY, HONEY_DARK, WHITE, place(1)),
+    'RibbonSilver': rosette('#D5DDE6', GREY, WHITE, place(2)),
+    'RibbonBronze': rosette('#EBA873', '#C97F48', WHITE, place(3)),
+    'RibbonGreen': rosette(FERN, FERN_DARK, WHITE, paw(32, 25.5, 0.3, FERN_DARK)),
+    # The home's fame: a little house under a star.
+    'Fame': path('M12 34 32 18l20 16v22a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z', CREAM) + path('M6 37 32 15l26 22-4 5-22-18.500L10 42Z', RED)
+        + path('M26 59V46a6 6 0 0 1 12 0v13Z', WOOD, 2.6) + path('M32 3l3.600 7.300 8 1.200-5.800 5.600 1.400 8L32 21.300l-7.200 3.800 1.400-8-5.800-5.600 8-1.200Z', HONEY, 2.6),
+})
+
+
 # Pictures that are not square: width, height, drawing. The dream home's roof sits on a wall as wide as itself.
 WIDE = {
     # The sky behind a round of Bubble pop.
@@ -441,6 +465,18 @@ WIDE = {
         + path('M192 50 178 56v44l14-8Z', CREAM, 2.4) + line('M192 63l-14 6M192 78l-14 8', INK, 2)
         + flower(16, 104, 3.600, PINK) + flower(30, 110, 3.200, WHITE) + flower(302, 105, 3.600, GRAPE) + flower(316, 111, 3.200, PINK) + flower(288, 112, 3, WHITE)
         + daisy(60, 100, 3) + daisy(262, 101, 3) + flat('M0 126c50-7 80-6 112-2-10 8-18 12-24 16H0ZM330 126c-50-7-80-6-112-2 10 8 18 12 24 16h88Z', '#8FD3A3', 0.8)),
+    # The Ribbon Show's stage: curtains drawn aside, two spotlights and the boards the pet stands on.
+    'ShowStage': (330, 200, flat('M0 0h330v200H0Z', '#8E7CD8') + flat('M0 0h330v200H0Z', '#7A66C9', 0.35)
+        + flat(''.join(f'M{x} {y}l1.600 4.400 4.400 1.600-4.400 1.600-1.600 4.400-1.600-4.400-4.400-1.600 4.400-1.600Z'
+                       for x, y in [(96, 40), (128, 72), (206, 60), (236, 36), (166, 34), (108, 104), (226, 100)]), '#FFFFFF', 0.55)
+        + flat('M88 0h20L226 172H122Z', '#FFF3CF', 0.3) + flat('M242 0h-20L104 172h104Z', '#FFF3CF', 0.3)
+        + flat('M0 152h330v48H0Z', '#D99A5B') + flat('M0 152h330v5H0Z', '#4A2F22', 0.35) + flat('M0 168h330v1.600H0ZM0 184h330v1.600H0ZM70 157h1.600v11H70ZM190 157h1.600v11h-1.600ZM128 169h1.600v15H128ZM262 169h1.600v15h-1.600ZM40 185h1.600v15H40ZM206 185h1.600v15h-1.600Z', '#4A2F22', 0.22)
+        + flat('M165 160c46 0 78 6 78 14s-32 14-78 14-78-6-78-14 32-14 78-14Z', '#FFF3CF', 0.45)
+        + path('M-4 -4h88c2 34-14 62-40 82 16 26 14 62 6 92H-4Z', RED, 2.6) + flat('M10 0h12c0 60 0 120-4 170H4C10 110 12 60 10 0ZM42 0h12c-2 30-10 54-24 76 10 30 10 62 4 94H22c6-34 4-66-6-94C32 54 42 30 42 0Z', RED_DARK, 0.55)
+        + path('M334 -4h-88c-2 34 14 62 40 82-16 26-14 62-6 92h54Z', RED, 2.6) + flat('M320 0h-12c0 60 0 120 4 170h14C320 110 318 60 320 0ZM288 0h-12c2 30 10 54 24 76-10 30-10 62-4 94h12c-6-34-4-66 6-94C298 54 288 30 288 0Z', RED_DARK, 0.55)
+        + path('M20 82c10 6 20 5 28-5l-4-8c-8 8-14 9-22 5Z', HONEY, 2.4) + path('M310 82c-10 6-20 5-28-5l4-8c8 8 14 9 22 5Z', HONEY, 2.4)
+        + path('M-4 -4h338v18c-14 14-34 14-47 0-14 14-34 14-47 0-14 14-34 14-47 0-14 14-34 14-47 0-14 14-34 14-47 0-14 14-34 14-47 0-14 14-34 14-47 0-3 4-6 6-9 8Z', RED, 2.6)
+        + flat('M0 4h330v3H0Z', HONEY, 0.9)),
     'WishCapsuleBig': (192, 192, path('M26 102h140a70 70 0 0 1-140 0Z', RED, 5.2)
         + flat('M31 126h130A70 70 0 0 1 96 172 70 70 0 0 1 31 126Z', RED_DARK, 0.5) + paw(96, 137, 0.62, PINK_LIGHT)
         + path('M26 102a70 70 0 0 1 140 0Z', '#FFF7E6', 5.2) + flat('M150 102a54 60 0 0 0-22-52 70 70 0 0 1 38 52Z', TAN, 0.4)

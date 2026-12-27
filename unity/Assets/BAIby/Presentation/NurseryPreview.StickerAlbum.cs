@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
@@ -39,7 +40,7 @@ namespace BAIby.Presentation
                 if (photo.Breed == PetBreed.StreetCat)
                     streetCats.Add(photo.Coat);
             }
-            met.UnionWith(household.Gate.Friends.Keys);
+            met.UnionWith(household.Gate.Friends.Keys.Where(household.Gate.HasMet));
             var breeds = 0;
             foreach (Species species in Enum.GetValues(typeof(Species)))
                 breeds += household.PetCatalog.BreedsOf(species).Count;

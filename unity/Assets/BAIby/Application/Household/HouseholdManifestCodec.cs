@@ -189,6 +189,21 @@ namespace BAIby.Application
                         new XAttribute("treats", pair.Value.Treats)))));
             }
 
+            if (!manifest.Fame.IsEmpty)
+                root.Add(new XElement("fame", new XAttribute("titles", manifest.Fame.Titles),
+                    manifest.Fame.Best.Select(pair => new XElement("best", new XAttribute("breed", (int)pair.Key), new XAttribute("power", pair.Value)))));
+
+            if (manifest.Show != null)
+            {
+                var show = manifest.Show;
+                var entry = show.Entry;
+                root.Add(new XElement("show", new XAttribute("seed", show.Seed), new XAttribute("ribbons", string.Join(" ", show.Ribbons)),
+                    show.Skipped > 0 ? new XAttribute("skipped", show.Skipped) : null,
+                    entry == null ? null : new XElement("entry", new XAttribute("week", entry.Week), new XAttribute("from", entry.From),
+                        new XAttribute("strength", entry.Strength), new XAttribute("slot", entry.Slot), new XAttribute("name", entry.Name),
+                        new XAttribute("breed", (int)entry.Breed), new XAttribute("coat", (int)entry.Coat), new XAttribute("points", string.Join(" ", entry.Points)))));
+            }
+
             if (manifest.Paths.Count > 0)
             {
                 var paths = new XElement("paths");
@@ -393,6 +408,10 @@ namespace BAIby.Application
             return parts.Length == 3 && int.TryParse(parts[0], out var smarts) && int.TryParse(parts[1], out var energy) &&
                 int.TryParse(parts[2], out var charm) ? new BirthGifts(smarts, energy, charm) : (BirthGifts?)null;
         }
+
+        // Whole numbers in a row; one that does not read is 0.
+        private static IReadOnlyList<int> NumbersFrom(XElement element, string name) =>
+            ((string)element.Attribute(name) ?? string.Empty).Split(' ').Select(part => int.TryParse(part, out var number) ? number : 0).ToList();
 
         private static PetBreed? BreedFrom(XElement element) =>
             OptionalInt(element, "breed") is int breed && Enum.IsDefined(typeof(PetBreed), breed) ? (PetBreed)breed : (PetBreed?)null;
@@ -616,6 +635,37 @@ namespace BAIby.Application
 
                     manifest = manifest.WithGate(new GateRecord(gateSeed, OptionalLong(gateElement, "count") ?? 0,
                         OptionalInt(gateElement, "sinceshiny") ?? 0, OptionalLong(gateElement, "last"), waiting, friends));
+                }
+
+                // The fame: a breed this build doesn't know is dropped; the pets at home count again anyway.
+                var fameElement = root.Element("fame");
+                if (fameElement != null)
+                {
+                    var best = new Dictionary<PetBreed, int>();
+                    foreach (var element in fameElement.Elements("best"))
+                    {
+                        if (BreedFrom(element) is PetBreed breed)
+                            best[breed] = OptionalInt(element, "power") ?? 0;
+                    }
+
+                    manifest = manifest.WithFame(new FameRecord(best, OptionalInt(fameElement, "titles") ?? 0));
+                }
+
+                // The show: an entry that does not read is dropped, the ribbons stay; without a seed it is a new one.
+                var showElement = root.Element("show");
+                if (showElement != null && ulong.TryParse((string)showElement.Attribute("seed"), NumberStyles.None, CultureInfo.InvariantCulture,
+                        out var showSeed))
+                {
+                    ShowEntry entry = null;
+                    if (showElement.Element("entry") is XElement its && OptionalInt(its, "week") is int week && OptionalInt(its, "slot") is int slot &&
+                        BreedFrom(its) is PetBreed breed && NumbersFrom(its, "points") is IReadOnlyList<int> points && points.Any(count => count > 0))
+                    {
+                        var coat = OptionalInt(its, "coat") ?? -1;
+                        entry = new ShowEntry(week, OptionalInt(its, "from") ?? 0, OptionalInt(its, "strength") ?? 0, slot, (string)its.Attribute("name"), breed,
+                            Enum.IsDefined(typeof(PetCoat), coat) ? (PetCoat)coat : PetCatalog.Default.Get(breed).DefaultCoat, points);
+                    }
+
+                    manifest = manifest.WithShow(new ShowRecord(showSeed, entry, NumbersFrom(showElement, "ribbons"), OptionalInt(showElement, "skipped") ?? 0));
                 }
 
                 var pathsElement = root.Element("paths");

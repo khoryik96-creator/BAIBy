@@ -79,6 +79,9 @@ namespace BAIby.Simulation.Pets
         // Empties the jar into the hearts to spend.
         public HeartRecord Collect() => new HeartRecord(Hearts + InJar, FilledTo, 0, levels, null, gifts);
 
+        // Hearts that didn't come by the jar: a prize or a present.
+        public HeartRecord Earn(long more) => new HeartRecord(Hearts + Math.Max(0, more), FilledTo, Hours, levels, jar, gifts);
+
         public HeartRecord WithGifts(int slot, BirthGifts its) =>
             new HeartRecord(Hearts, FilledTo, Hours, levels, jar, new Dictionary<int, BirthGifts>(gifts) { [slot] = its });
 

@@ -115,6 +115,7 @@ namespace BAIby.Presentation
             PaintTricks(text);
             if (result.Learned)
                 ShowProgressNews();
+            TellFame();
         }
 
         private sealed class TricksPanel

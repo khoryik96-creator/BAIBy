@@ -304,16 +304,21 @@ namespace BAIby.Presentation
         private sealed class TimingBar
         {
             private readonly float width;
+            private readonly float middle;
             private readonly RectTransform zone;
             private readonly RectTransform pin;
             private float zoneAt;
 
             public RectTransform Root { get; }
             public bool InZone => pin.anchorMin.x >= zoneAt && pin.anchorMin.x <= zoneAt + width;
+            // In the yellow heart of the zone.
+            public bool InMiddle => Mathf.Abs(pin.anchorMin.x - zoneAt - width / 2) <= middle * width / 2;
 
-            public TimingBar(string prefix, RectTransform bar, float width)
+            // middle: how much of the zone is its heart, for a game that tells good from perfect.
+            public TimingBar(string prefix, RectTransform bar, float width, float middle = 0)
             {
                 this.width = width;
+                this.middle = middle;
                 Root = bar;
                 var ground = Surface(bar, Color.white);
                 SoftShapes.Pill(ground);
@@ -322,8 +327,10 @@ namespace BAIby.Presentation
                 var green = Surface(zone, Fern);
                 SoftShapes.Pill(green);
                 Edge(green, 0);
+                if (middle > 0)
+                    Surface(Box(prefix + " Middle", zone, new Vector2(0.5f - middle / 2, 0), new Vector2(0.5f + middle / 2, 1), new Vector2(0, 5), new Vector2(0, -5)), Honey);
                 pin = Box(prefix + " Marker", bar, new Vector2(0, -0.2f), new Vector2(0, 1.2f), new Vector2(-9, 0), new Vector2(9, 0));
-                var marker = Surface(pin, Honey);
+                var marker = Surface(pin, middle > 0 ? Berry : Honey);
                 SoftShapes.Pill(marker);
                 Edge(marker);
             }

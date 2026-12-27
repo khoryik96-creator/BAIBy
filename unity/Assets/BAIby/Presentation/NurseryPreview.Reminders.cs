@@ -217,6 +217,8 @@ namespace BAIby.Presentation
                 case HouseholdView.Badges: return JourneyPanel.HeaderHeight;
                 case HouseholdView.Premium: return PremiumPanel.HeaderHeight;
                 case HouseholdView.Friends: return FriendsPage.HeaderHeight;
+                case HouseholdView.Fame:
+                case HouseholdView.Show: return PageHead.Bottom;
                 case HouseholdView.Shop:
                 case HouseholdView.BigHouse:
                 case HouseholdView.Wish: return PageHead.Bottom;

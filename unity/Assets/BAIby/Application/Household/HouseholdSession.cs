@@ -1852,6 +1852,7 @@ namespace BAIby.Application
             var grown = companion.PetSession.AdvancePreview(elapsed);
             hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
             gate = Gate.Earlier(elapsed.TotalHours, GateSince());
+            show = Show.Later((int)Math.Round(elapsed.TotalDays));
             AddPetCelebrations(slot, companion.PetSession.Reached, grown);
             SaveProgress(species, before);
             return new PetCareOutcome(PetCue.Content, grown, false, NewlyUnlocked(species, before));
@@ -1946,6 +1947,7 @@ namespace BAIby.Application
             petJourneys.Remove(slot);
             profiles.Remove(slot);
             hearts = hearts.Without(slot);
+            LeaveShow(slot);
             friends.Remove(slot);
             wantsMet.Remove(slot);
             gifts.RemoveAll(gift => gift.Slot == slot);
@@ -2523,6 +2525,8 @@ namespace BAIby.Application
                 profiles[pair.Key] = pair.Value;
             hearts = manifest.Hearts;
             gate = manifest.Gate;
+            fame = manifest.Fame;
+            show = manifest.Show;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2816,8 +2820,14 @@ namespace BAIby.Application
 
             if (!hearts.IsEmpty)
                 manifest = manifest.WithHearts(hearts);
-            if (gate != null && gate.Count > 0)
+            if (gate != null && (gate.Count > 0 || gate.Friends.Count > 0))
                 manifest = manifest.WithGate(gate);
+            // Every pet's best so far is kept before anything can take the pet away.
+            fame = Fame;
+            if (!fame.IsEmpty)
+                manifest = manifest.WithFame(fame);
+            if (show != null && !show.IsEmpty)
+                manifest = manifest.WithShow(show);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {

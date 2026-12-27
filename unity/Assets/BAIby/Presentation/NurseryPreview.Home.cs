@@ -13,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse, Friends }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse, Friends, Fame, Show }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -140,6 +140,8 @@ namespace BAIby.Presentation
             BuildWish();
             BuildTrips();
             BuildFriends();
+            BuildFame();
+            BuildRibbonShow();
             BuildMenu();
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, GoodbyePanel.Height), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
@@ -222,9 +224,12 @@ namespace BAIby.Presentation
             UpdateHomeDot();
         }
 
-        // Someone else needs something, or a pet on a trip has a question or a bag to open.
+        // A title waits with its present, or the show has a ribbon or a stage for the home's pet.
+        private bool FameOrShowCalls => household != null && (household.Fame.CanOpen || household.ShowCalls);
+
+        // Someone else needs something, a pet on a trip has a question or a bag to open, or something waits on Home.
         private void UpdateHomeDot() => homeDot.gameObject.SetActive(homeChip.gameObject.activeSelf &&
-            (AnotherNeedsAttention() || household.HeartJar.IsFull || WaitingAtGate > 0 || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
+            (AnotherNeedsAttention() || household.HeartJar.IsFull || WaitingAtGate > 0 || FameOrShowCalls || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
 
         private void ShowHome()
         {
@@ -558,8 +563,10 @@ namespace BAIby.Presentation
             private readonly RectTransform playtestChip;
             private readonly RectTransform founderChip;
             private readonly Text founderBadge;
+            private readonly FameCard fame;
             private readonly JarCard jar;
             private readonly GardenCard garden;
+            private readonly ShowCard ribbons;
             private readonly HomeTrip trip;
             private readonly TodayCard today;
             private readonly RectTransform full;
@@ -618,8 +625,10 @@ namespace BAIby.Presentation
                 founderBadge = Badge(founderChip, "Home founder badge", "Founder", Butter);
 
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                fame = new FameCard(game, content);
                 jar = new JarCard(game, content);
                 garden = new GardenCard(game, content);
+                ribbons = new ShowCard(game, content);
                 trip = new HomeTrip(game, content);
                 today = new TodayCard(content, game.ShowGoals);
 
@@ -684,8 +693,10 @@ namespace BAIby.Presentation
                 ShowProgress(household.Progress);
                 today.Show(household.Progress, household.Now);
                 game.UpdateMenuDots();
+                fame.Show();
                 jar.Show();
                 garden.Show();
+                ribbons.Show();
                 foreach (var one in family)
                     Describe(one, household);
                 TellRoom(household);
@@ -694,8 +705,10 @@ namespace BAIby.Presentation
             public void Tick()
             {
                 page.Tick();
+                fame.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
                 jar.Tick();
                 garden.Tick();
+                ribbons.Tick(Time.unscaledTime);
                 trip.Tick(Time.unscaledDeltaTime);
             }
 
@@ -738,6 +751,13 @@ namespace BAIby.Presentation
 
                 y += x > 0 ? 54 + Gap : Gap - 4;
 
+                heading.text = household.Fame.Title ?? "Your home";
+                if (fame.Show())
+                {
+                    fame.Place(y);
+                    y += FameCard.Height + Px(4) + Gap;
+                }
+
                 if (jar.Show())
                 {
                     jar.Place(y);
@@ -748,6 +768,14 @@ namespace BAIby.Presentation
                 {
                     garden.Place(y);
                     y += GardenCard.Height + Px(5) + Gap;
+                }
+
+                // Above the family while there is something to do in it.
+                var show = ribbons.Show();
+                if (show && ribbons.Wants)
+                {
+                    ribbons.Place(y);
+                    y += ShowCard.Height + Px(4) + Gap;
                 }
 
                 var travels = trip.Show();
@@ -780,6 +808,12 @@ namespace BAIby.Presentation
 
                 if (others.Count > 0)
                     y += Gap - 12;
+
+                if (show && !ribbons.Wants)
+                {
+                    ribbons.Place(y);
+                    y += ShowCard.Height + Px(4) + Gap;
+                }
 
                 today.Show(household.Progress, household.Now);
                 today.Place(y);
