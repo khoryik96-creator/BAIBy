@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Cream Shorthair Kitten](CreamShorthairKitten.mp4)
+
+![HD portraits and new trick poses](Tricks101.jpg)
+
 [Black Shorthair Kitten and Black Mixed Puppy](BlackShorthairMixedYoung.mp4)
 
 ![HD portraits and new trick poses](Tricks100.jpg)
@@ -118,10 +122,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 100 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 101 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Cream Shorthair Kitten | DomesticShorthair/Cream | 14.4 MiB |
 | Black Shorthair Kitten | DomesticShorthair/Black | 14.0 MiB |
 | Black Mixed Puppy | MixedBreed/Black | 15.1 MiB |
 | Cream Persian | Persian/Cream | 25.1 MiB |
