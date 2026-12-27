@@ -710,6 +710,27 @@ The rules are in [garden-gate.md](garden-gate.md).
 | A shiny visitor | A gold twinkling shadow, "Shiny {Breed}!", 10 treats, and "A shiny coat for every {Breed}!". Style › Clothes then offers **Shiny gold** to pets of that breed, and little stars go round a pet that wears it. |
 | Reload with somebody waiting | The same shadows. |
 
+## Home Fame and the Ribbon Show
+
+The rules are in [home-fame.md](home-fame.md) and [ribbon-show.md](ribbon-show.md).
+
+| Step | Expected |
+| --- | --- |
+| Home, once a pet lives there | A line under the heading: the number, a bar and "Cozy Home at 300". Without pets there is none. |
+| Level a pet up, then Home | The number climbs to its new value. |
+| Reach 300 | In the room a note, "Home Fame 300! A present waits."; on Home the line is yellow, with a dot on the Home button. |
+| The line → **Open** | "Cozy Home!" with its hearts and treats and "The Ribbon Show is open!", then **To the show**. Home's heading now reads "Cozy Home". |
+| **Home Fame** | The number, the next title and what it brings, and the best of every breed with the strongest first. |
+| A pet moves out | The number and its breed's card stay. |
+| **Ribbon Show** with nobody entered | The week's theme and who scores +50%, the home's pets with +50% on the ones that fit, and **Send {Name}**. |
+| **Send**, then three taps on **Now!** | Green is "Good!", its yellow middle "Perfect!", beside it "Oops!"; the pet jumps, spins and bows. The points count up, then the board of six with the pet's line moving to its place. |
+| Close in the middle of the three | Back to the page; nothing counted, and it can start again. |
+| Back on Home | The purple card is below the family, "again tomorrow", and the dot is gone. |
+| **Next day** (playtests) | **Perform** again; the day before has a tick. |
+| The week after | "The show is over!" with the last board, **Take the ribbon**: the ribbon, its hearts and its treats. The next week's theme follows. |
+| The pet is on a trip, resting or sick | No button; the page says why. |
+| Reload | The same rivals, points and ribbons. |
+
 ## Pet Wish
 
 Start with an empty household (no `?dev=1`, or Developer mode off).

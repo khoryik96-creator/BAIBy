@@ -61,6 +61,7 @@ namespace BAIby.Presentation
             var picture = strongest == null ? default : PictureOf(CompanionPortrait(FindCompanion(strongest.Slot)));
             meetCard ??= new MeetCard(safeArea);
             meetCard.Celebrate(picture, present.Step.Title + "!", lines, "Fame", Butter);
+            famePage.Show(false);
             if (first)
                 meetCard.Offer(("To the show", () =>
                 {
@@ -71,8 +72,8 @@ namespace BAIby.Presentation
                 meetCard.Offer(("Next present", OpenFamePresent), ("Later", CloseMeeting));
             else
                 meetCard.Offer(("Yay!", CloseMeeting), (null, null));
-            famePage.Show(false);
             UpdateHomeDot();
+            UpdateMenuDots();
         }
 
         // Home's line of it: the number, climbing to what it has become since it was last seen, and the way to the next title.

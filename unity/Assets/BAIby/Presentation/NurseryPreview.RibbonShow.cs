@@ -131,8 +131,8 @@ namespace BAIby.Presentation
                 ("Heart", $"+{Number(prize.Hearts)} hearts", Number(household.Hearts) + " now"),
                 ("Treat", $"+{prize.Treats} {BreedName(entry.Breed)} {(prize.Treats == 1 ? "treat" : "treats")}", household.Gate.TreatsOf(entry.Breed) + " now")
             }, RibbonArt(prize.Ribbon), prize.Place == 1 ? Butter : prize.Place == 2 ? Sky : prize.Place == 3 ? Peach : FernSoft);
-            meetCard.Offer(("Next show", CloseMeeting), (null, null));
             showPage.Show();
+            meetCard.Offer(("Next show", CloseMeeting), (null, null));
             UpdateHomeDot();
             UpdateMenuDots();
         }
@@ -318,6 +318,7 @@ namespace BAIby.Presentation
             private bool floats;
             private IReadOnlyList<ShowPlace> board;
             private int turn, marks, move = -1;
+            private (int Week, int Day) shownOn;
             private bool caught, moving;
             private float clock, moveAt = -10, shoutAt = -10, pointsAt = -10;
             private ShowTurn scored;
@@ -448,6 +449,7 @@ namespace BAIby.Presentation
                 move = -1;
                 shout.text = string.Empty;
                 ClearFlying();
+                shownOn = household.ShowToday;
                 board = household.ShowBoard;
                 mode = board == null ? Mode.Choose : Mode.Board;
                 foreach (var row in rows)
@@ -770,6 +772,9 @@ namespace BAIby.Presentation
                 if (!Root.activeInHierarchy)
                     return;
                 page.Tick();
+                // Midnight came while it was open.
+                if (mode != Mode.Stage && shownOn != game.household.ShowToday)
+                    Show(false);
 
                 var t = (time - moveAt) / 0.75f;
                 var idle = (floats ? 2f : 0) * Mathf.Sin(time * 1.6f);
