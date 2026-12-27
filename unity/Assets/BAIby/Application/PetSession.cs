@@ -179,6 +179,14 @@ namespace BAIby.Application
             return current.BecameGrown || preview.BecameGrown;
         }
 
+        // Playtest shortcut: a young pet is grown up.
+        public void PreviewGrown()
+        {
+            var grown = simulation.PreviewGrown(GetAdoptedPet());
+            if (grown != State)
+                record.Commit(grown);
+        }
+
         // Gentle or Standard care: how strongly the consequence ladder bites. Stored now, applied at once.
         public void SetCareStyle(CareStyle style)
         {

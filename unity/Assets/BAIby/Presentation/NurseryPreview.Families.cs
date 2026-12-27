@@ -142,8 +142,8 @@ namespace BAIby.Presentation
         private static bool previewFamilyDone;
 #endif
 
-        // Web and development builds only, in developer mode: "?dev=1&family=1" gives every pet its crown, ends every break and
-        // fills the purse for two nests. The Grow tab's Next day brings the baby.
+        // Web and development builds only, in developer mode: "?dev=1&family=1" gives every pet its crown, makes the cats and
+        // dogs grown, ends every break and fills the purse for two nests. The Grow tab's Next day brings the baby.
         private void PreviewFamilies()
         {
 #if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD

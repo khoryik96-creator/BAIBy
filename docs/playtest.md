@@ -837,7 +837,7 @@ with the kitchen.
 
 ## Kittens and puppies
 
-The rules are in [families.md](families.md). `?dev=1&family=1` gives every pet its crown, ends every break and fills the purse to 20 crown coins. **Grow → Next day** in a pet's room brings the baby.
+The rules are in [families.md](families.md). `?dev=1&family=1` gives every pet its crown, makes the kittens and puppies grown, ends every break and fills the purse to 20 crown coins. **Grow → Next day** in a pet's room brings the baby.
 
 | Do | See |
 | --- | --- |

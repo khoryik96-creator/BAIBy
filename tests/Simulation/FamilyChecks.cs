@@ -151,7 +151,7 @@ static class FamilyChecks
         var (girl, boy) = Pair(home, ref now, PetBreed.DomesticShorthair);
         Ensure(home.FamilyOf(girl).Wait == FamilyWait.NoCrown && home.FamilyOf(girl).DaysToCrown == 60 && home.CanMakeNest(girl, boy) == NestWait.Pair &&
                !home.MakeNest(girl, boy) && home.FamilyOf(1) == null && home.ParentsOf(girl) == null, "no crown, no baby");
-        home.PreviewFamilies();
+        home.PreviewFamilies(false);
         Ensure(home.FamilyOf(girl).Wait == FamilyWait.TooYoung, "a kitten is too young");
         Grow(home, ref now, girl, boy);
         Ensure(home.FamilyOf(girl).Wait == FamilyWait.None && home.FamilyOf(boy).Wait == FamilyWait.None,
@@ -243,7 +243,9 @@ static class FamilyChecks
         home = Home(store, () => now);
         Ensure(home.CanWelcomeBaby && home.WelcomeBaby("Pup").Slot > 0 && home.IsFull, "and moves in when there is one");
         home.PreviewFamilies();
-        Ensure(home.CrownCoins == 2 * Families.Price && home.FamilyOf(girl).Wait != FamilyWait.Break, "the playtest's coins");
+        Ensure(home.CrownCoins == 2 * Families.Price && home.FamilyOf(girl).Wait != FamilyWait.Break && home.FamilyPets.All(card => card.Wait != FamilyWait.TooYoung),
+            "the playtest's coins, and everyone is grown");
+        Ensure(Home(store, () => now).FamilyPets.All(card => card.Wait != FamilyWait.TooYoung), "also after loading");
     }
 
     private static void CheckSave()

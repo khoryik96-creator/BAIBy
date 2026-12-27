@@ -152,9 +152,12 @@ namespace BAIby.Application
             });
         }
 
-        // Playtests: every pet has its crown, none has a break, and there are coins for two nests.
-        public void PreviewFamilies()
+        // Playtests: every pet has its crown, none has a break, there are coins for two nests, and the cats and dogs are grown.
+        public void PreviewFamilies(bool grown = true)
         {
+            if (grown)
+                foreach (var companion in companions.Where(c => c.IsReadable && c.PetState != null && PetProfile.HasTricks(c.PetState.Species)))
+                    companion.PetSession.PreviewGrown();
             var next = crowns.Given(Math.Max(0, 2 * Families.Price - crowns.Coins));
             foreach (var companion in companions.Where(c => c.PetState != null && !next.Of(c.Slot).HasCrown))
                 next = next.With(companion.Slot, new PetCrown(PetCrown.Needed, 0, 0, now().UtcTicks, true));

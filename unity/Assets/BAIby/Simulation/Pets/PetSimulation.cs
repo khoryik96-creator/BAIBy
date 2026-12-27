@@ -139,6 +139,15 @@ namespace BAIby.Simulation.Pets
             return new PetStep(legacy.State, legacy.BecameGrown);
         }
 
+        // A playtest's grown pet: as old as it is on the day it grows up, all else as it was.
+        public PetState PreviewGrown(PetState state)
+        {
+            if (state == null)
+                throw new ArgumentNullException(nameof(state));
+            var age = Catalog.Get(state.Species).GrownAge;
+            return state.IsGrown ? state : state.With(age: age > state.Age ? age : state.Age, isGrown: true);
+        }
+
         public bool CanUse(PetState state, PetVerb verb) =>
             state != null && Catalog.Get(state.Species).FindVerb(verb) != null;
 
