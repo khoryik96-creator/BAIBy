@@ -23,7 +23,7 @@ namespace BAIby.Presentation
         {
             view = HouseholdView.Show;
             ApplyHouseholdView();
-            showPage.Show();
+            showPage.Open();
         }
 
         // Back from the middle of a performance goes to the page first; the pet can start again.
@@ -69,14 +69,14 @@ namespace BAIby.Presentation
         }
 
         // Why its pet isn't on stage, in a few words.
-        private static string ShowWaitWords(ShowWait wait, string name)
+        private string ShowWaitWords(ShowWait wait, string name)
         {
             switch (wait)
             {
                 case ShowWait.Out: return $"{name} is out exploring";
                 case ShowWait.Resting: return $"{name} is resting";
                 case ShowWait.Poorly: return $"{name} feels poorly today";
-                default: return "On stage again tomorrow";
+                default: return household.ShowToday.Day == RibbonShow.Days - 1 ? "Ribbons come tomorrow!" : "On stage again tomorrow";
             }
         }
 
@@ -131,7 +131,7 @@ namespace BAIby.Presentation
                 ("Heart", $"+{Number(prize.Hearts)} hearts", Number(household.Hearts) + " now"),
                 ("Treat", $"+{prize.Treats} {BreedName(entry.Breed)} {(prize.Treats == 1 ? "treat" : "treats")}", household.Gate.TreatsOf(entry.Breed) + " now")
             }, RibbonArt(prize.Ribbon), prize.Place == 1 ? Butter : prize.Place == 2 ? Sky : prize.Place == 3 ? Peach : FernSoft);
-            showPage.Show();
+            showPage.Open();
             meetCard.Offer(("Next show", CloseMeeting), (null, null));
             UpdateHomeDot();
             UpdateMenuDots();
@@ -206,7 +206,7 @@ namespace BAIby.Presentation
                 {
                     var wait = household.CanPerform(entry.Slot);
                     var place = OurPlace();
-                    detail.text = $"{entry.Name} is {Ordinal(place)} · {(wait == ShowWait.None ? game.ShowEnds() : wait == ShowWait.Tomorrow ? "again tomorrow" : "not today")}";
+                    detail.text = $"{entry.Name} is {Ordinal(place)} · {(wait == ShowWait.None ? game.ShowEnds() : wait != ShowWait.Tomorrow ? "not today" : household.ShowToday.Day == RibbonShow.Days - 1 ? "ribbons tomorrow" : "again tomorrow")}";
                     action = wait == ShowWait.None ? "Perform" : null;
                     SetArt(picture, RibbonArt(RibbonShow.RibbonFor(place)));
                 }
@@ -243,7 +243,7 @@ namespace BAIby.Presentation
             private const float StageHeight = 400;
             private const float Below = StageHeight + 24;
             private const int Columns = 3;
-            private const float TileHeight = 190;
+            private const float TileHeight = 206;
             private const float TileBetween = 14;
             private const float RowsTop = Below + 80;
             private const float RowStep = 80;
@@ -350,11 +350,12 @@ namespace BAIby.Presentation
                 signArt = ArtAt("Show Theme Art", sign, "Star", new Vector2(0, 0.5f), new Vector2(50, 1), 52);
                 (rule, ruleWords) = Sign("Show Rule", 25, Butter, 24);
                 petTag = new PriceTag("Show Pet Tag", stage, new Vector2(0.5f, 0), new Vector2(0, 32));
-                shout = Label("Show Shout", stage, "", 84, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                shout = Label("Show Shout", stage, "", 78, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 shout.horizontalOverflow = HorizontalWrapMode.Overflow;
                 var line = shout.gameObject.AddComponent<Outline>();
                 line.effectColor = Ink;
                 line.effectDistance = new Vector2(4, -4);
+                PlaceFromTop(shout.rectTransform, 0, 1, 8, 104);
 
                 heading = Label("Show Question", content, "", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(heading, 24, 34);
@@ -439,6 +440,13 @@ namespace BAIby.Presentation
                 return row;
             }
 
+            // From the start, with the pet that suits the week best.
+            public void Open()
+            {
+                chosen = -1;
+                Show();
+            }
+
             public void Show(bool fromTop = true)
             {
                 var household = game.household;
@@ -453,7 +461,11 @@ namespace BAIby.Presentation
                 board = household.ShowBoard;
                 mode = board == null ? Mode.Choose : Mode.Board;
                 foreach (var row in rows)
+                {
                     row.Drawn = false;
+                    row.Face.ShowPet(default);
+                }
+
                 if (mode == Mode.Choose)
                 {
                     var pets = household.ShowPets;
@@ -467,7 +479,7 @@ namespace BAIby.Presentation
 
                 Paint();
                 foreach (var row in rows)
-                    row.At = row.To;
+                    PlaceRow(row, row.To);
                 if (fromTop)
                     page.ScrollToTop();
                 (go.gameObject.activeSelf ? go : head.Close).Select();
@@ -493,7 +505,9 @@ namespace BAIby.Presentation
                 NurseryPreview.Place(sign, new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(92 + TextWidth(signWords) + 30, 66));
                 ruleWords.text = $"{who} score +{(RibbonShow.Fitting - 1) * 100:0}%";
                 NurseryPreview.Place(rule, new Vector2(0.5f, 1), new Vector2(0, -92), new Vector2(48 + TextWidth(ruleWords), 46));
-                rule.gameObject.SetActive(!over);
+                // On stage the words of the moves take their place, over the pet's head.
+                sign.gameObject.SetActive(mode != Mode.Stage);
+                rule.gameObject.SetActive(!over && mode != Mode.Stage);
                 PaintPet();
 
                 var choosing = mode == Mode.Choose;
@@ -518,16 +532,21 @@ namespace BAIby.Presentation
                 go.gameObject.SetActive(action != null);
                 goLabel.text = action ?? string.Empty;
                 PlaceFromTop((RectTransform)go.transform, 0.1f, 0.9f, y, y + ButtonHeight);
-                status.gameObject.SetActive(action == null && mode != Mode.Stage);
-                status.text = ShowWaitWords(wait, entry?.Name ?? household.ShowPetOf(chosen)?.Name);
-                PlaceFromTop(status.rectTransform, 0, 1, y, y + 70);
-                y += (action == null ? 70 : ButtonHeight) + 34;
+                if (action != null)
+                    y += ButtonHeight + 20;
+                var said = action == null ? game.ShowWaitWords(wait, entry?.Name ?? household.ShowPetOf(chosen)?.Name)
+                    : !choosing ? null : household.ShowToday.Day == RibbonShow.Days - 1 ? "Today is the last day. Ribbons come tomorrow!" : "Once a day until Sunday. Then come the ribbons!";
+                status.gameObject.SetActive(said != null && mode != Mode.Stage);
+                status.text = said ?? string.Empty;
+                status.fontSize = action == null ? 31 : 27;
+                PlaceFromTop(status.rectTransform, 0, 1, y, y + (action == null ? 70 : 48));
+                y += (action == null ? 70 : said != null ? 48 : 0) + 28;
 
                 shelf.gameObject.SetActive(mode != Mode.Stage);
                 PlaceFromTop(shelf, 0, 1, y, y + ShelfHeight);
                 for (var i = 0; i < won.Length; i++)
                     won[i].text = household.Show.Ribbons[i].ToString();
-                nextWeek.text = "Next week: " + ThemeWords(RibbonShow.ThemeOf(household.ShowToday.Week + 1)).Title;
+                nextWeek.text = (over ? "This week: " : "Next week: ") + ThemeWords(RibbonShow.ThemeOf(household.ShowToday.Week + (over ? 0 : 1))).Title;
                 page.SetHeight(mode == Mode.Stage ? Below + 520 : y + ShelfHeight);
             }
 
@@ -538,7 +557,7 @@ namespace BAIby.Presentation
                 var companion = game.FindCompanion(chosen);
                 var picture = mode != Mode.Choose && entry != null ? game.ShowPicture(entry) : companion?.PetState != null ? game.PictureOf(game.CompanionPortrait(companion)) : default;
                 floats = PetIds.SpeciesOf(entry?.Breed ?? companion?.PetState?.Breed ?? PetBreed.Tabby) == Species.Fish;
-                picture.Stand(pet, new Vector2(0, floats ? 120 : 62), 330, floats ? 150 : 210);
+                picture.Stand(pet, new Vector2(0, floats ? 120 : 62), 330, floats ? 150 : 192);
                 if (picture.Sprite == null)
                     pet.enabled = false;
                 var its = household.ShowPetOf(chosen);
@@ -560,7 +579,7 @@ namespace BAIby.Presentation
                     tile.Slot = its.Slot;
                     tile.Button.gameObject.SetActive(true);
                     var column = i % Columns;
-                    var top = y + i / Columns * (TileHeight + 22);
+                    var top = y + i / Columns * (TileHeight + 24);
                     PlaceFromTop((RectTransform)tile.Button.transform, 0, 0, top, top + TileHeight, column * (width + TileBetween), -column * (width + TileBetween) - width);
                     tile.Button.image.color = its.Slot == chosen ? Honey : Paper;
                     tile.Face.ShowPet(game.PictureOf(game.CompanionPortrait(game.FindCompanion(its.Slot))));
@@ -573,7 +592,7 @@ namespace BAIby.Presentation
 
                 for (var i = pets.Count; i < tiles.Count; i++)
                     tiles[i].Button.gameObject.SetActive(false);
-                y += (pets.Count + Columns - 1) / Columns * (TileHeight + 22) + 10;
+                y += (pets.Count + Columns - 1) / Columns * (TileHeight + 24) + 10;
             }
 
             private Tile NewTile(int index)
@@ -581,12 +600,12 @@ namespace BAIby.Presentation
                 var tile = new Tile();
                 tile.Button = ActionButton("Show pet " + index, page.Content, 0, 1, 0, 0, () => Choose(tile.Slot), Paper, Ink);
                 SoftShapes.Radius(tile.Button.image, Px(18));
-                tile.Face = new FaceDisc("Face", tile.Button.transform, new Vector2(0.5f, 1), new Vector2(0, -58), 92, Cream);
+                tile.Face = new FaceDisc("Face", tile.Button.transform, new Vector2(0.5f, 1), new Vector2(0, -74), 92, Cream);
                 tile.Name = tile.Button.GetComponentInChildren<Text>();
                 FitText(tile.Name, 20, 29);
-                PlaceFromTop(tile.Name.rectTransform, 0, 1, 104, 140, 8, 8);
+                PlaceFromTop(tile.Name.rectTransform, 0, 1, 120, 156, 8, 8);
                 tile.Power = new PriceTag("Power", tile.Button.transform, new Vector2(0.5f, 0), new Vector2(0, 28));
-                tile.Fits = new PriceTag("Fits", tile.Button.transform, Vector2.one, new Vector2(8, -18));
+                tile.Fits = new PriceTag("Fits", tile.Button.transform, Vector2.one, new Vector2(4, -4));
                 return tile;
             }
 
@@ -613,11 +632,16 @@ namespace BAIby.Presentation
                     if (place.Place <= 3)
                         SetArt(row.Ribbon, RibbonArt((ShowRibbon)(place.Place - 1)));
                     row.Place.text = place.Place <= 3 ? string.Empty : place.Place.ToString();
-                    if (row.At < 0)
-                        row.At = row.To;
+                    PlaceRow(row, row.At < 0 ? row.To : row.At);
                 }
 
                 rows[0].Root.SetAsLastSibling();
+            }
+
+            private static void PlaceRow(Row row, float at)
+            {
+                row.At = at;
+                PlaceFromTop(row.Root, 0, 1, at, at + RowHeight, 4, 4);
             }
 
             private void PaintWeek()
@@ -727,11 +751,7 @@ namespace BAIby.Presentation
                     foreach (var row in rows)
                         row.At = -1;
                 Paint();
-                if (before == null)
-                    rows[0].At = RowsTop + rows.Length * RowStep;
-                else if (was != null)
-                    foreach (var line in was.Where(line => line.IsOurs))
-                        rows[0].At = RowsTop + (line.Place - 1) * RowStep;
+                PlaceRow(rows[0], RowsTop + ((before ?? rows.Length + 1) - 1) * RowStep);
                 page.ScrollToTop();
                 var name = game.household.Show.Entry.Name;
                 Feedback.text = before == null ? $"{name} is in the show: {Ordinal(place)}!" : place < before ? $"Up to {Ordinal(place)}!" : place == 1 ? $"{name} stays 1st!" : $"{name} is {Ordinal(place)}.";
@@ -784,7 +804,7 @@ namespace BAIby.Presentation
                     if (!caught)
                         Pose((9 * Mathf.Sin(t * 26) * (1 - t), 0, Vector2.one));
                     else if (move == 0)
-                        Pose((0, 105 * wave, new Vector2(1 - 0.07f * wave, 1 + 0.1f * wave)));
+                        Pose((0, 80 * wave, new Vector2(1 - 0.07f * wave, 1 + 0.1f * wave)));
                     else if (move == 1)
                         Pose((0, 34 * wave, new Vector2(Mathf.Cos(t * Mathf.PI * 4), 1)));
                     else
@@ -855,8 +875,8 @@ namespace BAIby.Presentation
             {
                 foreach (var row in rows)
                 {
-                    row.At = Mathf.MoveTowards(row.At, row.To, Mathf.Max(90, Mathf.Abs(row.To - row.At) * 5) * delta);
-                    PlaceFromTop(row.Root, 0, 1, row.At, row.At + RowHeight, 4, 4);
+                    if (row.At != row.To)
+                        PlaceRow(row, Mathf.MoveTowards(row.At, row.To, Mathf.Max(90, Mathf.Abs(row.To - row.At) * 5) * delta));
                 }
 
                 // One face a frame.

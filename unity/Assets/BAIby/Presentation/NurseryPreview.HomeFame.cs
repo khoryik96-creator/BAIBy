@@ -124,6 +124,7 @@ namespace BAIby.Presentation
                 button.image.color = fame.CanOpen ? Honey : Paper;
                 words.text = fame.CanOpen ? $"{fame.Next.Title}! Tap to open" : fame.Next == null ? "Home Fame" : $"{fame.Next.Title} at {Number(fame.Next.Fame)}";
                 words.color = fame.CanOpen ? Ink : Secondary;
+                fill.color = fame.CanOpen ? Fern : Honey;
                 SetBar(fill, (float)fame.Along);
                 present.gameObject.SetActive(fame.Next != null);
                 // The bar starts where the widest the number gets ends.
@@ -158,7 +159,7 @@ namespace BAIby.Presentation
         private sealed class FamePage
         {
             private const float CardHeight = 432;
-            private const float GridTop = CardHeight + 24 + 74;
+            private const float GridTop = CardHeight + 24 + 104;
             private const int Columns = 4;
             private const float Between = 14;
             private const float CellHeight = 226;
@@ -168,6 +169,7 @@ namespace BAIby.Presentation
             {
                 public Button Button;
                 public Image Pet;
+                public Text Unknown;
                 public Text Name;
                 public PriceTag Power;
                 public PetBreed? Breed;
@@ -227,7 +229,10 @@ namespace BAIby.Presentation
                 NurseryPreview.Place((RectTransform)open.transform, new Vector2(1, 0), new Vector2(-24, 22), new Vector2(196, 84));
 
                 breeds = Label("Fame Breeds", page.Content, "", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(breeds.rectTransform, 0, 1, CardHeight + 28, CardHeight + 24 + 64);
+                PlaceFromTop(breeds.rectTransform, 0, 1, CardHeight + 28, CardHeight + 80);
+                var stays = Label("Fame Stays", page.Content, "It all adds up, and it never goes down.", 25, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                FitText(stays, 19, 25);
+                PlaceFromTop(stays.rectTransform, 0, 1, CardHeight + 78, CardHeight + 114);
             }
 
             public void Show(bool fromTop = true)
@@ -269,6 +274,7 @@ namespace BAIby.Presentation
                     }
 
                     cell.Breed = breed;
+                    cell.Unknown.enabled = !breed.HasValue;
                     cell.Name.text = breed.HasValue ? BreedName(breed.Value) : "Next breed";
                     cell.Button.image.color = breed.HasValue ? Paper : Mist;
                     cell.Power.Show("Paw", breed.HasValue ? Number(best[i].Value) : "+ ?", breed.HasValue ? Butter : Paper);
@@ -291,9 +297,11 @@ namespace BAIby.Presentation
                 PlaceFromTop((RectTransform)cell.Button.transform, 0, 0, cell.Top, cell.Top + CellHeight, column * (width + Between), -column * (width + Between) - width);
                 cell.Pet = Surface(Box("Picture", cell.Button.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Color.white);
                 cell.Name = cell.Button.GetComponentInChildren<Text>();
+                cell.Unknown = Label("Unknown", cell.Button.transform, "?", 92, Divider, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                PlaceFromTop(cell.Unknown.rectTransform, 0, 1, 62, CellHeight - 52);
                 FitText(cell.Name, 18, 23);
                 PlaceFromTop(cell.Name.rectTransform, 0, 1, CellHeight - 52, CellHeight - 4, 6, 6);
-                cell.Power = new PriceTag("Power", cell.Button.transform, new Vector2(0.5f, 1), new Vector2(0, -30));
+                cell.Power = new PriceTag("Power", cell.Button.transform, new Vector2(0.5f, 1), new Vector2(0, -36));
                 return cell;
             }
 
@@ -317,7 +325,7 @@ namespace BAIby.Presentation
                 if (cell == null)
                     return;
                 var here = game.household.Companions.Where(c => c.PetState?.Breed == cell.Breed.Value).OrderByDescending(c => game.household.PawOf(c.Slot).Power).FirstOrDefault();
-                (here == null ? game.WishPicture(cell.Breed.Value) : game.PictureOf(game.CompanionPortrait(here))).Stand(cell.Pet, new Vector2(0, 54), 132, 108);
+                (here == null ? game.WishPicture(cell.Breed.Value) : game.PictureOf(game.CompanionPortrait(here))).Stand(cell.Pet, new Vector2(0, 54), 132, 102);
             }
         }
     }

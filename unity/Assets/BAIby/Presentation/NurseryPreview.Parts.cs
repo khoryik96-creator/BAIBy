@@ -328,7 +328,7 @@ namespace BAIby.Presentation
                 SoftShapes.Pill(green);
                 Edge(green, 0);
                 if (middle > 0)
-                    Surface(Box(prefix + " Middle", zone, new Vector2(0.5f - middle / 2, 0), new Vector2(0.5f + middle / 2, 1), new Vector2(0, 5), new Vector2(0, -5)), Honey);
+                    Surface(Box(prefix + " Middle", zone, new Vector2(0.5f - middle / 2, 0), new Vector2(0.5f + middle / 2, 1), Vector2.zero, Vector2.zero), Honey);
                 pin = Box(prefix + " Marker", bar, new Vector2(0, -0.2f), new Vector2(0, 1.2f), new Vector2(-9, 0), new Vector2(9, 0));
                 var marker = Surface(pin, middle > 0 ? Berry : Honey);
                 SoftShapes.Pill(marker);
