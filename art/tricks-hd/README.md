@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue British Shorthair and Black Dachshund](BlueBritishShorthair-BlackDachshund.mp4) · [Silver British Shorthair and Chocolate Dachshund](SilverBritishShorthair-ChocolateDachshund.mp4)
+
+![HD portraits and new trick poses](Tricks78.jpg)
+
 [Silver Bengal and Tricolor Corgi](SilverBengal-TricolorCorgi.mp4)
 
 ![HD portraits and new trick poses](Tricks74.jpg)
@@ -70,10 +74,14 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 74 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 78 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue British Shorthair | BritishShorthair/Blue | 23.3 MiB |
+| Black Dachshund | Dachshund/Black | 15.1 MiB |
+| Silver British Shorthair | BritishShorthair/Silver | 23.7 MiB |
+| Chocolate Dachshund | Dachshund/Chocolate | 14.8 MiB |
 | Silver Bengal | Bengal/Silver | 21.4 MiB |
 | Tricolor Corgi | Corgi/Tricolor | 15.8 MiB |
 | Silver Tabby | Tabby/Silver | 17.5 MiB |
