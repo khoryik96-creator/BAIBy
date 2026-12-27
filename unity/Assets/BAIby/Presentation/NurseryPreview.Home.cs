@@ -139,13 +139,14 @@ namespace BAIby.Presentation
             BuildPremiumPanel();
             BuildWish();
             BuildTrips();
+            BuildFriends();
             BuildMenu();
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, GoodbyePanel.Height), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
             BuildAdoptionPanels();
             BuildPetRoom();
             BuildPawPanel();
-            BuildGardenGate();
+            BuildShiny();
         }
 
         // The room a companion is in: a baby's own nursery, or the pets' room.

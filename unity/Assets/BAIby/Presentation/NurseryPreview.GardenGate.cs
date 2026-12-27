@@ -26,9 +26,11 @@ namespace BAIby.Presentation
 
         private int WaitingAtGate => household?.Gate.Waiting.Count ?? 0;
 
-        private void BuildGardenGate()
-        {
+        private void BuildFriends() =>
             friendsPage = new FriendsPage(this, new Page("Friends Panel", pageLayer, "Friends Feedback", FriendsPage.HeaderHeight), CloseFriends);
+
+        private void BuildShiny()
+        {
             // Behind everything else on the screen, in front of the room.
             shinyLayer = Box("Shiny", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             shinyLayer.SetAsFirstSibling();
@@ -343,13 +345,12 @@ namespace BAIby.Presentation
                     var x = (i - (waiting.Count - 1) / 2f) * (waiting.Count == 2 ? 240 : 206);
                     spot.Rect.offsetMin = new Vector2(x - Wide / 2, Feet);
                     spot.Rect.offsetMax = new Vector2(x + Wide / 2, Feet + Tall);
+                    // (drawn in Tick, one a frame; a room lets the pictures go)
                     if (spot.Visitor != waiting[i])
-                    {
-                        spot.Visitor = waiting[i];
-                        // (drawn in Tick, one a frame)
                         spot.Pet.sprite = null;
+                    spot.Visitor = waiting[i];
+                    if (spot.Pet.sprite == null)
                         spot.Pet.enabled = false;
-                    }
 
                     var rare = PetWish.IsWish(waiting[i].Breed);
                     spot.Glow.enabled = rare || waiting[i].IsShiny;

@@ -24,7 +24,7 @@ namespace BAIby.Presentation
         // When the game opens or comes back: what was earned meanwhile, unless the player is in the middle of something.
         private void OfferHearts()
         {
-            if (household == null || HeartsCardShown || road?.Shown == true || unlockCard?.Shown == true ||
+            if (household == null || HeartsCardShown || MeetCardShown || road?.Shown == true || unlockCard?.Shown == true ||
                 RoomSlot() < 0 && view != HouseholdView.Home || view == HouseholdView.PetRoom && petPanel != PetPanel.Care && petPanel != PetPanel.Moment ||
                 view == HouseholdView.Nursery && activePanel != NurseryPanel.Care && activePanel != NurseryPanel.Moment ||
                 heartsOffered.HasValue && Math.Abs((household.Now - heartsOffered.Value).TotalHours) < HeartsWorthTelling ||
