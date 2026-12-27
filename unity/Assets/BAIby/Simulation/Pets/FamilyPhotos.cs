@@ -39,19 +39,24 @@ namespace BAIby.Simulation.Pets
     {
         public const int Most = 6;
 
-        public FamilyPhoto(long at, IEnumerable<PhotoPet> pets)
+        public FamilyPhoto(long at, IEnumerable<PhotoPet> pets, bool bestFriends = false)
         {
             if (at <= 0 || at > DateTimeOffset.MaxValue.UtcTicks)
                 throw new ArgumentOutOfRangeException(nameof(at));
             Pets = (pets ?? throw new ArgumentNullException(nameof(pets))).ToList().AsReadOnly();
             if (Pets.Count == 0 || Pets.Count > Most || Pets.Contains(null))
                 throw new ArgumentException("A family photo is of one to six pets.", nameof(pets));
+            if (bestFriends && Pets.Count != 2)
+                throw new ArgumentException("Best friends are two.", nameof(pets));
             At = at;
+            BestFriends = bestFriends;
         }
 
         // In UTC ticks.
         public long At { get; }
         public IReadOnlyList<PhotoPet> Pets { get; }
+        // Two that became best friends that day (Housemates): it came by itself, on pink paper.
+        public bool BestFriends { get; }
 
         // Whoever blinked or slept, or null when everyone looked.
         public PhotoPet Spoiler => Pets.FirstOrDefault(pet => pet.Missed);
@@ -87,7 +92,7 @@ namespace BAIby.Simulation.Pets
     // The family photos a household has kept, the newest first. Immutable.
     public sealed class FamilyAlbum
     {
-        // Past this the oldest makes room.
+        // Past this the oldest makes room, one of best friends only when there is no other.
         public const int Size = 24;
         // How many a day count towards the day's stars and goals.
         public const int CountedPerDay = 3;
@@ -96,8 +101,8 @@ namespace BAIby.Simulation.Pets
 
         public FamilyAlbum(IEnumerable<FamilyPhoto> photos)
         {
-            Photos = (photos ?? Array.Empty<FamilyPhoto>()).Where(photo => photo != null).OrderByDescending(photo => photo.At).Take(Size)
-                .ToList().AsReadOnly();
+            Photos = (photos ?? Array.Empty<FamilyPhoto>()).Where(photo => photo != null).OrderByDescending(photo => photo.BestFriends)
+                .ThenByDescending(photo => photo.At).Take(Size).OrderByDescending(photo => photo.At).ToList().AsReadOnly();
         }
 
         public IReadOnlyList<FamilyPhoto> Photos { get; }

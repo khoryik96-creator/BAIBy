@@ -200,10 +200,16 @@ Open with `?ent=home.bighouse`, or add it in **Grown-ups' shop → Rooms → The
 | Tap a pet | Its own room opens. |
 | Select **Dinner** | Everyone comes to a bowl of their own and eats. Whoever is still full says hello and is not overfed. |
 | Select **Play** | A red ball: dogs carry it back, cats bat it, and the others watch. |
-| Select **Nap time** | The light goes down and everyone curls up in one bed. **Nap time** again, or another call, wakes them; they wake by themselves after a minute. |
+| Select **Nap** | The light goes down and everyone curls up in one bed. **Nap** again, or another call, wakes them; they wake by themselves after a minute. |
 | Select **Photo** | Everyone lines up on the rug, in another order each time; the camera counts 3, 2, 1 and the print comes out. About one in three has someone who blinks or falls asleep, never more than two in a row. All six with open eyes make a golden photo. |
 | Select **Again**, **Keep**, or the cross | Again takes another; Keep hangs the print under the stars (the first three a day bring stars and count for "Take a photo"); the cross throws it away. |
 | Select the small print | The kept photos, the newest first, with arrows to leaf through them (24 at most). Pets that left stay on theirs. |
+| Select **Friends** | "Who plays together?" and everyone's face. The first tap picks one and shows its hearts with each of the others; the second starts a playdate: the two meet on the rug, play, race and sit down together while the others watch, and their hearts fill. A tap on a pet in the room picks it too. |
+| Open **Friends** again | The two that played have a moon and wait for tomorrow; the badge says how many playdates are left today, then the time until tomorrow. Pets that are not well rest. |
+| Select **Dinner**, **Play** and **Nap** for the first time in a day | Each brings two pets closer: three hearts show over them afterwards. |
+| Fill a first and a second heart | "Goldie and Oyen are friends now!", then "good friends". From then on they meet by themselves, and race once they are good friends. |
+| Fill the third heart | A photo of the two on pink paper, "Best friends!", with a name for the pair. It is among the family photos, and the two nap side by side. |
+| Open with `?ent=home.bighouse&friends=fast` | Friendships do not wait for tomorrow: eleven playdates make best friends. |
 | Turn the network off and open it | Pets stand in their places as still pictures; every button works. |
 | Remove it in the shop while more little ones live at home than there are free rooms | Those beyond the free rooms rest on **Home**, safe and sound. |
 

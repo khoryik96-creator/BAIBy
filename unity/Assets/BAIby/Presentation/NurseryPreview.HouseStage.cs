@@ -12,10 +12,10 @@ namespace BAIby.Presentation
     // The Big House as it is drawn (NurseryPreview.BigHouse has its rules and words): one wide room that a swipe moves along,
     // on a floor plan of its own units (HousePlan), and the pets in it, whoever is nearer in front. It also runs what happens
     // when everyone is called: the bowls come out, the ball is thrown, the lights go down over the big bed, or they line up for
-    // a photo.
+    // a photo. What two friends do together is in NurseryPreview.HouseDuo.
     public sealed partial class NurseryPreview
     {
-        private sealed class HouseStage
+        private sealed partial class HouseStage
         {
             private const float FloatLife = 1.5f;
             // How long everyone sleeps before the first one stirs.
@@ -49,6 +49,8 @@ namespace BAIby.Presentation
                 public RectTransform Thought;
                 public Image ThoughtArt;
                 public string Wants;
+                // Picked for a playdate: a heart is on its cloud meanwhile.
+                public bool Chosen;
                 public Vector2 Bowl;
                 // At this dinner, game or nap: how it took it, and whether its hearts have flown.
                 public HouseAnswer Answer;
@@ -199,6 +201,8 @@ namespace BAIby.Presentation
                 foreach (var (rect, _, _, _, _) in floating)
                     Destroy(rect.gameObject);
                 floating.Clear();
+                EndDuo(false);
+                HideBond();
                 now = null;
                 posing = -1;
                 click = null;
@@ -389,7 +393,10 @@ namespace BAIby.Presentation
                         if (game.view != HouseholdView.BigHouse || Posing)
                             return;
                         Clicked();
-                        game.OpenCompanion(slot);
+                        if (game.PickingFriends)
+                            game.PickFriend(slot);
+                        else
+                            game.OpenCompanion(slot);
                     });
                     BuildThought(one);
                     dwellers.Add(one);
@@ -462,7 +469,7 @@ namespace BAIby.Presentation
                 one.Pet.Show(look, catalog, state.Stage, game.FurOf(one.Slot), awake, stage.PortraitBox(awake).Box, rest, stage.PortraitBox(rest).Box);
                 one.Pet.Drowsy = IsSleepy(state) || state.Care != null && state.Care.IsUnwell || PetSimulation.IsNapping(state);
                 one.Wants = HouseWant(state);
-                if (one.Wants != null)
+                if (one.Wants != null && !one.Chosen)
                     SetArt(one.ThoughtArt, one.Wants);
             }
 
@@ -497,10 +504,12 @@ namespace BAIby.Presentation
 
             // ---- Dinner, play and nap time
 
-            public void Call(HouseTime time, IReadOnlyDictionary<int, HouseAnswer> answers)
+            // `closer`: the two that this brings closer, if it does.
+            public void Call(HouseTime time, IReadOnlyDictionary<int, HouseAnswer> answers, FriendStep closer = null)
             {
                 Rest(false);
                 now = time;
+                Expect(closer);
                 since = nextZ = 0;
                 foreach (var one in dwellers)
                 {
@@ -526,6 +535,8 @@ namespace BAIby.Presentation
             // Ends whatever is on; everyone goes back to what they like.
             public void Rest(bool release = true)
             {
+                EndDuo(release);
+                HideBond();
                 if (now == null && !Posing)
                     return;
                 now = null;
@@ -666,6 +677,7 @@ namespace BAIby.Presentation
             // Everyone comes to its own bowl; one that is full comes for the company.
             private void Serve()
             {
+                SeatTogether();
                 foreach (var one in dwellers)
                 {
                     if (one.Answer == HouseAnswer.Refused)
@@ -892,7 +904,7 @@ namespace BAIby.Presentation
                 since = 0;
             }
 
-            // The lights go down and everyone finds a place in the big bed, the large ones at the back.
+            // The lights go down and everyone finds a place in the big bed, the large ones at the back and friends side by side.
             private void TurnIn()
             {
                 bed = Arrive(Add("Big Bed", new Vector2(HousePlan.Bed.x, HousePlan.Bed.y - HousePlan.BedSize.y / 2)));
@@ -900,12 +912,12 @@ namespace BAIby.Presentation
                 bedFront = Arrive(Add("Big Bed Front", new Vector2(HousePlan.Bed.x, HousePlan.Bed.y + HousePlan.BedSize.y / 2)));
                 Lay(bedFront, "House/BedFront", HousePlan.Bed.y - bedFront.Foot);
 
-                var order = new List<Dweller>(dwellers);
-                order.Sort((a, b) => a.Pet.Species != b.Pet.Species ? Size(a).CompareTo(Size(b)) : a.Slot.CompareTo(b.Slot));
-                for (var i = 0; i < order.Count; i++)
+                var order = HousePlan.BedOrder(dwellers.Count, i => Size(dwellers[i]), (i, j) => HeartsOf(dwellers[i], dwellers[j]) +
+                    (IsBetween(dwellers[i], dwellers[j]) ? 1 : 0));
+                for (var i = 0; i < order.Length; i++)
                 {
                     var spot = HousePlan.InBed[i];
-                    order[i].Pet.Go(spot, HouseAct.Sleep, spot.x > HousePlan.Centre, true, 0.3f + 0.2f * i);
+                    dwellers[order[i]].Pet.Go(spot, HouseAct.Sleep, spot.x > HousePlan.Centre, true, 0.3f + 0.2f * i);
                 }
 
                 static int Size(Dweller one) => one.Pet.Species == Species.Dog ? 0 : one.Pet.Species == Species.Cat ? 1
@@ -940,12 +952,15 @@ namespace BAIby.Presentation
                     Aim(dt);
                 else
                     Direct(dt, time);
+                TickDuo(dt);
                 ShowFinder(dt);
                 foreach (var one in dwellers)
                 {
                     one.Pet.Tick(time, dt);
                     Draw(one, time);
                 }
+
+                DrawBond(dt);
 
                 for (var i = things.Count - 1; i >= 0; i--)
                 {
@@ -989,7 +1004,9 @@ namespace BAIby.Presentation
 
                         if (eating && since < 18)
                             nextZ = since;
-                        if (since > nextZ + 2.6f && since > 4)
+                        else if (since > 2)
+                            ShowExpected();
+                        if (since > nextZ + 2.6f && since > 4 && !Bonding)
                             Finish();
                         break;
                     }
@@ -1003,7 +1020,8 @@ namespace BAIby.Presentation
                         foreach (var one in dwellers)
                             if (one.Answer != HouseAnswer.Refused)
                                 Thank(one);
-                        if (since > 2.4f)
+                        ShowExpected();
+                        if (since > 2.4f && !Bonding)
                             Finish();
                         break;
                     default:
@@ -1014,6 +1032,7 @@ namespace BAIby.Presentation
                         if (all && !AllAsleep)
                         {
                             AllAsleep = true;
+                            ShowExpected();
                             game.TellHouse();
                         }
 
@@ -1107,7 +1126,14 @@ namespace BAIby.Presentation
                     ? new Vector2(Mathf.Max(84, pet.Long * 0.8f), Mathf.Clamp(pet.Tall * 0.8f, 76, 88))
                     : new Vector2(Mathf.Max(96, pet.Long), Mathf.Max(96, pet.Tall));
 
-                var wants = one.Wants != null && now == null && !Posing && pet.Alpha > 0.9f;
+                var chosen = game.IsPicked(one.Slot);
+                if (one.Chosen != chosen)
+                {
+                    one.Chosen = chosen;
+                    SetArt(one.ThoughtArt, chosen || one.Wants == null ? "Heart" : one.Wants);
+                }
+
+                var wants = (one.Wants != null && !game.PickingFriends && !InDuo(one) || chosen) && now == null && !Posing && pet.Alpha > 0.9f;
                 if (one.Thought.gameObject.activeSelf != wants)
                     one.Thought.gameObject.SetActive(wants);
                 if (wants)

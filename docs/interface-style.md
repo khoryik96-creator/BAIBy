@@ -133,11 +133,15 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   A pet's verbs split between Care and Play (petting, wand, walks, fetch, the wheel, holding, following a finger and floor
   time are Play), but the best way to fill a need is always on Care.
 - **The Big House** (`NurseryPreview.BigHouse`, `HouseStage`) is a room wider than the screen: it swipes sideways, its pets
-  are small enough for all six to stand on one screen, and its dock has three tiles that call everyone at once and a fourth for
-  a photo of them all. Its own drawings come from [`tools/rooms/render_big_house.py`](../tools/rooms/render_big_house.py).
+  are small enough for all six to stand on one screen, and its dock has three tiles that call everyone at once, one for friends
+  and one for a photo of them all. Its own drawings come from [`tools/rooms/render_big_house.py`](../tools/rooms/render_big_house.py).
 - **Family photos** (`NurseryPreview.HousePhotos`, `PhotoPlan`) are prints on white paper, laid out afresh from the room and
   the pets' portraits; no picture is saved. A golden one (six pets, every eye open) has Honey paper, three stars and a sunny
   page behind it. The newest hangs small under the stars.
+- **Best friends** (`NurseryPreview.HouseFriends`, `HouseDuo`, `Housemates`) are told with hearts, never with numbers. The
+  Friends sheet has one row of faces: the first tap picks one (Fern behind its face) and shows its three hearts with each of the
+  others in place of their names, the second starts a playdate. A Moon marks who has played today. In the room the same three
+  hearts show over the two that came closer. Best friends get one print on pink paper with three hearts, on a pink page.
 - **Need bars** sit on the tile that fills them, so there is no separate card of rings. An active helper's floor is a
   small Ink dot on the bar (`NeedMeter.SetFloor`).
 - **The heading's chips:** the other companion's face and "0 of 3 goals" stand at the right of the tab's name. Once goals

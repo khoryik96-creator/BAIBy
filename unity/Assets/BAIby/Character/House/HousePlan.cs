@@ -32,6 +32,12 @@ namespace BAIby.Character
         // One that does not walk keeps to its bowl, so it has the ones at the sides.
         public static readonly int[] StillBowls = { 4, 3, 1, 0, 2, 5 };
 
+        // Where the others sit and watch when two have the middle to themselves.
+        public static readonly Vector2[] Audience =
+        {
+            new Vector2(572, 1342), new Vector2(1228, 1342), new Vector2(815, 925), new Vector2(1010, 925),
+        };
+
         // Where everyone is when the door opens.
         public static readonly Vector2[] Starts =
         {
@@ -47,6 +53,49 @@ namespace BAIby.Character
             new Vector2(795, 1056), new Vector2(1000, 1052), new Vector2(766, 1128), new Vector2(905, 1150), new Vector2(1042, 1124),
             new Vector2(890, 1189),
         };
+
+        // Who lies where in the bed: gives each place, in the order of InBed, the number of a pet. The large ones lie further
+        // back, and friends lie side by side: `rank` is how small one is (0 the largest), `hearts` how close two are.
+        public static int[] BedOrder(int count, System.Func<int, int> rank, System.Func<int, int, int> hearts)
+        {
+            var places = Mathf.Min(count, InBed.Length);
+            var order = new int[places];
+            var best = new int[places];
+            var least = float.MaxValue;
+            var used = new bool[count];
+            Lay(0, 0);
+            return best;
+
+            void Lay(int place, float cost)
+            {
+                if (cost >= least)
+                    return;
+                if (place == places)
+                {
+                    least = cost;
+                    System.Array.Copy(order, best, places);
+                    return;
+                }
+
+                for (var pet = 0; pet < count; pet++)
+                {
+                    if (used[pet])
+                        continue;
+                    var more = cost;
+                    for (var i = 0; i < place; i++)
+                    {
+                        // A smaller one behind a larger one, two rows worse than one.
+                        more += Mathf.Max(0, rank(order[i]) - rank(pet)) * Mathf.Max(0, InBed[place].y - InBed[i].y) / 40;
+                        more += hearts(order[i], pet) * (InBed[place] - InBed[i]).magnitude / 100;
+                    }
+
+                    used[pet] = true;
+                    order[place] = pet;
+                    Lay(place + 1, more);
+                    used[pet] = false;
+                }
+            }
+        }
 
         // Against the wall: a hamster's own home, which it shares with one more.
         public static readonly Vector2[] Habitats = { new Vector2(622, 876), new Vector2(872, 872), new Vector2(1290, 880) };

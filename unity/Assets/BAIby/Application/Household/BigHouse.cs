@@ -158,6 +158,59 @@ namespace BAIby.Application
             return new HouseOutcome(answer, cue, given, completed, unlocked);
         }
 
+        // How close the pets of the Big House are, two by two.
+        public Housemates Housemates => housemates;
+
+        // A playtest's clock for friendships: every playdate and every call counts at once, whatever the day has had.
+        public bool QuickFriends { get; set; }
+
+        private long FriendsDay => PetCareDays.DayNumber(now());
+
+        // Whether a pet can still have a playdate today.
+        public bool CanPlaydate(int slot) => QuickFriends || !housemates.HasPlayed(slot, FriendsDay);
+
+        // How many more playdates there can be today in the Big House.
+        public int PlaydatesLeft => HousePets.Count(pet => CanPlaydate(pet.Slot)) / 2;
+
+        // Those who joined in at dinner, play or nap time: the first of a day brings two of them closer. Null when nobody came
+        // closer. When it can't be saved it throws, and nothing changed.
+        public FriendStep ShareInHouse(HouseTime time, IReadOnlyList<int> slots)
+        {
+            var bond = time == HouseTime.Dinner ? HouseBond.Dinner : time == HouseTime.Play ? HouseBond.Play : HouseBond.Nap;
+            return Befriend(Today().Share(bond, slots, FriendsDay));
+        }
+
+        // Two pets of the Big House play together because the player asked them to. It is no care: nothing but their friendship
+        // changes. When it can't be saved it throws, and they have not played.
+        public FriendStep Playdate(int first, int second)
+        {
+            var here = HousePets;
+            if (!here.Any(pet => pet.Slot == first) || !here.Any(pet => pet.Slot == second))
+                throw new InvalidOperationException("Both have to be in the Big House.");
+            return Befriend(Today().Playdate(first, second, FriendsDay));
+        }
+
+        private Housemates Today() => QuickFriends ? new Housemates(housemates.Pairs, 0, null, null) : housemates;
+
+        private FriendStep Befriend((Housemates Next, FriendStep Step) change)
+        {
+            if (change.Step == null)
+                return null;
+            var before = housemates;
+            housemates = change.Next;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                housemates = before;
+                throw;
+            }
+
+            return change.Step;
+        }
+
         // The family photos the household has kept, the newest first.
         public FamilyAlbum FamilyAlbum => familyAlbum;
 
@@ -170,7 +223,9 @@ namespace BAIby.Application
             var (albumBefore, progressBefore, journeyBefore, newsBefore, streakBefore) =
                 (familyAlbum, progress, journey, pendingNews, StreakBonusWaiting);
             var today = PetCareDays.DayNumber(now());
-            var counts = familyAlbum.Photos.Count(kept => PetCareDays.DayNumber(TripClock(kept.At)) == today) < FamilyAlbum.CountedPerDay;
+            // (one of best friends was not taken by the player)
+            var counts = !photo.BestFriends && familyAlbum.Photos.Count(kept => !kept.BestFriends &&
+                PetCareDays.DayNumber(TripClock(kept.At)) == today) < FamilyAlbum.CountedPerDay;
             familyAlbum = familyAlbum.With(photo);
             if (counts)
                 NoteProgress(new[] { Deed.Photo }, 0, false);

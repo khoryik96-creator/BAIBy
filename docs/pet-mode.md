@@ -33,7 +33,8 @@ Non-goals: babies and pets in one scene (needs paired art); death, running away 
 | --- | --- |
 | Free companions | `HouseholdRules.FreeCompanions = 2`, one tunable constant, babies and pets combined |
 | Paid unlock | One non-consumable that adds extra slots. The pack size and price tier are open; +2 is recommended. |
-| The Big House | `home.bighouse` opens all 8 slots and one wide room for up to six pets (`BigHouse.Places`; no fish, and babies keep the nursery), with the household's family photos (`FamilyAlbum`: the newest 24; three a day count towards goals and stars) |
+| The Big House | `home.bighouse` opens all 8 slots and one wide room for up to six pets (`BigHouse.Places`; no fish, and babies keep the nursery), with the household's family photos (`FamilyAlbum`: the newest 24; three a day count towards goals and stars) and friendships (`Housemates`) |
+| Friends in the Big House | Two pets grow closer by a playdate the player asks for (2 points, one a day for each pet) and when the first dinner, the first game and the first nap of a day bring one pair together (1 point each). Hearts at 3, 10 and 21 points; the third makes them best friends. Friendship never fades, and gives no stars, care or Bond |
 | Physical slot range | 8, so a larger pack or free limit needs no save migration |
 | Full household on the free tier | A calm "Your home is full" card with a small "More rooms" link behind the parental gate |
 

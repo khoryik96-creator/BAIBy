@@ -2184,6 +2184,104 @@ namespace BAIby.Tests
             Assert.That(HasButton(view.gameObject, "Wake Clover"), Is.True, "whoever has no room now rests at home");
         }
 
+        // Friends in the Big House, on a fake clock: a playdate a day, and dinner, play and nap time with everyone, make two pets
+        // best friends in a few days. Their photo is kept as it happens, and hangs once it was shown.
+        [UnityTest]
+        public IEnumerator TwoPetsBecomeBestFriendsInTheBigHouse()
+        {
+            previousScene = SceneManager.GetActiveScene();
+            const string scenePath = "Assets/Scenes/Nursery";
+            yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+            nurseryScene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            Assert.That(SceneManager.SetActiveScene(nurseryScene), Is.True);
+
+            saveKey = "baiby.playmode." + Guid.NewGuid().ToString("N");
+            var clock = new DateTimeOffset(2026, 3, 2, 8, 0, 0, TimeSpan.Zero);
+            var view = NurseryStartup.StartPreview(saveKey, () => clock);
+            yield return null;
+            Adopt(view.gameObject, "Mia");
+            Tap(view.gameObject, "Home");
+            Tap(view.gameObject, "Menu Shop");
+            Tap(view.gameObject, "Shop for grown-ups");
+            PassGate(view.gameObject);
+            Tap(view.gameObject, "Rooms Shelf Tab");
+            Tap(view.gameObject, "Offer " + ProductIds.BigHouse);
+            Tap(view.gameObject, "Get it");
+            view.SendMessage("CloseOffer");
+            Tap(view.gameObject, "Close premium");
+
+            void Welcome(string species, string breed, string name)
+            {
+                Tap(view.gameObject, "Menu Home");
+                Tap(view.gameObject, "+ Adopt");
+                Tap(view.gameObject, "Adopt a pet");
+                Tap(view.gameObject, "Species " + species);
+                Tap(view.gameObject, "Rescue choose breed");
+                Tap(view.gameObject, "Breed " + breed);
+                Tap(view.gameObject, "Breed next");
+                Child<InputField>(view.gameObject, "Pet Name").text = name;
+                Tap(view.gameObject, "Adopt pet");
+                Tap(view.gameObject, "Home");
+            }
+
+            bool Says(string words) => view.GetComponentsInChildren<Text>().Any(text => text.text == words);
+            string Saved() => PlayerPrefs.GetString(saveKey + ".household");
+
+            // One alone has nobody to play with.
+            Welcome("Rabbit", "Dutch", "Clover");
+            Tap(view.gameObject, "Open the Big House");
+            Tap(view.gameObject, "Friends playdate");
+            Assert.That(Says("Clover would love a friend!"), Is.True);
+            Assert.That(IsOpen(view.gameObject, "Friends Sheet"), Is.False);
+            Tap(view.gameObject, "Home");
+            Welcome("Hamster", "Syrian golden", "Nibbles");
+            Tap(view.gameObject, "Open the Big House");
+            yield return null;
+
+            // Between two the first is picked already; the cross leaves it at that.
+            Tap(view.gameObject, "Friends playdate");
+            Assert.That(IsOpen(view.gameObject, "Friends Sheet"), Is.True);
+            Assert.That(Says("Clover and who?"), Is.True);
+            Tap(view.gameObject, "Close friends");
+            Assert.That(IsOpen(view.gameObject, "Friends Sheet"), Is.False);
+            Assert.That(Saved(), Does.Not.Contain("housemates"), "looking changes nothing");
+
+            Tap(view.gameObject, "Friends playdate");
+            Tap(view.gameObject, "Pick Nibbles");
+            Assert.That(IsOpen(view.gameObject, "Friends Sheet"), Is.False, "they are off to play");
+            Assert.That(Saved(), Does.Contain("points=\"2\""));
+            yield return new WaitForSeconds(0.5f);
+
+            // One playdate a day for each.
+            Tap(view.gameObject, "Friends playdate");
+            Assert.That(Says("All played out for today!"), Is.True);
+            Tap(view.gameObject, "Pick Nibbles");
+            Tap(view.gameObject, "Pick Clover");
+            Assert.That(Saved(), Does.Contain("points=\"2\""));
+            Tap(view.gameObject, "Close friends");
+
+            for (var day = 0; day < 8 && !Saved().Contains("friends=\"1\""); day++)
+            {
+                foreach (var call in new[] { "Dinner for all", "Play for all", "Nap time for all" })
+                    Tap(view.gameObject, call);
+                clock = clock.AddDays(1);
+                Tap(view.gameObject, "Friends playdate");
+                Tap(view.gameObject, "Pick Nibbles");
+            }
+
+            Assert.That(Saved(), Does.Contain("friends=\"1\""), "best friends in a few days, and their photo is kept");
+            Assert.That(IsOpen(view.gameObject, "Family photos"), Is.False, "it hangs once it was shown");
+            for (var waited = 0f; !Says("Best friends!") && waited < 40; waited += Time.deltaTime)
+                yield return null;
+            Assert.That(Says("Best friends!"), Is.True);
+            Assert.That(Says("Hooray!"), Is.True);
+            Tap(view.gameObject, "Keep the photo");
+            yield return new WaitForSeconds(0.8f);
+            Assert.That(IsOpen(view.gameObject, "Family photos"), Is.True);
+            Tap(view.gameObject, "Friends playdate");
+            Assert.That(IsOpen(view.gameObject, "Friends Sheet"), Is.True, "they still like to play");
+        }
+
         // Ring markers shown for active helpers.
         private static int ActiveFloors(GameObject view) =>
             view.GetComponentsInChildren<RectTransform>(true).Count(rect => rect.name == "Helper floor" && rect.gameObject.activeInHierarchy);

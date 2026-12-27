@@ -307,6 +307,11 @@
     "Pool": 4,
     "Treehouse": 5
   },
+  "HouseBond": {
+    "Dinner": 1,
+    "Play": 2,
+    "Nap": 3
+  },
   "JournalKind": {
     "Arrival": 0,
     "Milestone": 1,
