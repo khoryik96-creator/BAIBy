@@ -39,6 +39,7 @@ namespace BAIby.Presentation
             household = householdSession ?? throw new ArgumentNullException(nameof(householdSession));
             if (QuickTrips)
                 household.TripHour = TimeSpan.FromSeconds(30);
+            household.QuickFriends = QuickFriends;
             if (entitlements != null)
                 entitlements.Changed -= OnEntitlementsChanged;
             entitlements = ownedProducts;

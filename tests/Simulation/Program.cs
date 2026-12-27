@@ -31,6 +31,7 @@ if (args.Length > 0 && args[0] == "bond")
 if (args.Length > 0 && args[0] == "house")
 {
     BigHouseChecks.Run();
+    HousemateChecks.Run();
     return;
 }
 
@@ -1003,6 +1004,7 @@ NeighbourCatChecks.Run();
 PetWishChecks.Run();
 TripChecks.Run();
 BigHouseChecks.Run();
+HousemateChecks.Run();
 ShelterChecks.Run();
 PremiumShopChecks.Run();
 Console.WriteLine("Simulation and wipe geometry checks passed.");

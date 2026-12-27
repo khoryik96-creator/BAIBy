@@ -112,6 +112,7 @@ namespace BAIby.Application
         private int neighboursMet;
         private ShelterRecord shelter = ShelterRecord.Empty;
         private FamilyAlbum familyAlbum = FamilyAlbum.Empty;
+        private Housemates housemates = Housemates.Empty;
         private WishRecord wish;
         private JourneyRecord journey = JourneyRecord.Empty;
         private readonly Dictionary<int, Personality> personalities = new Dictionary<int, Personality>();
@@ -1998,6 +1999,7 @@ namespace BAIby.Application
             wantsMet.Remove(slot);
             gifts.RemoveAll(gift => gift.Slot == slot);
             trips = trips.Without(slot);
+            housemates = housemates.Without(slot);
         }
 
         // A pet that is home and awake. Its trip is moved on to now first, so care after a trip never reaches the pet before
@@ -2592,6 +2594,7 @@ namespace BAIby.Application
             neighboursMet = manifest.NeighboursMet;
             shelter = manifest.Shelter;
             familyAlbum = manifest.FamilyAlbum;
+            housemates = manifest.Housemates;
             wish = manifest.Wish;
             journey = manifest.Journey;
             trips = manifest.Trips;
@@ -2781,6 +2784,13 @@ namespace BAIby.Application
                 manifest = manifest.WithShelter(shelter);
             if (!familyAlbum.IsEmpty)
                 manifest = manifest.WithFamilyAlbum(familyAlbum);
+            var livesHere = housemates;
+            foreach (var (first, second, _) in housemates.Pairs)
+                foreach (var slot in new[] { first, second })
+                    if (!companions.Exists(c => c.Slot == slot))
+                        livesHere = livesHere.Without(slot);
+            if (!livesHere.IsEmpty)
+                manifest = manifest.WithHousemates(livesHere);
             if (wish != null && !wish.IsEmpty)
                 manifest = manifest.WithWish(wish);
             if (!journey.IsEmpty)

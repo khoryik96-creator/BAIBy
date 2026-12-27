@@ -140,6 +140,17 @@ namespace BAIby.Presentation
                 text.verticalOverflow = text.resizeTextForBestFit ? VerticalWrapMode.Truncate : VerticalWrapMode.Overflow;
         }
 
+        // Makes a line fit: smaller first, then with its end cut off.
+        private static void Shorten(Text text, int smallest, float room)
+        {
+            while (text.fontSize > smallest && TextWidth(text) > room)
+                text.fontSize--;
+            var words = text.text;
+            for (var length = words.Length - 1; length > 0 && TextWidth(text) > room; length--)
+                if (!char.IsHighSurrogate(words[length - 1]))
+                    text.text = words.Substring(0, length).TrimEnd() + "…";
+        }
+
         private static void FitText(Text text, int min, int max)
         {
             text.fontSize = max;

@@ -103,7 +103,7 @@ namespace BAIby.Presentation
                     ShowHome();
                     break;
                 case HouseholdView.BigHouse:
-                    if (!CloseHousePhoto())
+                    if (!CloseHouseFriends() && !CloseHousePhoto())
                         ShowHome();
                     break;
                 case HouseholdView.Goals:

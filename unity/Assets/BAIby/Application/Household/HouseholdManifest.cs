@@ -495,6 +495,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // How close the pets of the Big House are (Housemates). Saved once two have come closer.
+        public Housemates Housemates { get; private set; } = Housemates.Empty;
+
+        public HouseholdManifest WithHousemates(Housemates housemates)
+        {
+            var copy = Copy();
+            copy.Housemates = housemates ?? throw new ArgumentNullException(nameof(housemates));
+            return copy;
+        }
+
         // Each companion's presents (Drops), by slot, and the palette coats the household has. Saved while there are any.
         public IReadOnlyDictionary<int, DropRecord> Drops { get; private set; } = new Dictionary<int, DropRecord>();
         public IReadOnlyList<PetCoat> Palettes { get; private set; } = Array.Empty<PetCoat>();
@@ -614,6 +624,7 @@ namespace BAIby.Application
                 Wish = Wish,
                 Shelter = Shelter,
                 FamilyAlbum = FamilyAlbum,
+                Housemates = Housemates,
                 Journey = Journey,
                 Personalities = Personalities,
                 Traits = Traits,

@@ -54,6 +54,8 @@ namespace BAIby.Presentation
                 Badge(petTripButton, chip, ground);
                 Badge(petPresentsButton, presentWaits ? "New!" : null, Berry);
             }
+            else if (view == HouseholdView.BigHouse)
+                ShowFriendsBadge();
 
             UpdatePresentTimer(now);
         }

@@ -379,6 +379,8 @@ namespace BAIby.Application
                 root.Add(EncodeTrips(manifest.Trips));
             if (!manifest.FamilyAlbum.IsEmpty)
                 root.Add(EncodeAlbum(manifest.FamilyAlbum));
+            if (!manifest.Housemates.IsEmpty)
+                root.Add(EncodeHousemates(manifest.Housemates));
 
             return root.ToString(SaveOptions.DisableFormatting);
         }
@@ -1059,6 +1061,9 @@ namespace BAIby.Application
                 var pictures = root.Element("family-photos");
                 if (pictures != null)
                     manifest = manifest.WithFamilyAlbum(DecodeAlbum(pictures));
+                var housemates = root.Element("housemates");
+                if (housemates != null)
+                    manifest = manifest.WithHousemates(DecodeHousemates(housemates));
                 var rooms = root.Element("rooms");
                 if (rooms != null)
                 {
@@ -1159,6 +1164,7 @@ namespace BAIby.Application
 
         private static XElement EncodeAlbum(FamilyAlbum album) => new XElement("family-photos",
             album.Photos.Select(photo => new XElement("photo", new XAttribute("at", photo.At),
+                photo.BestFriends ? new XAttribute("friends", 1) : null,
                 photo.Pets.Select(pet => new XElement("pet", new XAttribute("name", pet.Name), new XAttribute("stage", (int)pet.Stage),
                     new XAttribute("face", (int)pet.Face), LookOf(pet.Look))))));
 
@@ -1176,7 +1182,7 @@ namespace BAIby.Application
                         var face = (PhotoFace)(OptionalInt(pet, "face") ?? 0);
                         return new PhotoPet((string)pet.Attribute("name"), LookIn(pet), (PetStage)(OptionalInt(pet, "stage") ?? -1),
                             Enum.IsDefined(typeof(PhotoFace), face) ? face : PhotoFace.Smile);
-                    })));
+                    }), OptionalInt(photo, "friends") == 1));
                 }
                 catch (ArgumentException)
                 {
@@ -1185,6 +1191,30 @@ namespace BAIby.Application
             }
 
             return new FamilyAlbum(photos);
+        }
+
+        private static XElement EncodeHousemates(Housemates mates) => new XElement("housemates", new XAttribute("day", mates.Day),
+            new XAttribute("shared", string.Join(" ", mates.Shared.Select(bond => (int)bond).OrderBy(id => id))),
+            new XAttribute("played", string.Join(" ", mates.Played.OrderBy(slot => slot))),
+            mates.Pairs.Select(pair => new XElement("pair", new XAttribute("a", pair.First), new XAttribute("b", pair.Second),
+                new XAttribute("points", pair.Points))));
+
+        // A pair that does not read begins anew; a thing to share that a newer build added is left out.
+        private static Housemates DecodeHousemates(XElement element)
+        {
+            var pairs = new List<(int, int, int)>();
+            foreach (var pair in element.Elements("pair"))
+                if (OptionalInt(pair, "a") is int first && OptionalInt(pair, "b") is int second && OptionalInt(pair, "points") is int points)
+                    pairs.Add((first, second, points));
+            return new Housemates(pairs, OptionalLong(element, "day") ?? 0,
+                Numbers("shared").Where(id => Enum.IsDefined(typeof(HouseBond), id)).Select(id => (HouseBond)id), Numbers("played"));
+
+            IEnumerable<int> Numbers(string name)
+            {
+                foreach (var part in ((string)element.Attribute(name) ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (int.TryParse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id))
+                        yield return id;
+            }
         }
 
         // Whatever does not read is left out, never the whole home: a trip is then not under way, a postcard can be found
