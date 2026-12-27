@@ -274,8 +274,8 @@ namespace BAIby.Presentation
                     page.GlideTo(HowTop - 12);
                 chances.SetActive(showChances);
                 how.SetOpen(showChances);
-                sparkles.Show("Paw sparkles", enough ? $"You have {record.Sparkles}: choose a pet or a coat!"
-                    : record.Sparkles > 0 ? $"{record.Sparkles} saved for a pet you choose" : "Save them for a pet you choose");
+                sparkles.Show("Paw sparkles", enough ? $"You have {Number(record.Sparkles)}: choose a pet or a coat!"
+                    : record.Sparkles > 0 ? $"{Number(record.Sparkles)} saved for a pet you choose" : "Save them for a pet you choose");
                 sparkles.Button.image.color = enough ? Butter : Paper;
                 page.SetHeight(showChances ? ChancesTop + ChancesHeight + 16 : HowTop + ListRow.Step);
             }

@@ -228,7 +228,7 @@ namespace BAIby.Presentation
             {
                 var left = Shelter.VisitsToHome - record.Visits;
                 guestName.text = guest == null ? "No one is staying" : guest.Name;
-                guestBreed.text = guest == null ? "Look in again tomorrow." : left == 1 ? $"{breed} · 1 more visit" : $"{breed} · {left} visits to go";
+                guestBreed.text = guest == null ? "Look in again tomorrow." : $"{breed} · {left} to go";
                 PlaceFromTop(guestName.rectTransform, 0, 0.55f, GuestHeight - RoomBottom + 8, GuestHeight - RoomBottom + 60, 30, 8);
                 PlaceFromTop(guestBreed.rectTransform, 0, 0.55f, GuestHeight - RoomBottom + 60, GuestHeight - RoomBottom + 98, 30, 8);
                 var sprite = guest == null ? null : photo(guest.Breed, guest.Coat);

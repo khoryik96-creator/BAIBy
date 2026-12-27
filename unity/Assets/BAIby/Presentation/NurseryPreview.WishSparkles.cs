@@ -132,7 +132,7 @@ namespace BAIby.Presentation
                 bool enough, Func<PetBreed, PetCoat?, PetPicture> picture)
             {
                 head.Show();
-                balance.Show("Paw", sparkles.ToString(), enough ? Butter : Paper);
+                balance.Show("Paw", Number(sparkles), enough ? Butter : Paper);
                 line.text = enough ? "Choose any pet, or the next coat of one you have." : SparkleSource;
                 page.SetHeight(cards.Show(pool, (card, tier) =>
                 {
@@ -146,7 +146,7 @@ namespace BAIby.Presentation
                     else
                     {
                         card.Show(picture(card.Breed, null), BreedName(card.Breed), Mist, false);
-                        card.Price.Show(null, "All yours", Mist, true);
+                        card.Price.Show(null, "Yours", Mist, true);
                     }
                 }));
 
@@ -155,7 +155,7 @@ namespace BAIby.Presentation
                 if (wanted is (int cost, var skin))
                 {
                     can = cost <= sparkles;
-                    getLabel.text = !can ? $"{cost - sparkles} more Paw sparkles to go"
+                    getLabel.text = !can ? $"{Number(cost - sparkles)} more Paw sparkles to go"
                         : skin.HasValue ? $"Get the {CoatName(picked.Value, skin.Value)} coat for {cost}"
                         : $"Get the {BreedName(picked.Value)} for {cost}";
                 }
