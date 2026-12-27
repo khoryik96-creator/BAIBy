@@ -533,6 +533,11 @@
     "NewTrick": 13,
     "WokeUp": 14
   },
+  "PetFood": {
+    "Everyday": 0,
+    "Special": 1,
+    "Royal": 2
+  },
   "PetGift": {
     "None": 0,
     "Feather": 1,

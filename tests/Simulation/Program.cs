@@ -995,6 +995,7 @@ PetJourneyChecks.Run();
 ProfileChecks.Run();
 PawPowerChecks.Run();
 GateChecks.Run();
+CrownChecks.Run();
 FameChecks.Run();
 ActionClockChecks.Run();
 UpgradeChecks.Run();

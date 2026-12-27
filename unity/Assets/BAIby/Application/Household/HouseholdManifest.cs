@@ -297,6 +297,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The pets' crowns and the coins they gave (CrownRecord). Saved once a pet lives here.
+        public CrownRecord Crowns { get; private set; } = CrownRecord.Empty;
+
+        public HouseholdManifest WithCrowns(CrownRecord crowns)
+        {
+            var copy = Copy();
+            copy.Crowns = crowns ?? throw new ArgumentNullException(nameof(crowns));
+            return copy;
+        }
+
         // Who came to the garden gate and the friends book (GateRecord); null until somebody has come.
         public GateRecord Gate { get; private set; }
 
@@ -638,6 +648,7 @@ namespace BAIby.Application
                 PetJourneys = PetJourneys,
                 Profiles = Profiles,
                 Hearts = Hearts,
+                Crowns = Crowns,
                 Gate = Gate,
                 Fame = Fame,
                 Show = Show,

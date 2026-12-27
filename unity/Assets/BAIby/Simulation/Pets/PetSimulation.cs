@@ -148,8 +148,8 @@ namespace BAIby.Simulation.Pets
             return (step.State, step.Cue);
         }
 
-        // One care verb. Advance to the current instant first.
-        public PetStep Care(PetState state, PetVerb verb)
+        // One care verb. Advance to the current instant first. `food` is what a cat's or dog's meal is made of.
+        public PetStep Care(PetState state, PetVerb verb, PetFood food = PetFood.Everyday)
         {
             if (state == null)
                 throw new ArgumentNullException(nameof(state));
@@ -157,7 +157,7 @@ namespace BAIby.Simulation.Pets
             {
                 if (!CanUse(state, verb))
                     throw new InvalidOperationException($"A {state.Species} has no {verb} care.");
-                return care.ApplyCare(state, verb);
+                return care.ApplyCare(state, verb, food);
             }
 
             var legacy = LegacyCare(state, verb);

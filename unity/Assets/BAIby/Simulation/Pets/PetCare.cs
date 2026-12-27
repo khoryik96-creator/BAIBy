@@ -327,8 +327,9 @@ namespace BAIby.Simulation.Pets
                 isGrown && !state.IsGrown, Reached(state, step));
         }
 
-        // One care verb, or a medicine dose when `verb` is null. Advance to the current instant first.
-        public PetStep ApplyCare(PetState state, PetVerb? verb)
+        // One care verb, or a medicine dose when `verb` is null. Advance to the current instant first. `food` is what a meal
+        // is made of, for a pet that has the choice (PetFoods).
+        public PetStep ApplyCare(PetState state, PetVerb? verb, PetFood food = PetFood.Everyday)
         {
             state = Seeded(state);
             var profile = Profile(state);
@@ -478,7 +479,8 @@ namespace BAIby.Simulation.Pets
                 (tags & CareTags.Together) != 0, (tags & CareTags.Bedtime) != 0, answered, playKind);
             var updated = state.With(meters: Meters(state, values), bond: bonded.Bond,
                 highestBond: Math.Max(state.HighestBond, bonded.Bond), liveliness: liveliness, boldness: boldness, care: record,
-                development: developed.Record, bonding: bonding, journal: journal, tricks: tricks);
+                development: developed.Record, bonding: bonding, journal: journal, tricks: tricks,
+                food: meal && record.LastReason != CareReason.MealTooFull && PetFoods.HasChoice(state.Species) ? food : (PetFood?)null);
             return new PetStep(updated, false, null, cue);
         }
 
@@ -583,7 +585,7 @@ namespace BAIby.Simulation.Pets
         }
 
         // The pet's needs fall at its species' rates, adjusted by its breed's gentle tendencies while awake. Quiet hours
-        // are the same for every breed, so no breed is harder to keep overnight either.
+        // are the same for every breed, so no breed is harder to keep overnight either. Better food keeps it full for longer.
         private BabyNeeds.NeedRates Rates(PetState state)
         {
             var profile = Profile(state);
@@ -600,7 +602,7 @@ namespace BAIby.Simulation.Pets
                 throw new InvalidOperationException($"A {state.Species} needs a {meter} meter for its care profile.");
             }
 
-            return new BabyNeeds.NeedRates(Awake(profile.FullnessMeter), Awake(profile.ComfortMeter), Awake(profile.EnergyMeter),
+            return new BabyNeeds.NeedRates(Awake(profile.FullnessMeter) * PetFoods.Hunger(state.Food), Awake(profile.ComfortMeter), Awake(profile.EnergyMeter),
                 Awake(profile.CleanlinessMeter), profile.NightFullness, profile.NightComfort, profile.NightEnergy,
                 profile.NightCleanliness, profile.RestsAlone);
         }

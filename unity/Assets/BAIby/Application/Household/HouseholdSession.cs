@@ -1808,12 +1808,14 @@ namespace BAIby.Application
 
         // Cares for a pet: time and care commit in one record write. Care that counts toward the species'
         // care day is saved in the manifest, and earned breeds unlocked by it are returned once.
-        public PetCareOutcome ApplyPetCare(int slot, PetVerb verb)
+        public PetCareOutcome ApplyPetCare(int slot, PetVerb verb) => ApplyPetCare(slot, verb, PetFood.Everyday);
+
+        private PetCareOutcome ApplyPetCare(int slot, PetVerb verb, PetFood food)
         {
             var companion = AwakePet(slot);
             var species = companion.PetState.Species;
             var before = RecordFor(species);
-            var care = companion.PetSession.ApplyCare(verb);
+            var care = companion.PetSession.ApplyCare(verb, food);
             var kind = PetCareDays.KindOf(pets.Catalog.Get(species), verb);
             // A care the pet refused (too poorly, or swatting the toy away when grumpy) counts for nothing.
             if (Refused(care.Cue))
@@ -1825,6 +1827,8 @@ namespace BAIby.Application
             if (!Refused(care.Cue))
                 NoteProgress(ProgressRules.DeedsFor(PetCareProfile.For(species).TagsFor(verb), companion.PetState.Care?.LastReason ?? CareReason.None),
                     companion.PetSession.Reached.Count, false);
+            if (kind == PetCareKind.Meal)
+                NoteMeal(slot, WasTooFull(companion.PetState, verb) ? PetFood.Everyday : food);
             SaveProgress(species, before.WithCareDays(day.Days));
             return new PetCareOutcome(care.Cue, care.BecameGrown, completed, NewlyUnlocked(species, before));
         }
@@ -1898,6 +1902,7 @@ namespace BAIby.Application
             var before = RecordFor(species);
             var grown = companion.PetSession.AdvancePreview(elapsed);
             hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
+            crowns = crowns.Later((int)Math.Round(elapsed.TotalDays));
             gate = Gate.Earlier(elapsed.TotalHours, GateSince());
             show = Show.Later((int)Math.Round(elapsed.TotalDays));
             AddPetCelebrations(slot, companion.PetSession.Reached, grown);
@@ -1969,6 +1974,8 @@ namespace BAIby.Application
             // records in memory; a newcomer starts with none of them.
             ForgetSlot(companion.Slot);
             SettleHearts();
+            if (companion.PetState != null)
+                crowns = crowns.With(companion.Slot, PetCrown.New);
             if (gifts.HasValue)
                 hearts = hearts.WithGifts(companion.Slot, gifts.Value);
             companions.Add(companion);
@@ -1994,6 +2001,7 @@ namespace BAIby.Application
             petJourneys.Remove(slot);
             profiles.Remove(slot);
             hearts = hearts.Without(slot);
+            crowns = crowns.Without(slot, now().UtcTicks);
             LeaveShow(slot);
             friends.Remove(slot);
             wantsMet.Remove(slot);
@@ -2577,6 +2585,7 @@ namespace BAIby.Application
             foreach (var pair in manifest.Profiles)
                 profiles[pair.Key] = pair.Value;
             hearts = manifest.Hearts;
+            crowns = manifest.Crowns;
             gate = manifest.Gate;
             fame = manifest.Fame;
             show = manifest.Show;
@@ -2607,6 +2616,7 @@ namespace BAIby.Application
             // A finished goodbye takes the pet's records along, as SayGoodbye does.
             foreach (var slot in leaving)
                 ForgetSlot(slot);
+            CreditCrowns();
             var active = Find(manifest.ActiveSlot);
             activeSlot = active != null && active.IsReadable ? active.Slot : FirstReadableSlot();
         }
@@ -2884,6 +2894,14 @@ namespace BAIby.Application
 
             if (!hearts.IsEmpty)
                 manifest = manifest.WithHearts(hearts);
+            foreach (var slot in crowns.Pets.Keys.ToList())
+            {
+                if (!companions.Exists(c => c.Slot == slot))
+                    crowns = crowns.Without(slot, now().UtcTicks);
+            }
+
+            if (!crowns.IsEmpty)
+                manifest = manifest.WithCrowns(crowns);
             if (gate != null && (gate.Count > 0 || gate.Friends.Count > 0))
                 manifest = manifest.WithGate(gate);
             // Every pet's best so far is kept before anything can take the pet away.
