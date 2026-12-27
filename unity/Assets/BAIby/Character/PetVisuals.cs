@@ -56,6 +56,7 @@ namespace BAIby.Character
         // Of the portrait built last.
         private Rect portraitBox = WholePicture;
         private float portraitHead = 0.5f;
+        private Vector2 portraitCrown;
         private Vector3 portraitEye;
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
@@ -785,6 +786,8 @@ namespace BAIby.Character
 
         // How wide the crown is beside the width of the whole picture, for a crown on a portrait.
         public const float CrownShare = CrownOnHead.Width;
+        // How far its middle is above the head, as a share of its own size.
+        public const float CrownRise = CrownOnHead.Above;
 
         // Whether it wears the crown it has earned; a `fresh` one comes down onto its head.
         public void SetCrown(bool worn, bool fresh = false) => crown?.Wear(worn, fresh, Time.unscaledTime);
@@ -1306,8 +1309,8 @@ namespace BAIby.Character
                 ReleaseBuildScratch();
             }
 
-            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, face, portraitBox, portraitHead, portraitEye)
-                : new Portrait(key, null, resting, large, face, WholePicture, 0.5f, Vector3.zero));
+            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, face, portraitBox, portraitHead, portraitEye, portraitCrown)
+                : new Portrait(key, null, resting, large, face, WholePicture, 0.5f, Vector3.zero, Vector2.zero));
             while (portraits.Count > CachedPortraits)
             {
                 var evicted = portraits[portraits.Count - 1];
@@ -1369,6 +1372,16 @@ namespace BAIby.Character
                     if (known.Sprite == portrait)
                         return (known.Box, known.Head, known.Eye);
             return (WholePicture, 0.5f, Vector3.zero);
+        }
+
+        // Where a crown sits on a portrait, as shares of the picture.
+        public Vector2 PortraitCrown(Sprite portrait)
+        {
+            if (portrait != null)
+                foreach (var known in portraits)
+                    if (known.Sprite == portrait)
+                        return known.Crown;
+            return Vector2.zero;
         }
 
         // Lets the portraits go, all but the ones still on screen.
@@ -1617,6 +1630,9 @@ namespace BAIby.Character
                 portraitEye = drawn && StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var eye)
                     ? new Vector3(eye.x / (width * downsample), 1 - eye.y / (height * downsample), eye.z / (width * downsample)) : Vector3.zero;
                 portraitHead = portraitEye.z > 0 ? portraitEye.x : HeadAcross(pixels, width, height, portraitBox);
+                var seat = HeadTop(pixels, width, height, resting, portraitEye.z > 0 ? portraitEye.x : -1,
+                    !resting && drawn && (key.Fur == CoatState.Neat || drawnFur) ? EyesOf(key, pose) : null);
+                portraitCrown = new Vector2(seat.x / width + .5f, seat.y / height);
             }
 
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
@@ -1887,8 +1903,8 @@ namespace BAIby.Character
             return count == 0 ? 0.5f : (sum / (float)count + 0.5f) / width;
         }
 
-        // The top of the head of a room pose, in pixels from the middle of its bottom edge: between the eyes where they are
-        // known, over a fish's eye (`eye`, as a share of the width), else over the top third's middle. Lying down, every pet's
+        // Where a crown sits on a drawing, in pixels from the middle of its bottom edge: between the ears, above the eyes where
+        // they are known, over a fish's eye (`eye`, as a share of the width), else over the top third's middle. Lying down, every pet's
         // head is at the left of its drawing.
         private static Vector2 HeadTop(byte[] pixels, int width, int height, bool resting, float eye, PetEyes.Box[] eyes)
         {
@@ -1899,14 +1915,20 @@ namespace BAIby.Character
                 : resting ? box.xMin + box.width * .26f
                 : eyes != null && eyes.Length >= 2 ? (eyes[0].Left + eyes[0].Right + eyes[1].Left + eyes[1].Right) / 4f / width
                 : HeadAcross(pixels, width, height, box);
-            float reach = box.width * (eye >= 0 ? .05f : resting ? .17f : .2f);
-            int channels = AppearanceRecolor.Channels;
+            // Not the highest point, which is the tip of an ear: the middle one of the columns the crown stands on.
+            float reach = box.width * .05f;
             int from = Mathf.Max(0, Mathf.RoundToInt((across - reach) * width)), to = Mathf.Min(width - 1, Mathf.RoundToInt((across + reach) * width));
-            for (int y = Mathf.Min(height, Mathf.RoundToInt(box.yMax * height)) - 1; y >= 0; y--)
-                for (int x = from; x <= to; x++)
-                    if (pixels[(y * width + x) * channels + 3] > 100)
-                        return new Vector2((across - .5f) * width, y + 1);
-            return new Vector2((across - .5f) * width, box.yMax * height);
+            var tops = new List<int>();
+            for (int x = from; x <= to; x++)
+            {
+                int y = Mathf.Min(height, Mathf.RoundToInt(box.yMax * height)) - 1;
+                while (y >= 0 && pixels[(y * width + x) * AppearanceRecolor.Channels + 3] <= 100)
+                    y--;
+                tops.Add(y + 1);
+            }
+
+            tops.Sort();
+            return new Vector2((across - .5f) * width, tops.Count == 0 ? box.yMax * height : tops[tops.Count / 2]);
         }
 
         private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
@@ -3745,8 +3767,9 @@ namespace BAIby.Character
 
         private readonly struct Portrait
         {
-            public Portrait(Look key, Sprite sprite, bool resting, bool large, PetEyes.Face? face, Rect box, float head, Vector3 eye)
+            public Portrait(Look key, Sprite sprite, bool resting, bool large, PetEyes.Face? face, Rect box, float head, Vector3 eye, Vector2 crown)
             {
+                Crown = crown;
                 Face = face;
                 Key = key;
                 Sprite = sprite;
@@ -3767,6 +3790,7 @@ namespace BAIby.Character
             public Rect Box { get; }
             public float Head { get; }
             public Vector3 Eye { get; }
+            public Vector2 Crown { get; }
         }
     }
 }

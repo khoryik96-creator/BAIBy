@@ -5,7 +5,7 @@
     python3 tools/pets/crown_spots.py --check    fails when a look in the catalogs has no line, or the wrong number of frames
 
 Run it again after new motion art arrives. The file: for each look, its key "cat|Breed/Coat|Stage|Fur" (one length byte, then
-ASCII), a frame count byte, then two bytes a frame: x / 2 and y in cell pixels from the top left, the top of the head.
+ASCII), a frame count byte, then two bytes a frame: x / 2 and y in cell pixels from the top left, the head between the ears.
 0 0 is a pose with no clear top of the head (on its back, a shake, curled up): no crown is drawn.
 """
 import json
@@ -25,6 +25,18 @@ SHEETS = {'cat': (('file', 6, 44), ('actionFile', 3, 9), ('momentFile', 4, 16)),
 BARE = {'cat': {61, 62, 68}, 'dog': {13, 14, 30, 31}}
 # How far back from the nose the head reaches, and how far below its highest point still counts as its top (both ears).
 HEAD, TOP = 72, 26
+# Half the width the crown sits on. One big ear in profile is no seat: it goes down to where the head is BROAD (a little
+# above, RISE), at most DEEP below the ear tips.
+SEAT, BROAD, RISE, DEEP = 7, 58, 10, 46
+
+
+def run(row, x):
+    """How wide the drawing is at x, without a gap."""
+    if not row[x]:
+        return 0
+    gaps = np.where(~row)[0]
+    before, after = gaps[gaps < x], gaps[gaps > x]
+    return (after[0] if len(after) else len(row)) - (before[-1] if len(before) else -1) - 1
 
 
 def spot(cell):
@@ -35,8 +47,13 @@ def spot(cell):
     right = columns.max()
     left = max(columns.min(), right - HEAD)
     tops = np.array([np.argmax(solid[:, x]) if solid[:, x].any() else TALL for x in range(left, right + 1)])
-    ears = np.where(tops <= tops.min() + TOP)[0] + left
-    return int(ears.min() + ears.max()) // 4, int(tops.min())
+    ears = np.where(tops <= tops.min() + TOP)[0]
+    middle = (ears.min() + ears.max()) // 2
+    # It sits on the head between the ears, not on their tips.
+    y = int(np.median(tops[max(0, middle - SEAT):middle + SEAT + 1]))
+    x, lowest = middle + left, int(tops.min()) + DEEP
+    broad = next((row for row in range(y, min(TALL, lowest + RISE)) if run(solid[row], x) >= BROAD), lowest + RISE)
+    return x // 2, min(max(y, broad - RISE), lowest)
 
 
 def look(job):

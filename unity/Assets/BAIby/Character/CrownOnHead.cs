@@ -9,8 +9,8 @@ namespace BAIby.Character
     {
         // How wide the crown is, as a share of the front drawing's width, and how far its middle is above the head's top, as
         // a share of its own size (so its rim sits down in the fur).
-        public const float Width = .17f;
-        private const float Above = .28f;
+        public const float Width = .25f;
+        public const float Above = .28f;
         // A new crown comes down from above and settles.
         private const float LandTime = .9f;
 

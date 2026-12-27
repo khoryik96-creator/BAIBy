@@ -78,7 +78,7 @@ namespace BAIby.Presentation
 
         // Whether a tap on Feed offers a choice: a cat or dog that would eat, with stars for a better bowl.
         private bool OffersFood(PetState state) => state != null && PetFoods.HasChoice(state.Species) && household.CanAfford(PetFood.Special) &&
-            !IsPoorly(state) && state.Care?.Mood != CareMood.Upset && !household.IsResting(petSlot) && !household.IsTooFull(petSlot);
+            !household.IsResting(petSlot) && !household.IsTooFull(petSlot);
 
         private void OpenFood()
         {
@@ -190,7 +190,7 @@ namespace BAIby.Presentation
             var state = FindCompanion(slot)?.PetState;
             if (state == null)
                 return;
-            crownMoment ??= new CrownMoment(safeArea, CloseCrownMoment);
+            crownMoment ??= new CrownMoment(this, safeArea, CloseCrownMoment);
             crownMoment.Show(slot, state.Name, PictureOf(PetPortrait(state)));
             Sfx("levelup");
         }
@@ -243,16 +243,18 @@ namespace BAIby.Presentation
         }
 
         // A crown on a pet's picture that stands with its feet at a point of the crown's anchor, and is this large.
-        private static void CrownOn(Image crown, PetPicture pet, Vector2 feet, Vector2 fit)
+        private void CrownOn(Image crown, PetPicture pet, Vector2 feet, Vector2 fit)
         {
             crown.enabled = pet.Sprite != null && pet.Box.width > 0 && crown.sprite != null;
             if (!crown.enabled)
                 return;
-            var size = fit.x / pet.Box.width * PetVisuals.CrownShare;
+            var whole = new Vector2(fit.x / pet.Box.width, fit.y / pet.Box.height);
+            var seat = petStage.PortraitCrown(pet.Sprite);
+            var size = whole.x * PetVisuals.CrownShare;
             var rect = crown.rectTransform;
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = Vector2.one * size;
-            rect.anchoredPosition = feet + new Vector2((pet.Head - 0.5f) * fit.x, fit.y + size * 0.28f);
+            rect.anchoredPosition = feet + new Vector2((seat.x - pet.Box.center.x) * whole.x, (seat.y - pet.Box.yMin) * whole.y + size * PetVisuals.CrownRise);
         }
 
         // The three bowls: what each is good for, and its price.
@@ -299,8 +301,8 @@ namespace BAIby.Presentation
                     FitText(name, 24, 33);
                     var good = Label("Bowl Good", card, food == PetFood.Royal ? "Full 2x longer" : food == PetFood.Special ? "Full 1.5x longer" : "A good meal",
                         25, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
-                    PlaceFromTop(good.rectTransform, 0, 1, 168, 204, 8, 8);
-                    FitText(good, 20, 25);
+                    PlaceFromTop(good.rectTransform, 0, 1, 168, 204, 12, 12);
+                    FitText(good, 17, 25);
                     var crown = Box("Bowl Crown", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                     PlaceFromTop(crown, 0, 1, CrownRow, CrownRow + 40);
                     bowl.Crown = crown.gameObject;
@@ -572,6 +574,7 @@ namespace BAIby.Presentation
             private readonly Image crown;
             private readonly Button done;
             private readonly RectTransform gift;
+            private readonly NurseryPreview game;
             private Vector2 crownRest;
             private float shownAt;
             private bool landed;
@@ -579,8 +582,9 @@ namespace BAIby.Presentation
             public int Slot { get; private set; }
             public bool Shown => root.gameObject.activeSelf;
 
-            public CrownMoment(RectTransform safeArea, Action close)
+            public CrownMoment(NurseryPreview game, RectTransform safeArea, Action close)
             {
+                this.game = game;
                 root = Box("Crown Moment", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 Surface(Box("Sky", root, Vector2.zero, Vector2.one, new Vector2(-800, -800), new Vector2(800, 800)), Butter).raycastTarget = true;
                 rays = Box("Rays", root, new Vector2(0.5f, 0.58f), new Vector2(0.5f, 0.58f), new Vector2(-1500, -1500), new Vector2(1500, 1500));
@@ -618,7 +622,7 @@ namespace BAIby.Presentation
                 title.text = name + " earned a crown!";
                 var feet = new Vector2(0, -PetTop - PetHeight);
                 picture.Stand(pet, feet, 460, PetHeight);
-                CrownOn(crown, picture, feet, picture.Fit(460, PetHeight));
+                game.CrownOn(crown, picture, feet, picture.Fit(460, PetHeight));
                 crownRest = crown.rectTransform.anchoredPosition;
                 shownAt = Time.unscaledTime;
                 landed = false;

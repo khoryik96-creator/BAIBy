@@ -1041,7 +1041,7 @@ namespace BAIby.Presentation
                     if (one.Crown.gameObject.activeSelf)
                     {
                         var picture = game.PictureOf(sprite);
-                        CrownOn(one.Crown, picture, new Vector2((picture.Box.center.x - 0.5f) * size.x * scale, Floor + picture.Box.yMin * size.y * scale),
+                        game.CrownOn(one.Crown, picture, new Vector2((picture.Box.center.x - 0.5f) * size.x * scale, Floor + picture.Box.yMin * size.y * scale),
                             Vector2.Scale(size * scale, picture.Box.size));
                     }
                 }
