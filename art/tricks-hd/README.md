@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Ginger Shorthair kitten and cream mixed breed puppy](GingerKittenCreamPuppy.png) · Animated PNG, all six tricks
+
+![Young, neat coats performing all six tricks](GingerKittenCreamPuppy.png)
+
 [Brown Mixed Puppy](BrownMixedPuppy.mp4)
 
 ![HD portraits and new trick poses](Tricks102.jpg)
@@ -126,10 +130,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 102 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 104 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Ginger Shorthair Kitten | DomesticShorthair/Ginger | 12.9 MiB |
+| Cream Mixed Puppy | MixedBreed/Cream | 11.6 MiB |
 | Brown Mixed Puppy | MixedBreed/Brown | 14.0 MiB |
 | Cream Shorthair Kitten | DomesticShorthair/Cream | 14.4 MiB |
 | Black Shorthair Kitten | DomesticShorthair/Black | 14.0 MiB |
