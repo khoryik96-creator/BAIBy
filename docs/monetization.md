@@ -151,6 +151,7 @@ What shipped, and where it differs from the plan above:
 - **Paw Power and hearts are never sold** ([paw-power.md](paw-power.md)): nothing bought raises a pet's number, fills the heart jar faster or draws its birth gifts again.
 - **Nothing at the garden gate is sold** ([garden-gate.md](garden-gate.md)): no visitor, no treat, no shiny coat and no better chance of one.
 - **Nothing in Home Fame or the Ribbon Show is sold** ([home-fame.md](home-fame.md), [ribbon-show.md](ribbon-show.md)): no title, no points, no second performance and no ribbon.
+- **Crowns and crown coins are never sold** ([crowns.md](crowns.md)): better food costs stars, only meals from the player's hand count, and the auto feeder brings no crown closer.
 - **Earned rarity.** Rare looks come only from hands-on milestones and are never sold: First Steps booties, storybook pajamas after 10 stories, a "best friends" coat.
 - **Wording.** Store copy says "special" or "collector", not "rare". No rarity tiers, glow or comparison.
 - **Seasonal.** Each season has one free item earned through an in-season care activity and an optional paid pack. Both return every year and say so ("Back every winter"). Once owned, usable all year. No countdowns, "last chance" or stock limits.
