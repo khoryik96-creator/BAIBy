@@ -1613,7 +1613,7 @@ namespace BAIby.Character
                 // (a fish shows one eye in both its poses: its crown goes above that)
                 var eye = StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(),
                     PetLayout.PoseName(key.Stage, false)), out var fish) ? fish.x / (width * downsample) : -1;
-                var at = HeadTop(pixels, width, height, resting, eye, resting ? null : faceEyes) / PixelsPerUnit;
+                var at = HeadTop(pixels, width, height, downsample, resting, eye, resting ? null : faceEyes) / PixelsPerUnit;
                 if (resting)
                     restTop = at;
                 else
@@ -1630,7 +1630,7 @@ namespace BAIby.Character
                 portraitEye = drawn && StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var eye)
                     ? new Vector3(eye.x / (width * downsample), 1 - eye.y / (height * downsample), eye.z / (width * downsample)) : Vector3.zero;
                 portraitHead = portraitEye.z > 0 ? portraitEye.x : HeadAcross(pixels, width, height, portraitBox);
-                var seat = HeadTop(pixels, width, height, resting, portraitEye.z > 0 ? portraitEye.x : -1,
+                var seat = HeadTop(pixels, width, height, downsample, resting, portraitEye.z > 0 ? portraitEye.x : -1,
                     !resting && drawn && (key.Fur == CoatState.Neat || drawnFur) ? EyesOf(key, pose) : null);
                 portraitCrown = new Vector2(seat.x / width + .5f, seat.y / height);
             }
@@ -1905,15 +1905,15 @@ namespace BAIby.Character
 
         // Where a crown sits on a drawing, in pixels from the middle of its bottom edge: between the ears, above the eyes where
         // they are known, over a fish's eye (`eye`, as a share of the width), else over the top third's middle. Lying down, every pet's
-        // head is at the left of its drawing.
-        private static Vector2 HeadTop(byte[] pixels, int width, int height, bool resting, float eye, PetEyes.Box[] eyes)
+        // head is at the left of its drawing. The eyes are places on the whole drawing, and a portrait is painted smaller (`downsample`).
+        private static Vector2 HeadTop(byte[] pixels, int width, int height, int downsample, bool resting, float eye, PetEyes.Box[] eyes)
         {
             var box = DrawnBox(pixels, width, height);
             if (box.width <= 0)
                 return new Vector2(0, height);
             float across = eye >= 0 ? eye
                 : resting ? box.xMin + box.width * .26f
-                : eyes != null && eyes.Length >= 2 ? (eyes[0].Left + eyes[0].Right + eyes[1].Left + eyes[1].Right) / 4f / width
+                : eyes != null && eyes.Length >= 2 ? (eyes[0].Left + eyes[0].Right + eyes[1].Left + eyes[1].Right) / 4f / (width * downsample)
                 : HeadAcross(pixels, width, height, box);
             // Not the highest point, which is the tip of an ear: the middle one of the columns the crown stands on.
             float reach = box.width * .05f;
