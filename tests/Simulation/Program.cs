@@ -996,6 +996,7 @@ ProfileChecks.Run();
 PawPowerChecks.Run();
 GateChecks.Run();
 CrownChecks.Run();
+FamilyChecks.Run();
 FameChecks.Run();
 ActionClockChecks.Run();
 UpgradeChecks.Run();

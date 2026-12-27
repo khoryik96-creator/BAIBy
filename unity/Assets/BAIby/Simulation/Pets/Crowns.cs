@@ -129,6 +129,10 @@ namespace BAIby.Simulation.Pets
         public CrownRecord Collect(long now) =>
             new CrownRecord(Coins + Waiting(now), pets.ToDictionary(pair => pair.Key, pair => pair.Value.Taken(now)));
 
+        // Coins spent, or given.
+        public CrownRecord Paid(int coins) => new CrownRecord(Coins - Math.Max(0, coins), pets);
+        public CrownRecord Given(int coins) => new CrownRecord(Coins + Math.Max(0, coins), pets);
+
         // The pet that lived there has gone: the coins it gave stay the household's.
         public CrownRecord Without(int slot, long now)
         {
