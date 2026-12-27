@@ -2061,7 +2061,8 @@ namespace BAIby.Application
                 throw new InvalidOperationException("This home was saved by a newer version of BAIby. Update the game to choose who rests.");
             StayingIn(restSlot);
 
-            // Commit the awake time first. If this write fails nothing has moved.
+            // Commit the awake time first, and the hearts earned in it. If this write fails nothing has moved.
+            SettleHearts();
             if (resting.IsReadable)
                 Refresh(resting);
 
@@ -2194,7 +2195,11 @@ namespace BAIby.Application
             var added = false;
             Exception failure = null;
             var shownSlot = Active?.Slot ?? 0;
+            var earned = hearts.Hours;
             SettleHearts();
+            // The jar is written with the pets' needs: filled again after a relaunch, from needs that have dropped since, it
+            // would hold less.
+            var filled = hearts.Hours > earned;
             try
             {
                 SettleTrip();
@@ -2238,7 +2243,7 @@ namespace BAIby.Application
             if (failure != null && activeOnScreen && shownSlot != 0)
                 added |= AddCelebrations(shownSlot, shown);
 
-            if (added)
+            if (added || filled)
             {
                 try
                 {
@@ -2550,6 +2555,9 @@ namespace BAIby.Application
                 wantsMet[pair.Key] = pair.Value;
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
+            // A finished goodbye takes the pet's records along, as SayGoodbye does.
+            foreach (var slot in leaving)
+                ForgetSlot(slot);
             var active = Find(manifest.ActiveSlot);
             activeSlot = active != null && active.IsReadable ? active.Slot : FirstReadableSlot();
         }

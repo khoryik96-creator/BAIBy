@@ -19,6 +19,7 @@ static class PawPowerChecks
         CheckNumber();
         CheckJar();
         CheckHousehold();
+        CheckEarned();
         CheckSave();
         CheckPace();
         Console.WriteLine("Paw Power checks passed.");
@@ -143,6 +144,42 @@ static class PawPowerChecks
         Ensure(reopened.Hearts == worth && !reopened.HeartJar.Jar.ContainsKey(pip), "what it put in the jar stays");
         now = now.AddMinutes(1);
         Ensure(reopened.PawOf(reopened.AdoptPet("Tig", Ginger).Slot).Level == 1, "a new pet in its room starts at level 1");
+    }
+
+    // What was earned stays earned: through a relaunch, and when another pet wakes in its place.
+    private static void CheckEarned()
+    {
+        var now = Start;
+        var store = new MemoryHouseholdStore();
+        HouseholdSession Open(params string[] owned) => new HouseholdSession(
+            new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12)),
+            new PetSimulation(), store, () => now, new FakeEntitlements(owned));
+        var home = Open(ProductIds.HomeRooms2);
+        var pets = new[] { "Pip", "Nut", "Bo" }.Select(name => home.AdoptPet(name, name == "Nut" ? Hamster : Ginger).Slot).ToArray();
+        for (var minutes = 0; minutes < 5 * 60; minutes += 20)
+        {
+            now = now.AddMinutes(20);
+            home.AdvanceAll();
+        }
+
+        var earned = home.HeartJar.InJar;
+        var again = Open(ProductIds.HomeRooms2).HeartJar.InJar;
+        Ensure(earned > 0 && again == earned, $"a relaunch keeps the hearts as they were earned: {again}, not {earned}");
+        var writes = store.ManifestWrites;
+        home.AdvanceAll();
+        Ensure(store.ManifestWrites == writes, "nothing is written when nothing was earned");
+
+        // With one room fewer the last one rests. The hours before a swap belong to the pets that were awake for them.
+        home = Open();
+        var resting = pets.Single(home.IsResting);
+        var swapped = pets.First(slot => slot != resting);
+        home.AdvanceAll();
+        now = now.AddHours(2);
+        var before = home.HeartJar.Jar;
+        home.SwapResting(resting, swapped);
+        var after = home.HeartJar.Jar;
+        Ensure(pets.All(slot => Math.Abs((after.TryGetValue(slot, out var has) ? has : 0) - (before.TryGetValue(slot, out var had) ? had : 0)) < 1e-6),
+            "a swap moves no hearts from one pet to another");
     }
 
     private static void CheckSave()
