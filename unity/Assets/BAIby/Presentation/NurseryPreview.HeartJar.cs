@@ -25,7 +25,8 @@ namespace BAIby.Presentation
         private void OfferHearts()
         {
             if (household == null || HeartsCardShown || road?.Shown == true || unlockCard?.Shown == true ||
-                RoomSlot() < 0 && view != HouseholdView.Home || view == HouseholdView.PetRoom && petPanel != PetPanel.Care ||
+                RoomSlot() < 0 && view != HouseholdView.Home || view == HouseholdView.PetRoom && petPanel != PetPanel.Care && petPanel != PetPanel.Moment ||
+                view == HouseholdView.Nursery && activePanel != NurseryPanel.Care && activePanel != NurseryPanel.Moment ||
                 heartsOffered.HasValue && Math.Abs((household.Now - heartsOffered.Value).TotalHours) < HeartsWorthTelling ||
                 household.HeartJar.Hours < HeartsWorthTelling)
                 return;

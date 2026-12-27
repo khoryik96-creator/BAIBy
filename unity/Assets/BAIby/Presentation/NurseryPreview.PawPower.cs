@@ -17,6 +17,8 @@ namespace BAIby.Presentation
         private Text pawChipLabel;
         private Image pawChipDot;
         private PawPanel pawPanel;
+        // Where its sheet goes back to: a little moment still waiting for its answer when the hearts came first.
+        private PetPanel pawBack;
 
         private static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 
@@ -53,12 +55,13 @@ namespace BAIby.Presentation
         }
 
         private void BuildPawPanel() =>
-            pawPanel = new PawPanel(Tray("Paw Power Panel", false, PawPanel.Height), () => ShowPetPanel(PetPanel.Care), RaisePaw);
+            pawPanel = new PawPanel(Tray("Paw Power Panel", false, PawPanel.Height), () => ShowPetPanel(pawBack), RaisePaw);
 
         private void OpenPawPower()
         {
             if (household?.PawOf(petSlot) == null)
                 return;
+            pawBack = petPanel == PetPanel.Moment && shownEvent != null ? PetPanel.Moment : PetPanel.Care;
             ShowPetPanel(PetPanel.Power);
             pawPanel.Close.Select();
         }

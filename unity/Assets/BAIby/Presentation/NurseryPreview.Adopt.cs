@@ -367,7 +367,6 @@ namespace BAIby.Presentation
             {
                 UpdateHouseholdChips(petPanel == PetPanel.Care || petPanel == PetPanel.Bag || petPanel == PetPanel.Presents ||
                     petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit || petPanel == PetPanel.Power);
-                PaintPawChip();
                 LayoutTopStack();
             }
         }

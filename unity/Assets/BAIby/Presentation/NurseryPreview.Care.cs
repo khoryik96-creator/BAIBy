@@ -244,6 +244,7 @@ namespace BAIby.Presentation
             if (headerCard == null)
                 return;
 
+            PaintPawChip();
             var room = homeChip.gameObject.activeSelf;
             var starsShown = starPill != null && starPill.gameObject.activeSelf;
             var starsWidth = StarPillWidth;
