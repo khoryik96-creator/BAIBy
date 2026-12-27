@@ -23,6 +23,9 @@ namespace BAIby.Presentation
 
         private static string KidWord(PetBreed breed) => PetIds.SpeciesOf(breed) == Species.Dog ? "puppy" : "kitten";
 
+        // The nest with somebody under the blanket: a kitten's ears stand up, a puppy's hang down.
+        private static string NestArt(PetBreed breed) => PetIds.SpeciesOf(breed) == Species.Dog ? "NestPup" : "NestFull";
+
         private static string Brief(string name, int most = 11) => name.Length <= most ? name : name.Substring(0, most - 1).TrimEnd() + "…";
 
         private void BuildFamilies() =>
@@ -58,7 +61,7 @@ namespace BAIby.Presentation
             else if (!babyTold && !HeartsCardShown && !CrownMomentShown && !MeetCardShown && ReminderFits && reminderHintSince < 0 && RoomSlot() >= 0)
             {
                 babyTold = true;
-                ShowTopHint($"Your {KidWord(household.Nest.Baby.Breed)} is here!", "NestFull", 8, ShowFamily);
+                ShowTopHint($"Your {KidWord(household.Nest.Baby.Breed)} is here!", NestArt(household.Nest.Baby.Breed), 8, ShowFamily);
                 UpdateHomeDot();
             }
         }
@@ -163,6 +166,7 @@ namespace BAIby.Presentation
             private readonly NurseryPreview game;
             private readonly Button button;
             private readonly RectTransform art;
+            private readonly Image picture;
             private readonly Text title;
             private readonly Text detail;
             private readonly RectTransform go;
@@ -175,7 +179,8 @@ namespace BAIby.Presentation
                 SoftShapes.Radius(button.image, Px(22));
                 button.GetComponentInChildren<Text>().text = string.Empty;
                 var root = (RectTransform)button.transform;
-                art = ArtAt("Nest Art", root, "NestFull", new Vector2(0, 0.5f), new Vector2(74, 1), 104).rectTransform;
+                picture = ArtAt("Nest Art", root, "NestFull", new Vector2(0, 0.5f), new Vector2(74, 1), 104);
+                art = picture.rectTransform;
                 art.pivot = new Vector2(0.5f, 0);
                 art.anchoredPosition = new Vector2(74, -51);
                 title = Label("Nest Title", root, "", 36, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -201,6 +206,7 @@ namespace BAIby.Presentation
                     return false;
                 var here = home.BabyIsHere;
                 var kid = KidWord(nest.Baby.Breed);
+                SetArt(picture, NestArt(nest.Baby.Breed));
                 title.text = here ? $"Your {kid} is here!" : $"A {kid} is on its way!";
                 detail.text = here ? "Who is under the blanket?" : "Here in " + ActionClock.Countdown(home.BabyComesAt.Value - home.Now);
                 button.image.color = here ? Honey : Blush;
@@ -502,7 +508,7 @@ namespace BAIby.Presentation
                 }
 
                 nest.gameObject.SetActive(!naming);
-                SetArt(nestArt, mode == Mode.Choose ? "Nest" : "NestFull");
+                SetArt(nestArt, mode == Mode.Choose ? "Nest" : NestArt(its.Baby.Breed));
                 heart.gameObject.SetActive(mode == Mode.Nest || she != null && he != null);
                 baby.gameObject.SetActive(naming);
                 if (naming)

@@ -36,6 +36,9 @@ namespace BAIby.Simulation
         public string Text { get; }
         // A pet coming home from a trip (docs/pet-trips.md), which is no moment of the routine.
         public bool IsTrip { get; private set; }
+        // A kitten or a puppy that has come (docs/families.md), which is no moment either.
+        public bool IsBaby { get; private set; }
+        public bool IsNews => IsTrip || IsBaby;
 
         public Reminder(DateTimeOffset at, CareMoment moment, string text)
         {
@@ -46,6 +49,10 @@ namespace BAIby.Simulation
 
         public static Reminder HomeAgain(DateTimeOffset at, string name) =>
             new Reminder(at, CareMoment.Afternoon, $"{name} is home with a full bag") { IsTrip = true };
+
+        // `kind`: "kitten" or "puppy".
+        public static Reminder BabyIsHere(DateTimeOffset at, string kind) =>
+            new Reminder(at, CareMoment.Morning, $"Your {kind} is here! Who is under the blanket?") { IsBaby = true };
     }
 
     // Plans the household's opt-in reminders (docs/care-and-growth.md, Notifications). Local and off by default; the
@@ -58,9 +65,11 @@ namespace BAIby.Simulation
         public const int MaxPerDay = 2;
         public static readonly TimeSpan Horizon = TimeSpan.FromHours(48);
         public static readonly TimeSpan AfterOpen = TimeSpan.FromMinutes(30);
-        // A trip that comes home outside these local hours (the clock's time zone moved) tells nobody.
+        // A trip that comes home outside these local hours (the clock's time zone moved) tells nobody. A baby waits to be met,
+        // so its note waits for the morning.
         private static readonly TimeSpan HomeFrom = TimeSpan.FromHours(7);
         private static readonly TimeSpan HomeUntil = TimeSpan.FromHours(20);
+        private static readonly TimeSpan InTheMorning = TimeSpan.FromHours(8);
 
         // Moments a player can pick, in the order Grown-ups lists them.
         public static readonly IReadOnlyList<CareMoment> Choices =
@@ -70,10 +79,18 @@ namespace BAIby.Simulation
         public static readonly IReadOnlyList<string> BannedWords =
             new[] { "crying", "cries", "sick", "lonely", "forgot", "hungry", "sad", "miss", "hurry", "neglect", "starv" };
 
-        // `home`: a pet coming home from a trip, when a grown-up asked for that note. It counts as one of the day's two, and
-        // comes first.
+        // When a baby that comes at this local time is told: then, or the next morning when that is in the evening or at night.
+        public static DateTimeOffset BabyNoteAt(DateTimeOffset comes)
+        {
+            var time = comes.TimeOfDay;
+            return time >= HomeFrom && time <= HomeUntil ? comes
+                : new DateTimeOffset(comes.Date + InTheMorning, comes.Offset).AddDays(time > HomeUntil ? 1 : 0);
+        }
+
+        // `home`: a pet coming home from a trip, and `baby`: a kitten or puppy on its way, when a grown-up asked for that note.
+        // Each counts as one of the day's two, and comes first.
         public static IReadOnlyList<Reminder> Plan(DateTimeOffset now, IReadOnlyList<ReminderCompanion> companions,
-            IReadOnlyCollection<CareMoment> picked, Reminder home = null)
+            IReadOnlyCollection<CareMoment> picked, Reminder home = null, Reminder baby = null)
         {
             if (companions == null)
                 throw new ArgumentNullException(nameof(companions));
@@ -85,7 +102,9 @@ namespace BAIby.Simulation
             var end = now + Horizon;
             if (home != null && (home.At <= now || home.At > end || home.At.TimeOfDay < HomeFrom || home.At.TimeOfDay > HomeUntil))
                 home = null;
-            if (moments.Count == 0 && home == null || companions.Count == 0)
+            if (baby != null && (baby.At <= now || baby.At > end || companions.Count > 0 && companions.All(c => c.Care.IsAwayAt(baby.At))))
+                baby = null;
+            if (moments.Count == 0 && home == null && baby == null || companions.Count == 0)
                 return Array.Empty<Reminder>();
 
             // (local date of the first companion's calendar, moment) -> earliest instant and the companions it names.
@@ -148,9 +167,11 @@ namespace BAIby.Simulation
                 .ToList();
             if (home != null)
                 reminders.Add(home);
+            if (baby != null)
+                reminders.Add(baby);
             // At most two a day, whatever mix of calendars the household keeps.
             return reminders
-                .OrderByDescending(r => r.IsTrip)
+                .OrderByDescending(r => r.IsNews)
                 .ThenBy(r => r.At)
                 .GroupBy(r => r.At.ToOffset(companions[0].Care.Offset).Date)
                 .SelectMany(g => g.Take(MaxPerDay))

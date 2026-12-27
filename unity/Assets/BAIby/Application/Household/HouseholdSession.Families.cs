@@ -39,6 +39,7 @@ namespace BAIby.Application
     public sealed partial class HouseholdSession
     {
         private FamilyRecord families = FamilyRecord.Empty;
+        private bool babyReminder;
 
         // The baby on its way, or null.
         public Nest Nest => families.Nest;
@@ -56,6 +57,28 @@ namespace BAIby.Application
 
         // It is here, and a room is free for it.
         public bool CanWelcomeBaby => BabyIsHere && companions.Count < Capacity && FindFreeSlot(FirstPetSlot) != 0;
+
+        // Whether a grown-up asked for a note when a kitten or a puppy is here (Grown-ups, behind the parental gate): off by default.
+        public bool BabyReminder => babyReminder;
+
+        public void SetBabyReminder(bool on)
+        {
+            if (on == babyReminder)
+                return;
+            babyReminder = on;
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                babyReminder = !on;
+                throw;
+            }
+        }
+
+        private Reminder BabyNote() => Nest == null ? null
+            : Reminder.BabyIsHere(ReminderPlanner.BabyNoteAt(BabyComesAt.Value), PetIds.SpeciesOf(Nest.Baby.Breed) == Species.Dog ? "puppy" : "kitten");
 
         // Whose baby a pet is; null for one that was adopted.
         public Parents ParentsOf(int slot) => families.ParentsOf(slot);

@@ -1599,10 +1599,10 @@ namespace BAIby.Application
         // The reminders the household's picked moments ask for from now: every readable, awake companion with a care
         // record (resting ones are paused), planned 48 hours ahead (ReminderPlanner). From the moment a pet sets off on a trip
         // it is planned for as it will be when it is home, and its coming home is a reminder of its own when a grown-up asked
-        // for one.
+        // for one. So is a baby's coming, until it is welcome.
         public IReadOnlyList<Reminder> PlanReminders(DateTimeOffset now)
         {
-            if (reminderMoments.Count == 0 && !tripReminder)
+            if (reminderMoments.Count == 0 && !tripReminder && !babyReminder)
                 return Array.Empty<Reminder>();
             var trip = trips.Current;
             var home = HomeAgain();
@@ -1619,7 +1619,8 @@ namespace BAIby.Application
                     list.Add(new ReminderCompanion(companion.Name, home.Care, TripClock(trip.Leaves), TripClock(trip.Home)));
             }
             return ReminderPlanner.Plan(now, list, reminderMoments,
-                tripReminder && home != null ? Reminder.HomeAgain(TripClock(trip.Home), home.Name) : null);
+                tripReminder && home != null ? Reminder.HomeAgain(TripClock(trip.Home), home.Name) : null,
+                babyReminder ? BabyNote() : null);
         }
 
         public void SetTalkTyping(bool on)
@@ -2613,6 +2614,7 @@ namespace BAIby.Application
             journey = manifest.Journey;
             trips = manifest.Trips;
             tripReminder = manifest.TripReminder;
+            babyReminder = manifest.BabyReminder;
             wantsMet.Clear();
             foreach (var pair in manifest.WantsMet)
                 wantsMet[pair.Key] = pair.Value;
@@ -2953,6 +2955,8 @@ namespace BAIby.Application
                 manifest = manifest.WithTrips(trips);
             if (tripReminder)
                 manifest = manifest.WithTripReminder(true);
+            if (babyReminder)
+                manifest = manifest.WithBabyReminder(true);
             var payload = HouseholdManifestCodec.Encode(manifest);
             if (payload != storedManifest)
             {

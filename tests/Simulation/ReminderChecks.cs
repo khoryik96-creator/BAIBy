@@ -21,6 +21,7 @@ static class ReminderChecks
         HouseholdSharesOneReminder();
         AwayModeAndNapsAreQuiet();
         CopyIsGentle();
+        ABabyIsNews();
         Saved();
         Console.WriteLine("Reminder checks passed.");
     }
@@ -122,6 +123,28 @@ static class ReminderChecks
         Ensure(phrases.Last() == "Check-in time for Mia, Rex and Pip", "mixed moments read as a check-in");
     }
 
+    // A kitten's or puppy's coming: at once by day, the next morning when it comes in the evening or at night.
+    private static void ABabyIsNews()
+    {
+        Ensure(ReminderPlanner.BabyNoteAt(At(2, 7, 0)) == At(2, 7, 0) && ReminderPlanner.BabyNoteAt(At(2, 20, 0)) == At(2, 20, 0), "told when it comes");
+        Ensure(ReminderPlanner.BabyNoteAt(At(2, 20, 1)) == At(3, 8, 0) && ReminderPlanner.BabyNoteAt(At(3, 2, 0)) == At(3, 8, 0), "never at night");
+        var now = At(2, 6, 0);
+        var mia = new ReminderCompanion("Mia", Anchored(now, CareRoutine.Baby));
+        var note = Reminder.BabyIsHere(At(2, 15, 0), "kitten");
+        Ensure(ReminderPlanner.BannedWords.All(word => note.Text.IndexOf(word, StringComparison.OrdinalIgnoreCase) < 0), "said gently: " + note.Text);
+        var plan = ReminderPlanner.Plan(now, new[] { mia }, Array.Empty<CareMoment>(), null, note);
+        Ensure(plan.Count == 1 && plan[0].IsBaby && plan[0].IsNews && !plan[0].IsTrip, "by itself");
+        plan = ReminderPlanner.Plan(now, new[] { mia }, new[] { CareMoment.Morning, CareMoment.Evening }, null, note);
+        Ensure(plan.Count(r => r.At.Date == now.Date) == 2 && plan.Count(r => r.IsBaby) == 1, "one of the two a day");
+        plan = ReminderPlanner.Plan(now, new[] { mia }, new[] { CareMoment.Morning }, Reminder.HomeAgain(At(2, 16, 0), "Mochi"), note);
+        Ensure(plan.Where(r => r.At.Date == now.Date).All(r => r.IsNews), "with a trip's it makes two");
+        Ensure(ReminderPlanner.Plan(At(2, 15, 0), new[] { mia }, Array.Empty<CareMoment>(), null, note).Count == 0, "never after");
+        var draft = Anchored(now, CareRoutine.Baby).ToBuilder();
+        draft.AwayFrom = At(2, 0, 0);
+        draft.AwayUntil = At(3, 12, 0);
+        Ensure(ReminderPlanner.Plan(now, new[] { new ReminderCompanion("Mia", draft.Build()) }, Array.Empty<CareMoment>(), null, note).Count == 0, "nothing in Away mode");
+    }
+
     // The picked moments live in the household manifest only while some are picked; an unknown moment is dropped.
     private static void Saved()
     {
@@ -131,6 +154,10 @@ static class ReminderChecks
         var manifest = HouseholdManifestCodec.Decode(empty);
         Ensure(manifest.ReminderMoments.Count == 0, "reminders are off by default");
         Ensure(!HouseholdManifestCodec.Encode(manifest).Contains("reminders"), "nothing is saved while they are off");
+        Ensure(!manifest.BabyReminder && !manifest.TripReminder, "nor are the notes for a baby and a trip on");
+        var told = HouseholdManifestCodec.Decode(HouseholdManifestCodec.Encode(manifest.WithBabyReminder(true)));
+        Ensure(told.BabyReminder && !told.TripReminder && told.ReminderMoments.Count == 0 && told.WithTalkTyping(true).BabyReminder, "the baby's note is saved by itself");
+        Ensure(!HouseholdManifestCodec.Encode(told.WithBabyReminder(false)).Contains("reminders"), "and leaves nothing behind");
         var picked = manifest.WithReminderMoments(new[] { CareMoment.Bedtime, CareMoment.Morning, CareMoment.Evening });
         Ensure(picked.ReminderMoments.SequenceEqual(new[] { CareMoment.Morning, CareMoment.Evening }),
             "at most two, in Grown-ups' order");

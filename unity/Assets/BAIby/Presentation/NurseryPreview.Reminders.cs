@@ -101,6 +101,30 @@ namespace BAIby.Presentation
                 ScheduleReminderNotifications();
         }
 
+        // A note when a kitten or a puppy is here (docs/families.md): a switch of its own too.
+        private void ToggleBabyReminder()
+        {
+            if (household == null)
+                return;
+            var on = !household.BabyReminder;
+            try
+            {
+                household.SetBabyReminder(on);
+            }
+            catch (Exception error)
+            {
+                ReportFailure(error, "That setting couldn't be saved. Please try again.");
+                return;
+            }
+
+            remindersPanel.Show(household);
+            remindersPanel.Feedback.text = on ? "A note will say when a kitten or puppy is here." : "The note for a kitten or puppy is off.";
+            if (on)
+                AskForReminderPermission();
+            else
+                ScheduleReminderNotifications();
+        }
+
         // On each refresh: a picked moment whose reminder time has come (in the last 30 minutes) and is still not done
         // shows once as a hint; the hint goes when tapped, or about a minute later.
         private void UpdateReminderHint()
@@ -255,17 +279,18 @@ namespace BAIby.Presentation
 
         private sealed class RemindersPanel
         {
-            public const float Height = RowsTop + 5 * ListRow.Step + 60;
+            public const float Height = RowsTop + 6 * ListRow.Step + 60;
             private const float RowsTop = 244;
 
             private readonly ListRow[] rows;
             private readonly ListRow trip;
+            private readonly ListRow baby;
 
             public GameObject Root { get; }
             public Button Close { get; }
             public Text Feedback { get; }
 
-            public RemindersPanel(RectTransform content, Action close, Action<CareMoment> toggle, Action toggleTrip)
+            public RemindersPanel(RectTransform content, Action close, Action<CareMoment> toggle, Action toggleTrip, Action toggleBaby)
             {
                 Root = content.parent.gameObject;
                 Close = SheetTitle("Reminders Heading", content, "Reminders", "Close reminders", close).Close;
@@ -284,6 +309,8 @@ namespace BAIby.Presentation
 
                 trip = new ListRow("Reminder Trip", content, "Trips/Backpack", "Home from a trip", string.Empty, toggleTrip, RowEnd.Switch);
                 trip.Place(RowsTop + rows.Length * ListRow.Step);
+                baby = new ListRow("Reminder Baby", content, "NestFull", "A new kitten or puppy", string.Empty, toggleBaby, RowEnd.Switch);
+                baby.Place(RowsTop + (rows.Length + 1) * ListRow.Step);
 
                 Feedback = SheetNote("Reminders Feedback", content, Height - 60, Height);
                 SetSheetHeight(content, Height);
@@ -318,6 +345,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < rows.Length; i++)
                     rows[i].SetSwitch(Contains(household.ReminderMoments, ReminderPlanner.Choices[i]));
                 trip.SetSwitch(household.TripReminder);
+                baby.SetSwitch(household.BabyReminder);
             }
 
             private static bool Contains(IReadOnlyList<CareMoment> list, CareMoment moment)

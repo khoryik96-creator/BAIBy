@@ -29,7 +29,7 @@ namespace BAIby.Presentation
             {
                 EnsureReminderChannel();
                 AndroidNotificationCenter.CancelAllScheduledNotifications();
-                if (household == null || household.ReminderMoments.Count == 0 && !household.TripReminder)
+                if (household == null || household.ReminderMoments.Count == 0 && !household.TripReminder && !household.BabyReminder)
                     return;
 
                 // The plan runs on the household clock (which a playtest can move); the phone needs real time.
