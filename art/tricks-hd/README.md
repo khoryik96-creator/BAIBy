@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Lilac Ragdoll and Cream Pomeranian](LilacRagdoll-CreamPomeranian.mp4)
+
+![HD portraits and new trick poses](Tricks86.jpg)
+
 [Blue Ragdoll and Black Pomeranian](BlueRagdoll-BlackPomeranian.mp4)
 
 ![HD portraits and new trick poses](Tricks84.jpg)
@@ -82,10 +86,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 84 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 86 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Lilac Ragdoll | Ragdoll/Lilac | 21.1 MiB |
+| Cream Pomeranian | Pomeranian/Cream | 15.0 MiB |
 | Blue Ragdoll | Ragdoll/Blue | 21.4 MiB |
 | Black Pomeranian | Pomeranian/Black | 16.7 MiB |
 | Red Maine Coon | MaineCoon/Red | 20.6 MiB |
