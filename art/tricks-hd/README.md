@@ -1,5 +1,7 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Spin preview · Fluffy black Domestic Shorthair kitten](_pending/Cat/DomesticShorthair/Black/Fluffy/Young/Spin.png) · One trick in progress. The kitten stays pending until all six tricks are ready.
+
 [White Shorthair kitten and white mixed breed puppy](WhiteKittenWhitePuppy.png) · Animated PNG, all six tricks
 
 ![White kitten and white puppy performing all six tricks](WhiteKittenWhitePuppy.png)
