@@ -44,7 +44,7 @@ namespace BAIby.Presentation
             BuildTricksPanel();
             BuildLifeEventPanel();
             remindersPanel = new RemindersPanel(Tray("Reminders Panel", false, RemindersPanel.Height), ShowSettings, ToggleReminder,
-                ToggleTripReminder);
+                ToggleTripReminder, ToggleBabyReminder);
             journal = new JournalPanel(Tray("Journal Panel", false, JournalPanel.PetHeight), CloseJournal,
                 (look, stage, rest) => nursery.PhotoSprite(ShownLook(look), stage, rest));
             wakePanel = new WakePanel(Tray("Wake Panel", false, 360), ShowHome, ConfirmWake, CompanionPortrait);

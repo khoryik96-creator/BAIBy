@@ -24,6 +24,9 @@ nest at a time.
 - Both parents then have a **break of 14 days**, counted from the day the nest was made.
 - Who the baby is gets decided and saved when the nest is made (`Families.Draw`, from the household's seed and the number of
   nests so far). Reloading changes nothing, and it still comes when a parent has moved out.
+- **A note on the phone** says "Your kitten is here! Who is under the blanket?" when a grown-up asked for it: Grown-ups →
+  **Reminders** → **A new kitten or puppy**, off by default. One that comes after 20:00 or before 07:00 is told at 08:00. It is one of the
+  at most two notes a day, and none comes in Away mode or once the baby has moved in. Phone notes are on Android only so far.
 - It moves in when it has its name. "Later" on the birth screen leaves it in the nest.
 
 ## What it takes from its parents
@@ -55,5 +58,6 @@ Crown coins, nests, shorter waits and babies are not sold, and nothing that is s
 | The household's side | `Application/Household/HouseholdSession.Families.cs` |
 | Saves | `<families born=""><nest ready breed coat sex trait gifts mother father kin/><child slot mother father kin/><break slot until/></families>` in the household's file (`HouseholdManifestCodec`). `kin` are the adoption times of its family, parents first |
 | Screens | `Presentation/NurseryPreview.Families.cs`; the birth is a `MeetCard` (`NurseryPreview.GardenGate.cs`) |
-| Pictures | `Nest`, `NestFull` in `tools/ui/render_stickers.py` |
-| Checks | `tests/Simulation/FamilyChecks.cs` |
+| Pictures | `Nest`, `NestFull` (a kitten's ears under the blanket), `NestPup` (a puppy's) in `tools/ui/render_stickers.py` |
+| The note | `Simulation/Care/ReminderPlanner.cs` (`BabyNoteAt`), `<reminders babies="true"/>` |
+| Checks | `tests/Simulation/FamilyChecks.cs`, `tests/Simulation/ReminderChecks.cs` |

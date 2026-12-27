@@ -848,9 +848,12 @@ The rules are in [families.md](families.md). `?dev=1&family=1` gives every pet i
 | "Their kitten could be" | A picture of each breed it can be, and a bar with the least and the most of each gift. |
 | Something is missing | **Make a nest** is pale and the line under it says what: a crown, a break, a room, coins. A tap makes the line hop. |
 | **Make a nest** | 10 coins less, somebody under the blanket, and the time to go. Home shows the nest's card; both parents show a break of 14 days. |
+| The nest of two dogs | The ears under the blanket hang down; a kitten's stand up. |
 | Fill the home while there is a nest | The last room stays free: "The last room is kept for the baby." |
 | Come back when the time is up | "Your kitten is here!" in the rooms, on Home (**Meet**) and on the page. **Meet your kitten**: a shadow that shakes, then "It's a girl!" with its breed, gifts and character. **Later** leaves it in the nest. |
 | **Choose a name** | The baby large, a field, **Welcome home!** It moves in and its room opens. An empty name says so. |
 | The baby's **Paw Power** | Its gifts as on the birth screen, under "From {mother} and {father}". |
 | The Family page with the grown, crowned child | It never suits its mother or father, a grandparent, a brother or a sister. |
 | Reload at any point | The same baby, time, coins and breaks. |
+| Grown-ups → **Reminders** | A switch **A new kitten or puppy**, off by default. |
+| **Android APK:** with that switch on and a nest under way, close BAIby | When the baby is here a "BAIby" notification reads "Your kitten is here! Who is under the blanket?"; at 08:00 when it comes in the evening or at night. |

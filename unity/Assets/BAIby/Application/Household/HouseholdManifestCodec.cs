@@ -386,7 +386,7 @@ namespace BAIby.Application
             if (manifest.ShopOwned.Count > 0)
                 root.Add(new XElement("shop", new XAttribute("owned", string.Join(" ", manifest.ShopOwned))));
 
-            if (manifest.ReminderMoments.Count > 0 || manifest.TripReminder)
+            if (manifest.ReminderMoments.Count > 0 || manifest.TripReminder || manifest.BabyReminder)
             {
                 var at = new List<string>();
                 foreach (var moment in manifest.ReminderMoments)
@@ -394,6 +394,8 @@ namespace BAIby.Application
                 var reminders = new XElement("reminders", new XAttribute("at", string.Join(" ", at)));
                 if (manifest.TripReminder)
                     reminders.Add(new XAttribute("trips", true));
+                if (manifest.BabyReminder)
+                    reminders.Add(new XAttribute("babies", true));
                 root.Add(reminders);
             }
 
@@ -1127,6 +1129,8 @@ namespace BAIby.Application
                     manifest = manifest.WithReminderMoments(moments);
                     if (bool.TryParse((string)reminders.Attribute("trips"), out var trips) && trips)
                         manifest = manifest.WithTripReminder(true);
+                    if (bool.TryParse((string)reminders.Attribute("babies"), out var babies) && babies)
+                        manifest = manifest.WithBabyReminder(true);
                 }
                 var travels = root.Element("trips");
                 if (travels != null)

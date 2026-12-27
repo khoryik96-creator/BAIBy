@@ -181,6 +181,25 @@ static class FamilyChecks
         home = Home(store, () => now);
         Ensure(home.Nest.Baby.Breed == baby.Breed && home.Nest.Baby.Coat == baby.Coat && home.Nest.Baby.Gifts.Equals(baby.Gifts) && home.Nest.Baby.Sex == baby.Sex,
             "it is the same baby after a relaunch");
+
+        // A note when it comes, only when a grown-up asked for one.
+        Ensure(!home.BabyReminder && home.PlanReminders(now).Count == 0, "no note unless a grown-up wants one");
+        home.SetBabyReminder(true);
+        home = Home(store, () => now);
+        var note = home.PlanReminders(now).Single();
+        Ensure(home.BabyReminder && note.IsBaby && note.At == ReminderPlanner.BabyNoteAt(home.BabyComesAt.Value) && note.Text.Contains("kitten"), "a note when the kitten comes: " + note.Text);
+        store.FailManifestWrites = true;
+        try
+        {
+            home.SetBabyReminder(false);
+            Ensure(false, "the failure is told");
+        }
+        catch (System.IO.IOException)
+        {
+        }
+
+        store.FailManifestWrites = false;
+        Ensure(home.BabyReminder, "a switch that isn't saved stays where it was");
         try
         {
             home.WelcomeBaby("Early");
@@ -200,6 +219,7 @@ static class FamilyChecks
         home = Home(store, () => now);
         var state = home.Companions.First(c => c.Slot == kitten).PetState;
         var profile = home.ProfileOf(kitten);
+        Ensure(home.PlanReminders(now).Count == 0, "nobody is told about a baby that has moved in");
         Ensure(home.Nest == null && state.Name == "Dot" && state.Breed == baby.Breed && state.Appearance.Coat == baby.Coat && state.Stage == PetStage.Young &&
                profile.Sex == baby.Sex && profile.Trait == baby.Trait && home.PawOf(kitten).Gifts.Equals(baby.Gifts), "it moves in as it was born");
         Ensure(profile.Points(PetProfile.Favours(baby.Trait)) >= PetProfile.PointsPerStar && home.KnownTricks(kitten).Count == 0, "with a star in what its character is good at");

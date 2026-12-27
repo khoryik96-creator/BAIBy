@@ -222,6 +222,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // Whether a grown-up asked for a note when a kitten or a puppy is here (off by default). Saved only while on.
+        public bool BabyReminder { get; private set; }
+
+        public HouseholdManifest WithBabyReminder(bool on)
+        {
+            var copy = Copy();
+            copy.BabyReminder = on;
+            return copy;
+        }
+
         // Pet trips (docs/pet-trips.md): the trip under way, and the postcards, friends, places and passports so far. Saved
         // once there is anything in it.
         public TripBook Trips { get; private set; } = TripBook.Empty;
@@ -665,6 +675,7 @@ namespace BAIby.Application
                 Show = Show,
                 Trips = Trips,
                 TripReminder = TripReminder,
+                BabyReminder = BabyReminder,
             };
 
         // Pet data (a pet companion, a pet keepsake or species progress) needs a build that knows pets.
