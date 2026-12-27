@@ -27,7 +27,7 @@ namespace BAIby.Presentation
         private CrownMoment crownMoment;
         private float crownCheckAt;
         private float fedAt = -10;
-        // Told on this screen already, also when the save that remembers it failed.
+        // Told already though the save that remembers it failed: not again until the game opens next.
         private readonly HashSet<int> crownsTold = new HashSet<int>();
 
         private bool CrownMomentShown => crownMoment != null && crownMoment.Shown;
@@ -204,6 +204,7 @@ namespace BAIby.Presentation
             try
             {
                 household.SeeCrown(slot);
+                crownsTold.Remove(slot);
             }
             catch (Exception)
             {

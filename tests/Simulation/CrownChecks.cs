@@ -22,6 +22,7 @@ static class CrownChecks
         CheckHousehold();
         CheckCredit();
         CheckSave();
+        CheckPreview();
         CheckFeeder();
         Console.WriteLine("Crown checks passed.");
     }
@@ -145,10 +146,12 @@ static class CrownChecks
         Ensure(card.Crown.Points == 10 && card.FedToday && card.TodaysBest == PetFood.Royal && home.PreviewPetState(pip).Food == PetFood.Royal, "and counts for ten");
 
         // Too full: no stars, no day.
+        Ensure(!home.IsTooFull(pip) || home.FeedPet(pip, PetFood.Everyday).Outcome.Cue == PetCue.TooFull, "the game knows a full pet");
         while (home.FeedPet(pip, PetFood.Everyday).Outcome.Cue != PetCue.TooFull)
         {
         }
 
+        Ensure(home.IsTooFull(pip), "and says so before it is fed");
         had = home.Progress.Stars;
         var points = home.CrownOf(pip).Crown.Points;
         var full = home.FeedPet(pip, PetFood.Special);
@@ -281,6 +284,23 @@ static class CrownChecks
     }
 
     // The feeder is bought with money, so what it feeds brings no crown closer.
+    // The playtest's address: one meal from the crown, and a coin for those who have it.
+    private static void CheckPreview()
+    {
+        var now = Start;
+        var home = new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
+            TimeSpan.FromDays(12)), new PetSimulation(), new MemoryHouseholdStore(), () => now, new FakeEntitlements(ProductIds.HomeRooms2));
+        var pip = home.AdoptPet("Pip", Ginger).Slot;
+        home.PreviewCrowns();
+        Ensure(!home.HasCrown(pip) && home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 1 && home.NewCrowns.Count == 0, "one meal to go");
+        now = now.AddHours(8);
+        home.AdvanceAll();
+        home.ApplyPetCare(pip, PetVerb.Feed);
+        Ensure(home.HasCrown(pip) && home.NewCrowns.Count == 1 && home.CrownCoinsWaiting == 0, "and there it is");
+        home.PreviewCrowns();
+        Ensure(home.HasCrown(pip) && home.CrownCoinsWaiting == 1, "a coin at once");
+    }
+
     private static void CheckFeeder()
     {
         var now = Start;
