@@ -138,18 +138,21 @@ namespace BAIby.Presentation
         {
             var (visitor, breed) = (met.Visitor, met.Visitor.Breed);
             var name = BreedName(breed);
+            // The heading names it, so a long name isn't said again on every line.
+            var isLong = name.Length > 13;
+            var kind = isLong ? "" : name + " ";
             var lines = new List<(string, string, string)>
             {
                 ("Present", $"Gifts {visitor.Gifts.Total}/{BirthGifts.Perfect}",
                     best.HasValue && visitor.Gifts.Total > best.Value ? "Your best yet!" : GiftsWord(visitor.Gifts)),
-                ("Treat", $"+{met.Treats} {name} {(met.Treats == 1 ? "treat" : "treats")}", (household.Gate.FriendOf(breed)?.Treats ?? 0) + " now")
+                ("Treat", $"+{met.Treats} {kind}{(met.Treats == 1 ? "treat" : "treats")}", (household.Gate.FriendOf(breed)?.Treats ?? 0) + " now")
             };
             if (met.ShinyCoat)
-                lines.Add(("Twinkle", $"A shiny coat for every {name}!", null));
+                lines.Add(("Twinkle", isLong ? "A shiny coat for all its kind!" : $"A shiny coat for every {name}!", null));
             if (met.Unlocked)
-                lines.Add(("House", $"{name} can live with you now!", null));
+                lines.Add(("House", $"{(isLong ? "It" : name)} can live with you now!", null));
             else if (met.Wish?.NewSkin is PetCoat coat)
-                lines.Add(("Roller", $"{name}: the {CoatName(breed, coat)} coat is yours!", null));
+                lines.Add(("Roller", $"The {CoatName(breed, coat)} coat is yours!", null));
             else if (met.Wish?.Sparkles > 0)
                 lines.Add(("Wand", $"+{met.Wish.Sparkles} Paw sparkles", null));
             else if (met.Wish != null)
@@ -295,11 +298,11 @@ namespace BAIby.Presentation
                     for (var s = 0; s < spot.Stars.Length; s++)
                         spot.Stars[s] = ArtAt("Twinkle " + s, spot.Rect, "Twinkle", new Vector2(0.5f, 0),
                             new Vector2(new[] { -66, 58, 12 }[s], new[] { 118, 92, 34 }[s]), new[] { 42, 50, 34 }[s]).rectTransform;
-                    spot.Ask = Box("Who", spot.Rect, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-27, Tall - 8), new Vector2(27, Tall + 46));
+                    spot.Ask = Box("Who", spot.Rect, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-24, Tall - 16), new Vector2(24, Tall + 32));
                     var bubble = Surface(spot.Ask, Paper);
                     SoftShapes.Disc(bubble);
                     Edge(bubble, 2);
-                    Label("Question", spot.Ask, "?", 36, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(0, 2), FontStyle.Bold);
+                    Label("Question", spot.Ask, "?", 32, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(0, 2), FontStyle.Bold);
                     var tap = Surface(Box("Say hello " + (i + 1), spot.Rect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Color.clear);
                     tap.raycastTarget = true;
                     var button = tap.gameObject.AddComponent<Button>();
@@ -317,9 +320,9 @@ namespace BAIby.Presentation
                 words.horizontalOverflow = HorizontalWrapMode.Overflow;
 
                 var book = Chunk("Friends book", card.transform, game.ShowFriends, Butter);
-                NurseryPreview.Place((RectTransform)book.transform, Vector2.one, new Vector2(-16, -14), new Vector2(178, 74));
+                NurseryPreview.Place((RectTransform)book.transform, Vector2.one, new Vector2(-16, -12), new Vector2(172, 64));
                 book.image.raycastPadding = new Vector4(-8, -10, -14, -14);
-                ArtAt("Friends book Art", book.transform, "Album", new Vector2(0, 0.5f), new Vector2(42, 1), 54);
+                ArtAt("Friends book Art", book.transform, "Album", new Vector2(0, 0.5f), new Vector2(40, 1), 48);
                 met = Label("Friends book Count", book.transform, "", 30, Ink, TextAnchor.MiddleLeft, new Vector2(74, 0), Vector2.one, Vector2.zero,
                     FontStyle.Bold);
                 met.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -369,7 +372,7 @@ namespace BAIby.Presentation
                 words.text = next.HasValue ? "Next visitor in " + ActionClock.Countdown(next.Value - household.Now)
                     : waiting.Count > 0 ? "Say hello!" : "The garden gate";
                 var width = TextWidth(words) + 48;
-                NurseryPreview.Place(sign, Vector2.up, new Vector2(18, -22), new Vector2(width, 56));
+                NurseryPreview.Place(sign, Vector2.up, new Vector2(18, -16), new Vector2(width, 56));
                 var book = GardenGate.Book(household.PetCatalog);
                 met.text = book.Count(household.Gate.HasMet) + "/" + book.Count;
                 return true;
@@ -398,7 +401,7 @@ namespace BAIby.Presentation
 
                     var beat = now * 2.2f + i * 1.7f;
                     spot.Pet.rectTransform.localScale = new Vector3(1 - 0.012f * Mathf.Sin(beat), 1 + 0.02f * Mathf.Sin(beat), 1);
-                    spot.Ask.anchoredPosition = new Vector2(spot.Ask.anchoredPosition.x, Tall + 19 + 5 * Mathf.Sin(beat * 1.4f));
+                    spot.Ask.anchoredPosition = new Vector2(spot.Ask.anchoredPosition.x, Tall + 8 + 5 * Mathf.Sin(beat * 1.4f));
                     if (spot.Glow.enabled)
                     {
                         spot.Glow.rectTransform.localScale = Vector3.one * (1 + 0.1f * Mathf.Sin(now * 3 + i));
