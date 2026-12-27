@@ -19,17 +19,18 @@ namespace BAIby.Simulation.Pets
         }
     }
 
-    // The household's volunteering at Little Paws Rescue: pets helped so far, visits to the pet staying there now, the
-    // last day of a visit, the newest photos on the wall, and the titles already celebrated. Immutable.
+    // The household's volunteering at Little Paws Rescue: pets helped so far, visits to the pet staying there now and who
+    // that is, the last day of a visit, the newest photos on the wall, and the titles already celebrated. Immutable.
     public sealed class ShelterRecord
     {
-        public ShelterRecord(int helped, int visits, long lastDay, IEnumerable<ShelterPhoto> wall, int titles)
+        public ShelterRecord(int helped, int visits, long lastDay, IEnumerable<ShelterPhoto> wall, int titles, RescueCandidate guest = null)
         {
             Helped = Math.Max(0, helped);
             Visits = Math.Max(0, Math.Min(Shelter.VisitsToHome - 1, visits));
             LastDay = lastDay;
             Wall = (wall ?? Array.Empty<ShelterPhoto>()).Where(photo => photo != null).Take(Shelter.WallSize).ToList().AsReadOnly();
             Titles = Math.Max(0, Math.Min(Shelter.Titles.Count, titles));
+            Guest = Visits > 0 ? guest : null;
         }
 
         public int Helped { get; }
@@ -38,6 +39,8 @@ namespace BAIby.Simulation.Pets
         // Newest first.
         public IReadOnlyList<ShelterPhoto> Wall { get; }
         public int Titles { get; }
+        // The pet visited so far, kept until it finds a family. None before its first visit.
+        public RescueCandidate Guest { get; }
         public bool IsEmpty => Helped == 0 && Visits == 0 && LastDay == long.MinValue && Wall.Count == 0 && Titles == 0;
 
         public static readonly ShelterRecord Empty = new ShelterRecord(0, 0, long.MinValue, null, 0);
@@ -66,21 +69,25 @@ namespace BAIby.Simulation.Pets
             return order[Math.Max(0, helped) % order.Length];
         }
 
-        // A seed for the pet staying now: the same pet until it finds a family.
+        // A seed for the pet staying now. From its first visit on, the record keeps who it is (ShelterRecord.Guest): the
+        // breeds to pick from may change before its last.
         public static long GuestSeed(int helped) => 7919L * (Math.Max(0, helped) + 1) + 17;
 
         public static bool CanVisit(ShelterRecord record, long day) => record.LastDay == long.MinValue || day > record.LastDay;
 
         // A finished visit with `guest`: counts it, and on the third the guest finds a family and joins the wall.
-        public static (ShelterRecord Record, VisitResult Result) Visit(ShelterRecord record, long day, ShelterPhoto guest)
+        public static (ShelterRecord Record, VisitResult Result) Visit(ShelterRecord record, long day, RescueCandidate guest)
         {
             record = record ?? ShelterRecord.Empty;
             if (!CanVisit(record, day))
                 return (record, VisitResult.AlreadyToday);
             var visits = record.Visits + 1;
             if (visits < VisitsToHome)
-                return (new ShelterRecord(record.Helped, visits, day, record.Wall, record.Titles), VisitResult.Visited);
-            var wall = new List<ShelterPhoto> { guest ?? new ShelterPhoto(PetBreed.DomesticShorthair, PetCoat.Cream, "Friend") };
+                return (new ShelterRecord(record.Helped, visits, day, record.Wall, record.Titles, guest), VisitResult.Visited);
+            var wall = new List<ShelterPhoto>
+            {
+                guest == null ? new ShelterPhoto(PetBreed.DomesticShorthair, PetCoat.Cream, "Friend") : new ShelterPhoto(guest.Breed, guest.Coat, guest.Name),
+            };
             wall.AddRange(record.Wall);
             return (new ShelterRecord(record.Helped + 1, 0, day, wall, record.Titles), VisitResult.FoundFamily);
         }
@@ -97,7 +104,7 @@ namespace BAIby.Simulation.Pets
             string name = null;
             while (TitleWaiting(record) is (int, string, int) title)
             {
-                record = new ShelterRecord(record.Helped, record.Visits, record.LastDay, record.Wall, record.Titles + 1);
+                record = new ShelterRecord(record.Helped, record.Visits, record.LastDay, record.Wall, record.Titles + 1, record.Guest);
                 stars += title.Item3;
                 name = title.Item2;
             }

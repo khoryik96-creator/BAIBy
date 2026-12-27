@@ -1072,10 +1072,16 @@ namespace BAIby.Application
             return new WishPull(WishPullStatus.Done, new[] { pulled.Value.Result });
         }
 
-        // Spends Paw sparkles on a Wish pet the household doesn't have, or on the next coat of one it does. Null when it
-        // can't (too few sparkles, every coat owned, or not a Wish breed).
+        // What Paw sparkles can bring of a Wish breed and for how many: the pet, or the next coat of one the household has.
+        // Null with nothing left to bring, as for a breed unlocked the old way, which has every coat.
+        public (int Price, PetCoat? Coat)? SparkleOffer(PetBreed breed) =>
+            pets.Catalog.TryGet(breed, out var definition) && IsWishOnly(breed) ? PetWish.Offer(Wish, definition) : null;
+
+        // Spends Paw sparkles on what SparkleOffer says. Null when it can't (too few sparkles, or nothing to bring).
         public WishResult ExchangeSparkles(PetBreed breed)
         {
+            if (SparkleOffer(breed) == null)
+                return null;
             var exchanged = PetWish.Exchange(Wish, pets.Catalog, breed);
             if (exchanged == null)
                 return null;
@@ -1136,9 +1142,49 @@ namespace BAIby.Application
         public ShelterRecord Shelter => shelter;
         public bool CanVisitShelter => Simulation.Pets.Shelter.CanVisit(shelter, PetCareDays.DayNumber(now()));
 
+        // The names the household's pets go by. A street cat renamed at adoption is still that cat: its own name is one too.
+        public IReadOnlyCollection<string> NamesAtHome()
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var companion in Companions)
+            {
+                names.Add(companion.Name ?? string.Empty);
+                var look = companion.PetState?.Appearance;
+                if (look != null && look.Breed == PetBreed.StreetCat && StreetCats.Name(look.Coat) is string own)
+                    names.Add(own);
+            }
+
+            return names;
+        }
+
+        // The pet staying at the rescue now, or null with none of its species on offer. Once visited it is the same one until it
+        // finds a family, whatever breeds open or names are given meanwhile; before that, one of the breeds the household can
+        // adopt today.
+        public RescueCandidate ShelterGuest()
+        {
+            if (shelter.Guest != null && pets.Catalog.TryGet(shelter.Guest.Breed, out _))
+                return shelter.Guest;
+            var helped = shelter.Helped;
+            var species = Simulation.Pets.Shelter.GuestSpecies(helped);
+            var adoptable = pets.Catalog.BreedsOf(species).Where(breed => CanAdoptBreed(breed.Breed)).ToList();
+            // A visit adopts nothing, so with no breed of this species open yet any breed on offer can stay at the rescue
+            // (otherwise the rescue would stay empty for good).
+            if (adoptable.Count == 0)
+                adoptable = pets.Catalog.BreedsOf(species).Where(breed => breed.AvailableNow).ToList();
+
+            // Never a name one of the household's own companions has.
+            var taken = NamesAtHome();
+            var seed = Simulation.Pets.Shelter.GuestSeed(helped);
+            for (var extra = 0; extra < 8; extra++)
+                foreach (var guest in Rescue.CandidatesFor(species, adoptable, seed + extra * 104729L))
+                    if (!taken.Contains(guest.Name, StringComparer.OrdinalIgnoreCase))
+                        return guest;
+            return Rescue.CandidatesFor(species, adoptable, seed).FirstOrDefault();
+        }
+
         // A finished visit with the pet staying at the rescue. On its third visit it finds a family; a title reached
         // then is celebrated at once with its stars (shown as progress news).
-        public (VisitResult Result, string Title, int Stars) VisitShelter(ShelterPhoto guest)
+        public (VisitResult Result, string Title, int Stars) VisitShelter(RescueCandidate guest)
         {
             var (visited, result) = Simulation.Pets.Shelter.Visit(shelter, PetCareDays.DayNumber(now()), guest);
             if (result == VisitResult.AlreadyToday)
