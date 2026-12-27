@@ -25,7 +25,7 @@ namespace BAIby.Character
         // light: PaletteDye.FurLight of the breed's front drawing, so the pet is the same colour whichever way it turns.
         public SideDye(PetBreed breed, PetCoat palette, double light)
         {
-            if (!Drops.IsPaletteCoat(palette))
+            if (!Drops.IsDyed(palette))
                 throw new ArgumentException(palette + " is not a palette.", nameof(palette));
             if (!(light > 0 && light <= 1))
                 throw new ArgumentOutOfRangeException(nameof(light));

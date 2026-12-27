@@ -153,6 +153,29 @@ def daisy(x, y, s):
     return Art([('raw', '', f'<g fill="{WHITE}">{petals}</g><circle cx="{x}" cy="{y}" r="{s * 0.6:.1f}" fill="{HONEY}"/>', '')])
 
 
+def glow(colour='#FFFFFF'):
+    # A soft round light, white for the game to tint.
+    return Art([('raw', '', f'<defs><radialGradient id="glow"><stop offset="0" stop-color="{colour}" stop-opacity="1"/>'
+                 f'<stop offset="0.35" stop-color="{colour}" stop-opacity="0.72"/><stop offset="1" stop-color="{colour}" stop-opacity="0"/>'
+                 f'</radialGradient></defs><circle cx="32" cy="32" r="32" fill="url(#glow)"/>', '')])
+
+
+def pickets(left, right, top, foot, step, fill=WHITE):
+    # A picket fence: two rails with pointed boards over them.
+    boards = Art([])
+    x = left
+    while x + 11 <= right + 0.1:
+        boards += path(f'M{x} {foot}V{top + 6}l5.500-6 5.500 6V{foot}Z', fill, 2) + flat(f'M{x + 7.5} {foot}V{top + 3}l3.500 3.500V{foot}Z', TAN, 0.45)
+        x += step
+    return (box(left - 3, top + 14, right - left + 6, 6, 2, fill, 2) + box(left - 3, foot - 15, right - left + 6, 6, 2, fill, 2) + boards)
+
+
+def flower(x, y, s, colour):
+    petals = ''.join(f'<circle cx="{x + s * math.cos(t):.1f}" cy="{y + s * math.sin(t):.1f}" r="{s * 0.66:.1f}"/>'
+                     for t in (2 * math.pi * i / 5 for i in range(5)))
+    return Art([('raw', '', f'<g fill="{colour}">{petals}</g><circle cx="{x}" cy="{y}" r="{s * 0.6:.1f}" fill="{BUTTER}"/>', '')])
+
+
 STICKERS = {
     'Tick': disc(32, 32, 26, FERN) + line('M20 33l8.500 8.500L45 24.500', INK, 5),
     'Bubble': disc(32, 32, 27, '#BFE3FB', 2.6) + flat('M32 59a27 27 0 0 0 26-20c-6 9-15 14-26 14S12 48 6 39a27 27 0 0 0 26 20Z', '#8CC8F0', 0.55)
@@ -161,6 +184,13 @@ STICKERS = {
         + path('M32 17l4.500 9.300 10.100 1.400-7.400 7.100 1.800 10.200L32 40.100l-9 4.900 1.800-10.200-7.400-7.100 10.100-1.400Z', '#FFF6D8', 2.2)
         + flat('M11 25c2-7 7-11 13-12.500 2-.3 2.500 2.500.5 3-5 1.800-8.500 5.500-10 10.500-.5 2-4 1-3.500-1Z', '#FFFFFF', 0.95),
     'Daisy': daisy(32, 32, 16),
+    # ---------------------------------------------------------------- the garden gate
+    # What a visitor leaves: a biscuit with a paw on it.
+    'Treat': disc(32, 32, 24.500, '#F0B266') + flat('M32 56.500A24.500 24.500 0 0 0 55.500 25c-1 13-11 22-24 22.500-10 .4-18-3-23-9.500a24.500 24.500 0 0 0 23.500 18.500Z', WOOD_DARK, 0.4)
+        + paw(32, 34, 0.62, '#8A5430') + glint('M13.500 27a19 19 0 0 1 9-10.500'),
+    'Glow': glow(),
+    'Twinkle': sparkle(32, 32, 27, '#FFF6D0', 3.4),
+    'Gate': pickets(6, 58, 12, 56, 13.500) + path('M32 25.500c-5.800-4-8-6.400-8-9.300 0-4.600 5.800-5.600 8-1.500 2.200-4.100 8-3.100 8 1.500 0 2.900-2.200 5.300-8 9.300Z', RED, 2.4),
     # ---------------------------------------------------------------- marks
     'Star': path(STAR, HONEY) + flat('M32 45.600 17.100 53.500l3-16.700 6 3.200ZM46.900 53.500 32 45.600l5.900-5.600 6-3.200Z', HONEY_DARK, 0.45)
         + glint('M20.500 26.700l6.500-1 2.900-5.900'),
@@ -301,6 +331,9 @@ STICKERS = {
         + flat('M8.500 45h47v7a3.500 3.500 0 0 1-3.500 3.500H12A3.500 3.500 0 0 1 8.500 52Z', BLUE_DARK, 0.5) + path('M32 51c-6-4-8.300-6.700-8.300-9.700 0-5 6.200-6 8.300-1.700 2.100-4.300 8.300-3.300 8.300 1.700 0 3-2.300 5.700-8.300 9.700Z', WHITE, 2.2) + glint('M13 33h9'),
     'StarJar': path('M17 17h30v5c5 3 7 7 7 13v15a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7V35c0-6 2-10 7-13Z', SKY) + box(15, 7, 34, 11, 4, GRAPE) + path('M24 34l2.600 5.300 5.800.8-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.200-4.100 5.800-.8Z', HONEY, 2.4)
         + path('M41 26l2.400 4.900 5.400.8-3.900 3.800.9 5.300-4.800-2.500-4.800 2.500.9-5.300-3.900-3.800 5.400-.8Z', HONEY, 2.4) + path('M42 43l1.800 3.600 4 .6-2.900 2.800.7 4-3.600-1.900-3.600 1.900.7-4-2.900-2.800 4-.6Z', WHITE, 2) + glint('M15 34c.5-3 2-5 4-6'),
+    'HeartJar': path('M17 17h30v5c5 3 7 7 7 13v15a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7V35c0-6 2-10 7-13Z', SKY) + box(15, 7, 34, 11, 4, HONEY)
+        + path('M23 39.58c-4.96 -3.41 -6.82 -5.58 -6.82 -8.06 0 -4.03 4.96 -4.96 6.82 -1.36 1.86 -3.6 6.82 -2.67 6.82 1.36 0 2.48 -1.86 4.65 -6.82 8.06Z', PINK, 2.2) + path('M41.5 40.58c-4.96 -3.41 -6.82 -5.58 -6.82 -8.06 0 -4.03 4.96 -4.96 6.82 -1.36 1.86 -3.6 6.82 -2.67 6.82 1.36 0 2.48 -1.86 4.65 -6.82 8.06Z', PINK, 2.2)
+        + path('M32 53.2c-6.4 -4.4 -8.8 -7.2 -8.8 -10.4 0 -5.2 6.4 -6.4 8.8 -1.76 2.4 -4.64 8.8 -3.44 8.8 1.76 0 3.2 -2.4 6 -8.8 10.4Z', RED, 2.6) + glint('M15 34c.5-3 2-5 4-6'),
     'Cushion': path('M10 14c7 3 37 3 44 0 3-1 5 1 4 4-3 9-3 19 0 28 1 3-1 5-4 4-7-3-37-3-44 0-3 1-5-1-4-4 3-9 3-19 0-28-1-3 1-5 4-4Z', PINK) + path('M32 44c-8-5.500-11-9-11-13 0-6.500 8-8 11-2.200 3-5.800 11-4.300 11 2.200 0 4-3 7.500-11 13Z', RED, 2.8)
         + glint('M14 20c-.3 3-.3 5 0 8'),
     'Suitcase': line('M23 18v-6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6', INK, 4) + box(7, 18, 50, 38, 7, ORANGE) + flat('M8.500 43h47v6a5.500 5.500 0 0 1-5.500 5.500H14A5.500 5.500 0 0 1 8.500 49Z', ORANGE_DARK, 0.55)
@@ -393,6 +426,21 @@ WIDE = {
     # The dream home's road: clouds over its hills and daisies on them, flat like every other backdrop.
     'Cloud': (128, 76, flat('M24 70C10 70 3 62 3 52s7-17 18-16c2-15 15-23 28-20C57 4 78 2 87 15c14-3 25 6 24 18 9 1 14 8 14 17s-7 20-19 20Z', WHITE)
         + flat('M24 70C10 70 3 62 3 52c4 8 12 10 22 9 10 5 22 5 32 0 10 5 24 5 34 0 13 3 27-1 33-11 1 10-7 20-18 20Z', '#DCEEFB')),
+    # The garden gate on Home: a picket fence with its gate open, and the path the visitors come by.
+    'GardenGate': (330, 140, flat('M0 0h330v140H0Z', '#CDE9FF') + flat('M0 40h330v60H0Z', '#DDF1FF')
+        + flat('M28 30c0-6 5-10 11-9 2-7 12-9 16-3 6-1 11 3 10 9 5 0 8 3 8 7H27c-5 0-5-4 1-4Z', WHITE, 0.9)
+        + flat('M232 24c0-5 4-8 9-7 2-6 10-7 13-2 5-1 9 2 8 7 4 0 6 3 6 6h-37c-4 0-4-4 1-4Z', WHITE, 0.85)
+        + flat('M0 66c40-22 86-22 128-6 44-22 100-24 202 2v78H0Z', '#BFEACB')
+        + disc(24, 56, 17, FERN_DARK, 0) + disc(44, 62, 14, '#79C26C', 0) + disc(6, 62, 15, '#79C26C', 0)
+        + disc(304, 56, 18, FERN_DARK, 0) + disc(284, 63, 14, '#79C26C', 0) + disc(325, 62, 15, '#79C26C', 0)
+        + flat('M0 82c60-10 120-10 165-6 60-6 110-4 165 5v59H0Z', '#A5DFB6')
+        + flat('M150 74h30c4 20 26 42 62 66H88c36-24 58-46 62-66Z', '#F7DFB5') + flat('M150 74h9c-2 24-22 44-52 66H88c36-24 58-46 62-66Z', '#EBC993', 0.6)
+        + pickets(5, 122, 46, 92, 15) + pickets(208, 325, 46, 92, 15)
+        # the two posts, and the gate swung open against the fence
+        + box(125, 38, 13, 58, 3, WHITE, 2.4) + path('M122.500 40 131.500 30l9 10Z', RED, 2.4) + box(192, 38, 13, 58, 3, WHITE, 2.4) + path('M189.500 40 198.500 30l9 10Z', RED, 2.4)
+        + path('M192 50 178 56v44l14-8Z', CREAM, 2.4) + line('M192 63l-14 6M192 78l-14 8', INK, 2)
+        + flower(16, 104, 3.600, PINK) + flower(30, 110, 3.200, WHITE) + flower(302, 105, 3.600, GRAPE) + flower(316, 111, 3.200, PINK) + flower(288, 112, 3, WHITE)
+        + daisy(60, 100, 3) + daisy(262, 101, 3) + flat('M0 126c50-7 80-6 112-2-10 8-18 12-24 16H0ZM330 126c-50-7-80-6-112-2 10 8 18 12 24 16h88Z', '#8FD3A3', 0.8)),
     'WishCapsuleBig': (192, 192, path('M26 102h140a70 70 0 0 1-140 0Z', RED, 5.2)
         + flat('M31 126h130A70 70 0 0 1 96 172 70 70 0 0 1 31 126Z', RED_DARK, 0.5) + paw(96, 137, 0.62, PINK_LIGHT)
         + path('M26 102a70 70 0 0 1 140 0Z', '#FFF7E6', 5.2) + flat('M150 102a54 60 0 0 0-22-52 70 70 0 0 1 38 52Z', TAN, 0.4)

@@ -37,6 +37,7 @@ namespace BAIby.Character
         private readonly List<Part>[] parts;
         private readonly Sprite[] sprites;
         private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
+        private bool disposed;
 
         private PackedFrames(int frameCount)
         {
@@ -69,6 +70,7 @@ namespace BAIby.Character
 
         public void Dispose()
         {
+            disposed = true;
             foreach (var asset in assets)
                 if (asset != null)
                     UnityEngine.Object.Destroy(asset);
@@ -79,44 +81,61 @@ namespace BAIby.Character
         // Builds a set from its fetched pages and maps (bytes in the catalog's order), checking each against its hash.
         // `atlases` gives each logical atlas's first frame index and count; `stand`, `seat` are the poses to measure; `dye` is
         // a palette coat's, or null. Hands back null (and logs why) when anything does not add up, so the 1x sheets can be used
-        // instead. A coroutine: it pauses every few frames.
+        // instead. A coroutine: it pauses after each page's check and each page's decoding, then every few frames.
+        // `begun` gets the set before anything is in it: disposing of that stops the build and frees what it made so far (a
+        // look that changed again meanwhile), and `done` is then not called.
         public static IEnumerator Build(PackedEntry entry, byte[][] pages, byte[][] maps, int frameCount,
             IReadOnlyDictionary<string, (int first, int count)> atlases, int stand, int seat, SideDye dye,
-            Action<PackedFrames> done)
+            Action<PackedFrames> begun, Action<PackedFrames> done)
         {
             var built = new PackedFrames(frameCount);
+            begun(built);
             var cell = new Color32[Width * Height];
-            try
+            bool Went(Action step)
             {
-                built.Read(entry, pages, maps, atlases);
-                built.Measure(stand, seat, cell);
-            }
-            catch (Exception error)
-            {
-                Debug.LogWarning("The HD motion art for " + entry.id + " could not be used: " + error.Message);
-                built.Dispose();
-                done(null);
-                yield break;
+                try
+                {
+                    step();
+                    return true;
+                }
+                catch (Exception error)
+                {
+                    Debug.LogWarning("The HD motion art for " + entry.id + " could not be used: " + error.Message);
+                    built.Dispose();
+                    done(null);
+                    return false;
+                }
             }
 
+            if (!Went(() => CheckCount(entry, pages, maps)))
+                yield break;
+            for (var p = 0; p < entry.pages.Length; p++)
+            {
+                var page = p;
+                if (!Went(() => Check(entry.pages[page], pages[page], maps[page])))
+                    yield break;
+                yield return null;
+                if (built.disposed || !Went(() => built.Read(entry.pages[page], pages[page], maps[page], atlases)))
+                    yield break;
+                yield return null;
+                if (built.disposed)
+                    yield break;
+            }
+
+            if (!Went(() => built.Measure(stand, seat, cell)))
+                yield break;
             for (var index = 0; index < frameCount; index++)
             {
                 if (built.parts[index] == null)
                     continue;
-                try
-                {
-                    built.Unpack(index, cell, dye);
-                }
-                catch (Exception error)
-                {
-                    Debug.LogWarning("The HD motion art for " + entry.id + " could not be unpacked: " + error.Message);
-                    built.Dispose();
-                    done(null);
+                var frame = index;
+                if (!Went(() => built.Unpack(frame, cell, dye)))
                     yield break;
-                }
-
-                if (index % 6 == 5)
-                    yield return null;
+                if (index % 6 != 5)
+                    continue;
+                yield return null;
+                if (built.disposed)
+                    yield break;
             }
 
             built.ReleasePages();
@@ -133,52 +152,57 @@ namespace BAIby.Character
 
         private readonly List<Texture2D> pageTextures = new List<Texture2D>();
 
-        private void Read(PackedEntry entry, byte[][] pages, byte[][] maps, IReadOnlyDictionary<string, (int first, int count)> atlases)
+        private static void CheckCount(PackedEntry entry, byte[][] pages, byte[][] maps)
         {
             if (entry.pages == null || entry.pages.Length == 0 || pages.Length != entry.pages.Length || maps.Length != entry.pages.Length)
                 throw new InvalidOperationException("its pages are missing.");
-            for (var p = 0; p < entry.pages.Length; p++)
-            {
-                var page = entry.pages[p];
-                if (pages[p] == null || maps[p] == null)
-                    throw new InvalidOperationException(page.file + " did not arrive.");
-                if (!Matches(pages[p], page.sha256) || !Matches(maps[p], page.mapSha256))
-                    throw new InvalidOperationException(page.file + " does not match its hash.");
-                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "HD motion " + page.file };
-                assets.Add(texture);
-                // Readable: the frames are put together from its pixels, then it goes (ReleasePages).
-                if (!texture.LoadImage(pages[p], false))
-                    throw new InvalidOperationException(page.file + " is not a readable PNG.");
-                var argb = texture.format == TextureFormat.ARGB32;
-                if (!argb && texture.format != TextureFormat.RGBA32 || texture.width != page.width || texture.height != page.height)
-                    throw new InvalidOperationException(page.file + " is " + texture.width + " by " + texture.height + " " +
-                        texture.format + ", not " + page.width + " by " + page.height + " RGBA32 or ARGB32.");
-                texture.wrapMode = TextureWrapMode.Clamp;
-                texture.filterMode = FilterMode.Bilinear;
-                pageTextures.Add(texture);
+        }
 
-                var map = JsonUtility.FromJson<PackedMap>(Encoding.UTF8.GetString(maps[p]));
-                foreach (var rect in map?.frames ?? Array.Empty<PackedRect>())
+        private static void Check(PackedPage page, byte[] picture, byte[] map)
+        {
+            if (picture == null || map == null)
+                throw new InvalidOperationException(page.file + " did not arrive.");
+            if (!Matches(picture, page.sha256) || !Matches(map, page.mapSha256))
+                throw new InvalidOperationException(page.file + " does not match its hash.");
+        }
+
+        // Decodes a checked page and adds its parts to the frames they belong to.
+        private void Read(PackedPage page, byte[] picture, byte[] mapped, IReadOnlyDictionary<string, (int first, int count)> atlases)
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "HD motion " + page.file };
+            assets.Add(texture);
+            // Readable: the frames are put together from its pixels, then it goes (ReleasePages).
+            if (!texture.LoadImage(picture, false))
+                throw new InvalidOperationException(page.file + " is not a readable PNG.");
+            var argb = texture.format == TextureFormat.ARGB32;
+            if (!argb && texture.format != TextureFormat.RGBA32 || texture.width != page.width || texture.height != page.height)
+                throw new InvalidOperationException(page.file + " is " + texture.width + " by " + texture.height + " " +
+                    texture.format + ", not " + page.width + " by " + page.height + " RGBA32 or ARGB32.");
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            pageTextures.Add(texture);
+
+            var map = JsonUtility.FromJson<PackedMap>(Encoding.UTF8.GetString(mapped));
+            foreach (var rect in map?.frames ?? Array.Empty<PackedRect>())
+            {
+                if (rect.atlas == null || !atlases.TryGetValue(rect.atlas, out var atlas) || rect.frame < 0 || rect.frame >= atlas.count)
+                    continue;
+                if (rect.w <= 0 || rect.h <= 0 || rect.x < 0 || rect.y < 0 || rect.x + rect.w > texture.width ||
+                    rect.y + rect.h > texture.height || rect.offsetX < 0 || rect.offsetY < 0 ||
+                    rect.offsetX + rect.w > Width || rect.offsetY + rect.h > Height)
+                    throw new InvalidOperationException("a part of " + rect.atlas + " frame " + rect.frame + " lies outside its page or cell.");
+                var index = atlas.first + rect.frame;
+                (parts[index] ?? (parts[index] = new List<Part>())).Add(new Part
                 {
-                    if (rect.atlas == null || !atlases.TryGetValue(rect.atlas, out var atlas) || rect.frame < 0 || rect.frame >= atlas.count)
-                        continue;
-                    if (rect.w <= 0 || rect.h <= 0 || rect.x < 0 || rect.y < 0 || rect.x + rect.w > texture.width ||
-                        rect.y + rect.h > texture.height || rect.offsetX < 0 || rect.offsetY < 0 ||
-                        rect.offsetX + rect.w > Width || rect.offsetY + rect.h > Height)
-                        throw new InvalidOperationException("a part of " + rect.atlas + " frame " + rect.frame + " lies outside its page or cell.");
-                    var index = atlas.first + rect.frame;
-                    (parts[index] ?? (parts[index] = new List<Part>())).Add(new Part
-                    {
-                        source = texture,
-                        argb = argb,
-                        sx = rect.x,
-                        sy = texture.height - rect.y - rect.h,
-                        w = rect.w,
-                        h = rect.h,
-                        dx = rect.offsetX,
-                        dy = Height - rect.offsetY - rect.h,
-                    });
-                }
+                    source = texture,
+                    argb = argb,
+                    sx = rect.x,
+                    sy = texture.height - rect.y - rect.h,
+                    w = rect.w,
+                    h = rect.h,
+                    dx = rect.offsetX,
+                    dy = Height - rect.offsetY - rect.h,
+                });
             }
         }
 

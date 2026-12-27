@@ -13,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse, Friends }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -74,6 +74,9 @@ namespace BAIby.Presentation
             // still plays them.
             if (failure != null)
                 ReportUnlessAnnounced(failure, "Your progress couldn't be saved. Please try again.", launch);
+            OfferHearts();
+            if (LetVisitorsIn())
+                TellVisitor();
         }
 
         // The chips at the right of a room's title: the other companion's face, and today's goals (NurseryPreview.GoalGuide).
@@ -136,11 +139,14 @@ namespace BAIby.Presentation
             BuildPremiumPanel();
             BuildWish();
             BuildTrips();
+            BuildFriends();
             BuildMenu();
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, GoodbyePanel.Height), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
             BuildAdoptionPanels();
             BuildPetRoom();
+            BuildPawPanel();
+            BuildShiny();
         }
 
         // The room a companion is in: a baby's own nursery, or the pets' room.
@@ -218,7 +224,7 @@ namespace BAIby.Presentation
 
         // Someone else needs something, or a pet on a trip has a question or a bag to open.
         private void UpdateHomeDot() => homeDot.gameObject.SetActive(homeChip.gameObject.activeSelf &&
-            (AnotherNeedsAttention() || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
+            (AnotherNeedsAttention() || household.HeartJar.IsFull || WaitingAtGate > 0 || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
 
         private void ShowHome()
         {
@@ -552,6 +558,8 @@ namespace BAIby.Presentation
             private readonly RectTransform playtestChip;
             private readonly RectTransform founderChip;
             private readonly Text founderBadge;
+            private readonly JarCard jar;
+            private readonly GardenCard garden;
             private readonly HomeTrip trip;
             private readonly TodayCard today;
             private readonly RectTransform full;
@@ -578,6 +586,8 @@ namespace BAIby.Presentation
                 public Text Name;
                 public Text Word;
                 public GameObject New;
+                public RectTransform Power;
+                public Text PowerLabel;
             }
 
             public HomePanel(NurseryPreview game, Page page)
@@ -608,6 +618,8 @@ namespace BAIby.Presentation
                 founderBadge = Badge(founderChip, "Home founder badge", "Founder", Butter);
 
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                jar = new JarCard(game, content);
+                garden = new GardenCard(game, content);
                 trip = new HomeTrip(game, content);
                 today = new TodayCard(content, game.ShowGoals);
 
@@ -672,6 +684,8 @@ namespace BAIby.Presentation
                 ShowProgress(household.Progress);
                 today.Show(household.Progress, household.Now);
                 game.UpdateMenuDots();
+                jar.Show();
+                garden.Show();
                 foreach (var one in family)
                     Describe(one, household);
                 TellRoom(household);
@@ -680,6 +694,8 @@ namespace BAIby.Presentation
             public void Tick()
             {
                 page.Tick();
+                jar.Tick();
+                garden.Tick();
                 trip.Tick(Time.unscaledDeltaTime);
             }
 
@@ -721,6 +737,18 @@ namespace BAIby.Presentation
                 }
 
                 y += x > 0 ? 54 + Gap : Gap - 4;
+
+                if (jar.Show())
+                {
+                    jar.Place(y);
+                    y += JarCard.Height + Gap;
+                }
+
+                if (garden.Show())
+                {
+                    garden.Place(y);
+                    y += GardenCard.Height + Px(5) + Gap;
+                }
 
                 var travels = trip.Show();
                 if (travels)
@@ -903,6 +931,16 @@ namespace BAIby.Presentation
                 Label("New Label", news, "New!", 26, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 one.New = news.gameObject;
 
+                // A pet's Paw Power, on the wall beside it.
+                one.Power = Box(name + " Power", root, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero);
+                var plate = Surface(one.Power, Paper);
+                SoftShapes.Pill(plate);
+                Edge(plate, 2.5f);
+                ArtAt("Power Art", one.Power, "Paw", new Vector2(0, 0.5f), new Vector2(32, 0), 38);
+                one.PowerLabel = Label("Power Label", one.Power, "", 34, Ink, TextAnchor.MiddleLeft, new Vector2(56, 0), Vector2.one, Vector2.zero,
+                    FontStyle.Bold);
+                one.PowerLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+
                 var button = root.gameObject.AddComponent<Button>();
                 button.targetGraphic = one.Portrait;
                 button.colors = Pressable();
@@ -925,6 +963,15 @@ namespace BAIby.Presentation
                 one.Word.text = baby != null ? MoodWord(baby, out needsCare) : PetMoodWord(pet, out needsCare);
                 one.Dot.color = needsCare ? Berry : Fern;
                 one.New.SetActive(household.HasCelebrations(one.Slot));
+                var power = household.PawOf(one.Slot);
+                one.Power.gameObject.SetActive(power != null);
+                if (power != null)
+                {
+                    one.PowerLabel.text = Number(power.Power);
+                    one.Power.offsetMin = new Vector2(10, -76);
+                    one.Power.offsetMax = new Vector2(10 + 56 + TextWidth(one.PowerLabel) + 22, -20);
+                }
+
 
                 var sprite = baby != null ? game.BabyPortrait(baby) : game.PetPortrait(pet);
                 one.Portrait.enabled = sprite != null;

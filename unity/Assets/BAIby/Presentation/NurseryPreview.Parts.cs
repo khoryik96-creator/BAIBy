@@ -150,6 +150,8 @@ namespace BAIby.Presentation
             public const float Height = 50;
             private const float Lead = 54;
 
+            public GameObject Root => root.gameObject;
+
             private readonly RectTransform root;
             private readonly Image ground;
             private readonly Image art;

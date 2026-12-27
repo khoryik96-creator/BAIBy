@@ -107,6 +107,8 @@ namespace BAIby.Simulation.Pets
         Bubblegum = 20, Mint = 21, Lavender = 22, Sky = 23, Sunset = 24,
         // The French Bulldog's brindle and the Shih Tzu's two-colour coats.
         Brindle = 25, GoldAndWhite = 26, BlackAndWhite = 27, LiverAndWhite = 28,
+        // The garden gate's shiny coat: gold, for every pet of a breed the household has met a shiny one of (GardenGate).
+        Shiny = 29,
     }
 
     // What a pet wears. The accent uses the baby outfit palette. Medal to Crystal are presents from the friends a pet meets

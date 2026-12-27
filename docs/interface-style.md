@@ -145,6 +145,15 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill on its top edge: Paper with a
   countdown or "2 left", Fern with **Now**, Berry with **Late**, Mist when used up until midnight. The next present shows
   as its picture and "1h 15m" under the stars.
+- **Paw Power** (`NurseryPreview.PawPower`): a pet's number on a Paper chip under the house, with a berry dot when a level
+  can be paid for; on Home it stands on the wall beside the pet. Its sheet has the number at 104 units, the three gifts as ten
+  steps each (Azure, Honey for a full ten), and **Level up** in Fern with its price in hearts.
+- **The heart jar** (`NurseryPreview.HeartJar`): a Blush card on top of Home, and a full Blush screen under turning rays when
+  the game opens after four hours or more.
+- **The garden gate** (`NurseryPreview.GardenGate`): a drawn garden on Home under the jar. Visitors stand in it as shadows (their
+  own picture under one dark tint) with a bobbing "?", a Wish pet in a pulsing glow of its tier's colour and a shiny one with
+  gold twinkles. Meeting one fills the screen like the hearts do: Sky while it is a shadow, then Butter for a shiny one, the
+  tier's tint for a Wish pet and soft green for the rest. The **friends book** is four across, shadows and "???" until met.
 - **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern. A bubble
   pops as it is touched (`TouchDown`); everything that stands still waits for the finger to lift, as a button does.
 - The care sheet sizes its tiles to the screen height. Where a tall sheet still leaves the baby too little room, as in a

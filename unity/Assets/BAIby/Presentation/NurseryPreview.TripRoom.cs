@@ -149,7 +149,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            if (!ReminderFits || reminderHintSince >= 0 && !hintIsTrip || road?.Shown == true || unlockCard?.Shown == true)
+            if (!ReminderFits || reminderHintSince >= 0 && !hintIsTrip || road?.Shown == true || unlockCard?.Shown == true || HeartsCardShown)
                 return;
             tripNews = false;
             ShowTopHint(words, "Trips/Backpack", 12, tripShown.Step == TripStep.None ? (Action)null : OpenTrip);

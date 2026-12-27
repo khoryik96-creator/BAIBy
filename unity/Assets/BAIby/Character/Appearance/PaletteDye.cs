@@ -146,8 +146,10 @@ namespace BAIby.Character
                 return;
             var shade = Math.Min(luma / light, 1);
             var pale = Math.Min(Math.Max(0, luma - light) / Math.Max(1 - light, 0.06), 1) * Fade;
-            red = Mix(r, colour.R, shade, pale, keep);
-            green = Mix(g, colour.G, shade, pale, keep);
+            // A darker yellow is olive green, so a gold's shadows and markings lean to orange, as metal's do.
+            var warm = Math.Min(Math.Max(0, colour.R - colour.B - 150) / 50.0, 1) * (1 - shade);
+            red = Mix(r, colour.R, shade * (1 + 0.6 * warm), pale, keep);
+            green = Mix(g, colour.G, shade * (1 + 0.08 * warm), pale, keep);
             blue = Mix(b, colour.B, shade, pale, keep);
         }
 

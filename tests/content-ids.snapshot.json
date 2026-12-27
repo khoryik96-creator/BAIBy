@@ -508,7 +508,8 @@
     "Brindle": 25,
     "GoldAndWhite": 26,
     "BlackAndWhite": 27,
-    "LiverAndWhite": 28
+    "LiverAndWhite": 28,
+    "Shiny": 29
   },
   "PetCue": {
     "Content": 0,

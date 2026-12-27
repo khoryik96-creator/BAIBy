@@ -46,7 +46,7 @@ namespace BAIby.Presentation
         // A photo catches the moment of the last care for this long, as for the baby.
         private const float PetMomentSeconds = 120;
 
-        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag, Presents, Visit, Clothes }
+        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag, Presents, Visit, Clothes, Power }
 
         private PetPanel petPanel;
         private Button petRoutineButton;
@@ -136,6 +136,7 @@ namespace BAIby.Presentation
         {
             var cared = view == HouseholdView.PetRoom && FindCompanion(petSlot)?.PetSession?.HasCare == true;
             tricksPanel?.Root.SetActive(cared && petPanel == PetPanel.Tricks);
+            pawPanel?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Power);
             if (view != HouseholdView.PetRoom || routine == null)
                 return;
 
@@ -154,7 +155,7 @@ namespace BAIby.Presentation
 
             var previous = petPanel;
             petPanel = companion.PetSession.HasCare || next == PetPanel.Decor || next == PetPanel.Bag || next == PetPanel.Presents ||
-                next == PetPanel.Clothes || next == PetPanel.Visit ? next : PetPanel.Care;
+                next == PetPanel.Clothes || next == PetPanel.Visit || next == PetPanel.Power ? next : PetPanel.Care;
             if ((previous == PetPanel.Decor || previous == PetPanel.Clothes) && petPanel != previous)
                 EndDecorPreview();
             if (petPanel == PetPanel.Journal)
@@ -166,6 +167,8 @@ namespace BAIby.Presentation
                 presentsPanel.Show(companion.PetState);
             if (petPanel == PetPanel.Clothes)
                 ShowClothes(companion.PetState);
+            if (petPanel == PetPanel.Power)
+                ShowPawPanel(companion.PetState);
             PaintPetRoom(null, keepStatus: true);
 
             switch (petPanel)
@@ -196,6 +199,9 @@ namespace BAIby.Presentation
                 case PetPanel.Clothes:
                     clothesPanel.Close.Select();
                     break;
+                case PetPanel.Power:
+                    pawPanel.Close.Select();
+                    break;
                 case PetPanel.Visit:
                     visit.Go.Select();
                     break;
@@ -207,6 +213,7 @@ namespace BAIby.Presentation
                         PetPanel.Presents => petPresentsButton,
                         PetPanel.Clothes => petClothesButton,
                         PetPanel.Tricks => petTricksButton,
+                        PetPanel.Power => pawChip,
                         PetPanel.Routine => petRoutineButton,
                         PetPanel.Vet when petHealthButton != null && petHealthButton.gameObject.activeSelf &&
                             petHealthButton.interactable => petHealthButton,

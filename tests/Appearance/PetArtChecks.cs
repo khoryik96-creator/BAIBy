@@ -66,7 +66,14 @@ namespace BAIby.Tests.Appearance
                 if (!painted12.Contains(pair.Key))
                     return false;
                 var pixels = Png.Read(file, size.Width, size.Height);
-                foreach (var face in (PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face)))
+                // The room paints one face a frame, the one it needs first: each comes out the same whatever came before it.
+                var all = (PetEyes.Face[])Enum.GetValues(typeof(PetEyes.Face));
+                var together = PetEyes.PaintFaces(pixels, size.Width, size.Height, pair.Value, false, all);
+                var reading = PetEyes.ReadEyes(pixels, size.Width, size.Height, pair.Value, false);
+                for (var f = all.Length - 1; f >= 0; f--)
+                    check(PetEyes.PaintFace(reading, all[f]).AsSpan().SequenceEqual(together[f]), pair.Key + " paints the same " + all[f] +
+                        " face in any order");
+                foreach (var face in all)
                 foreach (var bottomUp in new[] { false, true })
                 {
                     var source = bottomUp ? Flip(pixels, size.Width, size.Height) : pixels;
@@ -511,7 +518,7 @@ namespace BAIby.Tests.Appearance
                         main.Add(i);
                 }
 
-            foreach (var palette in Drops.PaletteCoats)
+            foreach (var palette in Drops.PaletteCoats.Append(PetCoat.Shiny))
             {
                 var colour = PetPalette.FallbackCoat(palette);
                 var dyed = PaletteDye.Dyed(pixels, width, height, breed.Breed, colour, light, boxes, false);
