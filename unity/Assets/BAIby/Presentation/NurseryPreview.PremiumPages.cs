@@ -14,9 +14,6 @@ namespace BAIby.Presentation
     // the outfits in their colours, the room's painting.
     public sealed partial class NurseryPreview
     {
-        private static string PriceWords(PremiumOffer offer) =>
-            offer.Billing == ShopBilling.Monthly ? offer.Price + " a month" : offer.Price;
-
         private sealed class PremiumPanel
         {
             private const float TabsHeight = 112;
@@ -42,6 +39,8 @@ namespace BAIby.Presentation
             private readonly Text note;
             private readonly Action<PremiumOffer> open;
             private readonly Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait;
+            private readonly Func<PremiumOffer, string> priceOf, tagOf;
+            private readonly Func<string> priceNote;
             private readonly List<OfferCard> cards = new List<OfferCard>();
             private readonly ListRow restore;
             private readonly Text prices;
@@ -57,13 +56,20 @@ namespace BAIby.Presentation
             public GameObject Root => page.Root;
             public Button Close => head.Close;
             public Text Feedback => page.Feedback;
+            // Whether the shelf on screen shows any price.
+            public bool HasPrices { get; private set; }
 
+            // A price or a tag is null while the store hasn't said.
             public PremiumPanel(Page page, Action close, Action<PremiumOffer> open, Action restorePurchases,
-                Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait)
+                Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait, Func<PremiumOffer, string> priceOf,
+                Func<PremiumOffer, string> tagOf, Func<string> priceNote)
             {
                 this.page = page;
                 this.open = open;
                 this.portrait = portrait;
+                this.priceOf = priceOf;
+                this.tagOf = tagOf;
+                this.priceNote = priceNote;
                 page.SetFoot(48);
                 head = new PageHead("Premium Heading", page.Header, "Close premium", close, null);
                 head.Title.text = "Grown-ups' shop";
@@ -78,7 +84,6 @@ namespace BAIby.Presentation
                 restore = new ListRow("Shop restore purchases", page.Content, "Bag", "Restore purchases", "Bring back what this account bought",
                     restorePurchases);
                 prices = SheetNote("Price Note", page.Content, 0, 44);
-                prices.text = "Prices in US dollars. The app store shows yours.";
                 prices.alignment = TextAnchor.MiddleCenter;
             }
 
@@ -148,6 +153,7 @@ namespace BAIby.Presentation
                 }
 
                 var top = kinds.Root.gameObject.activeSelf ? 154f : 74f;
+                HasPrices = false;
                 for (var i = 0; i < cards.Count; i++)
                 {
                     cards[i].Root.gameObject.SetActive(i < shown.Count);
@@ -156,8 +162,12 @@ namespace BAIby.Presentation
                     var left = i % 2 == 0;
                     var from = top + i / 2 * (OfferCard.Height + CardGap);
                     PlaceFromTop(cards[i].Root, left ? 0 : 0.5f, left ? 0.5f : 1, from, from + OfferCard.Height, left ? 0 : 11, left ? 11 : 0);
-                    cards[i].Show(shown[i], PremiumCatalog.Ownership(owned, shown[i], catalog));
+                    var price = priceOf(shown[i]);
+                    HasPrices |= price != null;
+                    cards[i].Show(shown[i], PremiumCatalog.Ownership(owned, shown[i], catalog), price, tagOf(shown[i]));
                 }
+
+                prices.text = priceNote();
 
                 var end = top + (shown.Count + 1) / 2 * (OfferCard.Height + CardGap) + 8;
                 restore.Place(end);
@@ -213,7 +223,7 @@ namespace BAIby.Presentation
                 tag = Tag("Offer Tag", Root, "Offer Tag Label");
             }
 
-            public void Show(PremiumOffer offer, ShopOwnership ownership)
+            public void Show(PremiumOffer offer, ShopOwnership ownership, string cost, string note)
             {
                 Root.name = "Offer " + offer.ProductId;
                 var mine = ownership != ShopOwnership.NotOwned;
@@ -222,12 +232,12 @@ namespace BAIby.Presentation
                 art.Show(offer, false);
                 title.text = offer.Title;
                 // A saving matters only before it is bought.
-                ShowTag(tag, mine ? null : offer.Tag, Honey);
+                ShowTag(tag, mine ? null : note, Honey);
                 if (mine)
                     price.Show("Tick", ownership == ShopOwnership.Included ? "Included"
                         : offer.Billing == ShopBilling.Monthly ? "Active" : "Yours", Paper);
                 else
-                    price.Show(null, PriceWords(offer), Fern);
+                    price.Show(null, cost ?? "…", cost != null ? Fern : Paper);
             }
         }
 
@@ -286,7 +296,8 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(PremiumOffer offer, IEntitlements owned, PetCatalog catalog, IPlaytestUnlocks playtest)
+            public void Show(PremiumOffer offer, IEntitlements owned, PetCatalog catalog, IPlaytestUnlocks playtest, Till till,
+                string price, string note, bool canManagePlans)
             {
                 Offer = offer;
                 var ownership = PremiumCatalog.Ownership(owned, offer, catalog);
@@ -295,7 +306,7 @@ namespace BAIby.Presentation
                 title.text = offer.Title;
                 ground.color = ShelfTint(offer.Shelf);
                 art.Show(offer, true);
-                ShowTag(tag, mine ? null : offer.Tag, Honey);
+                ShowTag(tag, mine ? null : note, Honey);
                 line.text = offer.Line;
                 for (var i = 0; i < rows.Length; i++)
                 {
@@ -306,22 +317,53 @@ namespace BAIby.Presentation
                 }
 
                 // A test build takes a test grant back; what a bundle holds, or a real purchase, stays.
-                var removable = ownership == ShopOwnership.Owned && playtest != null && playtest.Owns(offer.ProductId);
-                buttonLabel.text = !mine ? (monthly ? "Start plan · " : "Get it · ") + PriceWords(offer)
+                var removable = ownership == ShopOwnership.Owned && till == Till.Test && playtest.Owns(offer.ProductId);
+                var manageable = ownership == ShopOwnership.Owned && monthly && till != Till.Test && canManagePlans;
+                buttonLabel.text = !mine ? BuyWords(till, monthly, price)
                     : ownership == ShopOwnership.Included
                         ? "In your " + HeldBy(owned, offer, catalog)
-                        : removable ? "Remove (test)" : monthly ? "Active" : "Yours";
-                action.interactable = !mine || removable;
-                action.image.color = mine ? Paper : Fern;
+                        : removable ? "Remove (test)" : manageable ? "Manage plan" : monthly ? "Active" : "Yours";
+                action.interactable = mine ? removable || manageable
+                    : till != Till.Asking && till != Till.Paying && till != Till.Waiting;
+                action.image.color = mine || !action.interactable ? Paper : Fern;
                 Feedback.text = mine
                     ? monthly ? "Manage or stop the plan in the app store." : "Yours to keep, on this account."
-                    : playtest != null ? "Test build: this adds it for free, so you can try it."
-                    : "Checkout opens when BAIby is in the app stores. Nothing is charged here.";
+                    : BuyNote(till, monthly, price, PremiumCatalog.PlansPaidTwice(owned, offer, catalog));
 
                 var from = RowsTop + offer.Inside.Count * RowHeight + 18;
                 PlaceFromTop((RectTransform)action.transform, 0, 1, from, from + ButtonHeight);
                 PlaceFromTop(Feedback.rectTransform, 0, 1, from + ButtonHeight + 16, from + ButtonHeight + 80);
                 SetSheetHeight(content, from + ButtonHeight + 80);
+            }
+
+            private static string BuyWords(Till till, bool monthly, string price)
+            {
+                switch (till)
+                {
+                    case Till.Asking: return "One moment…";
+                    case Till.Closed: return "Try again";
+                    case Till.Paying: return "Opening the app store…";
+                    case Till.Waiting: return "Waiting for approval";
+                    default: return (monthly ? "Start plan · " : "Get it · ") + price;
+                }
+            }
+
+            private static string BuyNote(Till till, bool monthly, string price, IReadOnlyList<PremiumOffer> paidTwice)
+            {
+                switch (till)
+                {
+                    case Till.None: return "Checkout opens when BAIby is in the app stores. Nothing is charged here.";
+                    case Till.Test: return "Test build: this adds it for free, so you can try it.";
+                    case Till.Asking: return "Asking the app store for the price.";
+                    case Till.Closed: return "The app store isn't answering. Is there a connection?";
+                    case Till.Paying: return string.Empty;
+                    case Till.Waiting: return "It arrives by itself once a grown-up approves it.";
+                    default:
+                        // A single plan inside a set goes on being charged until it is stopped by hand.
+                        return paidTwice.Count == 1 ? $"Stop your {paidTwice[0].Title} plan in the app store too, or you pay for it twice."
+                            : paidTwice.Count > 1 ? $"Stop your {paidTwice.Count} single plans in the app store too, or you pay for them twice."
+                            : monthly ? $"{price}, renewed every month until you stop it in the app store." : "Paid once, through your app store account.";
+                }
             }
         }
 

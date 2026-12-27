@@ -170,6 +170,55 @@ namespace BAIby.Application
         public static bool IsOwned(IEntitlements entitlements, PremiumOffer item, PetCatalog catalog) =>
             Ownership(entitlements, item, catalog) != ShopOwnership.NotOwned;
 
+        // What a bundle holds that is also sold on its own: the helper set's three helpers, a pack's breeds.
+        public static IReadOnlyList<PremiumOffer> Parts(PremiumOffer item, PetCatalog catalog)
+        {
+            var parts = new List<PremiumOffer>();
+            if (item == null)
+                return parts.AsReadOnly();
+            foreach (var other in Items(catalog))
+            {
+                if (item.ProductId == ProductIds.HelperSet && other.Helper is HelperKind kind && kind != HelperKind.Rest)
+                    parts.Add(other);
+                else if (item.Art == ShopArt.Breeds && other.Art == ShopArt.Breed && item.Breeds.Contains(other.Breeds[0]))
+                    parts.Add(other);
+            }
+
+            return parts.AsReadOnly();
+        }
+
+        // A bundle's tag from what the store really charges ("Save 33%"), in any currency; null when it saves nothing or a
+        // price isn't known. Any other tag ("New", "Supporter") stays as it is.
+        public static string SavingTag(PremiumOffer item, PetCatalog catalog, Func<string, StorePrice> priceOf)
+        {
+            var parts = Parts(item, catalog);
+            if (parts.Count == 0)
+                return item?.Tag;
+            var whole = priceOf(item.ProductId);
+            var apart = 0m;
+            foreach (var part in parts)
+            {
+                var price = priceOf(part.ProductId);
+                if (price == null || whole == null)
+                    return null;
+                apart += price.Amount;
+            }
+
+            var percent = apart > 0 ? (int)((apart - whole.Amount) * 100 / apart) : 0;
+            return percent > 0 ? $"Save {percent}%" : null;
+        }
+
+        // The single plans a household already pays for that this bundle holds too: they have to be stopped by hand in the
+        // app store, or they are paid for twice.
+        public static IReadOnlyList<PremiumOffer> PlansPaidTwice(IEntitlements entitlements, PremiumOffer item, PetCatalog catalog)
+        {
+            var twice = new List<PremiumOffer>();
+            foreach (var part in Parts(item, catalog))
+                if (part.Billing == ShopBilling.Monthly && entitlements != null && entitlements.Owns(part.ProductId))
+                    twice.Add(part);
+            return twice.AsReadOnly();
+        }
+
         // "$2.99".
         public static string Money(int cents) => "$" + (cents / 100m).ToString("0.00", CultureInfo.InvariantCulture);
 

@@ -32,9 +32,9 @@ namespace BAIby.Bootstrap
                 // changes while the app stays alive. Every household key derives from saveKey; slot 1 is
                 // saveKey itself, so an existing single-baby save opens as the first companion uncopied.
                 var clock = now ?? new LocalClock().Now;
-                // The cached entitlement is trusted at launch, offline. This build has no store, so nothing is
-                // sold and Restore Purchases reports that everything is up to date. Playtest grants count only
-                // in builds that compile the playtest toggle; a release build ignores any it finds.
+                // The cached entitlement is trusted at launch, offline; a phone's store then confirms it in its own
+                // time. Playtest grants count only in builds that compile the playtest toggle; a release build ignores
+                // any it finds.
                 var honorPlaytestGrants = false;
 #if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD || BAIBY_PLAYTEST
                 honorPlaytestGrants = true;
@@ -59,7 +59,9 @@ namespace BAIby.Bootstrap
                 var household = new HouseholdSession(simulation, pets, new PlayerPrefsHouseholdStore(saveKey),
                     clock, entitlements);
                 household.UnlockEarnedBreeds = playtest != null && playtest.DeveloperMode;
-                view.Open(household, entitlements, new OfflineStoreFront(), playtest);
+                var till = OpenStore(view.gameObject, saveKey, entitlements, pets.Catalog);
+                view.Open(household, entitlements, till, playtest);
+                till?.Refresh();
             }
             catch (Exception error)
             {
@@ -67,6 +69,21 @@ namespace BAIby.Bootstrap
             }
 
             return view;
+        }
+
+        // The app store on a release phone build, a practice one when a test build's address asks for it (?store=pay), or null:
+        // nothing is sold, and the shop says so. Test APKs keep the free test unlocks instead of a store.
+        private static StoreDesk OpenStore(GameObject owner, string saveKey, CachedEntitlements entitlements, PetCatalog catalog)
+        {
+            IStoreLink link = null;
+#if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD || BAIBY_PLAYTEST
+            var practice = PracticeStore.ModeIn(UnityEngine.Application.absoluteURL);
+            if (practice != null)
+                link = PracticeStore.Create(owner, practice, saveKey);
+#elif UNITY_ANDROID || UNITY_IOS
+            link = Store.UnityStoreLink.ForThisPhone();
+#endif
+            return link == null ? null : new StoreDesk(link, entitlements, StoreIds.Items(catalog));
         }
     }
 }

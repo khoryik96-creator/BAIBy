@@ -31,7 +31,7 @@ namespace BAIby.Presentation
         public void Open(HouseholdSession householdSession) => Open(householdSession, null, null, null);
 
         // ownedProducts reports what is owned and announces refunds and restores; store is the shop seam
-        // (no store in this build); playtestUnlocks is the developer toggle, null outside Web, Editor and
+        // (OfflineStoreFront where nothing is sold); playtestUnlocks is the developer toggle, null outside Web, Editor and
         // Development builds.
         public void Open(HouseholdSession householdSession, IEntitlements ownedProducts, IStoreFront store,
             IPlaytestUnlocks playtestUnlocks)
@@ -43,7 +43,9 @@ namespace BAIby.Presentation
             if (entitlements != null)
                 entitlements.Changed -= OnEntitlementsChanged;
             entitlements = ownedProducts;
+            storeFront.Changed -= OnStoreChanged;
             storeFront = store ?? new OfflineStoreFront();
+            storeFront.Changed += OnStoreChanged;
             playtest = playtestUnlocks;
             if (entitlements != null)
                 entitlements.Changed += OnEntitlementsChanged;

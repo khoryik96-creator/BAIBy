@@ -1007,6 +1007,8 @@ BigHouseChecks.Run();
 HousemateChecks.Run();
 ShelterChecks.Run();
 PremiumShopChecks.Run();
+StoreChecks.Run();
+StoreLinkChecks.Run();
 Console.WriteLine("Simulation and wipe geometry checks passed.");
 
 // Ordinary care until the baby is content: meals first, then soothing, rest and a bath.

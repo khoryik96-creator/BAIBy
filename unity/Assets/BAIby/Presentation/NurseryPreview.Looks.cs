@@ -50,7 +50,7 @@ namespace BAIby.Presentation
 
             view = HouseholdView.Looks;
             ApplyHouseholdView();
-            looksPanel.Show(Owned, playtest);
+            looksPanel.Show(Owned, playtest, storeFront.SellsProducts);
             looksPanel.Close.Select();
         }
 
@@ -72,7 +72,7 @@ namespace BAIby.Presentation
             }
 
             var pack = CosmeticCatalog.PackForProduct(productId);
-            looksPanel.Show(Owned, playtest);
+            looksPanel.Show(Owned, playtest, storeFront.SellsProducts);
             looksPanel.Feedback.text = adding
                 ? $"{pack?.Title} added for testing. Find it under Style."
                 : $"{pack?.Title} removed. Anything chosen from it stays saved and shows the free look until it's back.";
@@ -143,13 +143,13 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(IEntitlements owned, IPlaytestUnlocks playtest)
+            public void Show(IEntitlements owned, IPlaytestUnlocks playtest, bool isSold)
             {
                 this.owned = owned;
                 this.playtest = playtest;
                 Feedback.text = string.Empty;
                 detail.text = "They only change how things look, never care or growth. " +
-                    (playtest == null ? "They're coming to the app stores later." : "Adding one is free in this test build.");
+                    (isSold ? "They're in the Shop." : playtest == null ? "They're coming to the app stores later." : "Adding one is free in this test build.");
                 ShowTab(shown);
             }
 

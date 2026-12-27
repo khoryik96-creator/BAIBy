@@ -160,7 +160,7 @@ Care slice 3 of [care and growth](care-and-growth.md). Health is a second track 
 
 A household holds up to two babies for free (`HouseholdRules.FreeCompanions`). The first baby, and any baby saved before households existed, is slot 1 and keeps the original save key. Other babies are saved as `{key}.slot2` to `{key}.slot8`, and the household manifest is `{key}.household`. Each key has a `.backup`.
 
-Owned products are cached offline at `{key}.entitlements` (with a `.backup`, written from the first grant on). The **More rooms** product (`home.rooms2`) adds two rooms, for four; **The Big House** (`home.bighouse`) opens all eight. The cache is trusted at launch; only a definitive refund or revocation removes a product, and a network error never does. A cache that can't be read and has no readable backup counts as unknown, not as owning nothing: every existing baby stays awake until a store answers. This build has no store. Web, Editor and Development builds offer a playtest toggle for the extra rooms instead, and a Web preview URL can grant products with `?ent=home.rooms2`. Release builds ignore playtest grants left in the cache by a test build. Which companions rest is computed at runtime and never written into a save.
+Owned products are cached offline at `{key}.entitlements` (with a `.backup`, written from the first grant on). The **More rooms** product (`home.rooms2`) adds two rooms, for four; **The Big House** (`home.bighouse`) opens all eight. The cache is trusted at launch; only a definitive refund or revocation removes a product, and a network error never does. A cache that can't be read and has no readable backup counts as unknown, not as owning nothing: every existing baby stays awake until a store answers. Release phone builds sell through Google Play or the App Store. Web, Editor and Development builds have no store and offer a playtest toggle for the extra rooms instead (or a pretend store with `?store=pay`, see Practice store below), and a Web preview URL can grant products with `?ent=home.rooms2`. Release builds ignore playtest grants left in the cache by a test build. Which companions rest is computed at runtime and never written into a save.
 
 | Step | Expected result |
 | --- | --- |
@@ -171,7 +171,7 @@ Owned products are cached offline at `{key}.entitlements` (with a `.backup`, wri
 | Tap that face | The nursery switches to the other baby's state, look and decor in one tap. Switching does not advance time or change needs. |
 | Open **Home** with two babies | Both stand side by side in one picture, and a calm "Your home is full" row replaces **Room for one more**, with a small **More rooms** button. No purchase prompt appears in any care flow. |
 | Select **More rooms** or the lock on Home | A "For grown-ups" check asks you to type a number written in words using digits. A wrong answer draws a new number with no hint; the cross returns to Home. Each opening draws a number different from the last one shown. |
-| Pass the gate from **More rooms** on a device build | A calm "coming soon to the app stores" panel opens. Nothing can be bought. |
+| Pass the gate from **More rooms** on a release phone build | The grown-ups' shop opens at **Rooms**, with the store's own prices. |
 | Pass the gate from **More rooms** in a Web, Editor or Development build | The Playtest unlocks panel opens. **Add 2 test rooms** raises the home to four rooms, Home shows a "Playtest unlocks" chip, and **Adopt** returns. The grant survives a reload. Any playtest grant, including one from a `?ent=` URL flag such as `?ent=helper.set`, shows the badge. |
 | Pass the check from the lock in a Web, Editor or Development build and switch on **Developer mode** ("Everything open, and Next day") | Every product this build knows is granted as a playtest grant (the two extra rooms, the helpers, every premium breed and breed pack) and earned breeds count as earned, so the breed picker offers every breed whose art ships. **Next day** appears on every room's Grow tab. Home shows a "Developer mode" chip. It survives a reload, and opening the preview with `?dev=1` (for example `/nursery/?dev=1`) turns it on too. Saved progress toward earned breeds is not changed. Switching it off removes the grants (companions beyond the free rooms rest, as after a refund) and locks return. Release device builds don't show the switch. |
 | Adopt a third baby, then select **Remove test rooms** | This works like a refund. Babies beyond the first two in Home order show as a quieter **Resting** row. Their saves are not written and their needs do not change. Tapping a resting row opens a read-only journal. A resting baby cannot be opened, switched to or said goodbye to, and the nursery opens an awake baby instead. |
@@ -212,6 +212,21 @@ Open with `?ent=home.bighouse`, or add it in **Grown-ups' shop → Rooms → The
 | Open with `?ent=home.bighouse&friends=fast` | Friendships do not wait for tomorrow: eleven playdates make best friends. |
 | Turn the network off and open it | Pets stand in their places as still pictures; every button works. |
 | Remove it in the shop while more little ones live at home than there are free rooms | Those beyond the free rooms rest on **Home**, safe and sound. |
+
+### Practice store
+
+Open a Web preview with `?shop=1&store=pay`. The shop opens at once and sells from a pretend store. Prices are in ringgit, so a planned dollar price that slipped through shows at once. No money is involved.
+
+| Step | Expected result |
+| --- | --- |
+| Look at the cards as the shop opens | Prices say "…" for a second, then "RM …". The Helper set and the packs wear "Save …%". |
+| Open an item and select its button | The button says it is waiting for the store. Two seconds later the item is **Yours** and works in the game. |
+| Start a plan, then open it again | It is **Active**, with **Manage plan**. |
+| Open the **Helper set** while a single helper plan runs | A line says that plan is still paid for and should be stopped. |
+| Reload | Everything bought is still owned. |
+| Use `?store=wait` | The sheet says a grown-up has to approve it. About ten seconds later it arrives by itself, also on another page. |
+| Use `?store=cancel`, `?store=fail` | Nothing is owned, no scolding, and the button can be used again. |
+| Use `?store=offline` | Prices stay "…", the page says the store can't be reached, and everything already owned still works. |
 
 ## Cats (P1)
 

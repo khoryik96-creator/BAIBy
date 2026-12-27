@@ -9,7 +9,8 @@ const allowed = new Map([
   ['BAIby.Infrastructure', ['BAIby.Application']],
   ['BAIby.Character', ['BAIby.Simulation']],
   ['BAIby.Presentation', ['BAIby.Application', 'BAIby.Simulation', 'BAIby.Character']],
-  ['BAIby.Bootstrap', ['BAIby.Application', 'BAIby.Simulation', 'BAIby.Presentation', 'BAIby.Infrastructure', 'BAIby.Character']],
+  ['BAIby.Store', ['BAIby.Application']],
+  ['BAIby.Bootstrap', ['BAIby.Application', 'BAIby.Simulation', 'BAIby.Presentation', 'BAIby.Infrastructure', 'BAIby.Character', 'BAIby.Store']],
 ]);
 
 test('runtime assemblies preserve the simulation and storage boundaries', () => {
@@ -32,6 +33,28 @@ test('runtime assemblies preserve the simulation and storage boundaries', () => 
   for (const name of ['BAIby.Simulation', 'BAIby.Application']) {
     assert.equal(byName.get(name).noEngineReferences, true, `${name} must stay Unity-independent`);
   }
+});
+
+// docs/store-release.md: the app may say it collects nothing only while this stays true. From 5.4 on, Unity IAP reports
+// purchases and device IDs to Unity, and older versions do once Unity Gaming Services are started.
+test('the store plugin is boxed in and sends nothing to Unity', () => {
+  const unity = new URL('../unity/', import.meta.url);
+  const packages = JSON.parse(readFileSync(new URL('Packages/manifest.json', unity), 'utf8')).dependencies;
+  assert.match(packages['com.unity.purchasing'], /^5\.3\.\d+$/, 'Unity IAP stays at 5.3');
+  assert.deepEqual(Object.keys(packages).filter(name => name.startsWith('com.unity.services.')), [], 'no Unity service is installed');
+  // Without this file an Android build falls back to a pretend store that takes no money.
+  assert.deepEqual(JSON.parse(readFileSync(new URL('Assets/Resources/BillingMode.json', unity), 'utf8')), { androidStore: 'GooglePlay' });
+
+  const sources = readdirSync(root, { recursive: true }).filter(path => path.endsWith('.cs'));
+  for (const path of sources) {
+    const code = readFileSync(new URL(path, root), 'utf8').replace(/\/\/.*$/gm, '');
+    assert.doesNotMatch(code, /UnityServices|Unity\.Services/, `${path} must not start Unity's services`);
+    if (!path.startsWith('Store/'))
+      assert.doesNotMatch(code, /UnityEngine\.Purchasing/, `${path} reaches the store only through IStoreLink`);
+  }
+
+  const definition = JSON.parse(readFileSync(new URL('Store/BAIby.Store.asmdef', root), 'utf8'));
+  assert.deepEqual(definition.includePlatforms, ['Android', 'Editor', 'iOS'], 'the Web build has no store');
 });
 
 test('the startup scene is enabled with its committed asset GUID', () => {
@@ -62,7 +85,7 @@ test('every BAIby namespace a file uses is an assembly it references', () => {
         (folder + path).startsWith(other.slice(0, other.lastIndexOf('/') + 1))));
     for (const source of sources) {
       const code = readFileSync(new URL(folder + source, assets), 'utf8').replace(/\/\/.*$/gm, '');
-      for (const match of code.matchAll(/\bBAIby\.(Simulation|Application|Infrastructure|Character|Presentation|Bootstrap)\b/g)) {
+      for (const match of code.matchAll(/\bBAIby\.(Simulation|Application|Infrastructure|Character|Presentation|Store|Bootstrap)\b/g)) {
         const used = `BAIby.${match[1]}`;
         assert.ok(visible.has(used), `${folder}${source} uses ${used}, which ${definition.name} does not reference`);
       }

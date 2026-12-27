@@ -111,6 +111,7 @@ namespace BAIby.Presentation
         {
             if (entitlements != null)
                 entitlements.Changed -= OnEntitlementsChanged;
+            storeFront.Changed -= OnStoreChanged;
         }
 
         // A grant, refund or restore changes capacity. Home is rebuilt; a room whose companion now rests
@@ -153,14 +154,14 @@ namespace BAIby.Presentation
                     ShowBigHouse();
                     break;
                 case HouseholdView.Looks:
-                    looksPanel.Show(Owned, playtest);
+                    looksPanel.Show(Owned, playtest, storeFront.SellsProducts);
                     break;
                 case HouseholdView.Premium:
                     premiumPanel.Refresh(Owned);
                     break;
                 case HouseholdView.Offer:
                     premiumPanel.Refresh(Owned);
-                    offerSheet.Show(offerSheet.Offer, Owned, household.PetCatalog, playtest);
+                    DrawOffer(offerSheet.Offer);
                     break;
                 case HouseholdView.PetAdoption:
                     // A grant or refund can lock or unlock a premium breed in the picker.
@@ -177,7 +178,7 @@ namespace BAIby.Presentation
                     settings.Show(household, PlaytestOn, playtest);
                     break;
                 case HouseholdView.Helpers:
-                    helpersPanel.Show(household, playtest, HelperCopyFor(household.Active?.Name));
+                    helpersPanel.Show(household, playtest, storeFront.SellsProducts, HelperCopyFor(household.Active?.Name));
                     break;
             }
         }
@@ -186,6 +187,13 @@ namespace BAIby.Presentation
         {
             if (household == null)
                 return;
+
+            if (storeFront.SellsProducts)
+            {
+                premiumPanel.Aim(ShopShelf.Rooms, null);
+                ShowPremiumFrom(ShowHome);
+                return;
+            }
 
             view = HouseholdView.MoreRooms;
             ApplyHouseholdView();

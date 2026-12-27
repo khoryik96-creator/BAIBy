@@ -8,18 +8,51 @@ namespace BAIby.Presentation
     // The grown-ups' shop behind the parental gate (docs/monetization.md): Helpers (the machines, monthly), Pets (premium
     // breeds by species, with each species' pack), Looks (outfit packs and pet wear), Rooms (room themes and more home
     // rooms) and Bundles. It opens from the Star shop's last row, from Settings and from Tricks. A card opens its item's
-    // sheet. There is no payment yet: a store build says checkout opens with the app store release, and a test build adds or
-    // removes the item for free. Nothing here appears in a care flow.
+    // sheet. On phones the app store takes the payment (StoreDesk) and every price is the store's own; a build without a
+    // store sells nothing, and a test build adds or removes the item for free. Nothing here appears in a care flow.
     public sealed partial class NurseryPreview
     {
         private PremiumPanel premiumPanel;
         private OfferSheet offerSheet;
         // Where closing the shop goes: the page or room that led here, or Settings when null.
         private Action premiumBack;
+        // The product on the store's payment sheet.
+        private string payingFor;
+
+        // Where an item's button stands: no store in this build, a test build that gives it for free, the store's price ready,
+        // still being asked for or not to be had, the payment sheet open, or a grown-up's approval on its way.
+        private enum Till { None, Test, Ready, Asking, Closed, Paying, Waiting }
 
         private void BuildPremiumPanel() =>
             premiumPanel = new PremiumPanel(new Page("Premium Panel", pageLayer, "Premium Feedback", PremiumPanel.HeaderHeight), ClosePremium,
-                ShowOffer, RestorePremium, ShopPortrait);
+                ShowOffer, RestorePremium, ShopPortrait, PriceWords, OfferTag, PriceNote);
+
+        private Till TillFor(PremiumOffer offer)
+        {
+            if (!storeFront.SellsProducts)
+                return playtest != null ? Till.Test : Till.None;
+            if (payingFor == offer.ProductId)
+                return Till.Paying;
+            if (storeFront.IsWaiting(offer.ProductId))
+                return Till.Waiting;
+            return storeFront.PriceOf(offer.ProductId) != null ? Till.Ready : storeFront.IsConnecting ? Till.Asking : Till.Closed;
+        }
+
+        // The store's own price ("RM 9.90"), or null while it isn't known; the planned one in a build without a store.
+        private string PriceWords(PremiumOffer offer)
+        {
+            var price = storeFront.SellsProducts ? storeFront.PriceOf(offer.ProductId)?.Text : offer.Price;
+            return price != null && offer.Billing == ShopBilling.Monthly ? price + " a month" : price;
+        }
+
+        private string OfferTag(PremiumOffer offer) =>
+            storeFront.SellsProducts ? PremiumCatalog.SavingTag(offer, household.PetCatalog, storeFront.PriceOf) : offer.Tag;
+
+        // Under the shelves: whose prices these are.
+        private string PriceNote() =>
+            !storeFront.SellsProducts ? "Prices in US dollars. The app store shows yours."
+            : premiumPanel.HasPrices ? "Prices from your app store."
+            : storeFront.IsConnecting ? "Asking the app store for prices…" : "The app store isn't answering. Is there a connection?";
 
         private void BuildOfferSheet() => offerSheet = new OfferSheet(Tray("Offer Panel", false, 700), CloseOffer, TapPremium, ShopPortrait);
 
@@ -62,6 +95,8 @@ namespace BAIby.Presentation
             premiumBack = back;
             view = HouseholdView.Premium;
             ApplyHouseholdView();
+            // Prices a launch without a connection missed, and anything approved or stopped since.
+            storeFront.Refresh();
             premiumPanel.Show(Owned, household.PetCatalog);
             premiumPanel.Close.Select();
         }
@@ -90,8 +125,22 @@ namespace BAIby.Presentation
                 return;
             view = HouseholdView.Offer;
             ApplyHouseholdView();
-            offerSheet.Show(offer, Owned, household.PetCatalog, playtest);
+            DrawOffer(offer);
             offerSheet.Close.Select();
+        }
+
+        private void DrawOffer(PremiumOffer offer) =>
+            offerSheet.Show(offer, Owned, household.PetCatalog, playtest, TillFor(offer), PriceWords(offer), OfferTag(offer),
+                storeFront.PlansAddress != null);
+
+        // Prices came, or a purchase began or stopped waiting.
+        private void OnStoreChanged()
+        {
+            if (household == null || (view != HouseholdView.Premium && view != HouseholdView.Offer))
+                return;
+            premiumPanel.Refresh(Owned);
+            if (view == HouseholdView.Offer)
+                DrawOffer(offerSheet.Offer);
         }
 
         private void CloseOffer()
@@ -108,6 +157,12 @@ namespace BAIby.Presentation
                 return;
             var catalog = household.PetCatalog;
             var ownership = PremiumCatalog.Ownership(Owned, offer, catalog);
+            if (storeFront.SellsProducts)
+            {
+                TapStore(offer, ownership);
+                return;
+            }
+
             if (playtest == null)
             {
                 offerSheet.Feedback.text = ownership != ShopOwnership.NotOwned
@@ -142,11 +197,62 @@ namespace BAIby.Presentation
             }
 
             premiumPanel.Refresh(Owned);
-            offerSheet.Show(offer, Owned, catalog, playtest);
+            DrawOffer(offer);
             offerSheet.Feedback.text = adding ? $"{offer.Title} added for testing. No money involved."
                 : (offer.ProductId == ProductIds.HomeRooms2 || offer.ProductId == ProductIds.BigHouse) && household.HasResting
                     ? $"{offer.Title} removed. Little ones beyond the free rooms are resting."
                     : $"{offer.Title} removed.";
+        }
+
+        // The button where a store takes the payment: buy, ask the store again, or open its page for a running plan.
+        private void TapStore(PremiumOffer offer, ShopOwnership ownership)
+        {
+            if (ownership != ShopOwnership.NotOwned)
+            {
+                if (ownership == ShopOwnership.Owned && offer.Billing == ShopBilling.Monthly && storeFront.PlansAddress != null)
+                    UnityEngine.Application.OpenURL(storeFront.PlansAddress);
+                return;
+            }
+
+            switch (TillFor(offer))
+            {
+                case Till.Closed:
+                    storeFront.Refresh();
+                    DrawOffer(offer);
+                    return;
+                case Till.Ready:
+                    break;
+                default:
+                    return;
+            }
+
+            payingFor = offer.ProductId;
+            DrawOffer(offer);
+            storeFront.Buy(offer.ProductId, outcome => Bought(offer, outcome));
+        }
+
+        private void Bought(PremiumOffer offer, PurchaseOutcome outcome)
+        {
+            payingFor = null;
+            var words = outcome == PurchaseOutcome.Bought
+                    ? offer.Billing == ShopBilling.Monthly ? $"{offer.Title} is on. Thank you!" : $"{offer.Title} is yours. Thank you!"
+                : outcome == PurchaseOutcome.Waiting ? "It arrives by itself once a grown-up approves it."
+                : outcome == PurchaseOutcome.Cancelled ? "Nothing was bought."
+                : outcome == PurchaseOutcome.Unavailable ? "The app store couldn't be reached. Nothing was bought."
+                : outcome == PurchaseOutcome.Busy ? "Another purchase is still open."
+                : "The payment didn't go through. You can try again.";
+            if (household == null)
+                return;
+            premiumPanel.Refresh(Owned);
+            if (view == HouseholdView.Offer && offerSheet.Offer == offer)
+            {
+                DrawOffer(offer);
+                offerSheet.Feedback.text = words;
+            }
+            else if (view == HouseholdView.Premium || view == HouseholdView.Offer)
+            {
+                premiumPanel.Feedback.text = words;
+            }
         }
 
         // What already holds an item, after "your": "Helper set", "Big House".

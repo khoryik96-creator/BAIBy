@@ -69,9 +69,9 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
 | Network requests | **Art downloads only** | `CatWalk.Fetch` downloads the cat and dog motion sheets from `raw.githubusercontent.com` (pinned commits). Nothing is sent but the file request, but GitHub sees the device's IP address. Without a connection, pets keep their front-facing drawings. Bundle the sheets in the build before submission, or declare this. |
 | Where saves live | On the device only | `PlayerPrefsHouseholdStore` and `PlayerPrefsBabySaveStore`. |
 | Talk time typing | Off by default, gated, **never saved** | Words stay on screen only (see `docs/care-and-growth.md`, Talk time). |
-| Third-party SDKs | None | `unity/Packages/manifest.json` has Unity modules, uGUI and Unity's Mobile Notifications (local only, no push token). |
+| Third-party SDKs | Unity IAP 5.3.1, which sends nothing to Unity | `unity/Packages/manifest.json` has Unity modules, uGUI, Unity's Mobile Notifications (local only, no push token) and Unity IAP. Its own privacy manifest declares no collected data. **Do not update it past 5.3 without redoing these answers**: from 5.4 on it reports purchases, a user ID and a device ID to Unity. `architecture.test.mjs` holds the version and keeps Unity's services out. |
 | Tracking (ATT) | Not used | — |
-| Purchases | Through the store only, with restore | See "To build" below; the receipt stays on the device. |
+| Purchases | Through the store only, with restore | `BAIby.Store` (`UnityStoreLink`). Payment happens in Google's or Apple's own sheet; what was bought is remembered on the device. |
 
 - **Apple App Privacy label:** "Data Not Collected".
 - **Google Data safety:** "No data collected" and "No data shared". "Data is encrypted in transit" does not apply, because no user data leaves the device (the motion art downloads send none; see Network requests).
@@ -88,9 +88,9 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
 | --- | --- |
 | Parental gate before purchases, restore and external links | **Done.** "Type this number", varied each time. |
 | No third-party analytics or ads | **Done.** None in the project. |
-| No links out of the app without the gate | **Done.** The app has no external links. |
+| No links out of the app without the gate | **Done.** The only one, **Manage plan** (the store's own page for plans), is in the shop, behind the gate. |
 | Notifications optional, local and non-promotional | **Done on Android.** Off by default, at most two a day, local only. iOS delivery is still to do. |
-| Non-consumable purchases with Restore | **Partly done.** Rules and restore are built. The real store connection is not; see below. |
+| Non-consumable purchases with Restore | **Built, not yet tried with a real store.** That needs the store accounts and a release build; see below. |
 | No paid random items | **Done.** |
 | No pressure to buy aimed at children | **Done.** The shop opens only from Home or Grown-ups and is never tied to a need, streak or reaction. |
 | Teen crush storyline opt-in | **Done.** Off by default, behind the gate. |
@@ -107,18 +107,89 @@ The teen crush storyline is mild, off by default and behind the grown-ups gate. 
    Today's `ProjectSettings` only holds the editor and graphics settings, so the rest must be added.
 
    Android signing uses a keystore kept as repository secrets. iOS needs an Apple Developer account and a Mac runner, or Unity Build Automation.
-2. **Real purchases (`BAIby.Store`).**
-   - Unity IAP, pinned to a version that sends no analytics.
-   - Products as listed in the grown-ups' shop (`docs/monetization.md`).
-   - Restore at launch.
-   - "Waiting for a grown-up" for Ask to Buy and Play approvals.
-
-   Today purchases are test unlocks only (`TestEntitlements`, Web and Development builds).
+2. **Real purchases (`BAIby.Store`).** **Built** and checked against a stand-in for the plugin. What is left is in
+   [Setting up the stores](#setting-up-the-stores), and a real purchase can only be tried with a release build from item 1.
 3. **Local notifications on mobile.** **Built for Android** (`NurseryPreview.Notifications`): the Mobile Notifications package schedules what `ReminderPlanner` picks, local only, with no push token. iOS needs the same with `iOSNotificationCenter` once the iOS job exists.
 4. **Store assets.** Icon at 1024 px, feature graphic at 1024 × 500 (Google), screenshots and a short preview video (optional).
 5. **Final check on a real phone:** first launch, an adoption, a day of care, a purchase in the sandbox, restore, and turning reminders on and off.
 
-Items 1 to 3 are engineering. **Item 1 is started:** the **Build Android test APK** workflow
+Items 1 to 3 are engineering, and item 2 is written. **Item 1 is started:** the **Build Android test APK** workflow
 (`.github/workflows/unity-android-preview.yml`, `BuildPreview.BuildAndroid`) makes a debug-signed, portrait, IL2CPP
 ARM64 APK (`com.baiby.preview`) to install on a phone. The store build still needs a release keystore, an app bundle
 (AAB), icons and the iOS job.
+
+## Setting up the stores
+
+Only the owner of the accounts can do this part. Until it is done, a release build's shop says the store can't be reached
+and sells nothing.
+
+**Before the products**
+
+1. A Google Play Console account and an Apple Developer account, each with its bank and tax details filled in (Google: the
+   payments profile; Apple: the Paid Apps agreement). Without those no store returns a price.
+2. The app's permanent ID. Neither store lets it change later, and products belong to it. Test APKs use
+   `com.baiby.preview`; pick another one for the real app.
+3. Google Play: a signed release build uploaded to a testing track. In-app products can be made only after that.
+
+**The products.** 33 of them, with the same IDs in both stores. An ID can never be changed or used again, not even after the
+product is deleted, so copy them exactly. The prices are the planned US ones; the stores work out the local ones, and the
+game always shows the store's own price. `StoreIds` makes the IDs from the game's product IDs.
+
+| Product ID | Name | Kind | Price |
+| --- | --- | --- | --- |
+| `baiby.helper.feeder` | Auto feeder | plan, 1 month | $2.99 |
+| `baiby.helper.play` | Ball launcher | plan, 1 month | $2.99 |
+| `baiby.helper.tidy` | Tidy robot | plan, 1 month | $2.99 |
+| `baiby.helper.rest` | Cosy bed | plan, 1 month | $2.99 |
+| `baiby.tricks.cat.showtime` | Showtime tricks for cats | once | $1.99 |
+| `baiby.tricks.dog.showtime` | Showtime tricks for dogs | once | $1.99 |
+| `baiby.breedpack.rabbit` | Every rabbit | once | $4.99 |
+| `baiby.breed.rabbit.lionhead` | Lionhead | once | $1.99 |
+| `baiby.breed.rabbit.angora` | Angora | once | $1.99 |
+| `baiby.breed.rabbit.rex` | Rex | once | $1.99 |
+| `baiby.breed.rabbit.flemish_giant` | Flemish giant | once | $1.99 |
+| `baiby.breed.rabbit.harlequin` | Harlequin | once | $1.99 |
+| `baiby.breedpack.hamster` | Every hamster | once | $4.99 |
+| `baiby.breed.hamster.teddy_bear` | Teddy bear | once | $1.99 |
+| `baiby.breed.hamster.panda` | Panda | once | $1.99 |
+| `baiby.breed.hamster.sapphire` | Sapphire | once | $1.99 |
+| `baiby.breed.hamster.campbells` | Campbells | once | $1.99 |
+| `baiby.breedpack.fish` | Every fish | once | $4.99 |
+| `baiby.breed.fish.neon_tetra_school` | Neon tetra school | once | $1.99 |
+| `baiby.breed.fish.angelfish` | Angelfish | once | $1.99 |
+| `baiby.breed.fish.koi` | Koi | once | $1.99 |
+| `baiby.breed.fish.clownfish` | Clownfish | once | $1.99 |
+| `baiby.breed.fish.discus` | Discus | once | $1.99 |
+| `baiby.look.cozy_knits` | Cozy knits | once | $1.99 |
+| `baiby.look.garden_party` | Garden party | once | $1.99 |
+| `baiby.petwear.cat.bandanas_bows` | Cat bandanas & bows | once | $1.99 |
+| `baiby.home.bighouse` | The Big House | once | $6.99 |
+| `baiby.room.cloud_nursery` | Cloud nursery | once | $1.99 |
+| `baiby.room.starlight` | Starlight | once | $1.99 |
+| `baiby.room.storybook_rooms` | Storybook rooms | once | $2.99 |
+| `baiby.home.rooms2` | More rooms | once | $2.99 |
+| `baiby.helper.set` | Helper set | plan, 1 month | $5.99 |
+| `baiby.supporter.founder` | Founder pack | once | $4.99 |
+
+- **once** is an "in-app product" on Google Play (a one-time product) and a "non-consumable" at Apple.
+- **plan** is a subscription. On Google Play give each exactly **one** base plan, monthly and auto-renewing, without offers
+  or free trials: the plugin reads only one. At Apple put each plan in a **subscription group of its own**: within one group
+  a person can hold only one plan at a time, and buying a second would replace the first.
+- A product a store hasn't approved yet, or that is missing there, simply can't be bought: its price stays "…".
+
+**Trying it.** Google Play: add the testers' accounts under **License testing**, and they pay with test cards. Apple: a
+sandbox tester. Plans renew every few minutes there. Go through the list in `docs/regression.md` (Real purchases).
+
+**Still to decide or write**
+
+- Apple asks for the plan's name, length and price, and links to the terms and the privacy policy, next to a subscription's
+  button and in the listing. The shop shows the first three. **The two links need a public address first** (see the privacy
+  policy above).
+- **Kids Category.** This page plans for it; decision 12 in `docs/monetization.md` says not at launch. Settle it before
+  submitting. The listing text above also says "nothing is random", and Pet Wish is a random draw (free, paid with stars).
+- **Unity's own hardware statistics.** The engine is built with its analytics part. The browser build sends Unity nothing (its
+  requests were watched for 45 seconds), but a phone build has not been checked. Watch the first release build's traffic, and turn
+  "hardware statistics" and "engine diagnostics" off in its settings where the Unity licence allows it. "Data collected: None"
+  above depends on it.
+- **Refunds on Google Play.** A refund of something bought once is not taken back in the game: Google only tells a server,
+  and the game has none. Plans end by themselves. At Apple both are taken back.
