@@ -112,6 +112,7 @@ namespace BAIby.Presentation
                 ThrowConfetti();
             PaintPawChip();
             LayoutTopStack();
+            TellFame();
         }
 
         // A treat of its breed: one more point of its smallest gift.
@@ -134,7 +135,8 @@ namespace BAIby.Presentation
 
             if (!given)
             {
-                pawPanel.Say("Friends at the garden gate bring treats.");
+                pawPanel.Say(PetIds.SpeciesOf(state.Breed) == Species.Cat || PetIds.SpeciesOf(state.Breed) == Species.Dog
+                    ? "Friends at the garden gate bring treats." : "The Ribbon Show and Home Fame bring treats.");
                 return;
             }
 
@@ -147,6 +149,7 @@ namespace BAIby.Presentation
                 ThrowConfetti();
             PaintPawChip();
             LayoutTopStack();
+            TellFame();
         }
 
         private static string GiftsWord(BirthGifts gifts) =>

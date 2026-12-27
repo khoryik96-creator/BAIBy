@@ -158,6 +158,12 @@ namespace BAIby.Presentation
                 case HouseholdView.Friends:
                     CloseFriends();
                     break;
+                case HouseholdView.Fame:
+                    ShowHome();
+                    break;
+                case HouseholdView.Show:
+                    CloseRibbonShow();
+                    break;
                 case HouseholdView.Shop:
                     CloseShop();
                     break;

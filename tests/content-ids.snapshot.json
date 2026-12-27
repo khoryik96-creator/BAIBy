@@ -686,6 +686,24 @@
     "Outfit": 0,
     "PetColour": 1
   },
+  "ShowRibbon": {
+    "Gold": 0,
+    "Silver": 1,
+    "Bronze": 2,
+    "Green": 3
+  },
+  "ShowTheme": {
+    "Cats": 0,
+    "Dogs": 1,
+    "SmallPets": 2,
+    "DressedUp": 3,
+    "Smarts": 4,
+    "Energy": 5,
+    "Charm": 6,
+    "Fluffy": 7,
+    "Golden": 8,
+    "Tricks": 9
+  },
   "SkinTone": {
     "Warm": 0,
     "Fair": 1,

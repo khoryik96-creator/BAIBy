@@ -145,7 +145,7 @@ namespace BAIby.Presentation
             {
                 ("Present", $"Gifts {visitor.Gifts.Total}/{BirthGifts.Perfect}",
                     best.HasValue && visitor.Gifts.Total > best.Value ? "Your best yet!" : GiftsWord(visitor.Gifts)),
-                ("Treat", $"+{met.Treats} {kind}{(met.Treats == 1 ? "treat" : "treats")}", (household.Gate.FriendOf(breed)?.Treats ?? 0) + " now")
+                ("Treat", $"+{met.Treats} {kind}{(met.Treats == 1 ? "treat" : "treats")}", household.Gate.TreatsOf(breed) + " now")
             };
             if (met.ShinyCoat)
                 lines.Add(("Twinkle", isLong ? "A shiny coat for all its kind!" : $"A shiny coat for every {name}!", null));
@@ -435,6 +435,7 @@ namespace BAIby.Presentation
             private readonly TierMark mark;
             private readonly Image glow;
             private readonly Image pet;
+            private readonly Image badge;
             private readonly Image[] stars = new Image[5];
             private readonly (RectTransform Root, Image Art, Text Words, Text Side)[] lines = new (RectTransform, Image, Text, Text)[Most];
             private readonly Button first;
@@ -475,6 +476,7 @@ namespace BAIby.Presentation
                 glow = ArtAt("Glow", stack, "Glow", new Vector2(0.5f, 1), new Vector2(0, -PetTop - PetHeight / 2), 760);
                 glow.transform.SetAsFirstSibling();
                 pet = Surface(Box("Pet", stack, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero), Color.white);
+                badge = ArtAt("Badge", stack, "RibbonGold", new Vector2(0.5f, 1), new Vector2(170, -PetTop - PetHeight + 84), 190);
                 for (var i = 0; i < stars.Length; i++)
                     stars[i] = ArtAt("Star " + i, stack, "Twinkle", new Vector2(0.5f, 1),
                         new Vector2(new[] { -218, 226, -150, 176, 12 }[i], -PetTop - new[] { 80, 130, 330, 300, 10 }[i]), new[] { 76, 92, 58, 66, 50 }[i]);
@@ -511,6 +513,7 @@ namespace BAIby.Presentation
                 shownAt = Time.unscaledTime;
                 title.text = "Who's that?";
                 mark.Hide();
+                badge.enabled = false;
                 confetti.Stop();
                 picture.Stand(pet, new Vector2(0, -PetTop - PetHeight), 520, PetHeight);
                 pet.color = InShadow;
@@ -593,6 +596,35 @@ namespace BAIby.Presentation
                     confetti.Start();
             }
 
+            // A title or a ribbon the home won, with the pet that helped most (none: only what it won, large).
+            public void Celebrate(PetPicture picture, string heading, List<(string Art, string Words, string Side)> what, string won, Color colour)
+            {
+                met = null;
+                isOut = true;
+                outAt = shownAt = Time.unscaledTime;
+                title.text = heading;
+                mark.Hide();
+                picture.Stand(pet, new Vector2(0, -PetTop - PetHeight), 520, PetHeight);
+                pet.color = Color.white;
+                SetArt(badge, won);
+                NurseryPreview.Place(badge.rectTransform, new Vector2(0.5f, 1), Vector2.zero, Vector2.one * (picture.Sprite == null ? 340 : 190));
+                badge.rectTransform.pivot = Vector2.one * 0.5f;
+                badge.rectTransform.anchoredPosition = picture.Sprite == null ? new Vector2(0, -PetTop - PetHeight / 2)
+                    // (a fish has its face at the right)
+                    : new Vector2(picture.Head > 0.62f ? -170 : 170, -PetTop - PetHeight + 84);
+                sky.color = colour;
+                rayColour.color = Color.Lerp(colour, Color.white, 0.55f);
+                glow.enabled = true;
+                glow.color = Honey;
+                foreach (var star in stars)
+                    star.enabled = true;
+                Fill(what);
+                root.SetAsLastSibling();
+                root.gameObject.SetActive(true);
+                Sfx("levelup", 0.9f);
+                confetti.Start();
+            }
+
             public void Offer((string Words, Action Tap) one, (string Words, Action Tap) other)
             {
                 (onFirst, onSecond) = (one.Tap, other.Tap);
@@ -644,6 +676,8 @@ namespace BAIby.Presentation
                     shape.localScale = new Vector3(size - breath, size + breath, 1);
                 }
 
+                if (badge.enabled)
+                    badge.rectTransform.localRotation = Quaternion.Euler(0, 0, 6 * Mathf.Sin(now * 2.2f));
                 if (glow.enabled)
                     glow.rectTransform.localScale = Vector3.one * (1 + 0.08f * Mathf.Sin(now * 3));
                 for (var i = 0; i < stars.Length; i++)
@@ -760,9 +794,10 @@ namespace BAIby.Presentation
                     cell.Pet.enabled = false;
                     cell.Pet.sprite = null;
                     cell.Shiny.SetActive(friend?.Shiny == true);
-                    cell.Treats.Root.SetActive(friend?.Treats > 0);
-                    if (friend?.Treats > 0)
-                        cell.Treats.Show("Treat", friend.Treats.ToString(), Paper);
+                    var treats = gate.TreatsOf(cell.Breed);
+                    cell.Treats.Root.SetActive(treats > 0);
+                    if (treats > 0)
+                        cell.Treats.Show("Treat", treats.ToString(), Paper);
                 }
 
                 var met = cells.Count(cell => gate.HasMet(cell.Breed));

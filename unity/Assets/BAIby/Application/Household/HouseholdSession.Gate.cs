@@ -116,7 +116,7 @@ namespace BAIby.Application
             var card = PawOf(slot);
             if (card == null)
                 return null;
-            var have = Gate.FriendOf(Find(slot).PetState.Breed)?.Treats ?? 0;
+            var have = Gate.TreatsOf(Find(slot).PetState.Breed);
             return new TreatCard(have, GardenGate.TreatCost(card.Gifts), GardenGate.TreatRaises(card.Gifts),
                 card.Gifts.IsPerfect ? card.Power : PowerOf(slot, GardenGate.Treated(card.Gifts), card.Level));
         }

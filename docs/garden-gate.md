@@ -47,6 +47,9 @@ The word is **shiny**, and the coat **Shiny gold**, because Golden is already an
 
 ## Treats
 
+Besides visitors, the titles of [Home Fame](home-fame.md) and the [Ribbon Show](ribbon-show.md) bring treats, for hamsters,
+rabbits and fish too.
+
 A treat raises the pet's **smallest** gift by one, so no pet is stuck with the numbers it was born with. The closer to perfect,
 the more a point costs:
 

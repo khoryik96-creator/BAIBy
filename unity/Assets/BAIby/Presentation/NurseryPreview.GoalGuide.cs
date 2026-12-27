@@ -329,6 +329,7 @@ namespace BAIby.Presentation
             unlockCard?.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
             UpdatePawPower();
             UpdateGardenGate();
+            UpdateFameAndShow();
         }
     }
 }

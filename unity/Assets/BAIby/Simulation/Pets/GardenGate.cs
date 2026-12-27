@@ -114,7 +114,7 @@ namespace BAIby.Simulation.Pets
         public static GateRecord Meet(GateRecord record, int index, long now)
         {
             var visitor = record.Waiting[index];
-            var friend = record.FriendOf(visitor.Breed) ?? GateFriend.None;
+            var friend = record.PageOf(visitor.Breed);
             var friends = record.Friends.ToDictionary(pair => pair.Key, pair => pair.Value);
             friends[visitor.Breed] = new GateFriend(friend.Met + 1, friend.Met == 0 || visitor.Gifts.Total > friend.Best.Total ? visitor.Gifts : friend.Best,
                 friend.Shiny || visitor.IsShiny, friend.Treats + TreatsFrom(visitor));
@@ -144,9 +144,9 @@ namespace BAIby.Simulation.Pets
         // Pays for one more point of a pet's gifts; null with too few treats, or for a perfect pet.
         public static GateRecord Pay(GateRecord record, PetBreed breed, BirthGifts gifts)
         {
-            var friend = record.FriendOf(breed);
+            var friend = record.PageOf(breed);
             var cost = TreatCost(gifts);
-            if (friend == null || cost <= 0 || friend.Treats < cost)
+            if (cost <= 0 || friend.Treats < cost)
                 return null;
             var friends = record.Friends.ToDictionary(pair => pair.Key, pair => pair.Value);
             friends[breed] = new GateFriend(friend.Met, friend.Best, friend.Shiny, friend.Treats - cost);
@@ -186,7 +186,7 @@ namespace BAIby.Simulation.Pets
     }
 
     // A breed's page in the friends book: how many were met, the best gifts among them, whether one was shiny, and the treats
-    // they left that are still to give.
+    // that are still to give. A breed nobody met yet has one too when a present brought treats for it.
     public sealed class GateFriend
     {
         public static readonly GateFriend None = new GateFriend(0, default, false, 0);
@@ -217,7 +217,7 @@ namespace BAIby.Simulation.Pets
             LastAt = lastAt;
             Waiting = (waiting ?? Array.Empty<GateVisitor>()).Take(GardenGate.Most).ToArray();
             Friends = new SortedDictionary<PetBreed, GateFriend>((friends ?? new Dictionary<PetBreed, GateFriend>())
-                .Where(pair => pair.Value != null && pair.Value.Met > 0).ToDictionary(pair => pair.Key, pair => pair.Value));
+                .Where(pair => pair.Value != null && (pair.Value.Met > 0 || pair.Value.Treats > 0)).ToDictionary(pair => pair.Key, pair => pair.Value));
         }
 
         public static GateRecord Start(ulong seed) => new GateRecord(seed, 0, 0, null, null, null);
@@ -232,8 +232,22 @@ namespace BAIby.Simulation.Pets
         public IReadOnlyList<GateVisitor> Waiting { get; }
         public IReadOnlyDictionary<PetBreed, GateFriend> Friends { get; }
 
-        public GateFriend FriendOf(PetBreed breed) => Friends.TryGetValue(breed, out var friend) ? friend : null;
-        public bool HasMet(PetBreed breed) => Friends.ContainsKey(breed);
+        // Null for a breed nobody has met.
+        public GateFriend FriendOf(PetBreed breed) => Friends.TryGetValue(breed, out var friend) && friend.Met > 0 ? friend : null;
+        public bool HasMet(PetBreed breed) => FriendOf(breed) != null;
+        public int TreatsOf(PetBreed breed) => PageOf(breed).Treats;
+        internal GateFriend PageOf(PetBreed breed) => Friends.TryGetValue(breed, out var page) ? page : GateFriend.None;
+
+        // Treats that didn't come by the gate: a prize or a present.
+        public GateRecord WithTreats(PetBreed breed, int more)
+        {
+            if (more <= 0)
+                return this;
+            var page = PageOf(breed);
+            var friends = Friends.ToDictionary(pair => pair.Key, pair => pair.Value);
+            friends[breed] = new GateFriend(page.Met, page.Best, page.Shiny, page.Treats + more);
+            return With(friends: friends);
+        }
         public bool HasShiny(PetBreed breed) => FriendOf(breed)?.Shiny == true;
 
         // As if so many hours had gone by, for a playtest that skips a day.

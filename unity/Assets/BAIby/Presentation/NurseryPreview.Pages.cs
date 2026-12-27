@@ -29,7 +29,7 @@ namespace BAIby.Presentation
 
         private static bool IsPage(HouseholdView view) =>
             view == HouseholdView.Home || view == HouseholdView.Badges || view == HouseholdView.Wish || view == HouseholdView.Shop ||
-            view == HouseholdView.Premium || view == HouseholdView.Trip || view == HouseholdView.Friends;
+            view == HouseholdView.Premium || view == HouseholdView.Trip || view == HouseholdView.Friends || view == HouseholdView.Fame || view == HouseholdView.Show;
 
         // Sheets that open over whatever was on screen: a room or a page.
         private static bool IsSheet(HouseholdView view)
@@ -132,7 +132,7 @@ namespace BAIby.Presentation
         {
             var page = PageShown(HouseholdView.Home) ? 0 : PageShown(HouseholdView.Badges) ? 1 : PageShown(HouseholdView.Wish) ? 2
                 : PageShown(HouseholdView.Shop) ? 3 : PageShown(HouseholdView.Premium) ? 4 : PageShown(HouseholdView.Trip) ? 5
-                : PageShown(HouseholdView.Friends) ? 6 : -1;
+                : PageShown(HouseholdView.Friends) || PageShown(HouseholdView.Fame) || PageShown(HouseholdView.Show) ? 6 : -1;
             // Choosing pets to wish for and finding them fill the screen, as trips do, and the grown-ups' shop is not a child's
             // to wander in and out of; before anyone lives here there is nowhere else to go.
             var inMenu = page >= 0 && page < 4 && !(page == 2 && wishMode != WishMode.Home) && household != null &&
@@ -145,13 +145,14 @@ namespace BAIby.Presentation
             UpdateMenuDots();
         }
 
-        // A dot on Home while a pet on a trip has a question or a bag to open or somebody is at the gate, on the Journey while a badge or a room of the dream
+        // A dot on Home while a pet on a trip has a question or a bag to open, somebody is at the gate, a title waits or the show has
+        // the home's pet to come on stage, on the Journey while a badge or a room of the dream
         // home is ready, and on Wish while a free wish waits.
         private void UpdateMenuDots()
         {
             if (menu == null || household == null)
                 return;
-            menu.SetDot(0, (TripCalls || WaitingAtGate > 0) && !PageShown(HouseholdView.Home));
+            menu.SetDot(0, (TripCalls || WaitingAtGate > 0 || FameOrShowCalls) && !PageShown(HouseholdView.Home));
             menu.SetDot(1, Journey.Claimable(household.Journey) > 0 || household.HomeBuildable.HasValue);
             menu.SetDot(2, household.FreeWishes > 0);
         }
