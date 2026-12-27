@@ -483,7 +483,7 @@ namespace BAIby.Presentation
                     Edge(paper);
                     var art = ArtAt("Art", row, "Star", new Vector2(0, 0.5f), new Vector2(48, 0), 54);
                     var words = Label("Words", row, "", 30, Ink, TextAnchor.MiddleLeft, new Vector2(88, 0), Vector2.one, Vector2.zero, FontStyle.Bold);
-                    FitText(words, 22, 30);
+                    FitText(words, 20, 30);
                     var side = Label("Side", row, "", 28, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, new Vector2(-28, 0), FontStyle.Bold);
                     side.horizontalOverflow = HorizontalWrapMode.Overflow;
                     lines[i] = (row, art, words, side);
@@ -536,7 +536,10 @@ namespace BAIby.Presentation
                     SetArt(art, brought[i].Art);
                     side.text = brought[i].Side ?? string.Empty;
                     words.text = brought[i].Words;
-                    words.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(side.text) ? -24 : -TextWidth(side) - 44, 0);
+                    var right = string.IsNullOrEmpty(side.text) ? 24 : TextWidth(side) + 44;
+                    words.rectTransform.offsetMax = new Vector2(-right, 0);
+                    // A long breed's name stays on one line.
+                    words.resizeTextMaxSize = Mathf.Clamp(Mathf.FloorToInt(29.4f * (StackWidth * 0.9f - 88 - right) / Mathf.Max(1, TextWidth(words))), 20, 30);
                 }
 
                 count = Mathf.Min(Most, brought.Count);
