@@ -74,11 +74,11 @@ cat,Tabby/Brown,Grown,Neat,Illustrated,6
 cat,Tabby/Ginger,Young,Neat,Pending,0
 cat,Tabby/Ginger,Grown,Neat,Illustrated,6
 cat,Tabby/Silver,Young,Neat,Pending,0
-cat,Tabby/Silver,Grown,Neat,Pending,0
+cat,Tabby/Silver,Grown,Neat,Illustrated,6
 cat,Tuxedo/Black,Young,Neat,Pending,0
 cat,Tuxedo/Black,Grown,Neat,Illustrated,6
 cat,Tuxedo/Gray,Young,Neat,Pending,0
-cat,Tuxedo/Gray,Grown,Neat,Pending,0
+cat,Tuxedo/Gray,Grown,Neat,Illustrated,6
 cat,Calico/Cream,Young,Fluffy,Pending,0
 cat,Calico/Cream,Grown,Fluffy,Pending,0
 cat,Calico/Tricolor,Young,Fluffy,Pending,0
@@ -120,7 +120,7 @@ cat,Tuxedo/Black,Grown,Overgrown,Pending,0
 cat,Tuxedo/Gray,Young,Overgrown,Pending,0
 cat,Tuxedo/Gray,Grown,Overgrown,Pending,0
 cat,Bengal/Brown,Young,Neat,Pending,0
-cat,Bengal/Brown,Grown,Neat,Pending,0
+cat,Bengal/Brown,Grown,Neat,Illustrated,6
 cat,Bengal/Golden,Young,Neat,Pending,0
 cat,Bengal/Golden,Grown,Neat,Illustrated,6
 cat,Bengal/Silver,Young,Neat,Pending,0
@@ -328,7 +328,7 @@ dog,ShihTzu/BlackAndWhite,Grown,Neat,Illustrated,6
 dog,ShihTzu/GoldAndWhite,Young,Neat,Pending,0
 dog,ShihTzu/GoldAndWhite,Grown,Neat,Illustrated,6
 dog,ShihTzu/LiverAndWhite,Young,Neat,Pending,0
-dog,ShihTzu/LiverAndWhite,Grown,Neat,Pending,0
+dog,ShihTzu/LiverAndWhite,Grown,Neat,Illustrated,6
 dog,Beagle/Tan,Young,Overgrown,Pending,0
 dog,Beagle/Tan,Grown,Overgrown,Pending,0
 dog,Beagle/Tricolor,Young,Overgrown,Pending,0
@@ -350,9 +350,9 @@ dog,Shiba/Sable,Grown,Overgrown,Pending,0
 dog,BorderCollie/Black,Young,Neat,Pending,0
 dog,BorderCollie/Black,Grown,Neat,Illustrated,6
 dog,BorderCollie/Blue,Young,Neat,Pending,0
-dog,BorderCollie/Blue,Grown,Neat,Pending,0
+dog,BorderCollie/Blue,Grown,Neat,Illustrated,6
 dog,BorderCollie/Red,Young,Neat,Pending,0
-dog,BorderCollie/Red,Grown,Neat,Pending,0
+dog,BorderCollie/Red,Grown,Neat,Illustrated,6
 dog,Corgi/Sable,Young,Neat,Pending,0
 dog,Corgi/Sable,Grown,Neat,Illustrated,6
 dog,Corgi/Tricolor,Young,Neat,Pending,0

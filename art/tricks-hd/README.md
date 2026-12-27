@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Silver Tabby and Liver and White Shih Tzu](SilverTabby-LiverWhiteShihTzu.mp4) · [Gray Tuxedo and Blue Border Collie](GrayTuxedo-BlueBorderCollie.mp4) · [Brown Bengal and Red Border Collie](BrownBengal-RedBorderCollie.mp4)
+
+![HD portraits and new trick poses](Tricks72.jpg)
+
 [Lilac Siamese and Cream Pekingese](LilacSiamese-CreamPekingese.mp4) · [Ginger Tabby and Black and White Shih Tzu](GingerTabby-BlackWhiteShihTzu.mp4)
 
 ![HD portraits and new trick poses](Tricks66.jpg)
@@ -62,10 +66,16 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 66 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 72 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Silver Tabby | Tabby/Silver | 17.5 MiB |
+| Liver and White Shih Tzu | ShihTzu/LiverAndWhite | 21.2 MiB |
+| Gray Tuxedo | Tuxedo/Gray | 17.3 MiB |
+| Blue Border Collie | BorderCollie/Blue | 24.0 MiB |
+| Brown Bengal | Bengal/Brown | 20.7 MiB |
+| Red Border Collie | BorderCollie/Red | 23.5 MiB |
 | Lilac Siamese | Siamese/Lilac | 15.3 MiB |
 | Cream Pekingese | Pekingese/Cream | 19.9 MiB |
 | Ginger Tabby | Tabby/Ginger | 17.4 MiB |
