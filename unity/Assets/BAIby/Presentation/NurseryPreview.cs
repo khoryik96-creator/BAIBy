@@ -164,6 +164,9 @@ namespace BAIby.Presentation
                 case HouseholdView.Show:
                     CloseRibbonShow();
                     break;
+                case HouseholdView.Family:
+                    CloseFamily();
+                    break;
                 case HouseholdView.Shop:
                     CloseShop();
                     break;

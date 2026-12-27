@@ -111,7 +111,7 @@ namespace BAIby.Presentation
         private void BuildCrownPanels()
         {
             foodPanel = new FoodPanel(Tray("Food Panel", false, FoodPanel.Height), () => ShowPetPanel(PetPanel.Care), FeedWith);
-            crownPanel = new CrownPanel(Tray("Crown Panel", false, CrownPanel.Height), () => ShowPetPanel(crownBack), CollectCoins);
+            crownPanel = new CrownPanel(Tray("Crown Panel", false, CrownPanel.Height), () => ShowPetPanel(crownBack), CollectCoins, () => ShowFamily(petSlot));
         }
 
         private void OpenCrown()
@@ -377,13 +377,14 @@ namespace BAIby.Presentation
             private readonly Text[] days = new Text[3];
             private readonly Text note;
             private readonly Button collect;
+            private readonly Button family;
             private float shownAt = -10;
             private float target;
 
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public CrownPanel(RectTransform content, Action close, Action collect)
+            public CrownPanel(RectTransform content, Action close, Action collect, Action family)
             {
                 this.content = content;
                 Root = content.parent.gameObject;
@@ -427,6 +428,8 @@ namespace BAIby.Presentation
                 FitText(note, 20, 26);
                 this.collect = ActionButton("Collect crown coins", content, 0, 1, 0, 0, collect, Fern, Ink);
                 FitText(this.collect.GetComponentInChildren<Text>(), 26, 38);
+                this.family = ActionButton("Start a family", content, 0, 1, 0, 0, family, Paper, Ink);
+                FitText(this.family.GetComponentInChildren<Text>(), 26, 38);
                 Root.SetActive(false);
             }
 
@@ -442,6 +445,9 @@ namespace BAIby.Presentation
                 target = card.Crown.Points / (float)PetCrown.Needed;
                 shownAt = Time.unscaledTime;
                 collect.gameObject.SetActive(card.Waiting > 0);
+                // Cats and dogs have better food, and babies.
+                family.gameObject.SetActive(card.HasCrown && card.HasChoice);
+                family.image.color = card.Waiting > 0 ? Paper : Fern;
                 var choice = card.HasChoice && !card.HasCrown;
                 foods.SetActive(choice);
                 float y;
@@ -453,12 +459,18 @@ namespace BAIby.Presentation
                     today.color = Butter;
                     SetArt(todayArt, "CrownCoin");
                     todayText.text = card.NextCoinAt.HasValue ? "Next coin in " + ActionClock.Countdown(card.NextCoinAt.Value - now) : "";
-                    note.text = "Keep your crown coins for something special.";
+                    note.text = card.HasChoice ? $"A crowned girl and boy can have a baby for {Families.Price} coins." : "Crown coins are for the cats' and dogs' babies.";
                     y = TodayTop + TodayHeight + 10;
                     if (card.Waiting > 0)
                     {
                         collect.GetComponentInChildren<Text>().text = "Collect";
                         PlaceFromTop((RectTransform)collect.transform, 0, 1, y + 6, y + 6 + ButtonHeight, 3, 3);
+                        y += ButtonHeight + 18;
+                    }
+
+                    if (card.HasChoice)
+                    {
+                        PlaceFromTop((RectTransform)family.transform, 0, 1, y + 6, y + 6 + ButtonHeight, 3, 3);
                         y += ButtonHeight + 18;
                     }
                 }
@@ -471,7 +483,7 @@ namespace BAIby.Presentation
                     todayText.text = card.FedToday ? "Today counts!" : $"Feed {name} yourself to count today.";
                     for (var i = 0; i < 3; i++)
                         days[i].text = DaysOld(card.Crown.DaysLeft((PetFood)i));
-                    note.text = $"With a crown, {name} gives a coin every 3 days.";
+                    note.text = card.HasChoice ? $"With a crown, {name} gives coins and can have a baby." : $"With a crown, {name} gives a coin every 3 days.";
                     y = choice ? FoodsTop + FoodsHeight + 10 : TodayTop + TodayHeight + 10;
                 }
 
@@ -500,6 +512,7 @@ namespace BAIby.Presentation
             private readonly Text count;
             private readonly Text detail;
             private readonly Button collect;
+            private readonly Button family;
             private float nextAt;
 
             public CoinsCard(NurseryPreview game, RectTransform parent)
@@ -519,6 +532,9 @@ namespace BAIby.Presentation
                 collect = ActionButton("Collect coins", root, 1, 1, 0, 0, game.CollectCoins, Fern, Ink);
                 collect.GetComponentInChildren<Text>().text = "Collect";
                 NurseryPreview.Place((RectTransform)collect.transform, new Vector2(1, 0.5f), new Vector2(-20, 2), new Vector2(188, 78));
+                // Nothing to collect: what they are for.
+                family = ActionButton("Family", root, 1, 1, 0, 0, game.ShowFamily, Paper, Ink);
+                NurseryPreview.Place((RectTransform)family.transform, new Vector2(1, 0.5f), new Vector2(-20, 2), new Vector2(188, 78));
                 root.gameObject.SetActive(false);
             }
 
@@ -538,8 +554,9 @@ namespace BAIby.Presentation
                 var waiting = home.CrownCoinsWaiting;
                 count.text = Number(home.CrownCoins) + " " + CoinsWord(home.CrownCoins);
                 detail.text = waiting > 0 ? waiting + " waiting for you" : next.HasValue ? "Next in " + ActionClock.Countdown(next.Value - home.Now)
-                    : "Save them for something special.";
+                    : "For a kitten or a puppy";
                 collect.gameObject.SetActive(waiting > 0);
+                family.gameObject.SetActive(waiting <= 0);
                 return true;
             }
 

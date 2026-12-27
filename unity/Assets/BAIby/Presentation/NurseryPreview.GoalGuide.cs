@@ -336,6 +336,7 @@ namespace BAIby.Presentation
             UpdatePawPower();
             UpdateGardenGate();
             UpdateFameAndShow();
+            UpdateFamilies();
         }
     }
 }

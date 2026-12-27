@@ -5,7 +5,7 @@ dogs can have better food for stars, which keeps them full for longer and brings
 
 > feed your pet each day → its crown → crown coins, for as long as it lives with you
 
-Crown coins will pay for breeding (two crowned parents) and later for legendary pets. Until then they only collect.
+Crown coins pay for [kittens and puppies](families.md) of two crowned parents, and later for legendary pets.
 
 ## Food
 

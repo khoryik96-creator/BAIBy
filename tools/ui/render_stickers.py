@@ -123,6 +123,12 @@ def face(ground, features):
             + line('M32 9.500c-3-4 2-7.500 5-4.500', INK, 3) + features)
 
 
+def nest(content):
+    # The basket a baby comes in (docs/families.md), in front of what is in it.
+    return (content + path('M6 38h52l-5 16.500a4.500 4.500 0 0 1-4.300 3.200H15.300a4.500 4.500 0 0 1-4.300-3.200Z', TAN)
+            + line('M18 42l2 14M32 42v14M46 42l-2 14M9 47.500h46', WOOD, 2.6) + box(3, 32.500, 58, 9.500, 4.700, WOOD) + glint('M9 36h9', 2.6))
+
+
 def bowl(colour, dark, content, mark=Art([])):
     return (content + path('M8 35h48l-6 18.500a3.500 3.500 0 0 1-3.300 2.500H17.300a3.500 3.500 0 0 1-3.300-2.500Z', colour)
             + flat('M13.200 47h37.600l-2.200 6.500a2 2 0 0 1-1.900 1.500H17.300a2 2 0 0 1-1.900-1.500Z', dark, 0.45) + mark)
@@ -356,6 +362,12 @@ STICKERS = {
     # What a crowned pet gives every three days: a round of gold with its crown on it.
     'CrownCoin': disc(32, 32, 25, HONEY) + disc(32, 32, 19, BUTTER, 2.2, HONEY_DARK) + path('M19.500 25.500l6.300 5.500L32 21l6.200 10 6.300-5.500-2.700 16.500H22.200Z', GRAPE, 2.4)
         + flat('M22 38h20l-.5 4H22.500Z', GRAPE_DARK, 0.6) + glint('M13.500 28a19.500 19.500 0 0 1 8-12', 2.8),
+    # The nest two pets make, and with somebody under the blanket.
+    'Nest': nest(oval(32, 33, 25, 9.500, PINK) + flat('M9 34c4-6 13-8.500 23-8.500S51 28 55 34c-6-4-14-5.500-23-5.500S15 30 9 34Z', RED, 0.35))
+        + path('M32 21.500c-7-4.800-9.700-7.800-9.700-11.500 0-5.700 7.300-6.800 9.700-1.800 2.400-5 9.700-3.900 9.700 1.800 0 3.700-2.700 6.700-9.700 11.500Z', RED, 2.8) + glint('M26 9.500c.2-1.700 1.200-2.700 2.800-2.700', 2.2),
+    'NestFull': nest(path('M7 37c0-9 4.500-15.500 10-18.500L17.500 7.500c3.500.6 7.500 3 9.500 6.200 3.200-.8 6.800-.8 10 0 2-3.200 6-5.600 9.500-6.200L47 18.500C52.500 21.500 57 28 57 37Z', PINK)
+        + flat('M7 38c0-3 .5-6 1.500-8.500 8 4.500 39 4.500 47 0 1 2.500 1.500 5.500 1.500 8.500Z', RED, 0.3) + disc(20, 25, 2.300, WHITE, 0) + disc(32, 20, 2.300, WHITE, 0) + disc(44, 25, 2.300, WHITE, 0) + disc(26, 30, 2.300, WHITE, 0) + disc(38, 30, 2.300, WHITE, 0)
+        + glint('M20.500 12c1.500.6 2.600 1.500 3.400 2.600', 2.2)),
     'WaterBowl': bowl(BLUE, BLUE_DARK, path('M41 9c5 6 7 9 7 12.500a7 7 0 0 1-14 0C34 18 36 15 41 9Z', SKY, 2.8) + oval(32, 35, 24, 7, SKY) + line('M22 35h8', WHITE, 3), paw(32, 46.500, 0.29, WHITE)),
     'SeedBowl': bowl(FERN, FERN_DARK, path('M11 35c1-7 8-13 21-13s20 6 21 13Z', HONEY) + path('M22 30c0-3 1.500-5 3-6 1.500 1 3 3 3 6ZM35 31c0-3 1.500-5 3-6 1.500 1 3 3 3 6ZM29 26c0-3 1.500-5 3-6 1.500 1 3 3 3 6Z', INK, 1.2),
         path('M27.500 45.500c0-3.500 2-5.500 4.500-6.500 2.500 1 4.500 3 4.500 6.500s-2 5-4.500 5-4.500-1.500-4.500-5Z', WHITE, 0)),
