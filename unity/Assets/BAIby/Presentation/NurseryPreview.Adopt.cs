@@ -169,7 +169,7 @@ namespace BAIby.Presentation
             }
 
             // A Wish pet offers only the coats the household has unlocked (its basic coat at first).
-            var coats = household.CoatsFor(draftBreed);
+            var coats = household.HomecomingCoats(draftBreed);
             if (coats.Count == 0)
                 coats = new[] { catalog.Get(draftBreed).DefaultCoat };
             if (IndexOfCoat(coats, draftCoat) < 0)
@@ -354,15 +354,19 @@ namespace BAIby.Presentation
             // Portraits are let go only in a room that shows none of its own: every page has some, a sheet may stand over one
             // that does (an offer over the shelf it came from), a pet's journal and its Clothes sheet are full of them, and a
             // bag about to be opened has its own ready. The faces on the switch button and the road stay even then, and so does a
-            // friend that is visiting.
-            if (view == HouseholdView.Nursery ||
-                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag)
+            // friend that is visiting. The babies' pictures go by the same rule; their journal is full of them too.
+            if ((view == HouseholdView.Nursery ||
+                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag) &&
+                !HeartsCardShown && !MeetCardShown)
                 petStage.ReleasePortraits(switchFace.sprite, road?.WalkerFace, visit.Sprite);
+            if (view == HouseholdView.Nursery && activePanel != NurseryPanel.Journal ||
+                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal)
+                nursery.ReleasePhotos(switchFace.sprite, road?.WalkerFace);
 
             if (view == HouseholdView.PetRoom)
             {
                 UpdateHouseholdChips(petPanel == PetPanel.Care || petPanel == PetPanel.Bag || petPanel == PetPanel.Presents ||
-                    petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit);
+                    petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit || petPanel == PetPanel.Power);
                 LayoutTopStack();
             }
         }
@@ -460,6 +464,7 @@ namespace BAIby.Presentation
         // "DomesticShorthair" reads as "Domestic shorthair".
         // A coat's name; a street cat's coat is the cat itself (Oyen, Susu, ...).
         private static string CoatName(PetBreed breed, PetCoat coat) =>
+            Drops.IsDyed(coat) ? Drops.PaletteName(coat) :
             breed == PetBreed.StreetCat && StreetCats.Name(coat) != null ? StreetCats.Name(coat) : PremiumCatalog.Words(coat.ToString());
 
         private static string BreedName(PetBreed breed)

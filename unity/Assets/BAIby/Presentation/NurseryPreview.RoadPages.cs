@@ -199,7 +199,7 @@ namespace BAIby.Presentation
                     stop.Tag.offsetMax = new Vector2(width / 2, 14);
                 }
 
-                WalkerFace = pet.Sprite;
+                WalkerFace = baby != null ? baby : pet.Sprite;
                 walkerPaw.enabled = baby == null && pet.Sprite == null;
                 if (baby != null)
                     walker.ShowBaby(baby);

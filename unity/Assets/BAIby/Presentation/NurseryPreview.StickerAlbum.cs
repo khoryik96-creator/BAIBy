@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
@@ -39,6 +40,7 @@ namespace BAIby.Presentation
                 if (photo.Breed == PetBreed.StreetCat)
                     streetCats.Add(photo.Coat);
             }
+            met.UnionWith(household.Gate.Friends.Keys.Where(household.Gate.HasMet));
             var breeds = 0;
             foreach (Species species in Enum.GetValues(typeof(Species)))
                 breeds += household.PetCatalog.BreedsOf(species).Count;
@@ -51,7 +53,7 @@ namespace BAIby.Presentation
             var lastTitle = Shelter.Titles[Shelter.Titles.Count - 1].Helped;
             return new List<StickerAlbum.Page>
             {
-                new StickerAlbum.Page("Pets met", "Paw", met.Count, breeds, "Adopt, wish or help at Little Paws to meet more kinds of pets."),
+                new StickerAlbum.Page("Pets met", "Paw", met.Count, breeds, "Say hello at the garden gate, adopt or make a wish to meet more kinds of pets."),
                 new StickerAlbum.Page("Medals", "Medal", medals, Journey.Kinds.Count * Journey.Tiers,
                     "Every badge has a bronze, a silver and a gold medal to claim."),
                 new StickerAlbum.Page("Home rooms", "House", household.HomeBuilt, DreamHome.Count,

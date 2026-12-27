@@ -16,8 +16,8 @@ namespace BAIby.Character
     //
     // The sheets are large (two of them are about 19 MB decoded), so only the shown cat's are loaded, on demand, and a
     // new look frees the old. They are not in the build: the Editor reads them from the repository's art folder, and a
-    // build fetches them from the public repository (RemoteBase). Until they arrive, or when there is no sheet for the
-    // look (a palette coat, a dog), Ready stays false and the pet keeps its front-facing drawing.
+    // build fetches them from the public repository (RemoteBase). Until they arrive, Ready stays false and the pet keeps its
+    // front-facing drawing. A palette coat has the sheets of the coat its dye goes over, dyed as they are loaded (SideDye).
     internal sealed class CatWalk
     {
         // Pinned to the commit that added the full-colour cats and the Pet Wish breeds, so a build never meets sheets that
@@ -61,7 +61,8 @@ namespace BAIby.Character
         private readonly Sprite[] frames = new Sprite[BaseFrames + ActionFrames + MomentFrames + StepFrames];
         private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
         private static readonly Dictionary<string, Sprite> props = new Dictionary<string, Sprite>();
-        private string key;
+        // The look whose sheets are loaded, or on their way.
+        private Entry asked;
         private Coroutine loading;
         // The look's sheets could not be had; it is tried again when the pet is next shown.
         private bool gaveUp;
@@ -193,13 +194,7 @@ namespace BAIby.Character
         public Sprite Frame(int index, bool halfStep) =>
             halfStep && HasSteps && index >= 0 && index < StepFrames ? At(FirstStep + index) : Frame(index);
 
-        // Asks for the sheets of a look: a cat breed's coat at a stage and fur. Anything else clears them.
-        public void Want(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
-        {
-            Request(EntryOf(species, breed, coat, stage, fur));
-        }
-
-        // A look's entry in its catalog, or null when there are no drawings of it.
+        // A look's entry in its catalog, or null when there are no drawings of it (a palette coat: Entry.Dyed).
         public static Entry EntryOf(Species species, PetBreed breed, PetCoat coat, PetStage stage, CoatState fur)
         {
             // Each street cat is its own design (Street/Oyen and so on); other breeds are listed as Breed/Coat.
@@ -209,42 +204,42 @@ namespace BAIby.Character
         }
 
         // This look's sheets are on their way.
-        public bool IsLoading(Entry entry) => entry != null && key == entry.file && !Ready && loading != null && !gaveUp;
+        public bool IsLoading(Entry entry) => entry != null && asked == entry && !Ready && loading != null && !gaveUp;
 
         // Asks for a grown cat's neat sheets by its design id (a neighbourhood cat: Neighborhood/Bean and so on).
-        public void WantDesign(string id) => Request(Lookup(id, PetStage.Grown, CoatState.Neat));
+        public void WantDesign(string id) => Want(Lookup(id, PetStage.Grown, CoatState.Neat));
 
-        private void Request(Entry next)
+        // Asks for the sheets of a look (EntryOf, and Entry.Dyed for a palette coat); null clears them.
+        public void Want(Entry next)
         {
-            var nextKey = next == null ? null : next.file;
-            if (nextKey == key)
+            if (next == asked)
                 return;
             Clear();
-            key = nextKey;
+            asked = next;
             gaveUp = false;
             if (next != null && host != null && host.isActiveAndEnabled)
-                loading = host.StartCoroutine(Begin(next, nextKey));
+                loading = host.StartCoroutine(Begin(next));
         }
 
         // The 2x frames when the look has them, else (or when they fail) the 1x. When neither came through, it tries again after
         // a while, for as long as the pet is there: without them it can only sit.
-        private IEnumerator Begin(Entry entry, string wanted)
+        private IEnumerator Begin(Entry entry)
         {
             for (var round = 0; ; round++)
             {
                 unreached = false;
                 var hd = FindHd(entry);
                 if (hd != null)
-                    yield return LoadPacked(entry, hd, wanted);
-                if (key == wanted && !Ready)
-                    yield return entry.dog ? LoadDog(entry, wanted) : Load(entry, wanted);
-                if (key != wanted)
+                    yield return LoadPacked(entry, hd);
+                if (asked == entry && !Ready)
+                    yield return entry.dog ? LoadDog(entry) : Load(entry);
+                if (asked != entry)
                     yield break;
                 gaveUp = !Ready;
                 if (Ready || !unreached)
                     break;
                 yield return new WaitForSecondsRealtime(RoundWaits[Math.Min(round, RoundWaits.Length - 1)]);
-                if (key != wanted)
+                if (asked != entry)
                     yield break;
             }
 
@@ -257,6 +252,8 @@ namespace BAIby.Character
         // A file was not reached (offline, or the host was too busy): it may be another time.
         private bool unreached;
         private readonly List<UnityWebRequest> requests = new List<UnityWebRequest>();
+        // The 2x frames being put together.
+        private PackedFrames unpacking;
 
         // Several files at once, and once more those that did not come through; leaves null for one that can't be had.
         private IEnumerator FetchAll(string[] files, byte[][] got, bool dog, bool hd)
@@ -316,6 +313,9 @@ namespace BAIby.Character
             foreach (var request in requests)
                 request.Dispose();
             requests.Clear();
+            // A set half put together is tens of megabytes that nothing else would free.
+            unpacking?.Dispose();
+            unpacking = null;
         }
 
         // Frees the sheets and the renderers too (a visitor that has gone).
@@ -336,18 +336,16 @@ namespace BAIby.Character
         // A look that was asked for while the pet was hidden starts loading when it shows.
         public void Resume()
         {
-            if (key == null || Ready || loading != null || host == null || !host.isActiveAndEnabled)
+            if (asked == null || Ready || loading != null || host == null || !host.isActiveAndEnabled)
                 return;
-            var entry = Find(key);
             gaveUp = false;
-            if (entry != null)
-                loading = host.StartCoroutine(Begin(entry, key));
+            loading = host.StartCoroutine(Begin(asked));
         }
 
         public void Clear()
         {
             StopLoading();
-            key = null;
+            asked = null;
             Ready = false;
             Shown = null;
             Renderer.sprite = null;
@@ -365,7 +363,7 @@ namespace BAIby.Character
 
         // The 2x pages and maps of a look, put together by PackedFrames. Leaves Ready false when anything is missing or
         // wrong, so Begin falls back to the 1x sheets.
-        private IEnumerator LoadPacked(Entry entry, PackedFrames.PackedEntry hd, string wanted)
+        private IEnumerator LoadPacked(Entry entry, PackedFrames.PackedEntry hd)
         {
             var count = hd.pages.Length;
             var files = new string[count * 2];
@@ -377,19 +375,23 @@ namespace BAIby.Character
 
             var got = new byte[files.Length][];
             yield return FetchAll(files, got, entry.dog, true);
-            if (key != wanted || Array.IndexOf(got, null) >= 0)
+            if (asked != entry || Array.IndexOf(got, null) >= 0)
                 yield break;
             var pages = new byte[count][];
             var maps = new byte[count][];
             Array.Copy(got, 0, pages, 0, count);
             Array.Copy(got, count, maps, 0, count);
-            PackedFrames built = null;
+            PackedFrames built = null, mine = null;
             if (entry.dog)
-                yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, 4, 20, made => built = made);
-            else
-                yield return PackedFrames.Build(hd, pages, maps, FirstStep + StepFrames, CatAtlases, StandFrame, 34,
+                yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, 4, 20, entry.Dye, begun => unpacking = mine = begun,
                     made => built = made);
-            if (key != wanted || built == null || !built.HasAll(0, entry.dog ? DogFrames : FirstMoment))
+            else
+                yield return PackedFrames.Build(hd, pages, maps, FirstStep + StepFrames, CatAtlases, StandFrame, 34, entry.Dye,
+                    begun => unpacking = mine = begun, made => built = made);
+            // (not another look's, asked for meanwhile)
+            if (unpacking == mine)
+                unpacking = null;
+            if (asked != entry || built == null || !built.HasAll(0, entry.dog ? DogFrames : FirstMoment))
             {
                 built?.Dispose();
                 yield break;
@@ -403,7 +405,7 @@ namespace BAIby.Character
             HasSteps = !entry.dog && built.HasAll(FirstStep, StepFrames);
             Shown = entry;
             Ready = true;
-            Debug.Log("HD motion art in use for " + entry.id + " (" + entry.stage + ", " + entry.fur + ").");
+            Debug.Log("HD motion art in use for " + entry.id + " (" + entry.stage + ", " + entry.fur + (entry.Dye == null ? "" : ", in " + entry.Dye.Palette) + ").");
         }
 
         // Where each of the 2x maps' atlases sits among the frames (the same numbering as the 1x sheets).
@@ -421,12 +423,12 @@ namespace BAIby.Character
         };
 
         // A dog's single sheet: 32 poses, four across, on the same 340 by 240 cells and floor line as the cats'.
-        private IEnumerator LoadDog(Entry entry, string wanted)
+        private IEnumerator LoadDog(Entry entry)
         {
             var got = new byte[1][];
             yield return FetchAll(new[] { entry.file }, got, true, false);
             var sheet = got[0];
-            if (key != wanted || sheet == null)
+            if (asked != entry || sheet == null)
                 yield break;
             try
             {
@@ -436,7 +438,7 @@ namespace BAIby.Character
                 StandLength = stand.width;
                 SeatHeight = Bounds(texture, 20, DogColumns).height;
                 Slice(texture, DogColumns, DogFrames, 0);
-                texture.Apply(false, true);
+                Finish(texture, entry);
                 HasMoments = HasSteps = false;
                 Shown = entry;
                 Ready = true;
@@ -451,12 +453,12 @@ namespace BAIby.Character
             }
         }
 
-        private IEnumerator Load(Entry entry, string wanted)
+        private IEnumerator Load(Entry entry)
         {
             var got = new byte[4][];
             yield return FetchAll(new[] { entry.file, entry.actionFile, entry.momentFile, entry.stepFile }, got, false, false);
             byte[] sheet = got[0], actions = got[1], moments = got[2], steps = got[3];
-            if (key != wanted || sheet == null || actions == null)
+            if (asked != entry || sheet == null || actions == null)
                 yield break;
             try
             {
@@ -468,14 +470,14 @@ namespace BAIby.Character
                 SeatHeight = Bounds(baseTexture, 34, 6).height;
                 Slice(baseTexture, 6, BaseFrames, 0);
                 Slice(actionTexture, 3, ActionFrames, BaseFrames);
-                baseTexture.Apply(false, true);
-                actionTexture.Apply(false, true);
+                Finish(baseTexture, entry);
+                Finish(actionTexture, entry);
                 HasMoments = false;
                 if (moments != null)
                 {
                     var momentTexture = Decode(moments, entry.momentFile);
                     Slice(momentTexture, 4, MomentFrames, FirstMoment);
-                    momentTexture.Apply(false, true);
+                    Finish(momentTexture, entry);
                     HasMoments = true;
                 }
 
@@ -485,7 +487,7 @@ namespace BAIby.Character
                     var stepTexture = Decode(steps, entry.stepFile);
                     SheetRepair.Mend(stepTexture, 6, Cell, CellHeight, StepFrames);
                     Slice(stepTexture, 6, StepFrames, FirstStep);
-                    stepTexture.Apply(false, true);
+                    Finish(stepTexture, entry);
                     HasSteps = true;
                 }
 
@@ -499,6 +501,34 @@ namespace BAIby.Character
                     UnityEngine.Object.Destroy(asset);
                 assets.Clear();
                 Array.Clear(frames, 0, frames.Length);
+            }
+        }
+
+        // The sheet as it is shown: in its palette's colour if the look has one, and only on the graphics card.
+        private static void Finish(Texture2D texture, Entry entry)
+        {
+            if (entry.Dye != null)
+            {
+                var pixels = texture.GetPixels32();
+                Colour(pixels, entry.Dye);
+                texture.SetPixels32(pixels);
+            }
+
+            texture.Apply(false, true);
+        }
+
+        // Puts pixels in a palette's colour (null for none).
+        internal static void Colour(Color32[] pixels, SideDye dye)
+        {
+            if (dye == null)
+                return;
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var pixel = pixels[i];
+                if (pixel.a == 0)
+                    continue;
+                var (r, g, b) = dye.Of(pixel.r, pixel.g, pixel.b);
+                pixels[i] = new Color32(r, g, b, pixel.a);
             }
         }
 
@@ -606,17 +636,6 @@ namespace BAIby.Character
             return null;
         }
 
-        private static Entry Find(string file)
-        {
-            foreach (var entry in Catalog().Values)
-                if (entry.file == file)
-                    return entry;
-            foreach (var entry in DogCatalog().Values)
-                if (entry.file == file)
-                    return entry;
-            return null;
-        }
-
         private static string Key(string id, PetStage stage, CoatState fur) => id + "|" + stage + "|" + fur;
 
         private static PackedFrames.PackedEntry FindHd(Entry entry)
@@ -709,6 +728,22 @@ namespace BAIby.Character
             public int sniffEdge;
             public int sleepEdge;
             [NonSerialized] public bool dog;
+            [NonSerialized] private Dictionary<PetCoat, Entry> dyed;
+
+            // The palette its drawings are dyed in; null for a coat they are drawn in.
+            public SideDye Dye { get; private set; }
+
+            // The same drawings in a palette's colour: always the same entry for a palette, so entries can be compared.
+            public Entry Dyed(SideDye dye)
+            {
+                dyed ??= new Dictionary<PetCoat, Entry>();
+                if (dyed.TryGetValue(dye.Palette, out var known))
+                    return known;
+                known = (Entry)MemberwiseClone();
+                known.dyed = null;
+                known.Dye = dye;
+                return dyed[dye.Palette] = known;
+            }
         }
     }
 }

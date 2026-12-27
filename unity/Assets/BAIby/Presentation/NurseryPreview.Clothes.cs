@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using BAIby.Application;
@@ -109,7 +110,9 @@ namespace BAIby.Presentation
             petStage.FaceYou();
             clothesPanel.Show(next);
             clothesPanel.Feedback.text = string.Empty;
-            if (Drops.IsPaletteCoat(next.Coat))
+            if (next.Coat == PetCoat.Shiny)
+                ShowTopHint("A shiny friend at the garden gate brought this coat!", "Twinkle", 4);
+            else if (Drops.IsPaletteCoat(next.Coat))
                 ShowTopHint($"{Drops.PaletteName(next.Coat)}: a palette coat from a rare present!", "Star", 4);
         }
 
@@ -151,6 +154,9 @@ namespace BAIby.Presentation
             private readonly List<Dot> dots = new List<Dot>();
             private readonly Button coat;
             private readonly Image coatFace;
+            // The pictures being drawn, and the pet they are of.
+            private Coroutine drawing;
+            private (Species, PetBreed)? drawn;
 
             public GameObject Root { get; }
             public Button Close { get; }
@@ -200,10 +206,6 @@ namespace BAIby.Presentation
                     var piece = offered[i];
                     InRow((RectTransform)piece.Button.transform, i, Math.Max(offered.Count, 3), offered.Count, CardsTop, CardHeight);
                     var worn = look.WithAccessory(piece.Wear);
-                    if (piece.Wear == PetAccessory.TankCastle)
-                        piece.Draw(game.petStage.TankCastle, CastlePart);
-                    else
-                        piece.Draw(Portrait(worn), look.Species == Species.Fish ? (Func<Sprite, Rect>)game.WholePet : game.HeadAndNeck);
                     piece.Show(WearName(worn), look.Accessory == piece.Wear, piece.Wear != PetAccessory.None &&
                             !game.Owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, piece.Wear)));
                 }
@@ -224,18 +226,55 @@ namespace BAIby.Presentation
 
                 var top = ColoursTop + (open.Count == 0 ? 0 : (open.Count + columns - 1) / columns * (DotHeight + 6) + 14);
                 PlaceFromTop((RectTransform)coat.transform, 0, 1, top, top + CoatHeight, 3, 3);
-                var coatName = Drops.IsPaletteCoat(look.Coat) ? Drops.PaletteName(look.Coat) : CoatName(look.Breed, look.Coat);
-                coat.GetComponentInChildren<Text>().text = Drops.IsPaletteCoat(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
-                // The coat's picture leaves out what it wears, so the coat itself shows.
-                coatFace.sprite = Portrait(look.WithAccessory(PetAccessory.None));
-                coatFace.enabled = coatFace.sprite != null;
+                var coatName = CoatName(look.Breed, look.Coat);
+                coat.GetComponentInChildren<Text>().text = Drops.IsDyed(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
                 top += CoatHeight + 8;
                 PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 70, 4, 4);
                 SetSheetHeight(content, top + 70);
+
+                // Another pet's pictures don't stay while this one's are drawn; the same pet's do, in its last coat.
+                if (drawn != (look.Species, look.Breed))
+                {
+                    coatFace.enabled = false;
+                    foreach (var piece in pieces)
+                        piece.Draw(null, null);
+                }
+
+                drawn = (look.Species, look.Breed);
+                if (drawing != null)
+                    game.StopCoroutine(drawing);
+                drawing = game.StartCoroutine(DrawPictures(look, offered));
             }
 
-            private Sprite Portrait(PetAppearance look) =>
-                game.WearPortrait(look, game.FindCompanion(game.petSlot)?.PetState?.Stage ?? PetStage.Young);
+            // The coat's picture, then one of each thing to wear. Those made before show at once; a new one takes a frame of
+            // its own, as five together held the game up.
+            private IEnumerator DrawPictures(PetAppearance look, List<Piece> offered)
+            {
+                var stage = game.FindCompanion(game.petSlot)?.PetState?.Stage ?? PetStage.Young;
+                // It leaves out what the pet wears, so the coat itself shows.
+                var bare = look.WithAccessory(PetAccessory.None);
+                if (!Ready(bare, stage))
+                    yield return null;
+                coatFace.sprite = game.WearPortrait(bare, stage);
+                coatFace.enabled = coatFace.sprite != null;
+                foreach (var piece in offered)
+                {
+                    if (piece.Wear == PetAccessory.TankCastle)
+                    {
+                        piece.Draw(game.petStage.TankCastle, CastlePart);
+                        continue;
+                    }
+
+                    var worn = look.WithAccessory(piece.Wear);
+                    if (!Ready(worn, stage))
+                        yield return null;
+                    piece.Draw(game.WearPortrait(worn, stage), look.Species == Species.Fish ? (Func<Sprite, Rect>)game.WholePet : game.HeadAndNeck);
+                }
+
+                drawing = null;
+            }
+
+            private bool Ready(PetAppearance look, PetStage stage) => game.petStage.HasPortrait(look, game.household.PetCatalog, stage);
 
             // Where the castle stands in the tank's picture.
             private static Rect CastlePart(Sprite tank) => new Rect(0.12f, 0.11f, 0.275f, 0.43f);

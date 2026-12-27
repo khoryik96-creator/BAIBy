@@ -93,6 +93,7 @@ Earned breeds follow a short goal ladder per species. Goals reward hands-on care
 | Reach Bond 40 with any pet of the species | The second earned breed |
 | Raise a pet of the species to Grown | The third earned breed |
 | 7 on-time care days for the species, using the forgiving streak from [care and growth](care-and-growth.md) | The fourth earned breed |
+| Meet one at the [garden gate](garden-gate.md) | That breed, whichever it is |
 
 Premium breeds are one-time purchases behind the parental gate, sold singly or as a species breed pack. A player can preview a premium breed in the adoption picker before buying. Breeds that need a new silhouette, such as the Corgi, Dachshund and Lionhead, ship when their art is ready and never block a slice.
 

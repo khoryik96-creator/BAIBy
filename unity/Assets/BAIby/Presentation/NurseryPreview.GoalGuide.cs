@@ -146,6 +146,8 @@ namespace BAIby.Presentation
                 Sfx("levelup", 0.8f);
                 UpdateStarPill();
                 RefreshHomeProps();
+                // The road may be open over the Journey's House tab.
+                ShowDreamHome();
                 ShowUnlock(built.Value);
             }
             else if (PreviewGoals > 0)
@@ -291,6 +293,18 @@ namespace BAIby.Presentation
         // Back closes the road or the celebration before anything else.
         private bool CloseGoalOverlays()
         {
+            if (HeartsCardShown)
+            {
+                heartsCard.Hide();
+                return true;
+            }
+
+            if (MeetCardShown)
+            {
+                CloseMeeting();
+                return true;
+            }
+
             if (unlockCard != null && unlockCard.Shown)
             {
                 unlockCard.Hide();
@@ -313,6 +327,9 @@ namespace BAIby.Presentation
                 ShowGoalsChip();
             road?.Tick(Time.unscaledTime);
             unlockCard?.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
+            UpdatePawPower();
+            UpdateGardenGate();
+            UpdateFameAndShow();
         }
     }
 }

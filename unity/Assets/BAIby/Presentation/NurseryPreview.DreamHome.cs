@@ -68,9 +68,16 @@ namespace BAIby.Presentation
             }
         }
 
+        // The house as it is now, on what to do next for the room being worked toward.
         private void ShowDreamHome()
         {
-            dreamHomePage?.Show(household.HomeBuilt, household.GoalsMet);
+            if (dreamHomePage != null)
+            {
+                dreamHomePage.Show(household.HomeBuilt, household.GoalsMet);
+                var aim = GoalTarget(household.HomeBuilt, household.GoalsMet);
+                dreamHomePage.Tip.text = aim.HasValue ? AreaTip(aim.Value.Area, household.HomeBuilt, household.GoalsMet) : "";
+            }
+
             journeyPanel?.SetRoomReady(household.HomeBuildable.HasValue);
             UpdateMenuDots();
         }

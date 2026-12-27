@@ -180,20 +180,34 @@ namespace BAIby.Simulation.Pets
             }
 
             var breed = PickInTier(inTier, record.WishList, pickRoll);
-            var before = record.CopiesOf(breed.Breed);
-            var skinsBefore = SkinsUnlocked(before, breed.Coats.Count);
-            var after = before + 1;
-            var skinsAfter = SkinsUnlocked(after, breed.Coats.Count);
-            PetCoat? newSkin = skinsAfter > skinsBefore && before > 0 ? breed.Coats[skinsAfter - 1] : (PetCoat?)null;
-            var sparkles = before > 0 && skinsBefore >= Math.Max(1, breed.Coats.Count) ? SparklesPerSpare : 0;
-
-            var next = record.With(
+            var (found, result) = Copy(record, breed, tier);
+            return (found.With(
                 pulls: record.Pulls + 1,
                 sinceSuper: tier == WishTier.SuperPremium ? 0 : record.SinceSuper + 1,
-                sinceExotic: tier >= WishTier.Exotic ? 0 : record.SinceExotic + 1,
-                copies: record.WithCopy(breed.Breed),
-                sparkles: record.Sparkles + sparkles);
-            return (next, new WishResult(breed.Breed, tier, before == 0, newSkin, sparkles));
+                sinceExotic: tier >= WishTier.Exotic ? 0 : record.SinceExotic + 1), result);
+        }
+
+        // One more copy of a Wish pet that came some other way (the garden gate). It counts like one from a wish, and leaves the
+        // guarantees where they are.
+        public static (WishRecord Record, WishResult Result) Found(WishRecord record, PetCatalog catalog, PetBreed breed)
+        {
+            if (record == null)
+                throw new ArgumentNullException(nameof(record));
+            if (!IsWish(breed))
+                throw new ArgumentException($"{breed} is not a Wish pet.", nameof(breed));
+            return Copy(record, catalog.Get(breed), TierOf(breed).Value);
+        }
+
+        // A copy of a breed: the first brings it home, some unlock a coat, and a spare is sparkles.
+        private static (WishRecord Record, WishResult Result) Copy(WishRecord record, BreedDefinition breed, WishTier tier)
+        {
+            var before = record.CopiesOf(breed.Breed);
+            var skinsBefore = SkinsUnlocked(before, breed.Coats.Count);
+            var skinsAfter = SkinsUnlocked(before + 1, breed.Coats.Count);
+            PetCoat? newSkin = skinsAfter > skinsBefore && before > 0 ? breed.Coats[skinsAfter - 1] : (PetCoat?)null;
+            var sparkles = before > 0 && skinsBefore >= Math.Max(1, breed.Coats.Count) ? SparklesPerSpare : 0;
+            return (record.With(copies: record.WithCopy(breed.Breed), sparkles: record.Sparkles + sparkles),
+                new WishResult(breed.Breed, tier, before == 0, newSkin, sparkles));
         }
 
         // Free wishes waiting on this day (PetCareDays.DayNumber): none before the welcome, one when none was ever used,

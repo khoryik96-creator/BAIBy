@@ -455,7 +455,7 @@ The included character is a prototype asset for checking animation and game feed
 | Journey → **Album** | A yellow card with the album: "148 stickers to find", then "12 of 148 stickers" and a bar; then nine pages, three across: **Pets met** (breeds you have adopted or helped at the rescue), **Medals**, **Home rooms**, **Rescued** (of 10), **Looks**, **Palettes**, **Pet gifts**, **Upgrades** and **Cat friends**. An empty page is a dotted outline, a started one a card with its count and bar, a full one green with a tick. A tap says how to fill it. |
 | Journey → **Paths** | "Next: Sitter" with how to get there, then a winding trail of stops joined by little dots: done stops wear a tick, the one ahead is yellow with "Up next", later ones are faded; each has its name beside it, and a tap says more. A baby walks Newborn to Grown up; a pet walks Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years. With more than one companion, a row of faces on top switches trails. |
 | Journey → **House** (before 3 goals) | The dream home: a pink roof and chimney over six rooms, each a faded picture with a lock; under it "Next: Garden", "0 of 3 goals", a bar and what is missing, and **Walk the whole road**, which shows every area on one winding road. |
-| Meet 3 daily goals | The goals chip in a room turns yellow and reads **Build it!**, the menu's **Journey** and the **House** tab get a pink dot, and the Garden's card reads **Build it!**. Tap the chip or that card: a full-screen card celebrates the new area and its gift for the pets, the room gets its colours, and the page moves on to "Next: Playroom". **See it** opens a pet's room, where the gift stands; with no pet, or only a fish, the button reads **Great!** and closes the card. |
+| Meet 3 daily goals | The goals chip in a room turns yellow and reads **Build it!**, the menu's **Journey** and the **House** tab get a pink dot, and the Garden's card reads **Build it!**. Tap the chip or that card: a full-screen card celebrates the new area and its gift for the pets, the room gets its colours, and the page moves on to "Next: Playroom". **See it** opens a pet's room, where the gift stands; with no pet, or only a fish, the button reads **Great!** and closes the card. Built from the road over the **House** tab, the house behind it shows the new room, and the line under it says what to do for the next. |
 | A pet's room after building | A flower pot stands where the wall meets the floor, on the left. Each room built adds its gift: toy chest, treat jar, night lamp, paddling pool (front left, on the floor) and climbing tree. A pen keeps them behind it; a fish tank has none. Web preview: `?home=6` shows all six in the room without saving anything. |
 | Journey → **Rescue** ("Little Paws") | The pet staying at the rescue in its room, with its name, "Street cat · 3 visits to go", three hearts and a green **Visit today**; a yellow card ("Help your first pet", "1 more to be a Kind helper"); and a dotted card where the photos of the pets you help will hang. |
 | **Visit today** | The rescue sheet opens on the guest: "Say hello to Pip!" (later "Pip remembers you! Visit 2 of 3"). The usual meet-and-greet; once Pip trusts you: "Pip is so happy you came!" and **Say goodbye for today**. Tap it: back on the Rescue page, one heart filled, "Pip loved your visit. See you tomorrow!", and the button reads **Back tomorrow**. Leaving a visit with the cross counts nothing. |
@@ -510,7 +510,7 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Home → the lock → the check → **Shop**; or **Shop** on the main menu → its last row, **Grown-ups' shop** → the check | A page with five tabs: **Helpers, Pets, Looks, Rooms, Bundles**. Each item is a card with its picture (the machine, the breed, the outfit colours or the room), its name and its price ("$2.99 a month"), or a tick and **Yours**, **Active** or **Included**. **Pets** has a row to choose the kind of pet. At the end, **Restore purchases** and "Prices in US dollars. The app store shows yours." |
 | Tap a card | Its own sheet: a big picture, what is inside, and **Get it · $1.99** or **Start plan · $2.99 a month**. A test build adds it for free, then offers **Remove (test)**; other builds say checkout opens when BAIby is in the app stores and charge nothing. The cross goes back to the same shelf. |
-| The cross of the check, or of the shop | Back to where it was opened: the Star shop, a pet's **Tricks**, or the grown-ups' settings. |
+| The cross of the check, or of the shop | Back to where it was opened: the Star shop, a pet's **Tricks**, or the grown-ups' settings. A little moment that is waiting doesn't come in between; it opens with the room the next time. |
 | Grown-ups → **Helpers** | Four rows with a switch: Feeding, Play, Tidy and Rest. |
 
 ## Adoption story
@@ -554,7 +554,7 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Open the nursery or a pet's room two to four hours after adopting (or after the last present) | A drawn red present with a mint bow bobs on the floor, at the left of a baby's room or beside the pet. Tap it: "Toffee left you a present: 3 stars!" (1 to 5) with floating stars; the star count goes up (outside the daily care cap). The next one comes two to four hours later. |
 | Keep every bar at 75% or more on seven days in a row (any visit that day counts) | About half the time the present is the drawn golden one with a plum bow and a star: "A rare golden present from Toffee: 30 stars!". For a pet, about 1 in 20 rare presents is a colour palette instead (Bubblegum pink, Mint, Lavender, Sky blue or Sunset), never one you already have. |
-| Pet's room → **Style → Room** → **Coat** | Steps through the coats the household has for the breed and then any palette coats won; the pet changes at once and keeps it after a restart. A palette is dyed over the breed's own drawing, so the pet keeps its shading, markings, eyes, nose and blush in the new colour, awake, asleep, with fur grown out and with every feeling. |
+| Pet's room → **Style → Room** → **Coat** | Steps through the coats the household has for the breed and then any palette coats won; the pet changes at once and keeps it after a restart. A palette is dyed over the breed's own drawing, so the pet keeps its shading, markings, eyes, nose and blush in the new colour, awake, asleep, with fur grown out and with every feeling. A cat or dog walks, plays and does its tricks side-on in that colour too, also in the Big House and on its trips' postcards. |
 | The same on a pet from **Pet Wish** | Only its unlocked skins are in the round. With just the basic one: "Find this pet 3 more times in Pet Wish for its Sable coat.", on two lines where the screen is narrow, and nothing changes. |
 | The same on a pet with a single coat, or a street cat | The line says that rare golden presents can hold a colour palette; for a street cat, "Oyen is one of a kind: a street cat keeps the coat it came with." |
 
@@ -684,6 +684,59 @@ The included character is a prototype asset for checking animation and game feed
 | Get the pack (test build: "Get it", or `?ent=tricks.cat.showtime` / `tricks.dog.showtime`), back to Tricks → Showtime | The tricks are ready to learn (0/5) and train like the others; learned ones show with **Show me**. Until their own art arrives each uses the nearest drawn move (Play dead rolls over, Spin chases its tail or plays, High five and Wave paw or bat, Dance begs, Sit pretty and Peekaboo groom). The pack is per species: the cat pack does nothing for a dog. |
 | Remove the test pack | Showtime goes back to "In the shop"; what the pet learned comes back if the pack does. |
 
+## Paw Power and the heart jar
+
+The rules are in [paw-power.md](paw-power.md).
+
+| Step | Expected |
+| --- | --- |
+| Open a saved home with pets, from before this feature or after four hours away | A full screen: "Good morning!" (04:00 to noon) or "Welcome back!", the hearts counting up, and each pet with its share. |
+| **Collect** | Hearts fly out, "Collected!", and the hearts there are to spend. **Level up {Name}** opens that pet's sheet; **Later** closes. With too few hearts for any level it closes by itself. |
+| A pet's room | Its number on a chip under the house; a berry dot while a level can be paid for. The condition chip stands beside it, or under it when it is long. |
+| Tap the chip | "Paw Power": the number, the level, Smarts, Energy and Charm filling one after the other, a word with the total out of 30, the treats of its breed, and **Level up** with "+N" and its price. |
+| **Level up** | The number climbs by the "+N" the button showed, hearts float and the pet reacts. Every tenth level throws confetti. With too few hearts the button is grey and a tap says where hearts come from. |
+| Home | The jar's card on top, climbing, with "Full in …" and **Collect**; every pet's number beside it; babies have none. |
+| **Next day** (playtests) | The jar is full. |
+| Train a trick | The result adds "Paw Power +N!" when the number went up. |
+| Reload | Hearts, levels and the gifts are the same. |
+
+## The garden gate
+
+The rules are in [garden-gate.md](garden-gate.md).
+
+| Step | Expected |
+| --- | --- |
+| Home, in a home with pets from before this feature | The garden card under the jar with three shadows, "Say hello!", and the friends book at 0/29. In a new home: an empty gate and "Next visitor in …", at most eight hours. |
+| Tap a shadow | It shakes ("Who's that?"; a tap skips it), then its colours, name and tier, its gifts out of 30, "+1 {Breed} treat" and what it opened. |
+| The green button | **Bring it home** for a kind the home couldn't adopt before, while there is room: the name page, in the coat it came in. **Give to {Name}** when a pet of its breed has treats enough: "Yum!", the gift and the Paw Power it gained. Else **Next visitor**, or **Done** after the last. |
+| **Friends book** | 29 cats and dogs; the ones met in colour, with their treats. A tap says how often it came and its best gifts, or that it may come one day. |
+| A pet's room → the Paw Power chip | Its treats, and "+1 {gift}" with the price in treats; grey with too few. |
+| **Next day** (playtests) | The gate is full again. |
+| After **Collect** in the morning, with somebody at the gate | **Who's at the gate?** opens Home and says hello to the first. |
+| A shiny visitor | A gold twinkling shadow, "Shiny {Breed}!", 10 treats, and "A shiny coat for every {Breed}!". Style › Clothes then offers **Shiny gold** to pets of that breed, and little stars go round a pet that wears it. |
+| Reload with somebody waiting | The same shadows. |
+
+## Home Fame and the Ribbon Show
+
+The rules are in [home-fame.md](home-fame.md) and [ribbon-show.md](ribbon-show.md).
+
+| Step | Expected |
+| --- | --- |
+| Home, once a pet lives there | A line under the heading: the number, a bar and "Cozy Home at 300". Without pets there is none. |
+| Level a pet up, then Home | The number climbs to its new value. |
+| Reach 300 | In the room a note, "Home Fame 300! A present waits."; on Home the line is yellow, with a dot on the Home button. |
+| The line → **Open** | "Cozy Home!" with its hearts and treats and "The Ribbon Show is open!", then **To the show**. Home's heading now reads "Cozy Home". |
+| **Home Fame** | The number, the next title and what it brings, and the best of every breed with the strongest first. |
+| A pet moves out | The number and its breed's card stay. |
+| **Ribbon Show** with nobody entered | The week's theme and who scores +50%, the home's pets with +50% on the ones that fit, and **Send {Name}**. |
+| **Send**, then three taps on **Now!** | Green is "Good!", its yellow middle "Perfect!", beside it "Oops!"; the pet jumps, spins and bows. The points count up, then the board of six with the pet's line moving to its place. |
+| Close in the middle of the three | Back to the page; nothing counted, and it can start again. |
+| Back on Home | The purple card is below the family, "again tomorrow", and the dot is gone. |
+| **Next day** (playtests) | **Perform** again; the day before has a tick. |
+| The week after | "The show is over!" with the last board, **Take the ribbon**: the ribbon, its hearts and its treats. The next week's theme follows. |
+| The pet is on a trip, resting or sick | No button; the page says why. |
+| Reload | The same rivals, points and ribbons. |
+
 ## Pet Wish
 
 Start with an empty household (no `?dev=1`, or Developer mode off).
@@ -693,6 +746,7 @@ Start with an empty household (no `?dev=1`, or Developer mode off).
 | **Adopt** → **A pet** → **Cat** (or **Dog**), or **Make a wish** | The first cat or dog opens **Choose five** ("One wish brings one of them home with you."): five empty places on top (one Super premium, one Exotic, three Rare), then the 19 pets by tier, four across: Super premium, Exotic, Rare, each with "Pick 1" or "Pick 3". The Persian, Norwegian forest cat, French bulldog, Shih tzu and Pekingese are Super premium. **Or adopt a free pet for now** goes back to the rescue page. |
 | Pick 1 Super premium, 1 Exotic and 3 Rare | Each pick fills a place and says its chance ("Russian blue: Rare, about 27% on this wish."). The button counts down ("2 more to choose"), then reads **Make my wish!**. |
 | **Make my wish!** | A capsule shakes and opens on a full screen in the tier's colour, with the pet on a card: its tier, its name, "Comes home in its Seal coat" and **New!**. **Bring home** opens the adoption page in that coat only. Closing and reopening the app can't redraw it. |
+| Close that card with its cross instead of **Bring home**, tap the star chip, then **Star shop** or **Journey** | With nobody living here there is no menu, so the page has a cross; it goes back to choosing a baby or a pet. |
 | **Wish** on the main menu (or a pet's room → **Play** → **Wish**) | The Pet Wish page: your wish list in a picture with each pet's stars, two yellow buttons (**1 wish**, with "Free today!" on it, and **10 wishes** for 450 stars), a bar for each guarantee ("Super premium within 60 wishes", "Exotic or better within 10 wishes"), and **How wishes work**, which opens the chances, the rules and your Paw sparkles. |
 | Tap **1 wish** while it is free | One pet revealed; no stars are spent. Back on the page the button shows 50 stars. A day later (device clock) it reads "Free today!" again; after missing two days, "3 free!" at most. |
 | **1 wish** with too few stars | The button is white; a tap says how many stars it needs and where they come from. Nothing is drawn. |

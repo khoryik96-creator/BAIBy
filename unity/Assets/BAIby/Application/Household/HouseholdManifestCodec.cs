@@ -162,6 +162,48 @@ namespace BAIby.Application
                 root.Add(profiles);
             }
 
+            if (!manifest.Hearts.IsEmpty)
+            {
+                var hearts = manifest.Hearts;
+                var element = new XElement("hearts", new XAttribute("have", hearts.Hearts));
+                if (hearts.FilledTo.HasValue)
+                    element.Add(new XAttribute("filled", hearts.FilledTo.Value));
+                element.Add(new XAttribute("hours", hearts.Hours.ToString("0.####", CultureInfo.InvariantCulture)));
+                foreach (var slot in hearts.Levels.Keys.Union(hearts.Jar.Keys).Union(hearts.Gifts.Keys).OrderBy(slot => slot))
+                    element.Add(new XElement("pet", new XAttribute("slot", slot), new XAttribute("level", hearts.LevelOf(slot)),
+                        new XAttribute("jar", (hearts.Jar.TryGetValue(slot, out var its) ? its : 0).ToString("0.##", CultureInfo.InvariantCulture)),
+                        hearts.Gifts.TryGetValue(slot, out var grown) ? new XAttribute("gifts", GiftsText(grown)) : null));
+                root.Add(element);
+            }
+
+            if (manifest.Gate != null)
+            {
+                // A shiny visitor is one in the shiny coat; a friend's treats are the ones still to give.
+                var gate = manifest.Gate;
+                root.Add(new XElement("gate", new XAttribute("seed", gate.Seed), new XAttribute("count", gate.Count),
+                    new XAttribute("sinceshiny", gate.SinceShiny), gate.LastAt.HasValue ? new XAttribute("last", gate.LastAt.Value) : null,
+                    gate.Waiting.Select(visitor => new XElement("visitor", new XAttribute("breed", (int)visitor.Breed),
+                        new XAttribute("coat", (int)visitor.Coat), new XAttribute("gifts", GiftsText(visitor.Gifts)))),
+                    gate.Friends.Select(pair => new XElement("friend", new XAttribute("breed", (int)pair.Key), new XAttribute("met", pair.Value.Met),
+                        new XAttribute("best", GiftsText(pair.Value.Best)), new XAttribute("shiny", pair.Value.Shiny ? 1 : 0),
+                        new XAttribute("treats", pair.Value.Treats)))));
+            }
+
+            if (!manifest.Fame.IsEmpty)
+                root.Add(new XElement("fame", new XAttribute("titles", manifest.Fame.Titles),
+                    manifest.Fame.Best.Select(pair => new XElement("best", new XAttribute("breed", (int)pair.Key), new XAttribute("power", pair.Value)))));
+
+            if (manifest.Show != null)
+            {
+                var show = manifest.Show;
+                var entry = show.Entry;
+                root.Add(new XElement("show", new XAttribute("seed", show.Seed), new XAttribute("ribbons", string.Join(" ", show.Ribbons)),
+                    show.Skipped > 0 ? new XAttribute("skipped", show.Skipped) : null,
+                    entry == null ? null : new XElement("entry", new XAttribute("week", entry.Week), new XAttribute("from", entry.From),
+                        new XAttribute("strength", entry.Strength), new XAttribute("slot", entry.Slot), new XAttribute("name", entry.Name),
+                        new XAttribute("breed", (int)entry.Breed), new XAttribute("coat", (int)entry.Coat), new XAttribute("points", string.Join(" ", entry.Points)))));
+            }
+
             if (manifest.Paths.Count > 0)
             {
                 var paths = new XElement("paths");
@@ -351,9 +393,30 @@ namespace BAIby.Application
                 System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : (int?)null;
         }
 
+        // A number with a fraction; 0 and false when it does not read.
+        private static bool Fraction(XElement element, string name, out double value) =>
+            double.TryParse((string)element.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+
         private static long? OptionalLong(XElement element, string name) =>
             long.TryParse((string)element.Attribute(name), System.Globalization.NumberStyles.Integer,
                 System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : (long?)null;
+
+        // "7 0 10": Smarts, Energy and Charm.
+        private static string GiftsText(BirthGifts gifts) => string.Join(" ", gifts.Smarts, gifts.Energy, gifts.Charm);
+
+        private static BirthGifts? GiftsFrom(XElement element, string name)
+        {
+            var parts = ((string)element.Attribute(name) ?? string.Empty).Split(' ');
+            return parts.Length == 3 && int.TryParse(parts[0], out var smarts) && int.TryParse(parts[1], out var energy) &&
+                int.TryParse(parts[2], out var charm) ? new BirthGifts(smarts, energy, charm) : (BirthGifts?)null;
+        }
+
+        // Whole numbers in a row; one that does not read is 0.
+        private static IReadOnlyList<int> NumbersFrom(XElement element, string name) =>
+            ((string)element.Attribute(name) ?? string.Empty).Split(' ').Select(part => int.TryParse(part, out var number) ? number : 0).ToList();
+
+        private static PetBreed? BreedFrom(XElement element) =>
+            OptionalInt(element, "breed") is int breed && Enum.IsDefined(typeof(PetBreed), breed) ? (PetBreed)breed : (PetBreed?)null;
 
         private static CarerProgress DecodeProgress(XElement element)
         {
@@ -526,6 +589,85 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithProfiles(profiles);
+                }
+
+                var heartsElement = root.Element("hearts");
+                if (heartsElement != null)
+                {
+                    // Each part that does not read starts again, and leaves the others as they were.
+                    var levels = new Dictionary<int, int>();
+                    var jar = new Dictionary<int, double>();
+                    var grown = new Dictionary<int, BirthGifts>();
+                    foreach (var element in heartsElement.Elements("pet"))
+                    {
+                        var slot = OptionalInt(element, "slot");
+                        if (!slot.HasValue)
+                            continue;
+                        levels[slot.Value] = OptionalInt(element, "level") ?? 1;
+                        if (Fraction(element, "jar", out var its))
+                            jar[slot.Value] = its;
+                        if (GiftsFrom(element, "gifts") is BirthGifts gifts)
+                            grown[slot.Value] = gifts;
+                    }
+
+                    Fraction(heartsElement, "hours", out var hours);
+                    manifest = manifest.WithHearts(new HeartRecord(OptionalLong(heartsElement, "have") ?? HeartRecord.Welcome,
+                        OptionalLong(heartsElement, "filled"), hours, levels, jar, grown));
+                }
+
+                // The gate: a visitor or friend of a breed this build doesn't know is dropped, and one without a seed is a new gate.
+                var gateElement = root.Element("gate");
+                if (gateElement != null && ulong.TryParse((string)gateElement.Attribute("seed"), NumberStyles.None, CultureInfo.InvariantCulture,
+                        out var gateSeed))
+                {
+                    var waiting = new List<GateVisitor>();
+                    foreach (var element in gateElement.Elements("visitor"))
+                    {
+                        if (BreedFrom(element) is PetBreed breed && OptionalInt(element, "coat") is int coat && Enum.IsDefined(typeof(PetCoat), coat))
+                            waiting.Add(new GateVisitor(breed, (PetCoat)coat, GiftsFrom(element, "gifts") ?? default));
+                    }
+
+                    var friends = new Dictionary<PetBreed, GateFriend>();
+                    foreach (var element in gateElement.Elements("friend"))
+                    {
+                        if (BreedFrom(element) is PetBreed breed)
+                            friends[breed] = new GateFriend(OptionalInt(element, "met") ?? 1, GiftsFrom(element, "best") ?? default,
+                                OptionalInt(element, "shiny") == 1, OptionalInt(element, "treats") ?? 0);
+                    }
+
+                    manifest = manifest.WithGate(new GateRecord(gateSeed, OptionalLong(gateElement, "count") ?? 0,
+                        OptionalInt(gateElement, "sinceshiny") ?? 0, OptionalLong(gateElement, "last"), waiting, friends));
+                }
+
+                // The fame: a breed this build doesn't know is dropped; the pets at home count again anyway.
+                var fameElement = root.Element("fame");
+                if (fameElement != null)
+                {
+                    var best = new Dictionary<PetBreed, int>();
+                    foreach (var element in fameElement.Elements("best"))
+                    {
+                        if (BreedFrom(element) is PetBreed breed)
+                            best[breed] = OptionalInt(element, "power") ?? 0;
+                    }
+
+                    manifest = manifest.WithFame(new FameRecord(best, OptionalInt(fameElement, "titles") ?? 0));
+                }
+
+                // The show: an entry that does not read is dropped, the ribbons stay; without a seed it is a new one.
+                var showElement = root.Element("show");
+                if (showElement != null && ulong.TryParse((string)showElement.Attribute("seed"), NumberStyles.None, CultureInfo.InvariantCulture,
+                        out var showSeed))
+                {
+                    ShowEntry entry = null;
+                    if (showElement.Element("entry") is XElement its && OptionalInt(its, "week") is int week && OptionalInt(its, "slot") is int slot &&
+                        BreedFrom(its) is PetBreed breed && NumbersFrom(its, "points") is IReadOnlyList<int> points && points.Any(count => count > 0))
+                    {
+                        var coat = OptionalInt(its, "coat") ?? -1;
+                        entry = new ShowEntry(week, OptionalInt(its, "from") ?? 0, OptionalInt(its, "strength") ?? 0, slot, (string)its.Attribute("name"), breed,
+                            Enum.IsDefined(typeof(PetCoat), coat) ? (PetCoat)coat : PetCatalog.Default.Get(breed).DefaultCoat, points);
+                    }
+
+                    manifest = manifest.WithShow(new ShowRecord(showSeed, entry, NumbersFrom(showElement, "ribbons"), OptionalInt(showElement, "skipped") ?? 0));
                 }
 
                 var pathsElement = root.Element("paths");

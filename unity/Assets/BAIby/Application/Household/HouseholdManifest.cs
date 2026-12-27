@@ -287,6 +287,46 @@ namespace BAIby.Application
             return copy;
         }
 
+        // Hearts to spend, the pets' levels and the jar they fill (HeartRecord). Saved once a pet has begun to fill it.
+        public HeartRecord Hearts { get; private set; } = HeartRecord.Empty;
+
+        public HouseholdManifest WithHearts(HeartRecord hearts)
+        {
+            var copy = Copy();
+            copy.Hearts = hearts ?? throw new ArgumentNullException(nameof(hearts));
+            return copy;
+        }
+
+        // Who came to the garden gate and the friends book (GateRecord); null until somebody has come.
+        public GateRecord Gate { get; private set; }
+
+        public HouseholdManifest WithGate(GateRecord gate)
+        {
+            var copy = Copy();
+            copy.Gate = gate;
+            return copy;
+        }
+
+        // The best Paw Power of every breed and the home's titles (FameRecord).
+        public FameRecord Fame { get; private set; } = FameRecord.Empty;
+
+        public HouseholdManifest WithFame(FameRecord fame)
+        {
+            var copy = Copy();
+            copy.Fame = fame ?? throw new ArgumentNullException(nameof(fame));
+            return copy;
+        }
+
+        // The week's pet in the Ribbon Show and the ribbons won (ShowRecord); null until the first show.
+        public ShowRecord Show { get; private set; }
+
+        public HouseholdManifest WithShow(ShowRecord show)
+        {
+            var copy = Copy();
+            copy.Show = show;
+            return copy;
+        }
+
         // The path each grown-up chose at graduation (GrownUpChapter), by slot. Saved while any are kept.
         public IReadOnlyDictionary<int, LifePath> Paths { get; private set; } = new Dictionary<int, LifePath>();
 
@@ -597,6 +637,10 @@ namespace BAIby.Application
                 Paths = Paths,
                 PetJourneys = PetJourneys,
                 Profiles = Profiles,
+                Hearts = Hearts,
+                Gate = Gate,
+                Fame = Fame,
+                Show = Show,
                 Trips = Trips,
                 TripReminder = TripReminder,
             };

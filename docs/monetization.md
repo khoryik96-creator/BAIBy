@@ -138,6 +138,9 @@ What shipped, and where it differs from the plan above:
 ## Rare and seasonal cosmetics
 
 - **No randomized paid rewards.** No loot boxes, gacha, mystery packs, random eggs or rerolls, bought with money or anything money buys. Every paid item is named and previewed. **Exception under playtest:** [Pet Wish](gacha.md), the cat and dog gacha, which in this build costs only stars and a free daily wish, with the odds and both guarantees shown. Real-money tickets stay undecided until the safeguards in that doc (spending limit, region gating, store ratings) are built.
+- **Paw Power and hearts are never sold** ([paw-power.md](paw-power.md)): nothing bought raises a pet's number, fills the heart jar faster or draws its birth gifts again.
+- **Nothing at the garden gate is sold** ([garden-gate.md](garden-gate.md)): no visitor, no treat, no shiny coat and no better chance of one.
+- **Nothing in Home Fame or the Ribbon Show is sold** ([home-fame.md](home-fame.md), [ribbon-show.md](ribbon-show.md)): no title, no points, no second performance and no ribbon.
 - **Earned rarity.** Rare looks come only from hands-on milestones and are never sold: First Steps booties, storybook pajamas after 10 stories, a "best friends" coat.
 - **Wording.** Store copy says "special" or "collector", not "rare". No rarity tiers, glow or comparison.
 - **Seasonal.** Each season has one free item earned through an in-season care activity and an optional paid pack. Both return every year and say so ("Back every winter"). Once owned, usable all year. No countdowns, "last chance" or stock limits.

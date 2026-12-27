@@ -180,14 +180,34 @@ namespace BAIby.Character
                 PaintOne(pixels, width, height, shape, bottomUp, face);
         }
 
-        // Several faces of one pose at once, each on its own copy of the pixels (which are left as they are): the eyes
-        // are found, and their lids worked out, only once for them all.
-        // Where there is a drawing of the same pose with its eyes closed (closed: same size and row order), the lids
-        // come from it instead of the fur round each eye: a blink shows it as drawn, and the other faces lay their
-        // lines and brows over its lids with the lash line rubbed out. A face drawn for the pose (drawn: the pose's
-        // size and row order, clear away from the eyes) is laid on as drawn instead of painted.
+        // A pose's eyes as read from its drawing, with their lids worked out: most of the work of a face, done once for
+        // all of the pose's faces (ReadEyes, then PaintFace for each).
+        public sealed class Reading
+        {
+            internal byte[] Pixels;
+            internal int Width, Height;
+            internal bool BottomUp;
+            internal List<EyeShape> Found;
+        }
+
+        // Several faces of one pose at once, each on its own copy of the pixels (which are left as they are). A face drawn for
+        // the pose (drawn: the pose's size and row order, clear away from the eyes) is laid on as drawn instead of painted.
         public static byte[][] PaintFaces(byte[] pixels, int width, int height, IReadOnlyList<Box> eyes, bool bottomUp,
             IReadOnlyList<Face> faces, byte[] closed = null, IReadOnlyDictionary<Face, byte[]> drawn = null)
+        {
+            var reading = ReadEyes(pixels, width, height, eyes, bottomUp, closed);
+            var painted = new byte[faces.Count][];
+            for (var f = 0; f < faces.Count; f++)
+                painted[f] = PaintFace(reading, faces[f], drawn != null && drawn.TryGetValue(faces[f], out var art) ? art : null);
+            return painted;
+        }
+
+        // Finds a pose's eyes and works out their lids. The pixels are kept, not copied: they stay as they are until the last
+        // face is painted.
+        // Where there is a drawing of the same pose with its eyes closed (closed: same size and row order), the lids
+        // come from it instead of the fur round each eye: a blink shows it as drawn, and the other faces lay their
+        // lines and brows over its lids with the lash line rubbed out.
+        public static Reading ReadEyes(byte[] pixels, int width, int height, IReadOnlyList<Box> eyes, bool bottomUp, byte[] closed = null)
         {
             if (pixels == null)
                 throw new ArgumentNullException(nameof(pixels));
@@ -195,10 +215,6 @@ namespace BAIby.Character
                 throw new ArgumentException("The pixels must be width x height RGBA.", nameof(pixels));
             if (closed != null && closed.Length != pixels.Length)
                 throw new ArgumentException("The closed-eyes drawing must be the pose's size.", nameof(closed));
-            if (drawn != null)
-                foreach (var face in drawn)
-                    if (face.Value == null || face.Value.Length != pixels.Length)
-                        throw new ArgumentException("A drawn face must be the pose's size.", nameof(drawn));
             var found = eyes == null ? new List<EyeShape>() : FindAll(pixels, width, height, eyes, bottomUp);
             foreach (var shape in found)
                 PrepareLid(pixels, width, height, bottomUp, shape);
@@ -215,24 +231,26 @@ namespace BAIby.Character
                     pale.Line = null;
             }
 
-            var painted = new byte[faces.Count][];
-            for (var f = 0; f < faces.Count; f++)
-            {
-                painted[f] = (byte[])pixels.Clone();
-                // A face drawn for this pose (its eyes and brows; clear everywhere else) is laid on as it is.
-                if (drawn != null && drawn.TryGetValue(faces[f], out var art))
-                {
-                    for (var i = 0; i < art.Length; i += 4)
-                        if (art[i + 3] > 0)
-                            for (var ch = 0; ch < 4; ch++)
-                                painted[f][i + ch] = art[i + ch];
-                    continue;
-                }
+            return new Reading { Pixels = pixels, Width = width, Height = height, BottomUp = bottomUp, Found = found };
+        }
 
-                foreach (var shape in found)
-                    PaintOne(painted[f], width, height, shape, bottomUp, faces[f]);
-            }
-
+        // One face of a pose whose eyes were read, on its own copy of the pixels. drawn: the face as drawn for this pose (its
+        // eyes and brows; clear everywhere else), laid on as it is, or null to paint it.
+        public static byte[] PaintFace(Reading eyes, Face face, byte[] drawn = null)
+        {
+            if (eyes == null)
+                throw new ArgumentNullException(nameof(eyes));
+            if (drawn != null && drawn.Length != eyes.Pixels.Length)
+                throw new ArgumentException("A drawn face must be the pose's size.", nameof(drawn));
+            var painted = (byte[])eyes.Pixels.Clone();
+            if (drawn == null)
+                foreach (var shape in eyes.Found)
+                    PaintOne(painted, eyes.Width, eyes.Height, shape, eyes.BottomUp, face);
+            else
+                for (var i = 0; i < drawn.Length; i += 4)
+                    if (drawn[i + 3] > 0)
+                        for (var ch = 0; ch < 4; ch++)
+                            painted[i + ch] = drawn[i + ch];
             return painted;
         }
 
@@ -258,7 +276,7 @@ namespace BAIby.Character
 
         // One eye as found on the drawing: its middle and box radii, how far its outline reaches along each ray, the fur
         // just outside it along each ray, and the colour of its outline.
-        private sealed class EyeShape
+        internal sealed class EyeShape
         {
             public double Cx, Cy, Rx, Ry;
             // -1 the eye on the left of the image, 1 on the right, 0 unknown (its outer corner is away from the nose).
@@ -1106,48 +1124,27 @@ namespace BAIby.Character
                 ? null : LineOn(lidMain);
             // Seeded from fur close to that colour (not a lighter glow drawn round the eye), or if too little is, from
             // its wider run.
-            var rim = new List<(int G, int X, int Y)>();
+            var rim = new List<(int G, int X, int Y, double[] C)>();
             foreach (var limitTo in eye.LidSpot ? new[] { 20.0, 35.0, near } : new[] { 35.0, near })
             {
                 rim.Clear();
                 foreach (var t in touching)
                     if (Distance(t.C, lidMain) <= limitTo || (other != null && Distance(t.C, other) <= limitTo))
-                        rim.Add((t.G, t.X, t.Y));
+                        rim.Add(t);
                 if (rim.Count >= touching.Count / 4)
                     break;
             }
 
-            // The fur all round the eye, whatever its colour: a fully closed eye's lower half blends into what lies
+            // Each covered pixel is a blend of the rim fur, the nearer the more (inverse square distance), so the fur's
+            // own shading carries on across the eye smoothly, with no streaks from single rim pixels. And beside it, a
+            // blend of the fur all round the eye, whatever its colour: a fully closed eye's lower half turns to what lies
             // under it (a white muzzle, a cheek's blush) rather than carrying the lid's colour down over it.
             var all = new double[3][];
             for (var ch = 0; ch < 3; ch++)
                 all[ch] = (double[])field[ch].Clone();
-            for (var gy = 0; gy < gh; gy++)
-                for (var gx = 0; gx < gw; gx++)
-                {
-                    var g = gy * gw + gx;
-                    if (!inside[g] || touching.Count == 0)
-                        continue;
-                    double total = 0, r = 0, gg = 0, b = 0;
-                    foreach (var t in touching)
-                    {
-                        // A cheek's blush stays on the cheek: it is redder than the fur by more than the fur's own run.
-                        if (t.C[0] - t.C[1] > lidMain[0] - lidMain[1] + 22 && t.C[0] - t.C[1] > 28)
-                            continue;
-                        double d = (t.X - gx) * (t.X - gx) + (t.Y - gy) * (t.Y - gy);
-                        var weight = 1 / (d * d + 1);
-                        total += weight;
-                        r += weight * t.C[0];
-                        gg += weight * t.C[1];
-                        b += weight * t.C[2];
-                    }
-
-                    if (total <= 0)
-                        continue;
-                    all[0][g] = r / total;
-                    all[1][g] = gg / total;
-                    all[2][g] = b / total;
-                }
+            // A cheek's blush stays on the cheek: it is redder than the fur by more than the fur's own run.
+            var plain = touching.FindAll(t => !(t.C[0] - t.C[1] > lidMain[0] - lidMain[1] + 22 && t.C[0] - t.C[1] > 28));
+            Blend(rim, plain, inside, gw, gh, field, all);
 
             for (var sweep = 0; sweep < 6; sweep++)
                 for (var gy = 1; gy < gh - 1; gy++)
@@ -1165,13 +1162,12 @@ namespace BAIby.Character
 
             // Where the fur round it is in two colours, each pixel takes one or the other with a clean edge between, as
             // the drawing has it, not a smudge of both.
-            var plain = touching.FindAll(t => !(t.C[0] - t.C[1] > lidMain[0] - lidMain[1] + 22 && t.C[0] - t.C[1] > 28))
-                .ConvertAll(t => t.C);
-            var two = TwoMeans(plain);
+            var plainColours = plain.ConvertAll(t => t.C);
+            var two = TwoMeans(plainColours);
             if (two != null && Distance(two.Value.Item1, two.Value.Item3) >= 24)
             {
-                var ga = Mode(plain.FindAll(c => Distance(c, two.Value.Item1) <= Distance(c, two.Value.Item3))) ?? two.Value.Item1;
-                var gb = Mode(plain.FindAll(c => Distance(c, two.Value.Item1) > Distance(c, two.Value.Item3))) ?? two.Value.Item3;
+                var ga = Mode(plainColours.FindAll(c => Distance(c, two.Value.Item1) <= Distance(c, two.Value.Item3))) ?? two.Value.Item1;
+                var gb = Mode(plainColours.FindAll(c => Distance(c, two.Value.Item1) > Distance(c, two.Value.Item3))) ?? two.Value.Item3;
                 double[] axis = { gb[0] - ga[0], gb[1] - ga[1], gb[2] - ga[2] };
                 var span = axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2];
                 for (var g = 0; g < gw * gh; g++)
@@ -1191,31 +1187,7 @@ namespace BAIby.Character
                     }
             }
 
-            // Each covered pixel is a blend of the rim fur, the nearer the more (inverse square distance), so the fur's
-            // own shading carries on across the eye smoothly, with no streaks from single rim pixels...
-            for (var gy = 0; gy < gh; gy++)
-                for (var gx = 0; gx < gw; gx++)
-                {
-                    var g = gy * gw + gx;
-                    if (!inside[g] || rim.Count == 0)
-                        continue;
-                    double total = 0, r = 0, gg = 0, b = 0;
-                    foreach (var (rg, rx, ry) in rim)
-                    {
-                        double d = (rx - gx) * (rx - gx) + (ry - gy) * (ry - gy);
-                        var weight = 1 / (d * d + 1);
-                        total += weight;
-                        r += weight * field[0][rg];
-                        gg += weight * field[1][rg];
-                        b += weight * field[2][rg];
-                    }
-
-                    field[0][g] = r / total;
-                    field[1][g] = gg / total;
-                    field[2][g] = b / total;
-                }
-
-            // ...then a few light sweeps soften the seams between them just enough to take off the jaggies: a patch's
+            // A few light sweeps soften the seams between the rim's pixels just enough to take off the jaggies: a patch's
             // edge carries on across the closed eye as a clean line, as an artist would draw it, not a smudge of both.
             var sweeps = 6;
             for (var sweep = 0; sweep < sweeps; sweep++)
@@ -1274,7 +1246,7 @@ namespace BAIby.Character
             // the fine detail (the pixel less its neighbours' average) of a rim pixel picked by its position. On smooth
             // fur that detail is nothing. Detail far beyond the usual (a patch's edge) is left out.
             var grain = new List<double[]>();
-            foreach (var (rg, rx, ry) in rim)
+            foreach (var (_, rx, ry, _) in rim)
             {
                 int x = rx + x0, y = ry + y0;
                 if (!Sample(pixels, width, height, bottomUp, x, y, out var c))
@@ -1313,6 +1285,83 @@ namespace BAIby.Character
                     eye.LidAll[k][ch] = Math.Max(0, Math.Min(255, all[ch][g] + (detail == null ? 0 : detail[ch])));
                 }
             }
+        }
+
+        // Fills each pixel inside the eye with a blend of the fur points round it, the nearer the more (inverse square
+        // distance): of `rim` into `lid`, and of `around` into `under` (both in the same order, and mostly the same
+        // points). Every pixel looks at every point, up to 8 million steps for a kitten's eye, so the points are laid out
+        // flat and walked once by index: a foreach over each list took most of the second that a coat change froze the
+        // web build for.
+        private static void Blend(List<(int G, int X, int Y, double[] C)> rim, List<(int G, int X, int Y, double[] C)> around,
+            bool[] inside, int gw, int gh, double[][] lid, double[][] under)
+        {
+            // The points of either list, in their order (by position), and which list each is in.
+            var most = rim.Count + around.Count;
+            int[] px = new int[most], py = new int[most];
+            double[] pr = new double[most], pg = new double[most], pb = new double[most];
+            bool[] inRim = new bool[most], inAround = new bool[most];
+            var count = 0;
+            for (int a = 0, b = 0; a < rim.Count || b < around.Count; count++)
+            {
+                int fromRim = a < rim.Count ? rim[a].G : int.MaxValue, fromAround = b < around.Count ? around[b].G : int.MaxValue;
+                inRim[count] = fromRim <= fromAround;
+                inAround[count] = fromAround <= fromRim;
+                var point = inRim[count] ? rim[a] : around[b];
+                if (inRim[count])
+                    a++;
+                if (inAround[count])
+                    b++;
+                px[count] = point.X;
+                py[count] = point.Y;
+                pr[count] = point.C[0];
+                pg[count] = point.C[1];
+                pb[count] = point.C[2];
+            }
+
+            for (var gy = 0; gy < gh; gy++)
+                for (var gx = 0; gx < gw; gx++)
+                {
+                    var g = gy * gw + gx;
+                    if (!inside[g])
+                        continue;
+                    double rimTotal = 0, rimR = 0, rimG = 0, rimB = 0, total = 0, sumR = 0, sumG = 0, sumB = 0;
+                    for (var k = 0; k < count; k++)
+                    {
+                        int dx = px[k] - gx, dy = py[k] - gy;
+                        double d = dx * dx + dy * dy;
+                        var weight = 1 / (d * d + 1);
+                        double r = weight * pr[k], gg = weight * pg[k], b = weight * pb[k];
+                        if (inRim[k])
+                        {
+                            rimTotal += weight;
+                            rimR += r;
+                            rimG += gg;
+                            rimB += b;
+                        }
+
+                        if (inAround[k])
+                        {
+                            total += weight;
+                            sumR += r;
+                            sumG += gg;
+                            sumB += b;
+                        }
+                    }
+
+                    if (rimTotal > 0)
+                    {
+                        lid[0][g] = rimR / rimTotal;
+                        lid[1][g] = rimG / rimTotal;
+                        lid[2][g] = rimB / rimTotal;
+                    }
+
+                    if (total > 0)
+                    {
+                        under[0][g] = sumR / total;
+                        under[1][g] = sumG / total;
+                        under[2][g] = sumB / total;
+                    }
+                }
         }
 
         // The main colour of a set of fur samples: split in two by colour (two-means from the darkest and lightest),

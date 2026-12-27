@@ -53,7 +53,8 @@ namespace BAIby.Character
         private const int CachedLooks = 2;
         private readonly List<Object> generatedAssets = new List<Object>();
         private readonly List<BuiltLook> builtLooks = new List<BuiltLook>();
-        // Journal photo poses in other looks, most recent first.
+        // Pictures of babies in other looks (the journal, Home, the road), the one used last first. ReleasePhotos lets them go
+        // down to this many.
         private const int CachedPhotos = 6;
         private readonly List<(int Pose, BuiltLook Look)> photoSprites = new List<(int Pose, BuiltLook Look)>();
         // Decoded appearance art (RGBA, bottom-up rows) keyed by resource path, decoded once.
@@ -501,7 +502,11 @@ namespace BAIby.Character
             {
                 var kept = photoSprites[i];
                 if (kept.Pose == pose && kept.Look.Appearance.Equals(appearance))
+                {
+                    photoSprites.RemoveAt(i);
+                    photoSprites.Insert(0, kept);
                     return kept.Look.Sprites[0] ?? original;
+                }
             }
 
             var built = new BuiltLook(appearance, photoGrowth, 1);
@@ -521,15 +526,22 @@ namespace BAIby.Character
             }
 
             photoSprites.Insert(0, (pose, built));
-            while (photoSprites.Count > CachedPhotos)
-            {
-                var last = photoSprites[photoSprites.Count - 1];
-                photoSprites.RemoveAt(photoSprites.Count - 1);
-                foreach (var asset in last.Look.Assets)
-                    Destroy(asset);
-            }
-
             return built.Sprites[0] ?? original;
+        }
+
+        // Lets the oldest baby pictures go, all but the ones still on screen. Not while a page shows some: it may have more
+        // than are kept.
+        public void ReleasePhotos(params Sprite[] keep)
+        {
+            for (var i = photoSprites.Count - 1; i >= CachedPhotos; i--)
+            {
+                var look = photoSprites[i].Look;
+                if (look.Sprites[0] != null && System.Array.IndexOf(keep, look.Sprites[0]) >= 0)
+                    continue;
+                foreach (var asset in look.Assets)
+                    Destroy(asset);
+                photoSprites.RemoveAt(i);
+            }
         }
 
         private void DiscardLook(BuiltLook look)

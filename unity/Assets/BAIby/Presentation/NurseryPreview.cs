@@ -155,6 +155,15 @@ namespace BAIby.Presentation
                 case HouseholdView.Trip:
                     TripBack();
                     break;
+                case HouseholdView.Friends:
+                    CloseFriends();
+                    break;
+                case HouseholdView.Fame:
+                    ShowHome();
+                    break;
+                case HouseholdView.Show:
+                    CloseRibbonShow();
+                    break;
                 case HouseholdView.Shop:
                     CloseShop();
                     break;
@@ -198,14 +207,23 @@ namespace BAIby.Presentation
             }
 
             ClearShownReminderNotifications();
-            if (household != null)
-                Refresh(resumed: true);
+            Resume();
         }
 
         private void OnApplicationFocus(bool focused)
         {
-            if (focused && household != null)
-                Refresh(resumed: true);
+            if (focused)
+                Resume();
+        }
+
+        private void Resume()
+        {
+            if (household == null)
+                return;
+            Refresh(resumed: true);
+            OfferHearts();
+            if (LetVisitorsIn())
+                TellVisitor();
         }
 
         // Advances every companion on resume and on the minute tick. Milestones of companions that are

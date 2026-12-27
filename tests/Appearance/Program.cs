@@ -79,6 +79,7 @@ namespace BAIby.Tests.Appearance
             CatTaps();
             CatWashesTwiceInARow();
             CatReactionChecks.Run(Check);
+            SideDyeChecks.Run(Check);
             CoatFringeGrowsTuftsAboveTheFloor();
 
             Console.WriteLine(failures == 0

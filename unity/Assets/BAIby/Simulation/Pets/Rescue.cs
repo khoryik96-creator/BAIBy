@@ -204,7 +204,7 @@ namespace BAIby.Simulation.Pets
             return lines[(int)(salt % (ulong)lines.Length)];
         }
 
-        private static string[] NamesFor(Species species)
+        internal static string[] NamesFor(Species species)
         {
             switch (species)
             {

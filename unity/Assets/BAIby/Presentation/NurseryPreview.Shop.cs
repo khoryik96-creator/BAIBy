@@ -36,7 +36,7 @@ namespace BAIby.Presentation
             view = HouseholdView.Shop;
             ApplyHouseholdView();
             shopPanel.Feedback.text = string.Empty;
-            shopPanel.Show(household, back != HouseholdView.Home);
+            shopPanel.Show(household, NeedsClose(back));
         }
 
         private void CloseShop()
@@ -63,7 +63,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            shopPanel.Show(household, shopReturn != HouseholdView.Home);
+            shopPanel.Show(household, NeedsClose(shopReturn));
             switch (result)
             {
                 case ShopResult.Bought:

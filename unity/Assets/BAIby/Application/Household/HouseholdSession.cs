@@ -1091,12 +1091,20 @@ namespace BAIby.Application
             return IsWishOnly(breed) ? PetWish.Skins(Wish, definition) : definition.Coats;
         }
 
+        // The coats a new pet of a breed can come home in: those, and the shiny one once a shiny one of its breed was met.
+        public IReadOnlyList<PetCoat> HomecomingCoats(PetBreed breed)
+        {
+            var coats = CoatsFor(breed);
+            return coats.Count > 0 && Gate.HasShiny(breed) ? coats.Append(PetCoat.Shiny).ToList() : coats;
+        }
+
         // The coats a pet can change into (Decor in its room): the ones the household has for its breed, then the palettes
         // it won. A street cat's coat is who it is, and a coat the household couldn't give back stays on.
         public IReadOnlyList<PetCoat> CoatChoices(int slot)
         {
             var look = AwakePet(slot).PetState.Appearance;
-            var coats = CoatsFor(look.Breed).Concat(palettes).ToList();
+            var coats = CoatsFor(look.Breed).Concat(palettes).Concat(Gate.HasShiny(look.Breed) ? new[] { PetCoat.Shiny } : Array.Empty<PetCoat>())
+                .ToList();
             return look.Breed != PetBreed.StreetCat && coats.Contains(look.Coat) ? coats : new List<PetCoat> { look.Coat };
         }
 
@@ -1704,6 +1712,8 @@ namespace BAIby.Application
             if (!CanAdoptBreed(appearance.Breed))
                 throw new InvalidOperationException($"The {appearance.Breed} breed is not unlocked yet.");
             pets.Catalog.ValidateChoice(appearance);
+            if (appearance.Coat == PetCoat.Shiny && !Gate.HasShiny(appearance.Breed))
+                throw new InvalidOperationException("The household hasn't met a shiny one of this breed.");
             if (!CosmeticCatalog.CanWear(null, appearance, entitlements))
                 throw new InvalidOperationException("This accessory is part of a pack the household doesn't own.");
             if (PetTrips.IsPresent(appearance.Accessory) && !trips.HasPresent(appearance.Accessory))
@@ -1717,7 +1727,11 @@ namespace BAIby.Application
 
             var session = Wired(new PetSession(pets, store.Slot(slot), now));
             session.Adopt(name, appearance);
-            return Welcome(new HouseholdCompanion(slot, session.State.TimeCheckpoint, CompanionKind.Pet, null, session));
+            // The best of its breed that came to the gate is the one that moves in, unless this one was born better.
+            var best = Gate.FriendOf(appearance.Breed)?.Best;
+            var born = BirthGifts.Born(PetProfile.SeedFor(session.State.TimeCheckpoint, slot));
+            return Welcome(new HouseholdCompanion(slot, session.State.TimeCheckpoint, CompanionKind.Pet, null, session),
+                best.HasValue && best.Value.Total > born.Total ? best : null);
         }
 
         // Household-wide progress toward a species' earned breeds: the saved record plus what every
@@ -1732,13 +1746,13 @@ namespace BAIby.Application
         // Owned or earned, whether or not the art has shipped.
         public bool IsBreedUnlocked(PetBreed breed) =>
             PetUnlocks.IsUnlocked(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts()) ||
-            PetWish.IsWish(breed) && Wish.Owns(breed);
+            PetWish.IsWish(breed) && Wish.Owns(breed) || MetAtGate(breed);
 
         // Unlocked and its art is available now.
         public bool CanAdoptBreed(PetBreed breed) =>
             PetIds.IsDefined(breed) && pets.Catalog.TryGet(breed, out _) &&
             (PetUnlocks.CanAdopt(pets.Catalog, breed, UnlockProgress(PetIds.SpeciesOf(breed)), OwnedProducts()) ||
-                PetWish.IsWish(breed) && Wish.Owns(breed));
+                PetWish.IsWish(breed) && Wish.Owns(breed) || MetAtGate(breed) && pets.Catalog.Get(breed).AvailableNow);
 
         // Every goal met while developer mode unlocks earned breeds; otherwise the household's real progress.
         private SpeciesGoalProgress UnlockProgress(Species species) =>
@@ -1837,6 +1851,9 @@ namespace BAIby.Application
             var species = companion.PetState.Species;
             var before = RecordFor(species);
             var grown = companion.PetSession.AdvancePreview(elapsed);
+            hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
+            gate = Gate.Earlier(elapsed.TotalHours, GateSince());
+            show = Show.Later((int)Math.Round(elapsed.TotalDays));
             AddPetCelebrations(slot, companion.PetSession.Reached, grown);
             SaveProgress(species, before);
             return new PetCareOutcome(PetCue.Content, grown, false, NewlyUnlocked(species, before));
@@ -1900,11 +1917,14 @@ namespace BAIby.Application
             return pets.Step(state, now(), Helpers).State;
         }
 
-        private HouseholdCompanion Welcome(HouseholdCompanion companion)
+        private HouseholdCompanion Welcome(HouseholdCompanion companion, BirthGifts? gifts = null)
         {
             // A slot freed by a goodbye (in this session or before a relaunch) may still hold the last companion's
             // records in memory; a newcomer starts with none of them.
             ForgetSlot(companion.Slot);
+            SettleHearts();
+            if (gifts.HasValue)
+                hearts = hearts.WithGifts(companion.Slot, gifts.Value);
             companions.Add(companion);
             occupied.Add(companion.Slot);
             activeSlot = companion.Slot;
@@ -1927,6 +1947,8 @@ namespace BAIby.Application
             paths.Remove(slot);
             petJourneys.Remove(slot);
             profiles.Remove(slot);
+            hearts = hearts.Without(slot);
+            LeaveShow(slot);
             friends.Remove(slot);
             wantsMet.Remove(slot);
             gifts.RemoveAll(gift => gift.Slot == slot);
@@ -1943,6 +1965,7 @@ namespace BAIby.Application
                 throw new InvalidOperationException("This companion is not a pet that can be cared for.");
             if (IsResting(slot))
                 throw new InvalidOperationException("This companion is resting.");
+            SettleHearts();
             if (trips.Current?.Slot == slot)
                 SettleTrip();
             if (IsAway(slot))
@@ -2040,7 +2063,8 @@ namespace BAIby.Application
                 throw new InvalidOperationException("This home was saved by a newer version of BAIby. Update the game to choose who rests.");
             StayingIn(restSlot);
 
-            // Commit the awake time first. If this write fails nothing has moved.
+            // Commit the awake time first, and the hearts earned in it. If this write fails nothing has moved.
+            SettleHearts();
             if (resting.IsReadable)
                 Refresh(resting);
 
@@ -2124,6 +2148,7 @@ namespace BAIby.Application
             if (!leaving.Contains(slot))
             {
                 StayingIn(slot);
+                SettleHearts();
                 var keepsake = KeepsakeOf(companion);
                 // A pet's Bond and growth stay with its species, so earned breeds outlive the goodbye.
                 var pet = companion.PetState;
@@ -2172,6 +2197,11 @@ namespace BAIby.Application
             var added = false;
             Exception failure = null;
             var shownSlot = Active?.Slot ?? 0;
+            var earned = hearts.Hours;
+            SettleHearts();
+            // The jar is written with the pets' needs: filled again after a relaunch, from needs that have dropped since, it
+            // would hold less.
+            var filled = hearts.Hours > earned;
             try
             {
                 SettleTrip();
@@ -2215,7 +2245,7 @@ namespace BAIby.Application
             if (failure != null && activeOnScreen && shownSlot != 0)
                 added |= AddCelebrations(shownSlot, shown);
 
-            if (added)
+            if (added || filled)
             {
                 try
                 {
@@ -2500,6 +2530,10 @@ namespace BAIby.Application
             profiles.Clear();
             foreach (var pair in manifest.Profiles)
                 profiles[pair.Key] = pair.Value;
+            hearts = manifest.Hearts;
+            gate = manifest.Gate;
+            fame = manifest.Fame;
+            show = manifest.Show;
             friends.Clear();
             foreach (var record in manifest.Friends)
             {
@@ -2524,6 +2558,9 @@ namespace BAIby.Application
                 wantsMet[pair.Key] = pair.Value;
             foreach (var record in manifest.SpeciesRecords)
                 speciesRecords[record.Species] = record;
+            // A finished goodbye takes the pet's records along, as SayGoodbye does.
+            foreach (var slot in leaving)
+                ForgetSlot(slot);
             var active = Find(manifest.ActiveSlot);
             activeSlot = active != null && active.IsReadable ? active.Slot : FirstReadableSlot();
         }
@@ -2793,6 +2830,22 @@ namespace BAIby.Application
 
             if (keptProfiles.Count > 0)
                 manifest = manifest.WithProfiles(keptProfiles);
+            foreach (var slot in hearts.Levels.Keys.Union(hearts.Jar.Keys).Union(hearts.Gifts.Keys).ToList())
+            {
+                if (!companions.Exists(c => c.Slot == slot))
+                    hearts = hearts.Without(slot);
+            }
+
+            if (!hearts.IsEmpty)
+                manifest = manifest.WithHearts(hearts);
+            if (gate != null && (gate.Count > 0 || gate.Friends.Count > 0))
+                manifest = manifest.WithGate(gate);
+            // Every pet's best so far is kept before anything can take the pet away.
+            fame = Fame;
+            if (!fame.IsEmpty)
+                manifest = manifest.WithFame(fame);
+            if (show != null && !show.IsEmpty)
+                manifest = manifest.WithShow(show);
             var keptFriends = new List<SlotFriend>();
             foreach (var pair in friends)
             {

@@ -51,6 +51,9 @@ namespace BAIby.Presentation
             back();
         }
 
+        // Going back to a sheet over a pet's room: a little moment waits until the room is opened again.
+        private bool momentsWait;
+
         // The way back to the page or room on screen now; a pet's Tricks sheet opens again over its room.
         private Action BackHere()
         {
@@ -58,7 +61,16 @@ namespace BAIby.Presentation
             var tricks = view == HouseholdView.PetRoom && petPanel == PetPanel.Tricks;
             return () =>
             {
-                ReturnTo(here);
+                momentsWait = tricks;
+                try
+                {
+                    ReturnTo(here);
+                }
+                finally
+                {
+                    momentsWait = false;
+                }
+
                 if (tricks && view == HouseholdView.PetRoom && petPanel == PetPanel.Care)
                     OpenTricks();
             };
