@@ -1,0 +1,96 @@
+{
+  "page": 1,
+  "file": "Dog/Pekingese/Black/Grown_Neat.p1.png",
+  "width": 1934,
+  "height": 499,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 450,
+      "h": 159,
+      "offsetX": 115,
+      "offsetY": 268
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1494,
+      "y": 2,
+      "w": 438,
+      "h": 167,
+      "offsetX": 116,
+      "offsetY": 260
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 749,
+      "y": 2,
+      "w": 452,
+      "h": 156,
+      "offsetX": 115,
+      "offsetY": 271
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1494,
+      "y": 173,
+      "w": 244,
+      "h": 324,
+      "offsetX": 218,
+      "offsetY": 103
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 749,
+      "y": 162,
+      "w": 284,
+      "h": 320,
+      "offsetX": 203,
+      "offsetY": 106
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 165,
+      "w": 284,
+      "h": 321,
+      "offsetX": 202,
+      "offsetY": 106
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 1205,
+      "y": 2,
+      "w": 285,
+      "h": 321,
+      "offsetX": 202,
+      "offsetY": 106
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 456,
+      "y": 2,
+      "w": 289,
+      "h": 320,
+      "offsetX": 202,
+      "offsetY": 107
+    }
+  ]
+}

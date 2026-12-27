@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue Siamese and Black Pekingese](BlueSiamese-BlackPekingese.mp4)
+
+![HD portraits and new trick poses](Tricks62.jpg)
+
 [Toast and Cream French Bulldog](Toast-CreamFrenchie.mp4)
 
 ![HD portraits and new trick poses](Tricks60.jpg)
@@ -54,10 +58,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 60 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 62 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue Siamese | Siamese/Blue | 16.9 MiB |
+| Black Pekingese | Pekingese/Black | 19.6 MiB |
 | Toast | Neighborhood/Toast | 19.8 MiB |
 | Cream French Bulldog | FrenchBulldog/Cream | 19.6 MiB |
 | Socks | Neighborhood/Socks | 19.1 MiB |
