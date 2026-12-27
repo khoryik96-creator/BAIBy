@@ -1,6 +1,6 @@
 # Premium and monetization
 
-**Status: decided proposal.** M1's entitlements, parental gate, Restore Purchases, resting companions and Web flags, developer mode, **M4 Helpers** (see [Helpers: built in M4](#helpers-built-in-m4)) and the first cosmetics, **M2b Looks and rooms** (see [Looks and rooms: built in M2b](#looks-and-rooms-built-in-m2b)), are built; no store is (this build sells nothing). Prices are placeholders mapped to store tiers. The decisions are listed at the end.
+**Status: decided proposal.** M1's entitlements, parental gate, Restore Purchases, resting companions and Web flags, developer mode, **M4 Helpers** (see [Helpers: built in M4](#helpers-built-in-m4)) and the first cosmetics, **M2b Looks and rooms** (see [Looks and rooms: built in M2b](#looks-and-rooms-built-in-m2b)), are built, and so is the link to Google Play and the App Store (`BAIby.Store`), which waits for the store accounts and a release build ([store release](store-release.md#setting-up-the-stores)). Prices are placeholders mapped to store tiers. The decisions are listed at the end.
 
 It merges an economy proposal and a policy review with the user's decisions: paid slots beyond the free 2, premium automation, cosmetics and rare skins. It follows `docs/pet-mode.md`. `docs/care-and-growth.md` did not exist yet, so its ladder, on-time windows and streaks come from its brief; recheck when it lands.
 
@@ -79,7 +79,7 @@ The first premium cosmetics, made from the existing art with the offline tools (
 - **Refunds.** As decided: the saved content ID is kept and the display falls back to the free default (Sage outfit, no hat, the Sage room, a Sage collar for a cat's bandana or bow); owning the pack again restores the look. A part saved before a refund may stay while another part changes. While ownership is unknown (a damaged cache) saved looks keep showing.
 - **Presentation.** Outfit (a **More** tab for the pack outfits, the new hats under **Hat**), Room (five room cards, in the nursery and in a pet's room), a cat's Clothes (what it wears and its colour) and the cat adoption page show locked items with a small crown on their corner; tapping one previews it on the companion or in the room with "Part of the Cozy knits pack — a grown-up can get it in Grown-ups." Nothing is saved, and no care flow links to a shop or names a price. **Grown-ups → Looks** (behind the parental gate) lists the packs and what is inside, with **Add** / **Remove** in test builds.
 - **Art.** `tools/appearance/headwear.py` draws the two hats (`build.py --only-hats` adds hats without touching the rest); `tools/pets` draws the bandana and bow overlays; every room is a painting of its own, shipped as a packed ~0.2 to 0.4 MB JPEG that the game decodes when it is first shown (`tools/rooms/build.py`, `PackedPictures`).
-- **Not built.** A store, a furniture set (`furniture.<set>`), special coats, and look packs for other species.
+- **Not built.** A furniture set (`furniture.<set>`), special coats, and look packs for other species.
 
 ### The grown-ups' shop: built
 
@@ -98,11 +98,21 @@ engine-free and checked), and the screen in `NurseryPreview.Premium` and `Nurser
   its bandana, and the room's painting, with the name and a price tag under it. A bundle wears its saving ("Save $2.98");
   an owned item a tick and **Yours**, **Active** (a plan) or **Included** (held by a bundle or pack).
 - **An item's sheet** lies over its shelf: a big picture, what is inside (one short line each), and one button: "Get it ·
-  $1.99" or "Start plan · $2.99 a month". There is **no payment yet**: a store build says checkout opens when BAIby is in
-  the app stores and charges nothing; a test build adds or removes the item for free. **Restore purchases** sits under
-  every shelf.
-- Prices are the planned US prices, and the page says so; the store will show the real local one. The checks fail if a
-  product the game grants is missing from the shop, sold twice, unpriced, or a monthly plan that is not a helper.
+  $1.99" or "Start plan · $2.99 a month". The button opens Google's or Apple's payment sheet. While that is open it says so,
+  and afterwards what happened: bought, waiting for a grown-up's approval, not paid, or no connection. A test build without
+  a store adds or removes the item for free. **Restore purchases** sits under every shelf. A running plan has **Manage
+  plan**, which opens the store's page for stopping it, and the Helper set warns when a single plan it covers still runs.
+- With a store, every price is the store's own local one, "…" until it is known, and a bundle's saving is worked out from
+  those ("Save 35%"). Without one the page shows the planned US prices and says so. The checks fail if a product the game
+  grants is missing from the shop, sold twice, unpriced, or a monthly plan that is not a helper.
+- **The till** is `StoreDesk` (Application, engine-free, `StoreChecks`). Nothing is owned before it is paid for; a paid item
+  is handed over before the store is told so; an approval on another day, or a purchase a crash cut short, still arrives;
+  something bought once goes only with a refund; a monthly plan ends when the store's answers haven't listed it for a day,
+  and never without an answer. `UnityStoreLink` (`BAIby.Store`, `StoreLinkChecks`) passes on what Google Play and the App
+  Store say. Release phone builds only: test APKs keep the free unlocks.
+- **The practice store.** A Web or development build with `?store=pay` in the address sells from a pretend store with
+  ringgit prices, so the whole purchase can be played in a browser. `cancel`, `wait` (approved after ten seconds), `fail`
+  and `offline` act out the rest. No money is involved.
 - Web and development builds open the shop straight away with `?shop=1` in the address, for automated screenshots.
 
 ## Automation, care and consequences
@@ -123,7 +133,7 @@ With the 8-hour decay cap, helpers add most to a busy day with the app open or c
 
 What shipped, and where it differs from the plan above:
 
-- **Products.** `helper.feeder`, `helper.play`, `helper.tidy` and `helper.set` (all three) in `ProductIds`; `HelperOwnership` reads them from `IEntitlements`, and developer mode grants all four. Decision 3's household set is the product to show; the single helpers stay in the catalogue as the table lists them. No store, so they come from developer mode, `?ent=helper.set` or the playtest toggle in **Grown-ups → Helpers**.
+- **Products.** `helper.feeder`, `helper.play`, `helper.tidy` and `helper.set` (all three) in `ProductIds`; `HelperOwnership` reads them from `IEntitlements`, and developer mode grants all four. Decision 3's household set is the product to show; the single helpers stay in the catalogue as the table lists them. In test builds they come from developer mode, `?ent=helper.set` or the playtest toggle in **Grown-ups → Helpers**.
 - **Who.** Babies (the Sitter), cats (auto-feeder, ball launcher, self-cleaning litter box), hamsters (seed dispenser, spare wheel, self-cleaning litter corner), dogs (auto-feeder, ball launcher, doggy door; nothing ever walks the dog) and fish (an auto feeder, a bubbler for Calm and a filter for Water; none is glass time, and the filter never reaches a fresh tank, so a water change stays hands-on) and rabbits (a pellet feeder, a willow tunnel for Comfort and a litter tray liner for Litter; none is floor time, and a rabbit's Hay plays the Energy role, which no helper touches, so the hay rack is always filled by hand): every companion with a care record.
 - **Rules** (`HelperRules`, validated). Floors: Fullness 45, Comfort 40, Cleanliness 40 (above the low-need 30 and the Fussy 35, below the well-kept 60). The feeder serves one stocked portion up to 70 (below full and below overfeeding); as a monthly plan it keeps itself filled: the session tops it up to 6 before every catch-up (stocking is not care), so there is no control to fill it. Play tops Comfort up to 58 and tidy restores Cleanliness to 70, each at most 3 times a **local care day** (from 04:00, the ledger's day) rather than a rolling 24 hours, so the limit is the same in one advance or many. A need already below its floor (a helper just switched on, or out of uses until 04:00) is raised at the first instant it may act.
 - **Coverage.** Helpers act only within **24 hours of the last hands-on care**; after that the needs fall as without them, and an absence still counts at most 8 hours of decay. With 6 portions and 3 top-ups a day this gives about 12 to 24 hours of cover.
@@ -133,7 +143,7 @@ What shipped, and where it differs from the plan above:
 - **Stepping.** `HelperRun` steps through `BabyNeeds` in closed form: a counted stretch ends where a need reaches its floor, the helper raises it, and the next stretch starts there. `Advance` and the preview day take plain `HelperSettings` and add `HelperEvent` records (kind, instant, before and after) to a list; nothing in the simulation knows about purchases. Repeated resume applies nothing twice, a backwards clock nothing, and one advance equals many short ones within the cap. A **Next day** preview passes no real time: inside the coverage window helpers act through its awake hours as on a new day, at the checkpoint.
 - **Saves.** Element versions, not record versions: the care element becomes v4 with a `<helpers>` child (stock, the day's counts, the last serve) and the Helped moment letter `H`, and the journal v2 with helper days (kind 6), both only once a helper has been stocked or has acted. Older builds leave such a save alone; older saves load with helpers off. The household's switches are a `<helpers off="…">` manifest element, written only while a helper is off. `GoldenScenario` replays four days of a baby and a cat and checks the bytes against the build before helpers.
 - **Presentation.** Need rings show a small dark floor dot for each active helper; the bubble's return summary lists helper events first and the attention line last ("While you were busy, the Sitter gave Mia 2 bottles and freshened them up. Mia missed you; a cuddle or story will help.") and stays until the player cares; the journal keeps one muted day per helper day (a Sitter or gear disc); the strip's meal chip reads **Helper**; each helper that is on stands in a pet's room as its own machine (`HelperMachines`, art from `tools/pets/helpers.py`): an auto feeder on the right whose window shows the food it holds and which wobbles when it fills the bowl, a ball launcher on the left that puffs now and then, a cosy bed with a moon night light at the back, and a little tidy robot trundling along the front of the floor; beside a cage or pen they stand in front of it, and a fish tank has none. The copy everywhere is "Helpers keep things steady while you're busy. Only you can help Mia grow." Nothing in a care flow links to a shop. **Grown-ups → Helpers** (behind the parental gate) switches each owned helper on or off for the household.
-- **Not built.** A Sitter character on screen (the copy and the journal carry her for now), helper postcards beyond the journal days, the store, and notifications.
+- **Not built.** A Sitter character on screen (the copy and the journal carry her for now), helper postcards beyond the journal days, and notifications.
 
 ## Rare and seasonal cosmetics
 
@@ -174,16 +184,16 @@ What shipped, and where it differs from the plan above:
 This extends the entitlement design in `pet-mode.md`.
 
 - **Interface.** `IEntitlements` in `Application/Household` adds `Owns(productId)`, `HelperUnlocked(kind)`, `IsCosmeticUnlocked(contentId)` and a `Changed` event. `EntitlementCatalog` maps products to grants.
-- **Store.** Only `BAIby.Store` references Unity IAP. Pin a version that sends no analytics or identifiers.
+- **Store.** Only `BAIby.Store` references Unity IAP, pinned to 5.3.1: later versions send purchases and device IDs to Unity.
 - **Cache.** `{saveKey}.entitlements` holds each grant's product, source and last confirmation. A corrupt cache never blocks companions, and records never store purchase state.
-- **Offline.** A cached grant stays valid indefinitely; network errors never remove it. Receipts are validated on device, accepting some piracy.
-- **Revocation.** Only a Play voided purchase or a StoreKit revocation withdraws a grant. Restore runs quietly at launch and is idempotent.
+- **Offline.** A cached grant stays valid indefinitely; network errors never remove it. Receipts are not checked beyond what the store plugin does, accepting some piracy.
+- **Revocation.** Only a StoreKit revocation withdraws something bought once (Google Play reports a refund only to a server, and there is none). A plan ends once the store's answers have lacked it for a day (`EntitlementGrant.MissingSince`). What is owned is asked for quietly at launch and whenever the shop opens.
 - **Refunds.**
   - *Slots:* extra companions become resting, chosen by the player as in `pet-mode.md`. Nothing is deleted and the lock is computed at runtime.
   - *Helpers:* they stop. Effects already applied stay.
   - *Cosmetics:* the saved content ID is kept and the display falls back to the free default. Buying again restores the look.
 - **Family Sharing.** Enable on iOS. Google Play Family Library excludes in-app products; the shop says so.
-- **Web.** No shop and no `BAIby.Store`. `TestEntitlements` reads a developer toggle or URL flags (`?ent=home.rooms2,helper.set`), shows a "Playtest unlocks" badge, and compiles only into WebGL, Editor and Development builds. A `FakeStore` simulates success, cancel, pending, failure, restore and refund.
+- **Web.** No `BAIby.Store`. `TestEntitlements` reads a developer toggle or URL flags (`?ent=home.rooms2,helper.set`), shows a "Playtest unlocks" badge, and compiles only into WebGL, Editor and Development builds. `PracticeStore` (`?store=`) acts out success, cancel, pending, failure and no connection.
 - **Simulation.** `HelperRules` tunables and plain `HelperSettings` data. Advance steps through the capped window in closed form, since decay is linear, and returns `HelperEvent` records without knowing about purchases. Built with element versions instead of record versions: feeder stock and activations make the care element v4 and the journal v2 (the baby record stays v16 and the pet record v2); older saves load with helpers off.
 - **Content.** Catalog entries carry `Access: Free | Earned | Product | Seasonal`.
 
@@ -202,8 +212,8 @@ This extends the entitlement design in `pet-mode.md`.
 | M1 Slots | Pet-mode H1: entitlements, Unity IAP, parental gate, restore, resting companions, Web flags, "More rooms" | Legal and store review of the purchase flow |
 | M2 Looks | Two look packs, earned looks, special coats with the cat, validator rule | Earned looks ship alongside |
 | M3 Free care tools | Away mode, tuned consequence ladder, notification rules | Playtested with no paid items |
-| M4 Helpers (built, no store) | Feeder, Play, Tidy, Sitter for babies, objects for cats | M3 shipped; legal review; parent and child playtests |
-| M2b Rooms and wear (built without the furniture set, no store) | Two room themes, one furniture set, one cat accessory pack, the Founder pack, and the first two baby look packs | M2 shipped |
+| M4 Helpers (built) | Feeder, Play, Tidy, Sitter for babies, objects for cats | M3 shipped; legal review; parent and child playtests |
+| M2b Rooms and wear (built without the furniture set) | Two room themes, one furniture set, one cat accessory pack, the Founder pack, and the first two baby look packs | M2 shipped |
 | M4b Toys, sound and album | Premium toys, a lullaby pack, album frames and stickers | Variety rule tested so premium toys add no development credit |
 | M5 Seasonal | First seasonal free item and pack | Returning-season copy reviewed |
 | M6 Species packs | First extra species pack after all five launch species ship | Art commissioned |

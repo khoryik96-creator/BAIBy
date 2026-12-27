@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using BAIby.Application;
@@ -42,6 +44,17 @@ static class StoreChecks
                StoreIds.For(CosmeticCatalog.CatBandanasBows) == "baiby.petwear.cat.bandanas_bows", "the store IDs are stable");
         Ensure(items.Where(item => item.IsMonthly).All(item => item.ProductId.StartsWith("helper.")) &&
                items.Count(item => item.IsMonthly) == 5, "the helpers and their set are the plans");
+
+        // The list the owner copies into both stores.
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder != null && !File.Exists(Path.Combine(folder.FullName, "docs", "store-release.md")))
+            folder = folder.Parent;
+        var listed = Regex.Matches(File.ReadAllText(Path.Combine(folder.FullName, "docs", "store-release.md")),
+            @"^\| `(baiby\.[^`]+)` \| .+ \| (once|plan, 1 month) \| \$([0-9.]+) \|$", RegexOptions.Multiline)
+            .Select(row => row.Groups[1].Value + row.Groups[2].Value + row.Groups[3].Value).OrderBy(row => row, StringComparer.Ordinal);
+        Ensure(listed.SequenceEqual(items.Select(item => item.StoreId + (item.IsMonthly ? "plan, 1 month" : "once") +
+            (item.Cents / 100m).ToString("0.00", CultureInfo.InvariantCulture)).OrderBy(row => row, StringComparer.Ordinal)),
+            "docs/store-release.md lists every product with its kind and price");
     }
 
     private static void BuyOnce()

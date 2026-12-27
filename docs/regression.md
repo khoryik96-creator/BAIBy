@@ -21,4 +21,19 @@ The Unity Play Mode smoke test loads the nursery, drives the care controls, adva
 | Character or camera | Compare clips of idle, toy tracking and reaching at phone gameplay size against the approved reference. Check the silhouette, eyelid and gaze behavior, hand contact, cloth clipping, age-stage readability, and transition pops. |
 | Mobile performance | Record device, build, scene, frame pacing and memory for a nursery interaction on Android and iOS. Compare with the approved device baseline once captured. |
 
+## Real purchases
+
+CI checks the till (`StoreChecks`) and the link to the store plugin (`StoreLinkChecks`) against stand-ins. Before each submission, and after any change to `BAIby.Store` or the plugin's version, go through this on a real phone in each store, with a tester's account (`docs/store-release.md`, Setting up the stores).
+
+| Step | Expected result |
+| --- | --- |
+| Open the shop | Every card has the store's own local price. A "…" that stays names a product the store lacks or hasn't approved. |
+| Buy something once, close the app and open it in flight mode | It is still owned. |
+| Close the payment sheet without paying | Nothing is owned, and the button can be used again. |
+| Pay with the slow test card (Google Play) or Ask to Buy (Apple) | "Waiting for approval", nothing owned. The item arrives by itself once approved, also after a restart. |
+| Kill the app as the payment sheet closes, then open it again | The item is there, and the store shows no open purchase. |
+| Buy a plan, stop it in **Manage plan** and let it run out | It works to its end and is gone at the latest a day after the store stops listing it. |
+| Install on a second phone and use **Restore purchases** | Everything bought once and every running plan comes back. |
+| Refund something bought once (Apple) | It goes at the next launch. Companions beyond the free rooms rest; nothing is deleted. |
+
 Document intentional changes in the pull request and update the affected test or reference clip with the reason. Review the relevant evidence before merging. When Unity CI exists, require its passing checks before merging gameplay changes.
