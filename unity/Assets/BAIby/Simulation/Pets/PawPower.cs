@@ -2,8 +2,9 @@ using System;
 
 namespace BAIby.Simulation.Pets
 {
-    // What a pet is born with: a gift from 0 to 10 for Smarts, Energy and Charm. They never change, and one pet in 1,331 has
-    // a ten in all three. The adoption gives the seed (PetProfile.SeedFor), so a pet from before gifts has always had its own.
+    // What a pet is born with: a gift from 0 to 10 for Smarts, Energy and Charm. Only treats from the garden gate make them
+    // grow (GardenGate). One pet in 1,331 is born with a ten in all three. The adoption gives the seed (PetProfile.SeedFor),
+    // so a pet from before gifts has always had its own.
     public readonly struct BirthGifts
     {
         public const int Best = 10;
@@ -48,7 +49,7 @@ namespace BAIby.Simulation.Pets
         private static int Clamp(int value) => Math.Max(0, Math.Min(Best, value));
     }
 
-    // Paw Power: one number a pet, from about a hundred to 5,000, out of its birth gifts, what it has been taught (0 to 100 a
+    // Paw Power: one number a pet, from about a hundred to 5,000, out of its gifts, what it has been taught (0 to 100 a
     // stat) and its level. Hearts raise the level. Breed plays no part: any pet can reach the top, and none is bought.
     public static class PawPower
     {

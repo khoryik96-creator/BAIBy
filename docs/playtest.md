@@ -687,12 +687,28 @@ The rules are in [paw-power.md](paw-power.md).
 | Open a saved home with pets, from before this feature or after four hours away | A full screen: "Good morning!" (04:00 to noon) or "Welcome back!", the hearts counting up, and each pet with its share. |
 | **Collect** | Hearts fly out, "Collected!", and the hearts there are to spend. **Level up {Name}** opens that pet's sheet; **Later** closes. With too few hearts for any level it closes by itself. |
 | A pet's room | Its number on a chip under the house; a berry dot while a level can be paid for. The condition chip stands beside it, or under it when it is long. |
-| Tap the chip | "Paw Power": the number, the level, Smarts, Energy and Charm filling one after the other, a word with the total out of 30, and **Level up** with "+N" and its price. |
+| Tap the chip | "Paw Power": the number, the level, Smarts, Energy and Charm filling one after the other, a word with the total out of 30, the treats of its breed, and **Level up** with "+N" and its price. |
 | **Level up** | The number climbs by the "+N" the button showed, hearts float and the pet reacts. Every tenth level throws confetti. With too few hearts the button is grey and a tap says where hearts come from. |
 | Home | The jar's card on top, climbing, with "Full in …" and **Collect**; every pet's number beside it; babies have none. |
 | **Next day** (playtests) | The jar is full. |
 | Train a trick | The result adds "Paw Power +N!" when the number went up. |
 | Reload | Hearts, levels and the gifts are the same. |
+
+## The garden gate
+
+The rules are in [garden-gate.md](garden-gate.md).
+
+| Step | Expected |
+| --- | --- |
+| Home, in a home with pets from before this feature | The garden card under the jar with three shadows, "Say hello!", and the friends book at 0/29. In a new home: an empty gate and "Next visitor in …", at most eight hours. |
+| Tap a shadow | It shakes ("Who's that?"; a tap skips it), then its colours, name and tier, its gifts out of 30, "+1 {Breed} treat" and what it opened. |
+| The green button | **Bring it home** for a kind the home couldn't adopt before, while there is room: the name page, in the coat it came in. **Give to {Name}** when a pet of its breed has treats enough: "Yum!", the gift and the Paw Power it gained. Else **Next visitor**, or **Done** after the last. |
+| **Friends book** | 29 cats and dogs; the ones met in colour, with their treats. A tap says how often it came and its best gifts, or that it may come one day. |
+| A pet's room → the Paw Power chip | Its treats, and "+1 {gift}" with the price in treats; grey with too few. |
+| **Next day** (playtests) | The gate is full again. |
+| After **Collect** in the morning, with somebody at the gate | **Who's at the gate?** opens Home and says hello to the first. |
+| A shiny visitor | A gold twinkling shadow, "Shiny {Breed}!", 10 treats, and "A shiny coat for every {Breed}!". Style › Clothes then offers **Shiny gold** to pets of that breed, and little stars go round a pet that wears it. |
+| Reload with somebody waiting | The same shadows. |
 
 ## Pet Wish
 

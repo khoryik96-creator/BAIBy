@@ -61,6 +61,10 @@ After the welcome, the adoption page lists **only Basic and Earned breeds** the 
 joins the collection the moment it is drawn; to live at home it takes a household slot like any other companion (see
 "The collection and household slots").
 
+Wish breeds also come to the [garden gate](garden-gate.md) now and then, for nothing. One that is met there counts as one more copy
+found (the pet, then its coats, then sparkles) and leaves the guarantees where they are. The earned breeds come there too, and one
+that was met can be adopted.
+
 ## Rarity ranking
 
 Four tiers. Breeds are ranked by how special they feel, not by stats: every breed keeps the same care rules and Bond
