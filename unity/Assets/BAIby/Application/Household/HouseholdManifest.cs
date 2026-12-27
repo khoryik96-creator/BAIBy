@@ -445,6 +445,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The family photos kept in the Big House (FamilyAlbum). Saved once there is one.
+        public FamilyAlbum FamilyAlbum { get; private set; } = FamilyAlbum.Empty;
+
+        public HouseholdManifest WithFamilyAlbum(FamilyAlbum album)
+        {
+            var copy = Copy();
+            copy.FamilyAlbum = album ?? throw new ArgumentNullException(nameof(album));
+            return copy;
+        }
+
         // Each companion's presents (Drops), by slot, and the palette coats the household has. Saved while there are any.
         public IReadOnlyDictionary<int, DropRecord> Drops { get; private set; } = new Dictionary<int, DropRecord>();
         public IReadOnlyList<PetCoat> Palettes { get; private set; } = Array.Empty<PetCoat>();
@@ -563,6 +573,7 @@ namespace BAIby.Application
                 NeighboursMet = NeighboursMet,
                 Wish = Wish,
                 Shelter = Shelter,
+                FamilyAlbum = FamilyAlbum,
                 Journey = Journey,
                 Personalities = Personalities,
                 Traits = Traits,

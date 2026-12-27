@@ -11,7 +11,8 @@ namespace BAIby.Presentation
 {
     // The Big House as it is drawn (NurseryPreview.BigHouse has its rules and words): one wide room that a swipe moves along,
     // on a floor plan of its own units (HousePlan), and the pets in it, whoever is nearer in front. It also runs what happens
-    // when everyone is called: the bowls come out, the ball is thrown, or the lights go down over the big bed.
+    // when everyone is called: the bowls come out, the ball is thrown, the lights go down over the big bed, or they line up for
+    // a photo.
     public sealed partial class NurseryPreview
     {
         private sealed class HouseStage
@@ -95,9 +96,22 @@ namespace BAIby.Presentation
             private float fetching = -1;
             private readonly List<Dweller> players = new List<Dweller>();
 
+            // The photo: how long ago everyone was asked to line up (below 0 when nobody is), how long they have all been ready,
+            // what the camera does then, and what it looks through meanwhile.
+            private const float PosingAtMost = 9, Beat = 0.62f;
+            private const int Beats = 3;
+            private float posing = -1, ready = -1;
+            private Action click;
+            private RectTransform finder;
+            private CanvasGroup finderFade;
+            private RectTransform countdown;
+            private Text beat;
+
             public GameObject Root { get; }
             public bool Shown => Root.activeSelf;
             public HouseTime? Now => now;
+            // Lined up for a photo, or on the way there; so they stay until Rest.
+            public bool Posing => posing >= 0;
             // Everyone who came to bed is asleep.
             public bool AllAsleep { get; private set; }
             // The dinner, the game or the nap is over.
@@ -186,6 +200,8 @@ namespace BAIby.Presentation
                     Destroy(rect.gameObject);
                 floating.Clear();
                 now = null;
+                posing = -1;
+                click = null;
                 darkness = 0;
                 night.color = Unseen;
                 foreach (var room in rooms)
@@ -370,7 +386,7 @@ namespace BAIby.Presentation
                     button.onClick.AddListener(() =>
                     {
                         // (beside a sheet on a wide screen it can be seen, but the sheet comes first)
-                        if (game.view != HouseholdView.BigHouse)
+                        if (game.view != HouseholdView.BigHouse || Posing)
                             return;
                         Clicked();
                         game.OpenCompanion(slot);
@@ -510,9 +526,11 @@ namespace BAIby.Presentation
             // Ends whatever is on; everyone goes back to what they like.
             public void Rest(bool release = true)
             {
-                if (now == null)
+                if (now == null && !Posing)
                     return;
                 now = null;
+                posing = -1;
+                click = null;
                 AllAsleep = false;
                 foreach (var bowl in bowls)
                     Leave(bowl);
@@ -529,6 +547,107 @@ namespace BAIby.Presentation
                     if (release)
                         one.Pet.Roam((float)random.NextDouble() * 1.5f);
                 }
+            }
+
+            // Everyone comes to a place of its own on the rug and looks up; when they are all there the camera counts to three
+            // and clicks.
+            public void Pose(IReadOnlyList<(int Slot, Vector2 Spot)> places, Rect frame, Action whenReady)
+            {
+                Rest(false);
+                (posing, ready, click) = (0, -1, whenReady);
+                Gather();
+                BuildFinder();
+                finder.anchoredPosition = new Vector2(frame.xMin, -frame.yMin);
+                finder.sizeDelta = frame.size;
+                foreach (var one in dwellers)
+                    for (var i = 0; i < places.Count; i++)
+                        if (places[i].Slot == one.Slot)
+                            one.Pet.Go(places[i].Spot, HouseAct.Pose, PhotoPlan.FacesLeft(places[i].Spot), true, 0.07f * i);
+            }
+
+            private void BuildFinder()
+            {
+                if (finder != null)
+                    return;
+                finder = Box("Photo Finder", overhead, Vector2.up, Vector2.up, Vector2.zero, Vector2.zero);
+                finder.pivot = Vector2.up;
+                finderFade = finder.gameObject.AddComponent<CanvasGroup>();
+                finderFade.alpha = 0;
+                finderFade.blocksRaycasts = false;
+                const float far = 3000;
+                var shade = WithAlpha(Ink, 0.34f);
+                foreach (var (from, to, least, most) in new[]
+                         {
+                             (Vector2.up, Vector2.one, new Vector2(-far, 0), new Vector2(far, far)),
+                             (Vector2.zero, Vector2.right, new Vector2(-far, -far), new Vector2(far, 0)),
+                             (Vector2.zero, Vector2.up, new Vector2(-far, 0), Vector2.zero),
+                             (Vector2.right, Vector2.one, Vector2.zero, new Vector2(far, 0)),
+                         })
+                    Surface(Box("Photo Shade", finder, from, to, least, most), shade);
+                foreach (var corner in new[] { Vector2.zero, Vector2.right, Vector2.up, Vector2.one })
+                {
+                    const float reach = 62, thick = 11;
+                    var inward = new Vector2(corner.x > 0 ? -1 : 1, corner.y > 0 ? -1 : 1);
+                    foreach (var size in new[] { new Vector2(reach, thick), new Vector2(thick, reach) })
+                    {
+                        var arm = Surface(Box("Photo Corner", finder, corner, corner, Vector2.zero, Vector2.zero), Paper);
+                        arm.rectTransform.sizeDelta = size;
+                        arm.rectTransform.anchoredPosition = Vector2.Scale(size / 2 - Vector2.one * thick / 2, inward);
+                        SoftShapes.Pill(arm);
+                    }
+                }
+
+                countdown = Box("Photo Countdown", finder, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-62, -62), new Vector2(62, 62));
+                var disc = Surface(countdown, Paper);
+                SoftShapes.Disc(disc);
+                Sticker(disc, 3, 5);
+                beat = Label("Photo Count", countdown, "", 74, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                SetRole(beat, TextRole.Heading);
+                SettleText(finder);
+            }
+
+            private void Aim(float dt)
+            {
+                posing += dt;
+                if (click == null)
+                    return;
+                if (ready < 0)
+                {
+                    var all = true;
+                    foreach (var one in dwellers)
+                        all &= one.Pet.Posed;
+                    // (one that does not get there is on the photo all the same)
+                    if ((!all || posing < 0.8f) && posing < PosingAtMost)
+                        return;
+                    ready = 0;
+                }
+
+                var shown = Mathf.FloorToInt(ready / Beat);
+                ready += dt;
+                var next = Mathf.FloorToInt(ready / Beat);
+                if (next >= Beats)
+                {
+                    var take = click;
+                    click = null;
+                    take();
+                    return;
+                }
+
+                if (next != shown || ready <= dt)
+                {
+                    beat.text = (Beats - next).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    Sfx("pop", 0.5f);
+                }
+            }
+
+            private void ShowFinder(float dt)
+            {
+                if (finder == null)
+                    return;
+                var looks = Posing && click != null;
+                finderFade.alpha = Mathf.MoveTowards(finderFade.alpha, looks ? 1 : 0, dt * (looks ? 4 : 12));
+                finder.gameObject.SetActive(finderFade.alpha > 0);
+                countdown.localScale = Vector3.one * (ready < 0 || !looks ? 0.001f : 0.85f + 0.15f * Spring(ready % Beat / 0.2f));
             }
 
             private static void Leave(Thing thing)
@@ -817,7 +936,11 @@ namespace BAIby.Presentation
                 }
 
                 var time = Time.unscaledTime;
-                Direct(dt, time);
+                if (Posing)
+                    Aim(dt);
+                else
+                    Direct(dt, time);
+                ShowFinder(dt);
                 foreach (var one in dwellers)
                 {
                     one.Pet.Tick(time, dt);
@@ -984,7 +1107,7 @@ namespace BAIby.Presentation
                     ? new Vector2(Mathf.Max(84, pet.Long * 0.8f), Mathf.Clamp(pet.Tall * 0.8f, 76, 88))
                     : new Vector2(Mathf.Max(96, pet.Long), Mathf.Max(96, pet.Tall));
 
-                var wants = one.Wants != null && now == null && pet.Alpha > 0.9f;
+                var wants = one.Wants != null && now == null && !Posing && pet.Alpha > 0.9f;
                 if (one.Thought.gameObject.activeSelf != wants)
                     one.Thought.gameObject.SetActive(wants);
                 if (wants)

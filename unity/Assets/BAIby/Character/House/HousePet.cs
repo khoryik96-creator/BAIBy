@@ -6,13 +6,13 @@ using UnityEngine;
 namespace BAIby.Character
 {
     // What a pet in the Big House does once it is where it was asked to be.
-    public enum HouseAct { Sit, Eat, Sleep }
+    public enum HouseAct { Sit, Eat, Sleep, Pose }
 
     // One small pet in the Big House: where it is on the floor plan (HousePlan), what it is up to and how it is drawn just
     // now. Left alone it strolls about, sits, washes, stretches and dozes; asked, it goes to its bowl or into the big bed, or
     // runs after the ball. It walks with its own side-view drawings (HouseArt). A rabbit, a hamster and any look without them
-    // keeps to its place as it is drawn in its own room, awake or asleep, and is carried to bed: a still picture that slid
-    // over the floor would look like cardboard.
+    // keeps to its place as it is drawn in its own room, awake or asleep, and is carried to bed and to a family photo: a still
+    // picture that slid over the floor would look like cardboard.
     public sealed class HousePet
     {
         private enum Mode { Roam, Go, Stay, Chase, Swat }
@@ -43,6 +43,7 @@ namespace BAIby.Character
         private Idle idle = Idle.Sit;
         private float idleTime, idleFor = 2;
         private bool strolling;
+        private bool offFirst;
         // Has caught up with what it chases; it sets off again once that is a few steps away.
         private bool settling;
         private float actTime;
@@ -95,6 +96,8 @@ namespace BAIby.Character
 
         // At its spot and doing what it was sent for.
         public bool Settled => mode == Mode.Stay;
+        // In its place for the photo, sitting and all there.
+        public bool Posed => mode == Mode.Stay && act == HouseAct.Pose && (Ready ? actTime > .6f : carryTo == null && Alpha >= 1);
         // How long it has been at it.
         public float SettledFor => mode == Mode.Stay ? actTime : 0;
         public bool Asleep { get; private set; }
@@ -157,6 +160,8 @@ namespace BAIby.Character
 
             if (mode == Mode.Roam)
                 return;
+            // After a photo they stand close together: a walk comes before anything else.
+            offFirst = act == HouseAct.Pose;
             Begin(mode == Mode.Stay && act == HouseAct.Sleep ? Idle.Stretch : Idle.Sit, after + Seconds(.5f, 2.5f));
         }
 
@@ -186,7 +191,7 @@ namespace BAIby.Character
             {
                 // Still waiting for its drawings, or it has none: it is there after a blink.
                 mode = Mode.Stay;
-                carryTo = then == HouseAct.Sleep || Walks ? place : home;
+                carryTo = then == HouseAct.Sleep || then == HouseAct.Pose || Walks ? place : home;
                 carryAsleep = then == HouseAct.Sleep;
                 return;
             }
@@ -298,6 +303,9 @@ namespace BAIby.Character
                     {
                         At = place;
                         dozing = carryAsleep;
+                        // One that does not walk turns only for a photo.
+                        if (!Walks)
+                            FacesLeft = mode == Mode.Stay && act == HouseAct.Pose && spotLeft is bool side && side != PhotoPlan.DrawnLeft(Species);
                         carryTo = null;
                     }
                 }
@@ -357,10 +365,10 @@ namespace BAIby.Character
         {
             if (idle != Idle.Doze || !Drowsy)
             {
-                if (!strolling && random.NextDouble() < (Drowsy ? .25 : .62))
+                if (!strolling && (offFirst || random.NextDouble() < (Drowsy ? .25 : .62)))
                 {
                     var floor = HousePlan.Floor;
-                    for (var tries = 0; tries < 6; tries++)
+                    for (var tries = offFirst ? -18 : 0; tries < 6; tries++)
                     {
                         // Two in three stay about the middle, where a phone looks.
                         var middle = random.NextDouble() < .66;
@@ -372,6 +380,7 @@ namespace BAIby.Character
                             (IsFree == null || IsFree(this, spot)))
                         {
                             strolling = true;
+                            offFirst = false;
                             return;
                         }
                     }

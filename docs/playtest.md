@@ -201,6 +201,9 @@ Open with `?ent=home.bighouse`, or add it in **Grown-ups' shop → Rooms → The
 | Select **Dinner** | Everyone comes to a bowl of their own and eats. Whoever is still full says hello and is not overfed. |
 | Select **Play** | A red ball: dogs carry it back, cats bat it, and the others watch. |
 | Select **Nap time** | The light goes down and everyone curls up in one bed. **Nap time** again, or another call, wakes them; they wake by themselves after a minute. |
+| Select **Photo** | Everyone lines up on the rug, in another order each time; the camera counts 3, 2, 1 and the print comes out. About one in three has someone who blinks or falls asleep, never more than two in a row. All six with open eyes make a golden photo. |
+| Select **Again**, **Keep**, or the cross | Again takes another; Keep hangs the print under the stars (the first three a day bring stars and count for "Take a photo"); the cross throws it away. |
+| Select the small print | The kept photos, the newest first, with arrows to leaf through them (24 at most). Pets that left stay on theirs. |
 | Turn the network off and open it | Pets stand in their places as still pictures; every button works. |
 | Remove it in the shop while more little ones live at home than there are free rooms | Those beyond the free rooms rest on **Home**, safe and sound. |
 

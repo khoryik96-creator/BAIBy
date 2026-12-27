@@ -100,8 +100,11 @@ namespace BAIby.Presentation
                 case HouseholdView.Settings:
                 case HouseholdView.Journal:
                 case HouseholdView.Wake:
-                case HouseholdView.BigHouse:
                     ShowHome();
+                    break;
+                case HouseholdView.BigHouse:
+                    if (!CloseHousePhoto())
+                        ShowHome();
                     break;
                 case HouseholdView.Goals:
                     CloseGoals();

@@ -1014,7 +1014,7 @@ namespace BAIby.Character
 
         // Covers the drawn smile on each face that shows a feeling of its own, and lays that feeling's mouth under the
         // nose. The fur for the cover is read from the pose as drawn (pixels), before any face was painted.
-        private void PaintMouths(byte[] pixels, byte[][] faces, int width, int height, string species, PetMouths.Spot spot,
+        private void PaintMouths(byte[] pixels, byte[][] faces, PetEyes.Face[] shown, int width, int height, string species, PetMouths.Spot spot,
             PetEyes.Box[] eyeBoxes)
         {
             try
@@ -1027,11 +1027,11 @@ namespace BAIby.Character
                 var sadWidth = PetMouths.InkWidth(sad);
                 if (sadWidth <= 0)
                     return;
-                for (var f = 0; f < FaceOrder.Length; f++)
-                    if (PetMouths.Shows(FaceOrder[f]))
+                for (var f = 0; f < shown.Length; f++)
+                    if (PetMouths.Shows(shown[f]))
                     {
-                        var sticker = FaceOrder[f] == PetEyes.Face.Sad ? sad
-                            : LoadArt(PetMouths.StickerPath(species, FaceOrder[f]), size, size);
+                        var sticker = shown[f] == PetEyes.Face.Sad ? sad
+                            : LoadArt(PetMouths.StickerPath(species, shown[f]), size, size);
                         PetMouths.Paint(faces[f], width, height, spot, cover, sticker, sadWidth, true);
                     }
             }
@@ -1169,7 +1169,7 @@ namespace BAIby.Character
             try
             {
                 var pose = PetLayout.PoseName(look.Stage, false);
-                var pixels = PaintPose(look.Undressed, layout, pose, false, true, out var width, out var height, out _, out var drawnFur);
+                var pixels = PaintPose(look.Undressed, layout, pose, null, true, out var width, out var height, out _, out var drawnFur);
                 var design = look.Breed == PetBreed.StreetCat ? StreetCats.MotionId(look.DrawnCoat) : look.Breed + "/" + look.DrawnCoat;
                 // (a coat without a grown-out drawing is the trimmed one, with a fringe that the reactions draw themselves)
                 var key = CatReactionFaces.Key(design, drawnFur ? look.Fur : CoatState.Neat, look.Stage);
@@ -1273,7 +1273,15 @@ namespace BAIby.Character
         // few cards on Home and freed by ReleasePortraits. Null when the art could not be built. A journal
         // photo of a nap or a poorly day uses the rest pose. `large`: at full size, for a pet as big on screen as the one in
         // its room.
-        public Sprite PortraitFor(PetAppearance appearance, PetCatalog catalog, PetStage stage, bool resting = false, bool large = false)
+        public Sprite PortraitFor(PetAppearance appearance, PetCatalog catalog, PetStage stage, bool resting = false, bool large = false) =>
+            PortraitWith(appearance, catalog, stage, resting, large, null);
+
+        // The same with the face it makes on a family photo.
+        public Sprite PortraitFor(PetAppearance appearance, PetCatalog catalog, PetStage stage, PhotoFace face) =>
+            PortraitWith(appearance, catalog, stage, face == PhotoFace.Asleep, false, face == PhotoFace.Wow ? PetEyes.Face.Excited
+                : face == PhotoFace.Blink ? PetEyes.Face.Closed : (PetEyes.Face?)null);
+
+        private Sprite PortraitWith(PetAppearance appearance, PetCatalog catalog, PetStage stage, bool resting, bool large, PetEyes.Face? face)
         {
             if (appearance == null || catalog == null)
                 return null;
@@ -1281,7 +1289,7 @@ namespace BAIby.Character
             var key = Look.Of(appearance, catalog, stage);
             for (int i = 0; i < portraits.Count; i++)
             {
-                if (portraits[i].Key.Equals(key) && portraits[i].Resting == resting && portraits[i].Large == large)
+                if (portraits[i].Key.Equals(key) && portraits[i].Resting == resting && portraits[i].Large == large && portraits[i].Face == face)
                 {
                     // The newest use goes to the front, so the oldest unused portrait is the one let go.
                     var hit = portraits[i];
@@ -1294,7 +1302,7 @@ namespace BAIby.Character
             Sprite sprite = null;
             try
             {
-                sprite = BuildSprite(key, resting, large ? 1 : 2, resting ? "rest portrait" : "portrait");
+                sprite = BuildSprite(key, resting, large ? 1 : 2, resting ? "rest portrait" : "portrait", face: face);
             }
             catch (System.Exception exception)
             {
@@ -1305,8 +1313,8 @@ namespace BAIby.Character
                 ReleaseBuildScratch();
             }
 
-            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, portraitBox, portraitHead, portraitEye)
-                : new Portrait(key, null, resting, large, WholePicture, 0.5f, Vector3.zero));
+            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, face, portraitBox, portraitHead, portraitEye)
+                : new Portrait(key, null, resting, large, face, WholePicture, 0.5f, Vector3.zero));
             while (portraits.Count > CachedPortraits)
             {
                 var evicted = portraits[portraits.Count - 1];
@@ -1327,7 +1335,7 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(stage, resting);
             try
             {
-                var pixels = PaintPose(key, layout, pose, false, HasDrawnArt(key), out var width, out var height, out _, out _);
+                var pixels = PaintPose(key, layout, pose, null, HasDrawnArt(key), out var width, out var height, out _, out _);
                 eyes = EyesOf(key, pose);
                 return new Picture(pixels, width, height, PixelRowOrder.BottomUp);
             }
@@ -1544,7 +1552,7 @@ namespace BAIby.Character
             }
         }
 
-        private Sprite BuildSprite(Look key, bool resting, int downsample, string label, List<Object> owner = null)
+        private Sprite BuildSprite(Look key, bool resting, int downsample, string label, List<Object> owner = null, PetEyes.Face? face = null)
         {
             var layout = LayoutFor(key.Species);
             if (layout == null)
@@ -1553,8 +1561,12 @@ namespace BAIby.Character
             var pose = PetLayout.PoseName(key.Stage, resting);
             var blink = !resting && downsample == 1 && owner == lookAssets;
             var drawn = HasDrawnArt(key);
-            var pixels = PaintPose(key, layout, pose, blink, drawn, out var width, out var height, out var faces, out var drawnFur);
+            var wanted = blink ? FaceOrder : !resting && face is PetEyes.Face one ? new[] { one } : null;
+            var pixels = PaintPose(key, layout, pose, wanted, drawn, out var width, out var height, out var faces, out var drawnFur);
 
+            // (a portrait has the one face, painted before it is made smaller)
+            if (!blink && faces != null && faces[0] != null)
+                pixels = faces[0];
             // The procedural fringe moves the canvas, so a fringed coat does not blink.
             if (key.Fur != CoatState.Neat && !drawnFur)
                 faces = null;
@@ -1610,9 +1622,9 @@ namespace BAIby.Character
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
         }
 
-        // The pixels of a look's pose at full size, dressed. `faces`: when it blinks, the pose's faces in FaceOrder (the eyes
-        // closed for a blink first), or null when it has none. `drawnFur`: a grown-out coat has its own drawing.
-        private byte[] PaintPose(Look key, PetLayout layout, string pose, bool blink, bool drawn, out int width, out int height,
+        // The pixels of a look's pose at full size, dressed. `faces`: the same pose with each of the `wanted` faces (null for
+        // none), or null when its eyes are not known. `drawnFur`: a grown-out coat has its own drawing.
+        private byte[] PaintPose(Look key, PetLayout layout, string pose, PetEyes.Face[] wanted, bool drawn, out int width, out int height,
             out byte[][] faces, out bool drawnFur)
         {
             byte[] pixels;
@@ -1630,8 +1642,8 @@ namespace BAIby.Character
                 pixels = LoadArt(groomed ? DrawnPetArt.GroomPath(key.Species, key.Breed, key.DrawnCoat, key.Fur, pose)
                     : DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, pose), width, height);
                 drawnFur = groomed;
-                // The same pose with its eyes closed, for blinking (only the room's own awake pet).
-                if (blink && EyesOf(key, pose) is PetEyes.Box[] box)
+                // The same pose with its eyes closed, for blinking, and its other faces (the room's own awake pet has them all).
+                if (wanted != null && EyesOf(key, pose) is PetEyes.Box[] box)
                 {
                     // The coat's own drawing of this pose with its eyes closed, if it has one (not for a grown-out coat,
                     // drawn apart).
@@ -1640,7 +1652,7 @@ namespace BAIby.Character
                     // And its eyes drawn for any feeling (a breed whose painted lids can't follow its face).
                     Dictionary<PetEyes.Face, byte[]> drawnFaces = null;
                     if (!groomed)
-                        foreach (var face in FaceOrder)
+                        foreach (var face in wanted)
                         {
                             var facePath = DrawnPetArt.FacePath(key.Species, key.Breed, key.DrawnCoat, pose, face.ToString());
                             if (face == PetEyes.Face.Closed || !Exists(DrawnPetArt.Root + facePath))
@@ -1649,14 +1661,14 @@ namespace BAIby.Character
                                 drawnFaces = new Dictionary<PetEyes.Face, byte[]>();
                             drawnFaces[face] = LoadArt(facePath, width, height);
                         }
-                    faces = PetEyes.PaintFaces(pixels, width, height, box, true, FaceOrder, closed, drawnFaces);
+                    faces = PetEyes.PaintFaces(pixels, width, height, box, true, wanted, closed, drawnFaces);
                 }
 
                 if (key.IsDyed)
-                    pixels = Dyed(pixels, faces, key, layout, pose, width, height);
+                    pixels = Dyed(pixels, faces, wanted, key, layout, pose, width, height);
                 // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
                 if (faces != null && MouthOf(key, pose) is PetMouths.Spot mouth)
-                    PaintMouths(pixels, faces, width, height, key.Species.ToString(), mouth, EyesOf(key, pose));
+                    PaintMouths(pixels, faces, wanted, width, height, key.Species.ToString(), mouth, EyesOf(key, pose));
                 if (key.Accessory != PetAccessory.None && HasDrawnWear(key, pose))
                 {
                     var (wear, accent) = DrawnWear(key, layout, pose, width, height);
@@ -1784,7 +1796,7 @@ namespace BAIby.Character
         }
 
         // A pose in its palette's colour (PaletteDye), and its faces with it.
-        private byte[] Dyed(byte[] pixels, byte[][] faces, Look key, PetLayout layout, string pose, int width, int height)
+        private byte[] Dyed(byte[] pixels, byte[][] faces, PetEyes.Face[] shown, Look key, PetLayout layout, string pose, int width, int height)
         {
             if (!furLight.TryGetValue(key.Breed, out var light))
             {
@@ -1799,7 +1811,7 @@ namespace BAIby.Character
             var colour = PetPalette.FallbackCoat(key.Coat);
             var dyed = PaletteDye.Dyed(pixels, width, height, key.Breed, colour, light, eyes, true);
             for (var f = 0; faces != null && f < faces.Length; f++)
-                PaletteDye.DyeFace(faces[f], pixels, dyed, key.Breed, colour, light, FaceOrder[f] == PetEyes.Face.Excited);
+                PaletteDye.DyeFace(faces[f], pixels, dyed, key.Breed, colour, light, shown[f] == PetEyes.Face.Excited);
             return dyed;
         }
 
@@ -3591,8 +3603,9 @@ namespace BAIby.Character
 
         private readonly struct Portrait
         {
-            public Portrait(Look key, Sprite sprite, bool resting, bool large, Rect box, float head, Vector3 eye)
+            public Portrait(Look key, Sprite sprite, bool resting, bool large, PetEyes.Face? face, Rect box, float head, Vector3 eye)
             {
+                Face = face;
                 Key = key;
                 Sprite = sprite;
                 Resting = resting;
@@ -3606,6 +3619,8 @@ namespace BAIby.Character
             public Sprite Sprite { get; }
             public bool Resting { get; }
             public bool Large { get; }
+            // The face it makes; null as it is drawn.
+            public PetEyes.Face? Face { get; }
             // The part of the picture the pet fills, how far across its head is, and a fish's eye (PortraitBox).
             public Rect Box { get; }
             public float Head { get; }
