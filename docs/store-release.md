@@ -187,5 +187,9 @@ sandbox tester. Plans renew every few minutes there. Go through the list in `doc
   policy above).
 - **Kids Category.** This page plans for it; decision 12 in `docs/monetization.md` says not at launch. Settle it before
   submitting. The listing text above also says "nothing is random", and Pet Wish is a random draw (free, paid with stars).
+- **Unity's own hardware statistics.** The engine is built with its analytics part. The browser build sends Unity nothing (its
+  requests were watched for 45 seconds), but a phone build has not been checked. Watch the first release build's traffic, and turn
+  "hardware statistics" and "engine diagnostics" off in its settings where the Unity licence allows it. "Data collected: None"
+  above depends on it.
 - **Refunds on Google Play.** A refund of something bought once is not taken back in the game: Google only tells a server,
   and the game has none. Plans end by themselves. At Apple both are taken back.
