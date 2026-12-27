@@ -291,6 +291,9 @@ static class HousemateChecks
         }
 
         Ensure(home.Session.FamilyAlbum.Photos.Count == FamilyAlbum.Size && home.Session.FamilyAlbum.Photos[^1].At > Morning.UtcTicks, "until there are too many of its kind");
+        home.Now = home.Now.AddMinutes(1);
+        home.Session.KeepFamilyPhoto(Of(false));
+        Ensure(home.Session.FamilyAlbum.Photos.Count == FamilyAlbum.Size && home.Session.FamilyAlbum.Photos[0].At == home.Now.UtcTicks, "a new photo always has a place");
     }
 
     private static void TeamNames()

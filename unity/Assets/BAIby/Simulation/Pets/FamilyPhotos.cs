@@ -92,7 +92,7 @@ namespace BAIby.Simulation.Pets
     // The family photos a household has kept, the newest first. Immutable.
     public sealed class FamilyAlbum
     {
-        // Past this the oldest makes room, one of best friends only when there is no other.
+        // Past this the oldest makes room, one of best friends only when there is no other. The newest is always kept.
         public const int Size = 24;
         // How many a day count towards the day's stars and goals.
         public const int CountedPerDay = 3;
@@ -101,8 +101,9 @@ namespace BAIby.Simulation.Pets
 
         public FamilyAlbum(IEnumerable<FamilyPhoto> photos)
         {
-            Photos = (photos ?? Array.Empty<FamilyPhoto>()).Where(photo => photo != null).OrderByDescending(photo => photo.BestFriends)
-                .ThenByDescending(photo => photo.At).Take(Size).OrderByDescending(photo => photo.At).ToList().AsReadOnly();
+            var all = (photos ?? Array.Empty<FamilyPhoto>()).Where(photo => photo != null).OrderByDescending(photo => photo.At).ToList();
+            Photos = all.Take(1).Concat(all.Skip(1).OrderByDescending(photo => photo.BestFriends).Take(Size - 1))
+                .OrderByDescending(photo => photo.At).ToList().AsReadOnly();
         }
 
         public IReadOnlyList<FamilyPhoto> Photos { get; }
