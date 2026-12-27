@@ -74,10 +74,11 @@ namespace BAIby.Simulation.Pets
             for (var i = 0; i < faces.Length; i++)
                 faces[i] = dice.NextDouble() < .4 && !pets[i].Poorly ? PhotoFace.Wow : PhotoFace.Smile;
 
-            if (faces.Length == 0 || spoilt >= SpoiltInARow || dice.NextDouble() >= SpoiltShare)
+            var well = Enumerable.Range(0, faces.Length).Where(i => !pets[i].Poorly).ToList();
+            if (well.Count == 0 || spoilt >= SpoiltInARow || dice.NextDouble() >= SpoiltShare)
                 return faces;
-            var tired = Enumerable.Range(0, faces.Length).Where(i => pets[i].Sleepy).ToList();
-            var one = tired.Count > 0 ? tired[dice.Next(tired.Count)] : dice.Next(faces.Length);
+            var tired = well.Where(i => pets[i].Sleepy).ToList();
+            var one = tired.Count > 0 ? tired[dice.Next(tired.Count)] : well[dice.Next(well.Count)];
             faces[one] = dice.NextDouble() < (pets[one].Sleepy ? .75 : .25) ? PhotoFace.Asleep : PhotoFace.Blink;
             return faces;
         }

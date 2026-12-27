@@ -207,6 +207,12 @@ static class BigHouseChecks
             Ensure(faces[0] <= PhotoFace.Wow && faces[2] == PhotoFace.Smile, "a sleepy one spoils it before the others, and a poorly one smiles");
         }
 
+        for (var i = 0; i < 500; i++)
+        {
+            Ensure(FamilyPhoto.Faces(new[] { (true, true) }, 0, dice)[0] == PhotoFace.Smile, "a poorly one alone smiles, sleepy or not");
+            Ensure(FamilyPhoto.Faces(new[] { (false, false), (true, true) }, 0, dice)[1] == PhotoFace.Smile, "and beside a well one too");
+        }
+
         var six = new Home(Enumerable.Repeat(Species.Cat, 6).ToArray());
         Ensure(Photo(six).IsGolden && Photo(six, PhotoFace.Wow).IsGolden, "all six with open eyes are golden");
         Ensure(!Photo(six, PhotoFace.Blink).IsGolden && Photo(six, PhotoFace.Smile, PhotoFace.Asleep).Spoiler.Name == six.Session.HousePets[1].Name, "one that misses it is named");
