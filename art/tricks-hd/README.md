@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue Persian](BluePersian.mp4)
+
+![HD portraits and new trick poses](Tricks97.jpg)
+
 [Young Red Corgi](YoungRedCorgi.mp4)
 
 ![HD portraits and new trick poses](Tricks96.jpg)
@@ -106,10 +110,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 96 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 97 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue Persian | Persian/Blue | 26.5 MiB |
 | Young Red Corgi | Corgi/Red | 11.1 MiB |
 | Black Persian | Persian/Black | 25.4 MiB |
 | Silver Norwegian Forest Cat | NorwegianForestCat/Silver | 23.9 MiB |
