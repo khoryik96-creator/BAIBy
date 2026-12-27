@@ -84,6 +84,23 @@ namespace BAIby.Application
             return found;
         }
 
+        // Playtests: every pet is one meal from its crown, and every crowned one has a coin more.
+        public void PreviewCrowns()
+        {
+            var next = crowns;
+            foreach (var companion in companions.Where(c => c.PetState != null))
+            {
+                var its = next.Of(companion.Slot);
+                next = next.With(companion.Slot, its.HasCrown ? its.Later(3)
+                    : new PetCrown(PetCrown.Needed - PetFoods.CrownPoints(PetFood.Everyday), 0, 0, null));
+            }
+
+            WriteCrowns(next);
+        }
+
+        // So full that a meal now would only be a nibble (the stars for a better bowl stay).
+        public bool IsTooFull(int slot) => PreviewPetState(slot) is PetState state && pets.IsFull(state);
+
         // Whether the household has the stars for a bowl of it.
         public bool CanAfford(PetFood food) => Progress.Stars >= PetFoods.Stars(food);
 

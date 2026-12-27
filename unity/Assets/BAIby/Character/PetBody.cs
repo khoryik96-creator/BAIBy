@@ -77,68 +77,92 @@ namespace BAIby.Character
                 renderer.SetPropertyBlock(block);
             }
 
-            var bounds = sprite.bounds;
-            float width = bounds.size.x, height = bounds.size.y;
-            float left = bounds.min.x, bottom = bounds.min.y;
-            float centre = bounds.center.x;
-            float neck = Mathf.Clamp(bend.Neck <= 0 ? .55f : bend.Neck, .2f, .9f);
-            var pivot = new Vector2(centre, bottom + neck * height);
-            float sin = Mathf.Sin(bend.Head * Mathf.Deg2Rad), cos = Mathf.Cos(bend.Head * Mathf.Deg2Rad);
+            var shape = new Shape(sprite.bounds, bend);
             var tint = source.color;
 
             vertices.Clear();
             colors.Clear();
             for (int row = 0; row <= Rows; row++)
-            {
-                float v = (float)row / Rows;
                 for (int column = 0; column <= Columns; column++)
                 {
-                    float u = (float)column / Columns;
-                    float x = left + u * width, y = bottom + v * height;
-
-                    if (bend.Lying)
-                    {
-                        // The belly rises in the middle of the body, most at the top of the outline.
-                        float belly = Mathf.Sin(u * Mathf.PI);
-                        y = bottom + (y - bottom) * (1 + bend.Breath * belly * belly);
-                    }
-                    else
-                    {
-                        // The chest is around a third of the way up.
-                        float chest = Mathf.Exp(-(v - .35f) * (v - .35f) / .05f);
-                        x = centre + (x - centre) * (1 + bend.Breath * chest);
-                    }
-
-                    // Squish: the top sinks and the middle widens, the paws stay put.
-                    if (bend.Squish != 0)
-                    {
-                        y = bottom + (y - bottom) * (1 - .08f * bend.Squish * v);
-                        x = centre + (x - centre) * (1 + .07f * bend.Squish * Mathf.Sin(v * Mathf.PI));
-                    }
-
-                    // The head turns about the neck, blending in over the shoulders.
-                    float head = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(neck - .14f, neck + .16f, v));
-                    if (head > 0 && bend.Head != 0)
-                    {
-                        float dx = x - pivot.x, dy = y - pivot.y;
-                        float rx = pivot.x + dx * cos - dy * sin, ry = pivot.y + dx * sin + dy * cos;
-                        x = Mathf.Lerp(x, rx, head);
-                        y = Mathf.Lerp(y, ry, head);
-                    }
-
-                    x += bend.Lean * width * v * v;
-                    x += bend.Feet * width * (1 - v) * (1 - v);
-                    if (bend.Ripple != 0)
-                        y += bend.Ripple * height * Mathf.Sin(u * Mathf.PI * 2 + bend.RipplePhase) * (.3f + .7f * Mathf.Abs(u - .5f) * 2);
-
-                    vertices.Add(new Vector3(x, y, 0));
+                    vertices.Add(shape.Bent((float)column / Columns, (float)row / Rows, bend));
                     colors.Add(tint);
                 }
-            }
 
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.RecalculateBounds();
+        }
+
+        // Where a point of a drawing is once it is bent, and how far it has turned with the head (for the crown on it).
+        public static (Vector2 At, float Turn) Follow(Sprite sprite, Vector2 point, Bend bend)
+        {
+            var bounds = sprite.bounds;
+            var shape = new Shape(bounds, bend);
+            float u = (point.x - bounds.min.x) / Mathf.Max(.01f, bounds.size.x), v = (point.y - bounds.min.y) / Mathf.Max(.01f, bounds.size.y);
+            return (shape.Bent(u, v, bend), bend.Lying ? 0 : bend.Head * shape.HeadAt(v));
+        }
+
+        // A drawing's measures for a bend, worked out once for all its points.
+        private readonly struct Shape
+        {
+            private readonly float width, height, left, bottom, centre, neck, sin, cos;
+
+            public Shape(Bounds bounds, Bend bend)
+            {
+                width = bounds.size.x;
+                height = bounds.size.y;
+                left = bounds.min.x;
+                bottom = bounds.min.y;
+                centre = bounds.center.x;
+                neck = Mathf.Clamp(bend.Neck <= 0 ? .55f : bend.Neck, .2f, .9f);
+                sin = Mathf.Sin(bend.Head * Mathf.Deg2Rad);
+                cos = Mathf.Cos(bend.Head * Mathf.Deg2Rad);
+            }
+
+            // How much of the head's turn a height takes, blending in over the shoulders.
+            public float HeadAt(float v) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(neck - .14f, neck + .16f, v));
+
+            // Where the point at a share of the width and height goes.
+            public Vector3 Bent(float u, float v, in Bend bend)
+            {
+                float x = left + u * width, y = bottom + v * height;
+                if (bend.Lying)
+                {
+                    // The belly rises in the middle of the body, most at the top of the outline.
+                    float belly = Mathf.Sin(u * Mathf.PI);
+                    y = bottom + (y - bottom) * (1 + bend.Breath * belly * belly);
+                }
+                else
+                {
+                    // The chest is around a third of the way up.
+                    float chest = Mathf.Exp(-(v - .35f) * (v - .35f) / .05f);
+                    x = centre + (x - centre) * (1 + bend.Breath * chest);
+                }
+
+                // Squish: the top sinks and the middle widens, the paws stay put.
+                if (bend.Squish != 0)
+                {
+                    y = bottom + (y - bottom) * (1 - .08f * bend.Squish * v);
+                    x = centre + (x - centre) * (1 + .07f * bend.Squish * Mathf.Sin(v * Mathf.PI));
+                }
+
+                // The head turns about the neck.
+                float head = HeadAt(v);
+                if (head > 0 && bend.Head != 0)
+                {
+                    float dx = x - centre, dy = y - (bottom + neck * height);
+                    float rx = centre + dx * cos - dy * sin, ry = bottom + neck * height + dx * sin + dy * cos;
+                    x = Mathf.Lerp(x, rx, head);
+                    y = Mathf.Lerp(y, ry, head);
+                }
+
+                x += bend.Lean * width * v * v;
+                x += bend.Feet * width * (1 - v) * (1 - v);
+                if (bend.Ripple != 0)
+                    y += bend.Ripple * height * Mathf.Sin(u * Mathf.PI * 2 + bend.RipplePhase) * (.3f + .7f * Mathf.Abs(u - .5f) * 2);
+                return new Vector3(x, y, 0);
+            }
         }
 
         public void Destroy()

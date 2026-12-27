@@ -16,13 +16,13 @@ namespace BAIby.Presentation
         private readonly List<(RectTransform Rect, CanvasGroup Fade, PropMotion Motion, float Born)> props =
             new List<(RectTransform, CanvasGroup, PropMotion, float)>();
 
-        private void ShowCareProp(PetVerb verb)
+        private void ShowCareProp(PetVerb verb, PetFood food = PetFood.Everyday)
         {
             if (safeArea == null || petStage == null || !petStage.TryGetScreenRect(out _))
                 return;
             var motion = PropFor(verb);
             // The thing itself; its outline keeps it clear over any room or coat.
-            var picture = ArtAt("Care prop", safeArea, VerbArt(verb, shownSpecies), new Vector2(0.5f, 0.5f), Vector2.zero,
+            var picture = ArtAt("Care prop", safeArea, food == PetFood.Everyday ? VerbArt(verb, shownSpecies) : FoodArt(food), new Vector2(0.5f, 0.5f), Vector2.zero,
                 motion == PropMotion.Bowl ? Px(62) : Px(54));
             var rect = picture.rectTransform;
             var fade = rect.gameObject.AddComponent<CanvasGroup>();

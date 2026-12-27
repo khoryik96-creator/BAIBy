@@ -293,6 +293,12 @@ namespace BAIby.Presentation
         // Back closes the road or the celebration before anything else.
         private bool CloseGoalOverlays()
         {
+            if (CrownMomentShown)
+            {
+                CloseCrownMoment();
+                return true;
+            }
+
             if (HeartsCardShown)
             {
                 heartsCard.Hide();

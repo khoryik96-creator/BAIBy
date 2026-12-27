@@ -151,6 +151,7 @@ namespace BAIby.Presentation
             BuildAdoptionPanels();
             BuildPetRoom();
             BuildPawPanel();
+            BuildCrownPanels();
             BuildShiny();
         }
 
@@ -232,7 +233,7 @@ namespace BAIby.Presentation
 
         // Someone else needs something, a pet on a trip has a question or a bag to open, or something waits on Home.
         private void UpdateHomeDot() => homeDot.gameObject.SetActive(homeChip.gameObject.activeSelf &&
-            (AnotherNeedsAttention() || household.HeartJar.IsFull || WaitingAtGate > 0 || FameOrShowCalls || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
+            (AnotherNeedsAttention() || household.HeartJar.IsFull || household.CrownCoinsWaiting > 0 || WaitingAtGate > 0 || FameOrShowCalls || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
 
         private void ShowHome()
         {
@@ -568,6 +569,7 @@ namespace BAIby.Presentation
             private readonly Text founderBadge;
             private readonly FameCard fame;
             private readonly JarCard jar;
+            private readonly CoinsCard coins;
             private readonly GardenCard garden;
             private readonly ShowCard ribbons;
             private readonly HomeTrip trip;
@@ -591,6 +593,7 @@ namespace BAIby.Presentation
                 public bool Alone;
                 public float Room;
                 public Image Portrait;
+                public Image Crown;
                 public RectTransform Tag;
                 public Image Dot;
                 public Text Name;
@@ -630,6 +633,7 @@ namespace BAIby.Presentation
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 fame = new FameCard(game, content);
                 jar = new JarCard(game, content);
+                coins = new CoinsCard(game, content);
                 garden = new GardenCard(game, content);
                 ribbons = new ShowCard(game, content);
                 trip = new HomeTrip(game, content);
@@ -698,6 +702,7 @@ namespace BAIby.Presentation
                 game.UpdateMenuDots();
                 fame.Show();
                 jar.Show();
+                coins.Show();
                 garden.Show();
                 ribbons.Show();
                 foreach (var one in family)
@@ -710,6 +715,7 @@ namespace BAIby.Presentation
                 page.Tick();
                 fame.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
                 jar.Tick();
+                coins.Tick();
                 garden.Tick();
                 ribbons.Tick(Time.unscaledTime);
                 trip.Tick(Time.unscaledDeltaTime);
@@ -765,6 +771,12 @@ namespace BAIby.Presentation
                 {
                     jar.Place(y);
                     y += JarCard.Height + Gap;
+                }
+
+                if (coins.Show())
+                {
+                    coins.Place(y);
+                    y += CoinsCard.Height + Gap;
                 }
 
                 if (garden.Show())
@@ -942,6 +954,7 @@ namespace BAIby.Presentation
                 var one = new Resident { Slot = slot, Alone = alone, Room = (alone ? 420 : StackWidth / 2 - 18) };
                 one.Portrait = Surface(Box(name + " Portrait", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero),
                     Color.white);
+                one.Crown = ArtAt(name + " Crown", root, "Crown", new Vector2(0.5f, 0), Vector2.zero, 40);
 
                 var active = companion == household.Active;
                 one.Tag = Box(name + (active ? " Selection" : " Tag"), root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero,
@@ -1024,6 +1037,13 @@ namespace BAIby.Presentation
                     rect.pivot = new Vector2(0.5f, 0);
                     rect.sizeDelta = size * scale;
                     rect.anchoredPosition = new Vector2(0, Floor);
+                    one.Crown.gameObject.SetActive(pet != null && game.WearsCrown(one.Slot));
+                    if (one.Crown.gameObject.activeSelf)
+                    {
+                        var picture = game.PictureOf(sprite);
+                        CrownOn(one.Crown, picture, new Vector2((picture.Box.center.x - 0.5f) * size.x * scale, Floor + picture.Box.yMin * size.y * scale),
+                            Vector2.Scale(size * scale, picture.Box.size));
+                    }
                 }
 
                 // The tag hugs its words; a long name gets smaller letters before the word is ever cut.

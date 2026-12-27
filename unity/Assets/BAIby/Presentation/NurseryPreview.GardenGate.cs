@@ -64,7 +64,7 @@ namespace BAIby.Presentation
         // A word in a room when somebody comes; Home shows it by itself.
         private void TellVisitor()
         {
-            if (!HeartsCardShown && !MeetCardShown && ReminderFits && reminderHintSince < 0 && RoomSlot() >= 0)
+            if (!HeartsCardShown && !CrownMomentShown && !MeetCardShown && ReminderFits && reminderHintSince < 0 && RoomSlot() >= 0)
                 ShowTopHint(WaitingAtGate == 1 ? "Somebody is at the gate!" : WaitingAtGate + " friends are at the gate!", "Gate", 8, ShowHome);
         }
 

@@ -24,7 +24,7 @@ namespace BAIby.Presentation
         // When the game opens or comes back: what was earned meanwhile, unless the player is in the middle of something.
         private void OfferHearts()
         {
-            if (household == null || HeartsCardShown || MeetCardShown || road?.Shown == true || unlockCard?.Shown == true ||
+            if (household == null || HeartsCardShown || CrownMomentShown || MeetCardShown || road?.Shown == true || unlockCard?.Shown == true ||
                 !HeartsMayInterrupt ||
                 heartsOffered.HasValue && Math.Abs((household.Now - heartsOffered.Value).TotalHours) < HeartsWorthTelling ||
                 household.HeartJar.Hours < HeartsWorthTelling)
@@ -115,6 +115,7 @@ namespace BAIby.Presentation
         {
             heartsCard?.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
             pawPanel?.Tick();
+            UpdateCrowns();
         }
 
         // Home's card of the jar: how full it is, the hearts in it, climbing while you watch, and those to spend.
