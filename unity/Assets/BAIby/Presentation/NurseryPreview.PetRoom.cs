@@ -278,13 +278,13 @@ namespace BAIby.Presentation
         private static string Joined(string first, string second) =>
             first == null ? second : second == null ? first : first + " " + second;
 
-        private void CarePet(PetVerb verb)
+        private void CarePet(PetVerb verb, PetFood food = PetFood.Everyday)
         {
             NeedMeter.PopWindow = Time.unscaledTime + 1.5f;
             PetCareOutcome outcome;
             try
             {
-                outcome = household.ApplyPetCare(petSlot, verb);
+                outcome = food == PetFood.Everyday ? household.ApplyPetCare(petSlot, verb) : household.FeedPet(petSlot, food).Outcome;
             }
             catch (Exception error)
             {
@@ -300,7 +300,9 @@ namespace BAIby.Presentation
             if (!RefusedCue(outcome.Cue))
             {
                 petStage.PlayCue(verb);
-                ShowCareProp(verb);
+                ShowCareProp(verb, food);
+                if (PropFor(verb) == PropMotion.Bowl)
+                    fedAt = Time.unscaledTime;
                 FloatHearts();
                 PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
@@ -315,6 +317,8 @@ namespace BAIby.Presentation
                 return;
 
             var text = CueText(state, verb, outcome.Cue);
+            if (!RefusedCue(outcome.Cue) && outcome.Cue != PetCue.TooFull)
+                text = FeastLine(food) + text;
             // A rabbit's signature moment: floor time with a happy, well-cared rabbit ends in binkies (display only).
             if (verb == PetVerb.FloorTime && outcome.Cue == PetCue.Content)
             {
@@ -444,6 +448,7 @@ namespace BAIby.Presentation
                 state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
             petStage.SetTrust((int)state.BondTier);
+            petStage.SetCrown(WearsCrown(petSlot));
             petStage.SetKnownTricks(household.KnownTricks(petSlot));
             petStage.SetMood(PetMoodOf(state));
             petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);

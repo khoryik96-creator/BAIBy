@@ -54,6 +54,9 @@ namespace BAIby.Application
             // A dog's familiarity with fetch (its tricks, P3), only once it has played.
             if (state.Tricks > 0)
                 unlocks.Add(new XAttribute("tricks", state.Tricks));
+            // What its last meal was made of, when that was better than everyday food.
+            if (state.Food != PetFood.Everyday)
+                unlocks.Add(new XAttribute("food", (int)state.Food));
             return new XElement("pet",
                     new XAttribute("version", Version),
                     new XElement("name", state.Name),
@@ -163,7 +166,7 @@ namespace BAIby.Application
                     bonding == null ? null : BondRecordCodec.Decode(new XElement(bonding) { Name = BondRecordCodec.ElementName }),
                     journal == null ? null : JournalRecordCodec.Decode(journal),
                     (int)Attribute(unlocks, "milestones"),
-                    (int?)unlocks.Attribute("tricks") ?? 0);
+                    (int?)unlocks.Attribute("tricks") ?? 0, FoodFrom(unlocks));
             }
             catch (Exception exception) when (exception is XmlException || exception is FormatException ||
                 exception is ArgumentException || exception is OverflowException)
@@ -171,6 +174,11 @@ namespace BAIby.Application
                 throw new InvalidDataException("The pet save contains invalid data.", exception);
             }
         }
+
+        // A food this build doesn't know was everyday food.
+        private static PetFood FoodFrom(XElement unlocks) =>
+            int.TryParse((string)unlocks.Attribute("food"), out var food) && Enum.IsDefined(typeof(PetFood), food)
+                ? (PetFood)food : PetFood.Everyday;
 
         // The pet record already has a <bond> element (Bond and its highest value), so Bond's record is <bonding>.
         private const string BondingElement = "bonding";

@@ -56,6 +56,7 @@ namespace BAIby.Character
         // Of the portrait built last.
         private Rect portraitBox = WholePicture;
         private float portraitHead = 0.5f;
+        private Vector2 portraitCrown;
         private Vector3 portraitEye;
         private readonly Dictionary<Species, PetLayout> layouts = new Dictionary<Species, PetLayout>();
         private readonly HashSet<Species> missingLayouts = new HashSet<Species>();
@@ -87,6 +88,9 @@ namespace BAIby.Character
         // Feelings that come and go (PetFeelings): the stickers on the face, where the face is on the awake pose (its eye
         // boxes and canvas, when known), the health shown, and when a sick pet next winces.
         private PetFeelings feelings;
+        // The crown it has earned, and the top of its head on the awake and the lying drawing, in their own units.
+        private CrownOnHead crown;
+        private Vector2 awakeTop, restTop;
         private PetEyes.Box[] faceEyes;
         private Vector2Int faceCanvas;
         private Vector3 faceSpot;
@@ -763,6 +767,7 @@ namespace BAIby.Character
         {
             SetOut(false);
             SetCondition(CareCondition.Well, false);
+            SetCrown(false);
             hazeTarget = hazeShown = 0;
             cueStarted = reunionStarted = binkyStarted = helloStarted = -100;
             binkies = 0;
@@ -778,6 +783,14 @@ namespace BAIby.Character
             pendingDogKind = null;
             wokenUntil = 0;
         }
+
+        // How wide the crown is beside the width of the whole picture, for a crown on a portrait.
+        public const float CrownShare = CrownOnHead.Width;
+        // How far its middle is above the head, as a share of its own size.
+        public const float CrownRise = CrownOnHead.Above;
+
+        // Whether it wears the crown it has earned; a `fresh` one comes down onto its head.
+        public void SetCrown(bool worn, bool fresh = false) => crown?.Wear(worn, fresh, Time.unscaledTime);
 
         // A feeling for a moment: shy, hurt, sore, angry, scared or unsure (PetFeelings), on its face and in its body.
         public void Feel(PetFeeling feeling, float seconds = 2.4f) => feelings?.Feel(feeling, Time.unscaledTime, seconds);
@@ -1296,8 +1309,8 @@ namespace BAIby.Character
                 ReleaseBuildScratch();
             }
 
-            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, face, portraitBox, portraitHead, portraitEye)
-                : new Portrait(key, null, resting, large, face, WholePicture, 0.5f, Vector3.zero));
+            portraits.Insert(0, sprite != null ? new Portrait(key, sprite, resting, large, face, portraitBox, portraitHead, portraitEye, portraitCrown)
+                : new Portrait(key, null, resting, large, face, WholePicture, 0.5f, Vector3.zero, Vector2.zero));
             while (portraits.Count > CachedPortraits)
             {
                 var evicted = portraits[portraits.Count - 1];
@@ -1361,6 +1374,16 @@ namespace BAIby.Character
             return (WholePicture, 0.5f, Vector3.zero);
         }
 
+        // Where a crown sits on a portrait, as shares of the picture.
+        public Vector2 PortraitCrown(Sprite portrait)
+        {
+            if (portrait != null)
+                foreach (var known in portraits)
+                    if (known.Sprite == portrait)
+                        return known.Crown;
+            return Vector2.zero;
+        }
+
         // Lets the portraits go, all but the ones still on screen.
         public void ReleasePortraits(params Sprite[] keep)
         {
@@ -1395,6 +1418,7 @@ namespace BAIby.Character
             homeProps = new HomeProps(transform, generatedAssets);
             healthBubble = new HealthBubble("Pet", transform, 10, generatedAssets);
             catWalk = new CatWalk(this, transform, 1);
+            crown = new CrownOnHead(rig, catWalk.Renderer.transform);
             // (a cat that was asked for its answers before they were there is asked again)
             reactionPictures = new CatReactionPictures(this, () => reactions.Forget());
         }
@@ -1584,6 +1608,18 @@ namespace BAIby.Character
                         ? spot : Vector3.zero;
             }
 
+            if (owner == lookAssets)
+            {
+                // (a fish shows one eye in both its poses: its crown goes above that)
+                var eye = StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(),
+                    PetLayout.PoseName(key.Stage, false)), out var fish) ? fish.x / (width * downsample) : -1;
+                var at = HeadTop(pixels, width, height, downsample, resting, eye, resting ? null : faceEyes) / PixelsPerUnit;
+                if (resting)
+                    restTop = at;
+                else
+                    awakeTop = at;
+            }
+
             if (!resting && owner == lookAssets)
                 awakeDrawnShare = DrawnShare(pixels, width, height);
             if (resting && owner == lookAssets)
@@ -1594,6 +1630,9 @@ namespace BAIby.Character
                 portraitEye = drawn && StickerFaces.TryGetValue(PetEyes.Key(key.Species.ToString(), key.Breed.ToString(), pose), out var eye)
                     ? new Vector3(eye.x / (width * downsample), 1 - eye.y / (height * downsample), eye.z / (width * downsample)) : Vector3.zero;
                 portraitHead = portraitEye.z > 0 ? portraitEye.x : HeadAcross(pixels, width, height, portraitBox);
+                var seat = HeadTop(pixels, width, height, downsample, resting, portraitEye.z > 0 ? portraitEye.x : -1,
+                    !resting && drawn && (key.Fur == CoatState.Neat || drawnFur) ? EyesOf(key, pose) : null);
+                portraitCrown = new Vector2(seat.x / width + .5f, seat.y / height);
             }
 
             return MakeSprite(pixels, width, height, downsample, key.Species + " " + pose + " " + label, owner);
@@ -1862,6 +1901,34 @@ namespace BAIby.Character
             }
 
             return count == 0 ? 0.5f : (sum / (float)count + 0.5f) / width;
+        }
+
+        // Where a crown sits on a drawing, in pixels from the middle of its bottom edge: between the ears, above the eyes where
+        // they are known, over a fish's eye (`eye`, as a share of the width), else over the top third's middle. Lying down, every pet's
+        // head is at the left of its drawing. The eyes are places on the whole drawing, and a portrait is painted smaller (`downsample`).
+        private static Vector2 HeadTop(byte[] pixels, int width, int height, int downsample, bool resting, float eye, PetEyes.Box[] eyes)
+        {
+            var box = DrawnBox(pixels, width, height);
+            if (box.width <= 0)
+                return new Vector2(0, height);
+            float across = eye >= 0 ? eye
+                : resting ? box.xMin + box.width * .26f
+                : eyes != null && eyes.Length >= 2 ? (eyes[0].Left + eyes[0].Right + eyes[1].Left + eyes[1].Right) / 4f / (width * downsample)
+                : HeadAcross(pixels, width, height, box);
+            // Not the highest point, which is the tip of an ear: the middle one of the columns the crown stands on.
+            float reach = box.width * .05f;
+            int from = Mathf.Max(0, Mathf.RoundToInt((across - reach) * width)), to = Mathf.Min(width - 1, Mathf.RoundToInt((across + reach) * width));
+            var tops = new List<int>();
+            for (int x = from; x <= to; x++)
+            {
+                int y = Mathf.Min(height, Mathf.RoundToInt(box.yMax * height)) - 1;
+                while (y >= 0 && pixels[(y * width + x) * AppearanceRecolor.Channels + 3] <= 100)
+                    y--;
+                tops.Add(y + 1);
+            }
+
+            tops.Sort();
+            return new Vector2((across - .5f) * width, tops.Count == 0 ? box.yMax * height : tops[tops.Count / 2]);
         }
 
         private static Sprite MakeSprite(byte[] pixels, int width, int height, int downsample, string name, List<Object> owner)
@@ -2463,10 +2530,10 @@ namespace BAIby.Character
                 sinceBinky < circuit + binkies * BinkyTime || idleMove == IdleMove.Hop);
             UpdateBlink(now, resting, content, excited);
             var (faceAt, span) = FaceSpot();
-            var restTop = restSprite != null
+            var restFace = restSprite != null
                 ? new Vector2(restSprite.rect.width * .2f, restSprite.rect.height * .95f) / restSprite.pixelsPerUnit
                 : faceAt;
-            feelings.Show(now, faceAt, span, restTop, resting > .9f, excited && resting < .05f,
+            feelings.Show(now, faceAt, span, restFace, resting > .9f, excited && resting < .05f,
                 resting < .05f && (now - purrStarted < 1.2f || (cued && cue == PetVerb.Pet)), swims, still);
             var bend = new PetBody.Bend
             {
@@ -2479,10 +2546,23 @@ namespace BAIby.Character
                 RipplePhase = now * 5f,
             };
             awakeBody?.Draw(bend);
+            var standing = bend;
             bend.Lying = true;
             bend.Head = bend.Lean = bend.Feet = 0;
             bend.Breath = (Mathf.Sin(now * 1.3f) * .5f + .5f) * .035f;
             restBody?.Draw(bend);
+            // The crown is on whichever of the two shows more.
+            bool lies = rest.enabled && (!awake.enabled || rest.color.a > awake.color.a);
+            var pose = lies ? rest : awake;
+            if (crown.Worn && pose.enabled && pose.sprite != null && pose.sprite != placeholder)
+            {
+                var (top, turned) = PetBody.Follow(pose.sprite, lies ? restTop : awakeTop, lies ? bend : standing);
+                crown.ShowFront(now, top, turned, PoseWidth() * CrownOnHead.Width, pose.color.a);
+            }
+            else
+            {
+                crown.ShowFront(now, Vector2.zero, 0, 1, 0);
+            }
 
             PlaceRoom(now);
 
@@ -2761,12 +2841,17 @@ namespace BAIby.Character
             }
 
             sideShownX = drawX;
-            renderer.sprite = catWalk.Frame(frame, halfStep) ?? catWalk.Frame(DogSide ? 20 : 32);
+            var drawing = catWalk.Frame(frame, halfStep);
+            if (drawing == null)
+                drawing = catWalk.Frame(frame = DogSide ? 20 : 32);
+            renderer.sprite = drawing;
             renderer.flipX = flip;
             renderer.transform.localPosition = new Vector3(drawX, drawY, 0);
             renderer.transform.localRotation = Quaternion.Euler(0, 0, tilt);
             renderer.transform.localScale = new Vector3(size, size * height, 1);
             SetAlpha(renderer, side);
+            crown.ShowSide(now, dt, CrownSpots.Of(motionFor, frame), flip,
+                PoseWidth() * CrownOnHead.Width * pixelScale * (float)RuntimeScale() / Mathf.Max(.01f, size), side);
             ShowProp(propWanted, dt);
             ShowYarn(toy, drawX, unit);
             return side;
@@ -2985,6 +3070,7 @@ namespace BAIby.Character
         private void HideSideView()
         {
             catWalk.Renderer.enabled = false;
+            crown.HideSide();
             catWalk.Toy.enabled = catWalk.Cord.enabled = catWalk.Stick.enabled = false;
             catWalk.Prop.enabled = false;
             propAlpha = 0;
@@ -3681,8 +3767,9 @@ namespace BAIby.Character
 
         private readonly struct Portrait
         {
-            public Portrait(Look key, Sprite sprite, bool resting, bool large, PetEyes.Face? face, Rect box, float head, Vector3 eye)
+            public Portrait(Look key, Sprite sprite, bool resting, bool large, PetEyes.Face? face, Rect box, float head, Vector3 eye, Vector2 crown)
             {
+                Crown = crown;
                 Face = face;
                 Key = key;
                 Sprite = sprite;
@@ -3703,6 +3790,7 @@ namespace BAIby.Character
             public Rect Box { get; }
             public float Head { get; }
             public Vector3 Eye { get; }
+            public Vector2 Crown { get; }
         }
     }
 }

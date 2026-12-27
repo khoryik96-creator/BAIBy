@@ -114,10 +114,10 @@ namespace BAIby.Application
         public bool CanUse(PetVerb verb) => State != null && simulation.CanUse(State, verb);
 
         // Time and care commit together in one write, as for the baby.
-        public (PetCue Cue, bool BecameGrown) ApplyCare(PetVerb verb)
+        public (PetCue Cue, bool BecameGrown) ApplyCare(PetVerb verb, PetFood food = PetFood.Everyday)
         {
             var elapsed = Elapse();
-            var caredFor = simulation.Care(elapsed.State, verb);
+            var caredFor = simulation.Care(elapsed.State, verb, food);
             record.Commit(caredFor.State);
             return (caredFor.Cue, elapsed.BecameGrown);
         }

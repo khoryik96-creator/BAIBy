@@ -341,8 +341,12 @@ namespace BAIby.Presentation
             petStage.SetShown(petInRoom || petBehindHome);
             petStage.SetOut(view == HouseholdView.PetRoom ? PetIsOut(petSlot) : !petInRoom && active != null && PetIsOut(active.Slot));
             if (petBehindHome && !petInRoom)
+            {
                 petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
                     FurOf(active.Slot));
+                petStage.SetCrown(WearsCrown(active.Slot));
+            }
+
             if (view == HouseholdView.Certificate)
             {
                 petStage.ResetState();
@@ -357,7 +361,7 @@ namespace BAIby.Presentation
             // friend that is visiting. The babies' pictures go by the same rule; their journal is full of them too.
             if ((view == HouseholdView.Nursery ||
                 view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag) &&
-                !HeartsCardShown && !MeetCardShown)
+                !HeartsCardShown && !MeetCardShown && !CrownMomentShown)
                 petStage.ReleasePortraits(switchFace.sprite, road?.WalkerFace, visit.Sprite);
             if (view == HouseholdView.Nursery && activePanel != NurseryPanel.Journal ||
                 view == HouseholdView.PetRoom && petPanel != PetPanel.Journal)
@@ -366,7 +370,7 @@ namespace BAIby.Presentation
             if (view == HouseholdView.PetRoom)
             {
                 UpdateHouseholdChips(petPanel == PetPanel.Care || petPanel == PetPanel.Bag || petPanel == PetPanel.Presents ||
-                    petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit || petPanel == PetPanel.Power);
+                    petPanel == PetPanel.Clothes || petPanel == PetPanel.Visit || petPanel == PetPanel.Power || petPanel == PetPanel.Food || petPanel == PetPanel.Crown);
                 LayoutTopStack();
             }
         }

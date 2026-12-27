@@ -347,6 +347,15 @@ STICKERS = {
     # ---------------------------------------------------------------- pet care
     'KibbleBowl': bowl(RED, RED_DARK, path('M11 35c1-8 8-14 21-14s20 6 21 14Z', WOOD) + disc(23, 29, 3, WOOD_DARK, 0) + disc(32, 26, 3, WOOD_DARK, 0) + disc(41, 29.500, 3, WOOD_DARK, 0) + disc(28, 33, 2.400, WOOD_DARK, 0) + disc(37, 33, 2.400, WOOD_DARK, 0),
         paw(32, 45.500, 0.29, WHITE)),
+    # The better bowls for cats and dogs (docs/crowns.md): fish and greens in a blue bowl, a heaped feast in a gold one.
+    'SpecialBowl': bowl(BLUE, BLUE_DARK, path('M10 35c1-9 8-15 22-15s21 6 22 15Z', ORANGE) + path('M23 27.500c2.500-4.200 9-4.200 12 0l4-3v7l-4-3c-3 4.200-9.500 4.200-12-1Z', WHITE, 2.2) + disc(26.500, 27.300, 1.200, INK, 0)
+        + disc(17.500, 31, 2.600, FERN, 0) + disc(45.500, 31, 2.600, FERN, 0) + disc(44, 25.500, 2.200, ORANGE_DARK, 0) + disc(20, 25.500, 2.200, ORANGE_DARK, 0), paw(32, 45.500, 0.29, WHITE)),
+    'RoyalBowl': bowl(HONEY, HONEY_DARK, path('M8.500 35c0-12 9-19 23.500-19s23.500 7 23.500 19Z', RED) + path('M26 26c-4-6 1-13 7-12 6-.8 9.500 5 7 10l4 6-5 3.500-4.500-5c-3 .5-6.500 0-8.500-2.500Z', WOOD, 2.6)
+        + disc(17.500, 29.500, 2.800, BUTTER, 0) + disc(49, 29.500, 2.800, BUTTER, 0) + disc(23, 31.500, 2.200, RED_DARK, 0) + glint('M29.500 19c.8-1.500 2-2.200 3.500-2.300', 2.2),
+        path('M22.500 40.500l4.500 4L32 38l5 6.500 4.500-4-1.800 11H24.300Z', WHITE, 0)) + sparkle(54.500, 12, 6, WHITE, 2),
+    # What a crowned pet gives every three days: a round of gold with its crown on it.
+    'CrownCoin': disc(32, 32, 25, HONEY) + disc(32, 32, 19, BUTTER, 2.2, HONEY_DARK) + path('M19.500 25.500l6.300 5.500L32 21l6.200 10 6.300-5.500-2.700 16.500H22.200Z', GRAPE, 2.4)
+        + flat('M22 38h20l-.5 4H22.500Z', GRAPE_DARK, 0.6) + glint('M13.500 28a19.500 19.500 0 0 1 8-12', 2.8),
     'WaterBowl': bowl(BLUE, BLUE_DARK, path('M41 9c5 6 7 9 7 12.500a7 7 0 0 1-14 0C34 18 36 15 41 9Z', SKY, 2.8) + oval(32, 35, 24, 7, SKY) + line('M22 35h8', WHITE, 3), paw(32, 46.500, 0.29, WHITE)),
     'SeedBowl': bowl(FERN, FERN_DARK, path('M11 35c1-7 8-13 21-13s20 6 21 13Z', HONEY) + path('M22 30c0-3 1.500-5 3-6 1.500 1 3 3 3 6ZM35 31c0-3 1.500-5 3-6 1.500 1 3 3 3 6ZM29 26c0-3 1.500-5 3-6 1.500 1 3 3 3 6Z', INK, 1.2),
         path('M27.500 45.500c0-3.500 2-5.500 4.500-6.500 2.500 1 4.500 3 4.500 6.500s-2 5-4.500 5-4.500-1.500-4.500-5Z', WHITE, 0)),

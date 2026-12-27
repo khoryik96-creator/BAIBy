@@ -42,6 +42,8 @@ namespace BAIby.Simulation.Pets
         public int Milestones { get; }
         // A dog's familiarity with fetch, which teaches its tricks (DogTricks); 0 for every other species.
         public int Tricks { get; }
+        // What a cat or dog had for its last meal by hand: better food keeps it full for longer (PetFoods).
+        public PetFood Food { get; }
 
         public Species Species => Appearance.Species;
         // The milestone that went shy in a setback, if any.
@@ -106,7 +108,7 @@ namespace BAIby.Simulation.Pets
         public static PetState Restore(PetCatalog catalog, string name, PetAppearance appearance, DateTimeOffset timeCheckpoint,
             TimeSpan age, IReadOnlyDictionary<PetMeter, double> meters, double bond, double highestBond,
             double liveliness, double boldness, bool isGrown, CareRecord care, DevelopmentRecord development,
-            BondRecord bonding, JournalRecord journal, int milestones, int tricks = 0)
+            BondRecord bonding, JournalRecord journal, int milestones, int tricks = 0, PetFood food = PetFood.Everyday)
         {
             var restored = Restore(catalog, name, appearance, timeCheckpoint, age, meters, bond, highestBond, liveliness,
                 boldness, isGrown);
@@ -135,7 +137,7 @@ namespace BAIby.Simulation.Pets
                 throw new ArgumentException("Only a milestone the pet has reached can go shy.", nameof(development));
 
             return restored.With(care: care, development: development, bonding: bonding, journal: journal,
-                milestones: milestones, tricks: tricks);
+                milestones: milestones, tricks: tricks, food: PetFoods.HasChoice(appearance.Species) ? food : PetFood.Everyday);
         }
 
         internal PetState(string name, PetAppearance appearance, DateTimeOffset timeCheckpoint, TimeSpan age,
@@ -148,9 +150,10 @@ namespace BAIby.Simulation.Pets
         internal PetState(string name, PetAppearance appearance, DateTimeOffset timeCheckpoint, TimeSpan age,
             Dictionary<PetMeter, double> meters, double bond, double highestBond, double liveliness, double boldness, bool isGrown,
             CareRecord care, DevelopmentRecord development, BondRecord bonding, JournalRecord journal, int milestones,
-            int tricks = 0)
+            int tricks = 0, PetFood food = PetFood.Everyday)
         {
             Tricks = tricks;
+            Food = food;
             Name = name;
             Appearance = appearance ?? throw new ArgumentNullException(nameof(appearance));
             TimeCheckpoint = timeCheckpoint;
@@ -173,11 +176,11 @@ namespace BAIby.Simulation.Pets
             Dictionary<PetMeter, double> meters = null, double? bond = null, double? highestBond = null,
             double? liveliness = null, double? boldness = null, bool? isGrown = null, CareRecord care = null,
             DevelopmentRecord development = null, BondRecord bonding = null, JournalRecord journal = null,
-            int? milestones = null, int? tricks = null) =>
+            int? milestones = null, int? tricks = null, PetFood? food = null) =>
             new PetState(Name, Appearance, timeCheckpoint ?? TimeCheckpoint, age ?? Age, meters ?? this.meters,
                 bond ?? Bond, highestBond ?? HighestBond, liveliness ?? Liveliness, boldness ?? Boldness, isGrown ?? IsGrown,
                 care ?? Care, development ?? Development, bonding ?? Bonding, journal ?? Journal, milestones ?? Milestones,
-                tricks ?? Tricks);
+                tricks ?? Tricks, food ?? Food);
 
         // Whether the milestone has been reached (a shy one is still reached), and whether it shows.
         public bool HasReached(MotorSkill skill)
@@ -224,7 +227,7 @@ namespace BAIby.Simulation.Pets
                 return this;
 
             return new PetState(Name, appearance, TimeCheckpoint, Age, meters, Bond, HighestBond, Liveliness, Boldness, IsGrown,
-                Care, Development, Bonding, Journal, Milestones, Tricks);
+                Care, Development, Bonding, Journal, Milestones, Tricks, Food);
         }
 
         // True when every character can be written to an XML save and read back unchanged: no

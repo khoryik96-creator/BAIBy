@@ -73,6 +73,7 @@ namespace BAIby.Presentation
             health.Root.offsetMax = new Vector2(0, 11);
             BuildStarPill(top);
             BuildPawPower(top);
+            BuildCrownChip(top);
         }
 
         // A small berry dot on a control's corner: something waits there.
@@ -245,6 +246,7 @@ namespace BAIby.Presentation
                 return;
 
             PaintPawChip();
+            PaintCrownChip();
             var room = homeChip.gameObject.activeSelf;
             var starsShown = starPill != null && starPill.gameObject.activeSelf;
             var starsWidth = StarPillWidth;
@@ -278,6 +280,12 @@ namespace BAIby.Presentation
                 PlaceInHeader((RectTransform)pawChip.transform, 0, HeaderRow + 20, PawChipWidth, PawChipHeight, false);
                 beside = PawChipWidth + 14;
                 total += 20 + PawChipHeight;
+                // and beside that its crown, or the days to it
+                if (CrownChipShown)
+                {
+                    PlaceInHeader((RectTransform)crownChip.transform, beside, HeaderRow + 20, CrownChipWidth, PawChipHeight, false);
+                    beside += CrownChipWidth + 14;
+                }
             }
 
             if (conditionChip != null && conditionChip.gameObject.activeSelf)

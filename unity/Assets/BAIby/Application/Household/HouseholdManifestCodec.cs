@@ -176,6 +176,15 @@ namespace BAIby.Application
                 root.Add(element);
             }
 
+            if (!manifest.Crowns.IsEmpty)
+                root.Add(new XElement("crowns", new XAttribute("coins", manifest.Crowns.Coins),
+                    manifest.Crowns.Pets.OrderBy(pair => pair.Key).Select(pair => new XElement("pet", new XAttribute("slot", pair.Key),
+                        new XAttribute("points", pair.Value.Points),
+                        pair.Value.Day > 0 ? new XAttribute("day", pair.Value.Day) : null,
+                        pair.Value.Day > 0 ? new XAttribute("worth", pair.Value.DayPoints) : null,
+                        pair.Value.CoinsFrom.HasValue ? new XAttribute("crowned", pair.Value.CoinsFrom.Value) : null,
+                        pair.Value.Seen ? new XAttribute("seen", 1) : null))));
+
             if (manifest.Gate != null)
             {
                 // A shiny visitor is one in the shiny coat; a friend's treats are the ones still to give.
@@ -616,6 +625,21 @@ namespace BAIby.Application
                     Fraction(heartsElement, "hours", out var hours);
                     manifest = manifest.WithHearts(new HeartRecord(OptionalLong(heartsElement, "have") ?? HeartRecord.Welcome,
                         OptionalLong(heartsElement, "filled"), hours, levels, jar, grown));
+                }
+
+                // A pet without an entry starts from the days it has been cared for (HouseholdSession.Crowns).
+                var crownsElement = root.Element("crowns");
+                if (crownsElement != null)
+                {
+                    var crowned = new Dictionary<int, PetCrown>();
+                    foreach (var element in crownsElement.Elements("pet"))
+                    {
+                        if (OptionalInt(element, "slot") is int slot && OptionalInt(element, "points") is int points)
+                            crowned[slot] = new PetCrown(points, OptionalInt(element, "day") ?? 0, OptionalInt(element, "worth") ?? 0,
+                                OptionalLong(element, "crowned"), OptionalInt(element, "seen") == 1);
+                    }
+
+                    manifest = manifest.WithCrowns(new CrownRecord(OptionalInt(crownsElement, "coins") ?? 0, crowned));
                 }
 
                 // The gate: a visitor or friend of a breed this build doesn't know is dropped, and one without a seed is a new gate.

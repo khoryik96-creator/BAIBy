@@ -206,7 +206,7 @@ namespace BAIby.Presentation
 
             var day = PetCareDays.DayNumber(household.Now);
             var host = HostSlot();
-            if (host < 0 || visitTold == day || road?.Shown == true || unlockCard?.Shown == true || HeartsCardShown)
+            if (host < 0 || visitTold == day || road?.Shown == true || unlockCard?.Shown == true || HeartsCardShown || CrownMomentShown)
                 return;
             visitTold = day;
             ShowTopHint($"{friend.Friend} is at the door!", "House", 10, () =>
