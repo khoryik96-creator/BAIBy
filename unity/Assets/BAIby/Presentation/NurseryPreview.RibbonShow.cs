@@ -206,7 +206,7 @@ namespace BAIby.Presentation
                 {
                     var wait = household.CanPerform(entry.Slot);
                     var place = OurPlace();
-                    detail.text = $"{entry.Name} is {Ordinal(place)} · {(wait == ShowWait.None ? game.ShowEnds() : wait != ShowWait.Tomorrow ? "not today" : household.ShowToday.Day == RibbonShow.Days - 1 ? "ribbons tomorrow" : "again tomorrow")}";
+                    detail.text = $"{entry.Name} is {Ordinal(place)} · {(wait == ShowWait.None ? game.ShowEnds() : wait == ShowWait.Out ? "out for now" : wait == ShowWait.Resting ? "resting" : wait == ShowWait.Poorly ? "poorly today" : household.ShowToday.Day == RibbonShow.Days - 1 ? "ribbons tomorrow" : "again tomorrow")}";
                     action = wait == ShowWait.None ? "Perform" : null;
                     SetArt(picture, RibbonArt(RibbonShow.RibbonFor(place)));
                 }
@@ -319,6 +319,7 @@ namespace BAIby.Presentation
             private IReadOnlyList<ShowPlace> board;
             private int turn, marks, move = -1;
             private (int Week, int Day) shownOn;
+            private ShowWait shownWait;
             private bool caught, moving;
             private float clock, moveAt = -10, shoutAt = -10, pointsAt = -10;
             private ShowTurn scored;
@@ -528,6 +529,7 @@ namespace BAIby.Presentation
                 }
 
                 var wait = household.CanPerform(chosen);
+                shownWait = wait;
                 var action = mode == Mode.Stage ? null : over ? "Take the ribbon" : wait != ShowWait.None ? null : choosing ? $"Send {household.ShowPetOf(chosen).Name}" : "Perform";
                 go.gameObject.SetActive(action != null);
                 goLabel.text = action ?? string.Empty;
@@ -792,8 +794,8 @@ namespace BAIby.Presentation
                 if (!Root.activeInHierarchy)
                     return;
                 page.Tick();
-                // Midnight came while it was open.
-                if (mode != Mode.Stage && shownOn != game.household.ShowToday)
+                // Midnight came while it was open, or its pet came home.
+                if (mode != Mode.Stage && (shownOn != game.household.ShowToday || shownWait != game.household.CanPerform(chosen)))
                     Show(false);
 
                 var t = (time - moveAt) / 0.75f;

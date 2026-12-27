@@ -245,6 +245,18 @@ static class FameChecks
         home.SayGoodbye(pip);
         Ensure(home.ShowEntry == null && Open(store, () => now).CanPerform(nut) == ShowWait.None, "when its pet moves out another can enter");
         home.Perform(nut, 3);
+
+        // A pet that is out can't be on stage; the others wait their turn, and it goes on when it is back.
+        var trips = new MemoryHouseholdStore();
+        var out1 = Open(trips, () => now);
+        var max = out1.AdoptPet("Max", Ginger).Slot;
+        out1 = With(trips, () => now, m => m.WithFame(new FameRecord(m.Fame.Best, 1)).WithHomeBuilt(8));
+        out1.Perform(max, 3);
+        now = now.AddDays(1);
+        Ensure(out1.PackTrip(max, TripSnack.Apple, TripToy.Ball) != null && out1.CanPerform(max) == ShowWait.Out && !out1.ShowCalls && out1.Perform(max, 6) == null, "not while it is out");
+        now = now.AddHours(8);
+        out1.SettleTrip();
+        Ensure(out1.CanPerform(max) == ShowWait.None && out1.ShowCalls && out1.Perform(max, 6) != null, "but when it is back");
         now = now.AddDays(7);
         home.SayGoodbye(nut);
         Ensure(home.ShowIsOver && home.ShowOpen && Open(store, () => now).TakeRibbon().Entry.Name == "Nut", "a ribbon that was won stays");
