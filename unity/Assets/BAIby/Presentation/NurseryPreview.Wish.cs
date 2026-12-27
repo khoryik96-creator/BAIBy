@@ -161,8 +161,7 @@ namespace BAIby.Presentation
 
         private void RefreshWishHome()
         {
-            // A room or the adoption it was opened from needs a way back; the menu leads everywhere else.
-            var canClose = wishFromAdoption || wishReturn != HouseholdView.Home;
+            var canClose = wishFromAdoption || NeedsClose(wishReturn);
             wishHome.Show(household.Progress.Stars, household.Wish, household.FreeWishes, wishChancesShown, canClose);
             UpdateMenuDots();
         }

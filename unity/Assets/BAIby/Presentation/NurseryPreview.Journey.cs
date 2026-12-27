@@ -41,9 +41,6 @@ namespace BAIby.Presentation
             // Straight to what is waiting: a badge to claim first, else a room to build.
             journeyPanel.ShowPage(page >= 0 ? page : Journey.Claimable(household.Journey) == 0 && household.HomeBuildable.HasValue ? 3 : 0);
             ShowBadges();
-            // The dream home opens on what to do next for the room being worked toward.
-            var aim = GoalTarget(household.HomeBuilt, household.GoalsMet);
-            dreamHomePage.Tip.text = aim.HasValue ? AreaTip(aim.Value.Area, household.HomeBuilt, household.GoalsMet) : "";
             ShowDreamHome();
             ShowShelter();
             album.Show(AlbumPages());
@@ -56,7 +53,7 @@ namespace BAIby.Presentation
         private void ShowBadges()
         {
             journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now), household.Progress.Stars,
-                journeyReturn != HouseholdView.Home);
+                NeedsClose(journeyReturn));
             UpdateMenuDots();
         }
 

@@ -60,6 +60,8 @@ namespace BAIby.Presentation
                 ShowBigHouse();
             else if (back == HouseholdView.Nursery && household?.Active != null)
                 ShowActiveCompanion();
+            else if (household?.Companions.Count == 0)
+                StartAdoption();
             else
                 ShowHome();
         }

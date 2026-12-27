@@ -146,6 +146,8 @@ namespace BAIby.Presentation
                 Sfx("levelup", 0.8f);
                 UpdateStarPill();
                 RefreshHomeProps();
+                // The road may be open over the Journey's House tab.
+                ShowDreamHome();
                 ShowUnlock(built.Value);
             }
             else if (PreviewGoals > 0)

@@ -177,6 +177,7 @@ namespace BAIby.Character
             var part = new Color32[w * h];
             for (var y = 0; y < h - 2; y++)
                 Array.Copy(pixels, (bottom + y0 + y) * width + left + x0, part, (y + 1) * w + 1, w - 2);
+            CatWalk.Colour(part, Entry.Dye);
             var texture = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
                 name = "Big House pose " + frame, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear

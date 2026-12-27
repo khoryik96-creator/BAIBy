@@ -108,6 +108,10 @@ namespace BAIby.Presentation
             }
         }
 
+        // Whether a page has a cross to close it: the menu leads everywhere, but not back to the room the page was opened from,
+        // and there is no menu before anyone lives here (ApplyPages).
+        private bool NeedsClose(HouseholdView back) => back != HouseholdView.Home || household.Companions.Count == 0;
+
         // The room to go back to from a page opened now, also through Today's goals or another page; Home when no room led here.
         private HouseholdView WayBack()
         {

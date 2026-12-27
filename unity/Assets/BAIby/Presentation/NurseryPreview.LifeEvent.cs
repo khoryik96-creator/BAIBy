@@ -36,7 +36,7 @@ namespace BAIby.Presentation
         // Opens today's moment, once per visit day, when nothing else needs saying first (a pet's room or the nursery).
         private bool TryOpenLifeEvent(HouseholdCompanion companion)
         {
-            if (lifeEvent == null || companion == null)
+            if (lifeEvent == null || companion == null || momentsWait)
                 return false;
             if (companion.PetState != null ? !companion.PetSession.HasCare : companion.State == null)
                 return false;

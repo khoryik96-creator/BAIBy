@@ -47,14 +47,14 @@ namespace BAIby.Character
             if (pixels == null || pixels.Length % Channels != 0)
                 throw new ArgumentException("The pixels must be RGBA.", nameof(pixels));
 
-            var blush = PinkFrom(breed);
+            var pinks = PinksOf(breed);
             var shades = new int[256];
             var fur = 0;
             for (var i = 0; i < pixels.Length; i += Channels)
             {
                 double r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
                 var luma = Luma(r, g, b);
-                if (pixels[i + 3] <= 200 || Line(luma) >= 0.2 || Pink(r, g, b, luma, blush) >= 0.3)
+                if (pixels[i + 3] <= 200 || Line(luma) >= 0.2 || Pink(r, g, b, luma, pinks) >= 0.3)
                     continue;
                 shades[(int)(luma * 255)]++;
                 fur++;
@@ -82,7 +82,7 @@ namespace BAIby.Character
             if (width <= 0 || height <= 0 || pixels.Length != width * height * Channels)
                 throw new ArgumentException("The pixels must be width x height RGBA.", nameof(pixels));
 
-            var blush = PinkFrom(breed);
+            var pinks = PinksOf(breed);
             var dyed = (byte[])pixels.Clone();
             for (var y = 0; y < height; y++)
             {
@@ -96,7 +96,7 @@ namespace BAIby.Character
                     if (eyes != null)
                         foreach (var eye in eyes)
                             keep = Math.Max(keep, InEye(eye, x, row));
-                    Dye(ref dyed[i], ref dyed[i + 1], ref dyed[i + 2], colour, light, blush, keep);
+                    Dye(ref dyed[i], ref dyed[i + 1], ref dyed[i + 2], colour, light, pinks, keep);
                 }
             }
 
@@ -106,7 +106,7 @@ namespace BAIby.Character
         // One colour of a drawing's fur in a palette's colour.
         public static (byte R, byte G, byte B) Dyed(byte r, byte g, byte b, PetBreed breed, AppearanceColor colour, double light)
         {
-            Dye(ref r, ref g, ref b, colour, light, PinkFrom(breed), 0);
+            Dye(ref r, ref g, ref b, colour, light, PinksOf(breed), 0);
             return (r, g, b);
         }
 
@@ -121,7 +121,7 @@ namespace BAIby.Character
             if (face.Length != drawing.Length || face.Length != dyed.Length)
                 throw new ArgumentException("A face is its drawing's size.", nameof(face));
 
-            var blush = PinkFrom(breed);
+            var pinks = PinksOf(breed);
             for (var i = 0; i < face.Length; i += Channels)
             {
                 if (face[i] == drawing[i] && face[i + 1] == drawing[i + 1] && face[i + 2] == drawing[i + 2] &&
@@ -131,17 +131,17 @@ namespace BAIby.Character
                         face[i + channel] = dyed[i + channel];
                 }
                 else if (!inEyes)
-                    Dye(ref face[i], ref face[i + 1], ref face[i + 2], colour, light, blush, 0);
+                    Dye(ref face[i], ref face[i + 1], ref face[i + 2], colour, light, pinks, 0);
             }
         }
 
         // One pixel in the palette's colour. keep: how much of its own colour it keeps whatever it is, from 0 to 1.
-        private static void Dye(ref byte red, ref byte green, ref byte blue, AppearanceColor colour, double light, double blush,
+        internal static void Dye(ref byte red, ref byte green, ref byte blue, AppearanceColor colour, double light, in Pinks pinks,
             double keep)
         {
             double r = red, g = green, b = blue;
             var luma = Luma(r, g, b);
-            keep = Math.Max(keep, Math.Max(Line(luma), Pink(r, g, b, luma, blush)));
+            keep = Math.Max(keep, Math.Max(Line(luma), Pink(r, g, b, luma, pinks)));
             if (keep >= 1)
                 return;
             var shade = Math.Min(luma / light, 1);
@@ -170,19 +170,43 @@ namespace BAIby.Character
         // 1 for the drawing's dark lines, down to 0 for fur.
         private static double Line(double luma) => 1 - Step(0.20, 0.34, luma);
 
-        // How red a colour is before it counts as pink. The siamese's ears are a duller pink than any other's.
-        private static double PinkFrom(PetBreed breed) => breed == PetBreed.Siamese ? 0.10 : 0.20;
+        // Which reds of a breed count as pink: from how strong a red, up to how strong, how far it may lean to orange, from where
+        // it is ginger fur, and from how light.
+        internal readonly struct Pinks
+        {
+            public Pinks(double from, double to, double orange, double ginger, double light)
+            {
+                From = from;
+                To = to;
+                Orange = orange;
+                Ginger = ginger;
+                Light = light;
+            }
+
+            public double From { get; }
+            public double To { get; }
+            public double Orange { get; }
+            public double Ginger { get; }
+            public double Light { get; }
+        }
+
+        // The siamese's ears are a duller pink than any other's. The tan fur of the beagle and the dachshund is as strong
+        // a red as their tongues and only more orange, so that alone tells them apart.
+        internal static Pinks PinksOf(PetBreed breed) =>
+            breed == PetBreed.Siamese ? new Pinks(0.10, 0.52, 0.40, 0.56, 0.40)
+            : breed == PetBreed.Beagle || breed == PetBreed.Dachshund ? new Pinks(0.20, 0.72, 0.24, 0.32, 0.24)
+            : new Pinks(0.20, 0.52, 0.40, 0.56, 0.40);
 
         // 1 for the pink parts: a red that leans neither to orange, like ginger fur, nor to a strong red, like a koi's
         // patches.
-        private static double Pink(double r, double g, double b, double luma, double from)
+        private static double Pink(double r, double g, double b, double luma, in Pinks pinks)
         {
             if (r <= g)
                 return 0;
             var strength = (r - g) / r;
             var orange = (g - b) / (r - g);
-            return Step(from, from + 0.10, strength) * (1 - Step(0.52, 0.60, strength)) * (1 - Step(0.40, 0.56, orange)) *
-                Step(0.40, 0.56, luma);
+            return Step(pinks.From, pinks.From + 0.10, strength) * (1 - Step(pinks.To, pinks.To + 0.08, strength)) *
+                (1 - Step(pinks.Orange, pinks.Ginger, orange)) * Step(pinks.Light, pinks.Light + 0.16, luma);
         }
 
         // 1 inside the eye, down to 0 just past its edge.
@@ -193,7 +217,7 @@ namespace BAIby.Character
             return 1 - Step(1.0, 1.12, Math.Sqrt(across * across + down * down));
         }
 
-        private static double Step(double from, double to, double x)
+        internal static double Step(double from, double to, double x)
         {
             var t = Math.Min(Math.Max((x - from) / (to - from), 0), 1);
             return t * t * (3 - 2 * t);

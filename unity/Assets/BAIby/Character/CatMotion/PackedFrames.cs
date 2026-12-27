@@ -77,10 +77,11 @@ namespace BAIby.Character
         }
 
         // Builds a set from its fetched pages and maps (bytes in the catalog's order), checking each against its hash.
-        // `atlases` gives each logical atlas's first frame index and count; `stand`, `seat` are the poses to measure. Hands back null (and logs why) when anything does not add up, so the 1x
-        // sheets can be used instead. A coroutine: it pauses every few frames.
+        // `atlases` gives each logical atlas's first frame index and count; `stand`, `seat` are the poses to measure; `dye` is
+        // a palette coat's, or null. Hands back null (and logs why) when anything does not add up, so the 1x sheets can be used
+        // instead. A coroutine: it pauses every few frames.
         public static IEnumerator Build(PackedEntry entry, byte[][] pages, byte[][] maps, int frameCount,
-            IReadOnlyDictionary<string, (int first, int count)> atlases, int stand, int seat,
+            IReadOnlyDictionary<string, (int first, int count)> atlases, int stand, int seat, SideDye dye,
             Action<PackedFrames> done)
         {
             var built = new PackedFrames(frameCount);
@@ -104,7 +105,7 @@ namespace BAIby.Character
                     continue;
                 try
                 {
-                    built.Unpack(index, cell);
+                    built.Unpack(index, cell, dye);
                 }
                 catch (Exception error)
                 {
@@ -205,8 +206,8 @@ namespace BAIby.Character
             }
         }
 
-        // Puts a frame together, crops it to the drawing and keeps it as a sprite.
-        private void Unpack(int index, Color32[] cell)
+        // Puts a frame together, crops it to the drawing, dyes it if asked to and keeps it as a sprite.
+        private void Unpack(int index, Color32[] cell, SideDye dye)
         {
             Assemble(index, cell);
             int left = Width, right = -1, top = Height, bottom = -1;
@@ -235,6 +236,7 @@ namespace BAIby.Character
             // Texture rows run bottom up.
             for (var row = 0; row < h; row++)
                 Array.Copy(cell, (bottom - row) * Width + left, pixels, row * w, w);
+            CatWalk.Colour(pixels, dye);
             var texture = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
                 name = "HD motion " + index,

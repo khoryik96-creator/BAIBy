@@ -68,7 +68,9 @@ namespace BAIby.Character
         private Texture2D decoder;
         private PetComposer composer;
         // How light each dyed breed's fur is (PaletteDye.FurLight).
-        private readonly Dictionary<PetBreed, double> furLight = new Dictionary<PetBreed, double>();
+        private static readonly Dictionary<PetBreed, double> furLight = new Dictionary<PetBreed, double>();
+        // The dyes of the palette coats seen in side view, each with the colours it has mixed so far.
+        private static readonly Dictionary<(PetBreed, PetCoat), SideDye> sideDyes = new Dictionary<(PetBreed, PetCoat), SideDye>();
         private string artFolder;
         private readonly Dictionary<string, bool> drawnArt = new Dictionary<string, bool>();
         private Look look;
@@ -746,7 +748,7 @@ namespace BAIby.Character
                     arrived = Time.unscaledTime;
                 // New clothes or a trim while it is up for a trick: it stays up.
                 restBlend = resting && Time.unscaledTime >= wokenUntil ? 1 : 0;
-                catWalk?.Want(next.Species, next.Breed, next.Coat, next.Stage, next.Fur);
+                catWalk?.Want(MotionOf(next, next.Stage, next.Fur));
                 reactionPictures?.Want(CatReactionPack.Has(next.Breed) ? CatReactionPack.FileOf(next.Breed, next.Fur) : null);
                 side = 0;
             }
@@ -1177,9 +1179,10 @@ namespace BAIby.Character
                 if (look.IsDyed)
                 {
                     var colour = PetPalette.FallbackCoat(look.Coat);
+                    var light = FurLight(look);
                     dye = tint =>
                     {
-                        var (r, g, b) = PaletteDye.Dyed(tint.R, tint.G, tint.B, look.Breed, colour, furLight[look.Breed]);
+                        var (r, g, b) = PaletteDye.Dyed(tint.R, tint.G, tint.B, look.Breed, colour, light);
                         return new Tint(r, g, b, tint.A);
                     };
                 }
@@ -1350,10 +1353,17 @@ namespace BAIby.Character
         internal CatWalk Motion => catWalk;
 
         internal static CatWalk.Entry MotionOf(PetAppearance appearance, PetCatalog catalog, PetStage stage,
-            CoatState fur = CoatState.Neat)
+            CoatState fur = CoatState.Neat) => MotionOf(Look.Of(appearance, catalog, stage), stage, fur);
+
+        // A palette coat has the drawings of the coat its dye goes over, dyed like the portrait.
+        private static CatWalk.Entry MotionOf(Look key, PetStage stage, CoatState fur)
         {
-            var key = Look.Of(appearance, catalog, stage);
-            return CatWalk.EntryOf(key.Species, key.Breed, key.Coat, stage, fur);
+            var entry = CatWalk.EntryOf(key.Species, key.Breed, key.DrawnCoat, stage, fur);
+            if (entry == null || !key.IsDyed)
+                return entry;
+            if (!sideDyes.TryGetValue((key.Breed, key.Coat), out var dye))
+                sideDyes[(key.Breed, key.Coat)] = dye = new SideDye(key.Breed, key.Coat, FurLight(key));
+            return entry.Dyed(dye);
         }
 
         // The tank's castle, for the card that puts it there; null outside a fish's room.
@@ -1665,7 +1675,7 @@ namespace BAIby.Character
                 }
 
                 if (key.IsDyed)
-                    pixels = Dyed(pixels, faces, wanted, key, layout, pose, width, height);
+                    pixels = Dyed(pixels, faces, wanted, key, pose, width, height);
                 // A mouth to match each feeling that is not a happy one (the pose is drawn smiling).
                 if (faces != null && MouthOf(key, pose) is PetMouths.Spot mouth)
                     PaintMouths(pixels, faces, wanted, width, height, key.Species.ToString(), mouth, EyesOf(key, pose));
@@ -1795,17 +1805,20 @@ namespace BAIby.Character
             return sprite;
         }
 
-        // A pose in its palette's colour (PaletteDye), and its faces with it.
-        private byte[] Dyed(byte[] pixels, byte[][] faces, PetEyes.Face[] shown, Look key, PetLayout layout, string pose, int width, int height)
+        // How light the fur of a dyed look's drawings is, measured on one of them the first time the breed is dyed.
+        private static double FurLight(Look key)
         {
             if (!furLight.TryGetValue(key.Breed, out var light))
-            {
-                layout.TryGetPoseSize(layout.ShownPose(key.Breed, "YoungAwake"), out var w, out var h);
-                light = PaletteDye.FurLight(LoadArt(DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, "YoungAwake"), w, h),
+                furLight[key.Breed] = light = PaletteDye.FurLight(
+                    TripArt.Read(DrawnPetArt.Root + DrawnPetArt.PosePath(key.Species, key.Breed, key.DrawnCoat, "YoungAwake")).Pixels,
                     key.Breed);
-                furLight[key.Breed] = light;
-            }
+            return light;
+        }
 
+        // A pose in its palette's colour (PaletteDye), and its faces with it.
+        private static byte[] Dyed(byte[] pixels, byte[][] faces, PetEyes.Face[] shown, Look key, string pose, int width, int height)
+        {
+            var light = FurLight(key);
             // For a fish the middle of its one eye stands in.
             var eyes = EyesOf(key, pose) ?? FishEye(key, pose, 3);
             var colour = PetPalette.FallbackCoat(key.Coat);
