@@ -86,6 +86,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Shop: return shopPanel.Feedback;
                 case HouseholdView.Wish:
                     return wishMode == WishMode.Shortlist ? wishPicker.Feedback
+                        : wishMode == WishMode.Sparkles ? wishSparkles.Feedback
                         : wishMode == WishMode.Reveal ? wishReveal.Line : wishHome.Feedback;
                 case HouseholdView.Trip: return TripFeedback();
                 case HouseholdView.Friends: return friendsPage.Feedback;

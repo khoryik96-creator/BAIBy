@@ -7,7 +7,7 @@
 - **Choose five**, the welcome shortlist: five places to fill on top, then the pets by tier, each tier with its stars and
   colour (Rare blue, Exotic purple, Super premium gold). A pick says its chance.
 - **Pet Wish**, a page on the main menu: the wish list in a picture, **1 wish** and **10 wishes** with their prices, a bar
-  for each guarantee, and **How wishes work**, which opens the chances, the rules and the Paw sparkles.
+  for each guarantee, **Paw sparkles**, where they are spent, and **How wishes work**, which opens the chances and the rules.
 - **The reveal**, full screen in the tier's colour: a capsule shakes and opens on the pet's card. **Bring home** leads
   through the adoption page in its unlocked coats. Ten wishes end on one page with all ten.
 
@@ -184,7 +184,9 @@ Each breed's coats are its skins: the first is the basic coat, and the rest are 
   start then has a path forward that comes from care.
 - **Once every skin is unlocked**, a duplicate becomes 10 **Paw sparkles**. 100 sparkles buy any Rare, 250 any
   Exotic and 600 a Super premium, or the next skin of an owned pet for half its pet price (50, 125 or 300). Then no pull is ever wasted, and a favourite pet
-  can always be reached through play.
+  can always be reached through play. They are spent on their own page, behind the wish page's **Paw sparkles** row
+  (`NurseryPreview.WishSparkles.cs`): every pet with its price, or the next coat of one the household has. A bought skin leaves the
+  repeats already found counting toward the one after it, and no guarantee moves.
 - Breeds with one coat (Russian Blue, Dalmatian) need new coats drawn before their skins work. Until then their
   duplicates go straight to sparkles.
 

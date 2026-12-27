@@ -290,38 +290,34 @@ namespace BAIby.Simulation.Pets
 
         public static int SparklesForSkin(WishTier tier) => SparklesForPet(tier) / 2;
 
-        // Buys with sparkles: the pet itself when it isn't owned, otherwise its next coat. Null when it can't (not a Wish
-        // breed, every coat owned, or too few sparkles); otherwise the new record and what it bought.
+        // What sparkles buy of a breed and for how many: the pet itself when it isn't owned (no coat named), otherwise its next
+        // coat. Null when every coat is owned, or it isn't a Wish breed.
+        public static (int Price, PetCoat? Coat)? Offer(WishRecord record, BreedDefinition breed)
+        {
+            if (!(TierOf(breed.Breed) is WishTier tier))
+                return null;
+            var copies = record.CopiesOf(breed.Breed);
+            if (copies == 0)
+                return (SparklesForPet(tier), null);
+            var skins = SkinsUnlocked(copies, breed.Coats.Count);
+            return skins >= breed.Coats.Count ? ((int, PetCoat?)?)null : (SparklesForSkin(tier), breed.Coats[skins]);
+        }
+
+        // Buys that with sparkles. Null when it can't (nothing to buy, or too few sparkles); otherwise the new record and what
+        // it bought. A coat leaves the repeats already found counting toward the one after it.
         public static (WishRecord Record, WishResult Result)? Exchange(WishRecord record, PetCatalog catalog, PetBreed breed)
         {
             if (record == null)
                 throw new ArgumentNullException(nameof(record));
             var definition = Pool(catalog).FirstOrDefault(b => b.Breed == breed);
-            if (definition == null)
+            if (definition == null || !(Offer(record, definition) is (int price, var coat)) || record.Sparkles < price)
                 return null;
-            var tier = TierOf(breed).Value;
-            var copies = record.CopiesOf(breed);
-            if (copies == 0)
+            var copies = new SortedDictionary<PetBreed, int>(record.Copies.ToDictionary(p => p.Key, p => p.Value))
             {
-                var price = SparklesForPet(tier);
-                if (record.Sparkles < price)
-                    return null;
-                return (record.With(copies: record.WithCopy(breed), sparkles: record.Sparkles - price),
-                    new WishResult(breed, tier, true, null, -price));
-            }
-
-            var skins = SkinsUnlocked(copies, definition.Coats.Count);
-            if (skins >= definition.Coats.Count)
-                return null;
-            var skinPrice = SparklesForSkin(tier);
-            if (record.Sparkles < skinPrice)
-                return null;
-            var raised = new SortedDictionary<PetBreed, int>(record.Copies.ToDictionary(p => p.Key, p => p.Value))
-            {
-                [breed] = 1 + skins * CopiesPerSkin,
+                [breed] = coat.HasValue ? record.CopiesOf(breed) + CopiesPerSkin : 1,
             };
-            return (record.With(copies: raised, sparkles: record.Sparkles - skinPrice),
-                new WishResult(breed, tier, false, definition.Coats[skins], -skinPrice));
+            return (record.With(copies: copies, sparkles: record.Sparkles - price),
+                new WishResult(breed, TierOf(breed).Value, !coat.HasValue, coat, -price));
         }
 
         private static ulong Mix(ulong seed, int salt)

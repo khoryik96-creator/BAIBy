@@ -18,45 +18,11 @@ namespace BAIby.Presentation
         // A volunteer visit is under way in the rescue view (its end button records the visit instead of adopting).
         private bool volunteering;
 
-        // The pet staying at the rescue now: the same one until it finds a family.
-        private RescueCandidate ShelterGuest()
-        {
-            var helped = household.Shelter.Helped;
-            var species = Shelter.GuestSpecies(helped);
-            var adoptable = new List<BreedDefinition>();
-            foreach (var breed in household.PetCatalog.BreedsOf(species))
-            {
-                if (household.CanAdoptBreed(breed.Breed))
-                    adoptable.Add(breed);
-            }
-
-            // A visit adopts nothing, so with no breed of this species open yet any breed on offer can stay at the rescue
-            // (otherwise the rescue would stay empty for good).
-            if (adoptable.Count == 0)
-                foreach (var breed in household.PetCatalog.BreedsOf(species))
-                    if (breed.AvailableNow)
-                        adoptable.Add(breed);
-
-            // Never a name one of the household's own companions has.
-            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var companion in household.Companions)
-                taken.Add(companion.Name ?? string.Empty);
-            var guests = Rescue.CandidatesFor(species, adoptable, Shelter.GuestSeed(helped));
-            foreach (var guest in guests)
-                if (!taken.Contains(guest.Name))
-                    return guest;
-            for (var extra = 1; extra < 8; extra++)
-                foreach (var guest in Rescue.CandidatesFor(species, adoptable, Shelter.GuestSeed(helped) + extra * 104729L))
-                    if (!taken.Contains(guest.Name))
-                        return guest;
-            return guests.Count > 0 ? guests[0] : null;
-        }
-
         private void ShowShelter()
         {
             if (shelterPage == null || household == null)
                 return;
-            var guest = ShelterGuest();
+            var guest = household.ShelterGuest();
             Sprite Photo(PetBreed breed, PetCoat coat) =>
                 petStage.PortraitFor(new PetAppearance(breed, coat, null, PetAccessory.None, Outfit.Sage), household.PetCatalog, PetStage.Young);
             shelterPage.Show(household.Shelter, guest, household.CanVisitShelter, guest == null ? null : BreedLabel(guest.Breed), Photo);
@@ -64,7 +30,7 @@ namespace BAIby.Presentation
 
         private void StartShelterVisit()
         {
-            var guest = ShelterGuest();
+            var guest = household.ShelterGuest();
             if (guest == null || !household.CanVisitShelter)
                 return;
             volunteering = true;
@@ -98,7 +64,7 @@ namespace BAIby.Presentation
             var (hearts, art) = (0, "Heart");
             try
             {
-                var (result, earned, stars) = household.VisitShelter(new ShelterPhoto(guest.Breed, guest.Coat, guest.Name));
+                var (result, earned, stars) = household.VisitShelter(guest);
                 if (result == VisitResult.FoundFamily)
                 {
                     hearts = 10;

@@ -7,8 +7,9 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Pet Wish's three pages (NurseryPreview.Wish.cs drives them): the wish page with the pets wished for, the page where
-    // a household chooses its first five, and the reveal over sunrays. A pet's tier is always its stars and one colour: one
+    // Pet Wish's pages (NurseryPreview.Wish.cs drives them): the wish page with the pets wished for, the page where a
+    // household chooses its first five, and the reveal over sunrays; Paw sparkles are spent on a page of their own
+    // (NurseryPreview.WishSparkles.cs). A pet's tier is always its stars and one colour: one
     // star and blue for Rare, two and purple for Exotic, three and gold for Super premium.
     public sealed partial class NurseryPreview
     {
@@ -83,9 +84,10 @@ namespace BAIby.Presentation
             private const float ButtonHeight = 148;
             private const float SureTop = ButtonsTop + ButtonHeight + 34;
             private const float SureHeight = 178;
-            private const float HowTop = SureTop + SureHeight + 24;
+            private const float SparklesTop = SureTop + SureHeight + 24;
+            private const float HowTop = SparklesTop + ListRow.Step;
             private const float ChancesTop = HowTop + ListRow.Step + 4;
-            private const float ChancesHeight = 744;
+            private const float ChancesHeight = 724;
             private const int Pets = PetWish.ShortlistSize;
             // Where a group of one, two or more pets stands across the picture, and who takes which place, the rarest first.
             private static readonly float[][] Across =
@@ -113,12 +115,12 @@ namespace BAIby.Presentation
             private readonly Image exoticFill;
             private readonly ListRow how;
             private readonly GameObject chances;
-            private readonly PriceTag sparkles;
+            private readonly ListRow sparkles;
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
 
-            public WishHome(Page page, Action close, Action goals, Action<bool> pull, Action toggleChances)
+            public WishHome(Page page, Action close, Action goals, Action<bool> pull, Action spendSparkles, Action toggleChances)
             {
                 this.page = page;
                 head = new PageHead("Wish Heading", page.Header, "Wish back", close, goals);
@@ -153,10 +155,11 @@ namespace BAIby.Presentation
                 (superLine, superFill) = Sure(sure, "Super Within", WishTier.SuperPremium, 14);
                 (exoticLine, exoticFill) = Sure(sure, "Exotic Within", WishTier.Exotic, 92);
 
+                sparkles = new ListRow("Paw Sparkles", content, "Paw", "Paw sparkles", "", spendSparkles);
+                sparkles.Place(SparklesTop);
                 how = new ListRow("Wish chances", content, "WishCapsule", "How wishes work", "The chances, and what repeats bring", toggleChances);
                 how.Place(HowTop);
                 chances = Chances(content);
-                sparkles = new PriceTag("Paw Sparkles", chances.transform, new Vector2(0.5f, 0), new Vector2(0, 46));
             }
 
             private static Button WishButton(string objectName, RectTransform content, string label, int column, Action wish)
@@ -206,11 +209,11 @@ namespace BAIby.Presentation
                     $"Every {PetWish.ExoticEvery}th wish is Exotic or better. After {PetWish.SoftPityFrom - 1} wishes without a Super premium, its " +
                     $"chance grows by {PetWish.SoftPityStep * 100 / PetWish.Scale}% a wish, and the {PetWish.HardPity}th is always one.\n\n" +
                     $"Every {PetWish.CopiesPerSkin} repeats of a pet unlock its next coat. Once it has them all, a repeat gives " +
-                    $"{PetWish.SparklesPerSpare} Paw sparkles.\n\n" +
+                    $"{PetWish.SparklesPerSpare} Paw sparkles, which bring exactly the pet or coat you choose.\n\n" +
                     $"One wish a day is free, and up to {PetWish.FreeWishBank} wait for you if you miss a day.",
                     25, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(rules, 20, 25);
-                PlaceFromTop(rules.rectTransform, 0, 1, 214, ChancesHeight - 92, 30, 30);
+                PlaceFromTop(rules.rectTransform, 0, 1, 214, ChancesHeight - 26, 30, 30);
                 return card.gameObject;
             }
 
@@ -246,7 +249,8 @@ namespace BAIby.Presentation
                 }
             }
 
-            public void Show(int stars, WishRecord record, int free, bool showChances, bool canClose)
+            // enough: whether the sparkles can bring something now.
+            public void Show(int stars, WishRecord record, int free, bool enough, bool showChances, bool canClose)
             {
                 head.Show(stars, canClose);
                 var canOne = free > 0 || stars >= PetWish.StarsPerPull;
@@ -270,8 +274,143 @@ namespace BAIby.Presentation
                     page.GlideTo(HowTop - 12);
                 chances.SetActive(showChances);
                 how.SetOpen(showChances);
-                sparkles.Show("Paw", $"{record.Sparkles} Paw sparkles", Paper);
+                sparkles.Show("Paw sparkles", enough ? $"You have {record.Sparkles}: choose a pet or a coat!"
+                    : record.Sparkles > 0 ? $"{record.Sparkles} saved for a pet you choose" : "Save them for a pet you choose");
+                sparkles.Button.image.color = enough ? Butter : Paper;
                 page.SetHeight(showChances ? ChancesTop + ChancesHeight + 16 : HowTop + ListRow.Step);
+            }
+        }
+
+        // The Wish pets by tier on cards to tap, four across: a line per tier with its stars, its name and a few words.
+        private sealed class WishCards
+        {
+            private const int Columns = 4;
+            private const int Most = 24;
+            private const float Height = 226;
+            private const float PriceHeight = 56;
+            private const float SectionHeight = 66;
+            private static readonly WishTier[] Tiers = { WishTier.SuperPremium, WishTier.Exotic, WishTier.Rare };
+
+            private readonly Card[] cards = new Card[Most];
+            private readonly RectTransform[] sections = new RectTransform[Tiers.Length];
+            private readonly float height;
+
+            public sealed class Card
+            {
+                private readonly Image picture;
+                private readonly Text name;
+                private readonly Image chosen;
+
+                public Button Button { get; }
+                // On the card's foot, for cards with a price.
+                public PriceTag Price { get; }
+                public PetBreed Breed { get; set; }
+
+                public Card(string objectName, RectTransform content, bool priced, Action<PetBreed> tap)
+                {
+                    Button = ActionButton(objectName, content, 0, 1, 0, 0, () => tap(Breed), Paper, Ink);
+                    SoftShapes.Radius(Button.image, Px(18));
+                    picture = Surface(Box("Picture", Button.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Color.white);
+                    name = Button.GetComponentInChildren<Text>();
+                    FitText(name, 19, 25);
+                    PlaceFromTop(name.rectTransform, 0, 1, 158, 220, 6, 6);
+                    chosen = ChosenMark("Picked", Button.transform, 46);
+                    Place(chosen.rectTransform, Vector2.one, new Vector2(10, 10), new Vector2(46, 46));
+                    if (priced)
+                        Price = new PriceTag("Price", Button.transform, new Vector2(0.5f, 0), new Vector2(0, 36));
+                }
+
+                public void Show(PetPicture pet, string words, Color ground, bool isChosen)
+                {
+                    pet.Stand(picture, new Vector2(0, Price == null ? 68 : 68 + PriceHeight), 134, 142);
+                    name.text = words;
+                    Button.image.color = ground;
+                    chosen.gameObject.SetActive(isChosen);
+                }
+            }
+
+            public WishCards(string objectName, RectTransform content, Func<WishTier, string> words, Action<PetBreed> tap, bool priced = false)
+            {
+                height = priced ? Height + PriceHeight : Height;
+                for (var t = 0; t < Tiers.Length; t++)
+                {
+                    sections[t] = Box(TierName(Tiers[t]) + " Section", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    new TierMark("Tier", sections[t], new Vector2(0, 0.5f), new Vector2(0, 0), 52).Show(Tiers[t], TierName(Tiers[t]), TierTint(Tiers[t]), Ink);
+                    Label("Tier words", sections[t], words(Tiers[t]), 28, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one,
+                        new Vector2(-6, 0), FontStyle.Bold);
+                }
+
+                for (var i = 0; i < Most; i++)
+                    cards[i] = new Card(objectName + " " + i, content, priced, tap);
+            }
+
+            // Lays the pets out from the top, filling each card, and says how tall they stand.
+            public float Show(IReadOnlyList<BreedDefinition> pool, Action<Card, WishTier> fill)
+            {
+                float top = 6;
+                var used = 0;
+                for (var t = 0; t < Tiers.Length; t++)
+                {
+                    PlaceFromTop(sections[t], 0, 1, top, top + SectionHeight - 10);
+                    top += SectionHeight;
+                    var column = 0;
+                    foreach (var definition in pool)
+                    {
+                        if ((PetWish.TierOf(definition.Breed) ?? WishTier.Rare) != Tiers[t] || used >= Most)
+                            continue;
+                        if (column == Columns)
+                        {
+                            column = 0;
+                            top += height + 20;
+                        }
+
+                        var card = cards[used++];
+                        card.Breed = definition.Breed;
+                        card.Button.gameObject.SetActive(true);
+                        PlaceFromTop((RectTransform)card.Button.transform, column / (float)Columns, (column + 1f) / Columns, top, top + height,
+                            column == 0 ? 0 : 7, column == Columns - 1 ? 0 : 7);
+                        fill(card, Tiers[t]);
+                        column++;
+                    }
+
+                    top += height + 32;
+                }
+
+                for (; used < Most; used++)
+                    cards[used].Button.gameObject.SetActive(false);
+                return top;
+            }
+        }
+
+        // The foot of a page whose button stays put while the pets scroll away under it.
+        private sealed class WishFoot
+        {
+            private const float Height = 184;
+
+            private readonly Page page;
+            private readonly RectTransform ground;
+            private bool raised;
+
+            public RectTransform Root { get; }
+
+            public WishFoot(string objectName, Page page)
+            {
+                this.page = page;
+                page.SetFoot(Height);
+                Root = Box(objectName, page.Root.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-StackWidth / 2, 0),
+                    new Vector2(StackWidth / 2, Height - 20));
+                Root.SetSiblingIndex(Root.GetSiblingIndex() - 1); // under the page's note
+                ground = Box("Foot Ground", Root, Vector2.zero, new Vector2(1, 0.8f), new Vector2(-1200, -800), new Vector2(1200, 0));
+                Surface(ground, Cream);
+            }
+
+            // While there is a note over the button, the pets go under both and don't show between them.
+            public void Tick()
+            {
+                if (raised == page.NoteShows)
+                    return;
+                raised = page.NoteShows;
+                ground.offsetMax = new Vector2(1200, raised ? 80 : 0);
             }
         }
 
@@ -281,23 +420,15 @@ namespace BAIby.Presentation
             private const float SlotTop = PageHead.Top + StarChip.Size + 72;
             private const float SlotSize = 118;
             public const float HeaderHeight = SlotTop + SlotSize + 26;
-            private const float Foot = 184;
-            private const int Columns = 4;
-            private const int MaxCards = 24;
-            private const float CardHeight = 226;
-            private const float SectionHeight = 66;
-            private static readonly WishTier[] Tiers = { WishTier.SuperPremium, WishTier.Exotic, WishTier.Rare };
             private static readonly WishTier[] Slots = { WishTier.SuperPremium, WishTier.Exotic, WishTier.Rare, WishTier.Rare, WishTier.Rare };
 
             private readonly Page page;
             private readonly Slot[] slots = new Slot[Slots.Length];
-            private readonly Card[] cards = new Card[MaxCards];
-            private readonly RectTransform[] sections = new RectTransform[Tiers.Length];
+            private readonly WishCards cards;
+            private readonly WishFoot foot;
             private readonly Button makeWish;
             private readonly Text makeWishLabel;
             private readonly Button freeInstead;
-            private readonly RectTransform footGround;
-            private bool footRaised;
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
@@ -311,19 +442,9 @@ namespace BAIby.Presentation
                 public PetBreed? Breed;
             }
 
-            private sealed class Card
-            {
-                public Button Button;
-                public Image Picture;
-                public Text Name;
-                public Image Chosen;
-                public PetBreed Breed;
-            }
-
             public WishPicker(Page page, Action back, Action<PetBreed> toggle, Action wish, Action free)
             {
                 this.page = page;
-                page.SetFoot(Foot);
                 var header = page.Header;
                 var title = Label("Shortlist Heading", header, "Choose five", 55, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero,
                     FontStyle.Bold);
@@ -368,38 +489,12 @@ namespace BAIby.Presentation
                     });
                 }
 
-                for (var t = 0; t < Tiers.Length; t++)
-                {
-                    sections[t] = Box(TierName(Tiers[t]) + " Section", page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    new TierMark("Tier", sections[t], new Vector2(0, 0.5f), new Vector2(0, 0), 52).Show(Tiers[t], TierName(Tiers[t]), TierTint(Tiers[t]), Ink);
-                    Label("How many", sections[t], Tiers[t] == WishTier.Rare ? "Pick 3" : "Pick 1", 28, Secondary, TextAnchor.MiddleRight, Vector2.zero,
-                        Vector2.one, new Vector2(-6, 0), FontStyle.Bold);
-                }
-
-                for (var i = 0; i < MaxCards; i++)
-                {
-                    var card = cards[i] = new Card();
-                    card.Button = ActionButton("Wish card " + i, page.Content, 0, 1, 0, 0, () => toggle(card.Breed), Paper, Ink);
-                    SoftShapes.Radius(card.Button.image, Px(18));
-                    card.Picture = Surface(Box("Picture", card.Button.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero),
-                        Color.white);
-                    card.Name = card.Button.GetComponentInChildren<Text>();
-                    FitText(card.Name, 19, 25);
-                    PlaceFromTop(card.Name.rectTransform, 0, 1, 158, 220, 6, 6);
-                    card.Chosen = ChosenMark("Picked", card.Button.transform, 46);
-                    Place(card.Chosen.rectTransform, Vector2.one, new Vector2(10, 10), new Vector2(46, 46));
-                }
-
-                // The button stays put while the pets scroll away under it.
-                var foot = Box("Shortlist Foot", page.Root.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-StackWidth / 2, 0),
-                    new Vector2(StackWidth / 2, Foot - 20));
-                foot.SetSiblingIndex(foot.GetSiblingIndex() - 1); // under the page's note
-                footGround = Box("Foot Ground", foot, Vector2.zero, new Vector2(1, 0.8f), new Vector2(-1200, -800), new Vector2(1200, 0));
-                Surface(footGround, Cream);
-                makeWish = ActionButton("Make my wish", foot, 0, 1, 0, 0, wish, Honey, Ink);
+                cards = new WishCards("Wish card", page.Content, tier => tier == WishTier.Rare ? "Pick 3" : "Pick 1", toggle);
+                foot = new WishFoot("Shortlist Foot", page);
+                makeWish = ActionButton("Make my wish", foot.Root, 0, 1, 0, 0, wish, Honey, Ink);
                 makeWishLabel = makeWish.GetComponentInChildren<Text>();
                 makeWishLabel.fontSize = 38;
-                freeInstead = ActionButton("Wish free pet", foot, 0, 1, 0, 0, free, Color.clear, Secondary);
+                freeInstead = ActionButton("Wish free pet", foot.Root, 0, 1, 0, 0, free, Color.clear, Secondary);
                 var words = freeInstead.GetComponentInChildren<Text>();
                 words.text = "Or adopt a free pet for now";
                 words.fontSize = 28;
@@ -412,11 +507,7 @@ namespace BAIby.Presentation
             public void Tick()
             {
                 page.Tick();
-                if (footRaised == page.NoteShows)
-                    return;
-                // While there is a note over the button, the pets go under both and don't show between them.
-                footRaised = page.NoteShows;
-                footGround.offsetMax = new Vector2(1200, footRaised ? 80 : 0);
+                foot.Tick();
             }
 
             public void Show(IReadOnlyList<BreedDefinition> pool, IReadOnlyList<PetBreed> picked, Func<PetBreed, PetPicture> picture, bool canAdoptFree)
@@ -445,42 +536,11 @@ namespace BAIby.Presentation
                         picture(slot.Breed.Value).Stand(slot.Pet, new Vector2(0, 11), 98, 96);
                 }
 
-                float top = 6;
-                var used = 0;
-                for (var t = 0; t < Tiers.Length; t++)
+                page.SetHeight(cards.Show(pool, (card, tier) =>
                 {
-                    PlaceFromTop(sections[t], 0, 1, top, top + SectionHeight - 10);
-                    top += SectionHeight;
-                    var column = 0;
-                    foreach (var definition in pool)
-                    {
-                        if ((PetWish.TierOf(definition.Breed) ?? WishTier.Rare) != Tiers[t] || used >= MaxCards)
-                            continue;
-                        if (column == Columns)
-                        {
-                            column = 0;
-                            top += CardHeight + 20;
-                        }
-
-                        var card = cards[used++];
-                        var chosen = Contains(picked, definition.Breed);
-                        card.Breed = definition.Breed;
-                        card.Button.gameObject.SetActive(true);
-                        PlaceFromTop((RectTransform)card.Button.transform, column / (float)Columns, (column + 1f) / Columns, top, top + CardHeight,
-                            column == 0 ? 0 : 7, column == Columns - 1 ? 0 : 7);
-                        picture(definition.Breed).Stand(card.Picture, new Vector2(0, 68), 134, 142);
-                        card.Name.text = BreedName(definition.Breed);
-                        card.Button.image.color = chosen ? TierColour(Tiers[t]) : Paper;
-                        card.Chosen.gameObject.SetActive(chosen);
-                        column++;
-                    }
-
-                    top += CardHeight + 32;
-                }
-
-                for (; used < MaxCards; used++)
-                    cards[used].Button.gameObject.SetActive(false);
-                page.SetHeight(top);
+                    var chosen = Contains(picked, card.Breed);
+                    card.Show(picture(card.Breed), BreedName(card.Breed), chosen ? TierColour(tier) : Paper, chosen);
+                }));
 
                 var left = PetWish.ShortlistSize - picked.Count;
                 makeWishLabel.text = left > 0 ? $"{left} more to choose" : "Make my wish!";
@@ -620,6 +680,7 @@ namespace BAIby.Presentation
             private IReadOnlyList<WishResult> found = Array.Empty<WishResult>();
             private Func<WishResult, PetPicture> picture;
             private bool welcome;
+            private bool bought;
             private readonly bool[] opened = new bool[Most];
             private int current;
             private bool canBring;
@@ -773,9 +834,10 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Begin(IReadOnlyList<WishResult> results, Func<WishResult, PetPicture> pictureOf, bool isWelcome)
+            // isBought: chosen with Paw sparkles instead of found by a wish.
+            public void Begin(IReadOnlyList<WishResult> results, Func<WishResult, PetPicture> pictureOf, bool isWelcome, bool isBought)
             {
-                (found, picture, welcome) = (results, pictureOf, isWelcome);
+                (found, picture, welcome, bought) = (results, pictureOf, isWelcome, isBought);
                 Array.Clear(opened, 0, opened.Length);
                 summary = false;
                 confetti.Stop();
@@ -855,7 +917,7 @@ namespace BAIby.Presentation
             private void Refresh()
             {
                 var many = found.Count > 1;
-                count.text = welcome ? "Your first wish" : summary ? $"{found.Count} wishes" : many ? $"Wish {current + 1} of {found.Count}" : "Your wish";
+                count.text = welcome ? "Your first wish" : bought ? "Your choice" : summary ? $"{found.Count} wishes" : many ? $"Wish {current + 1} of {found.Count}" : "Your wish";
                 var width = TextWidth(count) + 68;
                 countChip.offsetMin = new Vector2(-width / 2, -24 - StarChip.Size);
                 countChip.offsetMax = new Vector2(width / 2, -24);

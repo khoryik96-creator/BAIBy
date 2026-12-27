@@ -22,6 +22,7 @@ static class PetWishChecks
         Pity();
         Skins();
         Exchange();
+        SpendAtHome();
         Saves();
         Household();
         FreeWish();
@@ -228,6 +229,25 @@ static class PetWishChecks
         Ensure(skin.Result.NewSkin == PetCoat.Sable && skin.Record.Sparkles == 100 && skin.Record.CopiesOf(PetBreed.Corgi) == 6,
             "300 more buy its next coat");
         Ensure(PetWish.Exchange(skin.Record, Catalog, PetBreed.Corgi) == null, "too few sparkles for the third coat");
+        var four = WishRecord.Restore(1, 0, 0, 0, new Dictionary<PetBreed, int> { [PetBreed.Corgi] = 5 }, 600, null, true);
+        var corgi = Catalog.Get(PetBreed.Corgi);
+        var early = PetWish.Exchange(four, Catalog, PetBreed.Corgi).Value.Record;
+        Ensure(PetWish.Skins(early, corgi).Count == 2 && PetWish.CopiesToNextSkin(four, corgi) == 1 && PetWish.CopiesToNextSkin(early, corgi) == 1,
+            "a bought coat leaves the repeats already found counting toward the one after it");
+        var last = PetWish.Exchange(early, Catalog, PetBreed.Corgi).Value.Record;
+        Ensure(PetWish.Skins(last, corgi).Count == 3 && last.Sparkles == 0 && PetWish.Offer(last, corgi) == null, "until it has them all");
+        foreach (var breed in PetWish.Pool(Catalog))
+        {
+            var (price, coat) = PetWish.Offer(rich, breed).Value;
+            var got = PetWish.Exchange(rich, Catalog, breed.Breed).Value;
+            Ensure(coat == null && got.Result.IsNew && got.Record.Sparkles == 1000 - price && got.Record.CopiesOf(breed.Breed) == 1 &&
+                   got.Record.Pulls == rich.Pulls && got.Record.SinceSuper == rich.SinceSuper && got.Record.SinceExotic == rich.SinceExotic,
+                breed.Breed + " can be chosen for " + price + ", and no guarantee moves");
+            Ensure(PetWish.Offer(got.Record, breed) is (int next, PetCoat second) ? next == price / 2 && second == breed.Coats[1] : breed.Coats.Count == 1,
+                "then its next coat for half");
+        }
+
+        Ensure(PetWish.Offer(rich, Catalog.Get(PetBreed.Tabby)) == null, "an earned breed is never for sale");
         Ensure(PetWish.Exchange(rich, Catalog, PetBreed.Tabby) == null && PetWish.Exchange(rich, Catalog, PetBreed.MixedBreed) == null,
             "only Wish pets can be bought");
         var full = WishRecord.Restore(1, 0, 0, 0, new Dictionary<PetBreed, int> { [PetBreed.RussianBlue] = 3 }, 1000, null, true);
@@ -345,6 +365,35 @@ static class PetWishChecks
         found.SetPetAppearance(pet.Slot, basic.WithCoat(second));
         var dressed = new HouseholdSession(game, pets, store, () => now, null).Companions.Single(c => c.Slot == pet.Slot);
         Ensure(dressed.PetState.Appearance.Coat == second, "and the pet at home keeps it on");
+    }
+
+    // The sparkle page's side of it: what the household is offered, that it is saved, and that nothing is sold twice.
+    private static void SpendAtHome()
+    {
+        var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(8), TimeSpan.FromDays(7), TimeSpan.FromDays(14));
+        var pets = new PetSimulation();
+        var now = new DateTimeOffset(2026, 3, 4, 9, 0, 0, TimeSpan.Zero);
+        var store = new MemoryHouseholdStore();
+        new HouseholdSession(game, pets, store, () => now, null).AdoptPet("Biscuit", PetAppearance.Default(Catalog, PetBreed.MixedBreed));
+        store.ManifestPrimary = store.ManifestBackup = HouseholdManifestCodec.Encode(HouseholdManifestCodec.Decode(store.ManifestPrimary)
+            .WithWish(WishRecord.Restore(5, 0, 0, 0, null, 1000, null, true)));
+        var home = new HouseholdSession(game, pets, store, () => now, null);
+        Ensure(home.SparkleOffer(PetBreed.Corgi) == (600, null) && home.SparkleOffer(PetBreed.MixedBreed) == null && !home.CanAdoptBreed(PetBreed.Corgi),
+            "a Corgi can be chosen");
+        store.FailManifestWrites = true;
+        Ensure(Throws(() => home.ExchangeSparkles(PetBreed.Corgi)) && home.Wish.Sparkles == 1000 && !home.Wish.Owns(PetBreed.Corgi),
+            "a choice that can't be saved costs nothing");
+        store.FailManifestWrites = false;
+        Ensure(home.ExchangeSparkles(PetBreed.Corgi).IsNew && home.CanAdoptBreed(PetBreed.Corgi) && home.CoatsFor(PetBreed.Corgi).Count == 1,
+            "it can come home, in its basic coat");
+        home = new HouseholdSession(game, pets, store, () => now, null);
+        Ensure(home.Wish.Sparkles == 400 && home.SparkleOffer(PetBreed.Corgi) == (300, PetCoat.Sable), "and is saved; its next coat is half the price");
+        Ensure(home.ExchangeSparkles(PetBreed.Corgi).NewSkin == PetCoat.Sable && home.CoatsFor(PetBreed.Corgi).Contains(PetCoat.Sable) &&
+               home.Wish.Sparkles == 100 && home.ExchangeSparkles(PetBreed.Corgi) == null && home.Wish.Sparkles == 100, "the coat is there to wear");
+
+        var owner = new HouseholdSession(game, pets, store, () => now, new FakeEntitlements(Catalog.ProductsGranting(PetBreed.Poodle).First()));
+        Ensure(owner.CoatsFor(PetBreed.Poodle).Count == 4 && owner.SparkleOffer(PetBreed.Poodle) == null &&
+               owner.ExchangeSparkles(PetBreed.Poodle) == null && owner.Wish.Sparkles == 100, "a breed owned the old way has it all: nothing is sold");
     }
 
     private static void FreeWish()

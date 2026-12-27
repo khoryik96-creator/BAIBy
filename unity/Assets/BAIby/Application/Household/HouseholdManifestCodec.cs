@@ -325,6 +325,9 @@ namespace BAIby.Application
                 var shelter = manifest.Shelter;
                 root.Add(new XElement("shelter", new XAttribute("helped", shelter.Helped), new XAttribute("visits", shelter.Visits),
                     new XAttribute("day", shelter.LastDay), new XAttribute("titles", shelter.Titles),
+                    shelter.Guest == null ? null : new XElement("guest", new XAttribute("breed", (int)shelter.Guest.Breed),
+                        new XAttribute("coat", (int)shelter.Guest.Coat), new XAttribute("name", shelter.Guest.Name),
+                        new XAttribute("personality", (int)shelter.Guest.Personality), new XAttribute("story", shelter.Guest.Story)),
                     shelter.Wall.Select(photo => new XElement("photo", new XAttribute("breed", (int)photo.Breed),
                         new XAttribute("coat", (int)photo.Coat), new XAttribute("name", photo.Name)))));
             }
@@ -956,7 +959,7 @@ namespace BAIby.Application
                         WishNumber("freebank")));
                 }
 
-                // Volunteering: numbers that do not read count as none; a photo of a breed this build does not know is dropped.
+                // Volunteering: numbers that do not read count as none; a photo or a guest of a breed this build does not know is dropped.
                 var sheltered = root.Element("shelter");
                 if (sheltered != null)
                 {
@@ -972,7 +975,15 @@ namespace BAIby.Application
 
                     var day = long.TryParse((string)sheltered.Attribute("day"), System.Globalization.NumberStyles.AllowLeadingSign,
                         System.Globalization.CultureInfo.InvariantCulture, out var visitDay) ? visitDay : long.MinValue;
-                    manifest = manifest.WithShelter(new ShelterRecord(Number("helped"), Number("visits"), day, photos, Number("titles")));
+                    RescueCandidate staying = null;
+                    var guest = sheltered.Element("guest");
+                    if (guest != null && int.TryParse((string)guest.Attribute("breed"), out var guestBreed) && Enum.IsDefined(typeof(PetBreed), guestBreed) &&
+                        int.TryParse((string)guest.Attribute("coat"), out var guestCoat) && Enum.IsDefined(typeof(PetCoat), guestCoat) &&
+                        int.TryParse((string)guest.Attribute("personality"), out var guestNature) && Enum.IsDefined(typeof(Personality), guestNature) &&
+                        !string.IsNullOrWhiteSpace((string)guest.Attribute("name")))
+                        staying = new RescueCandidate((PetBreed)guestBreed, (PetCoat)guestCoat, (string)guest.Attribute("name"),
+                            (Personality)guestNature, (string)guest.Attribute("story") ?? string.Empty);
+                    manifest = manifest.WithShelter(new ShelterRecord(Number("helped"), Number("visits"), day, photos, Number("titles"), staying));
                 }
 
                 var given = root.Element("gifts");
