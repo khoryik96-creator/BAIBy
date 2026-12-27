@@ -252,6 +252,8 @@ namespace BAIby.Character
         // A file was not reached (offline, or the host was too busy): it may be another time.
         private bool unreached;
         private readonly List<UnityWebRequest> requests = new List<UnityWebRequest>();
+        // The 2x frames being put together.
+        private PackedFrames unpacking;
 
         // Several files at once, and once more those that did not come through; leaves null for one that can't be had.
         private IEnumerator FetchAll(string[] files, byte[][] got, bool dog, bool hd)
@@ -311,6 +313,9 @@ namespace BAIby.Character
             foreach (var request in requests)
                 request.Dispose();
             requests.Clear();
+            // A set half put together is tens of megabytes that nothing else would free.
+            unpacking?.Dispose();
+            unpacking = null;
         }
 
         // Frees the sheets and the renderers too (a visitor that has gone).
@@ -376,12 +381,16 @@ namespace BAIby.Character
             var maps = new byte[count][];
             Array.Copy(got, 0, pages, 0, count);
             Array.Copy(got, count, maps, 0, count);
-            PackedFrames built = null;
+            PackedFrames built = null, mine = null;
             if (entry.dog)
-                yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, 4, 20, entry.Dye, made => built = made);
+                yield return PackedFrames.Build(hd, pages, maps, DogFrames, DogAtlases, 4, 20, entry.Dye, begun => unpacking = mine = begun,
+                    made => built = made);
             else
                 yield return PackedFrames.Build(hd, pages, maps, FirstStep + StepFrames, CatAtlases, StandFrame, 34, entry.Dye,
-                    made => built = made);
+                    begun => unpacking = mine = begun, made => built = made);
+            // (not another look's, asked for meanwhile)
+            if (unpacking == mine)
+                unpacking = null;
             if (asked != entry || built == null || !built.HasAll(0, entry.dog ? DogFrames : FirstMoment))
             {
                 built?.Dispose();
