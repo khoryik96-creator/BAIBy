@@ -1720,11 +1720,12 @@ namespace BAIby.Application
             }
         }
 
-        public bool IsFull => companions.Count >= Capacity;
+        // A nest holds a room for its baby.
+        public bool IsFull => companions.Count + (Nest != null ? 1 : 0) >= Capacity;
         // A baby can take any free slot, slot 1 first.
-        public bool CanAdopt => !IsFull && FindFreeSlot(1) != 0;
+        public bool CanAdopt => !IsFull && SlotFor(1) != 0;
         // A pet never takes slot 1.
-        public bool CanAdoptPet => !IsFull && FindFreeSlot(FirstPetSlot) != 0;
+        public bool CanAdoptPet => !IsFull && SlotFor(FirstPetSlot) != 0;
         public PetCatalog PetCatalog => pets.Catalog;
         // A goodbye needs its keepsake written, which a manifest from a newer build does not allow.
         public bool CanSayGoodbye => !manifestFromNewerBuild;
@@ -1736,7 +1737,7 @@ namespace BAIby.Application
             if (IsFull)
                 throw new InvalidOperationException("The household is full.");
 
-            var slot = FindFreeSlot(1);
+            var slot = SlotFor(1);
             if (slot == 0)
                 throw new InvalidOperationException("No free household slot is available.");
 
@@ -1767,7 +1768,7 @@ namespace BAIby.Application
             if (IsFull)
                 throw new InvalidOperationException("The household is full.");
 
-            var slot = FindFreeSlot(FirstPetSlot);
+            var slot = SlotFor(FirstPetSlot);
             if (slot == 0)
                 throw new InvalidOperationException("No free household slot is available for a pet.");
 
@@ -1903,6 +1904,7 @@ namespace BAIby.Application
             var grown = companion.PetSession.AdvancePreview(elapsed);
             hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
             crowns = crowns.Later((int)Math.Round(elapsed.TotalDays));
+            families = families.Earlier(elapsed);
             gate = Gate.Earlier(elapsed.TotalHours, GateSince());
             show = Show.Later((int)Math.Round(elapsed.TotalDays));
             AddPetCelebrations(slot, companion.PetSession.Reached, grown);
@@ -1968,7 +1970,7 @@ namespace BAIby.Application
             return pets.Step(state, now(), Helpers).State;
         }
 
-        private HouseholdCompanion Welcome(HouseholdCompanion companion, BirthGifts? gifts = null)
+        private HouseholdCompanion Welcome(HouseholdCompanion companion, BirthGifts? gifts = null, Action settle = null)
         {
             // A slot freed by a goodbye (in this session or before a relaunch) may still hold the last companion's
             // records in memory; a newcomer starts with none of them.
@@ -1978,6 +1980,7 @@ namespace BAIby.Application
                 crowns = crowns.With(companion.Slot, PetCrown.New);
             if (gifts.HasValue)
                 hearts = hearts.WithGifts(companion.Slot, gifts.Value);
+            settle?.Invoke();
             companions.Add(companion);
             occupied.Add(companion.Slot);
             activeSlot = companion.Slot;
@@ -2002,6 +2005,7 @@ namespace BAIby.Application
             profiles.Remove(slot);
             hearts = hearts.Without(slot);
             crowns = crowns.Without(slot, now().UtcTicks);
+            families = families.Without(slot);
             LeaveShow(slot);
             friends.Remove(slot);
             wantsMet.Remove(slot);
@@ -2586,6 +2590,7 @@ namespace BAIby.Application
                 profiles[pair.Key] = pair.Value;
             hearts = manifest.Hearts;
             crowns = manifest.Crowns;
+            families = manifest.Families;
             gate = manifest.Gate;
             fame = manifest.Fame;
             show = manifest.Show;
@@ -2658,6 +2663,13 @@ namespace BAIby.Application
 
         // Pets start at slot 2: slot 1 is the original baby key that older builds read.
         private const int FirstPetSlot = 2;
+
+        // A free slot for an adoption: with a baby on its way (Nest), one that leaves a slot for it.
+        private int SlotFor(int firstSlot)
+        {
+            var slot = FindFreeSlot(firstSlot);
+            return slot < FirstPetSlot || Nest == null || FindFreeSlot(slot + 1) != 0 ? slot : 0;
+        }
 
         private int FindFreeSlot(int firstSlot)
         {
@@ -2902,6 +2914,14 @@ namespace BAIby.Application
 
             if (!crowns.IsEmpty)
                 manifest = manifest.WithCrowns(crowns);
+            foreach (var slot in families.Children.Keys.Union(families.Breaks.Keys).ToList())
+            {
+                if (!companions.Exists(c => c.Slot == slot))
+                    families = families.Without(slot);
+            }
+
+            if (!families.IsEmpty)
+                manifest = manifest.WithFamilies(families);
             if (gate != null && (gate.Count > 0 || gate.Friends.Count > 0))
                 manifest = manifest.WithGate(gate);
             // Every pet's best so far is kept before anything can take the pet away.

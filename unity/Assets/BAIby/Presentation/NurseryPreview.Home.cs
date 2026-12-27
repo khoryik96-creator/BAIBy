@@ -13,7 +13,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Choose is "Who's joining your home?"; PetAdoption picks species, breed and name; PetRoom is a pet's room.
-        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse, Friends, Fame, Show }
+        private enum HouseholdView { Adoption, Nursery, Home, Goodbye, Gate, MoreRooms, Settings, Journal, Wake, Choose, PetAdoption, PetRoom, Helpers, Looks, Reminders, Goals, Rescue, Shop, Premium, Offer, HomeReady, Certificate, Arcade, Upgrades, Badges, Wish, Trip, BigHouse, Friends, Fame, Show, Family }
 
         private HouseholdView view = HouseholdView.Adoption;
         private HouseholdSession household;
@@ -145,6 +145,7 @@ namespace BAIby.Presentation
             BuildFriends();
             BuildFame();
             BuildRibbonShow();
+            BuildFamilies();
             BuildMenu();
             goodbye = new GoodbyePanel(Tray("Goodbye Panel", false, GoodbyePanel.Height), ShowHome, ContinueGoodbye, ConfirmGoodbye);
             BuildRoomPanels();
@@ -233,7 +234,7 @@ namespace BAIby.Presentation
 
         // Someone else needs something, a pet on a trip has a question or a bag to open, or something waits on Home.
         private void UpdateHomeDot() => homeDot.gameObject.SetActive(homeChip.gameObject.activeSelf &&
-            (AnotherNeedsAttention() || household.HeartJar.IsFull || household.CrownCoinsWaiting > 0 || WaitingAtGate > 0 || FameOrShowCalls || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
+            (AnotherNeedsAttention() || household.HeartJar.IsFull || household.CrownCoinsWaiting > 0 || BabyCalls || WaitingAtGate > 0 || FameOrShowCalls || TripCalls && !(view == HouseholdView.PetRoom && petSlot == tripPet)));
 
         private void ShowHome()
         {
@@ -569,6 +570,7 @@ namespace BAIby.Presentation
             private readonly Text founderBadge;
             private readonly FameCard fame;
             private readonly JarCard jar;
+            private readonly NestCard nest;
             private readonly CoinsCard coins;
             private readonly GardenCard garden;
             private readonly ShowCard ribbons;
@@ -633,6 +635,7 @@ namespace BAIby.Presentation
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 fame = new FameCard(game, content);
                 jar = new JarCard(game, content);
+                nest = new NestCard(game, content);
                 coins = new CoinsCard(game, content);
                 garden = new GardenCard(game, content);
                 ribbons = new ShowCard(game, content);
@@ -702,6 +705,7 @@ namespace BAIby.Presentation
                 game.UpdateMenuDots();
                 fame.Show();
                 jar.Show();
+                nest.Show();
                 coins.Show();
                 garden.Show();
                 ribbons.Show();
@@ -715,6 +719,7 @@ namespace BAIby.Presentation
                 page.Tick();
                 fame.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
                 jar.Tick();
+                nest.Tick(Time.unscaledTime);
                 coins.Tick();
                 garden.Tick();
                 ribbons.Tick(Time.unscaledTime);
@@ -765,6 +770,12 @@ namespace BAIby.Presentation
                 {
                     fame.Place(y);
                     y += FameCard.Height + Px(4) + Gap;
+                }
+
+                if (nest.Show())
+                {
+                    nest.Place(y);
+                    y += NestCard.Height + Px(4) + Gap;
                 }
 
                 if (jar.Show())
@@ -846,6 +857,7 @@ namespace BAIby.Presentation
                 more.gameObject.SetActive(household.Capacity < HouseholdRules.PhysicalSlots);
                 fullDetail.text = household.HasResting
                     ? "Wake someone to swap who has a room."
+                    : household.Nest != null ? "The last room is kept for the baby."
                     : "Every room has a little one to care for.";
                 if (household.IsFull)
                 {

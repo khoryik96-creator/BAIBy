@@ -68,7 +68,7 @@ namespace BAIby.Presentation
 
         // Before its sheet is shown: the pet's numbers, with the gifts counting up again.
         private void ShowPawPanel(PetState state) =>
-            pawPanel.Show(BreedName(state.Breed), household.PawOf(petSlot), household.TreatOf(petSlot), household.Hearts, PawAdvice(state));
+            pawPanel.Show(BreedName(state.Breed), household.ParentsOf(petSlot), household.PawOf(petSlot), household.TreatOf(petSlot), household.Hearts, PawAdvice(state));
 
         // What makes the number bigger, for when there are too few hearts.
         private string PawAdvice(PetState state)
@@ -173,6 +173,7 @@ namespace BAIby.Presentation
             private readonly Text number;
             private readonly Text level;
             private readonly Image levelFill;
+            private readonly Text heading;
             private readonly Text word;
             private readonly Text note;
             private readonly Button raise;
@@ -219,10 +220,12 @@ namespace BAIby.Presentation
                 var card = Box("Birth gifts", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(card, 0, 1, GiftsTop, GiftsTop + GiftsHeight);
                 SoftShapes.Radius(Surface(card, Mist), Px(20));
-                PlaceFromTop(Label("Birth gifts Title", card, "Gifts", 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold).rectTransform, 0, 0.5f, 12, 64, 26);
+                heading = Label("Birth gifts Title", card, "", 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(heading, 21, 32);
+                PlaceFromTop(heading.rectTransform, 0, 0.58f, 12, 64, 26);
                 word = Label("Birth gifts Word", card, "", 30, Ink, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(word.rectTransform, 0.4f, 1, 12, 64, 0, 26);
+                PlaceFromTop(word.rectTransform, 0.58f, 1, 12, 64, 0, 26);
+                FitText(word, 21, 30);
                 for (var s = 0; s < 3; s++)
                 {
                     var top = 68 + s * RowHeight;
@@ -276,8 +279,10 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(string breed, PawCard card, TreatCard next, long hearts, string advice)
+            // The parents of one that was born here; null for one that was adopted.
+            public void Show(string breed, Parents parents, PawCard card, TreatCard next, long hearts, string advice)
             {
+                heading.text = parents == null ? "Gifts" : $"From {Brief(parents.Mother)} and {Brief(parents.Father)}";
                 this.breed = breed;
                 from = to = card.Power;
                 climbAt = -10;

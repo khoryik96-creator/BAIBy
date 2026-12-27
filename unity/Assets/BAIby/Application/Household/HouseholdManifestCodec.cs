@@ -185,6 +185,19 @@ namespace BAIby.Application
                         pair.Value.CoinsFrom.HasValue ? new XAttribute("crowned", pair.Value.CoinsFrom.Value) : null,
                         pair.Value.Seen ? new XAttribute("seen", 1) : null))));
 
+            if (!manifest.Families.IsEmpty)
+            {
+                var families = manifest.Families;
+                var nest = families.Nest;
+                root.Add(new XElement("families", new XAttribute("born", families.Born),
+                    nest == null ? null : new XElement("nest", new XAttribute("ready", nest.ReadyAt), new XAttribute("breed", (int)nest.Baby.Breed),
+                        new XAttribute("coat", (int)nest.Baby.Coat), new XAttribute("sex", (int)nest.Baby.Sex), new XAttribute("trait", (int)nest.Baby.Trait),
+                        new XAttribute("gifts", GiftsText(nest.Baby.Gifts)), ParentsOf(nest.Parents)),
+                    families.Children.OrderBy(pair => pair.Key).Select(pair => new XElement("child", new XAttribute("slot", pair.Key), ParentsOf(pair.Value))),
+                    families.Breaks.OrderBy(pair => pair.Key).Select(pair => new XElement("break", new XAttribute("slot", pair.Key),
+                        new XAttribute("until", pair.Value)))));
+            }
+
             if (manifest.Gate != null)
             {
                 // A shiny visitor is one in the shiny coat; a friend's treats are the ones still to give.
@@ -427,6 +440,16 @@ namespace BAIby.Application
         private static IReadOnlyList<int> NumbersFrom(XElement element, string name) =>
             ((string)element.Attribute(name) ?? string.Empty).Split(' ').Select(part => int.TryParse(part, out var number) ? number : 0).ToList();
 
+        // Whose baby: their names, and the kin's numbers.
+        private static object[] ParentsOf(Parents parents) => new object[]
+        {
+            new XAttribute("mother", parents.Mother), new XAttribute("father", parents.Father), new XAttribute("kin", string.Join(" ", parents.Kin))
+        };
+
+        private static Parents ParentsFrom(XElement element) => new Parents((string)element.Attribute("mother"), (string)element.Attribute("father"),
+            ((string)element.Attribute("kin") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(text => long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0).Where(id => id > 0).ToList());
+
         private static PetBreed? BreedFrom(XElement element) =>
             OptionalInt(element, "breed") is int breed && Enum.IsDefined(typeof(PetBreed), breed) ? (PetBreed)breed : (PetBreed?)null;
 
@@ -640,6 +663,32 @@ namespace BAIby.Application
                     }
 
                     manifest = manifest.WithCrowns(new CrownRecord(OptionalInt(crownsElement, "coins") ?? 0, crowned));
+                }
+
+                // The families: a baby of a breed or coat this build doesn't know can't come, so its nest is dropped.
+                var familiesElement = root.Element("families");
+                if (familiesElement != null)
+                {
+                    Nest nest = null;
+                    if (familiesElement.Element("nest") is XElement its && OptionalLong(its, "ready") is long ready && BreedFrom(its) is PetBreed breed &&
+                        OptionalInt(its, "coat") is int coat && Enum.IsDefined(typeof(PetCoat), coat) && OptionalInt(its, "sex") is int sex &&
+                        Enum.IsDefined(typeof(PetSex), sex) && OptionalInt(its, "trait") is int trait && Enum.IsDefined(typeof(Trait), trait))
+                        nest = new Nest(new Newborn(breed, (PetCoat)coat, (PetSex)sex, (Trait)trait, GiftsFrom(its, "gifts") ?? default), ParentsFrom(its), ready);
+                    var children = new Dictionary<int, Parents>();
+                    foreach (var element in familiesElement.Elements("child"))
+                    {
+                        if (OptionalInt(element, "slot") is int slot)
+                            children[slot] = ParentsFrom(element);
+                    }
+
+                    var breaks = new Dictionary<int, long>();
+                    foreach (var element in familiesElement.Elements("break"))
+                    {
+                        if (OptionalInt(element, "slot") is int slot && OptionalLong(element, "until") is long until)
+                            breaks[slot] = until;
+                    }
+
+                    manifest = manifest.WithFamilies(new FamilyRecord(OptionalInt(familiesElement, "born") ?? 0, nest, children, breaks));
                 }
 
                 // The gate: a visitor or friend of a breed this build doesn't know is dropped, and one without a seed is a new gate.

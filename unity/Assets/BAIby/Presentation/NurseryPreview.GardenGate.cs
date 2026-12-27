@@ -442,6 +442,8 @@ namespace BAIby.Presentation
             private readonly Button second;
             private Action onFirst, onSecond;
             private GateMeeting met;
+            // A baby that was born here instead of a visitor: what it is called, and its breed.
+            private (Newborn Baby, string Heading, string Kind) born;
             private int count;
             private float shownAt, outAt;
             private bool isOut;
@@ -509,6 +511,21 @@ namespace BAIby.Presentation
             public void Show(GateMeeting meeting, PetPicture picture, List<(string Art, string Words, string Side)> brought)
             {
                 met = meeting;
+                born = default;
+                var special = met.Visitor.IsShiny || PetWish.IsWish(met.Visitor.Breed);
+                InTheShadow(picture, met.Visitor.IsShiny, special, met.Visitor.IsShiny ? Honey : special ? TierColour(met.Visitor.Tier) : Color.white, brought);
+            }
+
+            // A kitten or puppy of the pets that live here (Families).
+            public void Born(Newborn baby, PetPicture picture, string heading, string kind, List<(string Art, string Words, string Side)> brought)
+            {
+                met = null;
+                born = (baby, heading, kind);
+                InTheShadow(picture, baby.IsShiny, true, baby.IsShiny ? Honey : Blush, brought);
+            }
+
+            private void InTheShadow(PetPicture picture, bool shiny, bool special, Color light, List<(string Art, string Words, string Side)> brought)
+            {
                 isOut = false;
                 shownAt = Time.unscaledTime;
                 title.text = "Who's that?";
@@ -519,11 +536,10 @@ namespace BAIby.Presentation
                 pet.color = InShadow;
                 sky.color = Sky;
                 rayColour.color = Hex(0xE8F6FF);
-                var special = met.Visitor.IsShiny || PetWish.IsWish(met.Visitor.Breed);
                 glow.enabled = special;
-                glow.color = met.Visitor.IsShiny ? Honey : special ? TierColour(met.Visitor.Tier) : Color.white;
+                glow.color = light;
                 foreach (var star in stars)
-                    star.enabled = met.Visitor.IsShiny;
+                    star.enabled = shiny;
                 Fill(brought);
                 root.SetAsLastSibling();
                 root.gameObject.SetActive(true);
@@ -562,8 +578,22 @@ namespace BAIby.Presentation
             {
                 isOut = true;
                 outAt = Time.unscaledTime;
-                var visitor = met.Visitor;
                 pet.color = Color.white;
+                for (var i = 0; i < count; i++)
+                    lines[i].Root.gameObject.SetActive(true);
+                ShowButtons();
+                if (born.Baby != null)
+                {
+                    title.text = born.Heading;
+                    sky.color = born.Baby.IsShiny ? Butter : Peach;
+                    rayColour.color = Color.Lerp(sky.color, Color.white, 0.55f);
+                    mark.Show(WishTier.Rare, born.Baby.IsShiny ? "Shiny " + born.Kind : born.Kind, Honey, Ink);
+                    Sfx("levelup", 0.9f);
+                    confetti.Start();
+                    return;
+                }
+
+                var visitor = met.Visitor;
                 title.text = visitor.IsShiny ? $"Shiny {BreedName(visitor.Breed)}!" : BreedName(visitor.Breed) + "!";
                 var wish = PetWish.IsWish(visitor.Breed);
                 sky.color = visitor.IsShiny ? Butter : wish ? TierTint(visitor.Tier) : FernSoft;
@@ -572,9 +602,6 @@ namespace BAIby.Presentation
                     mark.Show(visitor.Tier, met.IsNew ? "New friend! " + TierName(visitor.Tier) : TierName(visitor.Tier), TierColour(visitor.Tier), Ink);
                 else if (met.IsNew || visitor.IsShiny)
                     mark.Show(WishTier.Rare, met.IsNew ? "New friend!" : "Very, very rare!", Honey, Ink);
-                for (var i = 0; i < count; i++)
-                    lines[i].Root.gameObject.SetActive(true);
-                ShowButtons();
                 var big = visitor.IsShiny || visitor.Tier == WishTier.SuperPremium;
                 Sfx(big ? "levelup" : wish || met.IsNew ? "present" : "chime", 0.9f);
                 if (big || wish || met.IsNew)
@@ -600,6 +627,7 @@ namespace BAIby.Presentation
             public void Celebrate(PetPicture picture, string heading, List<(string Art, string Words, string Side)> what, string won, Color colour)
             {
                 met = null;
+                born = default;
                 isOut = true;
                 outAt = shownAt = Time.unscaledTime;
                 title.text = heading;

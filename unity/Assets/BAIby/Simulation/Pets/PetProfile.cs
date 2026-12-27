@@ -176,6 +176,15 @@ namespace BAIby.Simulation.Pets
             return new PetProfile(sex, trait, stats[0], stats[1], stats[2], null, long.MinValue, 0);
         }
 
+        // The same, born a girl or a boy with this character (Families): its trait's stat starts a star up here too.
+        public PetProfile As(PetSex sex, Trait trait)
+        {
+            var stats = (int[])points.Clone();
+            var favoured = (int)Favours(trait);
+            stats[favoured] = Math.Max(stats[favoured], PointsPerStar);
+            return new PetProfile(sex, trait, stats[0], stats[1], stats[2], practice, TrainedDay, SessionsThatDay);
+        }
+
         // A pet's adoption gives its seed: the moment it came home and the room it lives in.
         public static long SeedFor(DateTimeOffset adoptedAt, int slot) => adoptedAt.UtcTicks * 31 + slot;
 

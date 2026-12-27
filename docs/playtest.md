@@ -834,3 +834,23 @@ with the kitchen.
 | Rescue → meet a pet → choose an approach | The tile turns yellow and the line explains the gesture: **Sit quietly**, don't touch for 3 seconds (a countdown; a touch starts it again). **Offer a hand**, hold a finger on the room for a moment. **Give a treat**, drag the treat icon up to the pet. **Gentle stroke**, swipe back and forth 3 times. **Toy**, tap 4 times to wiggle it. An icon follows the finger and the pet reacts to each step. Tapping the yellow tile again does it at once. |
 | Adoption certificate | The signing area is two and a half times taller. |
 | Android test APK → Grown-ups | The Developer mode switch is there and works (test APKs build with BAIBY_PLAYTEST). |
+
+## Kittens and puppies
+
+The rules are in [families.md](families.md). `?dev=1&family=1` gives every pet its crown, makes the kittens and puppies grown, ends every break and fills the purse to 20 crown coins. **Grow → Next day** in a pet's room brings the baby.
+
+| Do | See |
+| --- | --- |
+| Home, the row with the crown coins | **Family** at its right while no coin waits. It opens the page with the two that suit best. |
+| The crown sheet of a crowned cat or dog | **Start a family** opens the page with that pet as one of the two. |
+| The Family page | Both parents looking at each other with their crowns, a basket and a heart; every cat and dog as a card with Girl or Boy and "Ready", the days to its crown, a moon with the days of its break, "Too young", "Out" or "Poorly". |
+| Tap another pet | It takes its place, and the other one changes when the two don't suit (the same kind, a girl and a boy, not family). |
+| "Their kitten could be" | A picture of each breed it can be, and a bar with the least and the most of each gift. |
+| Something is missing | **Make a nest** is pale and the line under it says what: a crown, a break, a room, coins. A tap makes the line hop. |
+| **Make a nest** | 10 coins less, somebody under the blanket, and the time to go. Home shows the nest's card; both parents show a break of 14 days. |
+| Fill the home while there is a nest | The last room stays free: "The last room is kept for the baby." |
+| Come back when the time is up | "Your kitten is here!" in the rooms, on Home (**Meet**) and on the page. **Meet your kitten**: a shadow that shakes, then "It's a girl!" with its breed, gifts and character. **Later** leaves it in the nest. |
+| **Choose a name** | The baby large, a field, **Welcome home!** It moves in and its room opens. An empty name says so. |
+| The baby's **Paw Power** | Its gifts as on the birth screen, under "From {mother} and {father}". |
+| The Family page with the grown, crowned child | It never suits its mother or father, a grandparent, a brother or a sister. |
+| Reload at any point | The same baby, time, coins and breaks. |

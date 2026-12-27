@@ -297,6 +297,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The nest, whose baby each pet is and which pets have a break (FamilyRecord). Saved once there was a nest.
+        public FamilyRecord Families { get; private set; } = FamilyRecord.Empty;
+
+        public HouseholdManifest WithFamilies(FamilyRecord families)
+        {
+            var copy = Copy();
+            copy.Families = families ?? throw new ArgumentNullException(nameof(families));
+            return copy;
+        }
+
         // The pets' crowns and the coins they gave (CrownRecord). Saved once a pet lives here.
         public CrownRecord Crowns { get; private set; } = CrownRecord.Empty;
 
@@ -649,6 +659,7 @@ namespace BAIby.Application
                 Profiles = Profiles,
                 Hearts = Hearts,
                 Crowns = Crowns,
+                Families = Families,
                 Gate = Gate,
                 Fame = Fame,
                 Show = Show,

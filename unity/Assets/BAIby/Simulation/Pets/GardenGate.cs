@@ -248,6 +248,17 @@ namespace BAIby.Simulation.Pets
             friends[breed] = new GateFriend(page.Met, page.Best, page.Shiny, page.Treats + more);
             return With(friends: friends);
         }
+
+        // A shiny one that was born here (Families) is in the book like one that was met. Its gifts are its own: the best of
+        // the book is what the next one adopted gets.
+        public GateRecord WithShiny(PetBreed breed)
+        {
+            var page = PageOf(breed);
+            var friends = Friends.ToDictionary(pair => pair.Key, pair => pair.Value);
+            friends[breed] = new GateFriend(Math.Max(1, page.Met), page.Best, true, page.Treats);
+            return With(friends: friends);
+        }
+
         public bool HasShiny(PetBreed breed) => FriendOf(breed)?.Shiny == true;
 
         // As if so many hours had gone by, for a playtest that skips a day.

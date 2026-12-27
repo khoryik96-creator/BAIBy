@@ -68,6 +68,7 @@ namespace BAIby.Presentation
             friendsPage.Root.SetActive(PageShown(HouseholdView.Friends));
             famePage.Root.SetActive(PageShown(HouseholdView.Fame));
             showPage.Root.SetActive(PageShown(HouseholdView.Show));
+            familyPage.Root.SetActive(PageShown(HouseholdView.Family));
             journal.Root.SetActive(view == HouseholdView.Journal);
             wakePanel.Root.SetActive(view == HouseholdView.Wake);
         }
@@ -92,6 +93,7 @@ namespace BAIby.Presentation
                 case HouseholdView.Friends: return friendsPage.Feedback;
                 case HouseholdView.Fame: return famePage.Feedback;
                 case HouseholdView.Show: return showPage.Feedback;
+                case HouseholdView.Family: return familyPage.Feedback;
                 case HouseholdView.Upgrades: return upgradesPanel.Feedback;
                 case HouseholdView.Badges: return journeyPanel.Feedback;
                 case HouseholdView.Premium: return premiumPanel.Feedback;
