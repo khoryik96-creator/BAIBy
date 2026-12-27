@@ -141,7 +141,7 @@ namespace BAIby.Presentation
         // Rooms and pages have a place for a reminder, also over a sheet (none reaches that high). It never breaks into
         // welcoming someone (a visiting friend too), a wish, what a pet brings home from its trip or a goodbye: one that is due
         // then comes after it.
-        private bool ReminderFits => IsRoom(view) && !visit.Root.activeSelf || view == HouseholdView.BigHouse && !AtHousePhoto ||
+        private bool ReminderFits => IsRoom(view) && !visit.Root.activeSelf || view == HouseholdView.BigHouse && !AtHousePhoto && !PickingFriends ||
             IsSheet(view) && view != HouseholdView.Goodbye ||
             IsPage(view) && (view != HouseholdView.Wish || wishMode == WishMode.Home) && (view != HouseholdView.Trip || TripTakesHints);
 

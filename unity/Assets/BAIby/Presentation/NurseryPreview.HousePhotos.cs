@@ -12,7 +12,8 @@ namespace BAIby.Presentation
 {
     // Family photos in the Big House. One tap and everyone lines up on the rug (HouseStage.Pose), the camera counts to three,
     // and the print comes out: keep it, or take another, since now and then somebody blinks. All six with their eyes open is a
-    // golden one. The newest print hangs under the stars; a tap on it leafs through those that were kept. A print is never
+    // golden one. Two that become best friends get one of their own (NurseryPreview.HouseFriends), on pink paper. The newest
+    // print hangs under the stars; a tap on it leafs through those that were kept. A print is never
     // stored as a picture (FamilyPhoto): it is laid out again from the room and the pets' portraits.
     public sealed partial class NurseryPreview
     {
@@ -68,7 +69,8 @@ namespace BAIby.Presentation
             var looks = new List<(PetBreed, Species, PetStage)>();
             foreach (var pet in pets)
                 looks.Add((pet.PetState.Appearance.Breed, pet.PetState.Species, pet.PetState.Stage));
-            var order = PhotoPlan.LineUp(looks, juiceRandom);
+            var mates = household.Housemates;
+            var order = PhotoPlan.LineUp(looks, juiceRandom, (i, j) => mates.HeartsOf(pets[i].Slot, pets[j].Slot));
             var places = new List<(int Slot, Vector2 Spot)>();
             var slots = new List<int>();
             for (var i = 0; i < order.Length; i++)
@@ -123,6 +125,13 @@ namespace BAIby.Presentation
             }
 
             Sfx("chime", 0.8f);
+            houseProgressWaits = true;
+            FlyHousePhoto();
+        }
+
+        // The print on show goes to its place under the stars.
+        private void FlyHousePhoto()
+        {
             ShowHousePrint();
             housePhotos.FlyTo(housePrint, housePrintFace.Root.lossyScale.x * HousePrintSide);
             // (it is not there before the print has come down)
@@ -130,7 +139,6 @@ namespace BAIby.Presentation
             DrawHousePrint();
             house.Rest();
             TellHouse();
-            houseProgressWaits = true;
             houseNewsAt = Mathf.Max(houseNewsAt, Time.unscaledTime + HousePhotoView.Flight + 0.4f);
         }
 
@@ -144,6 +152,7 @@ namespace BAIby.Presentation
         {
             if (house.Posing || household.FamilyAlbum.IsEmpty)
                 return;
+            CloseHouseFriends();
             HideReminderHint();
             RefreshBigHouse();
             housePhotos.Leaf(household.FamilyAlbum.Photos, 0);
@@ -164,17 +173,20 @@ namespace BAIby.Presentation
             housePhotos.Hide();
             if (house.Posing)
                 house.Rest();
-            housePrint.gameObject.SetActive(view == HouseholdView.BigHouse && !household.FamilyAlbum.IsEmpty);
+            ShowHousePrint();
         }
 
         // Hangs the newest print under the stars; nothing hangs there before the first.
         private void ShowHousePrint()
         {
-            var album = household.FamilyAlbum;
-            var shown = view == HouseholdView.BigHouse && !album.IsEmpty;
+            FamilyPhoto newest = null;
+            foreach (var photo in household.FamilyAlbum.Photos)
+                if (newest == null && !IsNews(photo))
+                    newest = photo;
+            var shown = view == HouseholdView.BigHouse && newest != null;
             housePrint.gameObject.SetActive(shown);
             if (shown)
-                housePrintFace.Show(album.Photos[0]);
+                housePrintFace.Show(newest);
         }
 
         private void UpdateHousePhotos()
@@ -235,6 +247,7 @@ namespace BAIby.Presentation
             private readonly Text names;
             private readonly Text day;
             private readonly GameObject stars;
+            private readonly GameObject hearts;
             private readonly List<(Image Shadow, Image Body)> places = new List<(Image, Image)>();
 
             // Turned and moved about its middle.
@@ -268,13 +281,19 @@ namespace BAIby.Presentation
                         Vector2.zero);
                 }
 
-                // Three stars over a golden one's edge.
-                var row = Box("Gold", paper.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
-                var star = side * 0.13f;
-                for (var i = -1; i <= 1; i++)
-                    ArtAt("Gold Star", row, "Star", middle, new Vector2(i * star * 1.05f, i == 0 ? star * 0.16f : 0), i == 0 ? star * 1.25f : star);
-                stars = row.gameObject;
+                // Three stars over a golden one's edge, three hearts over one of best friends.
+                stars = Three("Gold", "Star");
+                hearts = Three("Best Friends", "Heart");
                 Fit(NameLine);
+
+                GameObject Three(string rowName, string art)
+                {
+                    var row = Box(rowName, paper.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+                    var size = side * 0.13f;
+                    for (var i = -1; i <= 1; i++)
+                        ArtAt(rowName + " " + art, row, art, middle, new Vector2(i * size * 1.05f, i == 0 ? size * 0.16f : 0), i == 0 ? size * 1.25f : size);
+                    return row.gameObject;
+                }
             }
 
             private Image Part(string objectName)
@@ -306,8 +325,9 @@ namespace BAIby.Presentation
             {
                 backdrop.sprite = PackedPictures.Load("House/Room");
                 backdrop.enabled = backdrop.sprite != null;
-                paper.color = photo.IsGolden ? Honey : Color.white;
+                paper.color = photo.BestFriends ? BestPaper : photo.IsGolden ? Honey : Color.white;
                 stars.SetActive(photo.IsGolden);
+                hearts.SetActive(photo.BestFriends);
                 if (names != null)
                 {
                     names.text = PhotoNames(photo, all =>
@@ -316,7 +336,13 @@ namespace BAIby.Presentation
                         return Measure(names, side).y <= 2.9f * names.fontSize;
                     });
                     day.text = game.household.TripClock(photo.At).ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
-                    day.color = photo.IsGolden ? Ink : Secondary;
+                    if (photo.BestFriends)
+                    {
+                        var (one, other) = (photo.Pets[0].Look, photo.Pets[1].Look);
+                        day.text = Housemates.TeamName(one.Breed, one.Species, other.Breed, other.Species) + "  ·  " + day.text;
+                    }
+
+                    day.color = photo.IsGolden || photo.BestFriends ? Ink : Secondary;
                     // (two lines about as long as each other, never one name alone on the second)
                     var spare = (side - Balance(names, side)) / 2;
                     Fit(Mathf.Max(NameLine, Measure(names, side - 2 * spare).y), spare);
@@ -329,6 +355,9 @@ namespace BAIby.Presentation
                 {
                     var pet = photo.Pets[i];
                     var (foot, tall) = PhotoPlan.OnPrint(i, count, pet.Look.Breed, pet.Look.Species, pet.Stage);
+                    // One that lies asleep lies in front of those beside it.
+                    if (pet.Face == PhotoFace.Asleep)
+                        foot.y += 0.012f;
                     order.Add((i, foot, tall));
                 }
 
@@ -354,21 +383,31 @@ namespace BAIby.Presentation
                     game.petStage.PortraitFor(pet.Look, game.household.PetCatalog, pet.Stage) is Sprite awake && awake != null)
                     (sits, sitBox) = (awake, game.petStage.PortraitBox(awake).Box);
                 var unit = tall / Mathf.Max(1, sits.rect.height * sitBox.height);
+                var turned = PhotoPlan.FacesLeft(new Vector2(HousePlan.Centre + foot.x - side / 2, 0)) is bool left &&
+                    left != PhotoPlan.DrawnLeft(pet.Look.Species);
+                // Every sleeper is drawn with its head on the left: that comes to the outside, where nobody hides its face.
+                if (pet.Face == PhotoFace.Asleep)
+                    turned = foot.x > side / 2 + 1;
+                // Nobody sticks out of the picture.
+                var wide = portrait.rect.width * box.width * unit;
+                var reach = Mathf.Min(wide / 2 + side * 0.015f, side / 2);
+                foot.x = Mathf.Clamp(foot.x, reach, side - reach);
                 body.sprite = portrait;
                 body.rectTransform.pivot = new Vector2(box.center.x, box.yMin);
                 body.rectTransform.sizeDelta = portrait.rect.size * unit;
                 body.rectTransform.anchoredPosition = foot;
-                var turned = PhotoPlan.FacesLeft(new Vector2(HousePlan.Centre + foot.x - side / 2, 0)) is bool left &&
-                    left != PhotoPlan.DrawnLeft(pet.Look.Species);
                 body.rectTransform.localScale = new Vector3(turned ? -1 : 1, 1, 1);
                 shadow.sprite = PackedPictures.Load("House/Shadow");
                 shadow.color = new Color(1, 1, 1, 0.5f);
-                shadow.rectTransform.sizeDelta = new Vector2(portrait.rect.width * box.width * unit * 1.3f, portrait.rect.width * box.width * unit * 0.33f);
+                shadow.rectTransform.sizeDelta = new Vector2(Mathf.Min(wide * 1.3f, 2 * Mathf.Min(foot.x, side - foot.x)), wide * 0.33f);
                 shadow.rectTransform.anchoredPosition = foot;
             }
         }
 
-        // A print in front of the darkened room: a new one, to keep or to take again, or the kept ones to leaf through.
+        private static readonly Color BestPaper = Hex(0xFFC2CE);
+
+        // A print in front of the darkened room: a new one, to keep or to take again, one of best friends, or the kept ones to
+        // leaf through.
         private sealed class HousePhotoView
         {
             // How long a kept print takes to its place under the stars.
@@ -377,13 +416,14 @@ namespace BAIby.Presentation
             private const float Side = 306 * PxUnits;
             private const float TitleHigh = 44 * PxUnits, NoteHigh = 34 * PxUnits, ButtonHigh = 58 * PxUnits, Gap = 14 * PxUnits;
             private const float Half = 167 * PxUnits;
-            private static readonly Color GoldSky = Hex(0xFFEDBC), GoldRay = Hex(0xFFE09A);
+            private static readonly Color GoldSky = Hex(0xFFEDBC), GoldRay = Hex(0xFFE09A), BestSky = Hex(0xFFE3E6), BestRay = Hex(0xFFD0D8);
 
             private readonly NurseryPreview game;
             private readonly RectTransform root;
             private readonly Image dark;
             private readonly Image flash;
             private readonly RectTransform rays;
+            private readonly Image rayColour;
             private readonly RectTransform column;
             private readonly Text title;
             private readonly FamilyPrint print;
@@ -392,7 +432,7 @@ namespace BAIby.Presentation
             private readonly RectTransform choice;
             private readonly RectTransform leafing;
             private readonly Text page;
-            private readonly Button keep, newer, older, close;
+            private readonly Button again, keep, newer, older, close;
 
             private IReadOnlyList<FamilyPhoto> kept;
             private int shown;
@@ -416,7 +456,7 @@ namespace BAIby.Presentation
                 var middle = new Vector2(0.5f, 0.5f);
                 column = Box("Column", root, middle, middle, Vector2.zero, Vector2.zero);
                 rays = Box("Gold Rays", column, middle, middle, Vector2.zero, Vector2.zero);
-                Surface(rays, GoldRay);
+                rayColour = Surface(rays, GoldRay);
                 rays.gameObject.AddComponent<SunRays>();
                 title = Label("Family Photo Title", column, "", 58, Paper, TextAnchor.MiddleCenter, middle, middle, Vector2.zero, FontStyle.Bold);
                 SetRole(title, TextRole.Heading);
@@ -433,10 +473,15 @@ namespace BAIby.Presentation
                 noteText.horizontalOverflow = HorizontalWrapMode.Overflow;
 
                 choice = Box("Photo Choice", column, middle, middle, new Vector2(-Half, 0), new Vector2(Half, ButtonHigh));
-                var again = ActionButton("Take it again", choice, 0, 0.5f, 0, ButtonHigh, game.RetakeHousePhoto, Paper, Ink);
+                again = ActionButton("Take it again", choice, 0, 0.5f, 0, ButtonHigh, game.RetakeHousePhoto, Paper, Ink);
                 again.GetComponentInChildren<Text>().text = "Again";
-                keep = ActionButton("Keep the photo", choice, 0.5f, 1, 0, ButtonHigh, game.KeepHousePhoto, Fern, Ink);
-                keep.GetComponentInChildren<Text>().text = "Keep";
+                keep = ActionButton("Keep the photo", choice, 0.5f, 1, 0, ButtonHigh, () =>
+                {
+                    if (Photo.BestFriends)
+                        game.HangBestPhoto();
+                    else
+                        game.KeepHousePhoto();
+                }, Fern, Ink);
                 foreach (var button in new[] { again, keep })
                 {
                     button.GetComponentInChildren<Text>().fontSize = 38;
@@ -481,6 +526,20 @@ namespace BAIby.Presentation
                 Tick();
             }
 
+            // Two became best friends. Their print is kept already.
+            public void ShowBest(FamilyPhoto photo)
+            {
+                kept = null;
+                Open(photo);
+                title.text = "Best friends!";
+                note.gameObject.SetActive(false);
+                flash.color = Color.white;
+                cheers = true;
+                Sfx("levelup", 0.7f);
+                keep.Select();
+                Tick();
+            }
+
             public void Leaf(IReadOnlyList<FamilyPhoto> photos, int index)
             {
                 kept = photos;
@@ -506,6 +565,10 @@ namespace BAIby.Presentation
                 print.Show(photo);
                 Gild();
                 choice.gameObject.SetActive(kept == null);
+                again.gameObject.SetActive(!photo.BestFriends);
+                keep.GetComponentInChildren<Text>().text = photo.BestFriends ? "Hooray!" : "Keep";
+                ((RectTransform)keep.transform).anchorMin = new Vector2(photo.BestFriends ? 0.2f : 0.5f, 0);
+                ((RectTransform)keep.transform).anchorMax = new Vector2(photo.BestFriends ? 0.8f : 1, 0);
                 leafing.gameObject.SetActive(kept != null && kept.Count > 1);
                 title.gameObject.SetActive(true);
                 close.gameObject.SetActive(true);
@@ -525,14 +588,16 @@ namespace BAIby.Presentation
                 Page(by);
             }
 
-            // Behind a golden one the sun comes up.
+            // Behind a golden one the sun comes up, and a pink one for best friends.
             private void Gild()
             {
-                rays.gameObject.SetActive(Photo.IsGolden);
-                title.color = page.color = Photo.IsGolden ? Ink : Paper;
+                var bright = Photo.IsGolden || Photo.BestFriends;
+                rays.gameObject.SetActive(bright);
+                rayColour.color = Photo.BestFriends ? BestRay : GoldRay;
+                title.color = page.color = bright ? Ink : Paper;
             }
 
-            private Color Ground => Photo.IsGolden ? GoldSky : WithAlpha(Ink, 0.68f);
+            private Color Ground => Photo.BestFriends ? BestSky : Photo.IsGolden ? GoldSky : WithAlpha(Ink, 0.68f);
 
             private void Page(int by)
             {
@@ -597,7 +662,9 @@ namespace BAIby.Presentation
                 // The heading, the print, what it is worth and the buttons, in the middle of the screen.
                 var noted = note.gameObject.activeSelf;
                 var foot = kept == null || kept.Count > 1;
-                var tall = TitleHigh + Gap + print.Size.y + (noted ? Gap + NoteHigh : 0) + (foot ? Gap + ButtonHigh : 0);
+                // (the middle star or heart stands over the print's edge)
+                var tip = Photo.IsGolden || Photo.BestFriends ? 20 : 0;
+                var tall = TitleHigh + tip + Gap + print.Size.y + (noted ? Gap + NoteHigh : 0) + (foot ? Gap + ButtonHigh : 0);
                 var room = root.rect.height - Px(24);
                 // (the cross keeps its corner: past it the heading goes beside it)
                 var scale = Mathf.Clamp(Mathf.Min(room / tall, (root.rect.width - Px(24)) / print.Size.x), 0.3f, 1);
@@ -608,7 +675,7 @@ namespace BAIby.Presentation
                 var wide = clear ? StackWidth / 2 : (StackWidth / 2 - StarChip.Size - Px(10)) / scale;
                 title.rectTransform.offsetMin = new Vector2(-Mathf.Min(wide, StackWidth / 2), top - TitleHigh);
                 title.rectTransform.offsetMax = new Vector2(Mathf.Min(wide, StackWidth / 2), top);
-                top -= TitleHigh + Gap;
+                top -= TitleHigh + tip + Gap;
                 var age = now - shownAt;
                 Vector2 off;
                 if (turn == 0)

@@ -426,17 +426,6 @@ namespace BAIby.Presentation
                 }
             }
 
-            // Makes a line fit: smaller first, then with its end cut off.
-            private static void Shorten(Text text, int smallest, float room)
-            {
-                while (text.fontSize > smallest && TextWidth(text) > room)
-                    text.fontSize--;
-                var words = text.text;
-                for (var length = words.Length - 1; length > 0 && TextWidth(text) > room; length--)
-                    if (!char.IsHighSurrogate(words[length - 1]))
-                        text.text = words.Substring(0, length).TrimEnd() + "…";
-            }
-
             private void ShowGifts(bool known)
             {
                 var shelf = game.household.GiftsToPack;

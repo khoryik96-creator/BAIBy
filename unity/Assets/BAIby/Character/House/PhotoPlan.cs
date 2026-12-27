@@ -23,9 +23,42 @@ namespace BAIby.Character
 
         private static int InBack(int count) => count < 3 ? 0 : count / 2;
 
-        // An order to stand in, from the back row's left to the front row's right: the tall ones at the back, and otherwise
-        // different each time. Gives the numbers of the pets as they were given.
-        public static int[] LineUp(IReadOnlyList<(PetBreed Breed, Species Species, PetStage Stage)> pets, System.Random dice)
+        // An order to stand in, from the back row's left to the front row's right: the tall ones at the back, friends beside
+        // each other where that leaves them (`hearts`: how close two are), and otherwise different each time. Gives the numbers
+        // of the pets as they were given.
+        public static int[] LineUp(IReadOnlyList<(PetBreed Breed, Species Species, PetStage Stage)> pets, System.Random dice,
+            Func<int, int, int> hearts = null)
+        {
+            var best = Row(pets, dice);
+            var least = Apart(best);
+            for (var tries = 0; hearts != null && least > 0 && tries < 30; tries++)
+            {
+                var next = Row(pets, dice);
+                var far = Apart(next);
+                if (far < least)
+                    (best, least) = (next, far);
+            }
+
+            return best;
+
+            float Apart(int[] order)
+            {
+                var sum = 0f;
+                for (var i = 0; hearts != null && i < order.Length; i++)
+                    for (var j = i + 1; j < order.Length; j++)
+                        if (hearts(order[i], order[j]) is int close && close > 0)
+                            sum += close * (At(i) - At(j)).magnitude;
+                return sum;
+
+                Vector2 At(int place)
+                {
+                    var (breed, species, stage) = pets[order[place]];
+                    return Spot(place, order.Length, breed, species, stage);
+                }
+            }
+        }
+
+        private static int[] Row(IReadOnlyList<(PetBreed Breed, Species Species, PetStage Stage)> pets, System.Random dice)
         {
             var order = new int[pets.Count];
             var tall = new float[pets.Count];

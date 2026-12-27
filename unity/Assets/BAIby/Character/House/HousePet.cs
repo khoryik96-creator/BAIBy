@@ -5,8 +5,9 @@ using UnityEngine;
 
 namespace BAIby.Character
 {
-    // What a pet in the Big House does once it is where it was asked to be.
-    public enum HouseAct { Sit, Eat, Sleep, Pose }
+    // What a pet in the Big House does once it is where it was asked to be. Romp: it plays with a friend in front of it, a
+    // cat with its paw and a dog with a bow.
+    public enum HouseAct { Sit, Eat, Sleep, Pose, Romp }
 
     // One small pet in the Big House: where it is on the floor plan (HousePlan), what it is up to and how it is drawn just
     // now. Left alone it strolls about, sits, washes, stretches and dozes; asked, it goes to its bowl or into the big bed, or
@@ -39,6 +40,7 @@ namespace BAIby.Character
         private HouseAct act;
         private bool? spotLeft;
         private bool hurries;
+        private bool dashes;
         private float wait;
         private Idle idle = Idle.Sit;
         private float idleTime, idleFor = 2;
@@ -93,6 +95,9 @@ namespace BAIby.Character
 
         // Whether nobody else is resting at a place it would stroll to.
         public Func<HousePet, Vector2, bool> IsFree { get; set; }
+
+        // Left to itself, so a friend may come by.
+        public bool Idles => mode == Mode.Roam;
 
         // At its spot and doing what it was sent for.
         public bool Settled => mode == Mode.Stay;
@@ -175,13 +180,15 @@ namespace BAIby.Character
             activity?.Cancel();
         }
 
-        // Goes to a place, on its own four feet when it can, and settles there facing one way (null: as it came).
-        public void Go(Vector2 place, HouseAct then, bool? left = null, bool hurry = true, float after = 0)
+        // Goes to a place, on its own four feet when it can, and settles there facing one way (null: as it came). A dash is
+        // at a run all the way.
+        public void Go(Vector2 place, HouseAct then, bool? left = null, bool hurry = true, float after = 0, bool dash = false)
         {
             spot = place;
             act = then;
             spotLeft = left;
             hurries = hurry;
+            dashes = dash;
             wait = after;
             actTime = 0;
             Asleep = false;
@@ -432,7 +439,7 @@ namespace BAIby.Character
                     if (!ready)
                         return true;
                     var far = (spot - At).magnitude;
-                    runs = Carries || hurries && far > 260;
+                    runs = Carries || dashes || hurries && far > 260;
                     if (!Towards(spot, runs ? RunSpeed * .8f : hurries ? HurrySpeed : WalkSpeed, dt, out gone))
                         return true;
                     mode = Mode.Stay;
@@ -498,8 +505,7 @@ namespace BAIby.Character
                     motion.Tick(CatMotion.Goal.Sit, dt * 3, 0, cell);
                     if (motion.Frame != 34 || !art.HasActions)
                         return motion.Frame;
-                    var beat = swatTime % .62f;
-                    return beat < .16f ? 47 : beat < .24f ? 48 : beat < .42f ? 49 : beat < .5f ? 48 : 47;
+                    return Pat(swatTime);
                 case Mode.Stay:
                     switch (act)
                     {
@@ -511,6 +517,10 @@ namespace BAIby.Character
                         case HouseAct.Eat:
                             motion.Tick(CatMotion.Goal.Sit, dt, 0, cell);
                             return motion.Frame == 34 && actTime > .3f && actTime < EatFor ? (int)(actTime * 4.4f) % 2 == 0 ? 42 : 43 : motion.Frame;
+                        case HouseAct.Romp:
+                            motion.Tick(CatMotion.Goal.Sit, dt, 0, cell);
+                            var turn = actTime % 1.7f;
+                            return motion.Frame != 34 || !art.HasActions || turn > 1.1f ? motion.Frame : Pat(turn);
                         default:
                             motion.Tick(CatMotion.Goal.Sit, dt, 0, cell);
                             return motion.Frame;
@@ -518,6 +528,13 @@ namespace BAIby.Character
             }
 
             return CatIdle(dt, cell, ref height);
+        }
+
+        // A paw up, out and back.
+        private static int Pat(float time)
+        {
+            var beat = time % .62f;
+            return beat < .16f ? 47 : beat < .24f ? 48 : beat < .42f ? 49 : beat < .5f ? 48 : 47;
         }
 
         // How long a dinner takes.
@@ -629,6 +646,8 @@ namespace BAIby.Character
                                 return Postures[posture];
                             height = 1 + .023f * Mathf.Sin(13 * actTime);
                             return 5;
+                        case HouseAct.Romp:
+                            return Pose(0, dt) == 4 && actTime % 1.5f < 1.05f ? 6 : Postures[posture];
                         default:
                             return Pose(1, dt) == 7 ? 20 : Postures[posture];
                     }

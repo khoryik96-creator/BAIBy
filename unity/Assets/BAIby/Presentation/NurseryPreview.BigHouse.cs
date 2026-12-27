@@ -40,7 +40,8 @@ namespace BAIby.Presentation
             houseTiles = Box("Big House Calls", tray, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             houseButtons[HouseTime.Dinner] = CareTile("Dinner for all", houseTiles, "Dinner", "Bell", () => CallHouse(HouseTime.Dinner));
             houseButtons[HouseTime.Play] = CareTile("Play for all", houseTiles, "Play", "Ball", () => CallHouse(HouseTime.Play));
-            houseButtons[HouseTime.Nap] = CareTile("Nap time for all", houseTiles, "Nap time", "Moon", () => CallHouse(HouseTime.Nap));
+            houseButtons[HouseTime.Nap] = CareTile("Nap time for all", houseTiles, "Nap", "Moon", () => CallHouse(HouseTime.Nap));
+            houseFriendsTile = CareTile("Friends playdate", houseTiles, "Friends", "Heart", OpenHouseFriends);
             housePhotoTile = CareTile("Photo of everyone", houseTiles, "Photo", "Camera", TakeHousePhoto);
 
             houseEmpty = Label("Big House Empty", tray, "Lots of room, and nobody here yet!", 30, Ink, TextAnchor.UpperCenter, Vector2.zero,
@@ -49,6 +50,7 @@ namespace BAIby.Presentation
             houseAdopt = ActionButton("Adopt for the Big House", tray, 0, 1, 0, 96, StartPetAdoption, Fern, Ink);
             houseAdopt.GetComponentInChildren<Text>().text = "Adopt a pet";
             houseDock.gameObject.SetActive(false);
+            BuildHouseFriends();
             BuildHousePhotos();
         }
 
@@ -77,9 +79,13 @@ namespace BAIby.Presentation
         private void ApplyBigHouse()
         {
             var shown = PageShown(HouseholdView.BigHouse);
-            houseDock.gameObject.SetActive(view == HouseholdView.BigHouse);
             if (view != HouseholdView.BigHouse)
+            {
+                CloseHouseFriends();
                 LeaveHousePhoto();
+            }
+
+            houseDock.gameObject.SetActive(view == HouseholdView.BigHouse && !PickingFriends);
             if (!shown)
             {
                 house.Close();
@@ -112,8 +118,15 @@ namespace BAIby.Presentation
             foreach (var pair in houseButtons)
                 pair.Value.GetComponent<TileFace>().SetLow(false);
             housePhotoTile.GetComponent<TileFace>().SetLow(false);
+            houseFriendsTile.GetComponent<TileFace>().SetLow(false);
             LayoutHouseDock();
             ShowHousePrint();
+            ShowFriendsBadge();
+            if (PickingFriends)
+                if (pets.Count < 2)
+                    CloseHouseFriends();
+                else
+                    friendSheet.Show();
             if (view == HouseholdView.BigHouse)
                 UpdateHomeDot();
             TellHouse();
@@ -134,6 +147,7 @@ namespace BAIby.Presentation
                 var tiles = new List<(Button, float)>();
                 foreach (var time in new[] { HouseTime.Dinner, HouseTime.Play, HouseTime.Nap })
                     tiles.Add((houseButtons[time], 1));
+                tiles.Add((houseFriendsTile, 1));
                 tiles.Add((housePhotoTile, 1));
                 PlaceTileRow(tiles, 0, tiles.Count, 0, metrics.Tile, metrics.Gap);
             }
@@ -160,6 +174,7 @@ namespace BAIby.Presentation
                 LayoutHouseDock();
             house.Tick(Time.unscaledDeltaTime);
             UpdateHousePhotos();
+            TellFriendNews();
             TellHouseNews();
         }
 
@@ -181,6 +196,7 @@ namespace BAIby.Presentation
 
             age.text = pets.Count == 0 ? HousePetOut() is HouseholdCompanion away ? away.Name + " is out exploring" : "Room for six pets"
                 : house.Posing ? "Say cheese!"
+                : house.OnPlaydate ? "Playdate!"
                 : house.Now == HouseTime.Dinner ? "Dinner time"
                 : house.Now == HouseTime.Play ? "Catch the ball!"
                 : house.Now == HouseTime.Nap ? house.AllAsleep ? "Shh, all asleep" : "Off to bed"
@@ -194,6 +210,7 @@ namespace BAIby.Presentation
             }
 
             housePhotoTile.GetComponent<TileFace>().SetAsked(house.Posing);
+            houseFriendsTile.GetComponent<TileFace>().SetAsked(house.OnPlaydate);
 
             LayoutTopStack();
 
@@ -293,7 +310,11 @@ namespace BAIby.Presentation
                 }
             }
 
-            house.Call(time, answers);
+            var here = new List<int>();
+            foreach (var companion in pets)
+                if (answers[companion.Slot] != HouseAnswer.Refused)
+                    here.Add(companion.Slot);
+            house.Call(time, answers, ShareInHouse(time, here));
             house.Refresh(household.HousePets);
             Sfx(time == HouseTime.Play ? "giggle" : "chime", time == HouseTime.Nap ? 0.5f : 0.9f);
             if (joined.Count > 0 && time != HouseTime.Nap)
