@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Lilac Siamese and Cream Pekingese](LilacSiamese-CreamPekingese.mp4) · [Ginger Tabby and Black and White Shih Tzu](GingerTabby-BlackWhiteShihTzu.mp4)
+
+![HD portraits and new trick poses](Tricks66.jpg)
+
 [Blue Siamese and Black Pekingese](BlueSiamese-BlackPekingese.mp4)
 
 ![HD portraits and new trick poses](Tricks62.jpg)
@@ -58,10 +62,14 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 62 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 66 sets below cover grown pets with neat coats. Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Lilac Siamese | Siamese/Lilac | 15.3 MiB |
+| Cream Pekingese | Pekingese/Cream | 19.9 MiB |
+| Ginger Tabby | Tabby/Ginger | 17.4 MiB |
+| Black and White Shih Tzu | ShihTzu/BlackAndWhite | 20.9 MiB |
 | Blue Siamese | Siamese/Blue | 16.9 MiB |
 | Black Pekingese | Pekingese/Black | 19.6 MiB |
 | Toast | Neighborhood/Toast | 19.8 MiB |
