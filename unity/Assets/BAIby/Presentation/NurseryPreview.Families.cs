@@ -335,8 +335,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < couldPets.Length; i++)
                     couldPets[i] = Surface(Box("Could Be " + i, could, Vector2.up, Vector2.up, Vector2.zero, Vector2.zero), Color.white);
                 couldOr = Label("Could Be Or", could, "or", 28, Secondary, TextAnchor.MiddleCenter, Vector2.up, Vector2.up, Vector2.zero, FontStyle.Bold);
-                couldOr.rectTransform.sizeDelta = new Vector2(60, 44);
-                couldOr.rectTransform.anchoredPosition = new Vector2(168, -140);
+                PlaceFromTop(couldOr.rectTransform, 0, 0, 104, 148, 138, -198);
                 for (var s = 0; s < 3; s++)
                 {
                     var top = 66 + s * 46;
@@ -410,7 +409,8 @@ namespace BAIby.Presentation
                 else if (BestPair(pets) is (FamilyCard, FamilyCard) pair)
                     (girl, boy) = (pair.Girl.Slot, pair.Boy.Slot);
                 else if (pets.Count > 0)
-                    Take(pets[0], pets);
+                    // Nobody is ready: rather two that suit than one alone.
+                    Take(pets.FirstOrDefault(card => pets.Any(one => Suits(card, one))) ?? pets[0], pets);
                 Paint();
                 page.ScrollToTop();
             }
@@ -689,7 +689,7 @@ namespace BAIby.Presentation
                     var name = Brief(card.Pet.Name);
                     switch (card.Wait)
                     {
-                        case FamilyWait.NoCrown: return $"{name} needs a crown first. {DaysOld(card.DaysToCrown)} of meals to go!";
+                        case FamilyWait.NoCrown: return $"{name}'s crown is {DaysOld(card.DaysToCrown)} of meals away.";
                         case FamilyWait.TooYoung: return $"{name} has to grow up first.";
                         case FamilyWait.Break: return $"{name} takes a break for {DaysOld(BreakDays(card))}.";
                         case FamilyWait.Out: return $"{name} is out exploring.";
@@ -705,7 +705,7 @@ namespace BAIby.Presentation
                         return $"{missing} more {CoinsWord(missing)} to go! Crowned pets give them.";
                     case NestWait.None:
                         can = true;
-                        return "The baby comes in a day. Then they take a break.";
+                        return $"It comes in a day. Then they rest {(int)Families.Break.TotalDays} days.";
                     default: return string.Empty;
                 }
             }
