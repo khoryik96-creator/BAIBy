@@ -260,6 +260,53 @@ static class FameChecks
         now = now.AddDays(7);
         home.SayGoodbye(nut);
         Ensure(home.ShowIsOver && home.ShowOpen && Open(store, () => now).TakeRibbon().Entry.Name == "Nut", "a ribbon that was won stays");
+
+        // A goodbye the game was closed in the middle of is finished at the next launch, and the show with it.
+        var cut = new MemoryHouseholdStore();
+        home = Open(cut, () => now);
+        var bo = home.AdoptPet("Bo", Ginger).Slot;
+        var kit = home.AdoptPet("Kit", Hamster).Slot;
+        home = With(cut, () => now, m => m.WithFame(new FameRecord(m.Fame.Best, 1)));
+        home.Perform(bo, 3);
+        InterruptGoodbye(cut, home, bo);
+        home = Open(cut, () => now);
+        Ensure(home.ShowEntry == null && home.CanPerform(kit) == ShowWait.None, "a goodbye that was interrupted leaves the show too");
+        home.Perform(kit, 3);
+        now = now.AddDays(7);
+        InterruptGoodbye(cut, home, kit);
+        Ensure(Open(cut, () => now).TakeRibbon()?.Entry.Name == "Kit", "but not a ribbon it had won");
+
+        // Home only looks ahead at its pets, so one that fell ill while the game stood open is not sent on stage.
+        var ill = new MemoryHouseholdStore();
+        home = Open(ill, () => now);
+        var moe = home.AdoptPet("Moe", Ginger).Slot;
+        home = With(ill, () => now, m => m.WithFame(new FameRecord(m.Fame.Best, 1)));
+        Ensure(home.CanPerform(moe) == ShowWait.None, "a healthy pet can go on");
+        // (only while somebody is there, so in small steps)
+        for (var steps = 0; steps < 6 * 24 * 14 && home.PreviewPetState(moe).Care.Condition != CareCondition.Sick; steps++)
+        {
+            home.AdvanceAll();
+            now = now.AddMinutes(10);
+        }
+
+        Ensure(home.PreviewPetState(moe).Care.Condition == CareCondition.Sick && home.Companions.Single().PetState.Care.Condition != CareCondition.Sick,
+            "it falls ill between two saves");
+        Ensure(home.CanPerform(moe) == ShowWait.Poorly && home.Perform(moe, 6) == null, "a pet that has fallen ill since stays off the stage");
+    }
+
+    // The game closes after the goodbye was marked and before the pet's record is gone.
+    private static void InterruptGoodbye(MemoryHouseholdStore store, HouseholdSession home, int slot)
+    {
+        store.FailDeletes = true;
+        try
+        {
+            home.SayGoodbye(slot);
+        }
+        catch (System.IO.IOException)
+        {
+        }
+
+        store.FailDeletes = false;
     }
 
     private static void CheckSave()

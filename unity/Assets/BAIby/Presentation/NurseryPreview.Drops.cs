@@ -155,13 +155,17 @@ namespace BAIby.Presentation
                 // Aside to the nearer free side of the pet, or the other side when that one is off the floor or on a machine.
                 // It only crosses to the far side when that side has room, so it never slides through the pet for nothing.
                 // (a pixel past the distance it keeps, so it settles there rather than rounding back inside it)
+                // With room on neither side it stays off the machines, and is see-through while the pet is over it.
                 var side = gap >= 0 ? 1 : -1;
                 var target = pet.center.x + side * (clear + 1);
-                if (!PresentFits(target, spot.y, pet) && PresentFits(pet.center.x - side * (clear + 1), spot.y, pet))
-                    target = pet.center.x - side * (clear + 1);
+                if (!PresentFits(target, spot.y, pet))
+                {
+                    var other = pet.center.x - side * (clear + 1);
+                    target = PresentFits(other, spot.y, pet) ? other
+                        : OnProp(spot.x, spot.y) ? SpotOffMachines(spot.y, side) ?? spot.x : spot.x;
+                }
 
-                spot.x = Mathf.MoveTowards(spot.x, Mathf.Clamp(target, Screen.width * 0.1f, Screen.width * 0.9f),
-                    ScreenPx(240) * Time.unscaledDeltaTime);
+                spot.x = Mathf.MoveTowards(spot.x, target, ScreenPx(240) * Time.unscaledDeltaTime);
             }
 
             presentSpot = spot;
@@ -206,6 +210,19 @@ namespace BAIby.Presentation
             return false;
         }
 
+        // The first spot along the floor on that side of the room (1 the right, -1 the left) that is clear of the machines.
+        private float? SpotOffMachines(float y, int side)
+        {
+            foreach (var at in PresentSpots)
+            {
+                var x = Screen.width * (side > 0 ? at : 1 - at);
+                if (!OnProp(x, y))
+                    return x;
+            }
+
+            return null;
+        }
+
         // On the floor, clear of the pet and of the machines.
         private bool PresentFits(float x, float y, Rect pet) =>
             x >= Screen.width * 0.1f && x <= Screen.width * 0.9f && Mathf.Abs(x - pet.center.x) >= PresentClear(pet) && !OnProp(x, y);
@@ -243,17 +260,7 @@ namespace BAIby.Presentation
 
                 // No spot clear of both: at least off the machines, near the pet (it goes see-through while over the pet).
                 if (!found)
-                {
-                    foreach (var at in PresentSpots)
-                    {
-                        var candidate = far > 0 ? Screen.width * at : Screen.width * (1 - at);
-                        if (!OnProp(candidate, y))
-                        {
-                            x = candidate;
-                            break;
-                        }
-                    }
-                }
+                    x = SpotOffMachines(y, far) ?? x;
 
                 presentSpot = new Vector2(x, y);
                 presentWantsPet = false;

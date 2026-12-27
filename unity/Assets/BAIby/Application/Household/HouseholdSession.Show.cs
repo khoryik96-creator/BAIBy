@@ -32,6 +32,7 @@ namespace BAIby.Application
     public sealed partial class HouseholdSession
     {
         private ShowRecord show;
+        private (PetState Saved, long Minute, bool Ill) illness;
 
         // Until a pet has performed it is a fresh one with a new seed.
         public ShowRecord Show => show ?? (show = ShowRecord.Start(NewWishSeed()));
@@ -104,7 +105,17 @@ namespace BAIby.Application
                 return ShowWait.Resting;
             if (IsAway(slot))
                 return ShowWait.Out;
-            return state.Care?.Condition == CareCondition.Sick ? ShowWait.Poorly : ShowWait.None;
+            return IsIllNow(slot, state) ? ShowWait.Poorly : ShowWait.None;
+        }
+
+        // Home only looks ahead at its pets, so a saved state may be older than an illness. Asked every frame, and looked at
+        // once a minute.
+        private bool IsIllNow(int slot, PetState saved)
+        {
+            var minute = now().UtcTicks / TimeSpan.TicksPerMinute;
+            if (!ReferenceEquals(illness.Saved, saved) || illness.Minute != minute)
+                illness = (saved, minute, PreviewPetState(slot).Care?.Condition == CareCondition.Sick);
+            return illness.Ill;
         }
 
         // The show has something for the player now: a ribbon, or a stage for the pet that is in it.
