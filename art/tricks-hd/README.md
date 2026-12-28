@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Cream British Shorthair Kitten (Neat) and White Mixed Breed Puppy (Overgrown)](CreamBritishKittenAndOvergrownWhitePuppy.png) · Animated PNG, all six tricks
+
+![Cream British Shorthair Kitten (Neat) and White Mixed Breed Puppy (Overgrown) performing all six tricks](CreamBritishKittenAndOvergrownWhitePuppy.png)
+
 [White Shorthair Kitten (Overgrown) and Tan Mixed Breed Adult (Overgrown)](OvergrownWhiteKittenAndTanDog.png) · Animated PNG, all six tricks
 
 ![White Shorthair Kitten (Overgrown) and Tan Mixed Breed Adult (Overgrown) performing all six tricks](OvergrownWhiteKittenAndTanDog.png)
@@ -210,10 +214,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 144 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 146 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Cream British Shorthair Kitten (Neat) | BritishShorthair/Cream | 14.5 MiB |
+| White Mixed Breed Puppy (Overgrown) | MixedBreed/White | 14.8 MiB |
 | White Shorthair Kitten (Overgrown) | DomesticShorthair/White | 14.5 MiB |
 | Tan Mixed Breed Adult (Overgrown) | MixedBreed/Tan | 20.6 MiB |
 | Gray Shorthair Adult (Overgrown) | DomesticShorthair/Gray | 17.6 MiB |
