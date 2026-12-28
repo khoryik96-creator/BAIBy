@@ -1,6 +1,8 @@
 # BAIBy · Illustrated Showtime tricks
 
-[Spin preview · Fluffy black Domestic Shorthair kitten](_pending/Cat/DomesticShorthair/Black/Fluffy/Young/Spin.png) · One trick in progress. The kitten stays pending until all six tricks are ready.
+[Fluffy black Shorthair kitten and mixed breed puppy](BlackFluffyKittenPuppy.png) · Animated PNG, all six tricks
+
+![Fluffy black kitten and puppy performing all six tricks](BlackFluffyKittenPuppy.png)
 
 [White Shorthair kitten and white mixed breed puppy](WhiteKittenWhitePuppy.png) · Animated PNG, all six tricks
 
@@ -140,10 +142,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 108 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 110 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Fluffy Black Shorthair Kitten | DomesticShorthair/Black | 15.1 MiB |
+| Fluffy Black Mixed Puppy | MixedBreed/Black | 14.7 MiB |
 | White Shorthair Kitten | DomesticShorthair/White | 12.7 MiB |
 | White Mixed Puppy | MixedBreed/White | 11.0 MiB |
 | Gray Shorthair Kitten | DomesticShorthair/Gray | 12.4 MiB |
