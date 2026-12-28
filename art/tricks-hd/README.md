@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Young Oyen Lean and Fluffy Tan Mixed Dog](YoungOyenLeanFluffyTanDog.png) · Animated PNG, all six tricks
+
+![Young Oyen Lean and Fluffy Tan Mixed Dog performing all six tricks](YoungOyenLeanFluffyTanDog.png)
+
 [Young Oyen and fluffy tan mixed breed puppy](YoungOyenFluffyTanPuppy.png) · Animated PNG, all six tricks
 
 ![Young Oyen and fluffy tan puppy performing all six tricks](YoungOyenFluffyTanPuppy.png)
@@ -166,10 +170,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 122 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 124 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Young Oyen Lean | Street/OyenLean | 14.2 MiB |
+| Fluffy Tan Mixed Dog | MixedBreed/Tan | 18.8 MiB |
 | Young Oyen | Street/Oyen | 14.4 MiB |
 | Fluffy Tan Mixed Puppy | MixedBreed/Tan | 14.3 MiB |
 | Fluffy Gray Shorthair Kitten | DomesticShorthair/Gray | 15.0 MiB |

@@ -1,0 +1,107 @@
+{
+  "page": 1,
+  "file": "Dog/MixedBreed/Tan/Grown_Fluffy.p1.png",
+  "width": 2025,
+  "height": 697,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 1621,
+      "y": 2,
+      "w": 402,
+      "h": 211,
+      "offsetX": 137,
+      "offsetY": 217
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 277,
+      "y": 513,
+      "w": 424,
+      "h": 182,
+      "offsetX": 127,
+      "offsetY": 246
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1239,
+      "y": 232,
+      "w": 445,
+      "h": 176,
+      "offsetX": 127,
+      "offsetY": 250
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 277,
+      "y": 325,
+      "w": 423,
+      "h": 184,
+      "offsetX": 127,
+      "offsetY": 244
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1239,
+      "y": 2,
+      "w": 378,
+      "h": 226,
+      "offsetX": 155,
+      "offsetY": 202
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 914,
+      "y": 2,
+      "w": 321,
+      "h": 284,
+      "offsetX": 191,
+      "offsetY": 144
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 277,
+      "y": 2,
+      "w": 240,
+      "h": 319,
+      "offsetX": 232,
+      "offsetY": 108
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 271,
+      "h": 325,
+      "offsetX": 208,
+      "offsetY": 103
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 521,
+      "y": 2,
+      "w": 389,
+      "h": 318,
+      "offsetX": 146,
+      "offsetY": 109
+    }
+  ]
+}
