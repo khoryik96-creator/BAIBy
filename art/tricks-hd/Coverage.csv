@@ -1,7 +1,7 @@
 Species,ID,Stage,Fur,Showtime,TrackCount
 cat,BritishShorthair/Cream,Grown,Neat,Illustrated,6
 cat,BritishShorthair/Cream,Young,Neat,Illustrated,6
-cat,BritishShorthair/Cream,Grown,Overgrown,Pending,0
+cat,BritishShorthair/Cream,Grown,Overgrown,Illustrated,6
 cat,BritishShorthair/Cream,Young,Overgrown,Pending,0
 cat,DomesticShorthair/Black,Young,Neat,Illustrated,6
 cat,DomesticShorthair/Black,Grown,Neat,Illustrated,6
@@ -272,7 +272,7 @@ dog,MixedBreed/Cream,Grown,Overgrown,Illustrated,6
 dog,MixedBreed/Tan,Young,Overgrown,Illustrated,6
 dog,MixedBreed/Tan,Grown,Overgrown,Illustrated,6
 dog,MixedBreed/White,Young,Overgrown,Illustrated,6
-dog,MixedBreed/White,Grown,Overgrown,Pending,0
+dog,MixedBreed/White,Grown,Overgrown,Illustrated,6
 dog,Beagle/Tan,Young,Neat,Pending,0
 dog,Beagle/Tan,Grown,Neat,Illustrated,6
 dog,Beagle/Tricolor,Young,Neat,Pending,0
