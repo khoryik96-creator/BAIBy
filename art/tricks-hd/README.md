@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Black Shorthair Adult (Overgrown) and Brown Mixed Breed Puppy (Overgrown)](OvergrownBlackCatAndBrownPuppy.png) · Animated PNG, all six tricks
+
+![Black Shorthair Adult (Overgrown) and Brown Mixed Breed Puppy (Overgrown) performing all six tricks](OvergrownBlackCatAndBrownPuppy.png)
+
 [Black Shorthair Kitten (Overgrown) and Black Mixed Breed Adult (Overgrown)](OvergrownBlackKittenAndBlackDog.png) · Animated PNG, all six tricks
 
 ![Black Shorthair Kitten (Overgrown) and Black Mixed Breed Adult (Overgrown) performing all six tricks](OvergrownBlackKittenAndBlackDog.png)
@@ -186,10 +190,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 132 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 134 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Black Shorthair Adult (Overgrown) | DomesticShorthair/Black | 16.7 MiB |
+| Brown Mixed Breed Puppy (Overgrown) | MixedBreed/Brown | 14.0 MiB |
 | Black Shorthair Kitten (Overgrown) | DomesticShorthair/Black | 14.1 MiB |
 | Black Mixed Breed Adult (Overgrown) | MixedBreed/Black | 20.8 MiB |
 | Young Susu | Street/Susu | 12.9 MiB |
