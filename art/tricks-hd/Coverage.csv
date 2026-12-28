@@ -24,7 +24,7 @@ cat,Street/OyenLean,Grown,Neat,Illustrated,6
 cat,Street/Susu,Young,Neat,Pending,0
 cat,Street/Susu,Grown,Neat,Illustrated,6
 cat,DomesticShorthair/Black,Young,Fluffy,Illustrated,6
-cat,DomesticShorthair/Black,Grown,Fluffy,Pending,0
+cat,DomesticShorthair/Black,Grown,Fluffy,Illustrated,6
 cat,DomesticShorthair/Cream,Young,Fluffy,Pending,0
 cat,DomesticShorthair/Cream,Grown,Fluffy,Pending,0
 cat,DomesticShorthair/Ginger,Young,Fluffy,Pending,0
@@ -254,7 +254,7 @@ dog,MixedBreed/Tan,Grown,Neat,Illustrated,6
 dog,MixedBreed/White,Young,Neat,Illustrated,6
 dog,MixedBreed/White,Grown,Neat,Illustrated,6
 dog,MixedBreed/Black,Young,Fluffy,Illustrated,6
-dog,MixedBreed/Black,Grown,Fluffy,Pending,0
+dog,MixedBreed/Black,Grown,Fluffy,Illustrated,6
 dog,MixedBreed/Brown,Young,Fluffy,Pending,0
 dog,MixedBreed/Brown,Grown,Fluffy,Pending,0
 dog,MixedBreed/Cream,Young,Fluffy,Pending,0
