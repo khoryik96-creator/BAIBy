@@ -39,7 +39,7 @@ cat,DomesticShorthair/Cream,Young,Overgrown,Illustrated,6
 cat,DomesticShorthair/Cream,Grown,Overgrown,Pending,0
 cat,DomesticShorthair/Ginger,Young,Overgrown,Illustrated,6
 cat,DomesticShorthair/Ginger,Grown,Overgrown,Pending,0
-cat,DomesticShorthair/Gray,Young,Overgrown,Pending,0
+cat,DomesticShorthair/Gray,Young,Overgrown,Illustrated,6
 cat,DomesticShorthair/Gray,Grown,Overgrown,Pending,0
 cat,DomesticShorthair/White,Young,Overgrown,Pending,0
 cat,DomesticShorthair/White,Grown,Overgrown,Pending,0
@@ -268,7 +268,7 @@ dog,MixedBreed/Black,Grown,Overgrown,Illustrated,6
 dog,MixedBreed/Brown,Young,Overgrown,Illustrated,6
 dog,MixedBreed/Brown,Grown,Overgrown,Illustrated,6
 dog,MixedBreed/Cream,Young,Overgrown,Illustrated,6
-dog,MixedBreed/Cream,Grown,Overgrown,Pending,0
+dog,MixedBreed/Cream,Grown,Overgrown,Illustrated,6
 dog,MixedBreed/Tan,Young,Overgrown,Pending,0
 dog,MixedBreed/Tan,Grown,Overgrown,Pending,0
 dog,MixedBreed/White,Young,Overgrown,Pending,0

@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Gray Shorthair Kitten (Overgrown) and Cream Mixed Breed Adult (Overgrown)](OvergrownGrayKittenAndCreamDog.png) · Animated PNG, all six tricks
+
+![Gray Shorthair Kitten (Overgrown) and Cream Mixed Breed Adult (Overgrown) performing all six tricks](OvergrownGrayKittenAndCreamDog.png)
+
 [Ginger Shorthair Kitten (Overgrown) and Cream Mixed Breed Puppy (Overgrown)](OvergrownGingerKittenAndCreamPuppy.png) · Animated PNG, all six tricks
 
 ![Ginger Shorthair Kitten (Overgrown) and Cream Mixed Breed Puppy (Overgrown) performing all six tricks](OvergrownGingerKittenAndCreamPuppy.png)
@@ -198,10 +202,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 138 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 140 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Gray Shorthair Kitten (Overgrown) | DomesticShorthair/Gray | 14.2 MiB |
+| Cream Mixed Breed Adult (Overgrown) | MixedBreed/Cream | 19.4 MiB |
 | Ginger Shorthair Kitten (Overgrown) | DomesticShorthair/Ginger | 13.9 MiB |
 | Cream Mixed Breed Puppy (Overgrown) | MixedBreed/Cream | 13.3 MiB |
 | Cream Shorthair Kitten (Overgrown) | DomesticShorthair/Cream | 13.7 MiB |
