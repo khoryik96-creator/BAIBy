@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Grown fluffy gray Shorthair and brown mixed breed dog](FluffyGrayCatBrownDog.png) · Animated PNG, all six tricks
+
+![Grown fluffy gray cat and brown dog performing all six tricks](FluffyGrayCatBrownDog.png)
+
 [Fluffy cream Shorthair kitten and brown mixed breed puppy](FluffyCreamKittenBrownPuppy.png) · Animated PNG, all six tricks
 
 ![Fluffy cream kitten and brown puppy performing all six tricks](FluffyCreamKittenBrownPuppy.png)
@@ -150,10 +154,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 114 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 116 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Fluffy Gray Shorthair Adult | DomesticShorthair/Gray | 15.6 MiB |
+| Fluffy Brown Mixed Dog | MixedBreed/Brown | 17.4 MiB |
 | Fluffy Cream Shorthair Kitten | DomesticShorthair/Cream | 14.5 MiB |
 | Fluffy Brown Mixed Puppy | MixedBreed/Brown | 12.9 MiB |
 | Fluffy Black Shorthair Adult | DomesticShorthair/Black | 16.4 MiB |
