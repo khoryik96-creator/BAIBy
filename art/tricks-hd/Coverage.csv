@@ -27,7 +27,7 @@ cat,DomesticShorthair/Black,Young,Fluffy,Illustrated,6
 cat,DomesticShorthair/Black,Grown,Fluffy,Illustrated,6
 cat,DomesticShorthair/Cream,Young,Fluffy,Illustrated,6
 cat,DomesticShorthair/Cream,Grown,Fluffy,Pending,0
-cat,DomesticShorthair/Ginger,Young,Fluffy,Pending,0
+cat,DomesticShorthair/Ginger,Young,Fluffy,Illustrated,6
 cat,DomesticShorthair/Ginger,Grown,Fluffy,Pending,0
 cat,DomesticShorthair/Gray,Young,Fluffy,Pending,0
 cat,DomesticShorthair/Gray,Grown,Fluffy,Illustrated,6
@@ -257,7 +257,7 @@ dog,MixedBreed/Black,Young,Fluffy,Illustrated,6
 dog,MixedBreed/Black,Grown,Fluffy,Illustrated,6
 dog,MixedBreed/Brown,Young,Fluffy,Illustrated,6
 dog,MixedBreed/Brown,Grown,Fluffy,Illustrated,6
-dog,MixedBreed/Cream,Young,Fluffy,Pending,0
+dog,MixedBreed/Cream,Young,Fluffy,Illustrated,6
 dog,MixedBreed/Cream,Grown,Fluffy,Pending,0
 dog,MixedBreed/Tan,Young,Fluffy,Pending,0
 dog,MixedBreed/Tan,Grown,Fluffy,Pending,0
