@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Cat/Street/Bara/Neat/Young.p1.png",
+  "width": 252,
+  "height": 240,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 248,
+      "h": 236,
+      "offsetX": 208,
+      "offsetY": 191
+    }
+  ]
+}

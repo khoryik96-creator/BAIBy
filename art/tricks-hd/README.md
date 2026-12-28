@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Young Bara and Fluffy White Mixed Dog](YoungBaraFluffyWhiteDog.png) · Animated PNG, all six tricks
+
+![Young Bara and Fluffy White Mixed Dog performing all six tricks](YoungBaraFluffyWhiteDog.png)
+
 [Young Biskut and Fluffy White Mixed Puppy](YoungBiskutFluffyWhitePuppy.png) · Animated PNG, all six tricks
 
 ![Young Biskut and Fluffy White Mixed Puppy performing all six tricks](YoungBiskutFluffyWhitePuppy.png)
@@ -174,10 +178,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 126 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 128 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Young Bara | Street/Bara | 14.6 MiB |
+| Fluffy White Mixed Dog | MixedBreed/White | 17.9 MiB |
 | Young Biskut | Street/Biskut | 13.9 MiB |
 | Fluffy White Mixed Puppy | MixedBreed/White | 13.6 MiB |
 | Young Oyen Lean | Street/OyenLean | 14.2 MiB |
