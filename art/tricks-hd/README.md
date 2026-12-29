@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Pipit Kitten (Neat) and Cream Shiba Puppy (Neat)](PipitAndCreamShiba.png) · Animated PNG, all six tricks
+
+![Pipit Kitten (Neat) and Cream Shiba Puppy (Neat) performing all six tricks](PipitAndCreamShiba.png)
+
 [Noodle Kitten (Neat) and Black Shiba Puppy (Neat)](NoodleAndBlackShiba.png) · Animated PNG, all six tricks
 
 ![Noodle Kitten (Neat) and Black Shiba Puppy (Neat) performing all six tricks](NoodleAndBlackShiba.png)
@@ -246,10 +250,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 161 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 163 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Pipit Kitten (Neat) | Neighborhood/Pipit | 13.1 MiB |
+| Cream Shiba Puppy (Neat) | Shiba/Cream | 13.5 MiB |
 | Noodle Kitten (Neat) | Neighborhood/Noodle | 14.6 MiB |
 | Black Shiba Puppy (Neat) | Shiba/Black | 13.0 MiB |
 | Marble Kitten (Neat) | Neighborhood/Marble | 12.4 MiB |
