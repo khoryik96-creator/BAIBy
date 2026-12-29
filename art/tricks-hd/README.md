@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Ginger Tabby Kitten (Neat) and Cream Shiba Puppy (Fluffy)](GingerTabbyAndCreamShibaPuppy.png) · Animated PNG, all six tricks
+
+![Ginger Tabby Kitten (Neat) and Cream Shiba Puppy (Fluffy) performing all six tricks](GingerTabbyAndCreamShibaPuppy.png)
+
 [Brown Tabby Kitten (Neat) and Black Shiba (Grown Fluffy)](BrownTabbyAndBlackShiba.png) · Animated PNG, all six tricks
 
 ![Brown Tabby Kitten (Neat) and Black Shiba (Grown Fluffy) performing all six tricks](BrownTabbyAndBlackShiba.png)
@@ -306,10 +310,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 191 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 193 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Ginger Tabby Kitten (Neat) | Tabby/Ginger | 12.3 MiB |
+| Cream Shiba Puppy (Fluffy) | Shiba/Cream | 14.7 MiB |
 | Brown Tabby Kitten (Neat) | Tabby/Brown | 13.8 MiB |
 | Black Shiba (Grown Fluffy) | Shiba/Black | 18.9 MiB |
 | Seal Point Siamese Kitten (Neat) | Siamese/Seal | 12.0 MiB |
