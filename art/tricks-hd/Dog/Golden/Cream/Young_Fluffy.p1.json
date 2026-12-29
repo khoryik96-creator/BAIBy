@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/Golden/Cream/Young_Fluffy.p1.png",
+  "width": 1854,
+  "height": 200,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 366,
+      "h": 196,
+      "offsetX": 157,
+      "offsetY": 230
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1106,
+      "y": 2,
+      "w": 359,
+      "h": 149,
+      "offsetX": 161,
+      "offsetY": 278
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1469,
+      "y": 2,
+      "w": 383,
+      "h": 147,
+      "offsetX": 159,
+      "offsetY": 280
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 734,
+      "y": 2,
+      "w": 368,
+      "h": 154,
+      "offsetX": 157,
+      "offsetY": 273
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 372,
+      "y": 2,
+      "w": 358,
+      "h": 192,
+      "offsetX": 161,
+      "offsetY": 235
+    }
+  ]
+}
