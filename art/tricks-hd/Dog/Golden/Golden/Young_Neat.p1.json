@@ -1,0 +1,85 @@
+{
+  "page": 1,
+  "file": "Dog/Golden/Golden/Young_Neat.p1.png",
+  "width": 1894,
+  "height": 297,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 238,
+      "h": 293,
+      "offsetX": 244,
+      "offsetY": 134
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 244,
+      "y": 2,
+      "w": 353,
+      "h": 181,
+      "offsetX": 164,
+      "offsetY": 245
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1150,
+      "y": 150,
+      "w": 359,
+      "h": 143,
+      "offsetX": 161,
+      "offsetY": 284
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1150,
+      "y": 2,
+      "w": 376,
+      "h": 144,
+      "offsetX": 161,
+      "offsetY": 282
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 1530,
+      "y": 2,
+      "w": 362,
+      "h": 149,
+      "offsetX": 160,
+      "offsetY": 278
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 601,
+      "y": 2,
+      "w": 351,
+      "h": 167,
+      "offsetX": 165,
+      "offsetY": 259
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 956,
+      "y": 2,
+      "w": 190,
+      "h": 290,
+      "offsetX": 245,
+      "offsetY": 137
+    }
+  ]
+}

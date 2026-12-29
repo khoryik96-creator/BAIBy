@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Kopi Kitten (Neat) and Honey Golden Retriever Puppy (Neat)](KopiAndHoneyGolden.png) · Animated PNG, all six tricks
+
+![Kopi Kitten (Neat) and Honey Golden Retriever Puppy (Neat) performing all six tricks](KopiAndHoneyGolden.png)
+
 [Bean Kitten (Neat) and Cream Golden Retriever Puppy (Neat)](BeanAndCreamGolden.png) · Animated PNG, all six tricks
 
 ![Bean Kitten (Neat) and Cream Golden Retriever Puppy (Neat) performing all six tricks](BeanAndCreamGolden.png)
@@ -234,10 +238,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 155 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 157 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Kopi Kitten (Neat) | Neighborhood/Kopi | 13.0 MiB |
+| Honey Golden Retriever Puppy (Neat) | Golden/Golden | 15.4 MiB |
 | Bean Kitten (Neat) | Neighborhood/Bean | 14.4 MiB |
 | Cream Golden Retriever Puppy (Neat) | Golden/Cream | 15.5 MiB |
 | Tricolor Calico Kitten (Neat) | Calico/Tricolor | 14.5 MiB |
