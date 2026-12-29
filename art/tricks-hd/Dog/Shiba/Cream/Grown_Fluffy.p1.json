@@ -1,0 +1,85 @@
+{
+  "page": 1,
+  "file": "Dog/Shiba/Cream/Grown_Fluffy.p1.png",
+  "width": 487,
+  "height": 1767,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 2,
+      "y": 1431,
+      "w": 236,
+      "h": 334,
+      "offsetX": 222,
+      "offsetY": 93
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 251,
+      "y": 2,
+      "w": 201,
+      "h": 332,
+      "offsetX": 240,
+      "offsetY": 94
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 701,
+      "w": 244,
+      "h": 335,
+      "offsetX": 212,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 245,
+      "h": 335,
+      "offsetX": 212,
+      "offsetY": 92
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 2,
+      "y": 341,
+      "w": 244,
+      "h": 356,
+      "offsetX": 219,
+      "offsetY": 71
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 250,
+      "y": 341,
+      "w": 235,
+      "h": 384,
+      "offsetX": 229,
+      "offsetY": 44
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 39,
+      "part": 0,
+      "x": 2,
+      "y": 1040,
+      "w": 236,
+      "h": 387,
+      "offsetX": 239,
+      "offsetY": 39
+    }
+  ]
+}
