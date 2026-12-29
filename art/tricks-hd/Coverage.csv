@@ -42,7 +42,7 @@ cat,DomesticShorthair/Ginger,Grown,Overgrown,Illustrated,6
 cat,DomesticShorthair/Gray,Young,Overgrown,Illustrated,6
 cat,DomesticShorthair/Gray,Grown,Overgrown,Illustrated,6
 cat,DomesticShorthair/White,Young,Overgrown,Illustrated,6
-cat,DomesticShorthair/White,Grown,Overgrown,Pending,0
+cat,DomesticShorthair/White,Grown,Overgrown,Illustrated,6
 cat,Calico/Cream,Young,Neat,Illustrated,6
 cat,Calico/Cream,Grown,Neat,Illustrated,6
 cat,Calico/Tricolor,Young,Neat,Illustrated,6
@@ -298,7 +298,7 @@ dog,Beagle/Tricolor,Grown,Fluffy,Illustrated,6
 dog,Golden/Cream,Young,Fluffy,Illustrated,6
 dog,Golden/Cream,Grown,Fluffy,Illustrated,6
 dog,Golden/Golden,Young,Fluffy,Illustrated,6
-dog,Golden/Golden,Grown,Fluffy,Pending,0
+dog,Golden/Golden,Grown,Fluffy,Illustrated,6
 dog,Golden/Red,Young,Fluffy,Pending,0
 dog,Golden/Red,Grown,Fluffy,Pending,0
 dog,Shiba/Black,Young,Fluffy,Pending,0

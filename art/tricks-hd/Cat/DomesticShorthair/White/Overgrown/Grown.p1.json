@@ -1,0 +1,118 @@
+{
+  "page": 1,
+  "file": "Cat/DomesticShorthair/White/Overgrown/Grown.p1.png",
+  "width": 1952,
+  "height": 374,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 1616,
+      "y": 2,
+      "w": 192,
+      "h": 357,
+      "offsetX": 245,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1812,
+      "y": 2,
+      "w": 138,
+      "h": 349,
+      "offsetX": 271,
+      "offsetY": 77
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 809,
+      "y": 2,
+      "w": 201,
+      "h": 358,
+      "offsetX": 240,
+      "offsetY": 69
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 19,
+      "part": 0,
+      "x": 1216,
+      "y": 2,
+      "w": 198,
+      "h": 354,
+      "offsetX": 238,
+      "offsetY": 73
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 1418,
+      "y": 2,
+      "w": 194,
+      "h": 354,
+      "offsetX": 238,
+      "offsetY": 73
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 602,
+      "y": 2,
+      "w": 203,
+      "h": 355,
+      "offsetX": 238,
+      "offsetY": 72
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 25,
+      "part": 0,
+      "x": 1014,
+      "y": 2,
+      "w": 198,
+      "h": 355,
+      "offsetX": 238,
+      "offsetY": 72
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 402,
+      "y": 2,
+      "w": 196,
+      "h": 369,
+      "offsetX": 245,
+      "offsetY": 57
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 196,
+      "h": 370,
+      "offsetX": 245,
+      "offsetY": 57
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 202,
+      "y": 2,
+      "w": 196,
+      "h": 370,
+      "offsetX": 245,
+      "offsetY": 57
+    }
+  ]
+}
