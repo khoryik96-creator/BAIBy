@@ -1,0 +1,85 @@
+{
+  "page": 1,
+  "file": "Cat/DomesticShorthair/Ginger/Fluffy/Grown.p1.png",
+  "width": 1903,
+  "height": 369,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 680,
+      "y": 2,
+      "w": 392,
+      "h": 220,
+      "offsetX": 145,
+      "offsetY": 209
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1486,
+      "y": 163,
+      "w": 408,
+      "h": 157,
+      "offsetX": 137,
+      "offsetY": 270
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1486,
+      "y": 2,
+      "w": 415,
+      "h": 157,
+      "offsetX": 136,
+      "offsetY": 270
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 1076,
+      "y": 213,
+      "w": 402,
+      "h": 154,
+      "offsetX": 140,
+      "offsetY": 273
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1076,
+      "y": 2,
+      "w": 406,
+      "h": 207,
+      "offsetX": 138,
+      "offsetY": 220
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 387,
+      "y": 2,
+      "w": 289,
+      "h": 299,
+      "offsetX": 196,
+      "offsetY": 128
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 381,
+      "h": 331,
+      "offsetX": 150,
+      "offsetY": 97
+    }
+  ]
+}

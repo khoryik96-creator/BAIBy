@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Ginger Domestic Shorthair (Grown Fluffy) and Tricolor Beagle Puppy (Fluffy)](FluffyGingerAndTricolorBeaglePuppy.png) · Animated PNG, all six tricks
+
+![Ginger Domestic Shorthair (Grown Fluffy) and Tricolor Beagle Puppy (Fluffy) performing all six tricks](FluffyGingerAndTricolorBeaglePuppy.png)
+
 [Cream Domestic Shorthair (Grown Fluffy) and Tan Beagle (Grown Fluffy)](FluffyCreamShorthairAndTanBeagle.png) · Animated PNG, all six tricks
 
 ![Cream Domestic Shorthair (Grown Fluffy) and Tan Beagle (Grown Fluffy) performing all six tricks](FluffyCreamShorthairAndTanBeagle.png)
@@ -266,10 +270,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 171 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 173 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Ginger Domestic Shorthair (Grown Fluffy) | DomesticShorthair/Ginger | 16.9 MiB |
+| Tricolor Beagle Puppy (Fluffy) | Beagle/Tricolor | 13.4 MiB |
 | Cream Domestic Shorthair (Grown Fluffy) | DomesticShorthair/Cream | 16.6 MiB |
 | Tan Beagle (Grown Fluffy) | Beagle/Tan | 17.4 MiB |
 | Toast Kitten (Neat) | Neighborhood/Toast | 14.5 MiB |
