@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Cat/DomesticShorthair/Cream/Fluffy/Grown.p1.png",
+  "width": 1252,
+  "height": 349,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 3,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 282,
+      "h": 345,
+      "offsetX": 199,
+      "offsetY": 81
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 288,
+      "y": 2,
+      "w": 250,
+      "h": 344,
+      "offsetX": 225,
+      "offsetY": 83
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 1008,
+      "y": 2,
+      "w": 242,
+      "h": 339,
+      "offsetX": 219,
+      "offsetY": 88
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 542,
+      "y": 2,
+      "w": 124,
+      "h": 344,
+      "offsetX": 279,
+      "offsetY": 83
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 16,
+      "part": 0,
+      "x": 670,
+      "y": 2,
+      "w": 334,
+      "h": 341,
+      "offsetX": 174,
+      "offsetY": 86
+    }
+  ]
+}
