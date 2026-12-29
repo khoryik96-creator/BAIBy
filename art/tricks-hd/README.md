@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Cream British Shorthair Kitten (Overgrown) and Tan Beagle Puppy (Neat)](OvergrownCreamBritishKittenAndTanBeagle.png) · Animated PNG, all six tricks
+
+![Cream British Shorthair Kitten (Overgrown) and Tan Beagle Puppy (Neat) performing all six tricks](OvergrownCreamBritishKittenAndTanBeagle.png)
+
 [Cream Calico Kitten (Neat)](CreamCalicoKitten.png) · Animated PNG, all six tricks
 
 ![Cream Calico Kitten (Neat) performing all six tricks](CreamCalicoKitten.png)
@@ -222,10 +226,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 149 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 151 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Cream British Shorthair Kitten (Overgrown) | BritishShorthair/Cream | 14.5 MiB |
+| Tan Beagle Puppy (Neat) | Beagle/Tan | 13.7 MiB |
 | Cream Calico Kitten (Neat) | Calico/Cream | 14.0 MiB |
 | Cream British Shorthair Adult (Overgrown) | BritishShorthair/Cream | 23.2 MiB |
 | White Mixed Breed Adult (Overgrown) | MixedBreed/White | 20.2 MiB |
