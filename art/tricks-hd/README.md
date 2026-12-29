@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue Point Siamese Kitten (Neat) and Red Golden Retriever Puppy (Fluffy)](BlueSiameseAndRedGoldenPuppy.png) · Animated PNG, all six tricks
+
+![Blue Point Siamese Kitten (Neat) and Red Golden Retriever Puppy (Fluffy) performing all six tricks](BlueSiameseAndRedGoldenPuppy.png)
+
 [White Domestic Shorthair (Grown Overgrown) and Golden Retriever (Grown Golden Fluffy)](OvergrownWhiteAndFluffyGolden.png) · Animated PNG, all six tricks
 
 ![White Domestic Shorthair (Grown Overgrown) and Golden Retriever (Grown Golden Fluffy) performing all six tricks](OvergrownWhiteAndFluffyGolden.png)
@@ -290,10 +294,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 183 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 185 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue Point Siamese Kitten (Neat) | Siamese/Blue | 12.5 MiB |
+| Red Golden Retriever Puppy (Fluffy) | Golden/Red | 15.3 MiB |
 | White Domestic Shorthair (Grown Overgrown) | DomesticShorthair/White | 16.6 MiB |
 | Golden Retriever (Grown Golden Fluffy) | Golden/Golden | 26.0 MiB |
 | Ginger Domestic Shorthair (Grown Overgrown) | DomesticShorthair/Ginger | 16.0 MiB |
