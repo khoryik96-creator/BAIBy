@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Soot Kitten (Neat) and Sable Shiba Puppy (Neat)](SootAndSableShiba.png) · Animated PNG, all six tricks
+
+![Soot Kitten (Neat) and Sable Shiba Puppy (Neat) performing all six tricks](SootAndSableShiba.png)
+
 [Socks Kitten (Neat) and Red Shiba Puppy (Neat)](SocksAndRedShiba.png) · Animated PNG, all six tricks
 
 ![Socks Kitten (Neat) and Red Shiba Puppy (Neat) performing all six tricks](SocksAndRedShiba.png)
@@ -254,10 +258,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 165 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 167 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Soot Kitten (Neat) | Neighborhood/Soot | 15.3 MiB |
+| Sable Shiba Puppy (Neat) | Shiba/Sable | 14.0 MiB |
 | Socks Kitten (Neat) | Neighborhood/Socks | 13.1 MiB |
 | Red Shiba Puppy (Neat) | Shiba/Red | 12.3 MiB |
 | Pipit Kitten (Neat) | Neighborhood/Pipit | 13.1 MiB |
