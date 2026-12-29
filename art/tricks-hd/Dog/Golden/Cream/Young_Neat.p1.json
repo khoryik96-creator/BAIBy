@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/Golden/Cream/Young_Neat.p1.png",
+  "width": 355,
+  "height": 148,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 351,
+      "h": 144,
+      "offsetX": 164,
+      "offsetY": 282
+    }
+  ]
+}
