@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Tricolor Calico Kitten (Neat) and Tricolor Beagle Puppy (Neat)](TricolorCalicoAndTricolorBeagle.png) · Animated PNG, all six tricks
+
+![Tricolor Calico Kitten (Neat) and Tricolor Beagle Puppy (Neat) performing all six tricks](TricolorCalicoAndTricolorBeagle.png)
+
 [Cream British Shorthair Kitten (Overgrown) and Tan Beagle Puppy (Neat)](OvergrownCreamBritishKittenAndTanBeagle.png) · Animated PNG, all six tricks
 
 ![Cream British Shorthair Kitten (Overgrown) and Tan Beagle Puppy (Neat) performing all six tricks](OvergrownCreamBritishKittenAndTanBeagle.png)
@@ -226,10 +230,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 151 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 153 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Tricolor Calico Kitten (Neat) | Calico/Tricolor | 14.5 MiB |
+| Tricolor Beagle Puppy (Neat) | Beagle/Tricolor | 14.4 MiB |
 | Cream British Shorthair Kitten (Overgrown) | BritishShorthair/Cream | 14.5 MiB |
 | Tan Beagle Puppy (Neat) | Beagle/Tan | 13.7 MiB |
 | Cream Calico Kitten (Neat) | Calico/Cream | 14.0 MiB |

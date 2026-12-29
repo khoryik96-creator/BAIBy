@@ -45,7 +45,7 @@ cat,DomesticShorthair/White,Young,Overgrown,Illustrated,6
 cat,DomesticShorthair/White,Grown,Overgrown,Pending,0
 cat,Calico/Cream,Young,Neat,Illustrated,6
 cat,Calico/Cream,Grown,Neat,Illustrated,6
-cat,Calico/Tricolor,Young,Neat,Pending,0
+cat,Calico/Tricolor,Young,Neat,Illustrated,6
 cat,Calico/Tricolor,Grown,Neat,Illustrated,6
 cat,Neighborhood/Bean,Young,Neat,Pending,0
 cat,Neighborhood/Bean,Grown,Neat,Illustrated,6
@@ -275,7 +275,7 @@ dog,MixedBreed/White,Young,Overgrown,Illustrated,6
 dog,MixedBreed/White,Grown,Overgrown,Illustrated,6
 dog,Beagle/Tan,Young,Neat,Illustrated,6
 dog,Beagle/Tan,Grown,Neat,Illustrated,6
-dog,Beagle/Tricolor,Young,Neat,Pending,0
+dog,Beagle/Tricolor,Young,Neat,Illustrated,6
 dog,Beagle/Tricolor,Grown,Neat,Illustrated,6
 dog,Golden/Cream,Young,Neat,Pending,0
 dog,Golden/Cream,Grown,Neat,Illustrated,6
