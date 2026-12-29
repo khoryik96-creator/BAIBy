@@ -51,7 +51,7 @@ cat,Neighborhood/Bean,Young,Neat,Illustrated,6
 cat,Neighborhood/Bean,Grown,Neat,Illustrated,6
 cat,Neighborhood/Kopi,Young,Neat,Illustrated,6
 cat,Neighborhood/Kopi,Grown,Neat,Illustrated,6
-cat,Neighborhood/Marble,Young,Neat,Pending,0
+cat,Neighborhood/Marble,Young,Neat,Illustrated,6
 cat,Neighborhood/Marble,Grown,Neat,Illustrated,6
 cat,Neighborhood/Noodle,Young,Neat,Pending,0
 cat,Neighborhood/Noodle,Grown,Neat,Illustrated,6
@@ -281,7 +281,7 @@ dog,Golden/Cream,Young,Neat,Illustrated,6
 dog,Golden/Cream,Grown,Neat,Illustrated,6
 dog,Golden/Golden,Young,Neat,Illustrated,6
 dog,Golden/Golden,Grown,Neat,Illustrated,6
-dog,Golden/Red,Young,Neat,Pending,0
+dog,Golden/Red,Young,Neat,Illustrated,6
 dog,Golden/Red,Grown,Neat,Illustrated,6
 dog,Shiba/Black,Young,Neat,Pending,0
 dog,Shiba/Black,Grown,Neat,Illustrated,6
