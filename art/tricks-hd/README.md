@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Ginger Domestic Shorthair (Grown Overgrown) and Golden Retriever Puppy (Golden Fluffy)](OvergrownGingerAndGoldenPuppy.png) · Animated PNG, all six tricks
+
+![Ginger Domestic Shorthair (Grown Overgrown) and Golden Retriever Puppy (Golden Fluffy) performing all six tricks](OvergrownGingerAndGoldenPuppy.png)
+
 [Cream Domestic Shorthair (Grown Overgrown) and Cream Golden Retriever (Grown Fluffy)](OvergrownCreamShorthairAndFluffyGolden.png) · Animated PNG, all six tricks
 
 ![Cream Domestic Shorthair (Grown Overgrown) and Cream Golden Retriever (Grown Fluffy) performing all six tricks](OvergrownCreamShorthairAndFluffyGolden.png)
@@ -282,10 +286,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 179 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 181 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Ginger Domestic Shorthair (Grown Overgrown) | DomesticShorthair/Ginger | 16.0 MiB |
+| Golden Retriever Puppy (Golden Fluffy) | Golden/Golden | 16.1 MiB |
 | Cream Domestic Shorthair (Grown Overgrown) | DomesticShorthair/Cream | 15.9 MiB |
 | Cream Golden Retriever (Grown Fluffy) | Golden/Cream | 24.0 MiB |
 | White Domestic Shorthair (Grown Fluffy) | DomesticShorthair/White | 16.4 MiB |
