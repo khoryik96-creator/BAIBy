@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Seal Point Siamese (Grown Fluffy) and Black and White Shih Tzu Puppy (Neat)](GrownSealSiameseAndBlackWhiteShihTzu.png) · Animated PNG, all six tricks
+
+![Seal Point Siamese (Grown Fluffy) and Black and White Shih Tzu Puppy (Neat) performing all six tricks](GrownSealSiameseAndBlackWhiteShihTzu.png)
+
 [Seal Point Siamese Kitten (Fluffy) and Red Pekingese Puppy (Neat)](SealSiameseAndRedPekingesePuppy.png) · Animated PNG, all six tricks
 
 ![Seal Point Siamese Kitten (Fluffy) and Red Pekingese Puppy (Neat) performing all six tricks](SealSiameseAndRedPekingesePuppy.png)
@@ -358,10 +362,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 217 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 219 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Seal Point Siamese (Grown Fluffy) | Siamese/Seal | 14.5 MiB |
+| Black and White Shih Tzu Puppy (Neat) | ShihTzu/BlackAndWhite | 14.2 MiB |
 | Seal Point Siamese Kitten (Fluffy) | Siamese/Seal | 11.5 MiB |
 | Red Pekingese Puppy (Neat) | Pekingese/Red | 14.6 MiB |
 | Lilac Siamese (Grown Fluffy) | Siamese/Lilac | 15.8 MiB |
