@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/ShihTzu/LiverAndWhite/Young_Neat.p1.png",
+  "width": 235,
+  "height": 260,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 231,
+      "h": 256,
+      "offsetX": 225,
+      "offsetY": 171
+    }
+  ]
+}

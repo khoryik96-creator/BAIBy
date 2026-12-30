@@ -90,7 +90,7 @@ cat,Siamese/Lilac,Grown,Fluffy,Illustrated,6
 cat,Siamese/Seal,Young,Fluffy,Illustrated,6
 cat,Siamese/Seal,Grown,Fluffy,Illustrated,6
 cat,Tabby/Brown,Young,Fluffy,Illustrated,6
-cat,Tabby/Brown,Grown,Fluffy,Pending,0
+cat,Tabby/Brown,Grown,Fluffy,Illustrated,6
 cat,Tabby/Ginger,Young,Fluffy,Pending,0
 cat,Tabby/Ginger,Grown,Fluffy,Pending,0
 cat,Tabby/Silver,Young,Fluffy,Pending,0
@@ -327,7 +327,7 @@ dog,ShihTzu/BlackAndWhite,Young,Neat,Illustrated,6
 dog,ShihTzu/BlackAndWhite,Grown,Neat,Illustrated,6
 dog,ShihTzu/GoldAndWhite,Young,Neat,Illustrated,6
 dog,ShihTzu/GoldAndWhite,Grown,Neat,Illustrated,6
-dog,ShihTzu/LiverAndWhite,Young,Neat,Pending,0
+dog,ShihTzu/LiverAndWhite,Young,Neat,Illustrated,6
 dog,ShihTzu/LiverAndWhite,Grown,Neat,Illustrated,6
 dog,Beagle/Tan,Young,Overgrown,Pending,0
 dog,Beagle/Tan,Grown,Overgrown,Pending,0
