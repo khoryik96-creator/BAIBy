@@ -1,0 +1,74 @@
+{
+  "page": 1,
+  "file": "Cat/Tabby/Silver/Fluffy/Grown.p1.png",
+  "width": 1989,
+  "height": 312,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 802,
+      "y": 2,
+      "w": 374,
+      "h": 192,
+      "offsetX": 154,
+      "offsetY": 236
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1180,
+      "y": 165,
+      "w": 396,
+      "h": 145,
+      "offsetX": 142,
+      "offsetY": 282
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1180,
+      "y": 2,
+      "w": 414,
+      "h": 159,
+      "offsetX": 143,
+      "offsetY": 268
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 1598,
+      "y": 2,
+      "w": 389,
+      "h": 155,
+      "offsetX": 143,
+      "offsetY": 272
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 391,
+      "y": 2,
+      "w": 407,
+      "h": 205,
+      "offsetX": 136,
+      "offsetY": 222
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 385,
+      "h": 299,
+      "offsetX": 149,
+      "offsetY": 129
+    }
+  ]
+}

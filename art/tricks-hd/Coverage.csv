@@ -94,7 +94,7 @@ cat,Tabby/Brown,Grown,Fluffy,Illustrated,6
 cat,Tabby/Ginger,Young,Fluffy,Illustrated,6
 cat,Tabby/Ginger,Grown,Fluffy,Illustrated,6
 cat,Tabby/Silver,Young,Fluffy,Illustrated,6
-cat,Tabby/Silver,Grown,Fluffy,Pending,0
+cat,Tabby/Silver,Grown,Fluffy,Illustrated,6
 cat,Tuxedo/Black,Young,Fluffy,Pending,0
 cat,Tuxedo/Black,Grown,Fluffy,Pending,0
 cat,Tuxedo/Gray,Young,Fluffy,Pending,0
@@ -332,7 +332,7 @@ dog,ShihTzu/LiverAndWhite,Grown,Neat,Illustrated,6
 dog,Beagle/Tan,Young,Overgrown,Illustrated,6
 dog,Beagle/Tan,Grown,Overgrown,Illustrated,6
 dog,Beagle/Tricolor,Young,Overgrown,Illustrated,6
-dog,Beagle/Tricolor,Grown,Overgrown,Pending,0
+dog,Beagle/Tricolor,Grown,Overgrown,Illustrated,6
 dog,Golden/Cream,Young,Overgrown,Pending,0
 dog,Golden/Cream,Grown,Overgrown,Pending,0
 dog,Golden/Golden,Young,Overgrown,Pending,0
