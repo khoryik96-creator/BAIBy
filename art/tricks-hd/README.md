@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue Point Siamese (Grown Fluffy) and Fawn French Bulldog Puppy (Neat)](GrownBlueSiameseAndFawnFrenchie.png) · Animated PNG, all six tricks
+
+![Blue Point Siamese (Grown Fluffy) and Fawn French Bulldog Puppy (Neat) performing all six tricks](GrownBlueSiameseAndFawnFrenchie.png)
+
 [Blue Point Siamese Kitten (Fluffy) and Cream French Bulldog Puppy (Neat)](BlueSiameseAndCreamFrenchiePuppy.png) · Animated PNG, all six tricks
 
 ![Blue Point Siamese Kitten (Fluffy) and Cream French Bulldog Puppy (Neat) performing all six tricks](BlueSiameseAndCreamFrenchiePuppy.png)
@@ -342,10 +346,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 209 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 211 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue Point Siamese (Grown Fluffy) | Siamese/Blue | 15.1 MiB |
+| Fawn French Bulldog Puppy (Neat) | FrenchBulldog/Fawn | 14.1 MiB |
 | Blue Point Siamese Kitten (Neat) | Siamese/Blue | 11.9 MiB |
 | Cream French Bulldog Puppy (Neat) | FrenchBulldog/Cream | 14.9 MiB |
 | Tricolor Calico (Grown Fluffy) | Calico/Tricolor | 17.5 MiB |
