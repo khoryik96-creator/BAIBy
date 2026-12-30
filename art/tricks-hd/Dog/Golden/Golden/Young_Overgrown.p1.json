@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "file": "Dog/Golden/Golden/Young_Overgrown.p1.png",
+  "width": 1057,
+  "height": 127,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 364,
+      "y": 2,
+      "w": 358,
+      "h": 121,
+      "offsetX": 161,
+      "offsetY": 305
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 726,
+      "y": 2,
+      "w": 329,
+      "h": 122,
+      "offsetX": 162,
+      "offsetY": 305
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 358,
+      "h": 123,
+      "offsetX": 161,
+      "offsetY": 304
+    }
+  ]
+}
