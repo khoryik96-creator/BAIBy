@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Ginger Tabby Kitten (Fluffy) and Tan Beagle Puppy (Overgrown)](GingerTabbyAndTanBeaglePuppy.png) · Animated PNG, all six tricks
+
+![Ginger Tabby Kitten (Fluffy) and Tan Beagle Puppy (Overgrown) performing all six tricks](GingerTabbyAndTanBeaglePuppy.png)
+
 [Brown Tabby (Grown Fluffy) and Liver and White Shih Tzu Puppy (Neat)](GrownBrownTabbyAndLiverWhiteShihTzu.png) · Animated PNG, all six tricks
 
 ![Brown Tabby (Grown Fluffy) and Liver and White Shih Tzu Puppy (Neat) performing all six tricks](GrownBrownTabbyAndLiverWhiteShihTzu.png)
@@ -370,10 +374,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 223 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 225 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Ginger Tabby Kitten (Fluffy) | Tabby/Ginger | 13.7 MiB |
+| Tan Beagle Puppy (Overgrown) | Beagle/Tan | 14.1 MiB |
 | Brown Tabby (Grown Fluffy) | Tabby/Brown | 17.1 MiB |
 | Liver and White Shih Tzu Puppy (Neat) | ShihTzu/LiverAndWhite | 15.1 MiB |
 | Brown Tabby Kitten (Fluffy) | Tabby/Brown | 14.0 MiB |
