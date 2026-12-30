@@ -81,7 +81,7 @@ cat,Tuxedo/Gray,Young,Neat,Illustrated,6
 cat,Tuxedo/Gray,Grown,Neat,Illustrated,6
 cat,Calico/Cream,Young,Fluffy,Illustrated,6
 cat,Calico/Cream,Grown,Fluffy,Illustrated,6
-cat,Calico/Tricolor,Young,Fluffy,Pending,0
+cat,Calico/Tricolor,Young,Fluffy,Illustrated,6
 cat,Calico/Tricolor,Grown,Fluffy,Pending,0
 cat,Siamese/Blue,Young,Fluffy,Pending,0
 cat,Siamese/Blue,Grown,Fluffy,Pending,0
@@ -309,7 +309,7 @@ dog,Shiba/Red,Young,Fluffy,Illustrated,6
 dog,Shiba/Red,Grown,Fluffy,Illustrated,6
 dog,Shiba/Sable,Young,Fluffy,Illustrated,6
 dog,Shiba/Sable,Grown,Fluffy,Illustrated,6
-dog,FrenchBulldog/Blue,Young,Neat,Pending,0
+dog,FrenchBulldog/Blue,Young,Neat,Illustrated,6
 dog,FrenchBulldog/Blue,Grown,Neat,Illustrated,6
 dog,FrenchBulldog/Brindle,Young,Neat,Pending,0
 dog,FrenchBulldog/Brindle,Grown,Neat,Illustrated,6
