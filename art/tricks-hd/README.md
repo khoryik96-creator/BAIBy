@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Black Tuxedo Kitten (Neat) and Red Shiba Puppy (Fluffy)](BlackTuxedoAndRedShibaPuppy.png) · Animated PNG, all six tricks
+
+![Black Tuxedo Kitten (Neat) and Red Shiba Puppy (Fluffy) performing all six tricks](BlackTuxedoAndRedShibaPuppy.png)
+
 [Silver Tabby Kitten (Neat) and Cream Shiba (Grown Fluffy)](SilverTabbyAndCreamShiba.png) · Animated PNG, all six tricks
 
 ![Silver Tabby Kitten (Neat) and Cream Shiba (Grown Fluffy) performing all six tricks](SilverTabbyAndCreamShiba.png)
@@ -314,10 +318,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 195 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 197 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Black Tuxedo Kitten (Neat) | Tuxedo/Black | 14.5 MiB |
+| Red Shiba Puppy (Fluffy) | Shiba/Red | 14.3 MiB |
 | Silver Tabby Kitten (Neat) | Tabby/Silver | 12.6 MiB |
 | Cream Shiba (Grown Fluffy) | Shiba/Cream | 18.6 MiB |
 | Ginger Tabby Kitten (Neat) | Tabby/Ginger | 12.3 MiB |
