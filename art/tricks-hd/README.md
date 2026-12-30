@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Seal Point Siamese Kitten (Fluffy) and Red Pekingese Puppy (Neat)](SealSiameseAndRedPekingesePuppy.png) · Animated PNG, all six tricks
+
+![Seal Point Siamese Kitten (Fluffy) and Red Pekingese Puppy (Neat) performing all six tricks](SealSiameseAndRedPekingesePuppy.png)
+
 [Lilac Siamese (Grown Fluffy) and Cream Pekingese Puppy (Neat)](GrownLilacSiameseAndCreamPekingese.png) · Animated PNG, all six tricks
 
 ![Lilac Siamese (Grown Fluffy) and Cream Pekingese Puppy (Neat) performing all six tricks](GrownLilacSiameseAndCreamPekingese.png)
@@ -354,10 +358,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 215 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 217 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Seal Point Siamese Kitten (Fluffy) | Siamese/Seal | 11.5 MiB |
+| Red Pekingese Puppy (Neat) | Pekingese/Red | 14.6 MiB |
 | Lilac Siamese (Grown Fluffy) | Siamese/Lilac | 15.8 MiB |
 | Cream Pekingese Puppy (Neat) | Pekingese/Cream | 14.2 MiB |
 | Lilac Siamese Kitten (Fluffy) | Siamese/Lilac | 13.4 MiB |
