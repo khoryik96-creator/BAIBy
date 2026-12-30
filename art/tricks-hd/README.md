@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Lilac Siamese Kitten (Fluffy) and Black Pekingese Puppy (Neat)](LilacSiameseAndBlackPekingesePuppy.png) · Animated PNG, all six tricks
+
+![Lilac Siamese Kitten (Fluffy) and Black Pekingese Puppy (Neat) performing all six tricks](LilacSiameseAndBlackPekingesePuppy.png)
+
 [Blue Point Siamese (Grown Fluffy) and Fawn French Bulldog Puppy (Neat)](GrownBlueSiameseAndFawnFrenchie.png) · Animated PNG, all six tricks
 
 ![Blue Point Siamese (Grown Fluffy) and Fawn French Bulldog Puppy (Neat) performing all six tricks](GrownBlueSiameseAndFawnFrenchie.png)
@@ -346,10 +350,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 211 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 213 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Lilac Siamese Kitten (Fluffy) | Siamese/Lilac | 13.4 MiB |
+| Black Pekingese Puppy (Neat) | Pekingese/Black | 14.6 MiB |
 | Blue Point Siamese (Grown Fluffy) | Siamese/Blue | 15.1 MiB |
 | Fawn French Bulldog Puppy (Neat) | FrenchBulldog/Fawn | 14.1 MiB |
 | Blue Point Siamese Kitten (Neat) | Siamese/Blue | 11.9 MiB |
