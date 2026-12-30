@@ -1,0 +1,96 @@
+{
+  "page": 1,
+  "file": "Cat/Calico/Tricolor/Fluffy/Grown.p1.png",
+  "width": 1798,
+  "height": 584,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 1411,
+      "y": 2,
+      "w": 385,
+      "h": 213,
+      "offsetX": 148,
+      "offsetY": 214
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 335,
+      "w": 390,
+      "h": 158,
+      "offsetX": 142,
+      "offsetY": 269
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1008,
+      "y": 230,
+      "w": 421,
+      "h": 182,
+      "offsetX": 142,
+      "offsetY": 245
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 1008,
+      "y": 416,
+      "w": 405,
+      "h": 166,
+      "offsetX": 143,
+      "offsetY": 261
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1008,
+      "y": 2,
+      "w": 399,
+      "h": 224,
+      "offsetX": 142,
+      "offsetY": 203
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 639,
+      "y": 2,
+      "w": 365,
+      "h": 280,
+      "offsetX": 159,
+      "offsetY": 146
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 383,
+      "y": 2,
+      "w": 252,
+      "h": 324,
+      "offsetX": 214,
+      "offsetY": 102
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 377,
+      "h": 329,
+      "offsetX": 152,
+      "offsetY": 98
+    }
+  ]
+}

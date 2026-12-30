@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Tricolor Calico (Grown Fluffy) and Brindle French Bulldog Puppy (Neat)](GrownTricolorCalicoAndBrindleFrenchie.png) · Animated PNG, all six tricks
+
+![Tricolor Calico (Grown Fluffy) and Brindle French Bulldog Puppy (Neat) performing all six tricks](GrownTricolorCalicoAndBrindleFrenchie.png)
+
 [Tricolor Calico Kitten (Fluffy) and Blue French Bulldog Puppy (Neat)](TricolorCalicoAndBlueFrenchiePuppy.png) · Animated PNG, all six tricks
 
 ![Tricolor Calico Kitten (Fluffy) and Blue French Bulldog Puppy (Neat) performing all six tricks](TricolorCalicoAndBlueFrenchiePuppy.png)
@@ -334,10 +338,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 205 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 207 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Tricolor Calico (Grown Fluffy) | Calico/Tricolor | 17.5 MiB |
+| Brindle French Bulldog Puppy (Neat) | FrenchBulldog/Brindle | 14.0 MiB |
 | Tricolor Calico Kitten (Fluffy) | Calico/Tricolor | 13.6 MiB |
 | Blue French Bulldog Puppy (Neat) | FrenchBulldog/Blue | 14.2 MiB |
 | Cream Calico (Grown Fluffy) | Calico/Cream | 19.2 MiB |
