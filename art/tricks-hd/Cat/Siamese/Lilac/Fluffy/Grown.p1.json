@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Cat/Siamese/Lilac/Fluffy/Grown.p1.png",
+  "width": 181,
+  "height": 1496,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 1147,
+      "w": 130,
+      "h": 347,
+      "offsetX": 276,
+      "offsetY": 79
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 38,
+      "part": 0,
+      "x": 2,
+      "y": 386,
+      "w": 177,
+      "h": 378,
+      "offsetX": 254,
+      "offsetY": 49
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 39,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 177,
+      "h": 380,
+      "offsetX": 253,
+      "offsetY": 47
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 41,
+      "part": 0,
+      "x": 2,
+      "y": 768,
+      "w": 177,
+      "h": 375,
+      "offsetX": 256,
+      "offsetY": 52
+    }
+  ]
+}
