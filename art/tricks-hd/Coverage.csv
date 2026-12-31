@@ -111,7 +111,7 @@ cat,Siamese/Seal,Young,Overgrown,Illustrated,6
 cat,Siamese/Seal,Grown,Overgrown,Illustrated,6
 cat,Tabby/Brown,Young,Overgrown,Illustrated,6
 cat,Tabby/Brown,Grown,Overgrown,Illustrated,6
-cat,Tabby/Ginger,Young,Overgrown,Pending,0
+cat,Tabby/Ginger,Young,Overgrown,Illustrated,6
 cat,Tabby/Ginger,Grown,Overgrown,Pending,0
 cat,Tabby/Silver,Young,Overgrown,Pending,0
 cat,Tabby/Silver,Grown,Overgrown,Pending,0
@@ -351,7 +351,7 @@ dog,BorderCollie/Black,Young,Neat,Illustrated,6
 dog,BorderCollie/Black,Grown,Neat,Illustrated,6
 dog,BorderCollie/Blue,Young,Neat,Illustrated,6
 dog,BorderCollie/Blue,Grown,Neat,Illustrated,6
-dog,BorderCollie/Red,Young,Neat,Pending,0
+dog,BorderCollie/Red,Young,Neat,Illustrated,6
 dog,BorderCollie/Red,Grown,Neat,Illustrated,6
 dog,Corgi/Sable,Young,Neat,Pending,0
 dog,Corgi/Sable,Grown,Neat,Illustrated,6

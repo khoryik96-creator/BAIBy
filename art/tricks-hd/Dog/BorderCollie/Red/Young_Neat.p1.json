@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "file": "Dog/BorderCollie/Red/Young_Neat.p1.png",
+  "width": 219,
+  "height": 938,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 648,
+      "w": 172,
+      "h": 288,
+      "offsetX": 254,
+      "offsetY": 139
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 215,
+      "h": 302,
+      "offsetX": 238,
+      "offsetY": 125
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 2,
+      "y": 308,
+      "w": 202,
+      "h": 336,
+      "offsetX": 253,
+      "offsetY": 91
+    }
+  ]
+}
