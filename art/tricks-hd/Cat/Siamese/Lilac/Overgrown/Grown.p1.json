@@ -1,0 +1,118 @@
+{
+  "page": 1,
+  "file": "Cat/Siamese/Lilac/Overgrown/Grown.p1.png",
+  "width": 401,
+  "height": 1937,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 200,
+      "y": 1572,
+      "w": 138,
+      "h": 355,
+      "offsetX": 271,
+      "offsetY": 74
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 205,
+      "y": 364,
+      "w": 193,
+      "h": 360,
+      "offsetX": 251,
+      "offsetY": 66
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 1213,
+      "w": 194,
+      "h": 359,
+      "offsetX": 250,
+      "offsetY": 67
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 205,
+      "y": 2,
+      "w": 194,
+      "h": 358,
+      "offsetX": 250,
+      "offsetY": 68
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 205,
+      "y": 728,
+      "w": 193,
+      "h": 357,
+      "offsetX": 251,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 32,
+      "part": 0,
+      "x": 2,
+      "y": 1576,
+      "w": 194,
+      "h": 359,
+      "offsetX": 251,
+      "offsetY": 68
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 200,
+      "y": 1213,
+      "w": 193,
+      "h": 355,
+      "offsetX": 247,
+      "offsetY": 72
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 37,
+      "part": 0,
+      "x": 2,
+      "y": 820,
+      "w": 199,
+      "h": 389,
+      "offsetX": 249,
+      "offsetY": 38
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 39,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 199,
+      "h": 406,
+      "offsetX": 248,
+      "offsetY": 23
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 40,
+      "part": 0,
+      "x": 2,
+      "y": 412,
+      "w": 199,
+      "h": 404,
+      "offsetX": 247,
+      "offsetY": 23
+    }
+  ]
+}

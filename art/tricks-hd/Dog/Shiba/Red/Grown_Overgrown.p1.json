@@ -1,0 +1,173 @@
+{
+  "page": 1,
+  "file": "Dog/Shiba/Red/Grown_Overgrown.p1.png",
+  "width": 2048,
+  "height": 714,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 272,
+      "y": 367,
+      "w": 239,
+      "h": 345,
+      "offsetX": 218,
+      "offsetY": 83
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1834,
+      "y": 2,
+      "w": 212,
+      "h": 332,
+      "offsetX": 235,
+      "offsetY": 96
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 19,
+      "part": 0,
+      "x": 1310,
+      "y": 347,
+      "w": 256,
+      "h": 339,
+      "offsetX": 208,
+      "offsetY": 89
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 1572,
+      "y": 2,
+      "w": 258,
+      "h": 339,
+      "offsetX": 206,
+      "offsetY": 89
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 1049,
+      "y": 350,
+      "w": 257,
+      "h": 339,
+      "offsetX": 207,
+      "offsetY": 89
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 22,
+      "part": 0,
+      "x": 2,
+      "y": 345,
+      "w": 255,
+      "h": 343,
+      "offsetX": 206,
+      "offsetY": 84
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 25,
+      "part": 0,
+      "x": 1572,
+      "y": 345,
+      "w": 251,
+      "h": 344,
+      "offsetX": 207,
+      "offsetY": 83
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 26,
+      "part": 0,
+      "x": 787,
+      "y": 2,
+      "w": 258,
+      "h": 343,
+      "offsetX": 209,
+      "offsetY": 84
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 524,
+      "y": 351,
+      "w": 256,
+      "h": 341,
+      "offsetX": 210,
+      "offsetY": 86
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 787,
+      "y": 349,
+      "w": 256,
+      "h": 341,
+      "offsetX": 211,
+      "offsetY": 86
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 1310,
+      "y": 2,
+      "w": 258,
+      "h": 341,
+      "offsetX": 211,
+      "offsetY": 86
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 524,
+      "y": 2,
+      "w": 259,
+      "h": 345,
+      "offsetX": 210,
+      "offsetY": 81
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 32,
+      "part": 0,
+      "x": 1049,
+      "y": 2,
+      "w": 257,
+      "h": 344,
+      "offsetX": 211,
+      "offsetY": 82
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 266,
+      "h": 339,
+      "offsetX": 216,
+      "offsetY": 89
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 272,
+      "y": 2,
+      "w": 248,
+      "h": 361,
+      "offsetX": 217,
+      "offsetY": 67
+    }
+  ]
+}

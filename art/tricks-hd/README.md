@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Lilac Siamese (Grown Overgrown) and Red Shiba (Grown Overgrown)](GrownLilacSiameseAndRedShiba.png) · Animated PNG, all six tricks
+
+![Lilac Siamese (Grown Overgrown) and Red Shiba (Grown Overgrown) performing all six tricks](GrownLilacSiameseAndRedShiba.png)
+
 [Lilac Siamese Kitten (Overgrown) and Red Shiba Puppy (Overgrown)](LilacSiameseAndRedShibaPuppy.png) · Animated PNG, all six tricks
 
 ![Lilac Siamese Kitten (Overgrown) and Red Shiba Puppy (Overgrown) performing all six tricks](LilacSiameseAndRedShibaPuppy.png)
@@ -430,10 +434,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 253 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 255 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Lilac Siamese (Grown Overgrown) | Siamese/Lilac | 17.0 MiB |
+| Red Shiba (Grown Overgrown) | Shiba/Red | 20.1 MiB |
 | Lilac Siamese Kitten (Overgrown) | Siamese/Lilac | 13.7 MiB |
 | Red Shiba Puppy (Overgrown) | Shiba/Red | 15.1 MiB |
 | Blue Siamese (Grown Overgrown) | Siamese/Blue | 18.1 MiB |
