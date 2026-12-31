@@ -100,7 +100,7 @@ cat,Tuxedo/Black,Grown,Fluffy,Illustrated,6
 cat,Tuxedo/Gray,Young,Fluffy,Illustrated,6
 cat,Tuxedo/Gray,Grown,Fluffy,Illustrated,6
 cat,Calico/Cream,Young,Overgrown,Illustrated,6
-cat,Calico/Cream,Grown,Overgrown,Pending,0
+cat,Calico/Cream,Grown,Overgrown,Illustrated,6
 cat,Calico/Tricolor,Young,Overgrown,Pending,0
 cat,Calico/Tricolor,Grown,Overgrown,Pending,0
 cat,Siamese/Blue,Young,Overgrown,Pending,0
@@ -338,7 +338,7 @@ dog,Golden/Cream,Grown,Overgrown,Illustrated,6
 dog,Golden/Golden,Young,Overgrown,Illustrated,6
 dog,Golden/Golden,Grown,Overgrown,Illustrated,6
 dog,Golden/Red,Young,Overgrown,Illustrated,6
-dog,Golden/Red,Grown,Overgrown,Pending,0
+dog,Golden/Red,Grown,Overgrown,Illustrated,6
 dog,Shiba/Black,Young,Overgrown,Pending,0
 dog,Shiba/Black,Grown,Overgrown,Pending,0
 dog,Shiba/Cream,Young,Overgrown,Pending,0
