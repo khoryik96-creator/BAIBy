@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Seal Siamese (Grown Overgrown) and Sable Shiba (Grown Overgrown)](GrownSealSiameseAndSableShiba.png) · Animated PNG, all six tricks
+
+![Seal Siamese (Grown Overgrown) and Sable Shiba (Grown Overgrown) performing all six tricks](GrownSealSiameseAndSableShiba.png)
+
 [Seal Siamese Kitten (Overgrown) and Sable Shiba Puppy (Overgrown)](SealSiameseAndSableShibaPuppy.png) · Animated PNG, all six tricks
 
 ![Seal Siamese Kitten (Overgrown) and Sable Shiba Puppy (Overgrown) performing all six tricks](SealSiameseAndSableShibaPuppy.png)
@@ -438,10 +442,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 257 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 259 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Seal Siamese (Grown Overgrown) | Siamese/Seal | 16.1 MiB |
+| Sable Shiba (Grown Overgrown) | Shiba/Sable | 19.1 MiB |
 | Seal Siamese Kitten (Overgrown) | Siamese/Seal | 12.8 MiB |
 | Sable Shiba Puppy (Overgrown) | Shiba/Sable | 14.3 MiB |
 | Lilac Siamese (Grown Overgrown) | Siamese/Lilac | 17.0 MiB |
