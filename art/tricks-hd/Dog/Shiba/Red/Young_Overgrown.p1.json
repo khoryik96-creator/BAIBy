@@ -1,0 +1,30 @@
+{
+  "page": 1,
+  "file": "Dog/Shiba/Red/Young_Overgrown.p1.png",
+  "width": 731,
+  "height": 165,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 349,
+      "h": 161,
+      "offsetX": 165,
+      "offsetY": 266
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 355,
+      "y": 2,
+      "w": 374,
+      "h": 155,
+      "offsetX": 164,
+      "offsetY": 272
+    }
+  ]
+}
