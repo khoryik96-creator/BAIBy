@@ -1,0 +1,74 @@
+{
+  "page": 1,
+  "file": "Cat/Siamese/Blue/Overgrown/Grown.p1.png",
+  "width": 1797,
+  "height": 354,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1465,
+      "y": 2,
+      "w": 330,
+      "h": 307,
+      "offsetX": 194,
+      "offsetY": 120
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 593,
+      "y": 2,
+      "w": 256,
+      "h": 348,
+      "offsetX": 195,
+      "offsetY": 79
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 853,
+      "y": 2,
+      "w": 325,
+      "h": 347,
+      "offsetX": 178,
+      "offsetY": 81
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 1182,
+      "y": 2,
+      "w": 279,
+      "h": 346,
+      "offsetX": 203,
+      "offsetY": 81
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 319,
+      "y": 2,
+      "w": 270,
+      "h": 349,
+      "offsetX": 206,
+      "offsetY": 79
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 17,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 313,
+      "h": 350,
+      "offsetX": 184,
+      "offsetY": 77
+    }
+  ]
+}
