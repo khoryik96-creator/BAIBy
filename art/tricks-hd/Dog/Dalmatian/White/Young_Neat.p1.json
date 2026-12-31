@@ -1,0 +1,52 @@
+{
+  "page": 1,
+  "file": "Dog/Dalmatian/White/Young_Neat.p1.png",
+  "width": 227,
+  "height": 1259,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 961,
+      "w": 209,
+      "h": 296,
+      "offsetX": 236,
+      "offsetY": 131
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 2,
+      "y": 306,
+      "w": 222,
+      "h": 298,
+      "offsetX": 235,
+      "offsetY": 129
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 32,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 223,
+      "h": 300,
+      "offsetX": 227,
+      "offsetY": 126
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 40,
+      "part": 0,
+      "x": 2,
+      "y": 608,
+      "w": 221,
+      "h": 349,
+      "offsetX": 278,
+      "offsetY": 78
+    }
+  ]
+}
