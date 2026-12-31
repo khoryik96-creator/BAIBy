@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Tricolor Calico Kitten (Overgrown) and Black Shiba Puppy (Overgrown)](TricolorCalicoAndBlackShibaPuppy.png) · Animated PNG, all six tricks
+
+![Tricolor Calico Kitten (Overgrown) and Black Shiba Puppy (Overgrown) performing all six tricks](TricolorCalicoAndBlackShibaPuppy.png)
+
 [Cream Calico (Grown Overgrown) and Red Golden Retriever (Grown Overgrown)](GrownCreamCalicoAndRedGolden.png) · Animated PNG, all six tricks
 
 ![Cream Calico (Grown Overgrown) and Red Golden Retriever (Grown Overgrown) performing all six tricks](GrownCreamCalicoAndRedGolden.png)
@@ -410,10 +414,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 243 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 245 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Tricolor Calico Kitten (Overgrown) | Calico/Tricolor | 14.5 MiB |
+| Black Shiba Puppy (Overgrown) | Shiba/Black | 14.5 MiB |
 | Cream Calico (Grown Overgrown) | Calico/Cream | 20.5 MiB |
 | Red Golden Retriever (Grown Overgrown) | Golden/Red | 26.4 MiB |
 | Cream Calico Kitten (Overgrown) | Calico/Cream | 14.4 MiB |
