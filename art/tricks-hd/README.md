@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Black Tuxedo Kitten (Overgrown) and Chocolate Dachshund Puppy (Neat)](BlackTuxedoKittenAndChocolateDachshundPuppy.png) · Animated PNG, all six tricks
+
+![Black Tuxedo Kitten (Overgrown) and Chocolate Dachshund Puppy (Neat) performing all six tricks](BlackTuxedoKittenAndChocolateDachshundPuppy.png)
+
 [Silver Tabby (Grown Overgrown) and Black Dachshund Puppy (Neat)](SilverTabbyAndBlackDachshundPuppy.png) · Animated PNG, all six tricks
 
 ![Silver Tabby (Grown Overgrown) and Black Dachshund Puppy (Neat) performing all six tricks](SilverTabbyAndBlackDachshundPuppy.png)
@@ -466,10 +470,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 271 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 273 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Black Tuxedo Kitten (Overgrown) | Tuxedo/Black | 14.4 MiB |
+| Chocolate Dachshund Puppy (Neat) | Dachshund/Chocolate | 9.5 MiB |
 | Silver Tabby (Grown Overgrown) | Tabby/Silver | 18.4 MiB |
 | Black Dachshund Puppy (Neat) | Dachshund/Black | 10.8 MiB |
 | Silver Tabby Kitten (Overgrown) | Tabby/Silver | 15.0 MiB |
