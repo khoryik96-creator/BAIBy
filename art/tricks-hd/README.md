@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Cream Calico Kitten (Overgrown) and Red Golden Retriever Puppy (Overgrown)](CreamCalicoAndRedGoldenPuppy.png) · Animated PNG, all six tricks
+
+![Cream Calico Kitten (Overgrown) and Red Golden Retriever Puppy (Overgrown) performing all six tricks](CreamCalicoAndRedGoldenPuppy.png)
+
 [Gray Tuxedo (Grown Fluffy) and Golden Retriever (Grown Golden Overgrown)](GrownGrayTuxedoAndGolden.png) · Animated PNG, all six tricks
 
 ![Gray Tuxedo (Grown Fluffy) and Golden Retriever (Grown Golden Overgrown) performing all six tricks](GrownGrayTuxedoAndGolden.png)
@@ -402,10 +406,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 239 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 241 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Cream Calico Kitten (Overgrown) | Calico/Cream | 14.4 MiB |
+| Red Golden Retriever Puppy (Overgrown) | Golden/Red | 18.0 MiB |
 | Gray Tuxedo (Grown Fluffy) | Tuxedo/Gray | 18.1 MiB |
 | Golden Retriever (Grown Golden Overgrown) | Golden/Golden | 24.0 MiB |
 | Gray Tuxedo Kitten (Fluffy) | Tuxedo/Gray | 14.4 MiB |
