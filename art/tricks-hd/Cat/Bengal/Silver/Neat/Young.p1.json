@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Cat/Bengal/Silver/Neat/Young.p1.png",
+  "width": 369,
+  "height": 166,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 365,
+      "h": 162,
+      "offsetX": 159,
+      "offsetY": 265
+    }
+  ]
+}
