@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Dog/BorderCollie/Blue/Young_Neat.p1.png",
+  "width": 361,
+  "height": 161,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 357,
+      "h": 157,
+      "offsetX": 153,
+      "offsetY": 270
+    }
+  ]
+}
