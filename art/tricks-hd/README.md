@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Golden Bengal Kitten (Neat) and Red Husky Puppy (Neat)](GoldenBengalKittenNeatAndRedHuskyPuppyNeat.png) · Animated PNG, all six tricks
+
+![Golden Bengal Kitten (Neat) and Red Husky Puppy (Neat) performing all six tricks](GoldenBengalKittenNeatAndRedHuskyPuppyNeat.png)
+
 [Brown Bengal Kitten (Neat) and Gray Husky Puppy (Neat)](BrownBengalKittenNeatAndGrayHuskyPuppyNeat.png) · Animated PNG, all six tricks
 
 ![Brown Bengal Kitten (Neat) and Gray Husky Puppy (Neat) performing all six tricks](BrownBengalKittenNeatAndGrayHuskyPuppyNeat.png)
@@ -486,10 +490,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 281 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 283 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Golden Bengal Kitten (Neat) | Bengal/Golden | 13.9 MiB |
+| Red Husky Puppy (Neat) | Husky/Red | 15.9 MiB |
 | Brown Bengal Kitten (Neat) | Bengal/Brown | 14.7 MiB |
 | Gray Husky Puppy (Neat) | Husky/Gray | 15.4 MiB |
 | Gray Tuxedo (Grown Overgrown) | Tuxedo/Gray | 18.0 MiB |
