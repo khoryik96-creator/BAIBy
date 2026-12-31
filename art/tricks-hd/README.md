@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Silver Tabby (Grown Overgrown) and Black Dachshund Puppy (Neat)](SilverTabbyAndBlackDachshundPuppy.png) · Animated PNG, all six tricks
+
+![Silver Tabby (Grown Overgrown) and Black Dachshund Puppy (Neat) performing all six tricks](SilverTabbyAndBlackDachshundPuppy.png)
+
 [Silver Tabby Kitten (Overgrown) and Tricolor Corgi Puppy (Neat)](SilverTabbyKittenAndTricolorCorgiPuppy.png) · Animated PNG, all six tricks
 
 ![Silver Tabby Kitten (Overgrown) and Tricolor Corgi Puppy (Neat) performing all six tricks](SilverTabbyKittenAndTricolorCorgiPuppy.png)
@@ -462,10 +466,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 269 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 271 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Silver Tabby (Grown Overgrown) | Tabby/Silver | 18.4 MiB |
+| Black Dachshund Puppy (Neat) | Dachshund/Black | 10.8 MiB |
 | Silver Tabby Kitten (Overgrown) | Tabby/Silver | 15.0 MiB |
 | Tricolor Corgi Puppy (Neat) | Corgi/Tricolor | 11.1 MiB |
 | Ginger Tabby (Grown Overgrown) | Tabby/Ginger | 18.8 MiB |

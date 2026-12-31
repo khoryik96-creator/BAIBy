@@ -1,0 +1,96 @@
+{
+  "page": 1,
+  "file": "Cat/Tabby/Silver/Overgrown/Grown.p1.png",
+  "width": 1926,
+  "height": 658,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 1042,
+      "y": 2,
+      "w": 442,
+      "h": 298,
+      "offsetX": 105,
+      "offsetY": 130
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1042,
+      "y": 304,
+      "w": 444,
+      "h": 174,
+      "offsetX": 89,
+      "offsetY": 254
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 2,
+      "y": 355,
+      "w": 506,
+      "h": 230,
+      "offsetX": 89,
+      "offsetY": 198
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 1042,
+      "y": 482,
+      "w": 437,
+      "h": 174,
+      "offsetX": 90,
+      "offsetY": 254
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 1488,
+      "y": 2,
+      "w": 436,
+      "h": 253,
+      "offsetX": 115,
+      "offsetY": 174
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 683,
+      "y": 2,
+      "w": 355,
+      "h": 321,
+      "offsetX": 161,
+      "offsetY": 107
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 397,
+      "y": 2,
+      "w": 282,
+      "h": 339,
+      "offsetX": 180,
+      "offsetY": 89
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 391,
+      "h": 349,
+      "offsetX": 146,
+      "offsetY": 79
+    }
+  ]
+}
