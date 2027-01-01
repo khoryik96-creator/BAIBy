@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Silver Bengal Kitten (Fluffy) and Sable Corgi Puppy (Fluffy)](SilverBengalKittenFluffyAndSableCorgiPuppyFluffy.png) · Animated PNG, all six tricks
+
+![Silver Bengal Kitten (Fluffy) and Sable Corgi Puppy (Fluffy) performing all six tricks](SilverBengalKittenFluffyAndSableCorgiPuppyFluffy.png)
+
 [Golden Bengal (Grown Fluffy) and Red Corgi (Grown Fluffy)](GoldenBengalGrownFluffyAndRedCorgiGrownFluffy.png) · Animated PNG, all six tricks
 
 ![Golden Bengal (Grown Fluffy) and Red Corgi (Grown Fluffy) performing all six tricks](GoldenBengalGrownFluffyAndRedCorgiGrownFluffy.png)
@@ -562,10 +566,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 317 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 319 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Silver Bengal Kitten (Fluffy) | Bengal/Silver | 13.9 MiB |
+| Sable Corgi Puppy (Fluffy) | Corgi/Sable | 12.3 MiB |
 | Golden Bengal (Grown Fluffy) | Bengal/Golden | 19.8 MiB |
 | Red Corgi (Grown Fluffy) | Corgi/Red | 17.0 MiB |
 | Golden Bengal Kitten (Fluffy) | Bengal/Golden | 14.2 MiB |
