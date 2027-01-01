@@ -1,0 +1,118 @@
+{
+  "page": 1,
+  "file": "Cat/Bengal/Brown/Fluffy/Grown.p1.png",
+  "width": 1757,
+  "height": 867,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 0,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 246,
+      "h": 356,
+      "offsetX": 216,
+      "offsetY": 70
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 252,
+      "y": 619,
+      "w": 421,
+      "h": 246,
+      "offsetX": 99,
+      "offsetY": 182
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 1148,
+      "y": 335,
+      "w": 467,
+      "h": 217,
+      "offsetX": 108,
+      "offsetY": 211
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 1148,
+      "y": 556,
+      "w": 468,
+      "h": 216,
+      "offsetX": 108,
+      "offsetY": 212
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 699,
+      "y": 347,
+      "w": 445,
+      "h": 235,
+      "offsetX": 109,
+      "offsetY": 193
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 252,
+      "y": 355,
+      "w": 443,
+      "h": 260,
+      "offsetX": 119,
+      "offsetY": 168
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 1373,
+      "y": 2,
+      "w": 382,
+      "h": 314,
+      "offsetX": 150,
+      "offsetY": 115
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 1025,
+      "y": 2,
+      "w": 344,
+      "h": 329,
+      "offsetX": 165,
+      "offsetY": 99
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 252,
+      "y": 2,
+      "w": 400,
+      "h": 349,
+      "offsetX": 142,
+      "offsetY": 80
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 16,
+      "part": 0,
+      "x": 656,
+      "y": 2,
+      "w": 365,
+      "h": 341,
+      "offsetX": 158,
+      "offsetY": 88
+    }
+  ]
+}
