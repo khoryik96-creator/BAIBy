@@ -1904,7 +1904,7 @@ namespace BAIby.Application
             var before = RecordFor(species);
             var grown = companion.PetSession.AdvancePreview(elapsed);
             hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
-            crowns = crowns.Later((int)Math.Round(elapsed.TotalDays));
+            SkipCrownDays(slot, (int)Math.Round(elapsed.TotalDays));
             families = families.Earlier(elapsed);
             gate = Gate.Earlier(elapsed.TotalHours, GateSince());
             show = Show.Later((int)Math.Round(elapsed.TotalDays));

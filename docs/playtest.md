@@ -722,13 +722,14 @@ The rules are in [crowns.md](crowns.md). `?dev=1&crown=1` brings every pet to it
 
 | Step | Expected |
 | --- | --- |
-| A cat's or dog's room, with fewer than 10 stars, or while it is still full | **Feed** feeds it at once, as before. |
-| With 10 stars or more and a hungry pet | **Feed** opens "Feed {Name}": three bowls with how long they last, the days to the crown and the price. The last choice is yellow; one that costs too much is pale, and a tap says how many stars are missing. |
+| A cat's or dog's room, for its very first meal with fewer than 10 stars, or while it is still full | **Feed** feeds it at once. |
+| A hungry pet | **Feed** opens "Feed {Name}": three bowls with how long they last, the days to the crown and the price. The last choice is yellow; one that costs too much is pale, and a tap says how many stars are missing. |
 | Pick a bowl | The sheet closes, that bowl drops in front of the pet, and the stars go down by its price (and up by what the meal earns). |
 | Feed a full pet | "Too full" as before; no stars are taken. |
 | The crown chip beside the Paw Power | A faint crown and the days to go ("47d"); it jumps when today starts to count. Once crowned: the crown alone, or "+N" with a dot when coins wait. |
 | Tap the chip | "{Name}'s crown": the days to go, a bar, whether today counts, and for a cat or dog the days with each food. |
 | Feed a pet on its last day | It eats, then a full screen: its picture, the crown coming down, confetti, "A crown coin every 3 days". **Hooray!** closes it and the crown lands on the pet. It never comes twice. |
+| **Developer mode**: Grow → **Next day**, again and again without feeding | The chip counts down by one a day, and on the sixtieth the crown comes down. |
 | Watch a crowned pet walk, sit, play and sleep | The crown stays on its head. On its back or shaking itself it shows none for a moment. |
 | Home, once a pet has its crown | A small crown on its picture, and a row with the crown coins and the time to the next. **Collect** takes those of every pet. |
 | Leave a feeder on and never feed by hand | The days to go do not change. |

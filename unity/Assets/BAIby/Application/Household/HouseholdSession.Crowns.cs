@@ -98,6 +98,14 @@ namespace BAIby.Application
             WriteCrowns(next);
         }
 
+        // Playtests: on each day that is skipped the pet had everyday food, so sixty skipped days bring its crown.
+        private void SkipCrownDays(int slot, int days)
+        {
+            var at = now();
+            for (var i = 0; i < days; i++)
+                crowns = crowns.With(slot, crowns.Of(slot).Fed(PetFood.Everyday, PetCareDays.DayNumber(at), at.UtcTicks)).Later(1);
+        }
+
         // So full that a meal now would only be a nibble (the stars for a better bowl stay).
         public bool IsTooFull(int slot) => PreviewPetState(slot) is PetState state && pets.IsFull(state);
 

@@ -76,8 +76,10 @@ namespace BAIby.Presentation
 
         // ---- better food
 
-        // Whether a tap on Feed offers a choice: a cat or dog that would eat, with stars for a better bowl.
-        private bool OffersFood(PetState state) => state != null && PetFoods.HasChoice(state.Species) && household.CanAfford(PetFood.Special) &&
+        // Whether a tap on Feed offers a choice: a cat or dog that would eat. Without the stars for a better bowl it still shows
+        // what there is to save for; only the very first meal is simply served.
+        private bool OffersFood(PetState state) => state != null && PetFoods.HasChoice(state.Species) &&
+            (household.CanAfford(PetFood.Special) || household.CrownOf(petSlot)?.Crown.Points > 0) &&
             !household.IsResting(petSlot) && !household.IsTooFull(petSlot);
 
         private void OpenFood()

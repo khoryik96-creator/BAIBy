@@ -21,13 +21,16 @@ Crown coins pay for [kittens and puppies](families.md) of two crowned parents, a
   is a nibble of everyday food, and what it had before keeps working.
 - What it had last is saved with the pet (`food` on `<unlocks>`). At night every pet gets hungry at the same pace, so none is too
   full for breakfast.
-- **Feed** asks which bowl only when there are stars for a better one and the pet would eat it. Otherwise it feeds at once.
+- **Feed** asks which bowl whenever the pet would eat, also with too few stars, so that a player sees what there is to save for.
+  A pet that is still full, and a new pet's very first meal, are fed at once.
 - The dinner bell of the Big House serves everyday food.
 
 ## The crown
 
 `PetCrown`: 300 points. Each day counts once, at the best bowl of that day, so any mix adds up. A day without a meal only
 pauses the count; nothing is ever taken away.
+
+In a playtest, **Next day** counts each day it skips as a day of everyday food for that pet, unless it was fed that day already.
 
 Only meals **from the player's hand** count, also a small one. What the auto feeder serves never does, so nothing bought in the
 shop brings a crown closer.

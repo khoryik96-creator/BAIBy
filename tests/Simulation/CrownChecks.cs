@@ -23,6 +23,7 @@ static class CrownChecks
         CheckCredit();
         CheckSave();
         CheckPreview();
+        CheckSkippedDays();
         CheckFeeder();
         Console.WriteLine("Crown checks passed.");
     }
@@ -204,13 +205,14 @@ static class CrownChecks
         store.FailManifestWrites = false;
         Ensure(home.CrownCoins == 3 && home.CrownCoinsWaiting == 1, "a failed write collects nothing");
 
-        // The playtest's next day.
+        // The playtest's next day: one that wasn't fed counts as one that was, and the day after can be fed by hand.
         points = home.CrownOf(pip).Crown.Points;
+        Ensure(!home.CrownOf(pip).FedToday, "not fed yet");
         home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
         home.FeedPet(pip, PetFood.Everyday);
         home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
         home.FeedPet(pip, PetFood.Everyday);
-        Ensure(home.CrownOf(pip).Crown.Points == points + 10, "each skipped day can be fed");
+        Ensure(home.CrownOf(pip).Crown.Points == points + 15, "a skipped day counts, and so does each one that is fed");
 
         var coins = home.CrownCoins + home.CrownCoinsWaiting;
         home.SayGoodbye(nut);
@@ -283,7 +285,6 @@ static class CrownChecks
                PetSaveCodec.Decode(royal.Replace("food=\"2\"", "food=\"?\"")).Food == PetFood.Everyday, "a food this build doesn't know is everyday food");
     }
 
-    // The feeder is bought with money, so what it feeds brings no crown closer.
     // The playtest's address: one meal from the crown, and a coin for those who have it.
     private static void CheckPreview()
     {
@@ -301,6 +302,32 @@ static class CrownChecks
         Ensure(home.HasCrown(pip) && home.CrownCoinsWaiting == 1, "a coin at once");
     }
 
+    // A playtest that only skips days: each one counts as a day of everyday food, once, for the pet whose days they are.
+    private static void CheckSkippedDays()
+    {
+        var now = Start;
+        var store = new MemoryHouseholdStore();
+        HouseholdSession Open() => new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
+            TimeSpan.FromDays(12)), new PetSimulation(), store, () => now, new FakeEntitlements(ProductIds.HomeRooms2));
+        var home = Open();
+        var pip = home.AdoptPet("Pip", Ginger).Slot;
+        var nut = home.AdoptPet("Nut", Dog).Slot;
+        home.FeedPet(pip, PetFood.Everyday);
+        Ensure(home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 59, "one day is fed");
+        home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
+        Ensure(home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 59 && !home.CrownOf(pip).FedToday, "a day that was fed counts once");
+        for (var day = 2; day < 60; day++)
+            home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
+        Ensure(!home.HasCrown(pip) && home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 1, "59 days are not enough");
+        home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
+        home = Open();
+        Ensure(home.HasCrown(pip) && home.NewCrowns.SequenceEqual(new[] { pip }), "on day 60 it has its crown");
+        Ensure(home.CrownOf(nut).Crown.Points == 0, "the others' days didn't pass");
+        home.AdvancePetPreview(pip, TimeSpan.FromDays(7));
+        Ensure(home.CrownOf(pip).Waiting == 2, "and skipped days bring its coins");
+    }
+
+    // The feeder is bought with money, so what it feeds brings no crown closer.
     private static void CheckFeeder()
     {
         var now = Start;
