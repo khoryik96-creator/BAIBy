@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue Ragdoll Kitten (Neat) and White Poodle Puppy (Neat)](BlueRagdollKittenNeatAndWhitePoodlePuppyNeat.png) · Animated PNG, all six tricks
+
+![Blue Ragdoll Kitten (Neat) and White Poodle Puppy (Neat) performing all six tricks](BlueRagdollKittenNeatAndWhitePoodlePuppyNeat.png)
+
 [Silver Maine Coon Kitten (Neat) and Cream Poodle Puppy (Neat)](SilverMaineCoonKittenNeatAndCreamPoodlePuppyNeat.png) · Animated PNG, all six tricks
 
 ![Silver Maine Coon Kitten (Neat) and Cream Poodle Puppy (Neat) performing all six tricks](SilverMaineCoonKittenNeatAndCreamPoodlePuppyNeat.png)
@@ -518,10 +522,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 295 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 297 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue Ragdoll Kitten (Neat) | Ragdoll/Blue | 15.4 MiB |
+| White Poodle Puppy (Neat) | Poodle/White | 14.2 MiB |
 | Silver Maine Coon Kitten (Neat) | MaineCoon/Silver | 14.7 MiB |
 | Cream Poodle Puppy (Neat) | Poodle/Cream | 14.2 MiB |
 | Red Maine Coon Kitten (Neat) | MaineCoon/Red | 15.5 MiB |
