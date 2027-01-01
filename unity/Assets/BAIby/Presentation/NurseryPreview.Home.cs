@@ -546,11 +546,11 @@ namespace BAIby.Presentation
         {
             private const float TopPad = PageHead.Top;
             private const float ChipSize = StarChip.Size;
-            // Under the title and the line that says who lives here.
-            public const float HeadBottom = TopPad + ChipSize + 46;
+            // Under the title.
+            public const float HeadBottom = TopPad + ChipSize + 14;
             // The space between two cards; a card that stands on a lip needs that much more under it.
             private const float Gap = 24;
-            private const float FamilyHeight = 416;
+            private const float FamilyHeight = 372;
             private const float FamilyLip = 5;
             // How far above their card's foot the little ones stand; their name tags sit just in front of their feet.
             private const float Floor = 92;
@@ -561,23 +561,16 @@ namespace BAIby.Presentation
             private readonly RectTransform content;
             private readonly RectTransform cards;
             private readonly Text heading;
-            private readonly Text residents;
             private readonly StarChip stars;
             private readonly Image soundIcon;
-            private readonly Text playtestBadge;
-            private readonly RectTransform playtestChip;
             private readonly RectTransform founderChip;
             private readonly Text founderBadge;
             private readonly FameCard fame;
-            private readonly JarCard jar;
             private readonly NestCard nest;
-            private readonly CoinsCard coins;
-            private readonly GardenCard garden;
-            private readonly ShowCard ribbons;
+            private readonly HomeCorners corners;
             private readonly HomeTrip trip;
             private readonly TodayCard today;
             private readonly RectTransform full;
-            private readonly Text fullDetail;
             private readonly Button more;
             private readonly RectTransform kept;
             private readonly RectTransform keptFaces;
@@ -600,9 +593,6 @@ namespace BAIby.Presentation
                 public Image Dot;
                 public Text Name;
                 public Text Word;
-                public GameObject New;
-                public RectTransform Power;
-                public Text PowerLabel;
             }
 
             public HomePanel(NurseryPreview game, Page page)
@@ -614,8 +604,6 @@ namespace BAIby.Presentation
                 heading = Label("Home Heading", content, "Your home", 55, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold);
                 FitText(heading, 36, 55);
-                residents = FromTop(Label("Home Rooms", content, "", 27, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero), 0, 1, TopPad + ChipSize + 4, TopPad + ChipSize + 42);
 
                 // Household settings sit behind the parental gate; they hold Restore purchases.
                 var grownUps = IconButton("Household settings", content, "Lock", () => game.RequestGate(game.ShowSettings), Paper);
@@ -626,35 +614,24 @@ namespace BAIby.Presentation
                 soundIcon = sound.transform.Find("Home sound Icon").GetComponent<Image>();
                 stars = new StarChip("Home progress", content, game.ShowGoals);
 
-                playtestChip = Box("Home playtest chip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                playtestBadge = Badge(playtestChip, "Home playtest badge", "Playtest unlocks", FernSoft);
                 // The Founder pack's badge, for grown-ups who support the game.
                 founderChip = Box("Home founder chip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 founderBadge = Badge(founderChip, "Home founder badge", "Founder", Butter);
 
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 fame = new FameCard(game, content);
-                jar = new JarCard(game, content);
                 nest = new NestCard(game, content);
-                coins = new CoinsCard(game, content);
-                garden = new GardenCard(game, content);
-                ribbons = new ShowCard(game, content);
+                corners = new HomeCorners(game, content);
                 trip = new HomeTrip(game, content);
                 today = new TodayCard(content, game.ShowGoals);
 
-                // Every room taken: a quiet card that only informs, with a small way to more rooms behind the gate.
+                // Every room taken: a quiet line at the foot of the page, with the way to more rooms behind the gate.
                 full = Box("Home full", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Quiet(full);
-                ArtAt("Home full Art", full, "House", new Vector2(0, 0.5f), new Vector2(66, 0), 88);
-                var fullTitle = Label("Home full Title", full, "Your home is full", 33, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                FitText(fullTitle, 26, 33);
-                PlaceFromTop(fullTitle.rectTransform, 0, 1, 20, 64, 122, 238);
-                fullDetail = Label("Home full Detail", full, "", 24, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(fullDetail, 21, 24);
-                PlaceFromTop(fullDetail.rectTransform, 0, 1, 64, 130, 122, 252);
+                var fullTitle = Label("Home full Title", full, "Every room is taken", 27, Secondary, TextAnchor.MiddleLeft, new Vector2(12, 0), Vector2.one,
+                    new Vector2(-240, 0), FontStyle.Bold);
+                FitText(fullTitle, 21, 27);
                 more = ActionButton("More rooms", full, 1, 1, 0, 0, () => game.RequestGate(game.ShowMoreRooms), Paper, Ink);
-                Place((RectTransform)more.transform, new Vector2(1, 0.5f), new Vector2(-18, 3), new Vector2(210, 80));
+                Place((RectTransform)more.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(214, 72));
                 var moreLabel = more.GetComponentInChildren<Text>();
                 moreLabel.fontSize = 27;
                 moreLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -664,12 +641,6 @@ namespace BAIby.Presentation
                 PlaceFromTop(Label("Home Keepsakes Heading", kept, "Keepsakes", 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                     Vector2.zero, FontStyle.Bold).rectTransform, 0, 1, 14, KeptTop - 8, 28, 24);
                 keptFaces = Box("Home keepsakes", kept, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            }
-
-            private static Text FromTop(Text text, float left, float right, float top, float bottom)
-            {
-                PlaceFromTop(text.rectTransform, left, right, top, bottom);
-                return text;
             }
 
             private static Text Badge(RectTransform chip, string objectName, string text, Color ground)
@@ -704,11 +675,8 @@ namespace BAIby.Presentation
                 today.Show(household.Progress, household.Now);
                 game.UpdateMenuDots();
                 fame.Show();
-                jar.Show();
                 nest.Show();
-                coins.Show();
-                garden.Show();
-                ribbons.Show();
+                corners.Show();
                 foreach (var one in family)
                     Describe(one, household);
                 TellRoom(household);
@@ -718,11 +686,8 @@ namespace BAIby.Presentation
             {
                 page.Tick();
                 fame.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
-                jar.Tick();
                 nest.Tick(Time.unscaledTime);
-                coins.Tick();
-                garden.Tick();
-                ribbons.Tick(Time.unscaledTime);
+                corners.Tick(Time.unscaledTime);
                 trip.Tick(Time.unscaledDeltaTime);
             }
 
@@ -735,8 +700,6 @@ namespace BAIby.Presentation
                 ShowProgress(household.Progress);
                 Clear();
                 Feedback.text = string.Empty;
-                playtestBadge.text = developerMode ? "Developer mode" : "Playtest unlocks";
-                playtestChip.gameObject.SetActive(playtestOn || developerMode);
                 founderChip.gameObject.SetActive(household.IsCosmeticUnlocked(CosmeticCatalog.FounderBadge));
 
                 var awake = new List<HouseholdCompanion>();
@@ -750,58 +713,29 @@ namespace BAIby.Presentation
                         (companion.IsReadable && !household.IsResting(companion.Slot) ? awake : others).Add(companion);
                 }
 
-                ShowResidents(awake, away);
-
-                var y = TopPad + ChipSize + 42;
-                var x = 0f;
-                foreach (var (chip, label) in new[] { (founderChip, founderBadge), (playtestChip, playtestBadge) })
+                // The family comes first. Above it only the home's title, a pet that is out and a baby that waits to be met.
+                var y = TopPad + ChipSize + 14;
+                if (founderChip.gameObject.activeSelf)
                 {
-                    if (!chip.gameObject.activeSelf)
-                        continue;
-                    var width = TextWidth(label) + 40;
-                    PlaceFromTop(chip, 0, 0, y + 10, y + 54, x, -x - width);
-                    x += width + 12;
+                    PlaceFromTop(founderChip, 0, 0, y, y + 44, 0, -TextWidth(founderBadge) - 40);
+                    y += 44 + 14;
                 }
-
-                y += x > 0 ? 54 + Gap : Gap - 4;
 
                 heading.text = household.Fame.Title ?? "Your home";
                 if (fame.Show())
                 {
                     fame.Place(y);
-                    y += FameCard.Height + Px(4) + Gap;
+                    y += FameCard.Height + Gap;
+                }
+                else
+                {
+                    y += 10;
                 }
 
                 if (nest.Show())
                 {
                     nest.Place(y);
                     y += NestCard.Height + Px(4) + Gap;
-                }
-
-                if (jar.Show())
-                {
-                    jar.Place(y);
-                    y += JarCard.Height + Gap;
-                }
-
-                if (coins.Show())
-                {
-                    coins.Place(y);
-                    y += CoinsCard.Height + Gap;
-                }
-
-                if (garden.Show())
-                {
-                    garden.Place(y);
-                    y += GardenCard.Height + Px(5) + Gap;
-                }
-
-                // Above the family while there is something to do in it.
-                var show = ribbons.Show();
-                if (show && ribbons.Wants)
-                {
-                    ribbons.Place(y);
-                    y += ShowCard.Height + Px(4) + Gap;
                 }
 
                 var travels = trip.Show();
@@ -835,10 +769,10 @@ namespace BAIby.Presentation
                 if (others.Count > 0)
                     y += Gap - 12;
 
-                if (show && !ribbons.Wants)
+                if (corners.Show())
                 {
-                    ribbons.Place(y);
-                    y += ShowCard.Height + Px(4) + Gap;
+                    corners.Place(y);
+                    y += HomeCorners.Height + Px(4) + Gap;
                 }
 
                 today.Show(household.Progress, household.Now);
@@ -855,14 +789,10 @@ namespace BAIby.Presentation
                 full.gameObject.SetActive(household.IsFull);
                 // With every place in the home open there are no more to be had.
                 more.gameObject.SetActive(household.Capacity < HouseholdRules.PhysicalSlots);
-                fullDetail.text = household.HasResting
-                    ? "Wake someone to swap who has a room."
-                    : household.Nest != null ? "The last room is kept for the baby."
-                    : "Every room has a little one to care for.";
                 if (household.IsFull)
                 {
-                    PlaceFromTop(full, 0, 1, y, y + 146);
-                    y += 146 + Gap;
+                    PlaceFromTop(full, 0, 1, y, y + 76);
+                    y += 76 + Gap;
                 }
 
                 kept.gameObject.SetActive(household.Keepsakes.Count > 0);
@@ -875,13 +805,27 @@ namespace BAIby.Presentation
 
                 if (household.CanSayGoodbye)
                 {
-                    foreach (var companion in awake)
+                    // (not in the middle of a trip)
+                    var leaving = awake.FindAll(companion => !game.OnTrip(companion.Slot));
+                    if (fromTop)
+                        farewellsOpen = false;
+                    if (leaving.Count > 1 && !farewellsOpen)
                     {
-                        // (not in the middle of a trip)
-                        if (game.OnTrip(companion.Slot))
-                            continue;
-                        Farewell(companion, y);
+                        Quietly("Say goodbye", y, () =>
+                        {
+                            farewellsOpen = true;
+                            Show(household, playtestOn, developerMode, false);
+                        });
                         y += FarewellHeight + 2;
+                    }
+                    else
+                    {
+                        foreach (var companion in leaving)
+                        {
+                            var slot = companion.Slot;
+                            Quietly("Say goodbye to " + companion.Name, y, () => game.RequestGate(() => game.AskGoodbye(slot)));
+                            y += FarewellHeight + 2;
+                        }
                     }
                 }
 
@@ -890,28 +834,6 @@ namespace BAIby.Presentation
                     page.ScrollToTop();
                 SettleText(content);
                 return first != null || !travels ? first : trip.Button;
-            }
-
-            // Who lives here, or who is at home while a pet is out, in the longest words that fit on one line.
-            private void ShowResidents(IReadOnlyList<HouseholdCompanion> awake, HouseholdCompanion away)
-            {
-                var names = new List<string>();
-                foreach (var companion in awake)
-                    names.Add(companion.Name);
-                var together = names.Count == 0 ? string.Empty
-                    : names.Count == 1 ? names[0]
-                    : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
-                var phrases = names.Count == 0
-                    ? new[] { away == null ? "Someone could live here soon" : away.Name + " is out exploring" }
-                    : away != null
-                        ? new[] { together + (names.Count == 1 ? " is home" : " are home"), together, $"{names.Count} little ones are home" }
-                    : new[] { together + (names.Count == 1 ? " lives here" : " live here"), together, $"{names.Count} little ones live here" };
-                foreach (var phrase in phrases)
-                {
-                    residents.text = phrase;
-                    if (TextWidth(residents) <= StackWidth)
-                        return;
-                }
             }
 
             private void Clear()
@@ -985,24 +907,6 @@ namespace BAIby.Presentation
                     Vector2.zero);
                 one.Word.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-                var news = Box(name + " New", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(62, FamilyHeight - 82),
-                    new Vector2(150, FamilyHeight - 34));
-                var berry = Surface(news, Berry);
-                SoftShapes.Pill(berry);
-                Edge(berry, 2);
-                Label("New Label", news, "New!", 26, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                one.New = news.gameObject;
-
-                // A pet's Paw Power, on the wall beside it.
-                one.Power = Box(name + " Power", root, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero);
-                var plate = Surface(one.Power, Paper);
-                SoftShapes.Pill(plate);
-                Edge(plate, 2.5f);
-                ArtAt("Power Art", one.Power, "Paw", new Vector2(0, 0.5f), new Vector2(32, 0), 38);
-                one.PowerLabel = Label("Power Label", one.Power, "", 34, Ink, TextAnchor.MiddleLeft, new Vector2(56, 0), Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                one.PowerLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-
                 var button = root.gameObject.AddComponent<Button>();
                 button.targetGraphic = one.Portrait;
                 button.colors = Pressable();
@@ -1013,7 +917,7 @@ namespace BAIby.Presentation
                 return button;
             }
 
-            // What changes with time: the picture, how they feel, and whether something happened while no one looked.
+            // What changes with time: the picture and how they feel.
             private void Describe(Resident one, HouseholdSession household)
             {
                 var baby = household.PreviewState(one.Slot);
@@ -1024,17 +928,6 @@ namespace BAIby.Presentation
                 var needsCare = false;
                 one.Word.text = baby != null ? MoodWord(baby, out needsCare) : PetMoodWord(pet, out needsCare);
                 one.Dot.color = needsCare ? Berry : Fern;
-                one.New.SetActive(household.HasCelebrations(one.Slot));
-                var power = household.PawOf(one.Slot);
-                one.Power.gameObject.SetActive(power != null);
-                if (power != null)
-                {
-                    one.PowerLabel.text = Number(power.Power);
-                    one.Power.offsetMin = new Vector2(10, -76);
-                    one.Power.offsetMax = new Vector2(10 + 56 + TextWidth(one.PowerLabel) + 22, -20);
-                }
-
-
                 var sprite = baby != null ? game.BabyPortrait(baby) : game.PetPortrait(pet);
                 one.Portrait.enabled = sprite != null;
                 if (sprite != null)
@@ -1042,9 +935,9 @@ namespace BAIby.Presentation
                     one.Portrait.sprite = sprite;
                     // Babies are measured by their height, pets by their width: a pet's picture may have room over its head.
                     var size = sprite.rect.size;
-                    var scale = baby != null ? Mathf.Min(272 / size.x, 300 / size.y) : Mathf.Min(214 / size.x, 330 / size.y);
+                    var scale = baby != null ? Mathf.Min(272 / size.x, 262 / size.y) : Mathf.Min(214 / size.x, 262 / size.y);
                     if (one.Alone)
-                        scale = baby != null ? scale : Mathf.Min(scale * 1.35f, 330 / size.y);
+                        scale = baby != null ? scale : Mathf.Min(scale * 1.35f, 262 / size.y);
                     var rect = one.Portrait.rectTransform;
                     rect.pivot = new Vector2(0.5f, 0);
                     rect.sizeDelta = size * scale;
@@ -1170,16 +1063,17 @@ namespace BAIby.Presentation
                 CentreIcon(room.Wish, room.WishIcon);
             }
 
-            // A small, quiet way to part, behind the parental gate.
-            private void Farewell(HouseholdCompanion companion, float top)
+            // The ways to part were asked for.
+            private bool farewellsOpen;
+
+            // A small, quiet line of words at the foot of the page. Parting itself is behind the parental gate.
+            private void Quietly(string words, float top, Action tap)
             {
-                var slot = companion.Slot;
-                var bye = ActionButton("Say goodbye to " + companion.Name, cards, 0, 1, 0, 0,
-                    () => game.RequestGate(() => game.AskGoodbye(slot)), Color.clear, Secondary);
-                var label = bye.GetComponentInChildren<Text>();
+                var line = ActionButton(words, cards, 0, 1, 0, 0, tap, Color.clear, Secondary);
+                var label = line.GetComponentInChildren<Text>();
                 SetRole(label, TextRole.Strong);
                 FitText(label, 20, 25);
-                PlaceFromTop((RectTransform)bye.transform, 0.15f, 0.85f, top, top + FarewellHeight);
+                PlaceFromTop((RectTransform)line.transform, 0.15f, 0.85f, top, top + FarewellHeight);
             }
 
             private const float FarewellHeight = 82;

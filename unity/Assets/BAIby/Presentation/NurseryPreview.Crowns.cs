@@ -62,11 +62,11 @@ namespace BAIby.Presentation
             if (crownChip == null)
                 return;
             var card = view == HouseholdView.PetRoom ? household?.CrownOf(petSlot) : null;
-            crownChip.gameObject.SetActive(card != null && homeChip.gameObject.activeSelf);
+            crownChip.gameObject.SetActive(card != null && card.Waiting > 0 && homeChip.gameObject.activeSelf);
             if (card == null)
                 return;
             crownChipArt.color = new Color(1, 1, 1, card.HasCrown ? 1 : 0.45f);
-            crownChipLabel.text = !card.HasCrown ? card.Crown.DaysLeft(PetFood.Everyday) + "d" : card.Waiting > 0 ? "+" + card.Waiting : "";
+            crownChipLabel.text = "+" + card.Waiting;
             crownChipDot.gameObject.SetActive(card.Waiting > 0);
             // A day that has just counted makes it jump.
             if (crownChipSlot == petSlot && card.Crown.Points > crownChipPoints)
@@ -127,7 +127,7 @@ namespace BAIby.Presentation
         {
             if (household?.CrownOf(petSlot) == null)
                 return;
-            crownBack = petPanel == PetPanel.Moment && shownEvent != null ? PetPanel.Moment : PetPanel.Care;
+            crownBack = petPanel == PetPanel.Power ? PetPanel.Power : petPanel == PetPanel.Moment && shownEvent != null ? PetPanel.Moment : PetPanel.Care;
             ShowPetPanel(PetPanel.Crown);
         }
 
@@ -510,78 +510,6 @@ namespace BAIby.Presentation
                     return;
                 var t = Mathf.Clamp01((Time.unscaledTime - shownAt) / 0.8f);
                 SetBar(fill, target * (1 - (1 - t) * (1 - t) * (1 - t)));
-            }
-        }
-
-        // Home's row for crown coins, once a pet has its crown.
-        private sealed class CoinsCard
-        {
-            public const float Height = 116;
-            private readonly NurseryPreview game;
-            private readonly RectTransform root;
-            private readonly RectTransform art;
-            private readonly Text count;
-            private readonly Text detail;
-            private readonly Button collect;
-            private readonly Button family;
-            private float nextAt;
-
-            public CoinsCard(NurseryPreview game, RectTransform parent)
-            {
-                this.game = game;
-                root = Box("Crown coins", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var ground = Surface(root, Butter);
-                SoftShapes.Radius(ground, Px(22));
-                Edge(ground, 3);
-                art = ArtAt("Crown coins Art", root, "CrownCoin", new Vector2(0, 0.5f), new Vector2(70, 0), 84).rectTransform;
-                count = Label("Crown coins Count", root, "", 36, Ink, TextAnchor.LowerLeft, new Vector2(130, 0), Vector2.one, new Vector2(-226, 0), FontStyle.Bold);
-                PlaceFromTop(count.rectTransform, 0, 1, 14, 62, 130, 226);
-                FitText(count, 24, 36);
-                detail = Label("Crown coins Detail", root, "", 25, Ink, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                PlaceFromTop(detail.rectTransform, 0, 1, 64, 102, 130, 226);
-                FitText(detail, 20, 25);
-                collect = ActionButton("Collect coins", root, 1, 1, 0, 0, game.CollectCoins, Fern, Ink);
-                collect.GetComponentInChildren<Text>().text = "Collect";
-                NurseryPreview.Place((RectTransform)collect.transform, new Vector2(1, 0.5f), new Vector2(-20, 2), new Vector2(188, 78));
-                // Nothing to collect: what they are for.
-                family = ActionButton("Family", root, 1, 1, 0, 0, game.ShowFamily, Paper, Ink);
-                NurseryPreview.Place((RectTransform)family.transform, new Vector2(1, 0.5f), new Vector2(-20, 2), new Vector2(188, 78));
-                root.gameObject.SetActive(false);
-            }
-
-            // False while nobody has a crown and there is nothing to spend.
-            public bool Show()
-            {
-                nextAt = Time.unscaledTime + 1;
-                var home = game.household;
-                DateTimeOffset? next = null;
-                foreach (var companion in home.Companions)
-                    if (home.CrownOf(companion.Slot)?.NextCoinAt is DateTimeOffset at && (!next.HasValue || at < next.Value))
-                        next = at;
-                var shown = next.HasValue || home.CrownCoins > 0;
-                root.gameObject.SetActive(shown);
-                if (!shown)
-                    return false;
-                var waiting = home.CrownCoinsWaiting;
-                count.text = Number(home.CrownCoins) + " " + CoinsWord(home.CrownCoins);
-                detail.text = waiting > 0 ? waiting + " waiting for you" : next.HasValue ? "Next in " + ActionClock.Countdown(next.Value - home.Now)
-                    : "For a kitten or a puppy";
-                collect.gameObject.SetActive(waiting > 0);
-                family.gameObject.SetActive(waiting <= 0);
-                return true;
-            }
-
-            public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + Height);
-
-            public void Tick()
-            {
-                if (!root.gameObject.activeInHierarchy)
-                    return;
-                if (Time.unscaledTime >= nextAt)
-                    Show();
-                // Coins that wait make it hop.
-                var beat = Time.unscaledTime % 2.8f;
-                art.anchoredPosition = new Vector2(70, collect.gameObject.activeSelf && beat < 0.5f ? 14 * Mathf.Sin(beat / 0.5f * Mathf.PI) : 0);
             }
         }
 

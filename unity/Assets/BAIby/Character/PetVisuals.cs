@@ -12,9 +12,8 @@ namespace BAIby.Character
     // pose is built when it is first needed, and decoded art is not kept between builds. Missing or
     // broken art logs a warning and shows a calm placeholder shape instead of the pet.
     //
-    // The health axis (care slice 7) shows as a small bubble over the pet, the same as the baby's (HealthBubble): a drop
-    // when it is under the weather, a thermometer when it is sick (it rests in its rest pose too), the medicine while it
-    // recovers. A shy skill (a setback) turns play (wand or wheel) into a quiet rest instead.
+    // The health axis (care slice 7) shows as a small bubble over the pet, the same as the baby's (HealthBubble): a
+    // thermometer when it is sick (it rests in its rest pose too), the medicine while it recovers. A shy skill (a setback) turns play (wand or wheel) into a quiet rest instead.
     //
     // A dog (P3) trots on a walk, bounds after the ball, settles in its basket for a rest, and gives a reunion welcome:
     // happy bounces whose number and height grow with the time away (PetReunion).
@@ -820,7 +819,7 @@ namespace BAIby.Character
                 DropQueuedMove();
             }
 
-            healthBubble.Show(health == CareCondition.UnderTheWeather ? 1 : 0, health == CareCondition.Sick ? 1 : 0,
+            healthBubble.Show(health == CareCondition.Sick ? 1 : 0,
                 health == CareCondition.Recovering ? 1 : 0);
         }
 

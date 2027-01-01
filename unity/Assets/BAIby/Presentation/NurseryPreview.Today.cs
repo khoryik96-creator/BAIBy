@@ -5,8 +5,8 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Home's card of today's three goals (docs/ui-and-progression-plan.md): each with its picture, how far along it is and,
-    // once done, a tick. A tap opens the goals.
+    // Home's line of today's three goals (docs/ui-and-progression-plan.md): each with its picture, how far along it is and,
+    // once done, a tick. A tap opens the goals, which say them in words.
     public sealed partial class NurseryPreview
     {
         // A goal's own picture, wherever it shows.
@@ -75,11 +75,14 @@ namespace BAIby.Presentation
 
         private sealed class TodayCard
         {
-            public const float Height = 384;
-            private const float Inner = 28;
+            public const float Height = 112;
+            private const float Inner = 24, First = 142, Step = 132, Disc = 70;
 
             private readonly RectTransform root;
-            private readonly GoalRow[] goals = new GoalRow[3];
+            private readonly Image[] discs = new Image[3];
+            private readonly Image[] arts = new Image[3];
+            private readonly Image[] ticks = new Image[3];
+            private readonly Text[] counts = new Text[3];
             private readonly Text reward;
             private readonly Image star;
 
@@ -96,28 +99,49 @@ namespace BAIby.Presentation
                 button.onClick.AddListener(() => open());
                 var body = (RectTransform)surface.transform;
 
-                var heading = Label("Today Title", body, "Today's goals", 41, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.56f, 20, 78, Inner);
-                reward = Label("Today Reward", body, "", 26, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero);
-                star = ArtAt("Today Reward Star", body, "Star", Vector2.one, new Vector2(-Inner - 14, -48), 36);
-                for (var i = 0; i < goals.Length; i++)
+                var heading = Label("Today Title", body, "Today", 36, Ink, TextAnchor.MiddleLeft, new Vector2(Inner, 0), Vector2.up, new Vector2(First - 8, 0),
+                    FontStyle.Bold);
+                FitText(heading, 26, 36);
+                for (var i = 0; i < discs.Length; i++)
                 {
-                    goals[i] = new GoalRow("Today Goal " + i, body);
-                    goals[i].Place(92 + i * (GoalRow.Height + 18), Inner);
+                    var x = First + i * Step;
+                    var circle = Box("Today Goal " + i, body, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(x, -Disc / 2), new Vector2(x + Disc, Disc / 2));
+                    discs[i] = Surface(circle, Cream);
+                    SoftShapes.Disc(discs[i]);
+                    Edge(discs[i], 2.5f);
+                    arts[i] = ArtAt("Art", circle, "Heart", new Vector2(0.5f, 0.5f), Vector2.zero, 48);
+                    ticks[i] = IconAt("Tick", circle, "Check", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 42);
+                    counts[i] = Label("Count", body, "", 27, Ink, TextAnchor.MiddleLeft, new Vector2(x + Disc + 7, 0), Vector2.up, new Vector2(x + Step, 0),
+                        FontStyle.Bold);
+                    counts[i].horizontalOverflow = HorizontalWrapMode.Overflow;
                 }
+
+                reward = Label("Today Reward", body, "", 27, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                star = ArtAt("Today Reward Star", body, "Star", new Vector2(1, 0.5f), new Vector2(-Inner - 16, 1), 38);
             }
 
             public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + Height);
 
             public void Show(CarerProgress progress, DateTimeOffset now)
             {
-                for (var i = 0; i < goals.Length; i++)
-                    goals[i].Show(i < progress.Goals.Count ? progress.Goals[i] : null);
+                for (var i = 0; i < discs.Length; i++)
+                {
+                    var goal = i < progress.Goals.Count ? progress.Goals[i] : null;
+                    discs[i].gameObject.SetActive(goal != null);
+                    counts[i].gameObject.SetActive(goal != null && !goal.Done);
+                    if (goal == null)
+                        continue;
+                    discs[i].color = goal.Done ? Fern : Cream;
+                    SetArt(arts[i], GoalArt(goal.Kind));
+                    arts[i].enabled = arts[i].enabled && !goal.Done;
+                    ticks[i].enabled = goal.Done;
+                    counts[i].text = $"{goal.Count}/{goal.Target}";
+                }
+
                 // What finishing all three brings; then when the next ones come.
-                reward.text = progress.BonusTaken ? $"New ones in {ResetIn(now)}" : $"Finish all: {ProgressRules.AllGoalsBonus}";
+                reward.text = progress.BonusTaken ? ResetIn(now) : $"+{ProgressRules.AllGoalsBonus}";
                 star.gameObject.SetActive(!progress.BonusTaken);
-                PlaceFromTop(reward.rectTransform, 0.5f, 1, 20, 78, 0, Inner + (progress.BonusTaken ? 0 : 38));
+                reward.rectTransform.offsetMax = new Vector2(-Inner - (progress.BonusTaken ? 0 : 40), 0);
             }
         }
     }

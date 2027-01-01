@@ -91,7 +91,7 @@ namespace BAIby.Presentation
             }
         }
 
-        // Today's goals beside the sheet's title ("2 of 3 goals"), or the area they have opened, ready to build.
+        // Today's goals beside the sheet's words ("2/3"), or the area they have opened, ready to build.
         private void ShowGoalsChip()
         {
             if (goalsChip == null || !goalsChip.gameObject.activeSelf || household == null)
@@ -109,7 +109,7 @@ namespace BAIby.Presentation
 
             goalsArt.sprite = ready ? AreaArt(target.Value.Area) : Art("Present");
             goalsChip.image.color = ready ? Honey : Butter;
-            var words = ready ? "Build it!" : done == goals.Count ? "Goals done!" : $"{done} of {goals.Count} goals";
+            var words = ready ? "Build it!" : $"{done}/{goals.Count}";
             if (goalsLabel.text == words)
                 return;
             goalsLabel.text = words;

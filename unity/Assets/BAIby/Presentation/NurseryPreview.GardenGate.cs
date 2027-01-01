@@ -131,6 +131,8 @@ namespace BAIby.Presentation
             UpdateMenuDots();
             if (view == HouseholdView.Home)
                 home.Refresh(household);
+            else if (view == HouseholdView.Friends)
+                friendsPage.Refresh();
         }
 
         // The lines under a new friend: a picture, words, and a word at the right.
@@ -215,6 +217,8 @@ namespace BAIby.Presentation
             PaintPawChip();
             if (view == HouseholdView.Home)
                 home.Refresh(household);
+            else if (view == HouseholdView.Friends)
+                friendsPage.Refresh();
         }
 
         private void CloseMeeting() => meetCard?.Hide();
@@ -247,7 +251,7 @@ namespace BAIby.Presentation
 
         private void CloseFriends() => ShowHome();
 
-        // Home's card of the gate: the shadows that wait at it, when the next one comes, and the friends book.
+        // The gate itself, on top of the friends book: the shadows that wait at it, and when the next one comes.
         private sealed class GardenCard
         {
             public const float Height = 292;
@@ -268,7 +272,6 @@ namespace BAIby.Presentation
             private readonly RectTransform root;
             private readonly RectTransform sign;
             private readonly Text words;
-            private readonly Text met;
             private readonly Spot[] spots = new Spot[GardenGate.Most];
             private float nextAt;
 
@@ -319,13 +322,6 @@ namespace BAIby.Presentation
                 words = Label("Garden gate Words", sign, "", 27, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 words.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-                var book = Chunk("Friends book", card.transform, game.ShowFriends, Butter);
-                NurseryPreview.Place((RectTransform)book.transform, Vector2.one, new Vector2(-16, -12), new Vector2(172, 64));
-                book.image.raycastPadding = new Vector4(-8, -10, -14, -14);
-                ArtAt("Friends book Art", book.transform, "Album", new Vector2(0, 0.5f), new Vector2(40, 1), 48);
-                met = Label("Friends book Count", book.transform, "", 30, Ink, TextAnchor.MiddleLeft, new Vector2(74, 0), Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                met.horizontalOverflow = HorizontalWrapMode.Overflow;
                 root.gameObject.SetActive(false);
             }
 
@@ -373,8 +369,6 @@ namespace BAIby.Presentation
                     : waiting.Count > 0 ? "Say hello!" : "The garden gate";
                 var width = TextWidth(words) + 48;
                 NurseryPreview.Place(sign, Vector2.up, new Vector2(18, -16), new Vector2(width, 56));
-                var book = GardenGate.Book(household.PetCatalog);
-                met.text = book.Count(household.Gate.HasMet) + "/" + book.Count;
                 return true;
             }
 
@@ -737,6 +731,7 @@ namespace BAIby.Presentation
             private readonly NurseryPreview game;
             private readonly Page page;
             private readonly PageHead head;
+            private readonly GardenCard scene;
             private readonly Image fill;
             private readonly Text count;
             private readonly List<Cell> cells = new List<Cell>();
@@ -752,7 +747,9 @@ namespace BAIby.Presentation
                 page.SetHeader(HeaderHeight);
                 page.SetFoot(48);
                 head = new PageHead("Friends Heading", page.Header, "Close friends book", close, null);
-                head.Title.text = "Friends book";
+                head.Title.text = "Garden gate";
+                scene = new GardenCard(game, page.Content);
+                scene.Place(0);
                 var track = Box("Friends Bar", page.Header, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(track, 0, 1, BarTop + 6, BarTop + 34, 0, 118);
                 fill = Bar("Fill", track, Honey);
@@ -762,7 +759,7 @@ namespace BAIby.Presentation
 
             private void Build()
             {
-                float top = 0;
+                var top = GardenCard.Height + 30;
                 var column = 0;
                 Species? last = null;
                 const float width = (StackWidth - (Columns - 1) * Between) / Columns;
@@ -808,9 +805,18 @@ namespace BAIby.Presentation
             {
                 if (cells.Count == 0)
                     Build();
-                var gate = game.household.Gate;
                 head.Show();
                 Feedback.text = string.Empty;
+                Refresh();
+                page.ScrollToTop();
+                head.Close.Select();
+            }
+
+            // Who waits and who has been met, where the page stands.
+            public void Refresh()
+            {
+                var gate = game.household.Gate;
+                scene.Show();
                 foreach (var cell in cells)
                 {
                     var friend = gate.FriendOf(cell.Breed);
@@ -836,9 +842,6 @@ namespace BAIby.Presentation
                     var kind = cells.Where(cell => PetIds.SpeciesOf(cell.Breed) == pair.Key).ToList();
                     pair.Value.text = $"{(pair.Key == Species.Cat ? "Cats" : "Dogs")}  {kind.Count(cell => gate.HasMet(cell.Breed))}/{kind.Count}";
                 }
-
-                page.ScrollToTop();
-                head.Close.Select();
             }
 
             private void Tell(PetBreed breed)
@@ -861,6 +864,7 @@ namespace BAIby.Presentation
                 if (!Root.activeInHierarchy)
                     return;
                 page.Tick();
+                scene.Tick();
                 var next = cells.Find(cell => cell.Pet.sprite == null && page.InView(cell.Top, CellHeight));
                 if (next == null)
                     return;

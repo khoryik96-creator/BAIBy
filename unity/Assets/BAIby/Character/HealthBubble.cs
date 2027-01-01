@@ -4,8 +4,8 @@ using UnityEngine;
 namespace BAIby.Character
 {
     // The bubble beside a little one who isn't well: a cream disc with the ink outline every sticker has, and a picture of what
-    // is the matter. A drop under the weather, a thermometer when sick, the medicine bottle while recovering. The baby's and
-    // the pet's are the same.
+    // is the matter: a thermometer when sick, the medicine bottle while recovering. Under the weather the room's chip says so, and
+    // nothing floats about. The baby's and the pet's are the same.
     public sealed class HealthBubble
     {
         // World units.
@@ -17,7 +17,6 @@ namespace BAIby.Character
         private static readonly Color Cream = new Color32(255, 251, 243, 255);
 
         private readonly SpriteRenderer ground;
-        private readonly SpriteRenderer drop;
         private readonly SpriteRenderer thermometer;
         private readonly SpriteRenderer medicine;
 
@@ -29,18 +28,16 @@ namespace BAIby.Character
             Root = new GameObject(whose + " health bubble").transform;
             Root.SetParent(parent, false);
             ground = Layer(whose + " health ground", Disc(assets), order, Size);
-            drop = Layer(whose + " health drop", Resources.Load<Sprite>("BAIby/Pets/Stickers/TearDrop"), order + 1, PictureSize);
             thermometer = Layer(whose + " health thermometer", Resources.Load<Sprite>("BAIby/UI/Stickers/Thermometer"), order + 1,
                 PictureSize);
             medicine = Layer(whose + " health medicine", Resources.Load<Sprite>("BAIby/UI/Stickers/Medicine"), order + 1, PictureSize);
-            Show(0, 0, 0);
+            Show(0, 0);
         }
 
         // How much of each shows, from 0 to 1: one picture fades into the next while the disc stays.
-        public void Show(float unwell, float sick, float recovering)
+        public void Show(float sick, float recovering)
         {
-            Fade(ground, Mathf.Clamp01(unwell + sick + recovering));
-            Fade(drop, unwell);
+            Fade(ground, Mathf.Clamp01(sick + recovering));
             Fade(thermometer, sick);
             Fade(medicine, recovering);
         }

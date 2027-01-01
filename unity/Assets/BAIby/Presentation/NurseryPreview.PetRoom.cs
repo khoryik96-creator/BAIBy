@@ -43,7 +43,6 @@ namespace BAIby.Presentation
             var panel = Tray("Pet Care Panel", false, 378);
             petCare = panel.parent.gameObject;
             (petHead, petTitle, petStatus) = RoomHeading("Pet Care Heading", panel, "Pet Reaction");
-            BuildBondHearts();
             petVerbArea = Box("Pet care buttons", panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
             petNextDay = CareTile("Pet preview next day", petVerbArea, "Next day", "Sunrise", PreviewPetNextDay);
             BuildPetCareControls(panel);
@@ -72,61 +71,6 @@ namespace BAIby.Presentation
             var isOut = view == HouseholdView.PetRoom && PetIsOut(petSlot);
             LayoutRoomSheet((RectTransform)petCare.transform, petHead, petTitle, petStatus, petVerbArea, petTabBar,
                 isOut ? EmptyRoomTiles(all) : TabTiles(all, petHealthButton), isOut ? FindCompanion(petSlot).Name + " is out" : null);
-        }
-
-        // Bond as three hearts at the end of the name plate: the first fills on the way to Trusting, the second on the way to
-        // Best friends, the third as best friends grow closer still. A rise in bond makes them pulse.
-        private readonly Image[] bondFills = new Image[3];
-        private RectTransform bondHearts;
-        private int bondHeartsSlot = -1;
-        private double bondHeartsShown;
-        private float bondPulseAt = -10;
-
-        private void BuildBondHearts()
-        {
-            bondHearts = Box("Bond hearts", namePlate.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f),
-                new Vector2(-PlateBlock - 18, -20), new Vector2(-18, 20));
-            for (var i = 0; i < bondFills.Length; i++)
-            {
-                var slot = Box("Heart " + (i + 1), bondHearts, new Vector2(i / 3f, 0), new Vector2((i + 1) / 3f, 1),
-                    Vector2.zero, Vector2.zero);
-                SetArt(Surface(slot, Color.white), "HeartEmpty");
-                var fill = Surface(Box("Fill", slot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Color.white);
-                SetArt(fill, "Heart");
-                fill.type = Image.Type.Filled;
-                fill.fillMethod = Image.FillMethod.Vertical;
-                fill.fillOrigin = (int)Image.OriginVertical.Bottom;
-                bondFills[i] = fill;
-            }
-
-            bondHearts.gameObject.SetActive(false);
-        }
-
-        private void PaintBondHearts(int slot, double bond)
-        {
-            if (bondHearts == null)
-                return;
-            if (slot == bondHeartsSlot && bond > bondHeartsShown + 0.01)
-                bondPulseAt = Time.unscaledTime;
-            bondHeartsSlot = slot;
-            bondHeartsShown = bond;
-            var steps = new[] { 0.0, PetState.TrustingBond, PetState.BestFriendsBond, 100.0 };
-            for (var i = 0; i < bondFills.Length; i++)
-            {
-                // Any progress on a heart shows: the fill starts a third of the way up (a heart's tip alone is too small
-                // to see), then rises to the top as the bond grows towards the next tier.
-                var k = Mathf.Clamp01((float)((bond - steps[i]) / (steps[i + 1] - steps[i])));
-                bondFills[i].fillAmount = k <= 0 ? 0 : 0.3f + 0.7f * k;
-            }
-        }
-
-        private void UpdateBondHearts()
-        {
-            if (bondHearts == null)
-                return;
-            var age = Time.unscaledTime - bondPulseAt;
-            var pulse = age < 0.6f ? 1 + 0.25f * Mathf.Sin(age / 0.6f * Mathf.PI) : 1;
-            bondHearts.localScale = Vector3.one * pulse;
         }
 
         private void ShowPetRoom(HouseholdCompanion companion) => ShowPetRoom(companion, null);
@@ -430,7 +374,6 @@ namespace BAIby.Presentation
             saveError.text = string.Empty;
             title.text = state.Name;
             age.text = DayLine(state.Age, PetLifeTitle(state));
-            PaintBondHearts(petSlot, state.Bond);
 
             var species = household.PetCatalog.Get(state.Species);
             var jump = BarsChangeHands(companion);

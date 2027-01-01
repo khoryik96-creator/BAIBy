@@ -79,8 +79,8 @@ namespace BAIby.Presentation
         // Home's line of it: the number, climbing to what it has become since it was last seen, and the way to the next title.
         private sealed class FameCard
         {
-            public const float Height = 92;
-            private const float Lead = 88;
+            public const float Height = 76;
+            private const float Lead = 72;
 
             private readonly NurseryPreview game;
             private readonly RectTransform root;
@@ -100,14 +100,14 @@ namespace BAIby.Presentation
                 button = ActionButton("Home Fame", parent, 0, 1, 0, 0, game.ShowFame, Paper, Ink);
                 root = (RectTransform)button.transform;
                 button.GetComponentInChildren<Text>().text = string.Empty;
-                art = ArtAt("Home Fame Art", root, "Fame", new Vector2(0, 0.5f), new Vector2(50, 2), 68).rectTransform;
+                art = ArtAt("Home Fame Art", root, "Fame", new Vector2(0, 0.5f), new Vector2(32, 2), 62).rectTransform;
                 number = Label("Home Fame Number", root, "", 46, Ink, TextAnchor.MiddleLeft, new Vector2(Lead, 0), Vector2.one, Vector2.zero, FontStyle.Bold);
                 number.horizontalOverflow = HorizontalWrapMode.Overflow;
                 words = Label("Home Fame Next", root, "", 24, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(words, 18, 24);
                 track = Box("Home Fame Bar", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 fill = Bar("Fill", track, Honey);
-                present = ArtAt("Home Fame Present", root, "Present", new Vector2(1, 0.5f), new Vector2(-46, 2), 60).rectTransform;
+                present = ArtAt("Home Fame Present", root, "Present", new Vector2(1, 0.5f), new Vector2(-32, 2), 54).rectTransform;
                 root.gameObject.SetActive(false);
             }
 
@@ -121,7 +121,9 @@ namespace BAIby.Presentation
                 total = fame.Total;
                 if (shown < 0)
                     shown = total;
-                button.image.color = fame.CanOpen ? Honey : Paper;
+                // A plain line of the page until a present waits; then it is a button that says so.
+                button.image.color = fame.CanOpen ? Honey : WithAlpha(Paper, 0);
+                Sticker(button.image, fame.CanOpen ? 3 : 0, fame.CanOpen ? 4 : 0);
                 words.text = fame.CanOpen ? $"{fame.Next.Title}! Tap to open" : fame.Next == null ? "Home Fame" : $"{fame.Next.Title} at {Number(fame.Next.Fame)}";
                 words.color = fame.CanOpen ? Ink : Secondary;
                 fill.color = fame.CanOpen ? Fern : Honey;
@@ -130,9 +132,9 @@ namespace BAIby.Presentation
                 // The bar starts where the widest the number gets ends.
                 number.text = Number(total);
                 var from = Lead + TextWidth(number) + 26;
-                var right = fame.Next == null ? 30 : 88;
-                PlaceFromTop(words.rectTransform, 0, 1, 12, 46, from, right);
-                PlaceFromTop(track, 0, 1, 50, 74, from, right);
+                var right = fame.Next == null ? 20 : 76;
+                PlaceFromTop(words.rectTransform, 0, 1, 4, 36, from, right);
+                PlaceFromTop(track, 0, 1, 40, 64, from, right);
                 number.text = Number((long)shown);
                 return true;
             }

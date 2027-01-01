@@ -28,6 +28,9 @@ namespace BAIby.Presentation
             if (!wanting || petPanel == PetPanel.Bag || petPanel == PetPanel.Visit)
                 return;
             var local = household.PetNow(companion.Slot).ToOffset(companion.PetState.Care.Offset);
+            // (and a need it already speaks of comes first: the heart on the tile stays)
+            if (PetWantedTile(out _, out _) != null)
+                return;
             if (storiesShown.Add("want:" + companion.AdoptedAt.UtcTicks + ":" + PetWants.StretchOf(local)))
                 ShowTopHint($"{companion.Name} would love {WantWord(verb)}!", "Heart", 5);
         }

@@ -636,11 +636,13 @@ namespace BAIby.Tests
             Tap(restored.gameObject, "Close decor");
 
             Tap(restored.gameObject, "Home");
+            Tap(restored.gameObject, "Say goodbye");
             Tap(restored.gameObject, "Say goodbye to Leo");
             PassGate(restored.gameObject);
             Assert.That(Child<RectTransform>(restored.gameObject, "Goodbye Panel").gameObject.activeInHierarchy, Is.True);
             Tap(restored.gameObject, "Keep companion");
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.True, "keeping a companion changes nothing");
+            Tap(restored.gameObject, "Say goodbye");
             Tap(restored.gameObject, "Say goodbye to Leo");
             PassGate(restored.gameObject);
             Tap(restored.gameObject, "Continue goodbye");
@@ -674,7 +676,6 @@ namespace BAIby.Tests
             Adopt(view.gameObject, "Leo");
             Tap(view.gameObject, "Home");
             Assert.That(Child<RectTransform>(view.gameObject, "Home full").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<Text>(view.gameObject, "Home playtest badge").gameObject.activeInHierarchy, Is.False);
 
             // The More rooms link sits behind the parental gate, which accepts only the right number.
             Tap(view.gameObject, "More rooms");
@@ -701,7 +702,6 @@ namespace BAIby.Tests
             Assert.That(PlayerPrefs.HasKey(saveKey + ".entitlements"), Is.True, "the playtest grant is cached");
             Assert.That(ToggleLabel(view.gameObject), Is.EqualTo("Remove test rooms"));
             Tap(view.gameObject, "Close more rooms");
-            Assert.That(Child<Text>(view.gameObject, "Home playtest badge").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<RectTransform>(view.gameObject, "Home full").gameObject.activeInHierarchy, Is.False);
 
             Tap(view.gameObject, "+ Adopt");
@@ -732,8 +732,6 @@ namespace BAIby.Tests
             Assert.That(HasButton(view.gameObject, "Say goodbye to Ivy"), Is.False, "a resting companion is read-only");
             Assert.That(HasButton(view.gameObject, "+ Adopt"), Is.False);
             Assert.That(Child<RectTransform>(view.gameObject, "Home full").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<Text>(view.gameObject, "Home playtest badge").gameObject.activeInHierarchy, Is.False,
-                "no playtest grant is left once the test rooms are removed");
 
             // Saying goodbye to an awake baby while another rests hands the room over, and the copy says so.
             Tap(view.gameObject, "Say goodbye to Leo");

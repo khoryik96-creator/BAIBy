@@ -1,0 +1,150 @@
+using System;
+using BAIby.Application;
+using BAIby.Simulation;
+using BAIby.Simulation.Pets;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BAIby.Presentation
+{
+    // What else there is at home, in one row under the family (docs/interface-style.md, Home): the heart jar, the garden
+    // gate, the Ribbon Show and the family page. Each is a picture, its name and one short word about it; it turns yellow, with a
+    // dot, only while something waits there, and a tap goes straight to that.
+    public sealed partial class NurseryPreview
+    {
+        private sealed class HomeCorners
+        {
+            public const float Height = 182;
+            private const float Between = 14;
+
+            private sealed class Corner
+            {
+                public Button Button;
+                public Image Art;
+                public Text Word;
+                public GameObject Dot;
+                public bool Calls;
+            }
+
+            private readonly NurseryPreview game;
+            private readonly RectTransform root;
+            private readonly Corner jar, gate, show, babies;
+            private float nextAt;
+
+            public HomeCorners(NurseryPreview game, RectTransform parent)
+            {
+                this.game = game;
+                root = Box("Home corners", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                jar = Make("Hearts", "HeartJar", OpenJar);
+                gate = Make("Gate", "Gate", OpenGate);
+                show = Make("Show", "RibbonGold", game.ShowRibbonShow);
+                babies = Make("Family", "Nest", OpenFamily);
+            }
+
+            private Corner Make(string name, string art, Action tap)
+            {
+                var button = ActionButton("Corner " + name, root, 0, 1, 0, 0, tap, Paper, Ink);
+                SoftShapes.Radius(button.image, Px(20));
+                var title = button.GetComponentInChildren<Text>();
+                title.text = name;
+                FitText(title, 21, 29);
+                PlaceFromTop(title.rectTransform, 0, 1, 100, 138, 6, 6);
+                var word = Label("Word", button.transform, "", 24, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(word, 18, 24);
+                PlaceFromTop(word.rectTransform, 0, 1, 136, 170, 6, 6);
+                return new Corner
+                {
+                    Button = button, Word = word, Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 1), new Vector2(0, -56), 88),
+                    Dot = Dot("Dot", button.transform).gameObject
+                };
+            }
+
+            // False while there is nothing but babies at home.
+            public bool Show()
+            {
+                nextAt = Time.unscaledTime + 1;
+                game.LetVisitorsIn();
+                var home = game.household;
+                var now = home.Now;
+
+                var hearts = home.HeartJar;
+                Tell(jar, home.HeartsFullAt.HasValue, "HeartJar", hearts.IsFull ? "Full!" : Number(hearts.InJar), hearts.IsFull);
+
+                var waiting = game.WaitingAtGate;
+                var next = home.NextVisitorAt;
+                Tell(gate, home.GateOpen, "Gate", waiting > 0 ? waiting + " here" : next.HasValue ? ActionClock.Countdown(next.Value - now) : "Friends", waiting > 0);
+
+                var (ribbon, word, calls) = game.ShowNews();
+                Tell(show, home.ShowOpen, ribbon, word, calls);
+
+                var coins = home.CrownCoinsWaiting;
+                var nest = home.Nest;
+                var crowned = false;
+                foreach (var companion in home.Companions)
+                    crowned |= home.HasCrown(companion.Slot);
+                Tell(babies, nest != null || crowned || home.CrownCoins > 0, coins > 0 ? "CrownCoin" : nest != null ? NestArt(nest.Baby.Breed) : "CrownCoin",
+                    coins > 0 ? "+" + coins : nest == null ? Number(home.CrownCoins) : home.BabyIsHere ? "Here!" : ActionClock.Countdown(home.BabyComesAt.Value - now),
+                    coins > 0 || home.BabyIsHere);
+
+                // Those there are share the row.
+                var corners = new[] { jar, gate, show, babies };
+                var shown = Array.FindAll(corners, corner => corner.Button.gameObject.activeSelf);
+                root.gameObject.SetActive(shown.Length > 0);
+                var width = (StackWidth - (shown.Length - 1) * Between) / Mathf.Max(1, shown.Length);
+                for (var i = 0; i < shown.Length; i++)
+                    PlaceFromTop((RectTransform)shown[i].Button.transform, 0, 0, 0, Height, i * (width + Between), -i * (width + Between) - width);
+                return shown.Length > 0;
+            }
+
+            private static void Tell(Corner corner, bool open, string art, string word, bool calls)
+            {
+                corner.Button.gameObject.SetActive(open);
+                corner.Calls = open && calls;
+                SetArt(corner.Art, art);
+                corner.Word.text = word;
+                corner.Word.color = calls ? Ink : Secondary;
+                corner.Button.image.color = calls ? Honey : Paper;
+                corner.Dot.SetActive(calls);
+            }
+
+            public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + Height);
+
+            public void Tick(float now)
+            {
+                if (!root.gameObject.activeInHierarchy)
+                    return;
+                if (now >= nextAt)
+                    Show();
+                // What waits wiggles now and then.
+                var beat = now % 2.8f;
+                foreach (var corner in new[] { jar, gate, show, babies })
+                    corner.Art.rectTransform.localRotation = Quaternion.Euler(0, 0, corner.Calls && beat < 0.6f ? 8 * Mathf.Sin(beat / 0.6f * Mathf.PI * 4) : 0);
+            }
+
+            private void OpenJar()
+            {
+                var home = game.household;
+                if (home.HeartJar.InJar > 0)
+                    game.ShowHearts(false);
+                else if (home.HeartsFullAt is DateTimeOffset full)
+                    game.ShowTopHint("The jar is full in " + ActionClock.Countdown(full - home.Now) + ".", "HeartJar", 4);
+            }
+
+            private void OpenGate()
+            {
+                if (game.WaitingAtGate > 0)
+                    game.MeetVisitor(0);
+                else
+                    game.ShowFriends();
+            }
+
+            private void OpenFamily()
+            {
+                if (game.household.CrownCoinsWaiting > 0)
+                    game.CollectCoins();
+                else
+                    game.ShowFamily();
+            }
+        }
+    }
+}
