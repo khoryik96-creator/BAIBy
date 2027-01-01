@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Golden Bengal Kitten (Fluffy) and Red Corgi Puppy (Fluffy)](GoldenBengalKittenFluffyAndRedCorgiPuppyFluffy.png) · Animated PNG, all six tricks
+
+![Golden Bengal Kitten (Fluffy) and Red Corgi Puppy (Fluffy) performing all six tricks](GoldenBengalKittenFluffyAndRedCorgiPuppyFluffy.png)
+
 [Brown Bengal (Grown Fluffy) and Red Border Collie (Grown Fluffy)](BrownBengalGrownFluffyAndRedBorderCollieGrownFluffy.png) · Animated PNG, all six tricks
 
 ![Brown Bengal (Grown Fluffy) and Red Border Collie (Grown Fluffy) performing all six tricks](BrownBengalGrownFluffyAndRedBorderCollieGrownFluffy.png)
@@ -554,10 +558,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 313 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 315 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Golden Bengal Kitten (Fluffy) | Bengal/Golden | 14.2 MiB |
+| Red Corgi Puppy (Fluffy) | Corgi/Red | 13.5 MiB |
 | Brown Bengal (Grown Fluffy) | Bengal/Brown | 20.4 MiB |
 | Red Border Collie (Grown Fluffy) | BorderCollie/Red | 25.5 MiB |
 | Brown Bengal Kitten (Fluffy) | Bengal/Brown | 14.9 MiB |
