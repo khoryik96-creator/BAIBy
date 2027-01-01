@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/Corgi/Tricolor/Grown_Fluffy.p1.png",
+  "width": 1108,
+  "height": 355,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 235,
+      "y": 2,
+      "w": 219,
+      "h": 326,
+      "offsetX": 230,
+      "offsetY": 100
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 229,
+      "h": 312,
+      "offsetX": 230,
+      "offsetY": 115
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 665,
+      "y": 2,
+      "w": 219,
+      "h": 323,
+      "offsetX": 230,
+      "offsetY": 104
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 888,
+      "y": 2,
+      "w": 218,
+      "h": 323,
+      "offsetX": 233,
+      "offsetY": 104
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 458,
+      "y": 2,
+      "w": 203,
+      "h": 351,
+      "offsetX": 254,
+      "offsetY": 77
+    }
+  ]
+}

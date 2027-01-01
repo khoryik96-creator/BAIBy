@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Blue British Shorthair (Grown Fluffy) and Tricolor Corgi (Grown Fluffy)](BlueBritishShorthairGrownFluffyAndTricolorCorgiGrownFluffy.png) · Animated PNG, all six tricks
+
+![Blue British Shorthair (Grown Fluffy) and Tricolor Corgi (Grown Fluffy) performing all six tricks](BlueBritishShorthairGrownFluffyAndTricolorCorgiGrownFluffy.png)
+
 [Blue British Shorthair Kitten (Fluffy) and Tricolor Corgi Puppy (Fluffy)](BlueBritishShorthairKittenFluffyAndTricolorCorgiPuppyFluffy.png) · Animated PNG, all six tricks
 
 ![Blue British Shorthair Kitten (Fluffy) and Tricolor Corgi Puppy (Fluffy) performing all six tricks](BlueBritishShorthairKittenFluffyAndTricolorCorgiPuppyFluffy.png)
@@ -574,10 +578,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 323 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 325 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Blue British Shorthair (Grown Fluffy) | BritishShorthair/Blue | 23.1 MiB |
+| Tricolor Corgi (Grown Fluffy) | Corgi/Tricolor | 17.4 MiB |
 | Blue British Shorthair Kitten (Fluffy) | BritishShorthair/Blue | 15.3 MiB |
 | Tricolor Corgi Puppy (Fluffy) | Corgi/Tricolor | 11.9 MiB |
 | Silver Bengal (Grown Fluffy) | Bengal/Silver | 20.1 MiB |
