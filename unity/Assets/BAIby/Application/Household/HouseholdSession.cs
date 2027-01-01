@@ -2591,6 +2591,7 @@ namespace BAIby.Application
                 profiles[pair.Key] = pair.Value;
             hearts = manifest.Hearts;
             crowns = manifest.Crowns;
+            pantry = manifest.Pantry;
             families = manifest.Families;
             gate = manifest.Gate;
             fame = manifest.Fame;
@@ -2914,6 +2915,8 @@ namespace BAIby.Application
                     crowns = crowns.Without(slot, now().UtcTicks);
             }
 
+            if (!pantry.IsEmpty)
+                manifest = manifest.WithPantry(pantry);
             if (!crowns.IsEmpty)
                 manifest = manifest.WithCrowns(crowns);
             foreach (var slot in families.Children.Keys.Union(families.Breaks.Keys).ToList())

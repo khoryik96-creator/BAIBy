@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using BAIby.Application;
+using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 
 // The till (StoreDesk) against a pretend store: buying, cancelling, waiting for a grown-up, no connection, restoring,
@@ -28,6 +29,7 @@ static class StoreChecks
         RefundsAndPlansThatEnd();
         ABrokenStore();
         Savings();
+        BagsThatAreUsedUp();
         Console.WriteLine("Store checks passed.");
     }
 
@@ -50,9 +52,9 @@ static class StoreChecks
         while (folder != null && !File.Exists(Path.Combine(folder.FullName, "docs", "store-release.md")))
             folder = folder.Parent;
         var listed = Regex.Matches(File.ReadAllText(Path.Combine(folder.FullName, "docs", "store-release.md")),
-            @"^\| `(baiby\.[^`]+)` \| .+ \| (once|plan, 1 month) \| \$([0-9.]+) \|$", RegexOptions.Multiline)
+            @"^\| `(baiby\.[^`]+)` \| .+ \| (once|plan, 1 month|bag) \| \$([0-9.]+) \|$", RegexOptions.Multiline)
             .Select(row => row.Groups[1].Value + row.Groups[2].Value + row.Groups[3].Value).OrderBy(row => row, StringComparer.Ordinal);
-        Ensure(listed.SequenceEqual(items.Select(item => item.StoreId + (item.IsMonthly ? "plan, 1 month" : "once") +
+        Ensure(listed.SequenceEqual(items.Select(item => item.StoreId + (item.IsMonthly ? "plan, 1 month" : item.IsUsedUp ? "bag" : "once") +
             (item.Cents / 100m).ToString("0.00", CultureInfo.InvariantCulture)).OrderBy(row => row, StringComparer.Ordinal)),
             "docs/store-release.md lists every product with its kind and price");
     }
@@ -130,11 +132,11 @@ static class StoreChecks
     {
         var shop = new Shop();
         shop.Desk.Refresh();
-        shop.Listener.OnPaid(StoreIds.For(Knits));
+        shop.Listener.OnPaid(StoreIds.For(Knits), "a payment");
         Ensure(shop.Owned.Owns(Knits) && shop.Link.Finished.Count == 1, "an unfinished purchase is handed over at launch");
-        shop.Listener.OnPaid(StoreIds.For(Knits));
+        shop.Listener.OnPaid(StoreIds.For(Knits), "a payment");
         Ensure(shop.Owned.Grants.Count == 1, "handing it over twice changes nothing");
-        shop.Listener.OnPaid("baiby.look.from_a_newer_build");
+        shop.Listener.OnPaid("baiby.look.from_a_newer_build", "a payment");
         Ensure(shop.Link.Finished.Count == 2 && shop.Owned.Grants.Count == 1, "a newer build's product waits for that build");
     }
 
@@ -251,6 +253,75 @@ static class StoreChecks
         Ensure(outcome == PurchaseOutcome.Bought, "and it can be tried again");
     }
 
+    // Royal pellets, from the payment sheet to the bowl: every payment brings its bag once, whatever happens in between.
+    private static void BagsThatAreUsedUp()
+    {
+        const string Pellets = ProductIds.RoyalPellets;
+        var now = Start;
+        var saves = new MemoryHouseholdStore();
+        HouseholdSession Home() => new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
+            TimeSpan.FromDays(12)), new PetSimulation(), saves, () => now, new FakeEntitlements());
+        var home = Home();
+        var pip = home.AdoptPet("Pip", PetAppearance.Default(PetCatalog.Default, PetBreed.DomesticShorthair)).Slot;
+        var shop = new Shop(true, null, 0, (product, payment) => home.ReceiveBag(product, payment));
+
+        PurchaseOutcome? outcome = null;
+        shop.Desk.Buy(Pellets, how => outcome = how);
+        Ensure(outcome == null && home.RoyalBowls == 0, "nothing arrives while the payment sheet is open");
+        shop.Link.Pay(Pellets, "first");
+        Ensure(outcome == PurchaseOutcome.Bought && home.RoyalBowls == 30 && !shop.Owned.Owns(Pellets) && shop.Link.Finished.Count == 1,
+            "a bag arrives, and is used up rather than owned");
+        shop.Listener.OnPaid(StoreIds.For(Pellets), "first");
+        Ensure(home.RoyalBowls == 30 && shop.Link.Finished.Count == 2, "a payment told twice brings one bag, and is finished again");
+        home = Home();
+        shop.Listener.OnPaid(StoreIds.For(Pellets), "first");
+        Ensure(home.RoyalBowls == 30, "also after a restart");
+        shop.Desk.Buy(Pellets, how => outcome = how);
+        shop.Link.Pay(Pellets, "second");
+        Ensure(shop.Link.Sheets == 2 && home.RoyalBowls == 60, "it can be bought again and again");
+
+        // The phone is full: the store keeps the bag and brings it at the next launch.
+        saves.FailManifestWrites = true;
+        shop.Desk.Buy(Pellets, how => outcome = how);
+        var finished = shop.Link.Finished.Count;
+        shop.Link.Pay(Pellets, "third");
+        Ensure(outcome == PurchaseOutcome.Late && home.RoyalBowls == 60 && shop.Link.Finished.Count == finished, "a bag that can't be saved stays with the store");
+        saves.FailManifestWrites = false;
+        shop.Listener.OnPaid(StoreIds.For(Pellets), "third");
+        Ensure(home.RoyalBowls == 90 && shop.Link.Finished.Count == finished + 1, "and comes later");
+
+        // A grown-up's approval, the account's own list, and Restore.
+        shop.Desk.Buy(Pellets, how => outcome = how);
+        shop.Listener.OnWaiting(StoreIds.For(Pellets));
+        Ensure(outcome == PurchaseOutcome.Waiting && shop.Desk.IsWaiting(Pellets) && home.RoyalBowls == 90, "a bag can wait for a grown-up");
+        shop.Link.Pay(Pellets, "fourth");
+        Ensure(!shop.Desk.IsWaiting(Pellets) && home.RoyalBowls == 120, "and arrives by itself");
+        RestoreOutcome? restored = null;
+        shop.Desk.RestorePurchases(how => restored = how);
+        Ensure(restored == RestoreOutcome.UpToDate && home.RoyalBowls == 120 && !shop.Owned.Owns(Pellets), "a bag in the account's list is never owned or restored");
+
+        // In the bowl: one bowl for a meal it eats, none for one it is too full for.
+        Ensure(home.FeedPet(pip, PetFood.Royal).Result == FeedResult.Fed && home.RoyalBowls == 119 && home.CrownOf(pip).Crown.Points == 10, "a meal takes a bowl");
+        home.FeedPet(pip, PetFood.Royal);
+        home.FeedPet(pip, PetFood.Royal);
+        var left = home.RoyalBowls;
+        Ensure(home.FeedPet(pip, PetFood.Royal).Outcome.Cue == PetCue.TooFull && home.RoyalBowls == left, "a full pet takes none");
+        Ensure(Home().RoyalBowls == left, "what is left is saved");
+        Ensure(!home.ReceiveBag(CosmeticCatalog.CozyKnits, "x") && home.RoyalBowls == left, "only pellets come in bags");
+
+        // A new phone, before any pet lives there: a payment that was never finished still finds its place.
+        saves = new MemoryHouseholdStore();
+        home = Home();
+        Ensure(home.ReceiveBag(Pellets, "fifth") && Home().RoyalBowls == 30 && Home().ReceiveBag(Pellets, "fifth") && Home().RoyalBowls == 30, "an empty home keeps its bag");
+
+        var pantry = Pantry.Empty;
+        for (var i = 0; i < 100; i++)
+            pantry = pantry.WithBag(Pantry.Receipt("payment " + i));
+        Ensure(pantry.Royal == 3000 && pantry.Receipts.Count == 40 && pantry.Has(Pantry.Receipt("payment 99")) && pantry.Receipts.All(mark => mark.Length == 16),
+            "the latest payments are remembered, in little room");
+        Ensure(new Pantry(0, null).Served().Royal == 0 && Pantry.Receipt("") == null && !pantry.Has(null), "never below nothing");
+    }
+
     private static void Savings()
     {
         var catalog = PetCatalog.Default;
@@ -281,11 +352,11 @@ static class StoreChecks
         public StoreDesk Desk { get; }
         public IStoreEvents Listener => Desk;
 
-        public Shop(bool open = false, MemoryEntitlementCache cache = null, double hours = 0)
+        public Shop(bool open = false, MemoryEntitlementCache cache = null, double hours = 0, Func<string, string, bool> handOver = null)
         {
             this.cache = cache ?? new MemoryEntitlementCache();
             Owned = new CachedEntitlements(this.cache, () => Start.AddHours(hours), true);
-            Desk = new StoreDesk(Link, Owned, StoreIds.Items(PetCatalog.Default));
+            Desk = new StoreDesk(Link, Owned, StoreIds.Items(PetCatalog.Default), handOver);
             Link.Owned = Owned;
             if (open)
                 Desk.Refresh();
@@ -339,15 +410,15 @@ static class StoreChecks
             Sheets++;
         }
 
-        public void Pay(string product)
+        public void Pay(string product, string payment = "a payment")
         {
             Account.Add(StoreIds.For(product));
-            listener.OnPaid(StoreIds.For(product));
+            listener.OnPaid(StoreIds.For(product), payment);
         }
 
-        public void Finish(string storeId)
+        public void Finish(string storeId, string payment)
         {
-            OwnedWhenFinished &= Owned.Owns(items.First(item => item.StoreId == storeId).ProductId);
+            OwnedWhenFinished &= items.First(item => item.StoreId == storeId).IsUsedUp || Owned.Owns(items.First(item => item.StoreId == storeId).ProductId);
             Finished.Add(storeId);
         }
 

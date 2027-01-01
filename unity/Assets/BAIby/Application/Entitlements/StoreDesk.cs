@@ -7,6 +7,7 @@ namespace BAIby.Application
     // The shop's till (docs/monetization.md). It turns what a store says into grants and keeps these promises:
     //  - nothing is owned until it is paid for, and a paid purchase is handed over before the store is told so;
     //  - a purchase finished on another day, by a grown-up's approval or after a crash, still arrives;
+    //  - a bag that is used up goes to the household once for each payment (handOver), and is never owned or restored;
     //  - something bought once is taken back only when the store says it was refunded, never because an answer lacks it;
     //  - a monthly plan ends when the store's answers have not listed it for a day; without an answer it keeps running. One
     //    answer is not enough: Google Play's plugin passes a failed question on as an answer without any purchases.
@@ -18,6 +19,7 @@ namespace BAIby.Application
         private readonly IStoreLink link;
         private readonly CachedEntitlements entitlements;
         private readonly IReadOnlyList<StoreItem> items;
+        private readonly Func<string, string, bool> handOver;
         private readonly Dictionary<string, StoreItem> byStoreId = new Dictionary<string, StoreItem>(StringComparer.Ordinal);
         private readonly Dictionary<string, StoreItem> byProduct = new Dictionary<string, StoreItem>(StringComparer.Ordinal);
         private readonly Dictionary<string, StorePrice> prices = new Dictionary<string, StorePrice>(StringComparer.Ordinal);
@@ -31,8 +33,10 @@ namespace BAIby.Application
         private Action<RestoreOutcome> restored;
         private HashSet<string> ownedBeforeRestore;
 
-        public StoreDesk(IStoreLink link, CachedEntitlements entitlements, IReadOnlyList<StoreItem> items)
+        // handOver puts a paid bag (product, the store's name for the payment) in the household, and says whether it is there.
+        public StoreDesk(IStoreLink link, CachedEntitlements entitlements, IReadOnlyList<StoreItem> items, Func<string, string, bool> handOver = null)
         {
+            this.handOver = handOver ?? ((product, payment) => false);
             this.link = link ?? throw new ArgumentNullException(nameof(link));
             this.entitlements = entitlements ?? throw new ArgumentNullException(nameof(entitlements));
             this.items = items ?? throw new ArgumentNullException(nameof(items));
@@ -155,17 +159,23 @@ namespace BAIby.Application
                 EndRestore(owned != null);
         }
 
-        void IStoreEvents.OnPaid(string storeId)
+        void IStoreEvents.OnPaid(string storeId, string payment)
         {
             // Something only a newer build sells is left for that build to hand over.
             if (storeId == null || !byStoreId.TryGetValue(storeId, out var item))
                 return;
 
             var wasWaiting = waiting.Remove(item.ProductId);
-            entitlements.Grant(item.ProductId, EntitlementSource.Store);
-            Try(() => link.Finish(storeId), () => { });
+            var handed = true;
+            if (item.IsUsedUp)
+                Try(() => handed = handOver(item.ProductId, payment), () => handed = false);
+            else
+                entitlements.Grant(item.ProductId, EntitlementSource.Store);
+            // Without this the store brings it again at the next launch.
+            if (handed)
+                Try(() => link.Finish(storeId, payment), () => { });
             if (buying == item.ProductId)
-                EndPurchase(PurchaseOutcome.Bought);
+                EndPurchase(handed ? PurchaseOutcome.Bought : PurchaseOutcome.Late);
             if (wasWaiting)
                 Changed?.Invoke();
         }
@@ -228,11 +238,12 @@ namespace BAIby.Application
                 Changed?.Invoke();
         }
 
+        // What can be owned: a bag in the account's list is one that OnPaid hands over.
         private List<string> Products(IEnumerable<string> storeIds)
         {
             var products = new List<string>();
             foreach (var storeId in storeIds)
-                if (storeId != null && byStoreId.TryGetValue(storeId, out var item) && !products.Contains(item.ProductId))
+                if (storeId != null && byStoreId.TryGetValue(storeId, out var item) && !item.IsUsedUp && !products.Contains(item.ProductId))
                     products.Add(item.ProductId);
             return products;
         }

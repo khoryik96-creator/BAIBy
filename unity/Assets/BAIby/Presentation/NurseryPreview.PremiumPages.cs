@@ -297,7 +297,7 @@ namespace BAIby.Presentation
             }
 
             public void Show(PremiumOffer offer, IEntitlements owned, PetCatalog catalog, IPlaytestUnlocks playtest, Till till,
-                string price, string note, bool canManagePlans)
+                string price, string note, bool canManagePlans, int royal)
             {
                 Offer = offer;
                 var ownership = PremiumCatalog.Ownership(owned, offer, catalog);
@@ -307,7 +307,7 @@ namespace BAIby.Presentation
                 ground.color = ShelfTint(offer.Shelf);
                 art.Show(offer, true);
                 ShowTag(tag, mine ? null : note, Honey);
-                line.text = offer.Line;
+                line.text = offer.IsUsedUp && royal > 0 ? $"You have {royal} {(royal == 1 ? "bowl" : "bowls")} left." : offer.Line;
                 for (var i = 0; i < rows.Length; i++)
                 {
                     var has = i < offer.Inside.Count;
@@ -319,7 +319,7 @@ namespace BAIby.Presentation
                 // A test build takes a test grant back; what a bundle holds, or a real purchase, stays.
                 var removable = ownership == ShopOwnership.Owned && till == Till.Test && playtest.Owns(offer.ProductId);
                 var manageable = ownership == ShopOwnership.Owned && monthly && till != Till.Test && canManagePlans;
-                buttonLabel.text = !mine ? BuyWords(till, monthly, price)
+                buttonLabel.text = !mine ? BuyWords(till, offer.Billing, price)
                     : ownership == ShopOwnership.Included
                         ? "In your " + HeldBy(owned, offer, catalog)
                         : removable ? "Remove (test)" : manageable ? "Manage plan" : monthly ? "Active" : "Yours";
@@ -328,7 +328,7 @@ namespace BAIby.Presentation
                 action.image.color = mine || !action.interactable ? Paper : Fern;
                 Feedback.text = mine
                     ? monthly ? "Manage or stop the plan in the app store." : "Yours to keep, on this account."
-                    : BuyNote(till, monthly, price, PremiumCatalog.PlansPaidTwice(owned, offer, catalog));
+                    : BuyNote(till, offer.Billing, price, PremiumCatalog.PlansPaidTwice(owned, offer, catalog));
 
                 var from = RowsTop + offer.Inside.Count * RowHeight + 18;
                 PlaceFromTop((RectTransform)action.transform, 0, 1, from, from + ButtonHeight);
@@ -336,7 +336,7 @@ namespace BAIby.Presentation
                 SetSheetHeight(content, from + ButtonHeight + 80);
             }
 
-            private static string BuyWords(Till till, bool monthly, string price)
+            private static string BuyWords(Till till, ShopBilling billing, string price)
             {
                 switch (till)
                 {
@@ -344,11 +344,11 @@ namespace BAIby.Presentation
                     case Till.Closed: return "Try again";
                     case Till.Paying: return "Opening the app store…";
                     case Till.Waiting: return "Waiting for approval";
-                    default: return (monthly ? "Start plan · " : "Get it · ") + price;
+                    default: return (billing == ShopBilling.Monthly ? "Start plan · " : billing == ShopBilling.Bag ? "Get a bag · " : "Get it · ") + price;
                 }
             }
 
-            private static string BuyNote(Till till, bool monthly, string price, IReadOnlyList<PremiumOffer> paidTwice)
+            private static string BuyNote(Till till, ShopBilling billing, string price, IReadOnlyList<PremiumOffer> paidTwice)
             {
                 switch (till)
                 {
@@ -362,7 +362,8 @@ namespace BAIby.Presentation
                         // A single plan inside a set goes on being charged until it is stopped by hand.
                         return paidTwice.Count == 1 ? $"Stop your {paidTwice[0].Title} plan in the app store too, or you pay for it twice."
                             : paidTwice.Count > 1 ? $"Stop your {paidTwice.Count} single plans in the app store too, or you pay for them twice."
-                            : monthly ? $"{price}, renewed every month until you stop it in the app store." : "Paid once, through your app store account.";
+                            : billing == ShopBilling.Bag ? "Paid for each bag. Bowls can't be restored on another phone."
+                            : billing == ShopBilling.Monthly ? $"{price}, renewed every month until you stop it in the app store." : "Paid once, through your app store account.";
                 }
             }
         }
@@ -442,6 +443,10 @@ namespace BAIby.Presentation
                         Pet(PetBreed.Corgi, PetAccessory.None, Outfit.Sage, 0.3f, 0.5f, 0.3f);
                         Pet(PetBreed.DomesticShorthair, PetAccessory.None, Outfit.Sage, 0.52f, 0.54f, 0.3f);
                         Pet(PetBreed.HollandLop, PetAccessory.None, Outfit.Sage, 0.73f, 0.46f, 0.3f);
+                        break;
+                    case ShopArt.Food:
+                        Sticker("RoyalBag", big ? 0.38f : 0.36f, 0.53f, 0.9f);
+                        Sticker("RoyalBowl", big ? 0.62f : 0.68f, 0.33f, 0.56f);
                         break;
                     case ShopArt.Slots:
                         Sticker("House", 0.5f, 0.52f, 0.84f);

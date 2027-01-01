@@ -11,11 +11,12 @@ namespace BAIby.Application
     // The Premium shop's shelves, in tab order. Never saved.
     public enum ShopShelf { Helpers, Pets, Looks, Rooms, Bundles }
 
-    public enum ShopBilling { Once, Monthly }
+    // Bag: used up in the game and bought again.
+    public enum ShopBilling { Once, Monthly, Bag }
 
     // How a card is drawn: a helper's machine, one breed's portrait, a few breeds, outfit colours, a pet in its wear, a
-    // room or a few rooms, the Founder pack, more home rooms, a pet showing off a Showtime trick, or the Big House.
-    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks, House }
+    // room or a few rooms, the Founder pack, more home rooms, a pet showing off a Showtime trick, the Big House, or a bag of food.
+    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks, House, Food }
 
     public enum ShopOwnership { NotOwned, Owned, Included }
 
@@ -45,6 +46,7 @@ namespace BAIby.Application
         // The planned US price in cents (docs/monetization.md); the store shows the real local one.
         public int Cents { get; }
         public ShopBilling Billing { get; }
+        public bool IsUsedUp => Billing == ShopBilling.Bag;
         // What it does or holds, one short line each, for the item's page.
         public IReadOnlyList<string> Inside { get; }
         // A small chip on the card ("Save $2.98", "Supporter"), or null.
@@ -52,6 +54,8 @@ namespace BAIby.Application
 
         public HelperKind? Helper { get; internal set; }
         public Species? Species { get; internal set; }
+        // A second species whose shelf it is on too.
+        public Species? AlsoFor { get; internal set; }
         public IReadOnlyList<PetBreed> Breeds { get; internal set; } = Array.Empty<PetBreed>();
         public IReadOnlyList<Outfit> Outfits { get; internal set; } = Array.Empty<Outfit>();
         public IReadOnlyList<NurseryTheme> Rooms { get; internal set; } = Array.Empty<NurseryTheme>();
@@ -61,7 +65,7 @@ namespace BAIby.Application
     }
 
     // The Premium shop's catalogue (docs/monetization.md): every product the game sells, on five shelves. Helpers are
-    // monthly plans; everything else is bought once and kept. Nothing here is random, timed or tied to a care flow, and the
+    // monthly plans, royal pellets come in bags that are used up, and everything else is bought once and kept. Nothing here is random, timed or tied to a care flow, and the
     // shop opens only from Grown-ups behind the parental gate. What a household owns comes from its entitlements; a bundle
     // or pack also covers what it holds (the helper set its three helpers, a breed pack its breeds).
     public static class PremiumCatalog
@@ -73,6 +77,7 @@ namespace BAIby.Application
         public const int AllBreedsCents = 1499;
         public const int ShowtimeCents = 199;
         public const int BigHouseCents = 699;
+        public const int PelletsCents = 199;
         // An item page shows at most this many lines of what is inside.
         public const int MaxInside = 5;
 
@@ -97,7 +102,7 @@ namespace BAIby.Application
         {
             var items = new List<PremiumOffer>();
             foreach (var item in Items(catalog))
-                if (item.Shelf == shelf && (shelf != ShopShelf.Pets || species == null || item.Species == species))
+                if (item.Shelf == shelf && (shelf != ShopShelf.Pets || species == null || item.Species == species || item.AlsoFor == species))
                     items.Add(item);
             return items.AsReadOnly();
         }
@@ -269,8 +274,10 @@ namespace BAIby.Application
                     problems.Add($"{item.ProductId} is in the shop twice.");
                 if (!ProductIds.IsKnownFamily(item.ProductId))
                     problems.Add($"{item.ProductId} is not a catalogue product ID.");
-                if (!known.Contains(item.ProductId))
+                if (!item.IsUsedUp && !known.Contains(item.ProductId))
                     problems.Add($"{item.ProductId} is not a product this build grants.");
+                if (item.IsUsedUp && known.Contains(item.ProductId))
+                    problems.Add($"{item.ProductId} is used up, so it can't be granted.");
                 if (item.Cents <= 0)
                     problems.Add($"{item.ProductId} has no price.");
                 if (string.IsNullOrWhiteSpace(item.Title) || item.Inside.Count == 0 || item.Inside.Count > MaxInside)
@@ -332,6 +339,16 @@ namespace BAIby.Application
                     new[] { "Tops up energy up to 3 times a day, never at night", "A bed with a moon night light", Care, Monthly })
                 { Helper = HelperKind.Rest },
             };
+
+            // A bag of royal pellets, on the cats' and the dogs' shelf alike.
+            items.Add(new PremiumOffer(ProductIds.RoyalPellets, ShopShelf.Pets, ShopArt.Food, "Royal pellets",
+                $"{Pantry.BowlsPerBag} bowls for cats and dogs", PelletsCents, ShopBilling.Bag,
+                new[]
+                {
+                    "Keeps a pet full 2x longer", "A royal day counts double for the crown", "One royal bowl a day is enough for that",
+                    "For every cat and dog in your home", "Used up as you feed · kept on this device",
+                }, "New")
+            { Species = Species.Cat, AlsoFor = Species.Dog });
 
             // Pets: each species' pack, its Showtime tricks (dogs and cats), then its premium breeds. Premium cats and dogs
             // come from Pet Wish (docs/gacha.md), so their breeds and packs are no longer sold: a household that bought one

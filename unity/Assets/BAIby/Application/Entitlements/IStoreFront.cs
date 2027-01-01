@@ -5,8 +5,9 @@ namespace BAIby.Application
     public enum RestoreOutcome { UpToDate, Restored, Unavailable }
 
     // How a purchase ended. Waiting is a grown-up's approval elsewhere (Ask to Buy, a slow payment): nothing is owned yet,
-    // and it arrives by itself. Busy means another purchase is still open.
-    public enum PurchaseOutcome { Bought, Waiting, Cancelled, Unavailable, Failed, Busy }
+    // and it arrives by itself. Busy means another purchase is still open. Late is paid for, but the bag couldn't be saved: the
+    // store keeps it and brings it again.
+    public enum PurchaseOutcome { Bought, Waiting, Cancelled, Unavailable, Failed, Busy, Late }
 
     // The shop seam. Only StoreDesk talks to a real store, through a link (BAIby.Store on phones); everything else sees
     // this interface. Every entry point sits behind the parental gate and opens only from Home, the Star shop, Tricks or the

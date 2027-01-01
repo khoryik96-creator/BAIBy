@@ -131,7 +131,7 @@ and sells nothing.
    `com.baiby.preview`; pick another one for the real app.
 3. Google Play: a signed release build uploaded to a testing track. In-app products can be made only after that.
 
-**The products.** 33 of them, with the same IDs in both stores. An ID can never be changed or used again, not even after the
+**The products.** 34 of them, with the same IDs in both stores. An ID can never be changed or used again, not even after the
 product is deleted, so copy them exactly. The prices are the planned US ones; the stores work out the local ones, and the
 game always shows the store's own price. `StoreIds` makes the IDs from the game's product IDs.
 
@@ -141,6 +141,7 @@ game always shows the store's own price. `StoreIds` makes the IDs from the game'
 | `baiby.helper.play` | Ball launcher | plan, 1 month | $2.99 |
 | `baiby.helper.tidy` | Tidy robot | plan, 1 month | $2.99 |
 | `baiby.helper.rest` | Cosy bed | plan, 1 month | $2.99 |
+| `baiby.food.royal_pellets` | Royal pellets, 30 bowls | bag | $1.99 |
 | `baiby.tricks.cat.showtime` | Showtime tricks for cats | once | $1.99 |
 | `baiby.tricks.dog.showtime` | Showtime tricks for dogs | once | $1.99 |
 | `baiby.breedpack.rabbit` | Every rabbit | once | $4.99 |
@@ -172,6 +173,8 @@ game always shows the store's own price. `StoreIds` makes the IDs from the game'
 | `baiby.supporter.founder` | Founder pack | once | $4.99 |
 
 - **once** is an "in-app product" on Google Play (a one-time product) and a "non-consumable" at Apple.
+- **bag** is used up and can be bought again: also an "in-app product" on Google Play, and a "consumable" at Apple. The game
+  tells the store once the bowls are saved, and the store then allows the next one.
 - **plan** is a subscription. On Google Play give each exactly **one** base plan, monthly and auto-renewing, without offers
   or free trials: the plugin reads only one. At Apple put each plan in a **subscription group of its own**: within one group
   a person can hold only one plan at a time, and buying a second would replace the first.

@@ -134,15 +134,16 @@ static class CrownChecks
         Ensure(card.Crown.Points == 0 && !card.HasCrown && card.HasChoice && !card.FedToday && card.NextCoinAt == null &&
                !home.CrownOf(nut).HasChoice && home.CrownOf(1) == null, "a new pet starts at nothing");
 
-        Ensure(home.FeedPet(pip, PetFood.Royal).Result == FeedResult.NeedsStars && home.CrownOf(pip).Crown.Points == 0, "no stars, no royal pellets");
+        Ensure(home.FeedPet(pip, PetFood.Special).Result == FeedResult.NeedsStars && home.CrownOf(pip).Crown.Points == 0, "no stars, no special pellets");
         Ensure(home.FeedPet(nut, PetFood.Everyday).Result == FeedResult.NoChoice, "a hamster has no choice");
         home.PlayStars(60);
+        Ensure(home.FeedPet(pip, PetFood.Royal).Result == FeedResult.NeedsBag && home.CrownOf(pip).Crown.Points == 0, "stars buy no royal pellets");
+        Ensure(home.ReceiveBag(ProductIds.RoyalPellets, "a payment") && home.RoyalBowls == Pantry.BowlsPerBag, "a bag from the grown-ups' shop does");
         var had = home.Progress.Stars;
         var lifetime = home.Progress.LifetimeStars;
         var fed = home.FeedPet(pip, PetFood.Royal);
         var earned = home.Progress.LifetimeStars - lifetime;
-        Ensure(fed.Result == FeedResult.Fed && home.Progress.Stars == had + earned - 30 && home.Progress.LifetimeStars >= lifetime,
-            "a bowl costs its stars, never the level");
+        Ensure(fed.Result == FeedResult.Fed && home.Progress.Stars == had + earned && home.RoyalBowls == Pantry.BowlsPerBag - 1, "a royal bowl costs a bowl, no stars");
         card = home.CrownOf(pip);
         Ensure(card.Crown.Points == 10 && card.FedToday && card.TodaysBest == PetFood.Royal && home.PreviewPetState(pip).Food == PetFood.Royal, "and counts for ten");
 

@@ -491,7 +491,7 @@ The included character is a prototype asset for checking animation and game feed
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
 | Breed picker (cats, with Developer mode) | **Persian** and **Norwegian forest cat** are listed, each with its drawn coats (Persian: White, Cream, Blue, Black). In the room each walks, sits and naps with its own side-view drawings. |
 | Breed picker (dogs, with Developer mode) | **French bulldog**, **Shih tzu** and **Pekingese**; the Shih Tzu's coats read **Gold and white**, **Black and white** and **Liver and white**. |
-| Grown-ups' shop → **Pets** → Cats or Dogs | Only the **Showtime tricks** pack at $1.99: no breeds and no pack, since cat and dog breeds come from Pet Wish. Rabbits, hamsters and fish still show their pack and breeds. **Bundles** no longer lists Every breed. |
+| Grown-ups' shop → **Pets** → Cats or Dogs | A bag of **Royal pellets** and the **Showtime tricks** pack, $1.99 each: no breeds and no pack, since cat and dog breeds come from Pet Wish. Rabbits, hamsters and fish still show their pack and breeds. **Bundles** no longer lists Every breed. |
 
 ## Reminders
 
@@ -723,8 +723,9 @@ The rules are in [crowns.md](crowns.md). `?dev=1&crown=1` brings every pet to it
 | Step | Expected |
 | --- | --- |
 | A cat's or dog's room, for its very first meal with fewer than 10 stars, or while it is still full | **Feed** feeds it at once. |
-| A hungry pet | **Feed** opens "Feed {Name}": three bowls with how long they last, the days to the crown and the price. The last choice is yellow; one that costs too much is pale, and a tap says how many stars are missing. |
-| Pick a bowl | The sheet closes, that bowl drops in front of the pet, and the stars go down by its price (and up by what the meal earns). |
+| A hungry pet | **Feed** opens "Feed {Name}": three bowls with how long they last, the days to the crown and the price. The last choice is yellow; one that costs too much is pale, and a tap says how many stars are missing. Royal shows "12 left", or a pale "Shop" without a bag; a tap then says it is in the grown-ups' shop. |
+| Grown-ups' shop → **Pets** → Cats or Dogs → **Royal pellets** → the button, twice | "30 bowls added for testing" each time; the sheet and the card count what is left, and **Feed** offers them. With `?store=pay` the pretend store does the same after two seconds; close the page while it says "Opening the app store…", open it again, and a bag that was paid for arrives once. |
+| Pick a bowl | The sheet closes, that bowl drops in front of the pet, and the stars go down by its price (and up by what the meal earns); a royal bowl costs one from the bag instead. |
 | Feed a full pet | "Too full" as before; no stars are taken. |
 | The crown chip beside the Paw Power | A faint crown and the days to go ("47d"); it jumps when today starts to count. Once crowned: the crown alone, or "+N" with a dot when coins wait. |
 | Tap the chip | "{Name}'s crown": the days to go, a bar, whether today counts, and for a cat or dog the days with each food. |

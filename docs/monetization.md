@@ -6,11 +6,11 @@ It merges an economy proposal and a policy review with the user's decisions: pai
 
 ## Goals and principles
 
-1. **Players buy convenience, more companions and looks.** Growth, Bond and Connection, development, milestones, Health and recovery are never sold.
+1. **Players buy convenience, more companions and looks.** Growth, Bond and Connection, development, milestones, Health and recovery are never sold. One exception, decided by the owner: royal pellets bring a crown in 30 days instead of 60 ([crowns](crowns.md)).
 2. **The free game is complete.** The consequence ladder is tuned and playtested with no paid items. A paid item never relieves a pain added so it could be sold.
 3. **The audience includes children.** Every player is treated as a child: parental gate, real-money prices, nothing random or timed.
 4. **Purchases never put a companion at risk.** A lost entitlement makes extra companions rest; nothing is deleted or degraded.
-5. **One-time and offline.** No subscriptions, consumables, currency or ads at launch.
+5. **Offline, and no currency.** Helpers are monthly plans and royal pellets come in bags that are used up; everything else is bought once. No currency and no ads.
 
 ## What is free
 
@@ -55,6 +55,7 @@ These widen what players can buy without touching growth speed, development or c
 | `album.<pack>` photo frames and stickers | Frames, stickers and backgrounds for the growth journal and shareable keepsake cards | Add new journal moments | $0.99 |
 | `species.<pack>` extra species pack (later: Birds, Guinea pig, Turtle) | A new species with its own care loop and a free starter breed inside the pack | Lock any species from the five launch species | $3.99 |
 | `tricks.dog.showtime`, `tricks.cat.showtime` Showtime tricks (built, shop side) | Six more tricks for every dog, or every cat (Play dead, Spin, High five, Wave, Dance or Sit pretty, Peekaboo), taught in **Grow → Tricks** like the everyday ones; their own animations come from new art (docs/art/premium-tricks.md), and until then each uses the nearest drawn move | Skip training, raise stats faster, or gate any everyday trick | $1.99 |
+| `food.royal-pellets` Royal pellets (built, shop side) | A bag of 30 bowls for cats and dogs: full for 2x longer, and a day that counts double for the crown | Be needed for a crown, be owned or restored, count when the auto feeder serves, or be offered during a meal | $1.99 a bag |
 | `supporter.founder` Founder pack (built) | A small set of exclusive looks, a room theme and a Founder badge on the household card, for players who want to support the game | Give gameplay advantages | $4.99 |
 
 Declined lines. These would undermine the care loop or the audience rules: paid growth or milestone skips, paid later life stages for an existing baby, paid consequence removal beyond Helpers, energy or wait timers, season passes, daily login rewards tied to spending, randomized bundles, and ads (including rewarded ads).
@@ -151,7 +152,7 @@ What shipped, and where it differs from the plan above:
 - **Paw Power and hearts are never sold** ([paw-power.md](paw-power.md)): nothing bought raises a pet's number, fills the heart jar faster or draws its birth gifts again.
 - **Nothing at the garden gate is sold** ([garden-gate.md](garden-gate.md)): no visitor, no treat, no shiny coat and no better chance of one.
 - **Nothing in Home Fame or the Ribbon Show is sold** ([home-fame.md](home-fame.md), [ribbon-show.md](ribbon-show.md)): no title, no points, no second performance and no ribbon.
-- **Crowns and crown coins are never sold** ([crowns.md](crowns.md)): better food costs stars, only meals from the player's hand count, and the auto feeder brings no crown closer.
+- **Crowns and crown coins themselves are never sold** ([crowns.md](crowns.md)): royal pellets halve the days, but each day is still a meal from the player's hand, and the auto feeder brings no crown closer.
 - **Kittens and puppies are never sold** ([families.md](families.md)): a nest costs crown coins, and neither the coins nor a shorter wait can be bought.
 - **Earned rarity.** Rare looks come only from hands-on milestones and are never sold: First Steps booties, storybook pajamas after 10 stories, a "best friends" coat.
 - **Wording.** Store copy says "special" or "collector", not "rare". No rarity tiers, glow or comparison.
@@ -165,7 +166,7 @@ What shipped, and where it differs from the plan above:
 | Rule | Source |
 | --- | --- |
 | Parental gate on the shop entrance, restore, external links and rating prompts | Apple 1.3 (Kids Category); built to that standard everywhere |
-| Non-consumables with Restore Purchases | Apple 3.1.1 |
+| Non-consumables with Restore Purchases; a consumable says it can't be restored | Apple 3.1.1 |
 | No paid random items | Brazil ECA Digital (since March 2026), Belgium; odds disclosure under Apple and Google |
 | No direct exhortation to children to buy, in any channel | EU UCPD Annex I No. 28, UK DMCC Act |
 | Notifications optional and never promotional | Apple 4.5.4 |

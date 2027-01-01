@@ -21,6 +21,9 @@ namespace BAIby.Application
         public const string HelperRest = "helper.rest";
         public const string HelperSet = "helper.set";
 
+        // A bag of royal pellets for cats and dogs (Pantry). It is used up, so it is never owned: no entitlement, no Restore.
+        public const string RoyalPellets = "food.royal-pellets";
+
         // Showtime trick packs (Rescue & Raise): six more tricks for every dog, or every cat.
         public const string DogShowtime = BAIby.Simulation.Pets.PetProfile.DogShowtime;
         public const string CatShowtime = BAIby.Simulation.Pets.PetProfile.CatShowtime;
@@ -36,7 +39,7 @@ namespace BAIby.Application
         private static readonly string[] Families =
         {
             "home.", "breed.", "breedpack.", "helper.", "look.", "coat.", "room.", "habitat.", "furniture.",
-            "petwear.", "toy.", "sound.", "album.", "species.", "supporter.", "tricks."
+            "petwear.", "toy.", "sound.", "album.", "species.", "supporter.", "tricks.", "food."
         };
 
         public const int MaxLength = 64;

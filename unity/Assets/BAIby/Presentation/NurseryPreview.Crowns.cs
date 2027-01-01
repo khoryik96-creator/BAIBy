@@ -79,7 +79,7 @@ namespace BAIby.Presentation
         // Whether a tap on Feed offers a choice: a cat or dog that would eat. Without the stars for a better bowl it still shows
         // what there is to save for; only the very first meal is simply served.
         private bool OffersFood(PetState state) => state != null && PetFoods.HasChoice(state.Species) &&
-            (household.CanAfford(PetFood.Special) || household.CrownOf(petSlot)?.Crown.Points > 0) &&
+            (household.CanAfford(PetFood.Special) || household.CanAfford(PetFood.Royal) || household.CrownOf(petSlot)?.Crown.Points > 0) &&
             !household.IsResting(petSlot) && !household.IsTooFull(petSlot);
 
         private void OpenFood()
@@ -87,7 +87,7 @@ namespace BAIby.Presentation
             var state = FindCompanion(petSlot)?.PetState;
             if (state == null)
                 return;
-            foodPanel.Show(state.Name, state.Food, household.CrownOf(petSlot), household.CanAfford);
+            foodPanel.Show(state.Name, state.Food, household.CrownOf(petSlot), household.CanAfford, household.RoyalBowls);
             ShowPetPanel(PetPanel.Food);
         }
 
@@ -95,6 +95,13 @@ namespace BAIby.Presentation
         {
             if (!household.CanAfford(food))
             {
+                // The shop itself never opens from a meal.
+                if (PetFoods.ComesInBags(food))
+                {
+                    foodPanel.Say("Royal pellets are in the grown-ups' shop.");
+                    return;
+                }
+
                 var missing = PetFoods.Stars(food) - household.Progress.Stars;
                 foodPanel.Say(missing == 1 ? "1 more star to go!" : $"{missing} more stars to go!");
                 return;
@@ -321,7 +328,7 @@ namespace BAIby.Presentation
                 Root.SetActive(false);
             }
 
-            public void Show(string name, PetFood last, CrownCard card, Func<PetFood, bool> affordable)
+            public void Show(string name, PetFood last, CrownCard card, Func<PetFood, bool> affordable, int royal)
             {
                 title.text = "Feed " + name;
                 var crowned = card == null || card.HasCrown;
@@ -336,7 +343,9 @@ namespace BAIby.Presentation
                     bowl.Crown.SetActive(!crowned);
                     if (!crowned)
                         bowl.Days.text = DaysOld(card.Crown.DaysLeft(bowl.Food));
-                    if (PetFoods.Stars(bowl.Food) == 0)
+                    if (PetFoods.ComesInBags(bowl.Food))
+                        bowl.Price.Show(enough ? null : "Bag", enough ? royal + " left" : "Shop", enough ? Fern : Cream, !enough);
+                    else if (PetFoods.Stars(bowl.Food) == 0)
                         bowl.Price.Show(null, "Free", Fern);
                     else
                         bowl.Price.ShowPrice(PetFoods.Stars(bowl.Food), enough);

@@ -7,14 +7,17 @@ namespace BAIby.Simulation.Pets
     // What a cat or dog had for its last meal by hand (docs/crowns.md). Saved by ID; append only.
     public enum PetFood { Everyday = 0, Special = 1, Royal = 2 }
 
-    // The three foods. Better ones are paid for with stars, never with money.
+    // The three foods: everyday food is free, special pellets cost stars, and royal ones come in bags from the grown-ups' shop.
     public static class PetFoods
     {
         // Cats and dogs choose; every other pet has its own food, which counts as everyday food.
         public static bool HasChoice(Species species) => species == Species.Cat || species == Species.Dog;
 
         // Stars for one bowl.
-        public static int Stars(PetFood food) => food == PetFood.Royal ? 30 : food == PetFood.Special ? 10 : 0;
+        public static int Stars(PetFood food) => food == PetFood.Special ? 10 : 0;
+
+        // Whether a bowl comes out of a bag the household has (Pantry).
+        public static bool ComesInBags(PetFood food) => food == PetFood.Royal;
 
         // How fast the pet gets hungry again while awake: half as fast after the best food. Nights are the same for all, so
         // no pet is too full for breakfast.
@@ -22,6 +25,55 @@ namespace BAIby.Simulation.Pets
 
         // What a day fed with it is worth towards the crown.
         public static int CrownPoints(PetFood food) => food == PetFood.Royal ? 10 : food == PetFood.Special ? 6 : 5;
+    }
+
+    // The royal pellets the household has, and the payments it got them for: a store that tells of a payment twice, as it does
+    // when the game stopped before it was finished, fills the shelf once. Immutable.
+    public sealed class Pantry
+    {
+        public const int BowlsPerBag = 30;
+        public const int MaxBowls = 99_999;
+        // A finished payment never comes round again, so only the latest are kept.
+        private const int Remembered = 40;
+
+        public static Pantry Empty { get; } = new Pantry(0, null);
+
+        private readonly List<string> receipts;
+
+        public Pantry(int royal, IEnumerable<string> receipts)
+        {
+            Royal = Math.Max(0, Math.Min(MaxBowls, royal));
+            this.receipts = (receipts ?? Array.Empty<string>()).Where(one => !string.IsNullOrEmpty(one)).Distinct().ToList();
+            if (this.receipts.Count > Remembered)
+                this.receipts.RemoveRange(0, this.receipts.Count - Remembered);
+        }
+
+        // Royal bowls left.
+        public int Royal { get; }
+        // Short marks of the payments handed over, oldest first.
+        public IReadOnlyList<string> Receipts => receipts;
+        public bool IsEmpty => Royal == 0 && receipts.Count == 0;
+
+        // A store's name for a payment can be long: its mark is always 16 characters, or null when the store gave no name.
+        public static string Receipt(string payment)
+        {
+            if (string.IsNullOrEmpty(payment))
+                return null;
+            unchecked
+            {
+                // FNV-1a
+                var hash = 14695981039346656037UL;
+                foreach (var letter in payment)
+                    hash = (hash ^ letter) * 1099511628211UL;
+                return hash.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+
+        public bool Has(string receipt) => receipt != null && receipts.Contains(receipt);
+
+        public Pantry WithBag(string receipt) => new Pantry(Royal + BowlsPerBag, receipt == null ? receipts : receipts.Append(receipt));
+
+        public Pantry Served() => new Pantry(Royal - 1, receipts);
     }
 
     // One pet's way to its crown, and the coins it gives after. Immutable.

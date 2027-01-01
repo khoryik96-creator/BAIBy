@@ -176,6 +176,10 @@ namespace BAIby.Application
                 root.Add(element);
             }
 
+            if (!manifest.Pantry.IsEmpty)
+                root.Add(new XElement("pantry", new XAttribute("royal", manifest.Pantry.Royal),
+                    new XAttribute("bags", string.Join(" ", manifest.Pantry.Receipts))));
+
             if (!manifest.Crowns.IsEmpty)
                 root.Add(new XElement("crowns", new XAttribute("coins", manifest.Crowns.Coins),
                     manifest.Crowns.Pets.OrderBy(pair => pair.Key).Select(pair => new XElement("pet", new XAttribute("slot", pair.Key),
@@ -651,6 +655,11 @@ namespace BAIby.Application
                     manifest = manifest.WithHearts(new HeartRecord(OptionalLong(heartsElement, "have") ?? HeartRecord.Welcome,
                         OptionalLong(heartsElement, "filled"), hours, levels, jar, grown));
                 }
+
+                var pantryElement = root.Element("pantry");
+                if (pantryElement != null)
+                    manifest = manifest.WithPantry(new Pantry(OptionalInt(pantryElement, "royal") ?? 0,
+                        ((string)pantryElement.Attribute("bags") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)));
 
                 // A pet without an entry starts from the days it has been cared for (HouseholdSession.Crowns).
                 var crownsElement = root.Element("crowns");

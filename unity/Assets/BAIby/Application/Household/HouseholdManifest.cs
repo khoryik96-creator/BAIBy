@@ -327,6 +327,16 @@ namespace BAIby.Application
             return copy;
         }
 
+        // The royal pellets in the house (Pantry). Saved once there was a bag.
+        public Pantry Pantry { get; private set; } = Pantry.Empty;
+
+        public HouseholdManifest WithPantry(Pantry pantry)
+        {
+            var copy = Copy();
+            copy.Pantry = pantry ?? throw new ArgumentNullException(nameof(pantry));
+            return copy;
+        }
+
         // Who came to the garden gate and the friends book (GateRecord); null until somebody has come.
         public GateRecord Gate { get; private set; }
 
@@ -669,6 +679,7 @@ namespace BAIby.Application
                 Profiles = Profiles,
                 Hearts = Hearts,
                 Crowns = Crowns,
+                Pantry = Pantry,
                 Families = Families,
                 Gate = Gate,
                 Fame = Fame,
