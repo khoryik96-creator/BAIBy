@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Cream British Shorthair (Grown Fluffy) and Black Dachshund (Grown Fluffy)](CreamBritishShorthairGrownFluffyAndBlackDachshundGrownFluffy.png) · Animated PNG, all six tricks
+
+![Cream British Shorthair (Grown Fluffy) and Black Dachshund (Grown Fluffy) performing all six tricks](CreamBritishShorthairGrownFluffyAndBlackDachshundGrownFluffy.png)
+
 [Cream British Shorthair Kitten (Fluffy) and Black Dachshund Puppy (Fluffy)](CreamBritishShorthairKittenFluffyAndBlackDachshundPuppyFluffy.png) · Animated PNG, all six tricks
 
 ![Cream British Shorthair Kitten (Fluffy) and Black Dachshund Puppy (Fluffy) performing all six tricks](CreamBritishShorthairKittenFluffyAndBlackDachshundPuppyFluffy.png)
@@ -582,10 +586,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 327 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 329 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Cream British Shorthair (Grown Fluffy) | BritishShorthair/Cream | 23.8 MiB |
+| Black Dachshund (Grown Fluffy) | Dachshund/Black | 15.6 MiB |
 | Cream British Shorthair Kitten (Fluffy) | BritishShorthair/Cream | 14.5 MiB |
 | Black Dachshund Puppy (Fluffy) | Dachshund/Black | 13.8 MiB |
 | Blue British Shorthair (Grown Fluffy) | BritishShorthair/Blue | 23.1 MiB |
