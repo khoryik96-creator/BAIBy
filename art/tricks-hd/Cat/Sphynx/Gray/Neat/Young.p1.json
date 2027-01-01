@@ -1,0 +1,30 @@
+{
+  "page": 1,
+  "file": "Cat/Sphynx/Gray/Neat/Young.p1.png",
+  "width": 730,
+  "height": 211,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 357,
+      "h": 207,
+      "offsetX": 152,
+      "offsetY": 220
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 363,
+      "y": 2,
+      "w": 365,
+      "h": 202,
+      "offsetX": 156,
+      "offsetY": 225
+    }
+  ]
+}
