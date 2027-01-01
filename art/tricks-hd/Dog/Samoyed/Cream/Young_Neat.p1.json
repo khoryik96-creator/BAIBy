@@ -1,0 +1,63 @@
+{
+  "page": 1,
+  "file": "Dog/Samoyed/Cream/Young_Neat.p1.png",
+  "width": 230,
+  "height": 1551,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 1257,
+      "w": 179,
+      "h": 292,
+      "offsetX": 250,
+      "offsetY": 135
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 2,
+      "y": 341,
+      "w": 226,
+      "h": 294,
+      "offsetX": 240,
+      "offsetY": 132
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 2,
+      "y": 639,
+      "w": 226,
+      "h": 294,
+      "offsetX": 240,
+      "offsetY": 132
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 2,
+      "y": 937,
+      "w": 224,
+      "h": 316,
+      "offsetX": 246,
+      "offsetY": 110
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 40,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 226,
+      "h": 335,
+      "offsetX": 294,
+      "offsetY": 92
+    }
+  ]
+}
