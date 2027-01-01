@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Brown Maine Coon Kitten (Neat) and Black Poodle Puppy (Neat)](BrownMaineCoonKittenNeatAndBlackPoodlePuppyNeat.png) · Animated PNG, all six tricks
+
+![Brown Maine Coon Kitten (Neat) and Black Poodle Puppy (Neat) performing all six tricks](BrownMaineCoonKittenNeatAndBlackPoodlePuppyNeat.png)
+
 [Silver British Shorthair Kitten (Neat) and Orange Pomeranian Puppy (Neat)](SilverBritishShorthairKittenNeatAndOrangePomeranianPuppyNeat.png) · Animated PNG, all six tricks
 
 ![Silver British Shorthair Kitten (Neat) and Orange Pomeranian Puppy (Neat) performing all six tricks](SilverBritishShorthairKittenNeatAndOrangePomeranianPuppyNeat.png)
@@ -506,10 +510,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 289 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 291 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Brown Maine Coon Kitten (Neat) | MaineCoon/Brown | 14.6 MiB |
+| Black Poodle Puppy (Neat) | Poodle/Black | 14.9 MiB |
 | Silver British Shorthair Kitten (Neat) | BritishShorthair/Silver | 14.9 MiB |
 | Orange Pomeranian Puppy (Neat) | Pomeranian/Orange | 12.2 MiB |
 | Blue British Shorthair Kitten (Neat) | BritishShorthair/Blue | 14.7 MiB |
