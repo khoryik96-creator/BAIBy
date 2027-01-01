@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Russian Blue Kitten (Neat) and Black Border Collie Puppy (Fluffy)](RussianBlueKittenNeatAndBlackBorderColliePuppyFluffy.png) · Animated PNG, all six tricks
+
+![Russian Blue Kitten (Neat) and Black Border Collie Puppy (Fluffy) performing all six tricks](RussianBlueKittenNeatAndBlackBorderColliePuppyFluffy.png)
+
 [Seal Ragdoll Kitten (Neat) and White Samoyed Puppy (Neat)](SealRagdollKittenNeatAndWhiteSamoyedPuppyNeat.png) · Animated PNG, all six tricks
 
 ![Seal Ragdoll Kitten (Neat) and White Samoyed Puppy (Neat) performing all six tricks](SealRagdollKittenNeatAndWhiteSamoyedPuppyNeat.png)
@@ -530,10 +534,12 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 301 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 303 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Russian Blue Kitten (Neat) | RussianBlue/Blue | 14.8 MiB |
+| Black Border Collie Puppy (Fluffy) | BorderCollie/Black | 15.3 MiB |
 | Seal Ragdoll Kitten (Neat) | Ragdoll/Seal | 14.7 MiB |
 | White Samoyed Puppy (Neat) | Samoyed/White | 15.3 MiB |
 | Lilac Ragdoll Kitten (Neat) | Ragdoll/Lilac | 14.4 MiB |
