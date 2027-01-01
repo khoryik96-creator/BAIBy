@@ -60,4 +60,5 @@ Crown coins, nests, shorter waits and babies are not sold, and nothing that is s
 | Screens | `Presentation/NurseryPreview.Families.cs`; the birth is a `MeetCard` (`NurseryPreview.GardenGate.cs`) |
 | Pictures | `Nest`, `NestFull` (a kitten's ears under the blanket), `NestPup` (a puppy's) in `tools/ui/render_stickers.py` |
 | The note | `Simulation/Care/ReminderPlanner.cs` (`BabyNoteAt`), `<reminders babies="true"/>` |
+| On Home | the **Family** corner once a pet has its crown, with the time until the baby comes; a card over the family once it is here |
 | Checks | `tests/Simulation/FamilyChecks.cs`, `tests/Simulation/ReminderChecks.cs` |

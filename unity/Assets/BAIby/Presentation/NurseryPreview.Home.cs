@@ -104,7 +104,8 @@ namespace BAIby.Presentation
             switchLabel.enabled = false;
             switchChip.gameObject.SetActive(false);
 
-            goalsChip = HeadingChip("Goals chip", heading, TapGoalsChip, Butter, "Present", out goalsLabel);
+            goalsChip = HeadingChip("Goals chip", heading, TapGoalsChip, Honey, "Present", out goalsLabel);
+            goalsLabel.text = "Build it!";
             goalsArt = goalsChip.transform.Find("Goals chip Art").GetComponent<Image>();
             goalsChip.gameObject.SetActive(false);
         }
@@ -216,8 +217,8 @@ namespace BAIby.Presentation
             }
 
             // A new sound's chip takes the goals' place in the nursery until it is answered; where a pet is out its name does.
-            goalsChip.gameObject.SetActive(visible && !(view == HouseholdView.Nursery && session?.State?.HasPendingNewSound == true) &&
-                !(view == HouseholdView.PetRoom && PetIsOut(petSlot)));
+            goalsChipFits = visible && !(view == HouseholdView.Nursery && session?.State?.HasPendingNewSound == true) &&
+                !(view == HouseholdView.PetRoom && PetIsOut(petSlot));
             ShowGoalsChip();
             var heading = view == HouseholdView.PetRoom ? petHead : careHead;
             if (heading != null && switchChip.transform.parent != heading)
@@ -563,8 +564,7 @@ namespace BAIby.Presentation
             private readonly Text heading;
             private readonly StarChip stars;
             private readonly Image soundIcon;
-            private readonly RectTransform founderChip;
-            private readonly Text founderBadge;
+            private readonly GameObject founderBadge;
             private readonly FameCard fame;
             private readonly NestCard nest;
             private readonly HomeCorners corners;
@@ -615,8 +615,7 @@ namespace BAIby.Presentation
                 stars = new StarChip("Home progress", content, game.ShowGoals);
 
                 // The Founder pack's badge, for grown-ups who support the game.
-                founderChip = Box("Home founder chip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                founderBadge = Badge(founderChip, "Home founder badge", "Founder", Butter);
+                founderBadge = ArtAt("Home founder badge", content, "Medal", Vector2.up, new Vector2(28, -TopPad - ChipSize / 2), 64).gameObject;
 
                 cards = Box("Home Cards", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 fame = new FameCard(game, content);
@@ -643,17 +642,6 @@ namespace BAIby.Presentation
                 keptFaces = Box("Home keepsakes", kept, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             }
 
-            private static Text Badge(RectTransform chip, string objectName, string text, Color ground)
-            {
-                var surface = Surface(chip, ground);
-                SoftShapes.Pill(surface);
-                Edge(surface, 2);
-                var label = Label(objectName, chip, text, 24, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                chip.gameObject.SetActive(false);
-                return label;
-            }
-
             // A card to read, not to press: flat, a shade deeper than the page.
             private static void Quiet(RectTransform card) => SoftShapes.Radius(Surface(card, Butter), Px(20));
 
@@ -664,7 +652,7 @@ namespace BAIby.Presentation
             {
                 const float buttons = 2 * (ChipSize + 14);
                 var width = stars.Show(progress.Stars, buttons, TopPad);
-                PlaceFromTop(heading.rectTransform, 0, 1, TopPad, TopPad + ChipSize, 0, buttons + width + 16);
+                PlaceFromTop(heading.rectTransform, 0, 1, TopPad, TopPad + ChipSize, founderBadge.activeSelf ? 66 : 0, buttons + width + 16);
             }
 
             // Brings the family up to date in place on the minute tick, so focus, a press in progress and any note survive it.
@@ -697,10 +685,10 @@ namespace BAIby.Presentation
             // Lays the page out for the household and returns the first of the family, for focus.
             public Button Show(HouseholdSession household, bool playtestOn, bool developerMode, bool fromTop = true)
             {
+                founderBadge.SetActive(household.IsCosmeticUnlocked(CosmeticCatalog.FounderBadge));
                 ShowProgress(household.Progress);
                 Clear();
                 Feedback.text = string.Empty;
-                founderChip.gameObject.SetActive(household.IsCosmeticUnlocked(CosmeticCatalog.FounderBadge));
 
                 var awake = new List<HouseholdCompanion>();
                 var others = new List<HouseholdCompanion>();
@@ -715,12 +703,6 @@ namespace BAIby.Presentation
 
                 // The family comes first. Above it only the home's title, a pet that is out and a baby that waits to be met.
                 var y = TopPad + ChipSize + 14;
-                if (founderChip.gameObject.activeSelf)
-                {
-                    PlaceFromTop(founderChip, 0, 0, y, y + 44, 0, -TextWidth(founderBadge) - 40);
-                    y += 44 + 14;
-                }
-
                 heading.text = household.Fame.Title ?? "Your home";
                 if (fame.Show())
                 {
@@ -746,12 +728,6 @@ namespace BAIby.Presentation
                 }
 
                 Button first = null;
-                if (household.HasBigHouse)
-                {
-                    first = game.HouseCard(cards, y);
-                    y += HouseCardHeight + Px(5) + Gap;
-                }
-
                 for (var i = 0; i < awake.Count; i += 2)
                 {
                     var button = FamilyCard(household, awake.GetRange(i, Math.Min(2, awake.Count - i)), y);

@@ -7,15 +7,15 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // What else there is at home, in one row under the family (docs/interface-style.md, Home): the heart jar, the garden
-    // gate, the Ribbon Show and the family page. Each is a picture, its name and one short word about it; it turns yellow, with a
+    // What else there is at home, in one row under the family (docs/interface-style.md, Home): the Big House, the heart jar,
+    // the garden gate, the Ribbon Show and the family page. Each is a picture, its name and one short word about it; it turns yellow, with a
     // dot, only while something waits there, and a tap goes straight to that.
     public sealed partial class NurseryPreview
     {
         private sealed class HomeCorners
         {
             public const float Height = 182;
-            private const float Between = 14;
+            private const float Between = 12;
 
             private sealed class Corner
             {
@@ -28,17 +28,20 @@ namespace BAIby.Presentation
 
             private readonly NurseryPreview game;
             private readonly RectTransform root;
-            private readonly Corner jar, gate, show, babies;
+            private readonly Corner[] corners;
+            private readonly Corner house, jar, gate, show, babies;
             private float nextAt;
 
             public HomeCorners(NurseryPreview game, RectTransform parent)
             {
                 this.game = game;
                 root = Box("Home corners", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                house = Make("House", "House", game.ShowBigHouse);
                 jar = Make("Hearts", "HeartJar", OpenJar);
                 gate = Make("Gate", "Gate", OpenGate);
                 show = Make("Show", "RibbonGold", game.ShowRibbonShow);
                 babies = Make("Family", "Nest", OpenFamily);
+                corners = new[] { house, jar, gate, show, babies };
             }
 
             private Corner Make(string name, string art, Action tap)
@@ -67,6 +70,8 @@ namespace BAIby.Presentation
                 var home = game.household;
                 var now = home.Now;
 
+                Tell(house, home.HasBigHouse, "House", home.HasBigHouse && home.HousePets.Count > 0 ? home.HousePets.Count + " in" : "Empty", false);
+
                 var hearts = home.HeartJar;
                 Tell(jar, home.HeartsFullAt.HasValue, "HeartJar", hearts.IsFull ? "Full!" : Number(hearts.InJar), hearts.IsFull);
 
@@ -78,16 +83,15 @@ namespace BAIby.Presentation
                 Tell(show, home.ShowOpen, ribbon, word, calls);
 
                 var coins = home.CrownCoinsWaiting;
-                var nest = home.Nest;
+                // (a baby that is here has a card of its own over the family)
+                var nest = home.BabyIsHere ? null : home.Nest;
                 var crowned = false;
                 foreach (var companion in home.Companions)
                     crowned |= home.HasCrown(companion.Slot);
-                Tell(babies, nest != null || crowned || home.CrownCoins > 0, coins > 0 ? "CrownCoin" : nest != null ? NestArt(nest.Baby.Breed) : "CrownCoin",
-                    coins > 0 ? "+" + coins : nest == null ? Number(home.CrownCoins) : home.BabyIsHere ? "Here!" : ActionClock.Countdown(home.BabyComesAt.Value - now),
-                    coins > 0 || home.BabyIsHere);
+                Tell(babies, home.Nest != null || crowned || home.CrownCoins > 0, coins > 0 ? "CrownCoin" : nest != null ? NestArt(nest.Baby.Breed) : "CrownCoin",
+                    coins > 0 ? "+" + coins : nest == null ? Number(home.CrownCoins) : ActionClock.Countdown(home.BabyComesAt.Value - now), coins > 0);
 
                 // Those there are share the row.
-                var corners = new[] { jar, gate, show, babies };
                 var shown = Array.FindAll(corners, corner => corner.Button.gameObject.activeSelf);
                 root.gameObject.SetActive(shown.Length > 0);
                 var width = (StackWidth - (shown.Length - 1) * Between) / Mathf.Max(1, shown.Length);
@@ -117,7 +121,7 @@ namespace BAIby.Presentation
                     Show();
                 // What waits wiggles now and then.
                 var beat = now % 2.8f;
-                foreach (var corner in new[] { jar, gate, show, babies })
+                foreach (var corner in corners)
                     corner.Art.rectTransform.localRotation = Quaternion.Euler(0, 0, corner.Calls && beat < 0.6f ? 8 * Mathf.Sin(beat / 0.6f * Mathf.PI * 4) : 0);
             }
 

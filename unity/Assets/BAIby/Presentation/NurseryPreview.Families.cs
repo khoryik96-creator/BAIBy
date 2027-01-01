@@ -159,7 +159,7 @@ namespace BAIby.Presentation
 #endif
         }
 
-        // Home's card while there is a nest: who comes when, and the way to it.
+        // Home's card once the baby is here: somebody waits to be met. Until then the nest is in its corner (HomeCorners).
         private sealed class NestCard
         {
             public const float Height = 128;
@@ -168,14 +168,12 @@ namespace BAIby.Presentation
             private readonly RectTransform art;
             private readonly Image picture;
             private readonly Text title;
-            private readonly Text detail;
-            private readonly RectTransform go;
             private float nextAt;
 
             public NestCard(NurseryPreview game, RectTransform parent)
             {
                 this.game = game;
-                button = ActionButton("Nest", parent, 0, 1, 0, 0, game.ShowFamily, Blush, Ink);
+                button = ActionButton("Nest", parent, 0, 1, 0, 0, game.ShowFamily, Honey, Ink);
                 SoftShapes.Radius(button.image, Px(22));
                 button.GetComponentInChildren<Text>().text = string.Empty;
                 var root = (RectTransform)button.transform;
@@ -185,9 +183,11 @@ namespace BAIby.Presentation
                 art.anchoredPosition = new Vector2(74, -51);
                 title = Label("Nest Title", root, "", 36, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(title, 24, 36);
-                detail = Label("Nest Detail", root, "", 26, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                PlaceFromTop(title.rectTransform, 0, 1, 18, 70, 142, 186);
+                var detail = Label("Nest Detail", root, "Who is under the blanket?", 26, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(detail, 19, 26);
-                go = Box("Nest Go", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(detail.rectTransform, 0, 1, 70, 108, 142, 186);
+                var go = Box("Nest Go", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 NurseryPreview.Place(go, new Vector2(1, 0.5f), new Vector2(-20, 1), new Vector2(150, 74));
                 var green = Surface(go, Fern);
                 SoftShapes.Pill(green);
@@ -199,21 +199,13 @@ namespace BAIby.Presentation
             public bool Show()
             {
                 nextAt = Time.unscaledTime + 1;
-                var home = game.household;
-                var nest = home.Nest;
-                button.gameObject.SetActive(nest != null);
-                if (nest == null)
+                var here = game.household.BabyIsHere;
+                button.gameObject.SetActive(here);
+                if (!here)
                     return false;
-                var here = home.BabyIsHere;
-                var kid = KidWord(nest.Baby.Breed);
-                SetArt(picture, NestArt(nest.Baby.Breed));
-                title.text = here ? $"Your {kid} is here!" : $"A {kid} is on its way!";
-                detail.text = here ? "Who is under the blanket?" : "Here in " + ActionClock.Countdown(home.BabyComesAt.Value - home.Now);
-                button.image.color = here ? Honey : Blush;
-                go.gameObject.SetActive(here);
-                var right = here ? 186 : 24;
-                PlaceFromTop(title.rectTransform, 0, 1, 18, 70, 142, right);
-                PlaceFromTop(detail.rectTransform, 0, 1, 70, 108, 142, right);
+                var breed = game.household.Nest.Baby.Breed;
+                SetArt(picture, NestArt(breed));
+                title.text = $"Your {KidWord(breed)} is here!";
                 return true;
             }
 
@@ -225,7 +217,7 @@ namespace BAIby.Presentation
                     return;
                 if (now >= nextAt)
                     Show();
-                Wriggle(art, now, go.gameObject.activeSelf);
+                Wriggle(art, now, true);
             }
         }
 

@@ -62,8 +62,9 @@ An ordinary pet (15) needs 56 treats to be perfect. With one breed at home and e
 
 ## On screen
 
-- **Home:** a garden card under the heart jar, with up to three shadows, "Next visitor in 3h 20m" and the book's count (12/29).
-  A glow behind a shadow is in its tier's colour; a shiny one twinkles gold.
+- **Home:** the **Gate** corner says "2 here", or how long until the next one. A tap says hello to the first who waits; with nobody
+  there it opens the page.
+- **The page:** a garden with up to three shadows and "Next visitor in 3h 20m", over the friends book. A glow behind a shadow is in its tier's colour; a shiny one twinkles gold.
 - **A tap on a shadow:** it shakes, "Who's that?", and out it comes with its name, its tier, its gifts, its treat and what it
   opened. The green button is the best next step: **Bring it home** for a new kind while there is room, **Give to Miso** when a
   pet at home can grow, else **Next visitor**.

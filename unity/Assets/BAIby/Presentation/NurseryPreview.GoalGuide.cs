@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // Direction from day one (docs/ui-and-progression-plan.md, long-term goals). The dream home's road, shown once after
-    // the first adoption and again from the Journey: its rooms along a winding road, the next one glowing. In a room, the
-    // chip beside the sheet's title counts today's goals; once they have opened a room of the dream home, a tap builds it.
+    // the first adoption and again from the Journey: its rooms along a winding road, the next one glowing. Once today's goals
+    // have opened a room of the dream home, a chip beside the words of a room's sheet builds it.
     // Building opens a celebration that always points at the next one.
     public sealed partial class NurseryPreview
     {
@@ -18,6 +18,8 @@ namespace BAIby.Presentation
         private Button goalsChip;
         private Text goalsLabel;
         private Image goalsArt;
+        // The open room's sheet has a place for it.
+        private bool goalsChipFits;
         private float goalsShownAt = -1;
         private GoalRoad road;
         private UnlockCard unlockCard;
@@ -91,28 +93,20 @@ namespace BAIby.Presentation
             }
         }
 
-        // Today's goals beside the sheet's words ("2/3"), or the area they have opened, ready to build.
+        // Beside the sheet's words, once the goals have opened a room of the dream home: "Build it!". The goals themselves are on
+        // Home and behind the stars.
         private void ShowGoalsChip()
         {
-            if (goalsChip == null || !goalsChip.gameObject.activeSelf || household == null)
+            if (goalsChip == null || household == null)
                 return;
             goalsShownAt = Time.unscaledTime;
-            var target = GoalTarget(GuideBuilt, GuideGoals);
+            var target = goalsChipFits ? GoalTarget(GuideBuilt, GuideGoals) : null;
             var ready = target.HasValue && target.Value.Ready;
-            var goals = household.Progress.Goals;
-            var done = 0;
-            foreach (var goal in goals)
-            {
-                if (goal.Done)
-                    done++;
-            }
-
-            goalsArt.sprite = ready ? AreaArt(target.Value.Area) : Art("Present");
-            goalsChip.image.color = ready ? Honey : Butter;
-            var words = ready ? "Build it!" : $"{done}/{goals.Count}";
-            if (goalsLabel.text == words)
+            if (ready)
+                goalsArt.sprite = AreaArt(target.Value.Area);
+            if (goalsChip.gameObject.activeSelf == ready)
                 return;
-            goalsLabel.text = words;
+            goalsChip.gameObject.SetActive(ready);
             LayoutCareSheet();
             LayoutPetSheet();
         }

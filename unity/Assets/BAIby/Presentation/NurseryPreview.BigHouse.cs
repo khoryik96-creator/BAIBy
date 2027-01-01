@@ -398,46 +398,5 @@ namespace BAIby.Presentation
 
         private void HouseTimeOver() => RefreshBigHouse();
 
-        // Home's card for it: the room, who is in it, and the way in.
-        private Button HouseCard(RectTransform parent, float top)
-        {
-            const float rim = 3 * PxUnits - 0.6f;
-            var root = Box("Home Big House", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            PlaceFromTop(root, 0, 1, top, top + HouseCardHeight);
-            var card = Card(root, Paper, Px(24), 5);
-            card.name = "Open the Big House";
-            card.raycastTarget = true;
-            card.gameObject.AddComponent<PressBounce>();
-            var button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = card;
-            button.colors = Pressable();
-            button.onClick.AddListener(Clicked);
-            button.onClick.AddListener(ShowBigHouse);
-
-            var picture = Surface(Box("Big House View", card.transform, Vector2.zero, Vector2.one, new Vector2(rim, rim), new Vector2(-rim, -rim)),
-                Color.white);
-            picture.sprite = PackedArt("House/Card");
-            picture.enabled = picture.sprite != null;
-            picture.gameObject.AddComponent<PictureShape>().Set(Px(24) - rim, new Vector2(0.5f, 0.5f));
-
-            var plate = Surface(Box("Big House Plate", card.transform, Vector2.zero, Vector2.right, new Vector2(18, 20), new Vector2(-18, 110)), Paper);
-            SoftShapes.Radius(plate, Px(16));
-            Edge(plate, 2.5f);
-            var pets = household.HousePets;
-            const float face = 62;
-            const float step = 46;
-            var faces = pets.Count == 0 ? 0 : (pets.Count - 1) * step + face;
-            var name = Label("Big House Name", plate.transform, "The Big House", 36, Ink, TextAnchor.MiddleLeft, new Vector2(26, 0), Vector2.one,
-                new Vector2(-faces - 30, 0), FontStyle.Bold);
-            FitText(name, 24, 36);
-            name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            for (var i = 0; i < pets.Count; i++)
-                new FaceDisc("Big House Face " + (i + 1), plate.transform, new Vector2(1, 0.5f),
-                        new Vector2(-18 - face / 2 - (pets.Count - 1 - i) * step, 0), face, Butter)
-                    .ShowPet(PictureOf(CompanionPortrait(pets[i])));
-            return button;
-        }
-
-        private const float HouseCardHeight = 292;
     }
 }
