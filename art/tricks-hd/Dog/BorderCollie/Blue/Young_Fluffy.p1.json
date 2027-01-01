@@ -1,0 +1,85 @@
+{
+  "page": 1,
+  "file": "Dog/BorderCollie/Blue/Young_Fluffy.p1.png",
+  "width": 1697,
+  "height": 309,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1495,
+      "y": 2,
+      "w": 200,
+      "h": 305,
+      "offsetX": 250,
+      "offsetY": 122
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 251,
+      "y": 2,
+      "w": 250,
+      "h": 292,
+      "offsetX": 214,
+      "offsetY": 134
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 756,
+      "y": 2,
+      "w": 245,
+      "h": 295,
+      "offsetX": 218,
+      "offsetY": 132
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 22,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 245,
+      "h": 298,
+      "offsetX": 216,
+      "offsetY": 129
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 25,
+      "part": 0,
+      "x": 505,
+      "y": 2,
+      "w": 247,
+      "h": 293,
+      "offsetX": 215,
+      "offsetY": 133
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 1005,
+      "y": 2,
+      "w": 241,
+      "h": 296,
+      "offsetX": 234,
+      "offsetY": 131
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 1250,
+      "y": 2,
+      "w": 241,
+      "h": 296,
+      "offsetX": 234,
+      "offsetY": 130
+    }
+  ]
+}
