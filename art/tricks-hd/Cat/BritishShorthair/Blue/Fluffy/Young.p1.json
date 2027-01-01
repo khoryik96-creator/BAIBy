@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "file": "Cat/BritishShorthair/Blue/Fluffy/Young.p1.png",
+  "width": 234,
+  "height": 273,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 230,
+      "h": 269,
+      "offsetX": 228,
+      "offsetY": 157
+    }
+  ]
+}
