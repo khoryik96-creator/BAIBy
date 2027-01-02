@@ -1,0 +1,261 @@
+{
+  "page": 1,
+  "file": "Dog/Dalmatian/White/Grown_Fluffy.p1.png",
+  "width": 1678,
+  "height": 1552,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 1,
+      "part": 0,
+      "x": 2,
+      "y": 403,
+      "w": 268,
+      "h": 378,
+      "offsetX": 209,
+      "offsetY": 48
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 2,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 293,
+      "h": 397,
+      "offsetX": 181,
+      "offsetY": 29
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 1155,
+      "y": 382,
+      "w": 273,
+      "h": 363,
+      "offsetX": 205,
+      "offsetY": 63
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 1165,
+      "w": 223,
+      "h": 362,
+      "offsetX": 231,
+      "offsetY": 64
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 1155,
+      "y": 749,
+      "w": 267,
+      "h": 377,
+      "offsetX": 208,
+      "offsetY": 49
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 19,
+      "part": 0,
+      "x": 594,
+      "y": 385,
+      "w": 272,
+      "h": 374,
+      "offsetX": 203,
+      "offsetY": 52
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 20,
+      "part": 0,
+      "x": 878,
+      "y": 2,
+      "w": 274,
+      "h": 375,
+      "offsetX": 200,
+      "offsetY": 51
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 21,
+      "part": 0,
+      "x": 878,
+      "y": 381,
+      "w": 273,
+      "h": 374,
+      "offsetX": 199,
+      "offsetY": 52
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 22,
+      "part": 0,
+      "x": 1156,
+      "y": 2,
+      "w": 273,
+      "h": 376,
+      "offsetX": 198,
+      "offsetY": 50
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 23,
+      "part": 0,
+      "x": 299,
+      "y": 2,
+      "w": 291,
+      "h": 380,
+      "offsetX": 194,
+      "offsetY": 46
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 25,
+      "part": 0,
+      "x": 299,
+      "y": 386,
+      "w": 271,
+      "h": 378,
+      "offsetX": 197,
+      "offsetY": 48
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 26,
+      "part": 0,
+      "x": 594,
+      "y": 2,
+      "w": 280,
+      "h": 379,
+      "offsetX": 194,
+      "offsetY": 47
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 28,
+      "part": 0,
+      "x": 2,
+      "y": 785,
+      "w": 263,
+      "h": 376,
+      "offsetX": 209,
+      "offsetY": 50
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 29,
+      "part": 0,
+      "x": 1140,
+      "y": 1130,
+      "w": 262,
+      "h": 375,
+      "offsetX": 210,
+      "offsetY": 51
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 30,
+      "part": 0,
+      "x": 574,
+      "y": 763,
+      "w": 264,
+      "h": 376,
+      "offsetX": 211,
+      "offsetY": 50
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 31,
+      "part": 0,
+      "x": 1406,
+      "y": 1130,
+      "w": 262,
+      "h": 374,
+      "offsetX": 209,
+      "offsetY": 52
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 32,
+      "part": 0,
+      "x": 842,
+      "y": 1139,
+      "w": 260,
+      "h": 374,
+      "offsetX": 210,
+      "offsetY": 52
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 34,
+      "part": 0,
+      "x": 274,
+      "y": 768,
+      "w": 264,
+      "h": 371,
+      "offsetX": 204,
+      "offsetY": 55
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 35,
+      "part": 0,
+      "x": 870,
+      "y": 759,
+      "w": 266,
+      "h": 376,
+      "offsetX": 203,
+      "offsetY": 50
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 36,
+      "part": 0,
+      "x": 531,
+      "y": 1143,
+      "w": 255,
+      "h": 398,
+      "offsetX": 221,
+      "offsetY": 28
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 37,
+      "part": 0,
+      "x": 1433,
+      "y": 2,
+      "w": 243,
+      "h": 406,
+      "offsetX": 200,
+      "offsetY": 20
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 39,
+      "part": 0,
+      "x": 269,
+      "y": 1143,
+      "w": 258,
+      "h": 407,
+      "offsetX": 215,
+      "offsetY": 19
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 40,
+      "part": 0,
+      "x": 1432,
+      "y": 412,
+      "w": 231,
+      "h": 409,
+      "offsetX": 266,
+      "offsetY": 17
+    }
+  ]
+}
