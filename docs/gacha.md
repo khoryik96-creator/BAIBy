@@ -11,7 +11,7 @@
 - **The reveal**, full screen in the tier's colour: a capsule shakes and opens on the pet's card. **Bring home** leads
   through the adoption page in its unlocked coats. Ten wishes end on one page with all ten.
 
-It opens from the menu, from the Wish tile in a pet's Play tab, from **Make a wish** on Home, and from adopting a first
+It opens from the menu, from the Wish tile in a pet's Play tab (a cat has its **Walk** there instead), from **Make a wish** on Home, and from adopting a first
 cat or dog. The five new breeds (Persian, Norwegian Forest Cat, French Bulldog, Shih Tzu, Pekingese) are in the game and
 in the Super premium tier, so the pool is 7 Rare, 5 Exotic and 7 Super premium. The **free daily wish** is built: the
 one-wish button wears "Free today!" (or "2 free!") while one is waiting, a household gets its first right after the

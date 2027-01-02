@@ -171,8 +171,9 @@ namespace BAIby.Presentation
                 return;
             }
 
-            // (while it is out, or its bag still to be opened, a pet's news waits for the room's own words)
-            if (OnTrip(petSlot))
+            // (while it is out, or its bag still to be opened, a pet's news waits for the room's own words; on a walk or in a game,
+            // for what the care that follows says)
+            if (OnTrip(petSlot) || petPanel == PetPanel.Walk || petPanel == PetPanel.Game)
             {
                 PaintPetRoom(null, keepStatus: true);
                 if (failure != null)
@@ -228,10 +229,11 @@ namespace BAIby.Presentation
             first == null ? second : second == null ? first : first + " " + second;
 
         // `instead` is said about it in place of the usual words; a `quiet` one was played out on a screen of its own already, so
-        // the room only says how it went (docs/walks.md). `careSaid` is what it said last.
+        // the room only says how it went (docs/walks.md). With `more` to come at once, the pet answers and the stars and goals of
+        // both are told together by the last. `careSaid` is what it said last.
         private string careSaid;
 
-        private void CarePet(PetVerb verb, PetFood food = PetFood.Everyday, string instead = null, bool quiet = false)
+        private void CarePet(PetVerb verb, PetFood food = PetFood.Everyday, string instead = null, bool quiet = false, bool more = false)
         {
             NeedMeter.PopWindow = Time.unscaledTime + 1.5f;
             PetCareOutcome outcome;
@@ -247,7 +249,8 @@ namespace BAIby.Presentation
                 return;
             }
 
-            ShowProgressNews();
+            if (!more)
+                ShowProgressNews();
 
             // A refused care plays nothing; a shy pet answers play with a quiet rest (PetVisuals).
             if (!RefusedCue(outcome.Cue))
@@ -263,7 +266,8 @@ namespace BAIby.Presentation
                 FloatHearts();
                 if (food == PetFood.Royal)
                     FloatHearts(9, "Twinkle");
-                PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
+                if (!more)
+                    PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
             else if (outcome.Cue == PetCue.PushesToyAway && petStage.SwatAway())
             {
@@ -275,7 +279,9 @@ namespace BAIby.Presentation
             if (state == null)
                 return;
 
-            var text = instead != null && (quiet || !RefusedCue(outcome.Cue)) ? instead : CueText(state, verb, outcome.Cue);
+            var text = instead == null || !quiet && RefusedCue(outcome.Cue) ? CueText(state, verb, outcome.Cue)
+                // (that it can do something again is told all the same)
+                : outcome.Cue == PetCue.SkillBack ? instead + " " + CueText(state, verb, outcome.Cue) : instead;
             if (!RefusedCue(outcome.Cue) && outcome.Cue != PetCue.TooFull)
                 text = FeastLine(food) + text;
             // A rabbit's signature moment: floor time with a happy, well-cared rabbit ends in binkies (display only).
@@ -308,9 +314,8 @@ namespace BAIby.Presentation
                 text += $" That's a full day of care for {state.Name}.";
             foreach (var breed in AnnouncedBreeds(outcome))
                 text += $" New breed to adopt: {BreedName(breed)}!";
-            careSaid = text;
-            var grown = TakePetCelebrations(out _);
-            PaintPetRoom((grown != null ? grown + " " + text : text).Trim());
+            careSaid = Joined(TakePetCelebrations(out _), text).Trim();
+            PaintPetRoom(careSaid);
         }
 
         private static string DaysOld(int days) => days == 1 ? "1 day" : $"{days} days";
@@ -402,6 +407,7 @@ namespace BAIby.Presentation
 
             foreach (var button in petVerbButtons)
                 button.interactable = !household.IsResting(petSlot);
+            petWalkButton.interactable = !household.IsResting(petSlot);
 
             petStage.Show(decorPreview && petWearDraft != null ? petWearDraft : ShownPet(state.Appearance), household.PetCatalog,
                 state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));

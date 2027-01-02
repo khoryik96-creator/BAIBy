@@ -18,10 +18,8 @@ namespace BAIby.Presentation
     {
         private WalkGame walkGame;
 
-        // Who came home from the last whole walk, when, and whether it was washed (JustHad).
-        private int walkedSlot = -1;
-        private float walkedAt;
-        private bool walkedClean;
+        // When each pet came home from its last whole walk, and whether it was washed (JustHad).
+        private readonly Dictionary<int, (float At, bool Clean)> walked = new Dictionary<int, (float At, bool Clean)>();
 
         private void BuildWalk() => walkGame = new WalkGame(this, safeArea);
 
@@ -33,7 +31,7 @@ namespace BAIby.Presentation
         private void StartWalk()
         {
             var companion = FindCompanion(petSlot);
-            if (companion?.PetState == null)
+            if (companion?.PetState == null || household.IsResting(petSlot))
                 return;
             if (CanWalk(companion.PetState))
                 ShowPetPanel(PetPanel.Walk);
@@ -44,34 +42,31 @@ namespace BAIby.Presentation
         }
 
         // Home again. A walk that was skipped plays in the room, as it always did.
-        private void EndWalk(bool walked, bool washed)
+        private void EndWalk(bool whole, bool washed)
         {
             ShowPetPanel(PetPanel.Care);
             var state = FindCompanion(petSlot)?.PetState;
             if (state == null)
                 return;
             var dog = state.Species == Species.Dog;
-            if (walked)
-            {
-                walkedSlot = petSlot;
-                walkedAt = Time.unscaledTime;
-                walkedClean = washed;
-            }
-
-            CarePet(dog ? PetVerb.Walk : PetVerb.Wand, instead: dog ? null : $"{state.Name} explored the whole path and trots home, tail up.", quiet: walked);
+            if (whole)
+                walked[petSlot] = (Time.unscaledTime, washed);
+            careSaid = null;
+            CarePet(dog ? PetVerb.Walk : PetVerb.Wand, instead: dog ? null
+                : whole ? $"{state.Name} explored the whole path and trots home, tail up." : $"{state.Name} had a little walk and trots home, tail up.", quiet: whole, more: washed);
             if (washed)
-                CarePet(PetVerb.Brush, instead: $"{careSaid} And now {state.Name} is squeaky clean!", quiet: true);
+                CarePet(PetVerb.Brush, instead: Joined(careSaid, $"And now {state.Name} is squeaky clean!"), quiet: true);
         }
 
         // For ten minutes after a whole walk, what it was for needs no asking: the walk, and the bath if there was one.
-        private bool JustHad(PetMeter meter) => walkedSlot == petSlot && Time.unscaledTime - walkedAt < 600 &&
-            (meter == PetMeter.Exercise || meter == PetMeter.Cleanliness && walkedClean);
+        private bool JustHad(PetMeter meter) => walked.TryGetValue(petSlot, out var last) && Time.unscaledTime - last.At < 600 &&
+            (meter == PetMeter.Exercise || meter == PetMeter.Cleanliness && last.Clean);
 
-        // The phone's Back key: a walk that is over counts, one that isn't never happened.
+        // The phone's Back key: a walk that is over counts, and so does a bath that is; one that isn't never happened.
         private void LeaveWalk()
         {
             if (walkGame.IsOver)
-                EndWalk(true, false);
+                EndWalk(true, walkGame.IsWashed);
             else
                 ShowPetPanel(PetPanel.Care);
         }
@@ -96,6 +91,10 @@ namespace BAIby.Presentation
             }
         }
 
+        // The glitter of a shiny pet, round its picture on a screen of its own.
+        private static Glitter GlitterRound(string objectName, Transform parent) =>
+            Surface(Box(objectName, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Color.clear).gameObject.AddComponent<Glitter>();
+
         private sealed class WalkGame
         {
             // The path's picture (tools/trips/walk.py), in units of which a phone is 390 wide: how long it is before it starts again
@@ -116,6 +115,7 @@ namespace BAIby.Presentation
             private readonly RectTransform stage;
             private readonly RectTransform petRoot;
             private readonly Image pet, petShadow, hat;
+            private readonly Glitter glitter;
             private readonly RectTransform mudRoot;
             private readonly Image[] mud = new Image[WalkPlan.MostMud];
             private readonly RoadShape leash;
@@ -174,6 +174,7 @@ namespace BAIby.Presentation
 
             public GameObject Root => root.gameObject;
             public bool IsOver => over;
+            public bool IsWashed => bath.IsShown && bath.IsDone;
 
             public WalkGame(NurseryPreview game, Transform parent)
             {
@@ -205,6 +206,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < mud.Length; i++)
                     mud[i] = ArtAt("Walk Mud " + i, mudRoot, "Mud", Vector2.zero, MudAt[i], MudSize[i]);
                 hat = ArtAt("Walk Hat", petRoot, "Crown", Vector2.zero, Vector2.zero, 40);
+                glitter = GlitterRound("Walk Glitter", petRoot);
                 for (var i = 0; i < 28; i++)
                     specks.Add(new Speck { Picture = ArtAt("Walk Speck " + i, stage, "Heart", Vector2.zero, Vector2.zero, 30) });
 
@@ -294,6 +296,7 @@ namespace BAIby.Presentation
                 portrait = game.PictureOf(game.PetPortrait(state));
                 wears = look.Hat;
                 crowned = game.WearsCrown(who.Slot);
+                glitter.Shown = state.Appearance.IsShiny;
                 SetArt(hat, PetHats.ArtOf(wears));
                 plan = WalkPlan.Make(random);
                 next = 0;
@@ -319,6 +322,9 @@ namespace BAIby.Presentation
                 bath.Hide();
                 root.SetAsLastSibling();
                 Count();
+                // It comes from past the edge, also of a wide screen.
+                if (Measure())
+                    along = Mathf.Min(along, -width / 2 / unit - 110);
                 Tick(0);
                 skip.Select();
                 Sfx("present", 0.5f);
@@ -354,11 +360,8 @@ namespace BAIby.Presentation
                     return;
                 }
 
-                width = root.rect.width;
-                height = root.rect.height;
-                if (width <= 0 || height <= 0)
+                if (!Measure())
                     return;
-                unit = Px(1) * Mathf.Clamp(height / Px(780), 0.5f, 1.12f);
                 clock += delta;
                 var steps = walker.Look();
                 // The pet's drawings are on their way; one without any hops along as its portrait.
@@ -371,6 +374,16 @@ namespace BAIby.Presentation
                 Specks(delta);
                 Sort();
                 Head();
+            }
+
+            private bool Measure()
+            {
+                width = root.rect.width;
+                height = root.rect.height;
+                if (width <= 0 || height <= 0)
+                    return false;
+                unit = Px(1) * Mathf.Clamp(height / Px(780), 0.5f, 1.12f);
+                return true;
             }
 
             private void Go(float delta)
@@ -416,7 +429,7 @@ namespace BAIby.Presentation
                 float up = 0, turn = Mathf.Clamp(acrossSpeed * -5, -9, 9);
                 var bumped = stopped > 0 ? Mathf.Sin(Mathf.Clamp01(stopped / 0.45f) * Mathf.PI) * 12 : 0;
                 float dot;
-                hat.enabled = false;
+                var hatted = false;
                 var rect = pet.rectTransform;
                 if (steps != null && steps.Count > 0)
                 {
@@ -429,13 +442,18 @@ namespace BAIby.Presentation
                     pet.sprite = step;
                     rect.pivot = new Vector2(step.pivot.x / step.rect.width, step.pivot.y / step.rect.height);
                     rect.sizeDelta = step.rect.size * (dot / step.pixelsPerUnit);
-                    if ((crowned || wears != PetHat.None) && walker.Head(index) is Vector2 top && portrait.Box.height > 0)
+                    if (hops)
+                    {
+                        // Its portrait, cut to the pet; a dog's is turned round to look ahead (PostcardPet.Portrait).
+                        hatted = HatOn(rect.sizeDelta, state.Species == Species.Dog, (up + bumped) * depth, turn);
+                    }
+                    else if ((crowned || wears != PetHat.None) && walker.Head(index) is Vector2 top && portrait.Sprite != null && portrait.Box.height > 0)
                     {
                         // As wide on this drawing as on its portrait.
                         var size = walker.Seat / (portrait.Sprite.rect.height * portrait.Box.height) * portrait.Sprite.rect.width * PetHats.WidthOf(wears) * dot;
-                        hat.enabled = true;
+                        hatted = true;
                         hat.rectTransform.sizeDelta = Vector2.one * size;
-                        hat.rectTransform.anchoredPosition = top * dot + new Vector2(0, (up + bumped) * depth + size * PetHats.RiseOf(wears));
+                        TiltHat(top * dot + new Vector2(0, size * PetHats.RiseOf(wears)), (up + bumped) * depth, turn);
                     }
                 }
                 else
@@ -443,13 +461,18 @@ namespace BAIby.Presentation
                     dot = depth * Walks;
                     up = Hop();
                     portrait.Stand(pet, Vector2.zero, 150 * depth * Walks, 150 * depth * Walks);
+                    hatted = HatOn(portrait.Fit(150 * depth * Walks, 150 * depth * Walks), false, (up + bumped) * depth, turn);
                 }
 
+                hat.enabled = hatted;
                 pet.enabled = pet.sprite != null;
                 rect.anchoredPosition = new Vector2(0, (up + bumped) * depth);
                 rect.localRotation = Quaternion.Euler(0, 0, turn);
                 petShadow.rectTransform.sizeDelta = new Vector2(150, 18) * dot;
                 petShadow.rectTransform.anchoredPosition = new Vector2(0, 2 * dot);
+                var shine = (RectTransform)glitter.transform;
+                shine.sizeDelta = new Vector2(170, 130) * dot;
+                shine.anchoredPosition = new Vector2(0, (up + bumped) * depth + 65 * dot);
 
                 // The paws get dusty on the way; the rest comes from the puddles.
                 mudRoot.anchorMin = mudRoot.anchorMax = rect.pivot;
@@ -464,6 +487,25 @@ namespace BAIby.Presentation
                 var hand = new Vector2(-width / 2 - 30, foot.y + 190 * unit);
                 var slack = Mathf.Lerp(hand.y, neck.y, 0.55f) - (34 + 8 * Mathf.Sin(clock * 5)) * unit;
                 leash.Set(new[] { ToLeash(hand), ToLeash(new Vector2(Mathf.Lerp(hand.x, neck.x, 0.55f), slack)), ToLeash(neck) }, 10, 3, Ink, RedDeep);
+            }
+
+            // A hat or a crown on a pet that goes along as its portrait, which is this large. False when it wears none.
+            private bool HatOn(Vector2 fit, bool turned, float lift, float turn)
+            {
+                game.HeadOn(hat, portrait, wears, crowned, Vector2.zero, fit);
+                if (!hat.enabled)
+                    return false;
+                var at = hat.rectTransform.anchoredPosition;
+                TiltHat(turned ? new Vector2(-at.x, at.y) : at, lift, turn);
+                return true;
+            }
+
+            // What is on its head leans about its feet as the pet does.
+            private void TiltHat(Vector2 at, float lift, float turn)
+            {
+                var lean = Quaternion.Euler(0, 0, turn);
+                hat.rectTransform.anchoredPosition = (Vector2)(lean * at) + new Vector2(0, lift);
+                hat.rectTransform.localRotation = lean;
             }
 
             private int Dirt => Mathf.Min(WalkPlan.MostMud, Mathf.Min(WalkPlan.LeastMud, (int)(gone / WalkPlan.Length * 3.2)) + splashes);
@@ -504,9 +546,10 @@ namespace BAIby.Presentation
 
             private void Put(WalkSpot spot)
             {
+                // (a wide screen shows more of the path at once, and needs more of them)
                 var thing = things.Find(one => !one.Root.gameObject.activeSelf);
                 if (thing == null)
-                    return;
+                    things.Add(thing = NewThing(things.Count));
                 thing.Spot = spot;
                 thing.Taken = false;
                 thing.Picture.rectTransform.localScale = Vector3.one;
@@ -527,7 +570,6 @@ namespace BAIby.Presentation
                     SetArt(thing.Picture, spot.Thing == WalkThing.Treat ? TreatArt : spot.Thing.ToString());
                 }
 
-                thing.Picture.enabled = true;
                 thing.Root.gameObject.SetActive(true);
             }
 
@@ -721,7 +763,7 @@ namespace BAIby.Presentation
             {
                 walk.gameObject.SetActive(false);
                 portrait = game.PictureOf(game.PetPortrait(state));
-                bath.Show(portrait, WalkPlan.MudAfter(splashes), companion.Name);
+                bath.Show(portrait, WalkPlan.MudAfter(splashes), companion.Name, state.Appearance.IsShiny);
             }
         }
     }

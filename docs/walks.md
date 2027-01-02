@@ -11,7 +11,7 @@ About half a minute of walking and as long as it takes of washing. Nothing can b
 - **Where:** a dog's **Walk** tile (Care), a cat's **Walk** tile (Play). A pet that is poorly says so at once, and so does
   an upset cat; a dog is never too upset, as its walk is what calms it. **Skip** is the plain walk it was before.
 - **Steering:** the pet trots by itself, and goes where the finger is: nearer or further away on the path, and a little ahead or back.
-  "Slide to steer!" shows until somebody does.
+  "Slide to steer!" shows until somebody does. The first finger on the screen steers; a second one does nothing until it has gone.
 - **On the path** (`WalkPlan`, another way round every time):
 
 | | |
@@ -24,7 +24,8 @@ About half a minute of walking and as long as it takes of washing. Nothing can b
 
 - There is always a dry way past the puddles and the stones (checked for hundreds of walks).
 - At the end the points bring play stars, half of them and 20 at most, inside the day's allowance like the arcade's.
-- Hats and crowns stay on. A pet without a walk of its own (the street cats) hops along.
+- Hats and crowns stay on, and a shiny pet keeps its glitter, also in the tub. A pet without a walk of its own (the street cats)
+  hops along.
 
 ## The bath
 
@@ -35,7 +36,9 @@ off and leaves foam, then the shower rinses it away, and the pet sparkles. **Lat
 
 Nothing new in the rules. For a dog the walk is its **Walk**; for a cat it is its playtime (**Wand**). The bath is the day's **Brush**. Both are
 done when the pet is back in its room, so a walk that is broken off never happened.
-For ten minutes afterwards the pet's bubble does not ask for a walk or a wash again, even if its bar was nearly empty before.
+A bath that is done counts, also when Back is pressed during its last sparkles. What is new about the pet meanwhile (it grew up, a
+milestone) waits until the room can say it.
+For ten minutes afterwards that pet's bubble does not ask for a walk or a wash again, even if its bar was nearly empty before.
 
 ## Where it is
 

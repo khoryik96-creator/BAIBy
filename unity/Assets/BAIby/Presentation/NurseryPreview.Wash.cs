@@ -27,6 +27,7 @@ namespace BAIby.Presentation
             private readonly Image room, tubBack, tubFront;
             private readonly RectTransform petRoot;
             private readonly Image pet;
+            private readonly Glitter glitter;
             private readonly Image[] mud = new Image[WalkPlan.MostMud];
             private readonly float[] left = new float[WalkPlan.MostMud];
             private readonly RectTransform foamRoot;
@@ -55,6 +56,7 @@ namespace BAIby.Presentation
             };
 
             public bool IsShown => root.gameObject.activeSelf;
+            public bool IsDone => step == Step.Done;
 
             public WashScreen(NurseryPreview game, Transform parent, Action washed, Action skipped)
             {
@@ -71,6 +73,7 @@ namespace BAIby.Presentation
                 pet.gameObject.AddComponent<Mask>();
                 for (var i = 0; i < mud.Length; i++)
                     mud[i] = ArtAt("Wash Mud " + i, pet.transform, "Mud", Vector2.zero, Vector2.zero, 60);
+                glitter = GlitterRound("Wash Glitter", petRoot);
                 foamRoot = Box("Wash Foam", root, middle, middle, Vector2.zero, Vector2.zero);
                 for (var i = 0; i < MostFoam; i++)
                     foam.Add((ArtAt("Wash Foam " + i, foamRoot, "Foam", Vector2.zero, Vector2.zero, 60), 0));
@@ -105,11 +108,13 @@ namespace BAIby.Presentation
 
             public void Hide() => root.gameObject.SetActive(false);
 
-            public void Show(PetPicture look, int spotsOfMud, string petName)
+            public void Show(PetPicture look, int spotsOfMud, string petName, bool shiny)
             {
                 (picture, spots, name) = (look, spotsOfMud, petName);
+                glitter.Shown = shiny;
                 step = Step.Scrub;
-                clock = doneAt = rubbed = 0;
+                clock = doneAt = rubbed = soundAt = 0;
+                fill.fillAmount = 0;
                 touched = false;
                 for (var i = 0; i < mud.Length; i++)
                 {
@@ -263,7 +268,7 @@ namespace BAIby.Presentation
             {
                 tool.enabled = step != Step.Done;
                 var at = finger;
-                if (!touched)
+                if (!touched && !down)
                 {
                     var swing = Mathf.Sin(clock * 3);
                     at = body + new Vector2(swing * size.x * 0.34f, size.y * (step == Step.Scrub ? 0.32f : 0.75f) + Mathf.Cos(clock * 6) * 8 * unit);
@@ -317,7 +322,10 @@ namespace BAIby.Presentation
                 // (a little over the edges, where a phone's screen is not for buttons)
                 var cover = Mathf.Max((width + 4) / RoomWide, (height + 120) / RoomHigh);
                 room.rectTransform.sizeDelta = new Vector2(RoomWide, RoomHigh) * cover;
-                var foot = height / 2 - RoomHigh * cover / 2 + (MatAt + 4) * cover;
+                // A wide screen shows less of the room's height: its mat, and the tub on it, stay in sight.
+                var middle = height / 2 - RoomHigh * cover / 2 + (MatAt + 4) * cover;
+                var foot = Mathf.Max(middle, 40 * unit);
+                room.rectTransform.anchoredPosition = new Vector2(0, foot - middle);
                 var tub = 300 * unit / TubWide;
                 foreach (var part in new[] { tubBack, tubFront })
                 {
@@ -331,6 +339,9 @@ namespace BAIby.Presentation
                 var hop = step == Step.Done ? Mathf.Abs(Mathf.Sin((clock - doneAt) * 6)) * 12 * Mathf.Clamp01(1.6f - clock + doneAt) * unit : 0;
                 petRoot.anchoredPosition = body + new Vector2(0, hop);
                 picture.Stand(pet, Vector2.zero, 250 * unit, most);
+                var shine = (RectTransform)glitter.transform;
+                shine.sizeDelta = size;
+                shine.anchoredPosition = new Vector2(0, size.y / 2);
                 var breath = 1 + 0.008f * Mathf.Sin(clock * 2.4f);
                 pet.rectTransform.localScale = new Vector3(2 - breath, breath, 1);
                 for (var i = 0; i < mud.Length; i++)

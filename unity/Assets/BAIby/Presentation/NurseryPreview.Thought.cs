@@ -278,7 +278,7 @@ namespace BAIby.Presentation
             for (var i = 0; i < petNeedTiles.Count; i++)
             {
                 var reading = state.Meter(species.Meters[i].Meter);
-                if (reading >= level || reading >= LowNeed && JustHad(species.Meters[i].Meter))
+                if (reading >= level || JustHad(species.Meters[i].Meter))
                     continue;
                 level = reading;
                 lowest = i;
