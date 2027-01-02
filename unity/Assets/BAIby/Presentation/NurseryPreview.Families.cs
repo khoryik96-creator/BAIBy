@@ -563,10 +563,7 @@ namespace BAIby.Presentation
                 var picture = companion?.PetState == null ? default : game.PictureOf(game.CompanionPortrait(companion));
                 parent.Nobody.enabled = picture.Sprite == null;
                 picture.Stand(parent.Pet, Vector2.zero, 214, 236);
-                if (picture.Sprite != null && game.WearsCrown(slot))
-                    game.CrownOn(parent.Crown, picture, Vector2.zero, picture.Fit(214, 236));
-                else
-                    parent.Crown.enabled = false;
+                game.HeadOn(parent.Crown, picture, game.HatOf(companion), companion != null && game.WearsCrown(slot), Vector2.zero, picture.Fit(214, 236));
                 // They look at each other.
                 var turned = picture.Sprite != null && picture.LooksRight != parent.Side < 0 && Mathf.Abs(picture.Head - 0.5f) > 0.08f;
                 parent.Root.localScale = new Vector3(turned ? -1 : 1, 1, 1);

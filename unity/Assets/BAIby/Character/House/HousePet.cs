@@ -115,6 +115,12 @@ namespace BAIby.Character
         public float Lift { get; private set; }
         public float Tilt { get; private set; }
         public float Alpha { get; private set; } = 1;
+        // Where the top of its head is in the picture, in the picture's pixels from Pivot, for what it has on its head; null where
+        // the head isn't seen. HeadScale is the width of its portrait in the same pixels (PetHats.WidthOf is a share of it).
+        public Vector2? Head { get; private set; }
+        public float HeadScale { get; private set; }
+        // Whether the picture is one of its portraits: its head is where the portrait has it.
+        public bool IsPortrait { get; private set; }
 
         // About how large it is on the plan, for its shadow, a tap and what floats over it.
         public float Tall { get; private set; } = 140;
@@ -288,6 +294,9 @@ namespace BAIby.Character
                 return;
             var unit = Unit;
             Pivot = new Vector2(Picture.pivot.x / Picture.rect.width, Picture.pivot.y / Picture.rect.height);
+            IsPortrait = false;
+            Head = CrownSpots.Of(entry, frame) * CatWalk.PixelsPerUnit;
+            HeadScale = awake == null ? 0 : seat / Mathf.Max(1, awake.rect.height * awakeBox.height) * awake.rect.width;
             Scale = new Vector2(FacesLeft ? -unit : unit, unit * height);
             Tall = Picture.rect.height * unit;
             Long = Picture.rect.width * unit;
@@ -344,6 +353,8 @@ namespace BAIby.Character
             var unit = Unit * seat / Mathf.Max(1, measure);
             var box = asleep ? restBox : awakeBox;
             Pivot = new Vector2(box.center.x, box.yMin);
+            IsPortrait = true;
+            HeadScale = Picture.rect.width;
             Scale = new Vector2(FacesLeft ? -unit : unit, unit * (asleep ? 1 + .012f * Mathf.Sin(now * 2.2f) : 1));
             Tall = Picture.rect.height * box.height * unit;
             Long = Picture.rect.width * box.width * unit;

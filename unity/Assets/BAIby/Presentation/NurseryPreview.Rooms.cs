@@ -33,7 +33,7 @@ namespace BAIby.Presentation
             moreRooms = new MoreRoomsPanel(Tray("More Rooms Panel", false, 420), ShowHome, ToggleTestRooms);
             settings = new SettingsPanel(Tray("Household Settings Panel", false, SettingsPanel.Height), ShowHome, RestorePurchases,
                 ShowPremium, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel,
-                ToggleTeenCrush, ToggleSound);
+                ToggleTeenCrush, ToggleSound, () => AskGoodbye(homeSlot));
             helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, HelpersPanel.Height), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
             BuildGoalsPanel();
@@ -177,7 +177,7 @@ namespace BAIby.Presentation
                     moreRooms.Show(playtest, household);
                     break;
                 case HouseholdView.Settings:
-                    settings.Show(household, PlaytestOn, playtest, SoundOff);
+                    settings.Show(household, PlaytestOn, playtest, SoundOff, LeavingName);
                     break;
                 case HouseholdView.Helpers:
                     helpersPanel.Show(household, playtest, storeFront.SellsProducts, HelperCopyFor(household.Active?.Name));
@@ -210,7 +210,7 @@ namespace BAIby.Presentation
 
             view = HouseholdView.Settings;
             ApplyHouseholdView();
-            settings.Show(household, PlaytestOn, playtest, SoundOff);
+            settings.Show(household, PlaytestOn, playtest, SoundOff, LeavingName);
             settings.Close.Select();
         }
 
@@ -258,7 +258,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            settings.Show(household, PlaytestOn, playtest, SoundOff);
+            settings.Show(household, PlaytestOn, playtest, SoundOff, LeavingName);
             settings.Feedback.text = on
                 ? "Developer mode is on: every room, breed and premium item is open."
                 : household.HasResting
@@ -283,7 +283,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            settings.Show(household, PlaytestOn, playtest, SoundOff);
+            settings.Show(household, PlaytestOn, playtest, SoundOff, LeavingName);
             settings.Feedback.text = on
                 ? "Children can type a few words in Talk time. The words stay on this device and are never saved."
                 : "Talk time uses the feeling chips only.";
@@ -452,13 +452,15 @@ namespace BAIby.Presentation
             private readonly ListRow developer;
             private readonly Button[] tiles;
             private readonly Button restore;
+            // For whoever is on Home.
+            private readonly Button goodbye;
 
             public GameObject Root { get; }
             public Button Close { get; }
             public Text Feedback { get; }
 
             public SettingsPanel(RectTransform content, Action close, Action restore, Action moreRooms, Action toggleDeveloper,
-                Action helpers, Action toggleTyping, Action looks, Action reminders, Action toggleCrush, Action toggleSound)
+                Action helpers, Action toggleTyping, Action looks, Action reminders, Action toggleCrush, Action toggleSound, Action goodbye)
             {
                 this.content = content;
                 Root = content.parent.gameObject;
@@ -486,13 +488,16 @@ namespace BAIby.Presentation
                 this.restore = ActionButton("Restore purchases", content, 0, 1, 0, 0, restore, Color.clear, Secondary);
                 SetRole(this.restore.GetComponentInChildren<Text>(), TextRole.Strong);
                 FitText(this.restore.GetComponentInChildren<Text>(), 20, 26);
+                this.goodbye = ActionButton("Say goodbye", content, 0, 1, 0, 0, goodbye, Color.clear, Secondary);
+                SetRole(this.goodbye.GetComponentInChildren<Text>(), TextRole.Strong);
+                FitText(this.goodbye.GetComponentInChildren<Text>(), 20, 26);
                 Feedback = SheetNote("Settings Feedback", content, 0, 60);
                 Root.SetActive(false);
             }
 
             public void ShowSound(bool off) => sound.SetSwitch(!off);
 
-            public void Show(HouseholdSession household, bool playtestOn, IPlaytestUnlocks playtest, bool soundOff)
+            public void Show(HouseholdSession household, bool playtestOn, IPlaytestUnlocks playtest, bool soundOff, string leaving)
             {
                 ShowSound(soundOff);
                 // The look packs are mostly for babies.
@@ -521,7 +526,15 @@ namespace BAIby.Presentation
                     top += ListRow.Step;
                 }
 
-                PlaceFromTop((RectTransform)restore.transform, 0, 1, top + 2, top + 78, 3, 3);
+                goodbye.gameObject.SetActive(leaving != null);
+                PlaceFromTop((RectTransform)restore.transform, 0, leaving != null ? 0.5f : 1, top + 2, top + 78, 3, 3);
+                if (leaving != null)
+                {
+                    goodbye.name = "Say goodbye to " + leaving;
+                    goodbye.GetComponentInChildren<Text>().text = goodbye.name;
+                    PlaceFromTop((RectTransform)goodbye.transform, 0.5f, 1, top + 2, top + 78, 3, 3);
+                }
+
                 PlaceFromTop(Feedback.rectTransform, 0, 1, top + 88, top + 148, 4, 4);
                 SetSheetHeight(content, top + 148);
                 Feedback.text = string.Empty;

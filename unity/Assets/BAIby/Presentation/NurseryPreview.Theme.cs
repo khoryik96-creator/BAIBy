@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BAIby.Character;
+using BAIby.Simulation.Pets;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -30,6 +31,9 @@ namespace BAIby.Presentation
         // Royal pellets alone: a purple ground in a gold line (RoyalCard).
         private static readonly Color Royal = Hex(0xB79DF6);
         private static readonly Color RoyalGold = Hex(0xE3A021);
+        // Special pellets alone: a sea-blue ground in a deep blue line.
+        private static readonly Color Ocean = Hex(0xA6DBF7);
+        private static readonly Color OceanDeep = Hex(0x3F8EC9);
         // The same families as soft grounds, and the green and the red dark enough to read as text.
         private static readonly Color FernSoft = Hex(0xDFF3D6);
         private static readonly Color FernDeep = Hex(0x35692C);
@@ -90,6 +94,25 @@ namespace BAIby.Presentation
             card.color = Royal;
             Sticker(card, 3.5f, lip);
             card.GetComponent<StickerShape>().Set(Px(3.5f), Px(lip), RoyalGold);
+        }
+
+        // The same for the special pellets, in sea blue.
+        private static void SpecialCard(Image card, float lip)
+        {
+            card.color = Ocean;
+            Sticker(card, 3, lip);
+            card.GetComponent<StickerShape>().Set(Px(3), Px(lip), OceanDeep);
+        }
+
+        // The look of a food: royal, special or the ordinary paper card.
+        private static void PelletCard(Image card, PetFood food, float lip)
+        {
+            if (food == PetFood.Royal)
+                RoyalCard(card, lip);
+            else if (food == PetFood.Special)
+                SpecialCard(card, lip);
+            else
+                Sticker(card, 3, lip);
         }
 
         // An outline with no lip, for chips, badges, bars and pictures.

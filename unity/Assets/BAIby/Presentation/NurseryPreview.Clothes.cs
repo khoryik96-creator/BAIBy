@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using BAIby.Application;
+using BAIby.Character;
 using BAIby.Simulation;
 using BAIby.Simulation.Pets;
 using UnityEngine;
@@ -10,9 +11,9 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Style → Clothes in a pet's room: what the pet can wear, each as a picture of this very pet wearing it, the colours it
-    // comes in, and the pet's coat. A tap puts it on and saves it; a piece or colour from a pack the household doesn't have
-    // carries a crown and is only tried on. Nothing here opens a shop or names a price.
+    // Style → Dress up in a pet's room, one thing at a time: hats, what it wears round its neck with the colours that comes in, and
+    // its coat. A tap puts it on and saves it; a thing from a pack the household doesn't have carries a crown and is only tried
+    // on, and a button leads to the grown-ups' shop behind the grown-up's number. Nothing here names a price.
     public sealed partial class NurseryPreview
     {
         private Button petClothesButton;
@@ -20,26 +21,26 @@ namespace BAIby.Presentation
         // A piece or colour being tried on (decorPreview): not saved, and off again when the sheet closes.
         private PetAppearance petWearDraft;
 
-        // Hamsters and fish have one thing each; a street cat has nothing drawn for it yet, but the presents from trips fit it.
         private void OpenClothes()
         {
-            var pet = FindCompanion(petSlot)?.PetState;
-            if (pet == null)
+            if (FindCompanion(petSlot)?.PetState == null)
                 return;
-            if (StreetCats.HasWear(pet.Breed))
-            {
-                ShowPetPanel(PetPanel.Clothes);
-                // What it has on shows only from the front.
-                petStage.FaceYou();
-            }
-            else if (TripTileShown)
-                ShowTopHint($"No clothes for {pet.Name} yet, but trip presents fit!", "Present", 6, OpenPresents);
-            else
-                ShowTopHint($"Nothing is drawn for {pet.Name} to wear yet.", "Collar", 5);
+            clothesPanel.Fresh();
+            ShowPetPanel(PetPanel.Clothes);
+            // What it has round its neck shows only from the front.
+            petStage.FaceYou();
         }
 
-        // On the tile and over the sheet: a fish's castle is no clothes.
-        private static string ClothesTitle(Species species) => species == Species.Fish ? "Castle" : "Clothes";
+        private static string ClothesTitle(Species species) => "Dress up";
+
+        private void ChooseHat(PetHat hat) => TryOn(look => look.WithHat(hat));
+
+        // The pack of what is being tried on.
+        private void OpenShopForWear()
+        {
+            premiumPanel.Aim(ShopShelf.Looks, null);
+            OpenShop();
+        }
 
         private void ShowClothes(PetState pet)
         {
@@ -59,7 +60,7 @@ namespace BAIby.Presentation
                 return;
 
             var next = change(petWearDraft ?? pet.Appearance);
-            var locked = CosmeticCatalog.LockedPack(next, Owned);
+            var locked = CosmeticCatalog.LockedChange(pet.Appearance, next, Owned);
             if (locked == null && !SaveLook(next))
                 return;
 
@@ -67,8 +68,34 @@ namespace BAIby.Presentation
             decorPreview = locked != null;
             petStage.Show(locked != null ? next : ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
             petStage.FaceYou();
-            clothesPanel.Show(next);
-            clothesPanel.Feedback.text = locked == null ? string.Empty : CosmeticCatalog.LockedLine(locked);
+            clothesPanel.Offer(locked?.Title, next);
+        }
+
+        // What was only tried on comes off.
+        private void EndTryOn()
+        {
+            if (!decorPreview)
+                return;
+            decorPreview = false;
+            if (FindCompanion(petSlot)?.PetState is PetState pet)
+                petStage.Show(ShownPet(pet.Appearance), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
+        }
+
+        private static string HatName(PetHat hat)
+        {
+            switch (hat)
+            {
+                case PetHat.PartyHat: return "Party hat";
+                case PetHat.TopHat: return "Top hat";
+                case PetHat.Propeller: return "Propeller";
+                case PetHat.StarBand: return "Star band";
+                case PetHat.FlowerCrown: return "Flowers";
+                case PetHat.StrawHat: return "Straw hat";
+                case PetHat.Strawberry: return "Strawberry";
+                case PetHat.SantaHat: return "Santa hat";
+                case PetHat.WizardHat: return "Wizard";
+                default: return hat.ToString();
+            }
         }
 
         private bool SaveLook(PetAppearance next)
@@ -114,7 +141,6 @@ namespace BAIby.Presentation
             petStage.Show(ShownPet(next), household.PetCatalog, pet.Stage, IsSleepy(pet) || IsPoorly(pet), FurOf(petSlot));
             petStage.FaceYou();
             clothesPanel.Show(next);
-            clothesPanel.Feedback.text = string.Empty;
             if (next.IsShiny && !pet.Appearance.IsShiny)
                 ShowTopHint("Shiny! A friend at the garden gate brought the glitter.", "Twinkle", 4);
             else if (Drops.IsPaletteCoat(next.Coat))
@@ -147,7 +173,10 @@ namespace BAIby.Presentation
         // Cards of the pet in each piece, a row of colours under them, and its coat.
         private sealed class ClothesPanel
         {
-            private const float CardsTop = 112, CardHeight = 90 * PxUnits, ColoursTop = CardsTop + CardHeight + 24;
+            private const float TabsTop = 96, TabsHeight = 76;
+            private const float CardsTop = TabsTop + TabsHeight + 32, CardHeight = 90 * PxUnits, ColoursTop = CardsTop + CardHeight + 24;
+            private const float HatSize = 142, HatStep = HatSize + 20;
+            private const float NoteHeight = 52, ShopHeight = 84;
             private const float DotHeight = 46 * PxUnits, CoatHeight = 48 * PxUnits, Across = 10 * PxUnits;
             // More colours than this take two rows.
             private const int DotsInRow = 8;
@@ -160,6 +189,13 @@ namespace BAIby.Presentation
             private readonly Button coat;
             private readonly Image coatFace;
             private readonly Glitter glitter;
+            private readonly Segments tabs;
+            private readonly Strip hats;
+            private readonly List<HatTile> hatTiles = new List<HatTile>();
+            private readonly Button shop;
+            private int tab;
+            private string pack;
+            private bool opened;
             // The pictures being drawn, and the pet they are of.
             private Coroutine drawing;
             private (Species, PetBreed)? drawn;
@@ -174,6 +210,19 @@ namespace BAIby.Presentation
                 content = game.Tray("Clothes Panel", false, 500);
                 Root = content.parent.gameObject;
                 (heading, Close) = SheetTitle("Clothes Heading", content, "Clothes", "Close clothes", () => game.ShowPetPanel(PetPanel.Care));
+                var tabRow = Box("Clothes Tabs", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(tabRow, 0, 1, TabsTop, TabsTop + TabsHeight);
+                tabs = new Segments(tabRow, new[] { ("Clothes hats", "Hats"), ("Clothes neck", "Neck"), ("Clothes coat", "Coat") }, next =>
+                {
+                    tab = next;
+                    pack = null;
+                    // What was only tried on comes off again.
+                    game.ShowClothes(game.FindCompanion(game.petSlot).PetState);
+                    game.EndTryOn();
+                }, 29);
+                hats = new Strip("Pet hats", content, CardsTop, CardsTop + 2 * HatStep - 20);
+                foreach (PetHat hat in Enum.GetValues(typeof(PetHat)))
+                    hatTiles.Add(new HatTile(hat, hats.Cards, () => game.ChooseHat(hat)));
                 foreach (var wear in PetWearOrder)
                     pieces.Add(new Piece(wear, content, () => game.ChooseWear(wear)));
                 foreach (var colour in AllAccents())
@@ -191,6 +240,10 @@ namespace BAIby.Presentation
                 glitter = coatFace.gameObject.AddComponent<Glitter>();
                 IconAt("Swap", coat.transform, "Swap", Ink, new Vector2(1, 0.5f), new Vector2(-Px(28), 0), Px(22));
                 Feedback = SheetNote("Clothes Feedback", content, 0, 60);
+                Feedback.alignment = TextAnchor.MiddleCenter;
+                shop = ActionButton("Get the pack", content, 0, 1, 0, 0, game.OpenShopForWear, Paper, Ink);
+                shop.GetComponentInChildren<Text>().text = "Get the pack";
+                WithIcon(shop, "Lock");
                 Root.SetActive(false);
             }
 
@@ -204,10 +257,62 @@ namespace BAIby.Presentation
                     return;
 
                 heading.text = ClothesTitle(look.Species);
+                tabs.Show(tab);
                 var species = game.household.PetCatalog.Get(look.Species);
-                var offered = pieces.Where(piece => species.Offers(piece.Wear)).ToList();
+                hats.Cards.parent.parent.gameObject.SetActive(tab == 0);
+                var offered = pieces.Where(piece => tab == 1 && species.Offers(piece.Wear) && (piece.Wear == PetAccessory.None || StreetCats.HasWear(look.Breed))).ToList();
                 foreach (var piece in pieces)
                     piece.Button.gameObject.SetActive(offered.Contains(piece));
+                // The castle comes as it is.
+                var colours = look.Species == Species.Fish || offered.Count < 2 ? new Outfit[0] : game.AccentChoices();
+                var open = dots.Where(dot => Array.IndexOf(colours, dot.Colour) >= 0).ToList();
+                foreach (var dot in dots)
+                    dot.Button.gameObject.SetActive(open.Contains(dot));
+                coat.gameObject.SetActive(tab == 2);
+                var bottom = tab == 0 ? ShowHats(look) : tab == 1 ? ShowNeck(look, offered, open) : ShowCoat(look);
+                shop.gameObject.SetActive(pack != null);
+                Feedback.text = pack != null ? "Part of the " + pack + " pack" : tab == 1 && offered.Count < 2 ? "Presents from trips fit here." : string.Empty;
+                var note = Feedback.text.Length > 0;
+                if (note)
+                    PlaceFromTop(Feedback.rectTransform, 0, 1, bottom + 6, bottom + NoteHeight, 4, 4);
+                bottom += note ? NoteHeight : 0;
+                if (pack != null)
+                    PlaceFromTop((RectTransform)shop.transform, 0.14f, 0.86f, bottom + 4, bottom + 4 + ShopHeight);
+                SetSheetHeight(content, bottom + (pack != null ? ShopHeight + 22 : 16));
+                Draw(look, offered);
+            }
+
+            // The pack something tried on is from; null when everything it has on is the household's.
+            public void Offer(string title, PetAppearance look)
+            {
+                pack = title;
+                Show(look);
+            }
+
+            public void Fresh() => (tab, pack, opened) = (0, null, true);
+
+            // The household's own hats first, then those of the packs, in two rows that slide.
+            private float ShowHats(PetAppearance look)
+            {
+                var crowned = game.household.HasCrown(game.petSlot);
+                bool Locked(HatTile tile) => tile.Hat != PetHat.None && !game.Owned.IsCosmeticUnlocked(CosmeticCatalog.HatId(tile.Hat));
+                var order = hatTiles.OrderBy(tile => tile.Hat != PetHat.None).ThenBy(Locked).ToList();
+                var columns = (order.Count + 1) / 2;
+                for (var i = 0; i < order.Count; i++)
+                {
+                    int column = i / 2, row = i % 2;
+                    PlaceFromTop((RectTransform)order[i].Button.transform, 0, 0, row * HatStep, row * HatStep + HatSize, column * HatStep, -column * HatStep - HatSize);
+                    order[i].Show(look.Hat == order[i].Hat, Locked(order[i]), crowned);
+                }
+
+                // (from the first one each time the sheet opens)
+                hats.SetWidth(columns * HatStep - 20, opened);
+                opened = false;
+                return CardsTop + 2 * HatStep - 20 + 26;
+            }
+
+            private float ShowNeck(PetAppearance look, List<Piece> offered, List<Dot> open)
+            {
                 for (var i = 0; i < offered.Count; i++)
                 {
                     var piece = offered[i];
@@ -217,11 +322,6 @@ namespace BAIby.Presentation
                             !game.Owned.IsCosmeticUnlocked(CosmeticCatalog.PetWearId(look.Species, piece.Wear)));
                 }
 
-                // The castle comes as it is.
-                var colours = look.Species == Species.Fish ? new Outfit[0] : game.AccentChoices();
-                var open = dots.Where(dot => Array.IndexOf(colours, dot.Colour) >= 0).ToList();
-                foreach (var dot in dots)
-                    dot.Button.gameObject.SetActive(open.Contains(dot));
                 var columns = Math.Max(1, open.Count > DotsInRow ? (open.Count + 1) / 2 : open.Count);
                 for (var i = 0; i < open.Count; i++)
                 {
@@ -231,15 +331,20 @@ namespace BAIby.Presentation
                     open[i].Show(look.AccessoryAccent == open[i].Colour, !CosmeticCatalog.IsPetAccentUnlocked(game.Owned, open[i].Colour));
                 }
 
-                var top = ColoursTop + (open.Count == 0 ? 0 : (open.Count + columns - 1) / columns * (DotHeight + 6) + 14);
-                PlaceFromTop((RectTransform)coat.transform, 0, 1, top, top + CoatHeight, 3, 3);
+                return ColoursTop + (open.Count == 0 ? 0 : (open.Count + columns - 1) / columns * (DotHeight + 6) + 6);
+            }
+
+            private float ShowCoat(PetAppearance look)
+            {
+                PlaceFromTop((RectTransform)coat.transform, 0, 1, CardsTop, CardsTop + CoatHeight, 3, 3);
                 var coatName = CoatName(look.Breed, look.Coat);
                 glitter.Shown = look.IsShiny;
                 coat.GetComponentInChildren<Text>().text = look.IsShiny ? coatName + ", shiny" : Drops.IsPaletteCoat(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
-                top += CoatHeight + 8;
-                PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 70, 4, 4);
-                SetSheetHeight(content, top + 70);
+                return CardsTop + CoatHeight + 22;
+            }
 
+            private void Draw(PetAppearance look, List<Piece> offered)
+            {
                 // Another pet's pictures don't stay while this one's are drawn; the same pet's do, in its last coat.
                 if (drawn != (look.Species, look.Breed))
                 {
@@ -251,7 +356,7 @@ namespace BAIby.Presentation
                 drawn = (look.Species, look.Breed);
                 if (drawing != null)
                     game.StopCoroutine(drawing);
-                drawing = game.StartCoroutine(DrawPictures(look, offered));
+                drawing = tab == 0 ? null : game.StartCoroutine(DrawPictures(look, offered));
             }
 
             // The coat's picture, then one of each thing to wear. Those made before show at once; a new one takes a frame of
@@ -293,6 +398,40 @@ namespace BAIby.Presentation
                 var column = index + (columns - count) / 2f;
                 var step = (Across - 6) / columns;
                 PlaceFromTop(rect, column / columns, (column + 1) / columns, top, top + height, 3 + column * step, 3 + (columns - 1 - column) * step);
+            }
+
+            // A hat's picture and name; the first is no hat, or the crown a pet has earned.
+            private sealed class HatTile
+            {
+                private readonly Image picture;
+                private readonly GameObject crown;
+                private readonly Text name;
+
+                public PetHat Hat { get; }
+                public Button Button { get; }
+
+                public HatTile(PetHat hat, Transform parent, Action choose)
+                {
+                    Hat = hat;
+                    Button = ActionButton("Pet hat " + hat, parent, 0, 1, 0, 0, choose, Paper, Ink);
+                    SoftShapes.Radius(Button.image, Px(18));
+                    picture = ArtAt(Button.name + " Picture", Button.transform, PetHats.ArtOf(hat), new Vector2(0.5f, 1), new Vector2(0, -54), 92);
+                    name = Button.GetComponentInChildren<Text>();
+                    name.text = HatName(hat);
+                    FitText(name, 18, 24);
+                    PlaceFromTop(name.rectTransform, 0, 1, HatSize - 40, HatSize - 6, 6, 6);
+                    crown = CrownMark(Button.name + " Special", Button.transform, Button.name + " Special Label");
+                }
+
+                public void Show(bool on, bool locked, bool crowned)
+                {
+                    Button.image.color = on ? Honey : Paper;
+                    crown.SetActive(locked);
+                    if (Hat != PetHat.None)
+                        return;
+                    name.text = crowned ? "Its crown" : "No hat";
+                    picture.color = new Color(1, 1, 1, crowned ? 1 : 0.25f);
+                }
             }
 
             private sealed class Piece

@@ -332,7 +332,9 @@ namespace BAIby.Presentation
             foreach (var meter in petMeters)
                 meter.Root.gameObject.SetActive(view == HouseholdView.PetRoom);
 
-            var active = household?.Active;
+            // Behind the pages stands whoever is on Home, and behind a sheet over a room the one whose room it is.
+            var active = !PageShown(HouseholdView.Nursery) && view != HouseholdView.PetRoom && HomeCompanion is HouseholdCompanion atHome &&
+                (atHome.PetState != null || atHome == household.Active) ? atHome : household?.Active;
             // The certificate always shows the pet it is for: the draft while it is signed, then the adopted pet (never the
             // household's active pet, which may be another one).
             var petInRoom = view == HouseholdView.PetRoom || view == HouseholdView.PetAdoption || view == HouseholdView.Rescue ||
@@ -352,9 +354,9 @@ namespace BAIby.Presentation
             petStage.SetOut(view == HouseholdView.PetRoom ? PetIsOut(petSlot) : !petInRoom && active != null && PetIsOut(active.Slot));
             if (petBehindHome && !petInRoom)
             {
-                petStage.Show(ShownPet(active.PetState.Appearance), household.PetCatalog, active.PetState.Stage, IsSleepy(active.PetState),
-                    FurOf(active.Slot));
-                petStage.SetCrown(WearsCrown(active.Slot));
+                StageHomePet(active);
+                if (PageShown(HouseholdView.Home))
+                    ApplyPetRoomTheme();
             }
 
             if (view == HouseholdView.Certificate)

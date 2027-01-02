@@ -21,8 +21,9 @@ namespace BAIby.Application
         public const string HelperRest = "helper.rest";
         public const string HelperSet = "helper.set";
 
-        // A bag of royal pellets for cats and dogs (Pantry). It is used up, so it is never owned: no entitlement, no Restore.
+        // Bags of pellets for cats and dogs (Pantry). They are used up, so they are never owned: no entitlement, no Restore.
         public const string RoyalPellets = "food.royal-pellets";
+        public const string SpecialPellets = "food.special-pellets";
 
         // Showtime trick packs (Rescue & Raise): six more tricks for every dog, or every cat.
         public const string DogShowtime = BAIby.Simulation.Pets.PetProfile.DogShowtime;

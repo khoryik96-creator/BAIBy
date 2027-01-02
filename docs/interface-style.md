@@ -130,11 +130,15 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **One place for each thing.** A screen says something once: in the words, on the tile, in a bubble or on a chip, never in two
   of them. What is about later (the crown, gifts, rooms) has a page or a sheet of its own, and shows on the main screens only
   while something waits there.
-- **Home** (`HomePanel`) in this order: the home's title with its fame as a plain line under it; the family in their rooms,
-  each with a name, a dot and a word; one row of **corners** (`HomeCorners`: the Big House, Hearts, Gate, Show, Family), each a picture, a name
-  and one word; today's goals as one line of three pictures; a free room. A home of four fits one phone screen. A corner turns
-  yellow, with a dot, only while something waits there, and its tap goes straight to that. Over the family stand only a baby
-  that waits to be met, and a pet that is out. "Every room is taken" and **Say goodbye** are quiet lines at the foot.
+- **Home** (`HomePanel`, `NurseryPreview.HomePage`) is one of the family at a time, large and alive in its own room, down to the
+  edge of the screen. Under it one tag says its name and how it is ("Fern · Hungry"); a tap on the pet or the tag opens its room,
+  and a swipe, an arrow or a face brings the next. Over the menu is one row of round **faces**: first the **house**, the way to the big room with everyone in
+  it (with a lock while there is no Big House: a tap leads through the grown-ups' check to it), then the family, the chosen one
+  ringed in Honey, with a dot for who needs something, a Moon for a resting one and a suitcase for one on a trip, and **+** to adopt.
+- **The side of Home** (`HomeCorners`) has up to four round pictures: Hearts, Gate, Show and Family. They say nothing until something
+  waits there; then one is yellow with a word ("Full", "3", "+3"), and its tap goes straight to that. At the top are the home's fame, the stars
+  and the grown-ups' lock. Only a baby that waits to be met has a card on the page.
+- **Say goodbye** is in the grown-ups' settings, for whoever is on Home, and the **Keepsakes** are at the end of the Fame page.
 - **Main menu:** Home, Journey, Wish and Shop on a bar at the bottom of those pages. A pink dot marks a badge to claim, a
   room to build or a free wish. A sheet opened from a page lies over it, so closing it leads back there.
 - **A room** fills the screen, with one sheet at the bottom. At the top: the house (Home), the name plate (name, day and
@@ -144,7 +148,7 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **Room tabs** (`NurseryPreview.Tabs`): the care sheet shows one tab at a time; the yellow tab says which. **Care**
   has the tile for each need (meals, soothing, rest, washing, grooming, trims, the doctor or vet), **Play** toys, games,
   walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits
-  (a pet's Clothes), the room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
+  (a pet's Dress up), the room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
   Going Home opens the next room on Care.
   A pet's verbs split between Care and Play (petting, wand, walks, fetch, the wheel, holding, following a finger and floor
   time are Play), but the best way to fill a need is always on Care.
@@ -162,16 +166,16 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   small Ink dot on the bar (`NeedMeter.SetFloor`).
 - **The sheet's first row** is what just happened, in two lines at most: whole sentences first, then "…", and a tap shows
   the rest. The other companion's face stands at its right, and once today's goals have opened a room of the dream home a yellow
-  "Build it!" beside it. The goals themselves are on Home and behind the stars.
+  "Build it!" beside it. The goals themselves are behind the stars.
 - **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill on its top edge: Paper with a
   countdown or "2 left", Fern with **Now**, Berry with **Late**, Mist when used up until midnight. The next present shows
   as its picture and "1h 15m" under the stars.
 - **Paw Power** (`NurseryPreview.PawPower`): a pet's number on the right end of its name plate, with a berry dot when a level
   can be paid for. Its sheet has the number at 104 units, the three gifts as ten
   steps each (Azure, Honey for a full ten), **Level up** in Fern with its price in hearts, and the way to the crown.
-- **The heart jar** (`NurseryPreview.HeartJar`): the first corner of Home, and a full Blush screen under turning rays when
+- **The heart jar** (`NurseryPreview.HeartJar`): the first picture at the side of Home, and a full Blush screen under turning rays when
   the game opens after four hours or more.
-- **The garden gate** (`NurseryPreview.GardenGate`): the second corner of Home. Its page has the drawn garden on top of the friends book. Visitors stand in it as shadows (their
+- **The garden gate** (`NurseryPreview.GardenGate`): the second. Its page has the drawn garden on top of the friends book. Visitors stand in it as shadows (their
   own picture under one dark tint) with a bobbing "?", a Wish pet in a pulsing glow of its tier's colour and a shiny one with
   twinkles. Meeting one fills the screen like the hearts do: Sky while it is a shadow, then Butter for a shiny one, the
   tier's tint for a Wish pet and soft green for the rest. The **friends book** is four across, shadows without a name until met.

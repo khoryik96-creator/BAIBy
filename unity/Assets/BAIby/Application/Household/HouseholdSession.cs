@@ -1995,6 +1995,7 @@ namespace BAIby.Application
             SettleHearts();
             if (companion.PetState != null)
                 crowns = crowns.With(companion.Slot, PetCrown.New);
+            pantry = pantry.Without(companion.Slot);
             if (gifts.HasValue)
                 hearts = hearts.WithGifts(companion.Slot, gifts.Value);
             settle?.Invoke();
@@ -2350,7 +2351,7 @@ namespace BAIby.Application
             if (companion.PetSession != null)
             {
                 var grown = companion.PetSession.Refresh();
-                return AddPetCelebrations(companion.Slot, companion.PetSession.Reached, grown);
+                return AddPetCelebrations(companion.Slot, companion.PetSession.Reached, grown) | NoteFeeder(companion);
             }
 
             return companion.Session != null &&
@@ -2929,6 +2930,12 @@ namespace BAIby.Application
             {
                 if (!companions.Exists(c => c.Slot == slot))
                     crowns = crowns.Without(slot, now().UtcTicks);
+            }
+
+            foreach (var slot in pantry.Foods.Keys.ToList())
+            {
+                if (!companions.Exists(c => c.Slot == slot))
+                    pantry = pantry.Without(slot);
             }
 
             if (!pantry.IsEmpty)

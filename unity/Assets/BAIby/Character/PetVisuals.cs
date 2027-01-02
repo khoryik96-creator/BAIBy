@@ -726,6 +726,7 @@ namespace BAIby.Character
             if (appearance == null || catalog == null)
                 return;
 
+            crown?.Put(appearance.Hat);
             var next = Look.Of(appearance, catalog, stage, fur);
             if (habitatFor != next.Species)
                 ShowHabitat(next.Species);
@@ -783,10 +784,18 @@ namespace BAIby.Character
             wokenUntil = 0;
         }
 
-        // How wide the crown is beside the width of the whole picture, for a crown on a portrait.
-        public const float CrownShare = CrownOnHead.Width;
-        // How far its middle is above the head, as a share of its own size.
-        public const float CrownRise = CrownOnHead.Above;
+        // Puts it in the middle of the floor, sitting: another page shows it next, closer up.
+        public void ToMiddle()
+        {
+            if (look == null)
+                return;
+            EndRoutine();
+            idleMove = IdleMove.None;
+            roamX = roamFrom = roamTo = 0;
+            side = 0;
+            if (catWalk != null)
+                HideSideView();
+        }
 
         // Whether it wears the crown it has earned; a `fresh` one comes down onto its head.
         public void SetCrown(bool worn, bool fresh = false) => crown?.Wear(worn, fresh, Time.unscaledTime);
@@ -2287,6 +2296,14 @@ namespace BAIby.Character
                 stepClock = now - idleStarted;
             }
 
+            // Most are longer lying down than sitting up: as it lies down it shifts over, so that all of it stays on screen.
+            if (restBlend > 0 && restSprite != null && !swims && !penned && visibleWidth > 0)
+            {
+                float half = restSprite.bounds.size.x * pixelScale * (float)RuntimeScale() * .5f / visibleWidth;
+                float reach = Mathf.Lerp(.5f, Mathf.Max(0, .5f - half), resting);
+                roamX = Mathf.Clamp(roamX, -HomeShare - reach, -HomeShare + reach);
+            }
+
             if (moving > 0)
             {
                 float step = stepClock * gait.Steps * Mathf.PI;
@@ -2556,7 +2573,7 @@ namespace BAIby.Character
             if (crown.Worn && pose.enabled && pose.sprite != null && pose.sprite != placeholder)
             {
                 var (top, turned) = PetBody.Follow(pose.sprite, lies ? restTop : awakeTop, lies ? bend : standing);
-                crown.ShowFront(now, top, turned, PoseWidth() * CrownOnHead.Width, pose.color.a);
+                crown.ShowFront(now, top, turned, PoseWidth() * crown.Width, pose.color.a);
             }
             else
             {
@@ -2850,7 +2867,7 @@ namespace BAIby.Character
             renderer.transform.localScale = new Vector3(size, size * height, 1);
             SetAlpha(renderer, side);
             crown.ShowSide(now, dt, CrownSpots.Of(motionFor, frame), flip,
-                PoseWidth() * CrownOnHead.Width * pixelScale * (float)RuntimeScale() / Mathf.Max(.01f, size), side);
+                PoseWidth() * crown.Width * pixelScale * (float)RuntimeScale() / Mathf.Max(.01f, size), side);
             ShowProp(propWanted, dt);
             ShowYarn(toy, drawX, unit);
             return side;

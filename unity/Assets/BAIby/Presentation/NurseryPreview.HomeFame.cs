@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using BAIby.Application;
 using BAIby.Simulation.Pets;
@@ -167,6 +168,8 @@ namespace BAIby.Presentation
             private const float CellHeight = 226;
             private const float ClimbTime = 0.9f;
 
+            private readonly RectTransform kept, keptFaces;
+
             private sealed class Cell
             {
                 public Button Button;
@@ -230,6 +233,13 @@ namespace BAIby.Presentation
                 open.GetComponentInChildren<Text>().text = "Open";
                 NurseryPreview.Place((RectTransform)open.transform, new Vector2(1, 0), new Vector2(-24, 22), new Vector2(196, 84));
 
+                // Those who moved on.
+                kept = Box("Home Keepsakes Area", page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                SoftShapes.Radius(Surface(kept, Butter), Px(20));
+                PlaceFromTop(Label("Home Keepsakes Heading", kept, "Keepsakes", 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                    Vector2.zero, FontStyle.Bold).rectTransform, 0, 1, 14, KeptTop - 8, 28, 24);
+                keptFaces = Box("Home keepsakes", kept, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
                 breeds = Label("Fame Breeds", page.Content, "", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 PlaceFromTop(breeds.rectTransform, 0, 1, CardHeight + 28, CardHeight + 80);
             }
@@ -281,7 +291,23 @@ namespace BAIby.Presentation
 
                 for (var i = best.Count + 1; i < cells.Count; i++)
                     cells[i].Button.gameObject.SetActive(false);
-                page.SetHeight(cells[best.Count].Top + CellHeight + 10);
+                var end = cells[best.Count].Top + CellHeight + 10;
+                kept.gameObject.SetActive(household.Keepsakes.Count > 0);
+                for (var i = keptFaces.childCount - 1; i >= 0; i--)
+                {
+                    var child = keptFaces.GetChild(i);
+                    child.SetParent(null, false);
+                    UnityEngine.Object.Destroy(child.gameObject);
+                }
+
+                if (household.Keepsakes.Count > 0)
+                {
+                    var height = ShowKeepsakes(household.Keepsakes);
+                    PlaceFromTop(kept, 0, 1, end + 24, end + 24 + height);
+                    end += height + 34;
+                }
+
+                page.SetHeight(end);
                 if (fromTop)
                     page.ScrollToTop();
                 (fame.CanOpen ? open : head.Close).Select();
@@ -303,6 +329,41 @@ namespace BAIby.Presentation
                 cell.Power = new PriceTag("Power", cell.Button.transform, new Vector2(0.5f, 1), new Vector2(0, -36));
                 return cell;
             }
+
+            private const float KeptTop = 72;
+            private const float KeptFace = 88;
+            private const float KeptStep = KeptFace + 18;
+
+            // The little ones who moved on, two to a row: how they looked, their names and the days they were here. Returns the
+            // card's height.
+            private float ShowKeepsakes(IReadOnlyList<Keepsake> all)
+            {
+                for (var i = 0; i < all.Count; i++)
+                {
+                    var one = all[i];
+                    var name = "Keepsake " + one.Name;
+                    var cell = Box(name, keptFaces, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    var top = KeptTop + i / 2 * KeptStep;
+                    PlaceFromTop(cell, i % 2 * 0.5f, i % 2 * 0.5f + 0.5f, top, top + KeptFace, 24, 8);
+                    var face = new FaceDisc(name + " Portrait", cell, new Vector2(0, 0.5f), new Vector2(KeptFace / 2, 0), KeptFace, Paper);
+                    if (one.PetAppearance != null)
+                        face.ShowPet(game.PictureOf(game.petStage.PortraitFor(game.ShownPet(one.PetAppearance), game.household.PetCatalog,
+                            one.PetStage)));
+                    else
+                        face.ShowBaby(game.nursery.PhotoSprite(game.ShownLook(one.Appearance), (int)one.Stage, false));
+                    var title = Label(name + " Name", cell, one.Name, 29, Ink, TextAnchor.LowerLeft, new Vector2(KeptFace + 16, KeptFace / 2),
+                        Vector2.one, Vector2.zero, FontStyle.Bold);
+                    SetRole(title, TextRole.Heading);
+                    FitText(title, 20, 29);
+                    FitText(Label(name + " Days", cell, $"{Day(one.AdoptedAt)} – {Day(one.FarewellAt)}", 25, Secondary, TextAnchor.UpperLeft,
+                        new Vector2(KeptFace + 16, 0), new Vector2(1, 0.5f), Vector2.zero), 20, 25);
+                }
+
+                return KeptTop + (all.Count + 1) / 2 * KeptStep + 6;
+            }
+
+            private static string Day(DateTimeOffset instant) =>
+                instant.ToLocalTime().ToString("MMM d", CultureInfo.InvariantCulture);
 
             private void Tell(Cell cell) => Feedback.text = cell.Breed.HasValue
                 ? $"The strongest {BreedName(cell.Breed.Value)} you ever had. Its Paw Power counts for good."

@@ -178,7 +178,10 @@ namespace BAIby.Application
 
             if (!manifest.Pantry.IsEmpty)
                 root.Add(new XElement("pantry", new XAttribute("royal", manifest.Pantry.Royal),
-                    new XAttribute("bags", string.Join(" ", manifest.Pantry.Receipts))));
+                    manifest.Pantry.Special > 0 ? new XAttribute("special", manifest.Pantry.Special) : null,
+                    new XAttribute("bags", string.Join(" ", manifest.Pantry.Receipts)),
+                    manifest.Pantry.Foods.OrderBy(pair => pair.Key).Select(pair => new XElement("pet", new XAttribute("slot", pair.Key),
+                        new XAttribute("food", (int)pair.Value)))));
 
             if (!manifest.Crowns.IsEmpty)
                 root.Add(new XElement("crowns", new XAttribute("coins", manifest.Crowns.Coins),
@@ -658,8 +661,17 @@ namespace BAIby.Application
 
                 var pantryElement = root.Element("pantry");
                 if (pantryElement != null)
-                    manifest = manifest.WithPantry(new Pantry(OptionalInt(pantryElement, "royal") ?? 0,
-                        ((string)pantryElement.Attribute("bags") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)));
+                {
+                    var foods = new Dictionary<int, PetFood>();
+                    foreach (var element in pantryElement.Elements("pet"))
+                    {
+                        if (OptionalInt(element, "slot") is int slot && OptionalInt(element, "food") is int food)
+                            foods[slot] = (PetFood)food;
+                    }
+
+                    manifest = manifest.WithPantry(new Pantry(OptionalInt(pantryElement, "special") ?? 0, OptionalInt(pantryElement, "royal") ?? 0,
+                        ((string)pantryElement.Attribute("bags") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), foods));
+                }
 
                 // A pet without an entry starts from the days it has been cared for (HouseholdSession.Crowns).
                 var crownsElement = root.Element("crowns");

@@ -90,7 +90,9 @@ namespace BAIby.Character
         // Called every frame with the room's measures: where each machine stands, and its little movements.
         public void Place(float now, float visibleWidth, float floorY, bool caged, bool swims)
         {
-            Show(feeder, feederOn && !swims);
+            // The feeder rolls in from the side when it serves, and out again.
+            var serving = Mathf.Min(Mathf.Clamp01((now - fedAt) / .4f), Mathf.Clamp01((fedAt + 4.2f - now) / .5f));
+            Show(feeder, feederOn && !swims && serving > 0);
             Show(launcher, playOn && !swims);
             Show(bed, restOn && !swims);
             Show(bot, tidyOn && !swims);
@@ -102,7 +104,7 @@ namespace BAIby.Character
             {
                 float wobble = Mathf.Max(0, 1 - (now - fedAt) / .7f);
                 float size = Size(visibleWidth, .17f, 300);
-                feeder.localPosition = new Vector3(visibleWidth * (caged ? .4f : .37f), floorY - (caged ? .12f : 0), 0);
+                feeder.localPosition = new Vector3(visibleWidth * (caged ? .4f : .37f) + (1 - serving) * visibleWidth * .35f, floorY - (caged ? .12f : 0), 0);
                 feeder.localScale = new Vector3(size * (1 + .04f * wobble), size * (1 - .04f * wobble), 1);
                 feeder.localRotation = Quaternion.Euler(0, 0, Mathf.Sin((now - fedAt) * 30f) * 5f * wobble);
                 feederBody.sortingOrder = behind;

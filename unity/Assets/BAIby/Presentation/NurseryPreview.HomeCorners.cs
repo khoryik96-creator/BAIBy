@@ -7,65 +7,57 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // What else there is at home, in one row under the family (docs/interface-style.md, Home): the Big House, the heart jar,
-    // the garden gate, the Ribbon Show and the family page. Each is a picture and its name, with no box round it. Only while something
-    // waits there it lies on yellow, with a dot and a word about it, and a tap goes straight to that.
+    // What else there is at home, as round pictures at the side of Home (docs/interface-style.md): the heart jar, the garden gate,
+    // the Ribbon Show and the family page. Only while something waits there it is yellow, with a word about it, and a tap goes
+    // straight to that.
     public sealed partial class NurseryPreview
     {
         private sealed class HomeCorners
         {
-            public const float Height = 172;
-            private const float Between = 12;
+            private const float Size = 92, Step = Size + 22;
 
             private sealed class Corner
             {
                 public Button Button;
                 public Image Ground;
                 public Image Art;
-                public Text Name;
                 public Text Word;
-                public GameObject Dot;
+                public GameObject Pin;
                 public bool Calls;
             }
 
             private readonly NurseryPreview game;
             private readonly RectTransform root;
             private readonly Corner[] corners;
-            private readonly Corner house, jar, gate, show, babies;
+            private readonly Corner jar, gate, show, babies;
             private float nextAt;
 
             public HomeCorners(NurseryPreview game, RectTransform parent)
             {
                 this.game = game;
                 root = Box("Home corners", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                house = Make("House", "House", game.ShowBigHouse);
                 jar = Make("Hearts", "HeartJar", OpenJar);
                 gate = Make("Gate", "Gate", OpenGate);
                 show = Make("Show", "RibbonGold", game.ShowRibbonShow);
                 babies = Make("Family", "Nest", OpenFamily);
-                corners = new[] { house, jar, gate, show, babies };
+                corners = new[] { jar, gate, show, babies };
             }
 
             private Corner Make(string name, string art, Action tap)
             {
-                var button = ActionButton("Corner " + name, root, 0, 1, 0, 0, tap, Color.clear, Ink);
+                var button = ActionButton("Corner " + name, root, 0, 1, 0, 0, tap, Paper, Ink);
+                SoftShapes.Disc(button.image);
                 button.gameObject.AddComponent<PressBounce>();
-                var ground = Surface(Box("Ground", button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-54, -112), new Vector2(54, -4)), Honey);
-                SoftShapes.Disc(ground);
-                Edge(ground);
-                ground.transform.SetAsFirstSibling();
-                var title = button.GetComponentInChildren<Text>();
-                title.text = name;
-                FitText(title, 21, 29);
-                PlaceFromTop(title.rectTransform, 0, 1, 114, 152, 2, 2);
-                var word = Label("Word", button.transform, "", 29, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(word, 21, 29);
-                PlaceFromTop(word.rectTransform, 0, 1, 114, 152, 2, 2);
-                return new Corner
-                {
-                    Button = button, Ground = ground, Name = title, Word = word, Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 1), new Vector2(0, -58), 84),
-                    Dot = Dot("Dot", ground.transform).gameObject
-                };
+                button.GetComponentInChildren<Text>().enabled = false;
+                var pin = Box("Pin", button.transform, Vector2.one, Vector2.one, Vector2.zero, Vector2.zero);
+                var ground = Surface(pin, Berry);
+                SoftShapes.Pill(ground);
+                Edge(ground, 2);
+                var word = Label("Word", pin, "", 23, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                word.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var corner = new Corner { Button = button, Ground = button.image, Word = word, Pin = pin.gameObject, Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 0.5f), new Vector2(0, 1), 66) };
+                pin.SetAsLastSibling();
+                return corner;
             }
 
             // False while there is nothing but babies at home.
@@ -74,16 +66,12 @@ namespace BAIby.Presentation
                 nextAt = Time.unscaledTime + 1;
                 game.LetVisitorsIn();
                 var home = game.household;
-                var now = home.Now;
-
-                Tell(house, home.HasBigHouse, "House", home.HasBigHouse && home.HousePets.Count > 0 ? home.HousePets.Count + " in" : "Empty", false);
 
                 var hearts = home.HeartJar;
-                Tell(jar, home.HeartsFullAt.HasValue, "HeartJar", hearts.IsFull ? "Full!" : Number(hearts.InJar), hearts.IsFull);
+                Tell(jar, home.HeartsFullAt.HasValue, "HeartJar", "Full", hearts.IsFull);
 
                 var waiting = game.WaitingAtGate;
-                var next = home.NextVisitorAt;
-                Tell(gate, home.GateOpen, "Gate", waiting > 0 ? waiting + " here" : next.HasValue ? ActionClock.Countdown(next.Value - now) : "Friends", waiting > 0);
+                Tell(gate, home.GateOpen, "Gate", waiting.ToString(), waiting > 0);
 
                 var (ribbon, word, calls) = game.ShowNews();
                 Tell(show, home.ShowOpen, ribbon, word, calls);
@@ -95,15 +83,15 @@ namespace BAIby.Presentation
                 foreach (var companion in home.Companions)
                     crowned |= home.HasCrown(companion.Slot);
                 Tell(babies, home.Nest != null || crowned || home.CrownCoins > 0, coins > 0 ? "CrownCoin" : nest != null ? NestArt(nest.Baby.Breed) : "CrownCoin",
-                    coins > 0 ? "+" + coins : nest == null ? Number(home.CrownCoins) : ActionClock.Countdown(home.BabyComesAt.Value - now), coins > 0);
+                    "+" + coins, coins > 0);
 
-                // Those there are share the row.
-                var shown = Array.FindAll(corners, corner => corner.Button.gameObject.activeSelf);
-                root.gameObject.SetActive(shown.Length > 0);
-                var width = (StackWidth - (shown.Length - 1) * Between) / Mathf.Max(1, shown.Length);
-                for (var i = 0; i < shown.Length; i++)
-                    PlaceFromTop((RectTransform)shown[i].Button.transform, 0, 0, 0, Height, i * (width + Between), -i * (width + Between) - width);
-                return shown.Length > 0;
+                // One under the other, those there are.
+                var at = 0;
+                foreach (var corner in corners)
+                    if (corner.Button.gameObject.activeSelf)
+                        PlaceFromTop((RectTransform)corner.Button.transform, 1, 1, at * Step, at++ * Step + Size, -Size, 0);
+                root.gameObject.SetActive(at > 0);
+                return at > 0;
             }
 
             private static void Tell(Corner corner, bool open, string art, string word, bool calls)
@@ -111,14 +99,16 @@ namespace BAIby.Presentation
                 corner.Button.gameObject.SetActive(open);
                 corner.Calls = open && calls;
                 SetArt(corner.Art, art);
+                corner.Ground.color = calls ? Honey : Paper;
+                corner.Pin.SetActive(calls);
                 corner.Word.text = word;
-                corner.Word.gameObject.SetActive(calls);
-                corner.Name.enabled = !calls;
-                corner.Ground.color = WithAlpha(Honey, calls ? 1 : 0);
-                corner.Dot.SetActive(calls);
+                var wide = Mathf.Max(38, TextWidth(corner.Word) + 20);
+                var pin = (RectTransform)corner.Pin.transform;
+                pin.offsetMin = new Vector2(10 - wide, -26);
+                pin.offsetMax = new Vector2(10, 12);
             }
 
-            public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + Height);
+            public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + corners.Length * Step);
 
             public void Tick(float now)
             {

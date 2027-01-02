@@ -31,10 +31,10 @@ namespace BAIby.Application
         public DateTimeOffset? NextCoinAt { get; }
     }
 
-    public enum FeedResult { Fed, NeedsStars, NoChoice, NeedsBag }
+    public enum FeedResult { Fed, NoChoice, NeedsBag }
 
-    // Better food, crowns and crown coins (docs/crowns.md), the household's side. A pet fed by hand on enough days gets its
-    // crown, sooner on better food, and then gives a coin every three days. What helpers feed counts for nothing here.
+    // Better food, crowns and crown coins (docs/crowns.md), the household's side. A pet that ate on enough days gets its crown,
+    // sooner on better food, and then gives a coin every three days. The auto feeder's meals count like the player's own.
     public sealed partial class HouseholdSession
     {
         private CrownRecord crowns = CrownRecord.Empty;
@@ -99,34 +99,97 @@ namespace BAIby.Application
             WriteCrowns(next);
         }
 
-        // Playtests: on each day that is skipped the pet had everyday food, so sixty skipped days bring its crown.
+        // Playtests: on each day that is skipped the pet had what is in its bowl, and today it has eaten too, so "Day 60" brings the
+        // crown. A pet whose days were skipped before that counted catches up: it has been fed on every day of its life.
         private void SkipCrownDays(int slot, int days)
         {
             var at = now();
-            for (var i = 0; i < days; i++)
-                crowns = crowns.With(slot, crowns.Of(slot).Fed(PetFood.Everyday, PetCareDays.DayNumber(at), at.UtcTicks)).Later(1);
+            for (var i = 0; i <= days; i++)
+            {
+                if (i > 0)
+                    crowns = crowns.Later(1);
+                Ate(slot, PetCareDays.DayNumber(at));
+            }
+
+            var lived = Find(slot)?.PetState?.Age.TotalDays ?? 0;
+            crowns = crowns.With(slot, crowns.Of(slot).AtLeast((int)Math.Floor(lived) + 1, at.UtcTicks));
         }
 
-        // So full that a meal now would only be a nibble (the stars for a better bowl stay).
+        // It ate from its bowl on a local day, without the player's hand. A better bowl is taken from its bag once that day.
+        private bool Ate(int slot, int day)
+        {
+            var its = crowns.Of(slot);
+            if (its.HasCrown || day <= its.Day)
+                return false;
+            var food = BowlOf(slot);
+            pantry = pantry.Served(food);
+            crowns = crowns.With(slot, its.Fed(food, day, now().UtcTicks));
+            return true;
+        }
+
+        // The auto feeder gives what is in the pet's bowl, which keeps it full for as long as that food does, and a day it fed the
+        // pet counts. True when something changed.
+        private bool NoteFeeder(HouseholdCompanion companion)
+        {
+            var served = companion.PetState?.Care?.Helpers.LastServe ?? 0;
+            var food = BowlOf(companion.Slot);
+            if (served <= 0 || !Ate(companion.Slot, PetCareDays.DayNumber(new DateTimeOffset(served, TimeSpan.Zero).ToOffset(now().Offset))))
+                return false;
+            companion.PetSession.NoteFood(food);
+            return true;
+        }
+
+        // So full that a meal now would only be a nibble (a better bowl stays in its bag).
         public bool IsTooFull(int slot) => PreviewPetState(slot) is PetState state && pets.IsFull(state);
 
-        // Whether the household has the stars, or a bag, for a bowl of it.
-        public bool CanAfford(PetFood food) => PetFoods.ComesInBags(food) ? pantry.Royal > 0 : Progress.Stars >= PetFoods.Stars(food);
+        // Whether there is a bowl of it in the house.
+        public bool HasFood(PetFood food) => !PetFoods.ComesInBags(food) || pantry.Left(food) > 0;
 
-        // Bowls of royal pellets left.
-        public int RoyalBowls => pantry.Royal;
+        // Bowls of pellets left.
+        public int BowlsOf(PetFood food) => pantry.Left(food);
+
+        // What a pet was switched to, and what its bowl holds now: everyday food while that bag is empty, and for every pet that
+        // has no choice.
+        public PetFood FoodOf(int slot) => HasChoice(slot) ? pantry.FoodOf(slot) : PetFood.Everyday;
+        public PetFood BowlOf(int slot) => HasChoice(slot) ? pantry.InBowl(slot) : PetFood.Everyday;
+
+        private bool HasChoice(int slot) => Find(slot)?.PetState is PetState state && PetFoods.HasChoice(state.Species);
+
+        // Switches a pet's food, for every meal from now on.
+        public void SwitchFood(int slot, PetFood food)
+        {
+            if (!Enum.IsDefined(typeof(PetFood), food))
+                throw new ArgumentOutOfRangeException(nameof(food));
+            if (!HasChoice(slot) || pantry.FoodOf(slot) == food)
+                return;
+            var before = pantry;
+            pantry = pantry.Switch(slot, food);
+            try
+            {
+                WriteManifest();
+            }
+            catch
+            {
+                pantry = before;
+                throw;
+            }
+        }
+
+        // The pellets a bag holds; null for every other product.
+        public static PetFood? PelletsIn(string productId) => productId == ProductIds.RoyalPellets ? PetFood.Royal
+            : productId == ProductIds.SpecialPellets ? PetFood.Special : (PetFood?)null;
 
         // A paid bag arrives. True once it is saved, also when this payment's bag arrived before: only then is the store told
         // that it was handed over. False: nothing changed, and the store will bring it again.
         public bool ReceiveBag(string productId, string payment)
         {
-            if (productId != ProductIds.RoyalPellets || manifestFromNewerBuild)
+            if (!(PelletsIn(productId) is PetFood food) || manifestFromNewerBuild)
                 return false;
             var receipt = Pantry.Receipt(payment);
             if (pantry.Has(receipt))
                 return true;
             var before = pantry;
-            pantry = pantry.WithBag(receipt);
+            pantry = pantry.WithBag(food, receipt);
             try
             {
                 WriteManifest();
@@ -139,33 +202,25 @@ namespace BAIby.Application
             }
         }
 
-        // A meal of the player's choice for a cat or dog. The stars or the royal bowl go only when it eats: from a pet that is
-        // too full they stay.
+        // A meal of the player's choice for a cat or dog. A bowl goes from the bag only when it eats: for a pet that is too full it
+        // stays.
         public (FeedResult Result, PetCareOutcome Outcome) FeedPet(int slot, PetFood food)
         {
             if (!Enum.IsDefined(typeof(PetFood), food))
                 throw new ArgumentOutOfRangeException(nameof(food));
             if (!PetFoods.HasChoice(AwakePet(slot).PetState.Species))
                 return (FeedResult.NoChoice, default);
-            if (!CanAfford(food))
-                return (PetFoods.ComesInBags(food) ? FeedResult.NeedsBag : FeedResult.NeedsStars, default);
+            if (!HasFood(food))
+                return (FeedResult.NeedsBag, default);
             return (FeedResult.Fed, ApplyPetCare(slot, PetVerb.Feed, food));
         }
 
-        // A meal from the player's hand: the day counts, and better food costs its stars or a bowl from the bag. One it was too full for is everyday
-        // food, so that a pet seen once a day, still full from the day before, gets there too. Saved with the care itself.
+        // A meal from the player's hand: the day counts, and better food costs a bowl from its bag. One it was too full for is
+        // everyday food, so that a pet seen once a day, still full from the day before, gets there too. Saved with the care itself.
         private void NoteMeal(int slot, PetFood food)
         {
             var at = now();
-            if (PetFoods.Stars(food) > 0)
-            {
-                var had = ProgressRules.On(progress, PetCareDays.DayNumber(at));
-                progress = new CarerProgress(Math.Max(0, had.Stars - PetFoods.Stars(food)), had.LifetimeStars, had.Day, had.CareStarsToday,
-                    had.Goals, had.BonusTaken, had.PlayStarsToday);
-            }
-
-            if (PetFoods.ComesInBags(food))
-                pantry = pantry.Served();
+            pantry = pantry.Served(food);
             crowns = crowns.With(slot, crowns.Of(slot).Fed(food, PetCareDays.DayNumber(at), at.UtcTicks));
         }
 

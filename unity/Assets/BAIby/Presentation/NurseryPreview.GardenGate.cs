@@ -88,6 +88,7 @@ namespace BAIby.Presentation
         {
             var pet = default(Rect);
             var shiny = view == HouseholdView.PetRoom ? household?.Active?.PetState?.Appearance.IsShiny == true
+                : view == HouseholdView.Home ? HomeCompanion?.PetState?.Appearance.IsShiny == true && !PetIsOut(homeSlot)
                 : view == HouseholdView.PetAdoption && petAdoption.Page > 0 && draftCoat == PetCoat.Shiny;
             var shown = shiny && petStage != null && petStage.TryGetScreenRect(out pet);
             if (shinyLayer.gameObject.activeSelf != shown)

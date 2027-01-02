@@ -119,6 +119,13 @@ namespace BAIby.Simulation.Pets
         Medal = 5, BellCollar = 6, Scarf = 7, WaterLily = 8, Sunglasses = 9, Garland = 10, LeafBow = 11, Pearls = 12, Crystal = 13,
     }
 
+    // What a pet has on its head (docs/hats.md), besides what it wears round its neck. Saved by ID; append only.
+    public enum PetHat
+    {
+        None = 0, PartyHat = 1, TopHat = 2, Propeller = 3, StarBand = 4, FlowerCrown = 5, StrawHat = 6, Sunflower = 7, Strawberry = 8,
+        Beanie = 9, SantaHat = 10, Antlers = 11, Beret = 12, WizardHat = 13, Halo = 14, Unicorn = 15, Tiara = 16,
+    }
+
     public enum PetStage { Young = 0, Grown = 1 }
     public enum BondTier { Acquainted = 0, Trusting = 1, BestFriends = 2 }
     public enum BreedUnlock { Free = 0, Earned = 1, Premium = 2 }

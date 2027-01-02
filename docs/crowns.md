@@ -14,38 +14,42 @@ Crown coins pay for [kittens and puppies](families.md) of two crowned parents, a
 | Bowl | Price | Hunger while awake | A day is worth | Crown after |
 | --- | --- | --- | --- | --- |
 | **Everyday** | free | as always | 5 | 60 days |
-| **Special** | 10 stars | two thirds as fast | 6 | 50 days |
+| **Special** | 1 bowl from a bag: 30 for $0.99 in the grown-ups' shop | two thirds as fast | 6 | 50 days |
 | **Royal** | 1 bowl from a bag: 30 for $1.99 in the grown-ups' shop | half as fast | 10 | 30 days |
 
-- The stars, or the royal bowl, go only when the pet eats. A pet that is still full costs nothing: its meal
-  is a nibble of everyday food, and what it had before keeps working.
+- **The switch.** Each cat and dog has one of the three foods as its own. **Feed** shows the three with a tick on the chosen one;
+  a tap on another switches, also while the pet is still full, and it stays so until the next switch. The Feed button, the
+  auto feeder and the dinner bell of the Big House then give that food. The feeder takes at most one bowl a day from a bag, and
+  none for a pet that has its crown.
+- With its bag empty a pet gets everyday food, and its choice waits for the next bag.
+- A bowl goes only when the pet eats. A pet that is still full costs nothing: its meal is a nibble of everyday food, and what it
+  had before keeps working.
 - What it had last is saved with the pet (`food` on `<unlocks>`). At night every pet gets hungry at the same pace, so none is too
   full for breakfast.
-- **Royal pellets** (`food.royal-pellets`) come in bags of 30, the first card of the grown-ups' shop. A bag is used
-  up, so it is never "owned": Restore can't bring it back, and the shop says so. Each payment brings its bag exactly once:
+- **Bags** (`food.special-pellets`, `food.royal-pellets`) hold 30 bowls and are the first two cards of the grown-ups' shop. A bag
+  is used up, so it is never "owned": Restore can't bring it back, and the shop says so. Each payment brings its bag exactly once:
   `Pantry` saves the bowls and the payment's mark together, and only then is the store told (`StoreDesk`).
-- They look like nothing else in the game: a golden goblet and a velvet pouch, purple cards with a gold edge (`RoyalCard`) and
-  glitter, and stars over the pet when it eats them.
-- Without a bag the royal bowl is pale and says where it comes from. The shop never opens from a meal.
-- **Feed** asks which bowl whenever the pet would eat, also with too few stars, so that a player sees what there is to save for.
-  A pet that is still full, and a new pet's very first meal, are fed at once.
-- The dinner bell of the Big House serves everyday food.
+- Each has its look: Special is a blue bowl and bag on sea blue; Royal a golden goblet and a velvet pouch on purple with a gold edge
+  and glitter, and stars over the pet when it eats them (`PelletCard`).
+- Under a food without a bowl left **Get a bag** leads through the grown-ups' check to the shop. Nothing opens by itself.
+- A new pet's very first meal is fed at once, without the sheet.
 
 ## The crown
 
 `PetCrown`: 300 points. Each day counts once, at the best bowl of that day, so any mix adds up. A day without a meal only
 pauses the count; nothing is ever taken away.
 
-In a playtest, **Next day** counts each day it skips as a day of everyday food for that pet, unless it was fed that day already.
+Small meals count as well, and so does a day on which only the auto feeder fed the pet, with the food it is switched to. Pellets are
+the one thing in the shop that brings a crown closer, still a day at a time.
 
-Only meals **from the player's hand** count, also a small one. What the auto feeder serves never does. Royal pellets are the one
-thing in the shop that brings a crown closer: 30 days instead of 60, still a day at a time.
+In a playtest, **Next day** counts each day it skips, and the one it leads to, as fed with the pet's own food (with empty bags
+everyday food). "Day 60" on the name plate then always means a crown, also for a pet whose days were skipped in an older build.
 
 A pet from before this feature starts with the days it has already been fully cared for, 5 points each. The most faithful ones
 have their crown at once.
 
 The day it is earned, a full screen shows the pet with its crown coming down (`CrownMoment`), once: `seen` is saved when it is
-closed. Then the pet wears it in its room, walking about, asleep, and on Home.
+closed. Then the pet wears it in its room, walking about, asleep, on Home and in the Big House. A [hat](hats.md) takes its place while the pet wears one.
 
 ## Crown coins
 
@@ -58,11 +62,11 @@ in the pet's crown sheet or on Home. A pet that says goodbye leaves its coins wi
 | --- | --- |
 | Rules | `Simulation/Pets/Crowns.cs` |
 | The household's side | `Application/Household/HouseholdSession.Crowns.cs` |
-| Saves | `<pantry royal="" bags=""/>`, `<crowns coins=""><pet slot points day worth crowned seen/></crowns>` in the household's file (`HouseholdManifestCodec`) |
+| Saves | `<pantry royal="" special="" bags=""><pet slot food/></pantry>`, `<crowns coins=""><pet slot points day worth crowned seen/></crowns>` in the household's file (`HouseholdManifestCodec`) |
 | Screens | `Presentation/NurseryPreview.Crowns.cs` |
 | Where the days are | the pet's Paw Power sheet ("Crown in 47 fed days"), which leads to the crown's own; each bowl in **Feed** |
 | The crown on the pet | `Character/CrownOnHead.cs`; on the front drawing between the ears (`PetVisuals.HeadTop`), in side view by frame (`CatMotion/CrownSpots.cs`) |
-| Pictures | `SpecialBowl`, `RoyalBowl`, `RoyalBag`, `CrownCoin` in `tools/ui/render_stickers.py` |
+| Pictures | `SpecialBowl`, `SpecialBag`, `RoyalBowl`, `RoyalBag`, `CrownCoin` in `tools/ui/render_stickers.py` |
 | Checks | `tests/Simulation/CrownChecks.cs`, `StoreChecks.cs` (bags), `tests/crown-spots.test.mjs` |
 
 **New side-view art needs new crown spots:** run `python3 tools/pets/crown_spots.py` after `art/cat-motion` or `art/dog-motion`

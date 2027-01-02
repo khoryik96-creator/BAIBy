@@ -174,9 +174,17 @@ namespace BAIby.Character
         // edges as fractions of the screen height. The camera moves down (and zooms out a little when the band is
         // short) so the quilt sits just above the bottom sheet and the tallest pose stays under the top cards.
         // The room's backdrop still covers everything the sheet does not.
-        public void SetOpenBand(float bottom, float top)
+        // `closer` brings the camera that much nearer to a pet, and `uncovered` says the room is seen below the band too, down to
+        // the screen's bottom edge (Home).
+        public void SetOpenBand(float bottom, float top, float closer = 1, bool uncovered = false)
         {
             cardsEdge = Mathf.Clamp01(top);
+            if (!Mathf.Approximately(closer, closeUp) || uncovered != bandUncovered)
+            {
+                (closeUp, bandUncovered) = (closer, uncovered);
+                bandTop = -1;
+            }
+
             bottom = Mathf.Clamp(bottom, 0, .7f);
             top = Mathf.Clamp(top, bottom + .2f, 1);
             if (Mathf.Abs(bottom - bandBottom) < .002f && Mathf.Abs(top - bandTop) < .002f)
@@ -194,7 +202,7 @@ namespace BAIby.Character
 
             const float roomSize = 3.60f;
             // A pet has the room to itself, to walk about in: the camera stands further back.
-            var size = PetRoom ? roomSize * 1.25f : roomSize;
+            var size = PetRoom ? roomSize * 1.25f / closeUp : roomSize;
             const float floor = QuiltSurface - .14f;
             const float span = PoseCeiling + .06f - floor;
             var open = Mathf.Max(.25f, bandTop - bandBottom - .02f);
@@ -214,6 +222,8 @@ namespace BAIby.Character
 
         // A pet's room, not the baby's.
         private bool PetRoom => !baby.gameObject.activeSelf;
+        private float closeUp = 1, standWidth = 5.17f;
+        private bool bandUncovered;
 
         // How tall the pet shown here sits (0 without one), from PetVisuals.
         public void SetPetHeight(float height)
@@ -1388,6 +1398,8 @@ namespace BAIby.Character
             aspect = nurseryCamera.aspect;
             float worldWidth = 2 * nurseryCamera.orthographicSize * aspect;
             visibleWidth = Mathf.Min(worldWidth * .95f, 5.17f);
+            // (close up everyone is as large in the room as ever: it is the camera that is nearer)
+            standWidth = Mathf.Min(worldWidth * (PetRoom ? closeUp : 1) * .95f, 5.17f);
             float worldHeight = 2 * nurseryCamera.orthographicSize;
             backdropWidth = worldWidth;
             backdropHeight = worldHeight;
@@ -1460,7 +1472,7 @@ namespace BAIby.Character
         private void FrameWholeRoom(SpriteRenderer layer, float worldWidth, float worldHeight)
         {
             const float wall = .40f, floorShown = .27f, behind = .04f;
-            float covered = Mathf.Max(0, bandBottom - behind);
+            float covered = bandUncovered ? 0 : Mathf.Max(0, bandBottom - behind);
             float artHeight = Fit(layer, worldWidth, worldHeight * (1 - covered), true);
             // The wall's foot a quarter of the way up the open part, as far as the picture reaches.
             float y = InRoom(bandBottom + (bandTop - bandBottom) * floorShown) + artHeight * (.5f - wall);
@@ -1484,7 +1496,7 @@ namespace BAIby.Character
         {
             if (layer == null)
                 return;
-            float height = Fit(layer, visibleWidth * widthFraction, maxHeight);
+            float height = Fit(layer, standWidth * widthFraction, maxHeight);
             layer.transform.localPosition = new Vector3(0, height * .5f, 0);
         }
 
