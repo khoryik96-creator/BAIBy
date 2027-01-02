@@ -18,8 +18,9 @@ Crown coins pay for [kittens and puppies](families.md) of two crowned parents, a
 | **Royal** | 1 bowl from a bag: 30 for $1.99 in the grown-ups' shop | half as fast | 10 | 30 days |
 
 - **The switch.** Each cat and dog has one of the three foods as its own. **Feed** shows the three with a tick on the chosen one;
-  a tap on another switches, also while the pet is still full, and it stays so until the next switch. Everything that feeds the pet
-  then gives that food: the Feed button, the auto feeder and the dinner bell of the Big House.
+  a tap on another switches, also while the pet is still full, and it stays so until the next switch. The Feed button, the
+  auto feeder and the dinner bell of the Big House then give that food. The feeder takes at most one bowl a day from a bag, and
+  none for a pet that has its crown.
 - With its bag empty a pet gets everyday food, and its choice waits for the next bag.
 - A bowl goes only when the pet eats. A pet that is still full costs nothing: its meal is a nibble of everyday food, and what it
   had before keeps working.
