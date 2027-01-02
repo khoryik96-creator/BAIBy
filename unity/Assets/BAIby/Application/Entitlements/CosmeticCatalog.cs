@@ -264,6 +264,20 @@ namespace BAIby.Application
             return PackFor(PetAccentId(look.AccessoryAccent)) ?? PackFor(OutfitId(look.AccessoryAccent));
         }
 
+        // The pack that keeps a change from being saved; null when it may be (CanWear). What the pet has on already, from a pack
+        // the household no longer has, is not what is in the way.
+        public static CosmeticPack LockedChange(PetAppearance current, PetAppearance next, IEntitlements entitlements)
+        {
+            if (CanWear(current, next, entitlements))
+                return null;
+            var changed = next;
+            if (current != null && next.Accessory == current.Accessory)
+                changed = changed.WithAccessory(PetAccessory.None);
+            if (current != null && next.Hat == current.Hat)
+                changed = changed.WithHat(PetHat.None);
+            return LockedPack(changed, entitlements);
+        }
+
         // The calm line a locked item shows in a picker. No price, no shop link: the pack lives in Grown-ups.
         public static string LockedLine(CosmeticPack pack) =>
             pack == null ? string.Empty : $"Part of the {pack.Title} pack — a grown-up can get it in Grown-ups.";

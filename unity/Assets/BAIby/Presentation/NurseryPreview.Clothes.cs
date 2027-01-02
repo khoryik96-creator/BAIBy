@@ -60,7 +60,7 @@ namespace BAIby.Presentation
                 return;
 
             var next = change(petWearDraft ?? pet.Appearance);
-            var locked = CosmeticCatalog.LockedPack(next, Owned);
+            var locked = CosmeticCatalog.LockedChange(pet.Appearance, next, Owned);
             if (locked == null && !SaveLook(next))
                 return;
 

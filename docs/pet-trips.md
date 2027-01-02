@@ -84,7 +84,10 @@ friends, presents and places on the map are the household's.
 
 - **The Trip tile** (a pet's room → Play) packs the bag, or shows where the trip is. While its pet is out the room stays
   open: an empty bed, a sign that says when it is back, and two tiles, **Trip** and **Map**.
-- **Home** gives the traveller a wide card with a little road and its way along it. Nothing else on Home moves for it.
+- **Out there a pet is small**, about half as large as in its own room: on the road, before it sets off, and at the place that
+  asks its question. Only a postcard shows it close up.
+- **Home** marks its face with a suitcase. Where it would stand is a card with a little road and its way along it. Once it is back
+  with a bag nobody has opened, its face has a dot and its tag says "Open the bag!".
 - **The bag** stands beside the pet when it is home. What is in it comes out one thing at a time, on the whole screen, and
   the last step is the page of the place.
 - **Pet trips** (the Map button) keeps everything: the map, the postcards and each pet's passport. Places nobody has been to

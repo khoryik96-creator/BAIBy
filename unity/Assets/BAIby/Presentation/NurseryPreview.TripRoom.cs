@@ -398,13 +398,14 @@ namespace BAIby.Presentation
                 var under = new Vector2(0, -Corner);
                 road = new RoadScene("Home", Box("Road", window, Vector2.zero, Vector2.one, under, Vector2.zero), Scale, Corner - rim)
                 {
-                    Foot = Foot + Corner
+                    Foot = Foot + Corner,
+                    Closer = 1.3f
                 };
                 place = Surface(Box("Place", window, Vector2.zero, Vector2.one, under, Vector2.zero), Color.white);
                 place.gameObject.AddComponent<PictureShape>().Set(Corner - rim, new Vector2(0.5f, 0.42f));
                 shadow = Shadow("Trip Shadow", window, 0.18f);
                 pet = Surface(Box("Trip Pet", window, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Color.white);
-                bag = new TripBagPicture("Trip Bag Picture", window, new Vector2(0.5f, 0), Px(62));
+                bag = new TripBagPicture("Trip Bag Picture", window, new Vector2(0.5f, 0), Px(48));
                 Surface(Box("Line", surface.transform, Vector2.up, Vector2.one, new Vector2(rim, -SceneHeight - Line),
                     new Vector2(-rim, -SceneHeight)), Ink);
 
@@ -470,8 +471,8 @@ namespace BAIby.Presentation
             {
                 var beside = step != TripStep.Asking;
                 var foot = new Vector2(beside ? -Px(26) : 0, Foot);
-                picture.Stand(pet, foot, Px(110), Px(86));
-                shadow.rectTransform.sizeDelta = new Vector2(Px(76), Px(9));
+                picture.Stand(pet, foot, Px(78), Px(64));
+                shadow.rectTransform.sizeDelta = new Vector2(Px(56), Px(7));
                 shadow.rectTransform.anchoredPosition = foot + new Vector2(0, Px(1));
                 if (!beside)
                     return;

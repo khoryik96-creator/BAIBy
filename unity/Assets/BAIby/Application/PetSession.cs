@@ -202,6 +202,14 @@ namespace BAIby.Application
                 record.Commit(updated);
         }
 
+        // What the auto feeder served it, which sets how soon it is hungry again.
+        public void NoteFood(PetFood food)
+        {
+            var updated = GetAdoptedPet().WithFood(food);
+            if (updated != State)
+                record.Commit(updated);
+        }
+
         // What the helpers did since the last call, oldest first, for the return summary. Each event is returned once.
         public IReadOnlyList<HelperEvent> TakeHelperEvents()
         {

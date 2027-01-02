@@ -376,6 +376,7 @@ static class CrownChecks
         Days(4);
         var bowls = Pantry.BowlsPerBag - home.BowlsOf(PetFood.Special);
         Ensure(bowls >= 2 && bowls <= 5 && home.CrownOf(pip).Crown.Points == points + 6 * bowls, $"a bowl of the better food for each day: {bowls}, {home.CrownOf(pip).Crown.Points} points");
+        Ensure(home.PreviewPetState(pip).Food == PetFood.Special, "and it keeps the pet full for longer, as by hand");
     }
 
     // The switch between the three foods: remembered for each pet, and everyday food while its bag is empty.

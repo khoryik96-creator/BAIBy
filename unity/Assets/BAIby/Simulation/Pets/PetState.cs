@@ -42,7 +42,7 @@ namespace BAIby.Simulation.Pets
         public int Milestones { get; }
         // A dog's familiarity with fetch, which teaches its tricks (DogTricks); 0 for every other species.
         public int Tricks { get; }
-        // What a cat or dog had for its last meal by hand: better food keeps it full for longer (PetFoods).
+        // What a cat or dog had for its last meal: better food keeps it full for longer (PetFoods).
         public PetFood Food { get; }
 
         public Species Species => Appearance.Species;
@@ -229,6 +229,9 @@ namespace BAIby.Simulation.Pets
             return new PetState(Name, appearance, TimeCheckpoint, Age, meters, Bond, HighestBond, Liveliness, Boldness, IsGrown,
                 Care, Development, Bonding, Journal, Milestones, Tricks, Food);
         }
+
+        // What it had for a meal it was not given by hand (the auto feeder).
+        public PetState WithFood(PetFood food) => food == Food || !PetFoods.HasChoice(Species) ? this : With(food: food);
 
         // True when every character can be written to an XML save and read back unchanged: no
         // control characters (line breaks included, which XML would normalize), no noncharacters

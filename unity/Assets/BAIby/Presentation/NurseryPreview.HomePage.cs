@@ -73,12 +73,16 @@ namespace BAIby.Presentation
             var state = household.PreviewPetState(companion.Slot) ?? companion.PetState;
             petStage.Show(ShownPet(state.Appearance), household.PetCatalog, state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(companion.Slot));
             petStage.SetCrown(WearsCrown(companion.Slot));
+            petStage.SetKnownTricks(household.KnownTricks(companion.Slot));
             petStage.SetMess(state.Species == Species.Rabbit ? ScatteredHay(state) : Cloudiness(state));
             petStage.SetTrust((int)state.BondTier);
             petStage.SetMood(PetMoodOf(state));
             petStage.SetCondition(state.Care?.Condition ?? CareCondition.Well, false);
             petStage.SetGrumpy(false);
             petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
+            // (a sheet over its own room leaves the room as it is)
+            if (PageShown(HouseholdView.Nursery))
+                return;
             petStage.SetHelpers(false, false, false, false, 0, 0);
             petStage.SetHomeProps(0);
         }
@@ -403,7 +407,8 @@ namespace BAIby.Presentation
                         continue;
                     var selected = face.Slot == one?.Slot;
                     face.Ring.SetActive(selected);
-                    var gone = household.IsOut(face.Slot);
+                    // Out, or back with a bag to open.
+                    var gone = game.OnTrip(face.Slot);
                     Badge(face, gone ? "Suitcase" : null);
                     Describe(household, face.Slot, out var needs);
                     face.Dot.SetActive(gone ? game.TripCalls : needs && !selected);
@@ -435,8 +440,9 @@ namespace BAIby.Presentation
                     return;
                 name.text = one.Name;
                 var feels = Describe(household, one.Slot, out var wants);
-                word.text = away ? "On a trip" : feels;
-                mood.color = wants && !away ? Berry : Fern;
+                var bag = game.BagWaits(one.Slot);
+                word.text = away ? "On a trip" : bag ? "Open the bag!" : feels;
+                mood.color = bag || wants && !away ? Berry : Fern;
                 const float lead = 64, gap = 14, end = 62;
                 name.fontSize = 40;
                 var words = TextWidth(word);

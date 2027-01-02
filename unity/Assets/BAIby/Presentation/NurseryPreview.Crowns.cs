@@ -119,7 +119,8 @@ namespace BAIby.Presentation
 
         private void FeedFromBowl()
         {
-            var food = household.BowlOf(petSlot);
+            // (a full pet only nibbles, and that is everyday food)
+            var food = household.IsTooFull(petSlot) ? PetFood.Everyday : household.BowlOf(petSlot);
             ShowPetPanel(PetPanel.Care);
             CarePet(PetVerb.Feed, food);
             PaintFeedTile();
@@ -420,10 +421,12 @@ namespace BAIby.Presentation
                 if (empty)
                     PlaceFromTop((RectTransform)shop.transform, 0, 0.5f, ButtonTop, ButtonTop + ButtonHeight, 3, 7);
                 PlaceFromTop((RectTransform)feed.transform, empty ? 0.5f : 0, 1, ButtonTop, ButtonTop + ButtonHeight, empty ? 7 : 3, 3);
-                feed.GetComponentInChildren<Text>().text = full ? "Full for now" : empty ? "Feed Everyday" : "Feed " + FoodName(inBowl);
-                feed.interactable = !full;
-                feed.image.color = full ? Mist : Fern;
-                Sticker(feed.image, 3, full ? 0 : 4);
+                // A full pet may still have a nibble while today doesn't count yet (crowns.md).
+                var done = full && (crowned || card.FedToday);
+                feed.GetComponentInChildren<Text>().text = done ? "Full for now" : full ? "A little nibble" : empty ? "Feed Everyday" : "Feed " + FoodName(inBowl);
+                feed.interactable = !done;
+                feed.image.color = done ? Mist : Fern;
+                Sticker(feed.image, 3, done ? 0 : 4);
                 SetSheetHeight(content, Height);
             }
 

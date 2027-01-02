@@ -34,6 +34,10 @@ static class CosmeticChecks
         Need(CosmeticCatalog.LockedPack(look, nothing)?.ProductId == CosmeticCatalog.MagicHats && CosmeticCatalog.LockedPack(look, magic) == null, "a pack unlocks it");
         Need(!CosmeticCatalog.CanWear(plain, look, nothing) && CosmeticCatalog.CanWear(plain, look, magic) && CosmeticCatalog.CanWear(look, look.WithCoat(PetCoat.Cream), nothing),
             "one that is on may stay while something else changes");
+        Need(CosmeticCatalog.LockedChange(look, look.WithAccessory(PetAccessory.None), nothing) == null &&
+             CosmeticCatalog.LockedChange(look, look.WithHat(PetHat.TopHat), nothing)?.ProductId == CosmeticCatalog.PartyHats &&
+             CosmeticCatalog.LockedChange(look, look.WithAccessory(PetAccessory.Bandana), nothing)?.ProductId == CosmeticCatalog.CatBandanasBows,
+            "and only what changes can be locked");
         Need(CosmeticCatalog.Displayed(look, nothing).Equals(plain) && CosmeticCatalog.Displayed(look, magic).Equals(look), "without its pack it isn't shown");
     }
 

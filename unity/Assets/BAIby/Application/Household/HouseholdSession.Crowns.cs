@@ -127,11 +127,16 @@ namespace BAIby.Application
             return true;
         }
 
-        // The auto feeder gives what is in the pet's bowl, and a day it fed the pet counts. True when something changed.
+        // The auto feeder gives what is in the pet's bowl, which keeps it full for as long as that food does, and a day it fed the
+        // pet counts. True when something changed.
         private bool NoteFeeder(HouseholdCompanion companion)
         {
             var served = companion.PetState?.Care?.Helpers.LastServe ?? 0;
-            return served > 0 && Ate(companion.Slot, PetCareDays.DayNumber(new DateTimeOffset(served, TimeSpan.Zero).ToOffset(now().Offset)));
+            var food = BowlOf(companion.Slot);
+            if (served <= 0 || !Ate(companion.Slot, PetCareDays.DayNumber(new DateTimeOffset(served, TimeSpan.Zero).ToOffset(now().Offset))))
+                return false;
+            companion.PetSession.NoteFood(food);
+            return true;
         }
 
         // So full that a meal now would only be a nibble (a better bowl stays in its bag).

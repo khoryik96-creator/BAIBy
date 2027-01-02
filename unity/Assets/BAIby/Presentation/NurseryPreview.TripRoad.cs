@@ -60,6 +60,9 @@ namespace BAIby.Presentation
             // How long one round of each takes to go by, in seconds.
             private const float FarTime = 26, NearTime = 6;
             private const float HopTime = 0.62f;
+            // A pet is small in the wide world, about as high as a beach umbrella's pole: how much of its size in its own room one that
+            // walks has here, and one that hops or rolls, whose picture is smaller already.
+            private const float Walks = 0.52f, Hops = 0.7f;
 
             private readonly RectTransform root;
             // A mockup pixel of the full-size scene, in canvas units.
@@ -99,8 +102,11 @@ namespace BAIby.Presentation
             // How far over the scene's lower edge the pet walks, in canvas units.
             public float Foot { get; set; }
 
-            // 1 for a pet as large as on a phone's screen.
+            // 1 for a road as large as on a phone's screen.
             public float Scale { set => unit = Px(value); }
+
+            // How much larger than that the pet is drawn, where the road is only a small picture.
+            public float Closer { get; set; } = 1;
 
             // A pet on its way along a road.
             public void Show(TripToy along, TripPictures.Walker who, bool homeward)
@@ -165,6 +171,8 @@ namespace BAIby.Presentation
                     return;
                 }
 
+                // A pixel of the pet, in canvas units.
+                var dot = unit * Closer * (walker.Way == RoadPet.Going.Walks ? Walks : Hops);
                 shown = shown < 0 ? 0 : shown + delta;
                 var late = 1 - Mathf.Clamp01(shown / 0.9f);
                 var x = -late * late * late * (size.x / 2 + 150 * unit);
@@ -188,11 +196,11 @@ namespace BAIby.Presentation
                 pet.sprite = step;
                 var rect = pet.rectTransform;
                 rect.pivot = new Vector2(step.pivot.x / step.rect.width, step.pivot.y / step.rect.height);
-                rect.sizeDelta = step.rect.size * (unit / step.pixelsPerUnit);
-                rect.anchoredPosition = new Vector2(x, Foot + up * unit);
+                rect.sizeDelta = step.rect.size * (dot / step.pixelsPerUnit);
+                rect.anchoredPosition = new Vector2(x, Foot + up * dot);
                 rect.localRotation = Quaternion.Euler(0, 0, turn);
-                shadow.rectTransform.sizeDelta = new Vector2(wide, 15) * unit;
-                shadow.rectTransform.anchoredPosition = new Vector2(x, Foot + 2 * unit);
+                shadow.rectTransform.sizeDelta = new Vector2(wide, 15) * dot;
+                shadow.rectTransform.anchoredPosition = new Vector2(x, Foot + 2 * dot);
             }
         }
 
@@ -344,7 +352,8 @@ namespace BAIby.Presentation
             private const float Face = 90;
             private const float Well = 107;
             // The pet walks this far over the sheet's edge, and is this tall, in mockup pixels.
-            private const float FootOver = 54, PetHeight = 158;
+            // (the pet that waits, and its bag, are as small in the wide world as on the road)
+            private const float FootOver = 54, PetHeight = 100, BagSize = 0.62f;
 
             private readonly NurseryPreview game;
             private readonly RectTransform root;
@@ -540,9 +549,9 @@ namespace BAIby.Presentation
                 road.Foot = tall + Px(FootOver * scale);
                 if (!waiting.gameObject.activeSelf)
                     return;
-                who.Stand(waiting, new Vector2(-Px(62 * scale), road.Foot - Px(6 * scale)), Px(170 * scale), Px(158 * scale));
-                bag.Root.localScale = Vector3.one * scale;
-                bag.Root.anchoredPosition = new Vector2(Px(28 * scale), road.Foot - Px(10 * scale));
+                who.Stand(waiting, new Vector2(-Px(40 * scale), road.Foot - Px(6 * scale)), Px(108 * scale), Px(PetHeight * scale));
+                bag.Root.localScale = Vector3.one * (scale * BagSize);
+                bag.Root.anchoredPosition = new Vector2(Px(16 * scale), road.Foot - Px(8 * scale));
             }
         }
 
@@ -739,9 +748,10 @@ namespace BAIby.Presentation
                 // Beside the sheet, in a wide window, the ground goes on below the picture.
                 ground.rectTransform.offsetMax = new Vector2(800, over - UnderSheet + 4);
                 var foot = over + Px(26);
-                shadow.rectTransform.sizeDelta = new Vector2(Px(150), Px(16));
-                shadow.rectTransform.anchoredPosition = new Vector2(0, foot + Px(2));
-                pet.Fit(Px(200), Mathf.Min(Px(213), size.y - over - HeaderTop - HeaderRow - Px(30)));
+                // (as small among the trees and the houses as on the road)
+                shadow.rectTransform.sizeDelta = new Vector2(Px(82), Px(10));
+                shadow.rectTransform.anchoredPosition = new Vector2(0, foot + Px(1));
+                pet.Fit(Px(112), Mathf.Min(Px(112), size.y - over - HeaderTop - HeaderRow - Px(30)));
                 pet.Body.anchoredPosition = new Vector2(0, foot);
             }
 
