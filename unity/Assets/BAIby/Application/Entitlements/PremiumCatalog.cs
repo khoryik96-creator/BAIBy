@@ -16,7 +16,7 @@ namespace BAIby.Application
 
     // How a card is drawn: a helper's machine, one breed's portrait, a few breeds, outfit colours, a pet in its wear, a
     // room or a few rooms, the Founder pack, more home rooms, a pet showing off a Showtime trick, the Big House, or a bag of food.
-    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks, House, Food }
+    public enum ShopArt { Helper, Breed, Breeds, Outfits, PetWear, Room, Rooms, Founder, Slots, Tricks, House, Food, Hats }
 
     public enum ShopOwnership { NotOwned, Owned, Included }
 
@@ -54,6 +54,8 @@ namespace BAIby.Application
 
         public HelperKind? Helper { get; internal set; }
         public Species? Species { get; internal set; }
+        // The hats in a pack.
+        public IReadOnlyList<PetHat> Hats { get; internal set; } = Array.Empty<PetHat>();
         // A second species whose shelf it is on too.
         public Species? AlsoFor { get; internal set; }
         public IReadOnlyList<PetBreed> Breeds { get; internal set; } = Array.Empty<PetBreed>();
@@ -78,6 +80,7 @@ namespace BAIby.Application
         public const int ShowtimeCents = 199;
         public const int BigHouseCents = 699;
         public const int PelletsCents = 199;
+        public const int SpecialPelletsCents = 99;
         // An item page shows at most this many lines of what is inside.
         public const int MaxInside = 5;
 
@@ -340,12 +343,20 @@ namespace BAIby.Application
                 { Helper = HelperKind.Rest },
             };
 
-            // A bag of royal pellets, on the cats' and the dogs' shelf alike.
+            // Bags of pellets, on the cats' and the dogs' shelf alike.
             items.Add(new PremiumOffer(ProductIds.RoyalPellets, ShopShelf.Pets, ShopArt.Food, "Royal pellets",
                 $"{Pantry.BowlsPerBag} bowls for cats and dogs", PelletsCents, ShopBilling.Bag,
                 new[]
                 {
                     "Keeps a pet full 2x longer", "A royal day counts double for the crown",
+                    "Used up as you feed · kept on this device",
+                }, "Best")
+            { Species = Species.Cat, AlsoFor = Species.Dog });
+            items.Add(new PremiumOffer(ProductIds.SpecialPellets, ShopShelf.Pets, ShopArt.Food, "Special pellets",
+                $"{Pantry.BowlsPerBag} bowls for cats and dogs", SpecialPelletsCents, ShopBilling.Bag,
+                new[]
+                {
+                    "Keeps a pet full 1.5x longer", "The crown comes in 50 days, not 60",
                     "Used up as you feed · kept on this device",
                 }, "New")
             { Species = Species.Cat, AlsoFor = Species.Dog });
@@ -433,6 +444,18 @@ namespace BAIby.Application
                 new[] { "A bandana and a bow for every cat", "Butter, Lilac and Terracotta colours", "The colours suit every pet's wear",
                     "Yours to keep" })
             { Species = Species.Cat, Outfits = new[] { Outfit.Butter, Outfit.Lilac, Outfit.Terracotta } });
+
+            void Hats(string product, string title, string line, string first, string second, params PetHat[] hats) =>
+                items.Add(new PremiumOffer(product, ShopShelf.Looks, ShopArt.Hats, title, line, 199, ShopBilling.Once,
+                    new[] { first, second, "For every pet in your home", "Yours to keep" }, "New") { Hats = hats });
+            Hats(CosmeticCatalog.PartyHats, "Party hats", "4 hats for any day", "Party hat and top hat", "Propeller cap and star boppers",
+                PetHat.PartyHat, PetHat.TopHat, PetHat.Propeller, PetHat.StarBand);
+            Hats(CosmeticCatalog.MagicHats, "Magic hats", "4 hats with a little magic", "Wizard hat and halo", "Unicorn horn and tiara",
+                PetHat.WizardHat, PetHat.Halo, PetHat.Unicorn, PetHat.Tiara);
+            Hats(CosmeticCatalog.GardenHats, "Garden hats", "4 hats for sunny days", "Flower crown and straw hat", "Sunflower and strawberry cap",
+                PetHat.FlowerCrown, PetHat.StrawHat, PetHat.Sunflower, PetHat.Strawberry);
+            Hats(CosmeticCatalog.WinterHats, "Winter hats", "4 hats for cold days", "Pom-pom beanie and Santa hat", "Antlers and beret",
+                PetHat.Beanie, PetHat.SantaHat, PetHat.Antlers, PetHat.Beret);
 
             items.Add(new PremiumOffer(ProductIds.BigHouse, ShopShelf.Rooms, ShopArt.House, "The Big House", "One big room for all your pets",
                 BigHouseCents, ShopBilling.Once,

@@ -11,8 +11,35 @@ static class CosmeticChecks
 {
     private static readonly DateTimeOffset Start = new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero);
 
+    // Hats (docs/hats.md): worn with everything else, saved with the look, and off while their pack is missing.
+    private static void CheckHats()
+    {
+        static void Need(bool condition, string message)
+        {
+            if (!condition)
+                throw new InvalidOperationException("Hats: " + message);
+        }
+
+        var pets = new PetSimulation();
+        var plain = new PetAppearance(PetBreed.DomesticShorthair, PetCoat.Ginger, null, PetAccessory.Collar, Outfit.Sky);
+        var look = plain.WithHat(PetHat.WizardHat);
+        Need(look.Hat == PetHat.WizardHat && look.Accessory == PetAccessory.Collar && !look.Equals(plain) && look.WithHat(PetHat.None).Equals(plain), "a hat goes with a collar");
+        Need(look.WithCoat(PetCoat.Cream).WithShiny(true).WithAccessory(PetAccessory.None).WithAccessoryAccent(Outfit.Sage).Hat == PetHat.WizardHat, "and stays on whatever else changes");
+        var saved = PetSaveCodec.Encode(pets.Adopt("Pip", look, new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero)));
+        Need(PetSaveCodec.Decode(saved).Appearance.Equals(look) && PetSaveCodec.Encode(PetSaveCodec.Decode(saved)) == saved, "it is saved");
+        Need(!PetSaveCodec.Encode(pets.Adopt("Pip", plain, new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero))).Contains("hat="), "no hat is not written");
+        Need(PetSaveCodec.Decode(saved.Replace("hat=\"13\"", "hat=\"99\"")).Appearance.Equals(plain), "a hat this build doesn't know stays off");
+        var nothing = new FakeEntitlements();
+        var magic = new FakeEntitlements(CosmeticCatalog.MagicHats);
+        Need(CosmeticCatalog.LockedPack(look, nothing)?.ProductId == CosmeticCatalog.MagicHats && CosmeticCatalog.LockedPack(look, magic) == null, "a pack unlocks it");
+        Need(!CosmeticCatalog.CanWear(plain, look, nothing) && CosmeticCatalog.CanWear(plain, look, magic) && CosmeticCatalog.CanWear(look, look.WithCoat(PetCoat.Cream), nothing),
+            "one that is on may stay while something else changes");
+        Need(CosmeticCatalog.Displayed(look, nothing).Equals(plain) && CosmeticCatalog.Displayed(look, magic).Equals(look), "without its pack it isn't shown");
+    }
+
     public static void Run()
     {
+        CheckHats();
         var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12));
         CheckCatalogue();
         CheckEarnedLooksAreNeverSold();
@@ -27,7 +54,7 @@ static class CosmeticChecks
     private static void CheckCatalogue()
     {
         var products = CosmeticCatalog.Products;
-        Equal(7, products.Count, "seven cosmetics products");
+        Equal(11, products.Count, "eleven cosmetics products");
         foreach (var expected in new[] { "look.cozy-knits", "look.garden-party", "room.cloud-nursery", "room.starlight",
                      "petwear.cat.bandanas-bows", "supporter.founder" })
             Equal(true, products.Contains(expected), $"{expected} is a cosmetics product");

@@ -726,6 +726,7 @@ namespace BAIby.Character
             if (appearance == null || catalog == null)
                 return;
 
+            crown?.Put(appearance.Hat);
             var next = Look.Of(appearance, catalog, stage, fur);
             if (habitatFor != next.Species)
                 ShowHabitat(next.Species);
@@ -782,11 +783,6 @@ namespace BAIby.Character
             pendingDogKind = null;
             wokenUntil = 0;
         }
-
-        // How wide the crown is beside the width of the whole picture, for a crown on a portrait.
-        public const float CrownShare = CrownOnHead.Width;
-        // How far its middle is above the head, as a share of its own size.
-        public const float CrownRise = CrownOnHead.Above;
 
         // Whether it wears the crown it has earned; a `fresh` one comes down onto its head.
         public void SetCrown(bool worn, bool fresh = false) => crown?.Wear(worn, fresh, Time.unscaledTime);
@@ -2556,7 +2552,7 @@ namespace BAIby.Character
             if (crown.Worn && pose.enabled && pose.sprite != null && pose.sprite != placeholder)
             {
                 var (top, turned) = PetBody.Follow(pose.sprite, lies ? restTop : awakeTop, lies ? bend : standing);
-                crown.ShowFront(now, top, turned, PoseWidth() * CrownOnHead.Width, pose.color.a);
+                crown.ShowFront(now, top, turned, PoseWidth() * crown.Width, pose.color.a);
             }
             else
             {
@@ -2850,7 +2846,7 @@ namespace BAIby.Character
             renderer.transform.localScale = new Vector3(size, size * height, 1);
             SetAlpha(renderer, side);
             crown.ShowSide(now, dt, CrownSpots.Of(motionFor, frame), flip,
-                PoseWidth() * CrownOnHead.Width * pixelScale * (float)RuntimeScale() / Mathf.Max(.01f, size), side);
+                PoseWidth() * crown.Width * pixelScale * (float)RuntimeScale() / Mathf.Max(.01f, size), side);
             ShowProp(propWanted, dt);
             ShowYarn(toy, drawX, unit);
             return side;

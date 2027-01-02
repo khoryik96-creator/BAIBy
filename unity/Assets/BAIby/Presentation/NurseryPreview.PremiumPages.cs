@@ -20,10 +20,10 @@ namespace BAIby.Presentation
             public const float HeaderHeight = PageHead.Bottom + TabsHeight + 22;
             private const float CardGap = 26;
 
-            // Three shelves. What is for rabbits, hamsters and fish is one card each, which opens a shelf of its own.
+            // Four shelves. What is for rabbits, hamsters and fish is one card each, which opens a shelf of its own.
             private static readonly (string Name, string Label, string Icon)[] Shelves =
             {
-                ("Pets Shelf Tab", "Pets", "Paw"), ("Helpers Shelf Tab", "Helpers", "Robot"), ("Rooms Shelf Tab", "Home", "Home")
+                ("Pets Shelf Tab", "Pets", "Paw"), ("Wear Shelf Tab", "Wear", "Style"), ("Helpers Shelf Tab", "Helpers", "Robot"), ("Rooms Shelf Tab", "Home", "Home")
             };
 
             private readonly Page page;
@@ -90,7 +90,7 @@ namespace BAIby.Presentation
             }
 
             // The next Show opens on this shelf.
-            public void Aim(ShopShelf target, Species? species) => shelf = target == ShopShelf.Helpers ? 1 : target == ShopShelf.Pets ? 0 : 2;
+            public void Aim(ShopShelf target, Species? species) => shelf = target == ShopShelf.Pets ? 0 : target == ShopShelf.Looks ? 1 : target == ShopShelf.Helpers ? 2 : 3;
 
             public void Show(IEntitlements owned, PetCatalog catalog)
             {
@@ -131,7 +131,7 @@ namespace BAIby.Presentation
                 tabs.Root.gameObject.SetActive(!kind.HasValue);
                 page.SetHeader(kind.HasValue ? PageHead.Bottom : HeaderHeight);
                 head.Title.text = kind.HasValue ? PremiumCatalog.SpeciesPlural(kind.Value) : "Grown-ups' shop";
-                note.text = shelf == 1 ? "Monthly plans. Stop any time in the app store." : string.Empty;
+                note.text = shelf == 2 ? "Monthly plans. Stop any time in the app store." : string.Empty;
                 var offers = new List<PremiumOffer>();
                 if (kind.HasValue)
                 {
@@ -143,11 +143,16 @@ namespace BAIby.Presentation
                     foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Pets))
                         if (offer.Art == ShopArt.Food || offer.Art == ShopArt.Tricks || offer.Art == ShopArt.Breeds)
                             offers.Add(offer);
-                    foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Looks))
-                        if (offer.Species.HasValue)
-                            offers.Insert(Mathf.Min(3, offers.Count), offer);
                 }
                 else if (shelf == 1)
+                {
+                    // Hats for everyone, then what is worn round a neck. What dresses a baby is with the rooms.
+                    foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Looks))
+                        if (offer.Art != ShopArt.Outfits)
+                            offers.Add(offer);
+                    offers.Sort((a, b) => (a.Art == ShopArt.Hats ? 0 : 1).CompareTo(b.Art == ShopArt.Hats ? 0 : 1));
+                }
+                else if (shelf == 2)
                 {
                     offers.AddRange(PremiumCatalog.Shelf(catalog, ShopShelf.Bundles));
                     offers.RemoveAll(offer => offer.Billing != ShopBilling.Monthly);
@@ -161,7 +166,7 @@ namespace BAIby.Presentation
                         if (offer.Billing != ShopBilling.Monthly && (offer.Art != ShopArt.Founder || babies()))
                             offers.Add(offer);
                     foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Looks))
-                        if (!offer.Species.HasValue && babies())
+                        if (offer.Art == ShopArt.Outfits && babies())
                             offers.Add(offer);
                 }
 
@@ -184,7 +189,7 @@ namespace BAIby.Presentation
                 }
 
                 front ??= new OfferCard(page.Content, () => Tap(inFront), portrait, true);
-                var top = shelf == 1 ? 70f : 26f;
+                var top = shelf == 2 ? 70f : 26f;
                 HasPrices = false;
                 front.Root.gameObject.SetActive(inFront != null);
                 if (inFront != null)
@@ -296,12 +301,11 @@ namespace BAIby.Presentation
                 Root.name = "Offer " + offer.ProductId;
                 var mine = ownership != ShopOwnership.NotOwned;
                 button.image.color = mine ? FernSoft : Paper;
-                ground.color = offer.IsUsedUp ? Royal : ShelfTint(offer.Shelf);
-                // The royal pellets' card is purple and gold all over.
-                Sticker(button.image, 3, 4);
-                if (offer.IsUsedUp)
-                    RoyalCard(button.image, 5);
-                glitter.Shown = offer.IsUsedUp;
+                // The pellets' cards wear their own colours all over: royal purple and gold, special sea blue.
+                var pellets = HouseholdSession.PelletsIn(offer.ProductId);
+                ground.color = pellets == PetFood.Royal ? Royal : pellets == PetFood.Special ? Ocean : ShelfTint(offer.Shelf);
+                PelletCard(button.image, pellets ?? PetFood.Everyday, pellets == PetFood.Royal ? 5 : 4);
+                glitter.Shown = pellets == PetFood.Royal;
                 art.Show(offer, false);
                 title.text = name;
                 // A name alone stands in the middle of its place.
@@ -384,10 +388,11 @@ namespace BAIby.Presentation
                 var monthly = offer.Billing == ShopBilling.Monthly;
                 title.text = offer.Title;
                 Edge(ground);
-                ground.color = offer.IsUsedUp ? Royal : ShelfTint(offer.Shelf);
-                if (offer.IsUsedUp)
-                    RoyalCard(ground, 0);
-                glitter.Shown = offer.IsUsedUp;
+                var pellets = HouseholdSession.PelletsIn(offer.ProductId);
+                ground.color = ShelfTint(offer.Shelf);
+                if (pellets.HasValue)
+                    PelletCard(ground, pellets.Value, 0);
+                glitter.Shown = pellets == PetFood.Royal;
                 art.Show(offer, true);
                 ShowTag(tag, mine ? null : note, Honey);
                 line.text = offer.IsUsedUp && royal > 0 ? $"You have {royal} {(royal == 1 ? "bowl" : "bowls")} left." : offer.Line;
@@ -511,6 +516,14 @@ namespace BAIby.Presentation
                         Pet(PetBreed.DomesticShorthair, PetAccessory.Bow, Wear(offer, 1), 0.8f, 0.66f, 0.42f);
                         Pet(PetBreed.DomesticShorthair, PetAccessory.Bandana, Wear(offer, 2), 0.5f, 0.88f, 0.5f);
                         break;
+                    case ShopArt.Hats:
+                        // One of them worn, the others beside it.
+                        var wearer = offer.ProductId == CosmeticCatalog.PartyHats ? PetBreed.Corgi : offer.ProductId == CosmeticCatalog.MagicHats ? PetBreed.Tabby
+                            : offer.ProductId == CosmeticCatalog.GardenHats ? PetBreed.HollandLop : PetBreed.Husky;
+                        Pet(wearer, PetAccessory.None, Outfit.Sage, 0.34f, 0.66f, 0.6f, offer.Hats[0]);
+                        for (var i = 1; i < offer.Hats.Count; i++)
+                            Sticker(PetHats.ArtOf(offer.Hats[i]), 0.8f - (i == 2 ? 0.06f : 0), 1.08f - 0.29f * i, 0.32f);
+                        break;
                     case ShopArt.Room:
                     case ShopArt.Rooms:
                         for (var i = 0; i < offer.Rooms.Count; i++)
@@ -528,8 +541,9 @@ namespace BAIby.Presentation
                         Pet(PetBreed.HollandLop, PetAccessory.None, Outfit.Sage, 0.73f, 0.46f, 0.3f);
                         break;
                     case ShopArt.Food:
-                        Sticker("RoyalBag", big ? 0.38f : 0.36f, 0.53f, 0.9f);
-                        Sticker("RoyalBowl", big ? 0.62f : 0.68f, 0.33f, 0.56f);
+                        var royal = offer.ProductId == ProductIds.RoyalPellets;
+                        Sticker(royal ? "RoyalBag" : "SpecialBag", big ? 0.38f : 0.36f, 0.53f, 0.9f);
+                        Sticker(royal ? "RoyalBowl" : "SpecialBowl", big ? 0.62f : 0.68f, 0.33f, 0.56f);
                         break;
                     case ShopArt.Slots:
                         Sticker("House", 0.5f, 0.52f, 0.84f);
@@ -578,10 +592,14 @@ namespace BAIby.Presentation
             }
 
             // On the card's floor: its middle as a share of the width, how much of the height and the width it may take.
-            private void Pet(PetBreed breed, PetAccessory accessory, Outfit accent, float x, float height, float width = 0.8f)
+            private void Pet(PetBreed breed, PetAccessory accessory, Outfit accent, float x, float height, float width = 0.8f, PetHat hat = PetHat.None)
             {
                 var picture = Next(new Vector2(x, 0));
-                portrait(breed, accessory, accent).Stand(picture, new Vector2(0, size.y * 0.05f), size.x * width, size.y * height);
+                var pet = portrait(breed, accessory, accent);
+                var feet = new Vector2(0, size.y * 0.05f);
+                pet.Stand(picture, feet, size.x * width, size.y * height);
+                if (hat != PetHat.None)
+                    PutOnHead(Next(new Vector2(x, 0)), pet, hat, feet, pet.Fit(size.x * width, size.y * height));
             }
 
             private void Machine(HelperKind kind, float x, float height)

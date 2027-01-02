@@ -595,8 +595,8 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Home");
             Assert.That(Child<RectTransform>(view.gameObject, "Home Panel").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<RectTransform>(view.gameObject, "Header").gameObject.activeInHierarchy, Is.False);
-            Assert.That(Child<Image>(view.gameObject, "Home card Mia Portrait").sprite, Is.Not.Null);
-            Assert.That(Child<Text>(view.gameObject, "Home card Mia Mood").text, Is.Not.Empty);
+            Assert.That(Child<Image>(view.gameObject, "Home card Mia Portrait Face").sprite, Is.Not.Null);
+            Assert.That(Child<Text>(view.gameObject, "Home mood").text, Is.Not.Empty);
             Assert.That(Child<Image>(view.gameObject, "Home card Mia Selection").gameObject.activeInHierarchy, Is.True);
             Assert.That(Child<RectTransform>(view.gameObject, "Home full").gameObject.activeInHierarchy, Is.False);
             Tap(view.gameObject, "+ Adopt");
@@ -645,15 +645,11 @@ namespace BAIby.Tests
             Tap(restored.gameObject, "Close decor");
 
             Tap(restored.gameObject, "Home");
-            Tap(restored.gameObject, "Say goodbye");
-            Tap(restored.gameObject, "Say goodbye to Leo");
-            PassGate(restored.gameObject);
+            Goodbye(restored.gameObject, "Leo");
             Assert.That(Child<RectTransform>(restored.gameObject, "Goodbye Panel").gameObject.activeInHierarchy, Is.True);
             Tap(restored.gameObject, "Keep companion");
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.True, "keeping a companion changes nothing");
-            Tap(restored.gameObject, "Say goodbye");
-            Tap(restored.gameObject, "Say goodbye to Leo");
-            PassGate(restored.gameObject);
+            Goodbye(restored.gameObject, "Leo");
             Tap(restored.gameObject, "Continue goodbye");
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.True, "goodbye needs a second confirmation");
             Tap(restored.gameObject, "Confirm goodbye");
@@ -743,19 +739,16 @@ namespace BAIby.Tests
             Assert.That(Child<RectTransform>(view.gameObject, "Home full").gameObject.activeInHierarchy, Is.True);
 
             // Saying goodbye to an awake baby while another rests hands the room over, and the copy says so.
-            Tap(view.gameObject, "Say goodbye to Leo");
-            PassGate(view.gameObject);
+            Goodbye(view.gameObject, "Leo");
             Tap(view.gameObject, "Continue goodbye");
             Assert.That(Child<Text>(view.gameObject, "Goodbye Detail").text, Does.Contain("Leo's room will go to Ivy, who wakes up"));
             Tap(view.gameObject, "Keep companion");
             Assert.That(Child<RectTransform>(view.gameObject, "Home card Ivy Resting").gameObject.activeInHierarchy, Is.True,
                 "keeping Leo leaves Ivy resting");
-            Tap(view.gameObject, "Home card Ivy");
-            Assert.That(Child<RectTransform>(view.gameObject, "Journal Panel").gameObject.activeInHierarchy, Is.True,
-                "a resting companion's journal opens instead of the room");
-            Assert.That(Child<Text>(view.gameObject, "Journal Heading").text, Is.EqualTo("Ivy's journal"));
-            Assert.That(Child<Text>(view.gameObject, "Journal Status").text, Does.Contain("resting"));
-            Tap(view.gameObject, "Close journal");
+            Tap(view.gameObject, "Wake Ivy");
+            Assert.That(Child<RectTransform>(view.gameObject, "Wake Panel").gameObject.activeInHierarchy, Is.True,
+                "a tap on a resting companion asks who should rest instead");
+            Tap(view.gameObject, "Keep resting");
             Tap(view.gameObject, "Home card Mia");
             Assert.That(Child<Text>(view.gameObject, "Baby Name").text, Is.EqualTo("Mia"), "a resting companion is never active");
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot3"), Is.EqualTo(ivySave), "a resting companion makes no writes");
@@ -863,8 +856,8 @@ namespace BAIby.Tests
 
             // Home shows the cat and how it feels; a baby joins beside it.
             Tap(view.gameObject, "Home");
-            Assert.That(Child<Text>(view.gameObject, "Home card Pip Mood").text, Is.Not.Empty);
-            Assert.That(Child<Image>(view.gameObject, "Home card Pip Portrait").sprite, Is.Not.Null);
+            Assert.That(Child<Text>(view.gameObject, "Home mood").text, Is.Not.Empty);
+            Assert.That(Child<Image>(view.gameObject, "Home card Pip Portrait Face").sprite, Is.Not.Null);
             Tap(view.gameObject, "+ Adopt");
             Adopt(view.gameObject, "Mia");
             Assert.That(PlayerPrefs.HasKey(saveKey), Is.True, "the baby takes slot 1");
@@ -886,8 +879,7 @@ namespace BAIby.Tests
             Assert.That(Child<Text>(restored.gameObject, "Pet Reaction").text, Does.Contain("grown up"));
 
             Tap(restored.gameObject, "Home");
-            Tap(restored.gameObject, "Say goodbye to Pip");
-            PassGate(restored.gameObject);
+            Goodbye(restored.gameObject, "Pip");
             Tap(restored.gameObject, "Continue goodbye");
             Tap(restored.gameObject, "Confirm goodbye");
             Assert.That(PlayerPrefs.HasKey(saveKey + ".slot2"), Is.False);
@@ -1202,7 +1194,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Done");
 
             Tap(view.gameObject, "Home");
-            Assert.That(Child<Image>(view.gameObject, "Home card Nib Portrait").sprite, Is.Not.Null);
+            Assert.That(Child<Image>(view.gameObject, "Home card Nib Portrait Face").sprite, Is.Not.Null);
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2"), Does.StartWith("<pet version=\"2\"><name>Nib</name><species>4</species>"));
         }
 
@@ -1296,7 +1288,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Done");
 
             Tap(view.gameObject, "Home");
-            Assert.That(Child<Image>(view.gameObject, "Home card Biscuit Portrait").sprite, Is.Not.Null);
+            Assert.That(Child<Image>(view.gameObject, "Home card Biscuit Portrait Face").sprite, Is.Not.Null);
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2"), Does.StartWith("<pet version=\"2\"><name>Biscuit</name><species>1</species>"));
         }
 
@@ -1401,7 +1393,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Done");
 
             Tap(view.gameObject, "Home");
-            Assert.That(Child<Image>(view.gameObject, "Home card Bubbles Portrait").sprite, Is.Not.Null);
+            Assert.That(Child<Image>(view.gameObject, "Home card Bubbles Portrait Face").sprite, Is.Not.Null);
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2"), Does.StartWith("<pet version=\"2\"><name>Bubbles</name><species>2</species>"));
         }
 
@@ -1511,7 +1503,7 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Done");
 
             Tap(view.gameObject, "Home");
-            Assert.That(Child<Image>(view.gameObject, "Home card Clover Portrait").sprite, Is.Not.Null);
+            Assert.That(Child<Image>(view.gameObject, "Home card Clover Portrait Face").sprite, Is.Not.Null);
             Assert.That(PlayerPrefs.GetString(saveKey + ".slot2"), Does.StartWith("<pet version=\"2\"><name>Clover</name><species>3</species>"));
         }
 
@@ -2104,7 +2096,7 @@ namespace BAIby.Tests
             yield return null;
             Adopt(view.gameObject, "Mia");
             Tap(view.gameObject, "Home");
-            Assert.That(IsOpen(view.gameObject, "Corner House"), Is.False, "Home never advertises it");
+            Assert.That(IsOpen(view.gameObject, "Corner House Badge"), Is.True, "without the Big House the way there has a lock");
 
             void Trade(string says)
             {
@@ -2186,7 +2178,7 @@ namespace BAIby.Tests
 
             Tap(view.gameObject, "Home");
             Trade("The Big House removed");
-            Assert.That(IsOpen(view.gameObject, "Corner House"), Is.False);
+            Assert.That(IsOpen(view.gameObject, "Corner House Badge"), Is.True);
             Assert.That(HasButton(view.gameObject, "Wake Clover"), Is.True, "whoever has no room now rests at home");
         }
 
@@ -2334,6 +2326,20 @@ namespace BAIby.Tests
         }
 
         // Answers the parental gate the way a grown-up would: the number in words, typed as digits.
+        // Up to the question whether to say goodbye: whoever is on Home, from the grown-ups' settings.
+        private static void Goodbye(GameObject view, string name)
+        {
+            if (!IsOpen(view, "Home card " + name + " Selection"))
+            {
+                Tap(view, "Home card " + name);
+                Tap(view, "Home");
+            }
+
+            Tap(view, "Household settings");
+            PassGate(view);
+            Tap(view, "Say goodbye to " + name);
+        }
+
         private static void PassGate(GameObject view)
         {
             Assert.That(Child<RectTransform>(view, "Parental Gate Panel").gameObject.activeInHierarchy, Is.True);
@@ -2515,8 +2521,15 @@ namespace BAIby.Tests
             }
 
             // A cat or dog that has been fed before is offered three bowls: these tests serve the everyday one.
-            if (name == "Pet care Feed" && IsOpen(view, "Everyday bowl"))
+            if (name == "Pet care Feed" && IsOpen(view, "Serve food"))
+            {
                 Tap(view, "Everyday bowl");
+                Tap(view, Child<Button>(view, "Serve food").interactable ? "Serve food" : "Close food");
+            }
+
+            // A face on Home brings its pet; these tests go on into its room.
+            if (name.StartsWith("Home card ", System.StringComparison.Ordinal) && IsOpen(view, "Home Panel"))
+                Tap(view, "Home visit");
 
             // A care mini-game (playtime, a bath or a brush) opened: these tests take its Quick way to the care.
             if (name != "Game quick" && view.GetComponentsInChildren<Button>(true)

@@ -24,7 +24,8 @@ static class PremiumShopChecks
             // Premium cats and dogs come from Pet Wish (docs/gacha.md): their shelf is the royal pellets and the Showtime tricks.
             if (species == Species.Dog || species == Species.Cat)
             {
-                Ensure(shelf.Count == 2 && shelf[0].ProductId == ProductIds.RoyalPellets && shelf[1].Art == ShopArt.Tricks && shelf.All(item => item.Price == "$1.99"),
+                Ensure(shelf.Count == 3 && shelf[0].ProductId == ProductIds.RoyalPellets && shelf[0].Price == "$1.99" && shelf[1].ProductId == ProductIds.SpecialPellets &&
+                       shelf[1].Price == "$0.99" && shelf[2].Art == ShopArt.Tricks && shelf[2].Price == "$1.99",
                     species + ": only pellets and Showtime tricks, the breeds come from Pet Wish");
                 continue;
             }
@@ -35,9 +36,13 @@ static class PremiumShopChecks
         }
 
         var bags = PremiumCatalog.Items(catalog).Where(item => item.IsUsedUp).ToList();
-        Ensure(bags.Count == 1 && bags[0].Billing == ShopBilling.Bag && bags[0].Line.StartsWith("30 ") && !DeveloperUnlocks.Products(catalog).Contains(bags[0].ProductId) &&
-               PremiumCatalog.Ownership(new FakeEntitlements(ProductIds.HelperSet), bags[0], catalog) == ShopOwnership.NotOwned,
-            "royal pellets are the one thing that is used up");
+        Ensure(bags.Count == 2 && bags.All(bag => bag.Billing == ShopBilling.Bag && bag.Line.StartsWith("30 ") && !DeveloperUnlocks.Products(catalog).Contains(bag.ProductId) &&
+               PremiumCatalog.Ownership(new FakeEntitlements(ProductIds.HelperSet), bag, catalog) == ShopOwnership.NotOwned),
+            "the two pellets are the only things that are used up");
+        var hats = PremiumCatalog.Shelf(catalog, ShopShelf.Looks).Where(item => item.Art == ShopArt.Hats).ToList();
+        Ensure(hats.Count == 4 && hats.All(pack => pack.Hats.Count == 4 && pack.Hats.All(hat => CosmeticCatalog.PackFor(CosmeticCatalog.HatId(hat)).ProductId == pack.ProductId)) &&
+               hats.SelectMany(pack => pack.Hats).OrderBy(hat => (int)hat).SequenceEqual(Enum.GetValues(typeof(PetHat)).Cast<PetHat>().Skip(1)),
+            "every hat is in one pack, and each pack holds what it shows");
         Ensure(PremiumCatalog.Money(299) == "$2.99" && PremiumCatalog.Money(1499) == "$14.99" &&
                PremiumCatalog.Find(catalog, ProductIds.HelperFeeder).PriceLine == "$2.99/mo", "prices read as dollars");
         Ensure(PremiumCatalog.Find(catalog, ProductIds.HelperSet).Tag == "Save $2.98", "the set shows its saving");

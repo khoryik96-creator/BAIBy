@@ -415,6 +415,7 @@ namespace BAIby.Presentation
                 petStatus.text = DescribePetCondition(state) ?? DreamLine(companion) ?? TripWishLine(companion) ?? DescribePetNeeds(state);
             UpdateHelperMachines(state);
             PaintPetCare(companion);
+            PaintFeedTile();
             PaintPresentsTile(state);
             LayoutTopStack();
             LayoutPetSheet();

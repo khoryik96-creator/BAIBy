@@ -283,15 +283,15 @@ namespace BAIby.Presentation
                     : $"Only you can help {name} grow.");
         }
 
-        // The room shows each helper that is on as its machine (PetVisuals.SetHelpers): the feeder with its food level,
-        // the ball launcher, the cosy bed and the tidy robot.
+        // A pet's own room stays clear: the helpers work unseen, and only the feeder comes in for a moment when it fills the bowl
+        // (HelperMachines). Their machines stand in the Big House.
         private void UpdateHelperMachines(Simulation.Pets.PetState state)
         {
             var settings = state != null && Simulation.Pets.PetSimulation.HasHelpers(state)
                 ? household?.Helpers ?? HelperSettings.None : HelperSettings.None;
             // The plan keeps the feeder filled: before its first top-up (a pet just adopted) it already shows full.
             var stock = state?.Care?.Helpers.Stock ?? 0;
-            petStage?.SetHelpers(settings.Feeder, settings.Play, settings.Tidy, settings.Rest,
+            petStage?.SetHelpers(settings.Feeder, false, false, false,
                 stock > 0 ? stock : HelperRules.Default.MaxStock, HelperRules.Default.MaxStock);
             RefreshHomeProps();
         }

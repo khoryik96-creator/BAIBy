@@ -45,8 +45,11 @@ namespace BAIby.Presentation
             return price != null && offer.Billing == ShopBilling.Monthly ? price + " a month" : price;
         }
 
+        // Bowls left of the pellets a bag holds; 0 for everything else.
+        private int BowlsLeft(PremiumOffer offer) => HouseholdSession.PelletsIn(offer.ProductId) is PetFood food ? household.BowlsOf(food) : 0;
+
         private string OfferTag(PremiumOffer offer) =>
-            offer.IsUsedUp && household.RoyalBowls > 0 ? household.RoyalBowls + " left" :
+            BowlsLeft(offer) > 0 ? BowlsLeft(offer) + " left" :
             storeFront.SellsProducts ? PremiumCatalog.SavingTag(offer, household.PetCatalog, storeFront.PriceOf) : offer.Tag;
 
         // Under the shelves: whose prices these are.
@@ -134,7 +137,7 @@ namespace BAIby.Presentation
 
         private void DrawOffer(PremiumOffer offer) =>
             offerSheet.Show(offer, Owned, household.PetCatalog, playtest, TillFor(offer), PriceWords(offer), OfferTag(offer),
-                storeFront.PlansAddress != null, household.RoyalBowls);
+                storeFront.PlansAddress != null, BowlsLeft(offer));
 
         // Prices came, or a purchase began or stopped waiting.
         private void OnStoreChanged()
@@ -248,7 +251,7 @@ namespace BAIby.Presentation
         {
             payingFor = null;
             var words = outcome == PurchaseOutcome.Bought
-                    ? offer.IsUsedUp ? $"{Pantry.BowlsPerBag} royal bowls are yours. Thank you!" : offer.Billing == ShopBilling.Monthly ? $"{offer.Title} is on. Thank you!" : $"{offer.Title} is yours. Thank you!"
+                    ? offer.IsUsedUp ? $"{Pantry.BowlsPerBag} more bowls are yours. Thank you!" : offer.Billing == ShopBilling.Monthly ? $"{offer.Title} is on. Thank you!" : $"{offer.Title} is yours. Thank you!"
                 : outcome == PurchaseOutcome.Waiting ? "It arrives by itself once a grown-up approves it."
                 : outcome == PurchaseOutcome.Cancelled ? "Nothing was bought."
                 : outcome == PurchaseOutcome.Unavailable ? "The app store couldn't be reached. Nothing was bought."

@@ -1,30 +1,27 @@
+using BAIby.Simulation.Pets;
 using UnityEngine;
 
 namespace BAIby.Character
 {
-    // The crown a pet has earned (docs/crowns.md), sitting on its head: on the front drawing it moves with the bent body
+    // What a pet has on its head: its hat (docs/hats.md), or else the crown it has earned (docs/crowns.md). It sits there on the front drawing it moves with the bent body
     // (PetBody), and in side view with the head of each frame (CatMotion/CrownSpots). It is drawn behind the feelings, the
     // cage bars and the tank's glass.
     internal sealed class CrownOnHead
     {
-        // How wide the crown is, as a share of the front drawing's width, and how far its middle is above the head's top, as
-        // a share of its own size (so its rim sits down in the fur).
-        public const float Width = .25f;
-        public const float Above = .28f;
         // A new crown comes down from above and settles.
         private const float LandTime = .9f;
 
         private readonly SpriteRenderer front;
         private readonly SpriteRenderer side;
         private bool worn;
+        private PetHat hat;
         private float landed = -100;
         private float sideAlpha;
 
         public CrownOnHead(Transform rig, Transform sideView)
         {
-            var sprite = Resources.Load<Sprite>("BAIby/UI/Stickers/Crown");
-            front = Layer("Pet crown", rig, sprite);
-            side = Layer("Pet crown side", sideView, sprite);
+            front = Layer("Pet crown", rig, PetHats.Picture(PetHat.None));
+            side = Layer("Pet crown side", sideView, front.sprite);
         }
 
         private static SpriteRenderer Layer(string name, Transform parent, Sprite sprite)
@@ -37,14 +34,27 @@ namespace BAIby.Character
             return layer;
         }
 
-        public bool Worn => worn && front.sprite != null;
+        public bool Worn => (worn || hat != PetHat.None) && front.sprite != null;
+
+        // How wide it is beside the front drawing.
+        public float Width => PetHats.WidthOf(hat);
+
+        // A hat takes the crown's place; None puts the crown back, for a pet that has one.
+        public void Put(PetHat next)
+        {
+            if (next == hat)
+                return;
+            hat = next;
+            front.sprite = side.sprite = PetHats.Picture(hat);
+            front.enabled = side.enabled = false;
+        }
 
         public void Wear(bool on, bool fresh, float now)
         {
             if (on && !worn && fresh)
                 landed = now;
             worn = on;
-            if (!on)
+            if (!Worn)
                 front.enabled = side.enabled = false;
         }
 
@@ -55,7 +65,7 @@ namespace BAIby.Character
             if (!front.enabled)
                 return;
             var (drop, tilt, fade) = Landing(now);
-            var up = Quaternion.Euler(0, 0, turn) * new Vector3(0, size * (Above + drop), 0);
+            var up = Quaternion.Euler(0, 0, turn) * new Vector3(0, size * (PetHats.RiseOf(hat) + drop), 0);
             Place(front, new Vector3(top.x + up.x, top.y + up.y, -.01f), turn + tilt, size, alpha * fade);
         }
 
@@ -68,7 +78,7 @@ namespace BAIby.Character
                 return;
             var (drop, tilt, fade) = Landing(now);
             var at = top.Value;
-            Place(side, new Vector3(mirrored ? -at.x : at.x, at.y + size * (Above + drop), -.01f), tilt, size, alpha * sideAlpha * fade);
+            Place(side, new Vector3(mirrored ? -at.x : at.x, at.y + size * (PetHats.RiseOf(hat) + drop), -.01f), tilt, size, alpha * sideAlpha * fade);
         }
 
         public void HideSide()

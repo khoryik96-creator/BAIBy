@@ -555,6 +555,25 @@
     "Sock": 13,
     "CloverLeaf": 14
   },
+  "PetHat": {
+    "None": 0,
+    "PartyHat": 1,
+    "TopHat": 2,
+    "Propeller": 3,
+    "StarBand": 4,
+    "FlowerCrown": 5,
+    "StrawHat": 6,
+    "Sunflower": 7,
+    "Strawberry": 8,
+    "Beanie": 9,
+    "SantaHat": 10,
+    "Antlers": 11,
+    "Beret": 12,
+    "WizardHat": 13,
+    "Halo": 14,
+    "Unicorn": 15,
+    "Tiara": 16
+  },
   "PetJourneyGoal": {
     "Adventure": 0,
     "PetShow": 1,

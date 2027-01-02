@@ -139,7 +139,8 @@ namespace BAIby.Application
             {
                 if (BigHouse.IsPlenty(pets, PreviewPetState(slot), verb))
                     continue;
-                var outcome = ApplyPetCare(slot, verb);
+                // The dinner bell serves each pet what is in its own bowl.
+                var outcome = ApplyPetCare(slot, verb, verb == PetVerb.Feed ? BowlOf(slot) : PetFood.Everyday);
                 cue = outcome.Cue;
                 if (!Refused(cue))
                 {

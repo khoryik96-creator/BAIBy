@@ -267,59 +267,59 @@ static class StoreChecks
 
         PurchaseOutcome? outcome = null;
         shop.Desk.Buy(Pellets, how => outcome = how);
-        Ensure(outcome == null && home.RoyalBowls == 0, "nothing arrives while the payment sheet is open");
+        Ensure(outcome == null && home.BowlsOf(PetFood.Royal) == 0, "nothing arrives while the payment sheet is open");
         shop.Link.Pay(Pellets, "first");
-        Ensure(outcome == PurchaseOutcome.Bought && home.RoyalBowls == 30 && !shop.Owned.Owns(Pellets) && shop.Link.Finished.Count == 1,
+        Ensure(outcome == PurchaseOutcome.Bought && home.BowlsOf(PetFood.Royal) == 30 && !shop.Owned.Owns(Pellets) && shop.Link.Finished.Count == 1,
             "a bag arrives, and is used up rather than owned");
         shop.Listener.OnPaid(StoreIds.For(Pellets), "first");
-        Ensure(home.RoyalBowls == 30 && shop.Link.Finished.Count == 2, "a payment told twice brings one bag, and is finished again");
+        Ensure(home.BowlsOf(PetFood.Royal) == 30 && shop.Link.Finished.Count == 2, "a payment told twice brings one bag, and is finished again");
         home = Home();
         shop.Listener.OnPaid(StoreIds.For(Pellets), "first");
-        Ensure(home.RoyalBowls == 30, "also after a restart");
+        Ensure(home.BowlsOf(PetFood.Royal) == 30, "also after a restart");
         shop.Desk.Buy(Pellets, how => outcome = how);
         shop.Link.Pay(Pellets, "second");
-        Ensure(shop.Link.Sheets == 2 && home.RoyalBowls == 60, "it can be bought again and again");
+        Ensure(shop.Link.Sheets == 2 && home.BowlsOf(PetFood.Royal) == 60, "it can be bought again and again");
 
         // The phone is full: the store keeps the bag and brings it at the next launch.
         saves.FailManifestWrites = true;
         shop.Desk.Buy(Pellets, how => outcome = how);
         var finished = shop.Link.Finished.Count;
         shop.Link.Pay(Pellets, "third");
-        Ensure(outcome == PurchaseOutcome.Late && home.RoyalBowls == 60 && shop.Link.Finished.Count == finished, "a bag that can't be saved stays with the store");
+        Ensure(outcome == PurchaseOutcome.Late && home.BowlsOf(PetFood.Royal) == 60 && shop.Link.Finished.Count == finished, "a bag that can't be saved stays with the store");
         saves.FailManifestWrites = false;
         shop.Listener.OnPaid(StoreIds.For(Pellets), "third");
-        Ensure(home.RoyalBowls == 90 && shop.Link.Finished.Count == finished + 1, "and comes later");
+        Ensure(home.BowlsOf(PetFood.Royal) == 90 && shop.Link.Finished.Count == finished + 1, "and comes later");
 
         // A grown-up's approval, the account's own list, and Restore.
         shop.Desk.Buy(Pellets, how => outcome = how);
         shop.Listener.OnWaiting(StoreIds.For(Pellets));
-        Ensure(outcome == PurchaseOutcome.Waiting && shop.Desk.IsWaiting(Pellets) && home.RoyalBowls == 90, "a bag can wait for a grown-up");
+        Ensure(outcome == PurchaseOutcome.Waiting && shop.Desk.IsWaiting(Pellets) && home.BowlsOf(PetFood.Royal) == 90, "a bag can wait for a grown-up");
         shop.Link.Pay(Pellets, "fourth");
-        Ensure(!shop.Desk.IsWaiting(Pellets) && home.RoyalBowls == 120, "and arrives by itself");
+        Ensure(!shop.Desk.IsWaiting(Pellets) && home.BowlsOf(PetFood.Royal) == 120, "and arrives by itself");
         RestoreOutcome? restored = null;
         shop.Desk.RestorePurchases(how => restored = how);
-        Ensure(restored == RestoreOutcome.UpToDate && home.RoyalBowls == 120 && !shop.Owned.Owns(Pellets), "a bag in the account's list is never owned or restored");
+        Ensure(restored == RestoreOutcome.UpToDate && home.BowlsOf(PetFood.Royal) == 120 && !shop.Owned.Owns(Pellets), "a bag in the account's list is never owned or restored");
 
         // In the bowl: one bowl for a meal it eats, none for one it is too full for.
-        Ensure(home.FeedPet(pip, PetFood.Royal).Result == FeedResult.Fed && home.RoyalBowls == 119 && home.CrownOf(pip).Crown.Points == 10, "a meal takes a bowl");
+        Ensure(home.FeedPet(pip, PetFood.Royal).Result == FeedResult.Fed && home.BowlsOf(PetFood.Royal) == 119 && home.CrownOf(pip).Crown.Points == 10, "a meal takes a bowl");
         home.FeedPet(pip, PetFood.Royal);
         home.FeedPet(pip, PetFood.Royal);
-        var left = home.RoyalBowls;
-        Ensure(home.FeedPet(pip, PetFood.Royal).Outcome.Cue == PetCue.TooFull && home.RoyalBowls == left, "a full pet takes none");
-        Ensure(Home().RoyalBowls == left, "what is left is saved");
-        Ensure(!home.ReceiveBag(CosmeticCatalog.CozyKnits, "x") && home.RoyalBowls == left, "only pellets come in bags");
+        var left = home.BowlsOf(PetFood.Royal);
+        Ensure(home.FeedPet(pip, PetFood.Royal).Outcome.Cue == PetCue.TooFull && home.BowlsOf(PetFood.Royal) == left, "a full pet takes none");
+        Ensure(Home().BowlsOf(PetFood.Royal) == left, "what is left is saved");
+        Ensure(!home.ReceiveBag(CosmeticCatalog.CozyKnits, "x") && home.BowlsOf(PetFood.Royal) == left, "only pellets come in bags");
 
         // A new phone, before any pet lives there: a payment that was never finished still finds its place.
         saves = new MemoryHouseholdStore();
         home = Home();
-        Ensure(home.ReceiveBag(Pellets, "fifth") && Home().RoyalBowls == 30 && Home().ReceiveBag(Pellets, "fifth") && Home().RoyalBowls == 30, "an empty home keeps its bag");
+        Ensure(home.ReceiveBag(Pellets, "fifth") && Home().BowlsOf(PetFood.Royal) == 30 && Home().ReceiveBag(Pellets, "fifth") && Home().BowlsOf(PetFood.Royal) == 30, "an empty home keeps its bag");
 
         var pantry = Pantry.Empty;
         for (var i = 0; i < 100; i++)
-            pantry = pantry.WithBag(Pantry.Receipt("payment " + i));
+            pantry = pantry.WithBag(PetFood.Royal, Pantry.Receipt("payment " + i));
         Ensure(pantry.Royal == 3000 && pantry.Receipts.Count == 40 && pantry.Has(Pantry.Receipt("payment 99")) && pantry.Receipts.All(mark => mark.Length == 16),
             "the latest payments are remembered, in little room");
-        Ensure(new Pantry(0, null).Served().Royal == 0 && Pantry.Receipt("") == null && !pantry.Has(null), "never below nothing");
+        Ensure(Pantry.Empty.Served(PetFood.Royal).Royal == 0 && Pantry.Receipt("") == null && !pantry.Has(null), "never below nothing");
     }
 
     private static void Savings()

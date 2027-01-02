@@ -43,6 +43,10 @@ namespace BAIby.Application
         public const string StorybookRooms = "room.storybook-rooms";
         public const string Starlight = "room.starlight";
         public const string CatBandanasBows = "petwear.cat.bandanas-bows";
+        public const string PartyHats = "petwear.hats.party";
+        public const string GardenHats = "petwear.hats.garden";
+        public const string WinterHats = "petwear.hats.winter";
+        public const string MagicHats = "petwear.hats.magic";
         public const string Founder = "supporter.founder";
 
         // The household card's Founder badge (supporter.founder).
@@ -75,6 +79,14 @@ namespace BAIby.Application
                 "A bandana and a bow for every cat, and three more colours.",
                 PetWearId(Species.Cat, PetAccessory.Bandana), PetWearId(Species.Cat, PetAccessory.Bow),
                 PetAccentId(Outfit.Butter), PetAccentId(Outfit.Lilac), PetAccentId(Outfit.Terracotta)),
+            new CosmeticPack(PartyHats, "Party hats", "A party hat, a top hat, a propeller cap and star boppers.",
+                HatId(PetHat.PartyHat), HatId(PetHat.TopHat), HatId(PetHat.Propeller), HatId(PetHat.StarBand)),
+            new CosmeticPack(GardenHats, "Garden hats", "A flower crown, a straw hat, a sunflower and a strawberry cap.",
+                HatId(PetHat.FlowerCrown), HatId(PetHat.StrawHat), HatId(PetHat.Sunflower), HatId(PetHat.Strawberry)),
+            new CosmeticPack(WinterHats, "Winter hats", "A pom-pom beanie, a Santa hat, antlers and a beret.",
+                HatId(PetHat.Beanie), HatId(PetHat.SantaHat), HatId(PetHat.Antlers), HatId(PetHat.Beret)),
+            new CosmeticPack(MagicHats, "Magic hats", "A wizard hat, a halo, a unicorn horn and a tiara.",
+                HatId(PetHat.WizardHat), HatId(PetHat.Halo), HatId(PetHat.Unicorn), HatId(PetHat.Tiara)),
             new CosmeticPack(StorybookRooms, "Storybook rooms",
                 "Rainy reading room, Orchard cottage and Tidepool studio.",
                 RoomId(NurseryTheme.RainyReadingRoom), RoomId(NurseryTheme.OrchardCottage), RoomId(NurseryTheme.TidepoolStudio)),
@@ -104,6 +116,8 @@ namespace BAIby.Application
         public static string RoomId(NurseryTheme theme) => Id("room-theme", Require(theme));
         public static string PetWearId(Species species, PetAccessory accessory) =>
             "wear." + PetIds.Key(species) + "." + Kebab(Require(accessory).ToString());
+
+        public static string HatId(PetHat hat) => Id("hat", Require(hat));
 
         // A pet accessory's colour.
         public static string PetAccentId(Outfit accent) => Id("wear-color", Require(accent));
@@ -197,6 +211,8 @@ namespace BAIby.Application
                 shown = shown.WithAccessory(PetAccessory.Collar);
             if (!IsPetAccentShown(entitlements, look.AccessoryAccent))
                 shown = shown.WithAccessoryAccent(Outfit.Sage);
+            if (look.Hat != PetHat.None && !IsShown(entitlements, HatId(look.Hat)))
+                shown = shown.WithHat(PetHat.None);
             return shown;
         }
 
@@ -221,7 +237,8 @@ namespace BAIby.Application
             var accentKept = current != null && next.AccessoryAccent == current.AccessoryAccent;
             return (accessoryKept || next.Accessory == PetAccessory.None ||
                     IsCosmeticUnlocked(entitlements, PetWearId(next.Species, next.Accessory))) &&
-                (accentKept || IsPetAccentUnlocked(entitlements, next.AccessoryAccent));
+                (accentKept || IsPetAccentUnlocked(entitlements, next.AccessoryAccent)) &&
+                (next.Hat == PetHat.None || current != null && next.Hat == current.Hat || IsCosmeticUnlocked(entitlements, HatId(next.Hat)));
         }
 
         // The first locked part of a look (for the calm "Part of the … pack" line), or null when every part is open.
@@ -240,6 +257,8 @@ namespace BAIby.Application
                 return null;
             if (look.Accessory != PetAccessory.None && !IsCosmeticUnlocked(entitlements, PetWearId(look.Species, look.Accessory)))
                 return PackFor(PetWearId(look.Species, look.Accessory));
+            if (look.Hat != PetHat.None && !IsCosmeticUnlocked(entitlements, HatId(look.Hat)))
+                return PackFor(HatId(look.Hat));
             if (IsPetAccentUnlocked(entitlements, look.AccessoryAccent))
                 return null;
             return PackFor(PetAccentId(look.AccessoryAccent)) ?? PackFor(OutfitId(look.AccessoryAccent));

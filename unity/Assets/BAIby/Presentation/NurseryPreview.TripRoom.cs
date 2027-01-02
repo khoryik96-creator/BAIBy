@@ -423,6 +423,8 @@ namespace BAIby.Presentation
 
             public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + Height);
 
+            public void Hide() => root.gameObject.SetActive(false);
+
             // False when nobody is on a trip.
             public bool Show()
             {

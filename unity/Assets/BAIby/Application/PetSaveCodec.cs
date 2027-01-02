@@ -35,6 +35,8 @@ namespace BAIby.Application
                 new XAttribute("accent", (int)state.Appearance.AccessoryAccent));
             if (state.Appearance.SpecialCoatId != null)
                 appearance.Add(new XAttribute("special-coat", state.Appearance.SpecialCoatId));
+            if (state.Appearance.Hat != PetHat.None)
+                appearance.Add(new XAttribute("hat", (int)state.Appearance.Hat));
 
             var meters = new XElement("meters");
             foreach (var meter in OrderedMeters(state))
@@ -109,7 +111,7 @@ namespace BAIby.Application
                     (PetCoat)(int)Attribute(appearanceElement, "coat"),
                     (string)appearanceElement.Attribute("special-coat"),
                     (PetAccessory)(int)Attribute(appearanceElement, "accessory"),
-                    (Outfit)(int)Attribute(appearanceElement, "accent")).Settled(catalog);
+                    (Outfit)(int)Attribute(appearanceElement, "accent"), HatFrom(appearanceElement)).Settled(catalog);
 
                 var meters = new Dictionary<PetMeter, double>();
                 foreach (var meter in Field(root, "meters").Elements("meter"))
@@ -175,6 +177,10 @@ namespace BAIby.Application
                 throw new InvalidDataException("The pet save contains invalid data.", exception);
             }
         }
+
+        // A hat this build doesn't know stays in the cupboard.
+        private static PetHat HatFrom(XElement appearance) =>
+            int.TryParse((string)appearance.Attribute("hat"), out var hat) && Enum.IsDefined(typeof(PetHat), hat) ? (PetHat)hat : PetHat.None;
 
         // A food this build doesn't know was everyday food.
         private static PetFood FoodFrom(XElement unlocks) =>

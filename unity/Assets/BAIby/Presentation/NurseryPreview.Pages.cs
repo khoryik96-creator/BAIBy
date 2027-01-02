@@ -23,6 +23,7 @@ namespace BAIby.Presentation
         private RectTransform pageLayer;
         private GameObject pageShade;
         private GameObject menuRoot;
+        private GameObject menuGround;
         private TabBar menu;
         // The page a sheet lies over; Nursery while it lies over a room.
         private HouseholdView pageBehind = HouseholdView.Nursery;
@@ -69,7 +70,7 @@ namespace BAIby.Presentation
                 new Vector2(StackWidth / 2, MenuBottom + MenuHeight));
             menuRoot = root.gameObject;
             // What scrolls ends behind the menu, never in a strip under it.
-            Surface(Box("Main Menu Ground", root, Vector2.zero, new Vector2(1, 0.5f), new Vector2(-1200, -800), new Vector2(1200, 0)), Cream);
+            menuGround = Surface(Box("Main Menu Ground", root, Vector2.zero, new Vector2(1, 0.5f), new Vector2(-1200, -800), new Vector2(1200, 0)), Cream).gameObject;
             menu = new TabBar("Main Menu Bar", root, MenuTabs, PickMenu);
             menu.Place(0, MenuHeight);
             menu.Root.GetComponent<Image>().color = Paper;
@@ -140,6 +141,8 @@ namespace BAIby.Presentation
             var inMenu = page >= 0 && page < 4 && !(page == 2 && wishMode != WishMode.Home) && household != null &&
                 household.Companions.Count > 0;
             menuRoot.SetActive(inMenu);
+            // (Home is the room, down to the bottom of the screen)
+            menuGround.SetActive(page != 0);
             pageShade.SetActive(page >= 0 && !IsPage(view));
             if (!inMenu)
                 return;
@@ -229,7 +232,11 @@ namespace BAIby.Presentation
 
             public Sprite Sprite { get; }
 
-            public PetPicture(Sprite sprite, Rect box, float head, Vector3 eye) => (Sprite, this.box, this.head, this.eye) = (sprite, box, head, eye);
+            // Where the top of its head is, as shares of the picture.
+            public Vector2 Seat { get; }
+
+            public PetPicture(Sprite sprite, Rect box, float head, Vector3 eye, Vector2 seat) =>
+                (Sprite, this.box, this.head, this.eye, Seat) = (sprite, box, head, eye, seat);
 
             // The part of the picture the pet fills, and how far across that its head is; a head to the right looks there.
             public Rect Box => box;
@@ -277,7 +284,7 @@ namespace BAIby.Presentation
         private PetPicture PictureOf(Sprite portrait)
         {
             var (box, head, eye) = petStage.PortraitBox(portrait);
-            return new PetPicture(portrait, box, head, eye);
+            return new PetPicture(portrait, box, head, eye, petStage.PortraitCrown(portrait));
         }
 
         // Someone's face on a round chip, cut from their portrait.
@@ -318,6 +325,8 @@ namespace BAIby.Presentation
                 if (glitter != null)
                     glitter.Shown = shiny;
             }
+
+            public void Fade(float alpha) => picture.color = new Color(1, 1, 1, alpha);
 
             public void ShowPet(PetPicture pet)
             {
@@ -391,6 +400,14 @@ namespace BAIby.Presentation
                 FitText(Feedback, 21, 27);
                 note.SetActive(false);
                 Root.SetActive(false);
+            }
+
+            // For a page that lies over the room itself: no ground of its own, and nothing that scrolls.
+            public void OverRoom()
+            {
+                Root.transform.Find("Page Ground").gameObject.SetActive(false);
+                Root.GetComponent<ScrollRect>().enabled = false;
+                viewport.GetComponent<Image>().raycastTarget = false;
             }
 
             // The room the header takes; the content scrolls from there down, and on under the screen's bottom edge.

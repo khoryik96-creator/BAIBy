@@ -25,6 +25,7 @@ static class CrownChecks
         CheckPreview();
         CheckSkippedDays();
         CheckFeeder();
+        CheckSwitch();
         Console.WriteLine("Crown checks passed.");
     }
 
@@ -134,16 +135,16 @@ static class CrownChecks
         Ensure(card.Crown.Points == 0 && !card.HasCrown && card.HasChoice && !card.FedToday && card.NextCoinAt == null &&
                !home.CrownOf(nut).HasChoice && home.CrownOf(1) == null, "a new pet starts at nothing");
 
-        Ensure(home.FeedPet(pip, PetFood.Special).Result == FeedResult.NeedsStars && home.CrownOf(pip).Crown.Points == 0, "no stars, no special pellets");
+        Ensure(home.FeedPet(pip, PetFood.Special).Result == FeedResult.NeedsBag && home.CrownOf(pip).Crown.Points == 0, "no bag, no special pellets");
         Ensure(home.FeedPet(nut, PetFood.Everyday).Result == FeedResult.NoChoice, "a hamster has no choice");
         home.PlayStars(60);
-        Ensure(home.FeedPet(pip, PetFood.Royal).Result == FeedResult.NeedsBag && home.CrownOf(pip).Crown.Points == 0, "stars buy no royal pellets");
-        Ensure(home.ReceiveBag(ProductIds.RoyalPellets, "a payment") && home.RoyalBowls == Pantry.BowlsPerBag, "a bag from the grown-ups' shop does");
+        Ensure(home.FeedPet(pip, PetFood.Royal).Result == FeedResult.NeedsBag && home.CrownOf(pip).Crown.Points == 0, "stars buy no pellets");
+        Ensure(home.ReceiveBag(ProductIds.RoyalPellets, "a payment") && home.BowlsOf(PetFood.Royal) == Pantry.BowlsPerBag, "a bag from the grown-ups' shop does");
         var had = home.Progress.Stars;
         var lifetime = home.Progress.LifetimeStars;
         var fed = home.FeedPet(pip, PetFood.Royal);
         var earned = home.Progress.LifetimeStars - lifetime;
-        Ensure(fed.Result == FeedResult.Fed && home.Progress.Stars == had + earned && home.RoyalBowls == Pantry.BowlsPerBag - 1, "a royal bowl costs a bowl, no stars");
+        Ensure(fed.Result == FeedResult.Fed && home.Progress.Stars == had + earned && home.BowlsOf(PetFood.Royal) == Pantry.BowlsPerBag - 1, "a royal bowl costs a bowl, no stars");
         card = home.CrownOf(pip);
         Ensure(card.Crown.Points == 10 && card.FedToday && card.TodaysBest == PetFood.Royal && home.PreviewPetState(pip).Food == PetFood.Royal, "and counts for ten");
 
@@ -154,11 +155,10 @@ static class CrownChecks
         }
 
         Ensure(home.IsTooFull(pip), "and says so before it is fed");
-        had = home.Progress.Stars;
+        var left = home.BowlsOf(PetFood.Royal);
         var points = home.CrownOf(pip).Crown.Points;
-        var full = home.FeedPet(pip, PetFood.Special);
-        Ensure(full.Outcome.Cue == PetCue.TooFull && home.Progress.Stars >= had && home.PreviewPetState(pip).Food == PetFood.Royal &&
-               home.CrownOf(pip).Crown.Points == points, "a pet that is too full costs nothing");
+        var full = home.FeedPet(pip, PetFood.Royal);
+        Ensure(full.Outcome.Cue == PetCue.TooFull && home.BowlsOf(PetFood.Royal) == left && home.CrownOf(pip).Crown.Points == points, "a pet that is too full costs nothing");
 
         // Every other pet gets there on its own food; play is no meal.
         home.ApplyPetCare(nut, PetVerb.Wheel);
@@ -213,7 +213,7 @@ static class CrownChecks
         home.FeedPet(pip, PetFood.Everyday);
         home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
         home.FeedPet(pip, PetFood.Everyday);
-        Ensure(home.CrownOf(pip).Crown.Points == points + 15, "a skipped day counts, and so does each one that is fed");
+        Ensure(home.CrownOf(pip).Crown.Points == Math.Min(PetCrown.Needed, Math.Max(points + 15, 5 * home.PreviewPetState(pip).Age.Days + 5)), "a skipped day counts, and so does the one it leads to");
 
         var coins = home.CrownCoins + home.CrownCoinsWaiting;
         home.SayGoodbye(nut);
@@ -316,19 +316,39 @@ static class CrownChecks
         home.FeedPet(pip, PetFood.Everyday);
         Ensure(home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 59, "one day is fed");
         home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
-        Ensure(home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 59 && !home.CrownOf(pip).FedToday, "a day that was fed counts once");
-        for (var day = 2; day < 60; day++)
+        Ensure(home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 58 && home.CrownOf(pip).FedToday, "a day that was fed counts once, and the new one counts too");
+        int Shown() => home.PreviewPetState(pip).Age.Days + 1;
+        while (Shown() < 59)
             home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
-        Ensure(!home.HasCrown(pip) && home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 1, "59 days are not enough");
+        Ensure(!home.HasCrown(pip) && home.CrownOf(pip).Crown.DaysLeft(PetFood.Everyday) == 1, "day 59 is not enough");
         home.AdvancePetPreview(pip, TimeSpan.FromDays(1));
+        Ensure(Shown() == 60, "the room says day 60");
         home = Open();
         Ensure(home.HasCrown(pip) && home.NewCrowns.SequenceEqual(new[] { pip }), "on day 60 it has its crown");
         Ensure(home.CrownOf(nut).Crown.Points == 0, "the others' days didn't pass");
         home.AdvancePetPreview(pip, TimeSpan.FromDays(7));
         Ensure(home.CrownOf(pip).Waiting == 2, "and skipped days bring its coins");
+
+        // A pet whose days were skipped before that counted, as an older build left it: the next day settles it.
+        for (var day = 1; day < 62; day++)
+            home.AdvancePetPreview(nut, TimeSpan.FromDays(1));
+        store.ManifestPrimary = System.Text.RegularExpressions.Regex.Replace(store.ManifestPrimary, $"<pet slot=\"{nut}\" points=[^>]*>", $"<pet slot=\"{nut}\" points=\"40\" />");
+        home = Open();
+        Ensure(!home.HasCrown(nut) && home.CrownOf(nut).Crown.Points == 40, "skipped days that never counted");
+        home.AdvancePetPreview(nut, TimeSpan.FromDays(1));
+        Ensure(home.HasCrown(nut), "catch up with the next one");
+
+        // On royal pellets it is there in thirty days, and its bag is empty then.
+        var kit = Open().AdoptPet("Kit", Ginger).Slot;
+        home = Open();
+        home.SwitchFood(kit, PetFood.Royal);
+        home.ReceiveBag(ProductIds.RoyalPellets, "for the playtest");
+        while (home.PreviewPetState(kit).Age.Days + 1 < 30)
+            home.AdvancePetPreview(kit, TimeSpan.FromDays(1));
+        Ensure(home.HasCrown(kit) && home.BowlsOf(PetFood.Royal) == 0, "thirty days of royal pellets");
     }
 
-    // The feeder is bought with money, so what it feeds brings no crown closer.
+    // The auto feeder gives what is in the pet's bowl, and a day it fed the pet counts: once, and one bowl of the better food.
     private static void CheckFeeder()
     {
         var now = Start;
@@ -336,17 +356,59 @@ static class CrownChecks
         var home = new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12)),
             new PetSimulation(), store, () => now, new FakeEntitlements(ProductIds.HelperFeeder));
         var pip = home.AdoptPet("Pip", Ginger).Slot;
-        for (var hour = 0; hour < 24 * 5; hour += 6)
+        void Days(int days)
         {
-            // Somebody looks in and brushes it, but leaves the feeding to the machine.
-            home.ApplyPetCare(pip, PetVerb.Brush);
-            home.StockPetFeeder(pip);
-            now = now.AddHours(6);
-            home.AdvanceAll();
+            for (var hour = 0; hour < 24 * days; hour += 6)
+            {
+                // Somebody looks in and brushes it, but leaves the feeding to the machine.
+                home.ApplyPetCare(pip, PetVerb.Brush);
+                home.StockPetFeeder(pip);
+                now = now.AddHours(6);
+                home.AdvanceAll();
+            }
         }
 
-        Ensure(home.PreviewPetState(pip).Meter(PetMeter.Fullness) > 0 && home.CrownOf(pip).Crown.Points == 0,
-            $"a feeder brings no crown closer: {home.PreviewPetState(pip).Meter(PetMeter.Fullness)} full, {home.CrownOf(pip).Crown.Points} points");
+        Days(6);
+        var points = home.CrownOf(pip).Crown.Points;
+        Ensure(points >= 20 && points <= 35 && points % 5 == 0, $"the feeder's days count: {points} points");
+        home.ReceiveBag(ProductIds.SpecialPellets, "a bag");
+        home.SwitchFood(pip, PetFood.Special);
+        Days(4);
+        var bowls = Pantry.BowlsPerBag - home.BowlsOf(PetFood.Special);
+        Ensure(bowls >= 2 && bowls <= 5 && home.CrownOf(pip).Crown.Points == points + 6 * bowls, $"a bowl of the better food for each day: {bowls}, {home.CrownOf(pip).Crown.Points} points");
+    }
+
+    // The switch between the three foods: remembered for each pet, and everyday food while its bag is empty.
+    private static void CheckSwitch()
+    {
+        var now = Start;
+        var store = new MemoryHouseholdStore();
+        HouseholdSession Open() => new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
+            TimeSpan.FromDays(12)), new PetSimulation(), store, () => now, new FakeEntitlements(ProductIds.HomeRooms2));
+        var home = Open();
+        var pip = home.AdoptPet("Pip", Ginger).Slot;
+        var bo = home.AdoptPet("Bo", Dog).Slot;
+        var nut = home.AdoptPet("Nut", Hamster).Slot;
+        Ensure(!store.ManifestPrimary.Contains("<pantry"), "a home without pellets writes none");
+        Ensure(home.FoodOf(pip) == PetFood.Everyday && home.BowlOf(pip) == PetFood.Everyday, "everyone starts on everyday food");
+        home.SwitchFood(pip, PetFood.Special);
+        home.SwitchFood(nut, PetFood.Royal);
+        home = Open();
+        Ensure(home.FoodOf(pip) == PetFood.Special && home.BowlOf(pip) == PetFood.Everyday && home.FoodOf(bo) == PetFood.Everyday && home.FoodOf(nut) == PetFood.Everyday,
+            "the switch is its own, is kept, and waits for a bag; a hamster has none");
+        Ensure(home.ReceiveBag(ProductIds.SpecialPellets, "one") && home.ReceiveBag(ProductIds.SpecialPellets, "one") && home.BowlsOf(PetFood.Special) == 30 &&
+               home.BowlsOf(PetFood.Royal) == 0 && home.BowlOf(pip) == PetFood.Special && home.BowlOf(bo) == PetFood.Everyday, "its bag fills its bowl, once");
+        home.FeedPet(pip, home.BowlOf(pip));
+        home = Open();
+        Ensure(home.BowlsOf(PetFood.Special) == 29 && home.CrownOf(pip).Crown.Points == 6, "and a meal takes one");
+        home.SwitchFood(pip, PetFood.Everyday);
+        Ensure(Open().FoodOf(pip) == PetFood.Everyday && Open().BowlsOf(PetFood.Special) == 29, "back to everyday food, the bag stays");
+        home.SwitchFood(pip, PetFood.Royal);
+        home.SayGoodbye(pip);
+        Ensure(home.FoodOf(home.AdoptPet("Tig", Ginger).Slot) == PetFood.Everyday, "a new pet in its room starts on everyday food");
+        var old = HouseholdManifestCodec.Decode("<household version=\"2\" active=\"2\"><companions><companion slot=\"2\" adopted=\"639028224000000000\" kind=\"1\" /></companions><celebrations /><keepsakes />" +
+            "<pantry royal=\"12\" bags=\"abc\"><pet slot=\"2\" food=\"9\" /><pet slot=\"3\" food=\"1\" /></pantry></household>").Pantry;
+        Ensure(old.Royal == 12 && old.Special == 0 && old.FoodOf(2) == PetFood.Everyday && old.FoodOf(3) == PetFood.Special && old.Has("abc"), "an older bag, and a food this build doesn't know");
     }
 
     private static void Ensure(bool condition, string message)

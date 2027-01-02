@@ -44,6 +44,9 @@ namespace BAIby.Presentation
                 public HousePet Pet;
                 public Thing Thing;
                 public Image Body;
+                public Image Hat;
+                public PetHat Wears;
+                public bool Crowned;
                 public Image Shadow;
                 public RectTransform Touch;
                 public Glitter Glitter;
@@ -68,6 +71,7 @@ namespace BAIby.Presentation
             private readonly RectTransform overhead;
             private readonly Image[] rooms = new Image[3];
             private readonly Image night;
+            private readonly List<Thing> machines = new List<Thing>();
             private readonly List<Thing> things = new List<Thing>();
             private readonly List<Dweller> dwellers = new List<Dweller>();
             private readonly List<Thing> homes = new List<Thing>();
@@ -183,6 +187,27 @@ namespace BAIby.Presentation
                     Stand("Toy Chest", "Pets/Helpers/ToyChest", new Vector2(1108, 790), 136);
                 }
 
+                // The helpers that are on have their machines here, along the wall; a pet's own room has none of them.
+                var helpers = game.household.Helpers;
+                if (helpers.Feeder)
+                {
+                    var feeder = Stand("Auto Feeder", "Pets/Helpers/FeederBody", new Vector2(1262, 792), 118);
+                    // Its food, behind the glass of its window.
+                    var body = PackedPictures.Load("Pets/Helpers/FeederBody");
+                    var window = HelperMachines.FeederWindow;
+                    var unit = 118 / (body == null ? 300 : body.rect.width);
+                    foreach (var part in new[] { "FeederKibble", "FeederGlass" })
+                        if (body != null && PackedPictures.Load("Pets/Helpers/" + part) is Sprite sprite)
+                            Picture(feeder.Place, sprite, window.width * unit, (body.rect.height - window.y - window.height) * unit).rectTransform.anchoredPosition +=
+                                new Vector2((window.x + window.width / 2f - body.rect.width / 2) * unit, 0);
+                    machines.Add(feeder);
+                }
+
+                if (helpers.Play)
+                    machines.Add(Stand("Ball Launcher", "Pets/Helpers/Launcher", new Vector2(452, 790), 104));
+                if (helpers.Tidy)
+                    machines.Add(Stand("Tidy Robot", "Pets/Helpers/TidyBot", new Vector2(1420, 806), 104));
+
                 fitted = Vector2.zero;
                 Fit();
                 Look(HousePlan.Centre);
@@ -198,6 +223,9 @@ namespace BAIby.Presentation
                 foreach (var home in homes)
                     Drop(home);
                 homes.Clear();
+                foreach (var machine in machines)
+                    Drop(machine);
+                machines.Clear();
                 Clean();
                 foreach (var (rect, _, _, _, _) in floating)
                     Destroy(rect.gameObject);
@@ -380,6 +408,7 @@ namespace BAIby.Presentation
                     one.Shadow = ShadowUnder(one.Thing, 100);
                     one.Body = Surface(Box("Body", one.Thing.Place, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero),
                         Color.white);
+                    one.Hat = Surface(Box("Hat", one.Body.transform, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Color.white);
                     one.Touch = Box("Go to " + companion.Name, one.Thing.Place, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
                         Vector2.zero);
                     one.Touch.pivot = new Vector2(0.5f, 0);
@@ -464,6 +493,9 @@ namespace BAIby.Presentation
                 var state = companion.PetState;
                 one.Glitter.Shown = state.Appearance.IsShiny;
                 var look = game.ShownPet(state.Appearance);
+                one.Wears = look.Hat;
+                one.Crowned = game.WearsCrown(one.Slot);
+                SetArt(one.Hat, PetHats.ArtOf(one.Wears));
                 var catalog = game.household.PetCatalog;
                 var stage = game.petStage;
                 var awake = stage.PortraitFor(look, catalog, state.Stage);
@@ -1118,6 +1150,7 @@ namespace BAIby.Presentation
                     body.localScale = new Vector3(pet.Scale.x, pet.Scale.y, 1);
                     body.anchoredPosition = new Vector2(0, pet.Lift);
                     body.localRotation = Quaternion.Euler(0, 0, pet.Tilt);
+                    DrawHat(one, pet);
                 }
 
                 one.Thing.Foot = pet.At.y;
@@ -1141,6 +1174,20 @@ namespace BAIby.Presentation
                     one.Thought.gameObject.SetActive(wants);
                 if (wants)
                     one.Thought.anchoredPosition = new Vector2(pet.At.x + 30, -pet.At.y + pet.Tall + 4 + 4 * Mathf.Sin(time * 2.4f + one.Slot));
+            }
+
+            // Its hat or its crown, where its head is in this picture.
+            private void DrawHat(Dweller one, HousePet pet)
+            {
+                var head = pet.IsPortrait ? Vector2.Scale(game.petStage.PortraitCrown(pet.Picture) - pet.Pivot, pet.Picture.rect.size) : pet.Head;
+                one.Hat.enabled = (one.Crowned || one.Wears != PetHat.None) && head.HasValue && pet.HeadScale > 0;
+                if (!one.Hat.enabled)
+                    return;
+                var size = pet.HeadScale * PetHats.WidthOf(one.Wears);
+                var rect = one.Hat.rectTransform;
+                rect.anchorMin = rect.anchorMax = pet.Pivot;
+                rect.sizeDelta = Vector2.one * size;
+                rect.anchoredPosition = head.Value + new Vector2(0, size * PetHats.RiseOf(one.Wears));
             }
 
             private void Sort()

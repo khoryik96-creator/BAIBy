@@ -76,39 +76,70 @@ namespace BAIby.Presentation
 
         // ---- better food
 
-        // Whether a tap on Feed offers a choice: a cat or dog that would eat. Without the stars for a better bowl it still shows
-        // what there is to save for; only the very first meal is simply served.
-        private bool OffersFood(PetState state) => state != null && PetFoods.HasChoice(state.Species) &&
-            (household.CanAfford(PetFood.Special) || household.CanAfford(PetFood.Royal) || household.CrownOf(petSlot)?.Crown.Points > 0) &&
-            !household.IsResting(petSlot) && !household.IsTooFull(petSlot);
+        // Whether a tap on Feed opens the bowls: always for a cat or dog, hungry or not, so that its food can be switched. Only the
+        // very first meal is simply served.
+        private bool OffersFood(PetState state) => state != null && PetFoods.HasChoice(state.Species) && !household.IsResting(petSlot) &&
+            (household.CrownOf(petSlot)?.Crown.Points > 0 || household.BowlsOf(PetFood.Special) + household.BowlsOf(PetFood.Royal) > 0);
 
         private void OpenFood()
         {
-            var state = FindCompanion(petSlot)?.PetState;
-            if (state == null)
+            if (!DrawFood())
                 return;
-            foodPanel.Show(state.Name, state.Food, household.CrownOf(petSlot), household.CanAfford, household.RoyalBowls);
+            foodPanel.Say(string.Empty);
             ShowPetPanel(PetPanel.Food);
         }
 
-        private void FeedWith(PetFood food)
+        private bool DrawFood()
         {
-            if (!household.CanAfford(food))
-            {
-                // The shop itself never opens from a meal.
-                if (PetFoods.ComesInBags(food))
-                {
-                    foodPanel.Say("Royal pellets are in the grown-ups' shop.");
-                    return;
-                }
+            var state = FindCompanion(petSlot)?.PetState;
+            if (state == null)
+                return false;
+            foodPanel.Show(state.Name, household.FoodOf(petSlot), household.BowlOf(petSlot), household.IsTooFull(petSlot), household.CrownOf(petSlot),
+                household.BowlsOf);
+            return true;
+        }
 
-                var missing = PetFoods.Stars(food) - household.Progress.Stars;
-                foodPanel.Say(missing == 1 ? "1 more star to go!" : $"{missing} more stars to go!");
+        // Another bowl from now on: for the next meal, and for what the auto feeder serves.
+        private void SwitchFood(PetFood food)
+        {
+            try
+            {
+                household.SwitchFood(petSlot, food);
+            }
+            catch (Exception error)
+            {
+                ReportFailure(error, "That couldn't be saved. Please try again.");
                 return;
             }
 
+            DrawFood();
+            PaintFeedTile();
+            foodPanel.Say(household.HasFood(food) ? string.Empty : $"{FoodName(food)} pellets come in bags of {Pantry.BowlsPerBag}.");
+        }
+
+        private void FeedFromBowl()
+        {
+            var food = household.BowlOf(petSlot);
             ShowPetPanel(PetPanel.Care);
             CarePet(PetVerb.Feed, food);
+            PaintFeedTile();
+        }
+
+        // The pellets are in the grown-ups' shop, behind the grown-up's number.
+        private void GetPellets()
+        {
+            premiumPanel.Aim(ShopShelf.Pets, null);
+            OpenShop();
+        }
+
+        // The Feed tile shows the bowl this pet eats from.
+        private void PaintFeedTile()
+        {
+            if (!PetFoods.HasChoice(shownSpecies))
+                return;
+            foreach (var tile in petMealTiles)
+                if (tile != null && tile.name == "Pet care " + PetVerb.Feed)
+                    SetArt(tile.GetComponent<TileFace>().Art, FoodArt(household.BowlOf(petSlot)));
         }
 
         // What a better bowl adds to the words after a meal.
@@ -119,7 +150,7 @@ namespace BAIby.Presentation
 
         private void BuildCrownPanels()
         {
-            foodPanel = new FoodPanel(Tray("Food Panel", false, FoodPanel.Height), () => ShowPetPanel(PetPanel.Care), FeedWith);
+            foodPanel = new FoodPanel(Tray("Food Panel", false, FoodPanel.Height), () => ShowPetPanel(PetPanel.Care), SwitchFood, FeedFromBowl, GetPellets);
             crownPanel = new CrownPanel(Tray("Crown Panel", false, CrownPanel.Height), () => ShowPetPanel(crownBack), CollectCoins, () => ShowFamily(petSlot));
         }
 
@@ -251,32 +282,47 @@ namespace BAIby.Presentation
 #endif
         }
 
-        // A crown on a pet's picture that stands with its feet at a point of the crown's anchor, and is this large.
-        private void CrownOn(Image crown, PetPicture pet, Vector2 feet, Vector2 fit)
+        // What a pet has on its head, on its picture that stands with its feet at a point of the image's anchor and is this large:
+        // its hat, or else its crown.
+        private void HeadOn(Image image, PetPicture pet, PetHat hat, bool crowned, Vector2 feet, Vector2 fit)
         {
-            crown.enabled = pet.Sprite != null && pet.Box.width > 0 && crown.sprite != null;
-            if (!crown.enabled)
-                return;
-            var whole = new Vector2(fit.x / pet.Box.width, fit.y / pet.Box.height);
-            var seat = petStage.PortraitCrown(pet.Sprite);
-            var size = whole.x * PetVisuals.CrownShare;
-            var rect = crown.rectTransform;
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = Vector2.one * size;
-            rect.anchoredPosition = feet + new Vector2((seat.x - pet.Box.center.x) * whole.x, (seat.y - pet.Box.yMin) * whole.y + size * PetVisuals.CrownRise);
+            image.enabled = crowned || hat != PetHat.None;
+            if (image.enabled)
+                PutOnHead(image, pet, hat, feet, fit);
         }
 
-        // The three bowls: what each is good for, and its price.
+        // A hat, or with None the crown.
+        private static void PutOnHead(Image image, PetPicture pet, PetHat hat, Vector2 feet, Vector2 fit)
+        {
+            image.enabled = pet.Sprite != null && pet.Box.width > 0;
+            if (!image.enabled)
+                return;
+            SetArt(image, PetHats.ArtOf(hat));
+            var whole = new Vector2(fit.x / pet.Box.width, fit.y / pet.Box.height);
+            var seat = pet.Seat;
+            var size = whole.x * PetHats.WidthOf(hat);
+            var rect = image.rectTransform;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = Vector2.one * size;
+            rect.anchoredPosition = feet + new Vector2((seat.x - pet.Box.center.x) * whole.x, (seat.y - pet.Box.yMin) * whole.y + size * PetHats.RiseOf(hat));
+        }
+
+        // The hat of a pet that lives here, as it may be shown.
+        private PetHat HatOf(HouseholdCompanion companion) =>
+            companion?.PetState == null ? PetHat.None : ShownPet(companion.PetState.Appearance).Hat;
+
+        // The three bowls and which one this pet eats from: a tap switches, and the button serves it.
         private sealed class FoodPanel
         {
-            private const float CardsTop = 92, InfoTop = 184, CardHeight = 306;
-            private const float NoteHeight = 52;
-            public const float Height = CardsTop + CardHeight + NoteHeight;
+            private const float CardsTop = 92, InfoTop = 184, CardHeight = 288;
+            private const float ButtonTop = CardsTop + CardHeight + 30, ButtonHeight = 92;
+            public const float Height = ButtonTop + ButtonHeight + 62;
 
             private readonly RectTransform content;
             private readonly Text title;
             private readonly Text note;
             private readonly Bowl[] bowls = new Bowl[3];
+            private readonly Button feed, shop;
 
             public GameObject Root { get; }
             public Button Close { get; }
@@ -289,10 +335,11 @@ namespace BAIby.Presentation
                 public GameObject Crown;
                 public Text Days;
                 public Text Good;
-                public PriceTag Price;
+                public PriceTag Left;
+                public GameObject Tick;
             }
 
-            public FoodPanel(RectTransform content, Action close, Action<PetFood> feed)
+            public FoodPanel(RectTransform content, Action close, Action<PetFood> switchTo, Action serve, Action getBag)
             {
                 this.content = content;
                 Root = content.parent.gameObject;
@@ -301,8 +348,9 @@ namespace BAIby.Presentation
                 {
                     var food = (PetFood)i;
                     var bowl = bowls[i] = new Bowl { Food = food };
-                    bowl.Button = ActionButton(FoodName(food) + " bowl", content, 0, 1, 0, 0, () => feed(food), Paper, Ink);
+                    bowl.Button = ActionButton(FoodName(food) + " bowl", content, 0, 1, 0, 0, () => switchTo(food), Paper, Ink);
                     SoftShapes.Radius(bowl.Button.image, Px(20));
+                    PlaceFromTop((RectTransform)bowl.Button.transform, i / 3f, (i + 1) / 3f, CardsTop, CardsTop + CardHeight, i == 0 ? 3 : 7, i == 2 ? 3 : 7);
                     var card = bowl.Button.transform;
                     ArtAt("Bowl Art", card, FoodArt(food), new Vector2(0.5f, 1), new Vector2(0, -74), 126);
                     if (food == PetFood.Royal)
@@ -324,46 +372,56 @@ namespace BAIby.Presentation
                     bowl.Days.rectTransform.anchorMin = new Vector2(0.5f, 0);
                     bowl.Days.rectTransform.offsetMin = new Vector2(-28, 0);
                     bowl.Days.horizontalOverflow = HorizontalWrapMode.Overflow;
-                    bowl.Price = new PriceTag("Bowl Price", card, new Vector2(0.5f, 0), new Vector2(0, 39));
+                    bowl.Left = new PriceTag("Bowls Left", card, new Vector2(0.5f, 0), new Vector2(0, 36));
+                    bowl.Tick = ChosenMark("In the bowl", card, 48).gameObject;
                 }
 
+                feed = ActionButton("Serve food", content, 0, 1, 0, 0, serve, Fern, Ink);
+                shop = ActionButton("Get a bag", content, 0, 1, 0, 0, getBag, Paper, Ink);
+                shop.GetComponentInChildren<Text>().text = "Get a bag";
+                WithIcon(shop, "Lock");
                 note = Label("Food Note", content, "", 26, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(note, 20, 26);
+                PlaceFromTop(note.rectTransform, 0, 1, ButtonTop + ButtonHeight + 12, ButtonTop + ButtonHeight + 52);
                 Root.SetActive(false);
             }
 
-            public void Show(string name, PetFood last, CrownCard card, Func<PetFood, bool> affordable, int royal)
+            // `chosen` is what the pet was switched to, `bowl` what it gets now: everyday food while the chosen bag is empty.
+            public void Show(string name, PetFood chosen, PetFood inBowl, bool full, CrownCard card, Func<PetFood, int> left)
             {
                 title.text = "Feed " + name;
                 // One line says what a bowl is good for: how soon the crown, and after that how long it lasts.
                 var crowned = card == null || card.HasCrown;
-                const float height = CardHeight;
                 foreach (var bowl in bowls)
                 {
-                    var i = (int)bowl.Food;
-                    PlaceFromTop((RectTransform)bowl.Button.transform, i / 3f, (i + 1) / 3f, CardsTop, CardsTop + height, i == 0 ? 3 : 7, i == 2 ? 3 : 7);
-                    var enough = affordable(bowl.Food);
-                    bowl.Button.image.color = !enough ? Mist : bowl.Food == last ? Honey : Paper;
-                    Sticker(bowl.Button.image, 3, enough ? 4 : 0);
-                    if (bowl.Food == PetFood.Royal)
-                        RoyalCard(bowl.Button.image, enough ? 4 : 0);
+                    var bag = PetFoods.ComesInBags(bowl.Food);
+                    var has = !bag || left(bowl.Food) > 0;
+                    PelletCard(bowl.Button.image, bowl.Food, 4);
+                    if (!bag)
+                        bowl.Button.image.color = bowl.Food == chosen ? Honey : Paper;
+                    bowl.Tick.SetActive(bowl.Food == chosen);
                     bowl.Crown.SetActive(!crowned);
                     bowl.Good.gameObject.SetActive(crowned);
                     if (!crowned)
                         bowl.Days.text = DaysOld(card.Crown.DaysLeft(bowl.Food));
-                    if (PetFoods.ComesInBags(bowl.Food))
-                        bowl.Price.Show(enough ? null : "Bag", enough ? royal + " left" : "Shop", enough ? Fern : Cream, !enough);
-                    else if (PetFoods.Stars(bowl.Food) == 0)
-                        bowl.Price.Show(null, "Free", Fern);
+                    if (!bag)
+                        bowl.Left.Show(null, "Free", Paper);
                     else
-                        bowl.Price.ShowPrice(PetFoods.Stars(bowl.Food), enough);
-                    if (bowl.Food == last)
+                        bowl.Left.Show(has ? null : "Bag", has ? left(bowl.Food) + " left" : "Empty", has ? Paper : Cream, !has);
+                    if (bowl.Food == chosen)
                         Chosen = bowl.Button;
                 }
 
-                PlaceFromTop(note.rectTransform, 0, 1, CardsTop + height + 10, CardsTop + height + NoteHeight - 4);
-                note.text = !crowned && card.FedToday && card.TodaysBest == PetFood.Royal ? "Today counts as a royal day already!" : string.Empty;
-                SetSheetHeight(content, CardsTop + height + NoteHeight);
+                var empty = chosen != inBowl;
+                shop.gameObject.SetActive(empty);
+                if (empty)
+                    PlaceFromTop((RectTransform)shop.transform, 0, 0.5f, ButtonTop, ButtonTop + ButtonHeight, 3, 7);
+                PlaceFromTop((RectTransform)feed.transform, empty ? 0.5f : 0, 1, ButtonTop, ButtonTop + ButtonHeight, empty ? 7 : 3, 3);
+                feed.GetComponentInChildren<Text>().text = full ? "Full for now" : empty ? "Feed Everyday" : "Feed " + FoodName(inBowl);
+                feed.interactable = !full;
+                feed.image.color = full ? Mist : Fern;
+                Sticker(feed.image, 3, full ? 0 : 4);
+                SetSheetHeight(content, Height);
             }
 
             public void Say(string text) => note.text = text;
@@ -474,7 +532,7 @@ namespace BAIby.Presentation
                     words.text = "of meals from you to go";
                     today.color = card.FedToday ? FernSoft : Butter;
                     SetArt(todayArt, card.FedToday ? "Heart" : card.HasChoice ? "KibbleBowl" : "Treat");
-                    todayText.text = card.FedToday ? "Today counts!" : $"Feed {name} yourself to count today.";
+                    todayText.text = card.FedToday ? "Today counts!" : $"Feed {name} and today counts.";
                     y = TodayTop + TodayHeight + 10;
                 }
 
@@ -557,7 +615,7 @@ namespace BAIby.Presentation
                 title.text = name + " earned a crown!";
                 var feet = new Vector2(0, -PetTop - PetHeight);
                 picture.Stand(pet, feet, 460, PetHeight);
-                game.CrownOn(crown, picture, feet, picture.Fit(460, PetHeight));
+                game.HeadOn(crown, picture, PetHat.None, true, feet, picture.Fit(460, PetHeight));
                 crownRest = crown.rectTransform.anchoredPosition;
                 shownAt = Time.unscaledTime;
                 landed = false;

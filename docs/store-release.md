@@ -131,7 +131,7 @@ and sells nothing.
    `com.baiby.preview`; pick another one for the real app.
 3. Google Play: a signed release build uploaded to a testing track. In-app products can be made only after that.
 
-**The products.** 34 of them, with the same IDs in both stores. An ID can never be changed or used again, not even after the
+**The products.** 39 of them, with the same IDs in both stores. An ID can never be changed or used again, not even after the
 product is deleted, so copy them exactly. The prices are the planned US ones; the stores work out the local ones, and the
 game always shows the store's own price. `StoreIds` makes the IDs from the game's product IDs.
 
@@ -142,6 +142,11 @@ game always shows the store's own price. `StoreIds` makes the IDs from the game'
 | `baiby.helper.tidy` | Tidy robot | plan, 1 month | $2.99 |
 | `baiby.helper.rest` | Cosy bed | plan, 1 month | $2.99 |
 | `baiby.food.royal_pellets` | Royal pellets, 30 bowls | bag | $1.99 |
+| `baiby.food.special_pellets` | Special pellets, 30 bowls | bag | $0.99 |
+| `baiby.petwear.hats.party` | Party hats, 4 hats for every pet | once | $1.99 |
+| `baiby.petwear.hats.garden` | Garden hats, 4 hats for every pet | once | $1.99 |
+| `baiby.petwear.hats.winter` | Winter hats, 4 hats for every pet | once | $1.99 |
+| `baiby.petwear.hats.magic` | Magic hats, 4 hats for every pet | once | $1.99 |
 | `baiby.tricks.cat.showtime` | Showtime tricks for cats | once | $1.99 |
 | `baiby.tricks.dog.showtime` | Showtime tricks for dogs | once | $1.99 |
 | `baiby.breedpack.rabbit` | Every rabbit | once | $4.99 |
