@@ -36,6 +36,7 @@ off and leaves foam, then the shower rinses it away, and the pet sparkles. **Lat
 
 Nothing new in the rules. For a dog the walk is its **Walk**; for a cat it is its playtime (**Wand**). The bath is the day's **Brush**. Both are
 done when the pet is back in its room, so a walk that is broken off never happened.
+Then the room tells of the walk and the bath first, and after that what the helpers did meanwhile.
 A bath that is done counts, also when Back is pressed during its last sparkles. What is new about the pet meanwhile (it grew up, a
 milestone) waits until the room can say it.
 For ten minutes afterwards that pet's bubble does not ask for a walk or a wash again, even if its bar was nearly empty before.

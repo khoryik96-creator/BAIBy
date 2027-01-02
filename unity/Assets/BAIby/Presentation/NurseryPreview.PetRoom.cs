@@ -171,9 +171,16 @@ namespace BAIby.Presentation
                 return;
             }
 
-            // (while it is out, or its bag still to be opened, a pet's news waits for the room's own words; on a walk or in a game,
-            // for what the care that follows says)
-            if (OnTrip(petSlot) || petPanel == PetPanel.Walk || petPanel == PetPanel.Game)
+            // On a walk or in a game nobody reads the room: whatever is new waits for the care that follows.
+            if (petPanel == PetPanel.Walk || petPanel == PetPanel.Game)
+            {
+                if (failure != null)
+                    ReportFailure(failure, "Your progress couldn't be saved. Please try again.");
+                return;
+            }
+
+            // (while it is out, or its bag still to be opened, a pet's news waits for the room's own words)
+            if (OnTrip(petSlot))
             {
                 PaintPetRoom(null, keepStatus: true);
                 if (failure != null)
@@ -315,7 +322,7 @@ namespace BAIby.Presentation
             foreach (var breed in AnnouncedBreeds(outcome))
                 text += $" New breed to adopt: {BreedName(breed)}!";
             careSaid = Joined(TakePetCelebrations(out _), text).Trim();
-            PaintPetRoom(careSaid);
+            PaintPetRoom(careSaid, first: quiet);
         }
 
         private static string DaysOld(int days) => days == 1 ? "1 day" : $"{days} days";
@@ -380,7 +387,7 @@ namespace BAIby.Presentation
             return null;
         }
 
-        private void PaintPetRoom(string message, bool keepStatus = false)
+        private void PaintPetRoom(string message, bool keepStatus = false, bool first = false)
         {
             var companion = FindCompanion(petSlot);
             var state = companion?.PetState;
@@ -425,10 +432,12 @@ namespace BAIby.Presentation
 
             // A fussy pet (a need running low and not yet answered) frowns until it is seen to.
             petStage.SetGrumpy(state.Care?.Mood == BAIby.Simulation.CareMood.Fussy && !IsPoorly(state));
-            // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
-            var helperLine = TakeHelperLine(petSlot, state.Name, true);
+            // What the helpers did comes first, but for a walk that was played just now (`first`); with nothing else to say, the
+            // return summary ends with the attention line.
+            var helperLine = TakeHelperLine(petSlot, state.Name, true, message != null);
             if (helperLine != null)
-                message = message == null ? HelperNoteFor(petSlot, DescribePetCondition(state)) : helperLine + " " + message;
+                message = message == null ? HelperNoteFor(petSlot, DescribePetCondition(state))
+                    : first ? message + " " + helperLine : helperLine + " " + message;
             if (message != null)
                 petStatus.text = message;
             else if (!keepStatus || string.IsNullOrEmpty(petStatus.text))

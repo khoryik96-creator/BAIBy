@@ -731,7 +731,7 @@ The rules are in [walks.md](walks.md).
 | Run through treats, a star, a friend | A pop and the number goes up by one; a sparkle and five; hearts, a voice and three. |
 | Run through a puddle, and into a stone | A splash, a slower moment and one more spot of mud on the pet; a little bump. |
 | The end of the way | "What a walk!" with what was picked up, who was met, the splashes and the stars, then **Wash {Name}** and **Later**. |
-| **Wash {Name}**, and rub over the mud | The spots get smaller and go, foam stays. "Now rinse the foam away.": the shower takes it. "Squeaky clean!", sparkles, and back in the room, whose words tell of both. |
+| **Wash {Name}**, and rub over the mud | The spots get smaller and go, foam stays. "Now rinse the foam away.": the shower takes it. "Squeaky clean!", sparkles, and back in the room, whose words tell of both, and only then of what the helpers did. |
 | **Skip**, or the phone's Back key on the way | Skip: the walk plays in the room as before. Back: nothing happened. |
 | A pet with a hat or a crown | It stays on all the way, also while the pet turns; in the tub there is none. |
 | A shiny pet | Its glitter goes along, on the path and in the tub. |

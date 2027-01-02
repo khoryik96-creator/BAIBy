@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BAIby.Application;
 using BAIby.Simulation;
+using BAIby.Simulation.Pets;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +30,9 @@ namespace BAIby.Presentation
         private string helperNote;
         private string helperAttention;
         private int helperNoteSlot;
+        // What was told in this very frame: words painted over at once were never read.
+        private readonly List<HelperEvent> helpersTold = new List<HelperEvent>();
+        private int helpersToldAt = -1;
 
         private void ShowHelpersPanel()
         {
@@ -125,7 +129,7 @@ namespace BAIby.Presentation
 
         // What the helpers did since the bubble last spoke, as one line (null when nothing). The full return summary,
         // with the attention line last, stays in the bubble until the player cares.
-        private string TakeHelperLine(int slot, string name, bool pet)
+        private string TakeHelperLine(int slot, string name, bool pet, bool again = false)
         {
             if (household == null || slot == 0)
                 return null;
@@ -141,10 +145,14 @@ namespace BAIby.Presentation
                 return null;
             }
 
-            if (events.Count == 0)
+            if (helpersToldAt != Time.frameCount || helperNoteSlot != slot)
+                helpersTold.Clear();
+            helpersTold.AddRange(events);
+            if (helpersTold.Count == 0 || events.Count == 0 && !again)
                 return null;
 
-            var line = HelperLine(name, pet, events);
+            helpersToldAt = Time.frameCount;
+            var line = HelperLine(name, pet, helpersTold, pet && JustHad(PetMeter.Exercise));
             helperNote = line;
             helperAttention = AttentionLine(name, pet);
             helperNoteSlot = slot;
@@ -160,7 +168,7 @@ namespace BAIby.Presentation
         private void ClearHelperNote() => helperNote = null;
 
         // "While you were busy, the Sitter gave Mia a bottle and freshened them up."
-        private static string HelperLine(string name, bool pet, IReadOnlyList<HelperEvent> events)
+        private static string HelperLine(string name, bool pet, IReadOnlyList<HelperEvent> events, bool walked)
         {
             int feeds = 0, plays = 0, tidies = 0;
             foreach (var helped in events)
@@ -215,7 +223,7 @@ namespace BAIby.Presentation
                     parts.Add(plays == 1 ? "the ball launcher kept them busy" : $"the ball launcher kept them busy {plays} times");
                 if (tidies > 0)
                     parts.Add(DogShown ? "the doggy door's paw mat kept them clean" : "the litter box cleaned itself");
-                return "While you were busy, " + Join(parts) + "." + (DogShown ? " Walks still need you." : "");
+                return "While you were busy, " + Join(parts) + "." + (DogShown && !walked ? " Walks still need you." : "");
             }
 
             // The Sitter pops in: one subject, and the baby's name in the first thing they did.
