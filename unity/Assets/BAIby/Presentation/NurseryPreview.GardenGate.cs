@@ -87,8 +87,9 @@ namespace BAIby.Presentation
         private void TwinkleShiny(float now)
         {
             var pet = default(Rect);
-            var shown = view == HouseholdView.PetRoom && household?.Active?.PetState?.Appearance.IsShiny == true &&
-                petStage != null && petStage.TryGetScreenRect(out pet);
+            var shiny = view == HouseholdView.PetRoom ? household?.Active?.PetState?.Appearance.IsShiny == true
+                : view == HouseholdView.PetAdoption && petAdoption.Page > 0 && draftCoat == PetCoat.Shiny;
+            var shown = shiny && petStage != null && petStage.TryGetScreenRect(out pet);
             if (shinyLayer.gameObject.activeSelf != shown)
                 shinyLayer.gameObject.SetActive(shown);
             if (!shown)

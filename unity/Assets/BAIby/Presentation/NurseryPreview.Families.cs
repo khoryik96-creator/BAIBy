@@ -196,6 +196,9 @@ namespace BAIby.Presentation
                 button.gameObject.SetActive(false);
             }
 
+            // On the page as it was last laid out.
+            public bool Shown => button.gameObject.activeSelf;
+
             public bool Show()
             {
                 nextAt = Time.unscaledTime + 1;

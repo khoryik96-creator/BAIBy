@@ -505,7 +505,8 @@ namespace BAIby.Tests
                 "a Doctor tile joins the care tiles");
             Assert.That(CareTiles(view.gameObject), Is.EqualTo(5));
             yield return new WaitForSecondsRealtime(1f);
-            Assert.That(Child<SpriteRenderer>(view.gameObject, "Baby health drop").enabled, Is.True);
+            Assert.That(Child<SpriteRenderer>(view.gameObject, "Baby health ground").enabled, Is.False,
+                "the chip says it, and nothing floats by the baby yet");
 
             // Fifteen minutes into the visit, Health below 30 makes the baby sick.
             clock = clock.AddMinutes(21);
@@ -2103,7 +2104,7 @@ namespace BAIby.Tests
             yield return null;
             Adopt(view.gameObject, "Mia");
             Tap(view.gameObject, "Home");
-            Assert.That(HasButton(view.gameObject, "Open the Big House"), Is.False, "Home never advertises it");
+            Assert.That(IsOpen(view.gameObject, "Corner House"), Is.False, "Home never advertises it");
 
             void Trade(string says)
             {
@@ -2122,7 +2123,7 @@ namespace BAIby.Tests
 
             // Nobody but the baby yet: the house is empty, and its button leads to the pets.
             Trade("The Big House added for testing");
-            Tap(view.gameObject, "Open the Big House");
+            Tap(view.gameObject, "Corner House");
             Assert.That(IsOpen(view.gameObject, "Big House Empty"), Is.True, "babies keep their nursery");
             Tap(view.gameObject, "Adopt for the Big House");
             Tap(view.gameObject, "Species Dog");
@@ -2145,7 +2146,7 @@ namespace BAIby.Tests
 
             clock = clock.AddHours(4);
             Tap(view.gameObject, "Home");
-            Tap(view.gameObject, "Open the Big House");
+            Tap(view.gameObject, "Corner House");
             yield return null;
             Assert.That(IsOpen(view.gameObject, "Big House Empty"), Is.False);
             Assert.That(HasButton(view.gameObject, "Go to Biscuit") && HasButton(view.gameObject, "Go to Clover"), Is.True, "both pets are here");
@@ -2185,7 +2186,7 @@ namespace BAIby.Tests
 
             Tap(view.gameObject, "Home");
             Trade("The Big House removed");
-            Assert.That(HasButton(view.gameObject, "Open the Big House"), Is.False);
+            Assert.That(IsOpen(view.gameObject, "Corner House"), Is.False);
             Assert.That(HasButton(view.gameObject, "Wake Clover"), Is.True, "whoever has no room now rests at home");
         }
 
@@ -2234,13 +2235,13 @@ namespace BAIby.Tests
 
             // One alone has nobody to play with.
             Welcome("Rabbit", "Dutch", "Clover");
-            Tap(view.gameObject, "Open the Big House");
+            Tap(view.gameObject, "Corner House");
             Tap(view.gameObject, "Friends playdate");
             Assert.That(Says("Clover would love a friend!"), Is.True);
             Assert.That(IsOpen(view.gameObject, "Friends Sheet"), Is.False);
             Tap(view.gameObject, "Home");
             Welcome("Hamster", "Syrian golden", "Nibbles");
-            Tap(view.gameObject, "Open the Big House");
+            Tap(view.gameObject, "Corner House");
             yield return null;
 
             // Between two the first is picked already; the cross leaves it at that.
@@ -2512,6 +2513,10 @@ namespace BAIby.Tests
                 Tap(view, "Sign certificate");
                 Tap(view, "Close certificate");
             }
+
+            // A cat or dog that has been fed before is offered three bowls: these tests serve the everyday one.
+            if (name == "Pet care Feed" && IsOpen(view, "Everyday bowl"))
+                Tap(view, "Everyday bowl");
 
             // A care mini-game (playtime, a bath or a brush) opened: these tests take its Quick way to the care.
             if (name != "Game quick" && view.GetComponentsInChildren<Button>(true)

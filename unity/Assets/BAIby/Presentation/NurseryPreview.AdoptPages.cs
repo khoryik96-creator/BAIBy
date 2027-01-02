@@ -369,6 +369,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < list.Count; i++)
                 {
                     coatCards[i].Show(list[i] == selected, picture(list[i]));
+                    coatCards[i].Sparkle(list[i] == PetCoat.Shiny);
                     if (list[i] == selected)
                         coats.Reveal(i * (CoatWidth + CardGap), CoatWidth);
                 }
@@ -471,6 +472,15 @@ namespace BAIby.Presentation
                 Button.image.color = selected ? Honey : Paper;
                 if (pet is PetPicture shown)
                     shown.Stand(picture, new Vector2(0, feet), room.x, room.y);
+            }
+
+            // Glitter round the shiny one: it has the breed's first coat, so its picture alone looks like that one's.
+            public void Sparkle(bool shiny)
+            {
+                if (!picture.TryGetComponent<Glitter>(out var glitter) && shiny)
+                    glitter = picture.gameObject.AddComponent<Glitter>();
+                if (glitter != null)
+                    glitter.Shown = shiny;
             }
 
             public void ShowStatus(string status, bool mine) => ShowTag(tag, status,

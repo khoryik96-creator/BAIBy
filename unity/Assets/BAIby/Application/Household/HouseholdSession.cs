@@ -1727,8 +1727,9 @@ namespace BAIby.Application
             }
         }
 
-        // A nest holds a room for its baby.
-        public bool IsFull => companions.Count + (Nest != null ? 1 : 0) >= Capacity;
+        // A nest holds a room for its baby. While babies are locked the baby's own place is no room either: a home of seven pets is
+        // as full as it gets.
+        public bool IsFull => companions.Count + (Nest != null ? 1 : 0) >= Capacity || BabiesLocked && SlotFor(FirstPetSlot) == 0;
         // No new babies for now: the game is about pets. A baby that already lives here stays and is cared for as before.
         public bool BabiesLocked { get; set; }
         // Whether babies have a place on screen at all.

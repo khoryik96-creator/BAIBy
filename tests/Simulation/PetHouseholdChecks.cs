@@ -38,6 +38,22 @@ static class PetHouseholdChecks
         home = Open();
         if (home.CanAdopt || !home.HasBabyThings || home.Companions.Count != 1 || home.Companions[0].State.Name != "Mia")
             throw new InvalidOperationException("A baby that lives here stays when babies are locked.");
+
+        // The Big House with pets alone: seven of them are a full home, and the shop says so.
+        var big = new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12)),
+            new PetSimulation(), new MemoryHouseholdStore(), () => now, new FakeEntitlements(ProductIds.BigHouse)) { BabiesLocked = true };
+        for (var i = 0; i < HouseholdRules.PetSlots; i++)
+        {
+            if (big.IsFull || !big.CanAdoptPet)
+                throw new InvalidOperationException($"There is room for pet {i + 1}.");
+            big.AdoptPet("Pip" + i, new PetAppearance(PetBreed.DomesticShorthair, PetCatalog.Default.Get(PetBreed.DomesticShorthair).DefaultCoat));
+        }
+
+        if (!big.IsFull || big.CanAdopt || big.CanAdoptPet)
+            throw new InvalidOperationException("Seven pets fill a home whose babies are locked.");
+        big.BabiesLocked = false;
+        if (big.IsFull || !big.CanAdopt || big.CanAdoptPet)
+            throw new InvalidOperationException("Without the lock the baby's place is a room.");
     }
 
     public static void Run()

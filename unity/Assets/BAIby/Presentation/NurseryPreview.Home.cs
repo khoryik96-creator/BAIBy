@@ -646,7 +646,6 @@ namespace BAIby.Presentation
                 ShowProgress(household.Progress);
                 game.UpdateMenuDots();
                 fame.Show();
-                nest.Show();
                 corners.Show();
                 foreach (var one in family)
                     Describe(one, household);
@@ -655,6 +654,9 @@ namespace BAIby.Presentation
             public void Tick()
             {
                 page.Tick();
+                // A baby that comes while Home is open: its card takes a place of its own over the family.
+                if (game.view == HouseholdView.Home && nest.Shown != game.BabyCalls)
+                    Show(game.household, game.PlaytestOn, game.DeveloperModeOn, false);
                 fame.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
                 nest.Tick(Time.unscaledTime);
                 corners.Tick(Time.unscaledTime);

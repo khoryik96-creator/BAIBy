@@ -51,6 +51,8 @@ namespace BAIby.Presentation
             foreach (var item in Upgrades.All)
                 levels += household.Upgrade(item);
             var lastTitle = Shelter.Titles[Shelter.Titles.Count - 1].Helped;
+            // What the Star shop shows this home: its baby outfits only count where there can be a baby, or once bought.
+            var looks = StarShop.Items.Count(item => item.Kind != ShopKind.Outfit || household.HasBabyThings || household.ShopOwned.Contains(item.Id));
             return new List<StickerAlbum.Page>
             {
                 new StickerAlbum.Page("Pets met", "Paw", met.Count, breeds, "Say hello at the garden gate, adopt or make a wish to meet more kinds of pets."),
@@ -60,8 +62,8 @@ namespace BAIby.Presentation
                     "Daily goals open the rooms of the dream home, one by one."),
                 new StickerAlbum.Page("Rescued", "Heart", Math.Min(household.Shelter.Helped, lastTitle), lastTitle,
                     $"{Shelter.VisitsToHome} visits help a pet at Little Paws find a family."),
-                new StickerAlbum.Page("Looks", "Collar", household.ShopOwned.Count, StarShop.Items.Count,
-                    "Colours and outfits from the Star shop, bought with stars."),
+                new StickerAlbum.Page("Looks", "Collar", household.ShopOwned.Count, looks,
+                    household.HasBabyThings ? "Colours and outfits from the Star shop, bought with stars." : "Collar colours from the Star shop, bought with stars."),
                 new StickerAlbum.Page("Palettes", "Roller", household.Palettes.Count, Drops.PaletteCoats.Count,
                     "Now and then a present holds new coat colours for the pets."),
                 new StickerAlbum.Page("Pet gifts", "Present", gifts, Enum.GetValues(typeof(PetGift)).Length - 1,

@@ -58,8 +58,8 @@ namespace BAIby.Presentation
 
         private void CloseJourney()
         {
-            // From a page to its door first, unless a room led straight to it.
-            if (journeyPanel.Shown >= 0 && journeyReturn == HouseholdView.Home)
+            // From a page to its door first; the doors lead back to where the Journey was opened.
+            if (journeyPanel.Shown >= 0)
             {
                 journeyPanel.ShowPage(-1);
                 return;

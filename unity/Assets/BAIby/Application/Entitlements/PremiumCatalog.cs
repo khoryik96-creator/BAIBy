@@ -439,7 +439,7 @@ namespace BAIby.Application
                 new[]
                 {
                     $"Up to {BigHouse.Places} pets together (fish keep their tank)", "Dinner, play and nap time for everyone at once",
-                    $"Room for {HouseholdRules.PhysicalSlots} little ones in your home", "Yours to keep",
+                    $"Room for {HouseholdRules.PetSlots} pets in your home", "Yours to keep",
                 }, "New"));
             items.Add(new PremiumOffer(CosmeticCatalog.CloudNursery, ShopShelf.Rooms, ShopArt.Room, "Cloud nursery", "Sky blue with soft clouds",
                 199, ShopBilling.Once, new[] { "Painted clouds and a cloud-white rug", "For the nursery and every pet room", "Yours to keep" })
@@ -452,7 +452,7 @@ namespace BAIby.Application
                 new[] { "Rainy reading room", "Orchard cottage", "Tidepool studio", "For the nursery and every pet room", "Yours to keep" })
             { Rooms = new[] { NurseryTheme.RainyReadingRoom, NurseryTheme.OrchardCottage, NurseryTheme.TidepoolStudio } });
             items.Add(new PremiumOffer(ProductIds.HomeRooms2, ShopShelf.Rooms, ShopArt.Slots, "More rooms", "Room for 2 more", 299,
-                ShopBilling.Once, new[] { "Two more rooms in your home, four in all", "A baby or a pet in each", "Yours to keep" }));
+                ShopBilling.Once, new[] { "Two more rooms in your home, four in all", "A pet in each", "Yours to keep" }));
 
             var setSave = 3 * HelperCents - HelperSetCents;
             items.Add(new PremiumOffer(ProductIds.HelperSet, ShopShelf.Bundles, ShopArt.Helper, "Helper set", "Feeder, launcher and robot",
