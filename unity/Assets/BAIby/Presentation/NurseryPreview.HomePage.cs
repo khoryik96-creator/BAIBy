@@ -125,7 +125,9 @@ namespace BAIby.Presentation
             public const float HeadBottom = TopPad + ChipSize + 14;
             private const float Edge = (720 - StackWidth) / 2;
             // From the bottom of the screen: the faces over the menu, and the name over them. The pet stands on top of that.
-            private const float FaceSize = 96, FaceStep = 112;
+            private const float FaceSize = 96, FaceStep = 108;
+            // The house stays where it is; the faces beside it slide.
+            private const float Lead = FaceSize + Edge + 4;
             private const float FacesBottom = MenuBottom + MenuHeight + 24;
             private const float NameBottom = FacesBottom + FaceSize + 26, NameHeight = 78;
             private const float FloorBottom = NameBottom + NameHeight + 14;
@@ -145,6 +147,7 @@ namespace BAIby.Presentation
             private readonly NestCard nest;
             private readonly HomeTrip trip;
             private readonly HomeCorners corners;
+            private readonly RectTransform row;
             private readonly Strip faces;
             private readonly Face house, adopt, full;
             private readonly List<Face> family = new List<Face>();
@@ -229,9 +232,11 @@ namespace BAIby.Presentation
                 IconAt("Home visit Arrow", visit.transform, "Back", Secondary, new Vector2(1, 0.5f), new Vector2(-36, 0), 28).transform.localRotation =
                     Quaternion.Euler(0, 0, 180);
 
-                var row = Box("Home faces", screen, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-StackWidth / 2, FacesBottom), new Vector2(StackWidth / 2, FacesBottom + FaceSize));
-                faces = new Strip("Home family", row, 0, FaceSize, Edge);
+                row = Box("Home faces", screen, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-StackWidth / 2, FacesBottom), new Vector2(StackWidth / 2, FacesBottom + FaceSize));
+                faces = new Strip("Home family", Box("Home kin", row, Vector2.zero, Vector2.one, new Vector2(Lead, 0), Vector2.zero), 0, FaceSize, Edge, 720 - Lead);
                 house = NewFace("Corner House", game.OpenBigRoom);
+                house.Button.transform.SetParent(row, false);
+                PlaceFromTop((RectTransform)house.Button.transform, 0, 0, 0, FaceSize, 0, -FaceSize);
                 ArtAt("House Art", house.Disc.Ground.transform, "House", new Vector2(0.5f, 0.5f), new Vector2(0, 2), 74);
                 adopt = NewFace("+ Adopt", game.StartAdoption);
                 IconAt("Adopt Icon", adopt.Disc.Ground.transform, "Plus", Ink, new Vector2(0.5f, 0.5f), Vector2.zero, 44);
@@ -300,12 +305,9 @@ namespace BAIby.Presentation
                 }
 
                 // The big room comes first once there are pets to be in it.
-                house.Button.gameObject.SetActive(false);
-                if (household.Companions.Count > 0)
-                {
-                    Put(house);
-                    Badge(house, household.HasBigHouse ? null : "Lock");
-                }
+                var housed = household.Companions.Count > 0;
+                house.Button.gameObject.SetActive(housed);
+                Badge(house, household.HasBigHouse ? null : "Lock");
 
                 var chosen = 0;
                 foreach (var companion in household.Companions)
@@ -323,10 +325,13 @@ namespace BAIby.Presentation
                     Put(adopt);
                 else if (household.IsFull && household.Capacity < HouseholdRules.PhysicalSlots)
                     Put(full);
-                faces.SetWidth(at * FaceStep - (FaceStep - FaceSize), fromTop);
-                // Few faces stand in the middle.
-                var spare = StackWidth - (at * FaceStep - (FaceStep - FaceSize));
-                faces.Cards.offsetMin = new Vector2(Edge + Mathf.Max(0, spare / 2), 0);
+                var wide = at * FaceStep - (FaceStep - FaceSize);
+                faces.SetWidth(wide, fromTop);
+                // Few faces stand in the middle, together with the house.
+                var spare = StackWidth - Lead - wide;
+                var aside = housed ? Mathf.Max(0, spare / 2) : (StackWidth - wide) / 2 - Lead;
+                row.offsetMin = new Vector2(-StackWidth / 2 + aside, FacesBottom);
+                row.offsetMax = new Vector2(StackWidth / 2 + aside, FacesBottom + FaceSize);
                 if (spare < 0)
                     faces.Reveal(chosen * FaceStep, FaceSize);
 

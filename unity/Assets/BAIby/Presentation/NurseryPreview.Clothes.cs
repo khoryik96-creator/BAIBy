@@ -195,6 +195,7 @@ namespace BAIby.Presentation
             private readonly Button shop;
             private int tab;
             private string pack;
+            private bool opened;
             // The pictures being drawn, and the pet they are of.
             private Coroutine drawing;
             private (Species, PetBreed)? drawn;
@@ -288,7 +289,7 @@ namespace BAIby.Presentation
                 Show(look);
             }
 
-            public void Fresh() => (tab, pack) = (0, null);
+            public void Fresh() => (tab, pack, opened) = (0, null, true);
 
             // The household's own hats first, then those of the packs, in two rows that slide.
             private float ShowHats(PetAppearance look)
@@ -304,7 +305,9 @@ namespace BAIby.Presentation
                     order[i].Show(look.Hat == order[i].Hat, Locked(order[i]), crowned);
                 }
 
-                hats.SetWidth(columns * HatStep - 20, false);
+                // (from the first one each time the sheet opens)
+                hats.SetWidth(columns * HatStep - 20, opened);
+                opened = false;
                 return CardsTop + 2 * HatStep - 20 + 26;
             }
 

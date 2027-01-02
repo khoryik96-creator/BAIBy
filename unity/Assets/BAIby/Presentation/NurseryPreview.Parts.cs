@@ -475,14 +475,17 @@ namespace BAIby.Presentation
             private readonly RectTransform view;
             private readonly RectTransform slide;
             private readonly float pad;
+            // How much of it shows at once.
+            private readonly float room;
 
             // Cards are placed from its top left corner; the first one is in line with the rest of the sheet.
             public RectTransform Cards { get; }
 
             // The row runs `pad` past both sides of what it is on, to the edges of a phone's screen.
-            public Strip(string objectName, RectTransform sheet, float top, float bottom, float pad = SheetPad)
+            public Strip(string objectName, RectTransform sheet, float top, float bottom, float pad = SheetPad, float room = 720)
             {
                 this.pad = pad;
+                this.room = room;
                 view = Box(objectName, sheet, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 Move(top, bottom);
                 Surface(view, Color.clear).raycastTarget = true;
@@ -515,7 +518,6 @@ namespace BAIby.Presentation
             public void Reveal(float left, float width)
             {
                 const float peek = 56;
-                const float room = 720;
                 var at = Mathf.Clamp(-slide.anchoredPosition.x, left + width + 2 * pad + peek - room, left - peek);
                 slide.anchoredPosition = new Vector2(-Mathf.Clamp(at, 0, Mathf.Max(0, slide.sizeDelta.x - room)), 0);
             }
