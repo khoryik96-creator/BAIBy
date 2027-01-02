@@ -1,0 +1,228 @@
+{
+  "page": 0,
+  "file": "Cat/Persian/Blue/Neat/Young.p0.png",
+  "width": 1537,
+  "height": 1434,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 2,
+      "part": 0,
+      "x": 648,
+      "y": 772,
+      "w": 317,
+      "h": 309,
+      "offsetX": 181,
+      "offsetY": 117
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 3,
+      "part": 0,
+      "x": 677,
+      "y": 472,
+      "w": 327,
+      "h": 296,
+      "offsetX": 175,
+      "offsetY": 130
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 4,
+      "part": 0,
+      "x": 860,
+      "y": 2,
+      "w": 418,
+      "h": 209,
+      "offsetX": 132,
+      "offsetY": 217
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 5,
+      "part": 0,
+      "x": 424,
+      "y": 202,
+      "w": 418,
+      "h": 180,
+      "offsetX": 131,
+      "offsetY": 246
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 6,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 430,
+      "h": 183,
+      "offsetX": 126,
+      "offsetY": 243
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 7,
+      "part": 0,
+      "x": 2,
+      "y": 189,
+      "w": 418,
+      "h": 185,
+      "offsetX": 129,
+      "offsetY": 241
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 8,
+      "part": 0,
+      "x": 436,
+      "y": 2,
+      "w": 420,
+      "h": 196,
+      "offsetX": 129,
+      "offsetY": 230
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 9,
+      "part": 0,
+      "x": 846,
+      "y": 215,
+      "w": 379,
+      "h": 253,
+      "offsetX": 152,
+      "offsetY": 173
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 953,
+      "y": 1103,
+      "w": 305,
+      "h": 329,
+      "offsetX": 183,
+      "offsetY": 97
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 11,
+      "part": 0,
+      "x": 1008,
+      "y": 472,
+      "w": 324,
+      "h": 328,
+      "offsetX": 171,
+      "offsetY": 98
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 12,
+      "part": 0,
+      "x": 2,
+      "y": 378,
+      "w": 339,
+      "h": 312,
+      "offsetX": 172,
+      "offsetY": 114
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 2,
+      "y": 1024,
+      "w": 316,
+      "h": 318,
+      "offsetX": 184,
+      "offsetY": 108
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 1282,
+      "y": 2,
+      "w": 243,
+      "h": 322,
+      "offsetX": 225,
+      "offsetY": 104
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 15,
+      "part": 0,
+      "x": 345,
+      "y": 386,
+      "w": 328,
+      "h": 320,
+      "offsetX": 177,
+      "offsetY": 106
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 16,
+      "part": 0,
+      "x": 322,
+      "y": 1031,
+      "w": 315,
+      "h": 313,
+      "offsetX": 183,
+      "offsetY": 113
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 17,
+      "part": 0,
+      "x": 2,
+      "y": 694,
+      "w": 321,
+      "h": 326,
+      "offsetX": 188,
+      "offsetY": 100
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 18,
+      "part": 0,
+      "x": 327,
+      "y": 710,
+      "w": 317,
+      "h": 317,
+      "offsetX": 170,
+      "offsetY": 109
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 24,
+      "part": 0,
+      "x": 969,
+      "y": 804,
+      "w": 317,
+      "h": 295,
+      "offsetX": 193,
+      "offsetY": 131
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 27,
+      "part": 0,
+      "x": 641,
+      "y": 1085,
+      "w": 308,
+      "h": 293,
+      "offsetX": 195,
+      "offsetY": 133
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 37,
+      "part": 0,
+      "x": 1262,
+      "y": 1103,
+      "w": 273,
+      "h": 327,
+      "offsetX": 203,
+      "offsetY": 99
+    }
+  ]
+}
