@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Red Husky (Grown Fluffy)](RedHuskyGrownFluffy.png) · Animated PNG, all six tricks
+
+![Red Husky (Grown Fluffy) performing all six tricks](RedHuskyGrownFluffy.png)
+
 [Red Husky Puppy (Fluffy)](RedHuskyPuppyFluffy.png) · Animated PNG, all six tricks
 
 ![Red Husky Puppy (Fluffy) performing all six tricks](RedHuskyPuppyFluffy.png)
@@ -670,10 +674,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 351 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 352 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Red Husky (Grown Fluffy) | Husky/Red | 22.8 MiB |
 | Red Husky Puppy (Fluffy) | Husky/Red | 14.5 MiB |
 | Gray Husky (Grown Fluffy) | Husky/Gray | 21.8 MiB |
 | Gray Husky Puppy (Fluffy) | Husky/Gray | 14.4 MiB |
