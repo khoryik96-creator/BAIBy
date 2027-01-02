@@ -720,6 +720,22 @@ The rules are in [paw-power.md](paw-power.md).
 | Train a trick | The result adds "Paw Power +N!" when the number went up. |
 | Reload | Hearts, levels and the gifts are the same. |
 
+## Walks
+
+The rules are in [walks.md](walks.md).
+
+| Step | Expected |
+| --- | --- |
+| A dog's room → **Care** → **Walk**; a cat's room → **Play** → **Walk** | The path fills the screen, the pet runs in from the left on its leash, and "Slide to steer!" shows with a finger going up and down. |
+| Slide up and down, and to the side | The pet goes where the finger is, never off the path. It is a little larger near you. |
+| Run through treats, a star, a friend | A pop and the number goes up by one; a sparkle and five; hearts, a voice and three. |
+| Run through a puddle, and into a stone | A splash, a slower moment and one more spot of mud on the pet; a little bump. |
+| The end of the way | "What a walk!" with what was picked up, who was met, the splashes and the stars, then **Wash {Name}** and **Later**. |
+| **Wash {Name}**, and rub over the mud | The spots get smaller and go, foam stays. "Now rinse the foam away.": the shower takes it. "Squeaky clean!", sparkles, and back in the room, whose words tell of both. |
+| **Skip**, or the phone's Back key on the way | Skip: the walk plays in the room as before. Back: nothing happened. |
+| A pet with a hat or a crown | It stays on all the way; in the tub there is none. |
+| A poorly or upset pet | No walk: the room says why. |
+
 ## Better food, crowns and crown coins
 
 The rules are in [crowns.md](crowns.md). `?dev=1&crown=1` brings every pet to its last meal before the crown, and gives crowned ones a coin.

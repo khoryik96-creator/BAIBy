@@ -46,7 +46,7 @@ namespace BAIby.Presentation
         // A photo catches the moment of the last care for this long, as for the baby.
         private const float PetMomentSeconds = 120;
 
-        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag, Presents, Visit, Clothes, Power, Food, Crown }
+        private enum PetPanel { Care, Routine, Growth, Journal, Vet, Decor, Glass, Game, Moment, Tricks, Bag, Presents, Visit, Clothes, Power, Food, Crown, Walk }
 
         private PetPanel petPanel;
         private Button petRoutineButton;
@@ -80,6 +80,9 @@ namespace BAIby.Presentation
             Tab(petTricksButton, RoomTab.Grow);
             petWishButton = CareTile("Pet wish", petVerbArea, "Wish", "WishCapsule", () => ShowWish());
             Tab(petWishButton, RoomTab.Play);
+            // A dog has its walk among its needs; for a cat it is a game like the others.
+            petWalkButton = CareTile("Pet walk", petVerbArea, "Walk", "Leash", StartWalk);
+            Tab(petWalkButton, RoomTab.Play);
             petTripButton = CareTile("Pet trip", petVerbArea, "Trip", "Trips/Backpack", OpenTrip);
             Tab(petTripButton, RoomTab.Play);
             petPresentsButton = CareTile("Pet presents", petVerbArea, "Presents", "Present", OpenPresents);
@@ -139,6 +142,7 @@ namespace BAIby.Presentation
             pawPanel?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Power);
             crownPanel?.Root.SetActive(view == HouseholdView.PetRoom && petPanel == PetPanel.Crown);
             foodPanel?.Root.SetActive(cared && petPanel == PetPanel.Food);
+            walkGame?.Root.SetActive(cared && petPanel == PetPanel.Walk);
             if (view != HouseholdView.PetRoom || routine == null)
                 return;
 

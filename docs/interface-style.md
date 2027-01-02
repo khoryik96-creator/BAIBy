@@ -154,6 +154,8 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   Going Home opens the next room on Care.
   A pet's verbs split between Care and Play (petting, wand, walks, fetch, the wheel, holding, following a finger and floor
   time are Play), but the best way to fill a need is always on Care.
+- **A walk** (`NurseryPreview.Walk`, [walks.md](walks.md)) fills the screen: the path below, a bar with the way home and **Skip** above,
+  nothing else. Its bath has one line of words and a bar.
 - **The Big House** (`NurseryPreview.BigHouse`, `HouseStage`) is a room wider than the screen: it swipes sideways, its pets
   are small enough for all six to stand on one screen, and its dock has three tiles that call everyone at once, one for friends
   and one for a photo of them all. Its own drawings come from [`tools/rooms/render_big_house.py`](../tools/rooms/render_big_house.py).

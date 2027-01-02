@@ -155,6 +155,7 @@ namespace BAIby.Presentation
             BuildPawPanel();
             BuildCrownPanels();
             BuildShiny();
+            BuildWalk();
         }
 
         // The room a companion is in: a baby's own nursery, or the pets' room.

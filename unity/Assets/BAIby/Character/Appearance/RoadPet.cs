@@ -56,7 +56,7 @@ namespace BAIby.Character
             public int Detail { get; }
         }
 
-        // The walk of a dog or a cat.
+        // The walk of a dog or a cat. Without the pieces of the pack it carries none (a walk with the player, docs/walks.md).
         public static RoadPet Walking(IReadOnlyList<Step> walk, PictureSheet pieces)
         {
             if (walk == null || walk.Count == 0)
@@ -88,7 +88,8 @@ namespace BAIby.Character
                     steps[i].Stamp(step.Drawing, step.Drawing.All, step.FootX, step.FootY, footX, footY, (double)detail / step.Detail);
             }
 
-            PetPack.PutOn(steps, pieces, detail);
+            if (pieces != null)
+                PetPack.PutOn(steps, pieces, detail);
             return new RoadPet(Going.Walks, steps, footX, footY, detail);
         }
 
@@ -101,8 +102,9 @@ namespace BAIby.Character
             if (pet == null)
                 throw new ArgumentNullException(nameof(pet));
             var picture = pet.OnTheRoad(PortraitDetail, out var footX, out var footY);
-            picture = species == Species.Fish ? PetPack.OnCart(picture, pieces, PortraitDetail, ref footX, ref footY)
-                : PetPack.Behind(picture, pieces, PortraitDetail, ref footX, ref footY);
+            if (pieces != null)
+                picture = species == Species.Fish ? PetPack.OnCart(picture, pieces, PortraitDetail, ref footX, ref footY)
+                    : PetPack.Behind(picture, pieces, PortraitDetail, ref footX, ref footY);
             return new RoadPet(species == Species.Fish ? Going.Rolls : Going.Hops, new[] { picture }, footX, footY, PortraitDetail);
         }
     }
