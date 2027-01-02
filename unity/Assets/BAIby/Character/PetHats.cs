@@ -12,10 +12,10 @@ namespace BAIby.Character
         private static readonly (string Art, float Width, float Above)[] All =
         {
             ("Crown", .25f, .28f),
-            ("HatParty", .30f, .25f), ("HatTop", .30f, .24f), ("HatPropeller", .30f, .22f), ("HatStars", .37f, .24f),
-            ("HatFlowers", .39f, .22f), ("HatStraw", .44f, .24f), ("HatSunflower", .20f, .14f), ("HatStrawberry", .30f, .22f),
-            ("HatBeanie", .34f, .24f), ("HatSanta", .34f, .24f), ("HatAntlers", .40f, .24f), ("HatBeret", .33f, .22f),
-            ("HatWizard", .38f, .24f), ("HatHalo", .31f, .34f), ("HatUnicorn", .29f, .24f), ("HatTiara", .30f, .24f),
+            ("HatParty", .37f, .25f), ("HatTop", .37f, .24f), ("HatPropeller", .37f, .22f), ("HatStars", .43f, .24f),
+            ("HatFlowers", .43f, .22f), ("HatStraw", .48f, .24f), ("HatSunflower", .25f, .14f), ("HatStrawberry", .37f, .22f),
+            ("HatBeanie", .42f, .24f), ("HatSanta", .42f, .24f), ("HatAntlers", .46f, .24f), ("HatBeret", .41f, .22f),
+            ("HatWizard", .46f, .24f), ("HatHalo", .35f, .34f), ("HatUnicorn", .34f, .24f), ("HatTiara", .36f, .24f),
         };
 
         // None is the crown a pet has earned.

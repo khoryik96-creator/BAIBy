@@ -862,9 +862,10 @@ namespace BAIby.Presentation
             {
                 home.Room.GetWorldCorners(stageCorners);
                 stageBottom = 0;
-                var species = HomeCompanion?.PetState?.Species;
+                var pet = HomeCompanion?.PetState;
+                var species = pet?.Species;
                 nursery.SetOpenBand(stageCorners[0].y / Screen.height, stageCorners[1].y / Screen.height,
-                    species == BAIby.Simulation.Pets.Species.Cat || species == BAIby.Simulation.Pets.Species.Dog ? 1.6f : species.HasValue ? 1.15f : 1, true);
+                    species == BAIby.Simulation.Pets.Species.Cat || species == BAIby.Simulation.Pets.Species.Dog ? pet.Stage == BAIby.Simulation.Pets.PetStage.Young ? 2f : 1.8f : species.HasValue ? 1.15f : 1, true);
                 return;
             }
 

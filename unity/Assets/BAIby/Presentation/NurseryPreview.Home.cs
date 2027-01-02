@@ -251,6 +251,8 @@ namespace BAIby.Presentation
                 homeSlot = family.Exists(one => one == household.Active) ? household.Active.Slot : family.Count > 0 ? family[0].Slot : 0;
             }
 
+            if (fromRoom)
+                petStage.ToMiddle();
             ResetRoomTab();
             ApplyHouseholdView();
             var first = home.Show(household, PlaytestOn, DeveloperModeOn);

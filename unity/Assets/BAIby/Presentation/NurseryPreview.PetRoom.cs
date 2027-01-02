@@ -320,7 +320,7 @@ namespace BAIby.Presentation
             }
 
             var state = FindCompanion(petSlot)?.PetState;
-            var text = state == null ? null : $"A day later, {state.Name} is {DaysOld((int)state.Age.TotalDays)} old.";
+            var text = state == null ? null : $"A day later. It's day {(int)state.Age.TotalDays + 1} with {state.Name}.";
             var sticker = state == null ? null : PetStickerLine(state);
             if (sticker != null)
                 text += " " + sticker;

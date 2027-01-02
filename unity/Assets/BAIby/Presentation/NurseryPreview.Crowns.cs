@@ -373,7 +373,10 @@ namespace BAIby.Presentation
                     bowl.Days.rectTransform.offsetMin = new Vector2(-28, 0);
                     bowl.Days.horizontalOverflow = HorizontalWrapMode.Overflow;
                     bowl.Left = new PriceTag("Bowls Left", card, new Vector2(0.5f, 0), new Vector2(0, 36));
-                    bowl.Tick = ChosenMark("In the bowl", card, 48).gameObject;
+                    var tick = ChosenMark("In the bowl", card, 48).rectTransform;
+                    tick.anchorMin = tick.anchorMax = Vector2.one;
+                    tick.anchoredPosition = new Vector2(-14, -14);
+                    bowl.Tick = tick.gameObject;
                 }
 
                 feed = ActionButton("Serve food", content, 0, 1, 0, 0, serve, Fern, Ink);
@@ -591,7 +594,7 @@ namespace BAIby.Presentation
                 PlaceFromTop(title.rectTransform, 0, 1, 0, 88);
                 pet = Surface(Box("Pet", stack, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero), Color.white);
                 crown = ArtAt("Crown", stack, "Crown", new Vector2(0.5f, 1), Vector2.zero, 100);
-                var words = Label("Words", stack, "All those meals from your hand!", 31, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
+                var words = Label("Words", stack, "All those good meals!", 31, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
                     FontStyle.Bold);
                 FitText(words, 24, 31);
                 PlaceFromTop(words.rectTransform, 0, 1, WordsTop, WordsTop + 46);

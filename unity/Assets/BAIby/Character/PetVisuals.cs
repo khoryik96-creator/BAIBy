@@ -784,6 +784,19 @@ namespace BAIby.Character
             wokenUntil = 0;
         }
 
+        // Puts it in the middle of the floor, sitting: another page shows it next, closer up.
+        public void ToMiddle()
+        {
+            if (look == null)
+                return;
+            EndRoutine();
+            idleMove = IdleMove.None;
+            roamX = roamFrom = roamTo = 0;
+            side = 0;
+            if (catWalk != null)
+                HideSideView();
+        }
+
         // Whether it wears the crown it has earned; a `fresh` one comes down onto its head.
         public void SetCrown(bool worn, bool fresh = false) => crown?.Wear(worn, fresh, Time.unscaledTime);
 
@@ -2281,6 +2294,14 @@ namespace BAIby.Character
                 roamX = Mathf.Lerp(roamFrom, roamTo, ease);
                 moving = pauses ? 0 : Mathf.Clamp01(Mathf.Min(idleT, 1 - idleT) * 8);
                 stepClock = now - idleStarted;
+            }
+
+            // Most are longer lying down than sitting up: as it lies down it shifts over, so that all of it stays on screen.
+            if (restBlend > 0 && restSprite != null && !swims && !penned && visibleWidth > 0)
+            {
+                float half = restSprite.bounds.size.x * pixelScale * (float)RuntimeScale() * .5f / visibleWidth;
+                float reach = Mathf.Lerp(.5f, Mathf.Max(0, .5f - half), resting);
+                roamX = Mathf.Clamp(roamX, -HomeShare - reach, -HomeShare + reach);
             }
 
             if (moving > 0)

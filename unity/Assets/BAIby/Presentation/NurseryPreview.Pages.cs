@@ -306,6 +306,8 @@ namespace BAIby.Presentation
                 var rim = Px(2.5f) - 0.6f;
                 picture = Surface(Box(objectName + " Face", Ground.transform, Vector2.zero, Vector2.one, new Vector2(rim, rim),
                     new Vector2(-rim, -rim)), Color.white);
+                // (nobody's yet)
+                picture.enabled = false;
                 shape = picture.gameObject.AddComponent<PictureShape>();
             }
 

@@ -52,6 +52,7 @@ namespace BAIby.Presentation
 
             homeSlot = slot;
             petStage.ResetState();
+            petStage.ToMiddle();
             ApplyHouseholdView();
             petStage.PlayArrival();
             home.Show(household, PlaytestOn, DeveloperModeOn, false);
@@ -124,7 +125,7 @@ namespace BAIby.Presentation
             public const float HeadBottom = TopPad + ChipSize + 14;
             private const float Edge = (720 - StackWidth) / 2;
             // From the bottom of the screen: the faces over the menu, and the name over them. The pet stands on top of that.
-            private const float FaceSize = 104, FaceStep = 124;
+            private const float FaceSize = 96, FaceStep = 112;
             private const float FacesBottom = MenuBottom + MenuHeight + 24;
             private const float NameBottom = FacesBottom + FaceSize + 26, NameHeight = 78;
             private const float FloorBottom = NameBottom + NameHeight + 14;
