@@ -165,7 +165,7 @@ namespace BAIby.Simulation.Pets
         public bool OffersCoat(PetCoat coat)
         {
             // A palette coat (a rare present) or the shiny one suits every breed; the household decides who has it.
-            if (Drops.IsDyed(coat))
+            if (Drops.IsPaletteCoat(coat) || coat == PetCoat.Shiny)
                 return true;
             foreach (var offered in Coats)
             {

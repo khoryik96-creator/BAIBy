@@ -589,6 +589,7 @@ namespace BAIby.Presentation
                 public float Room;
                 public Image Portrait;
                 public Image Crown;
+                public Glitter Glitter;
                 public RectTransform Tag;
                 public Image Dot;
                 public Text Name;
@@ -864,6 +865,7 @@ namespace BAIby.Presentation
                 var one = new Resident { Slot = slot, Alone = alone, Room = (alone ? 420 : StackWidth / 2 - 18) };
                 one.Portrait = Surface(Box(name + " Portrait", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero),
                     Color.white);
+                one.Glitter = one.Portrait.gameObject.AddComponent<Glitter>();
                 one.Crown = ArtAt(name + " Crown", root, "Crown", new Vector2(0.5f, 0), Vector2.zero, 40);
 
                 var active = companion == household.Active;
@@ -918,6 +920,7 @@ namespace BAIby.Presentation
                     rect.pivot = new Vector2(0.5f, 0);
                     rect.sizeDelta = size * scale;
                     rect.anchoredPosition = new Vector2(0, Floor);
+                    one.Glitter.Shown = pet != null && pet.Appearance.IsShiny;
                     one.Crown.gameObject.SetActive(pet != null && game.WearsCrown(one.Slot));
                     if (one.Crown.gameObject.activeSelf)
                     {

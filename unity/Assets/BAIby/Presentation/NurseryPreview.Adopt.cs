@@ -45,12 +45,18 @@ namespace BAIby.Presentation
         {
             if (household == null || (!household.CanAdopt && !household.CanAdoptPet))
                 return;
+            // Nothing to choose between while babies are locked.
+            if (!household.CanAdopt)
+            {
+                StartPetAdoption();
+                return;
+            }
 
             view = HouseholdView.Choose;
             nursery.ResetPresentation();
             Paint(Reaction.None);
             choice.Show(household.Companions.Count > 0, household.CanAdopt, household.CanAdoptPet, ChoicePets);
-            (household.CanAdopt ? choice.Baby : choice.Pet).Select();
+            choice.Baby.Select();
         }
 
         // The pets on the "A pet" card, the one in front last.
@@ -92,8 +98,10 @@ namespace BAIby.Presentation
         {
             if (petAdoption.Page > 0)
                 ShowPetAdoptionPage(petAdoption.Page - 1);
-            else
+            else if (household.CanAdopt)
                 StartAdoption();
+            else if (household.Companions.Count > 0)
+                ShowHome();
         }
 
         private void ChooseSpecies(Species species)
@@ -468,7 +476,7 @@ namespace BAIby.Presentation
         // "DomesticShorthair" reads as "Domestic shorthair".
         // A coat's name; a street cat's coat is the cat itself (Oyen, Susu, ...).
         private static string CoatName(PetBreed breed, PetCoat coat) =>
-            Drops.IsDyed(coat) ? Drops.PaletteName(coat) :
+            Drops.IsPaletteCoat(coat) || coat == PetCoat.Shiny ? Drops.PaletteName(coat) :
             breed == PetBreed.StreetCat && StreetCats.Name(coat) != null ? StreetCats.Name(coat) : PremiumCatalog.Words(coat.ToString());
 
         private static string BreedName(PetBreed breed)

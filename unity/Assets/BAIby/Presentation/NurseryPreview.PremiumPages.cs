@@ -228,7 +228,7 @@ namespace BAIby.Presentation
                 Root.name = "Offer " + offer.ProductId;
                 var mine = ownership != ShopOwnership.NotOwned;
                 button.image.color = mine ? FernSoft : Paper;
-                ground.color = ShelfTint(offer.Shelf);
+                ground.color = offer.IsUsedUp ? Royal : ShelfTint(offer.Shelf);
                 art.Show(offer, false);
                 title.text = offer.Title;
                 // A saving matters only before it is bought.
@@ -304,7 +304,7 @@ namespace BAIby.Presentation
                 var mine = ownership != ShopOwnership.NotOwned;
                 var monthly = offer.Billing == ShopBilling.Monthly;
                 title.text = offer.Title;
-                ground.color = ShelfTint(offer.Shelf);
+                ground.color = offer.IsUsedUp ? Royal : ShelfTint(offer.Shelf);
                 art.Show(offer, true);
                 ShowTag(tag, mine ? null : note, Honey);
                 line.text = offer.IsUsedUp && royal > 0 ? $"You have {royal} {(royal == 1 ? "bowl" : "bowls")} left." : offer.Line;

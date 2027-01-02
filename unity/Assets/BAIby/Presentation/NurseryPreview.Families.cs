@@ -98,7 +98,7 @@ namespace BAIby.Presentation
                 ("Nest", $"{Brief(parents.Mother)} and {Brief(parents.Father)}'s {kid}", null)
             };
             if (baby.IsShiny)
-                lines.Insert(1, ("Twinkle", "A shiny coat, very rare!", null));
+                lines.Insert(1, ("Twinkle", "Shiny! Very rare", null));
             meetCard ??= new MeetCard(safeArea);
             meetCard.Born(baby, WishPicture(baby.Breed, baby.Coat), baby.Sex == PetSex.Girl ? "It's a girl!" : "It's a boy!", BreedName(baby.Breed), lines);
             meetCard.Offer(("Choose a name", () =>
@@ -639,7 +639,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < 2; i++)
                 {
                     couldPets[i].gameObject.SetActive(i == 0 || !alike);
-                    var coat = Drops.IsDyed(looks[i].Coat) ? (PetCoat?)null : looks[i].Coat;
+                    var coat = Drops.IsPaletteCoat(looks[i].Coat) ? (PetCoat?)null : looks[i].Coat;
                     if (i == 0 || !alike)
                         game.WishPicture(looks[i].Breed, coat).Stand(couldPets[i], new Vector2(alike ? 168 : i == 0 ? 88 : 248, -196), alike ? 230 : 124, 126);
                 }

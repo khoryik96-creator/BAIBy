@@ -11,6 +11,9 @@ namespace BAIby.Bootstrap
 {
     public static class NurseryStartup
     {
+        // The game is about pets for now: nobody adopts a baby. Set it to false to open them again (the Play Mode tests do).
+        public static bool BabiesLocked = true;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Open()
         {
@@ -58,6 +61,7 @@ namespace BAIby.Bootstrap
 #endif
                 var household = new HouseholdSession(simulation, pets, new PlayerPrefsHouseholdStore(saveKey),
                     clock, entitlements);
+                household.BabiesLocked = BabiesLocked;
                 household.UnlockEarnedBreeds = playtest != null && playtest.DeveloperMode;
                 var till = OpenStore(view.gameObject, saveKey, entitlements, pets.Catalog, household);
                 view.Open(household, entitlements, till, playtest);

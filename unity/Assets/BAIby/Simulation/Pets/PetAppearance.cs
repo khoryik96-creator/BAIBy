@@ -41,7 +41,17 @@ namespace BAIby.Simulation.Pets
         public static PetAppearance Default(PetCatalog catalog, PetBreed breed) =>
             new PetAppearance(breed, (catalog ?? throw new ArgumentNullException(nameof(catalog))).Get(breed).DefaultCoat);
 
-        public PetAppearance WithCoat(PetCoat value) => new PetAppearance(Breed, value, SpecialCoatId, Accessory, AccessoryAccent);
+        // Shiny is no colour: glitter around the pet, whatever its coat. Visitors and newborns say so with PetCoat.Shiny, and come in
+        // the first coat of their breed; a pet that lives here keeps its coat and has the special one besides (Settled).
+        public bool IsShiny => Coat == PetCoat.Shiny || SpecialCoatId == PetIds.ShinyId(Species);
+
+        public PetAppearance WithShiny(bool on) =>
+            on == IsShiny ? this : new PetAppearance(Breed, Coat, on ? PetIds.ShinyId(Species) : null, Accessory, AccessoryAccent);
+
+        public PetAppearance Settled(PetCatalog catalog) => Coat != PetCoat.Shiny ? this
+            : new PetAppearance(Breed, catalog.Get(Breed).DefaultCoat, PetIds.ShinyId(Species), Accessory, AccessoryAccent);
+
+        public PetAppearance WithCoat(PetCoat value) => value == PetCoat.Shiny ? WithShiny(true) : new PetAppearance(Breed, value, SpecialCoatId, Accessory, AccessoryAccent);
         public PetAppearance WithSpecialCoat(string value) => new PetAppearance(Breed, Coat, value, Accessory, AccessoryAccent);
         public PetAppearance WithAccessory(PetAccessory value) => new PetAppearance(Breed, Coat, SpecialCoatId, value, AccessoryAccent);
         public PetAppearance WithAccessoryAccent(Outfit value) => new PetAppearance(Breed, Coat, SpecialCoatId, Accessory, value);

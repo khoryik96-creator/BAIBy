@@ -499,6 +499,8 @@ namespace BAIby.Presentation
                 developer.Button.gameObject.SetActive(playtest != null);
                 if (playtest != null)
                     developer.SetSwitch(playtest.DeveloperMode);
+                typing.Button.gameObject.SetActive(household.HasBabyThings);
+                crush.Button.gameObject.SetActive(household.HasBabyThings);
                 var top = RowsTop;
                 foreach (var row in new[] { typing, crush, developer })
                 {

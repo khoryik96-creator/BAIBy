@@ -20,7 +20,7 @@ namespace BAIby.Presentation
         private FriendsPage friendsPage;
         private float gateAt;
         private RectTransform shinyLayer;
-        private readonly Image[] shinyStars = new Image[5];
+        private readonly Image[] shinyStars = new Image[9];
 
         private bool MeetCardShown => meetCard != null && meetCard.Shown;
 
@@ -35,7 +35,7 @@ namespace BAIby.Presentation
             shinyLayer = Box("Shiny", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             shinyLayer.SetAsFirstSibling();
             for (var i = 0; i < shinyStars.Length; i++)
-                shinyStars[i] = ArtAt("Shiny star " + i, shinyLayer, "Twinkle", new Vector2(0.5f, 0.5f), Vector2.zero, i % 2 == 0 ? 44 : 32);
+                shinyStars[i] = ArtAt("Shiny star " + i, shinyLayer, "Twinkle", new Vector2(0.5f, 0.5f), Vector2.zero, new[] { 44, 24, 34, 20, 38, 28 }[i % 6]);
             shinyLayer.gameObject.SetActive(false);
         }
 
@@ -83,11 +83,11 @@ namespace BAIby.Presentation
             TwinkleShiny(Time.unscaledTime);
         }
 
-        // Little stars round a pet in its shiny coat.
+        // Glitter round a shiny pet, whatever its colour.
         private void TwinkleShiny(float now)
         {
             var pet = default(Rect);
-            var shown = view == HouseholdView.PetRoom && household?.Active?.PetState?.Appearance.Coat == PetCoat.Shiny &&
+            var shown = view == HouseholdView.PetRoom && household?.Active?.PetState?.Appearance.IsShiny == true &&
                 petStage != null && petStage.TryGetScreenRect(out pet);
             if (shinyLayer.gameObject.activeSelf != shown)
                 shinyLayer.gameObject.SetActive(shown);
@@ -150,7 +150,7 @@ namespace BAIby.Presentation
                 ("Treat", $"+{met.Treats} {kind}{(met.Treats == 1 ? "treat" : "treats")}", household.Gate.TreatsOf(breed) + " now")
             };
             if (met.ShinyCoat)
-                lines.Add(("Twinkle", isLong ? "A shiny coat for all its kind!" : $"A shiny coat for every {name}!", null));
+                lines.Add(("Twinkle", isLong ? "Glitter for all its kind!" : $"Glitter for every {name}!", null));
             if (met.Unlocked)
                 lines.Add(("House", $"{(isLong ? "It" : name)} can live with you now!", null));
             else if (met.Wish?.NewSkin is PetCoat coat)

@@ -248,6 +248,8 @@ namespace BAIby.Presentation
                 if (PropFor(verb) == PropMotion.Bowl)
                     fedAt = Time.unscaledTime;
                 FloatHearts();
+                if (food == PetFood.Royal)
+                    FloatHearts(9, "Twinkle");
                 PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
             else if (outcome.Cue == PetCue.PushesToyAway && petStage.SwatAway())

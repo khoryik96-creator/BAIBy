@@ -269,8 +269,8 @@ namespace BAIby.Presentation
         // The three bowls: what each is good for, and its price.
         private sealed class FoodPanel
         {
-            private const float CardsTop = 92, CrownRow = 214, PriceTop = 262, CardHeight = 330;
-            private const float NoteHeight = 58;
+            private const float CardsTop = 92, InfoTop = 184, CardHeight = 306;
+            private const float NoteHeight = 52;
             public const float Height = CardsTop + CardHeight + NoteHeight;
 
             private readonly RectTransform content;
@@ -288,6 +288,7 @@ namespace BAIby.Presentation
                 public Button Button;
                 public GameObject Crown;
                 public Text Days;
+                public Text Good;
                 public PriceTag Price;
             }
 
@@ -303,17 +304,20 @@ namespace BAIby.Presentation
                     bowl.Button = ActionButton(FoodName(food) + " bowl", content, 0, 1, 0, 0, () => feed(food), Paper, Ink);
                     SoftShapes.Radius(bowl.Button.image, Px(20));
                     var card = bowl.Button.transform;
-                    ArtAt("Bowl Art", card, FoodArt(food), new Vector2(0.5f, 1), new Vector2(0, -68), 118);
+                    ArtAt("Bowl Art", card, FoodArt(food), new Vector2(0.5f, 1), new Vector2(0, -74), 126);
+                    if (food == PetFood.Royal)
+                        card.Find("Bowl Art").gameObject.AddComponent<Glitter>().Shown = true;
                     var name = bowl.Button.GetComponentInChildren<Text>();
                     name.text = FoodName(food);
-                    PlaceFromTop(name.rectTransform, 0, 1, 128, 168, 8, 8);
+                    PlaceFromTop(name.rectTransform, 0, 1, 140, 182, 8, 8);
                     FitText(name, 24, 33);
-                    var good = Label("Bowl Good", card, food == PetFood.Royal ? "Full 2x longer" : food == PetFood.Special ? "Full 1.5x longer" : "A good meal",
-                        25, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
-                    PlaceFromTop(good.rectTransform, 0, 1, 168, 204, 12, 12);
+                    var good = Label("Bowl Good", card, food == PetFood.Royal ? "Full 2x longer" : food == PetFood.Special ? "Full 1.5x longer" : "",
+                        25, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
+                    PlaceFromTop(good.rectTransform, 0, 1, InfoTop, InfoTop + 40, 12, 12);
                     FitText(good, 17, 25);
+                    bowl.Good = good;
                     var crown = Box("Bowl Crown", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(crown, 0, 1, CrownRow, CrownRow + 40);
+                    PlaceFromTop(crown, 0, 1, InfoTop, InfoTop + 40);
                     bowl.Crown = crown.gameObject;
                     ArtAt("Crown Art", crown, "Crown", new Vector2(0.5f, 0.5f), new Vector2(-54, 1), 36);
                     bowl.Days = Label("Crown Days", crown, "", 26, Ink, TextAnchor.MiddleLeft, new Vector2(0, 0), Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -331,8 +335,9 @@ namespace BAIby.Presentation
             public void Show(string name, PetFood last, CrownCard card, Func<PetFood, bool> affordable, int royal)
             {
                 title.text = "Feed " + name;
+                // One line says what a bowl is good for: how soon the crown, and after that how long it lasts.
                 var crowned = card == null || card.HasCrown;
-                var height = crowned ? CardHeight - (PriceTop - CrownRow) : CardHeight;
+                const float height = CardHeight;
                 foreach (var bowl in bowls)
                 {
                     var i = (int)bowl.Food;
@@ -340,7 +345,10 @@ namespace BAIby.Presentation
                     var enough = affordable(bowl.Food);
                     bowl.Button.image.color = !enough ? Mist : bowl.Food == last ? Honey : Paper;
                     Sticker(bowl.Button.image, 3, enough ? 4 : 0);
+                    if (bowl.Food == PetFood.Royal)
+                        RoyalCard(bowl.Button.image, enough ? 4 : 0);
                     bowl.Crown.SetActive(!crowned);
+                    bowl.Good.gameObject.SetActive(crowned);
                     if (!crowned)
                         bowl.Days.text = DaysOld(card.Crown.DaysLeft(bowl.Food));
                     if (PetFoods.ComesInBags(bowl.Food))
@@ -354,10 +362,7 @@ namespace BAIby.Presentation
                 }
 
                 PlaceFromTop(note.rectTransform, 0, 1, CardsTop + height + 10, CardsTop + height + NoteHeight - 4);
-                note.text = crowned ? $"Good food keeps {name} full for longer."
-                    : !card.FedToday ? $"Every day you feed {name} brings the crown closer."
-                    : card.TodaysBest == PetFood.Royal ? "Today counts as a royal day already!"
-                    : "Today counts already. A better bowl counts more.";
+                note.text = !crowned && card.FedToday && card.TodaysBest == PetFood.Royal ? "Today counts as a royal day already!" : string.Empty;
                 SetSheetHeight(content, CardsTop + height + NoteHeight);
             }
 

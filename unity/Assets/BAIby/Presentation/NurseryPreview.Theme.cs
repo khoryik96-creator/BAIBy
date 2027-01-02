@@ -27,6 +27,9 @@ namespace BAIby.Presentation
         private static readonly Color Berry = Hex(0xFF9AAE);
         private static readonly Color Azure = Hex(0x9BD7FF);
         private static readonly Color Grape = Hex(0xC9B2FF);
+        // Royal pellets alone: a purple ground in a gold line (RoyalCard).
+        private static readonly Color Royal = Hex(0xB79DF6);
+        private static readonly Color RoyalGold = Hex(0xE3A021);
         // The same families as soft grounds, and the green and the red dark enough to read as text.
         private static readonly Color FernSoft = Hex(0xDFF3D6);
         private static readonly Color FernDeep = Hex(0x35692C);
@@ -79,6 +82,14 @@ namespace BAIby.Presentation
             var graphic = shape.GetComponent<Graphic>();
             if (graphic != null)
                 graphic.raycastPadding = new Vector4(0, -Px(lip), 0, 0);
+        }
+
+        // The look of the best there is, for royal pellets and nothing else.
+        private static void RoyalCard(Image card, float lip)
+        {
+            card.color = Royal;
+            Sticker(card, 3.5f, lip);
+            card.GetComponent<StickerShape>().Set(Px(3.5f), Px(lip), RoyalGold);
         }
 
         // An outline with no lip, for chips, badges, bars and pictures.

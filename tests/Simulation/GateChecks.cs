@@ -185,17 +185,25 @@ static class GateChecks
 
         // Shiny: the coat is every pet's of that breed, and nobody else's.
         household = With(store, () => now, false, new GateVisitor(PetBreed.DomesticShorthair, PetCoat.Shiny, new BirthGifts(5, 5, 5)));
-        Ensure(!household.CoatChoices(pip).Contains(PetCoat.Shiny), "no shiny coat before a shiny one comes");
+        Ensure(!household.CanShine(pip), "no glitter before a shiny one comes");
         var look = household.PreviewPetState(pip).Appearance.WithCoat(PetCoat.Shiny);
         Throws(() => household.SetPetAppearance(pip, look), "and it can't be put on");
         var shiny = household.MeetVisitor(0);
-        Ensure(shiny.ShinyCoat && shiny.Treats == GardenGate.ShinyTreats && household.CoatChoices(pip).Last() == PetCoat.Shiny, "a shiny one gives its breed the coat");
+        Ensure(shiny.ShinyCoat && shiny.Treats == GardenGate.ShinyTreats && household.CanShine(pip) && !household.CoatChoices(pip).Contains(PetCoat.Shiny), "a shiny one gives its breed the glitter");
         Ensure(household.HomecomingCoats(PetBreed.DomesticShorthair).Contains(PetCoat.Shiny) && !household.HomecomingCoats(PetBreed.Siamese).Contains(PetCoat.Shiny),
             "and to the next of its breed that moves in");
         Throws(() => household.AdoptPet("Goldie", new PetAppearance(PetBreed.Siamese, PetCoat.Shiny, null, PetAccessory.None, Outfit.Sky)),
             "but to no other breed");
         household.SetPetAppearance(pip, look);
-        Ensure(Open(store, () => now).PreviewPetState(pip).Appearance.Coat == PetCoat.Shiny, "which is worn and saved");
+        var worn = Open(store, () => now).PreviewPetState(pip).Appearance;
+        Ensure(worn.IsShiny && worn.Coat == PetCoat.Ginger && look.Coat == PetCoat.Ginger, "which is saved, and leaves the pet its own colour");
+        household.SetPetAppearance(pip, worn.WithShiny(false));
+        Ensure(!household.PreviewPetState(pip).Appearance.IsShiny && household.PreviewPetState(pip).Appearance.Coat == PetCoat.Ginger, "and comes off again");
+        household.SayGoodbye(pip);
+        pip = household.AdoptPet("Star", new PetAppearance(PetBreed.DomesticShorthair, PetCoat.Shiny)).Slot;
+        worn = household.PreviewPetState(pip).Appearance;
+        Ensure(worn.IsShiny && worn.Coat == Catalog.Get(PetBreed.DomesticShorthair).DefaultCoat && Catalog.EffectiveCoat(new PetAppearance(PetBreed.Shiba, PetCoat.Shiny)) == Catalog.Get(PetBreed.Shiba).DefaultCoat,
+            "a shiny one that moves in has a colour of its breed, never gold");
     }
 
     private static void CheckWishPet()

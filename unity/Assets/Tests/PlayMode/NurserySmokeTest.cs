@@ -19,6 +19,13 @@ namespace BAIby.Tests
 {
     public sealed class NurserySmokeTest
     {
+        // These tests raise babies, which the game itself has locked for now.
+        [OneTimeSetUp]
+        public void OpenBabies() => NurseryStartup.BabiesLocked = false;
+
+        [OneTimeTearDown]
+        public void LockBabies() => NurseryStartup.BabiesLocked = true;
+
         // A sheet covers at most about 55% of a phone's screen (720 units wide), so the baby or the pet stays in view.
         private const float TallestSheet = 860;
 

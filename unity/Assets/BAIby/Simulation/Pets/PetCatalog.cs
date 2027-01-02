@@ -105,7 +105,7 @@ namespace BAIby.Simulation.Pets
         public PetCoat EffectiveCoat(PetAppearance appearance)
         {
             var breed = Get(appearance.Breed);
-            return breed.OffersCoat(appearance.Coat) ? appearance.Coat : breed.DefaultCoat;
+            return breed.OffersCoat(appearance.Coat) && appearance.Coat != PetCoat.Shiny ? appearance.Coat : breed.DefaultCoat;
         }
 
         public PetAccessory EffectiveAccessory(PetAppearance appearance) =>
