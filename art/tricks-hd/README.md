@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Black Persian Kitten (Neat)](BlackPersianKittenNeat.png) · Animated PNG, all six tricks
+
+![Black Persian Kitten (Neat) performing all six tricks](BlackPersianKittenNeat.png)
+
 [Silver Norwegian Forest Cat Kitten (Neat)](SilverNorwegianForestCatKittenNeat.png) · Animated PNG, all six tricks
 
 ![Silver Norwegian Forest Cat Kitten (Neat) performing all six tricks](SilverNorwegianForestCatKittenNeat.png)
@@ -630,10 +634,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 341 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 342 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Black Persian Kitten (Neat) | Persian/Black | 17.2 MiB |
 | Silver Norwegian Forest Cat Kitten (Neat) | NorwegianForestCat/Silver | 16.8 MiB |
 | Red Norwegian Forest Cat Kitten (Neat) | NorwegianForestCat/Red | 17.1 MiB |
 | White Dalmatian (Grown Fluffy) | Dalmatian/White | 20.6 MiB |
