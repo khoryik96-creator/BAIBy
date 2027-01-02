@@ -256,7 +256,7 @@ Care slice 7 of [care and growth](care-and-growth.md): a cat keeps the baby's ca
 
 | Step | Expected result |
 | --- | --- |
-| Adopt a cat | **Grow → Routine** shows **Breakfast, Play, Dinner, Nap, Brush**. The Care tab has the verbs that fill its needs, Play has petting, the wand, **Photo**, the Arcade and **Wish**, and Grow has **Growth**, **Routine**, **Tricks** and **Upgrades**. |
+| Adopt a cat | **Grow → Routine** shows **Breakfast, Play, Dinner, Nap, Brush**. The Care tab has the verbs that fill its needs, Play has petting, the wand, **Walk**, **Photo** and the Arcade (**Wish** is on the main menu), and Grow has **Growth**, **Routine**, **Tricks** and **Upgrades**. |
 | On a later day, feed between 07:00 and 10:00 (or 18:00 and 20:30) | "crunches happily, right on time" and Breakfast in Routine gets its green tick. After 10:00 it is "a little late"; a meal missed by 12:00 makes the cat **Restless** ("meowing for a missed meal. A meal will help.") and costs a little Bond. |
 | Feed twice in a row | The second is "too full and leaves most of it": Comfort and Clean drop a little and it is not a meal. |
 | Wand play between 15:00 and 18:00 | "Playtime!" and Play in Routine is done. Petting is together time but not play; a play window missed by 19:00 lowers the CareScore (it is never owed). |
@@ -410,10 +410,10 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Open a baby's room | At the top the house (Home), the name plate (name, day and stage, a heart with the health bar) and a yellow chip with a star and the stars (0). The sheet's first row has the words, with the other one's face at the right if there is one; under it one row of tiles (**Feed, Soothe, Rest, Wash**), each with its bar, over the tabs **Care · Play · Grow · Style**. |
 | Tap **Play**, **Grow**, **Style** | The tab turns yellow and its tiles show. Play: Rattle, Teddy, Photo and Arcade (and Talk after First words). Grow: Growth, Routine and Upgrades (and Next day in Developer mode). Style: Outfit, Room and Shop. The sheet keeps its height. |
-| Words that are longer than two lines | They end in "…" after a whole sentence. A tap shows them all, another folds them again. |
+| Words that are longer than two lines | They end in "…" after a whole sentence, or, where the first is only a word or two, after as many words as fit. A tap shows them all, another folds them again. |
 | Feed the baby | "+2 stars" toast; the chip's number goes up with a little pop. |
 | Tap the star chip | **Today's goals**: the carer level with its bar, a picture, a bar and a count for each goal, and one line, "All three: 20 more stars", or once done "All done! New goals in …" counting to midnight. The cross goes back to the room, not Home. |
-| A pet's room | The same top row and tabs, with the Paw Power on the name plate. Care holds the tile for each need (meals, brushing, trims, the vet); Play holds petting, walks, fetch, Photo, the Arcade and **Wish**; Grow holds a dog's or cat's **Tricks** too; Style holds **Room** and **Shop**. |
+| A pet's room | The same top row and tabs, with the Paw Power on the name plate. Care holds the tile for each need (meals, brushing, trims, the vet); Play holds petting, walks, fetch, Photo, the Arcade and, but for a cat, **Wish**; Grow holds a dog's or cat's **Tricks** too; Style holds **Room** and **Shop**. |
 | Home → the lock → the check | **Say goodbye to …** at the end, for the pet that is on Home. Not for one on a trip. |
 | Home → **Adopt** → **A pet** | Each species tile shows its own young pet, not a paw. |
 
@@ -720,6 +720,28 @@ The rules are in [paw-power.md](paw-power.md).
 | Train a trick | The result adds "Paw Power +N!" when the number went up. |
 | Reload | Hearts, levels and the gifts are the same. |
 
+## Walks
+
+The rules are in [walks.md](walks.md).
+
+| Step | Expected |
+| --- | --- |
+| A dog's room → **Care** → **Walk**; a cat's room → **Play** → **Walk** | The path fills the screen, the pet runs in from the left on its leash, and "Slide to steer!" shows with a finger going up and down. |
+| Slide up and down, and to the side | The pet goes where the finger is, never off the path. It is a little larger near you. |
+| Run through treats, a star, a friend | A pop and the number goes up by one; a sparkle and five; hearts, a voice and three. |
+| Run through a puddle, and into a stone | A splash, a slower moment and one more spot of mud on the pet; a little bump. |
+| The end of the way | "What a walk!" with what was picked up, who was met, the splashes and the stars, then **Wash {Name}** and **Later**. |
+| **Wash {Name}**, and rub over the mud | The spots get smaller and go, foam stays. "Now rinse the foam away.": the shower takes it. "Squeaky clean!", sparkles, and back in the room, whose words tell of both, and only then of what the helpers did. |
+| **Skip**, or the phone's Back key on the way | Skip: the walk plays in the room as before. Back: nothing happened. |
+| A pet with a hat or a crown | It stays on all the way, also while the pet turns; in the tub there is none. |
+| A shiny pet | Its glitter goes along, on the path and in the tub. |
+| Back while "Squeaky clean!" shows | The bath counts like any other. |
+| Two fingers on the path or on the mud | The first one plays. When it lifts, the other goes on. |
+| A second bath | Its bar starts empty. |
+| A wide window, such as a tablet on its side | The tub stands in sight on its mat, and the path has everything on it to both edges. |
+| A poorly pet, or an upset cat | No walk: the room says why. An upset dog goes, and is calmer for it. |
+| Home from a whole walk and a wash | The bubble asks for neither again for ten minutes, also after a walk with another pet. |
+
 ## Better food, crowns and crown coins
 
 The rules are in [crowns.md](crowns.md). `?dev=1&crown=1` brings every pet to its last meal before the crown, and gives crowned ones a coin.
@@ -788,7 +810,7 @@ Start with an empty household (no `?dev=1`, or Developer mode off).
 | Pick 1 Super premium, 1 Exotic and 3 Rare | Each pick fills a place and says its chance ("Russian blue: Rare, about 27% on this wish."). The button counts down ("2 more to choose"), then reads **Make my wish!**. |
 | **Make my wish!** | A capsule shakes and opens on a full screen in the tier's colour, with the pet on a card: its tier, its name, "Comes home in its Seal coat" and **New!**. **Bring home** opens the adoption page in that coat only. Closing and reopening the app can't redraw it. |
 | Close that card with its cross instead of **Bring home**, tap the star chip | **Today's goals**, with the cross back to choosing a pet. |
-| **Wish** on the main menu (or a pet's room → **Play** → **Wish**) | The Pet Wish page: your wish list in a picture, one big yellow button, **Make a wish** ("Free today!" on it), a smaller **10 wishes** for 450 stars, one line, "A Super premium within 60 wishes", and **How wishes work**, which opens the chances. **Paw sparkles** has a row of its own only once there are some. |
+| **Wish** on the main menu (or the room of a pet that is no cat → **Play** → **Wish**) | The Pet Wish page: your wish list in a picture, one big yellow button, **Make a wish** ("Free today!" on it), a smaller **10 wishes** for 450 stars, one line, "A Super premium within 60 wishes", and **How wishes work**, which opens the chances. **Paw sparkles** has a row of its own only once there are some. |
 | Tap **Paw sparkles** | Every Wish pet by tier with its price in Paw sparkles (600, 250 or 100), green when you have enough. A pet you have shows its next coat instead, for half; one with every coat says "Yours". Tap one and the button reads "Get the Corgi for 600" (or "480 more Paw sparkles to go"). Buying opens a capsule marked **Your choice**: a new pet can come home at once, a coat waits in the room's **Style**. The cross goes back to the sparkles, then to the wishes. |
 | Tap **1 wish** while it is free | One pet revealed; no stars are spent. Back on the page the button shows 50 stars. A day later (device clock) it reads "Free today!" again; after missing two days, "3 free!" at most. |
 | **1 wish** with too few stars | The button is white; a tap says how many stars it needs and where they come from. Nothing is drawn. |

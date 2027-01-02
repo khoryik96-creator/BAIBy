@@ -291,8 +291,8 @@ namespace BAIby.Presentation
             private const float SaysWidth = 212 * PxUnits;
             // Seconds: until it is at the door, on its way in and out, and how long its gift takes to the floor.
             private const float Knock = 0.4f, Way = 1.3f, Toss = 0.55f;
-            // The koi's bowl, in mockup pixels.
-            private const float Bowl = 158;
+            // The koi's bowl, in mockup pixels: no larger than a grown pet beside it (PetVisuals.RoomShare).
+            private const float Bowl = 120;
 
             private readonly NurseryPreview game;
             private readonly RectTransform sheet;

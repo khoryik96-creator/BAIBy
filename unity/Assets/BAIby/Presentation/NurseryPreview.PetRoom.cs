@@ -35,6 +35,7 @@ namespace BAIby.Presentation
         private Button petArcadeButton;
         private Button petUpgradesButton;
         private Button petWishButton;
+        private Button petWalkButton;
         private Species? petVerbsFor;
         private int petSlot;
 
@@ -59,6 +60,10 @@ namespace BAIby.Presentation
             petNextDay.gameObject.SetActive(DeveloperModeOn);
             petTripButton.gameObject.SetActive(TripTileShown);
             petPresentsButton.gameObject.SetActive(TripTileShown);
+            // (the menu has Wish for everyone: a cat's own games come first)
+            var strolls = FindCompanion(petSlot)?.PetState?.Species == Species.Cat;
+            petWalkButton.gameObject.SetActive(strolls);
+            petWishButton.gameObject.SetActive(!strolls || PetIsOut(petSlot));
             var all = new List<Button>(petNeedTiles);
             foreach (var tile in petVerbButtons)
             {
@@ -66,7 +71,7 @@ namespace BAIby.Presentation
                     all.Add(tile);
             }
 
-            all.AddRange(new[] { petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
+            all.AddRange(new[] { petWalkButton, petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
                 petNextDay, petClothesButton, petDecorButton, petPresentsButton, petShopButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
             var isOut = view == HouseholdView.PetRoom && PetIsOut(petSlot);
             LayoutRoomSheet((RectTransform)petCare.transform, petHead, petTitle, petStatus, petVerbArea, petTabBar,
@@ -166,6 +171,14 @@ namespace BAIby.Presentation
                 return;
             }
 
+            // On a walk or in a game nobody reads the room: whatever is new waits for the care that follows.
+            if (petPanel == PetPanel.Walk || petPanel == PetPanel.Game)
+            {
+                if (failure != null)
+                    ReportFailure(failure, "Your progress couldn't be saved. Please try again.");
+                return;
+            }
+
             // (while it is out, or its bag still to be opened, a pet's news waits for the room's own words)
             if (OnTrip(petSlot))
             {
@@ -222,7 +235,12 @@ namespace BAIby.Presentation
         private static string Joined(string first, string second) =>
             first == null ? second : second == null ? first : first + " " + second;
 
-        private void CarePet(PetVerb verb, PetFood food = PetFood.Everyday)
+        // `instead` is said about it in place of the usual words; a `quiet` one was played out on a screen of its own already, so
+        // the room only says how it went (docs/walks.md). With `more` to come at once, the pet answers and the stars and goals of
+        // both are told together by the last. `careSaid` is what it said last.
+        private string careSaid;
+
+        private void CarePet(PetVerb verb, PetFood food = PetFood.Everyday, string instead = null, bool quiet = false, bool more = false)
         {
             NeedMeter.PopWindow = Time.unscaledTime + 1.5f;
             PetCareOutcome outcome;
@@ -238,19 +256,25 @@ namespace BAIby.Presentation
                 return;
             }
 
-            ShowProgressNews();
+            if (!more)
+                ShowProgressNews();
 
             // A refused care plays nothing; a shy pet answers play with a quiet rest (PetVisuals).
             if (!RefusedCue(outcome.Cue))
             {
-                petStage.PlayCue(verb);
-                ShowCareProp(verb, food);
+                if (!quiet)
+                {
+                    petStage.PlayCue(verb);
+                    ShowCareProp(verb, food);
+                }
+
                 if (PropFor(verb) == PropMotion.Bowl)
                     fedAt = Time.unscaledTime;
                 FloatHearts();
                 if (food == PetFood.Royal)
                     FloatHearts(9, "Twinkle");
-                PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
+                if (!more)
+                    PetVoice(FindCompanion(petSlot)?.PetState?.Species ?? Species.Cat);
             }
             else if (outcome.Cue == PetCue.PushesToyAway && petStage.SwatAway())
             {
@@ -262,7 +286,9 @@ namespace BAIby.Presentation
             if (state == null)
                 return;
 
-            var text = CueText(state, verb, outcome.Cue);
+            var text = instead == null || !quiet && RefusedCue(outcome.Cue) ? CueText(state, verb, outcome.Cue)
+                // (that it can do something again is told all the same)
+                : outcome.Cue == PetCue.SkillBack ? instead + " " + CueText(state, verb, outcome.Cue) : instead;
             if (!RefusedCue(outcome.Cue) && outcome.Cue != PetCue.TooFull)
                 text = FeastLine(food) + text;
             // A rabbit's signature moment: floor time with a happy, well-cared rabbit ends in binkies (display only).
@@ -295,8 +321,8 @@ namespace BAIby.Presentation
                 text += $" That's a full day of care for {state.Name}.";
             foreach (var breed in AnnouncedBreeds(outcome))
                 text += $" New breed to adopt: {BreedName(breed)}!";
-            var grown = TakePetCelebrations(out _);
-            PaintPetRoom((grown != null ? grown + " " + text : text).Trim());
+            careSaid = Joined(TakePetCelebrations(out _), text).Trim();
+            PaintPetRoom(careSaid, first: quiet);
         }
 
         private static string DaysOld(int days) => days == 1 ? "1 day" : $"{days} days";
@@ -361,7 +387,7 @@ namespace BAIby.Presentation
             return null;
         }
 
-        private void PaintPetRoom(string message, bool keepStatus = false)
+        private void PaintPetRoom(string message, bool keepStatus = false, bool first = false)
         {
             var companion = FindCompanion(petSlot);
             var state = companion?.PetState;
@@ -388,6 +414,7 @@ namespace BAIby.Presentation
 
             foreach (var button in petVerbButtons)
                 button.interactable = !household.IsResting(petSlot);
+            petWalkButton.interactable = !household.IsResting(petSlot);
 
             petStage.Show(decorPreview && petWearDraft != null ? petWearDraft : ShownPet(state.Appearance), household.PetCatalog,
                 state.Stage, IsSleepy(state) || IsPoorly(state), FurOf(petSlot));
@@ -405,10 +432,12 @@ namespace BAIby.Presentation
 
             // A fussy pet (a need running low and not yet answered) frowns until it is seen to.
             petStage.SetGrumpy(state.Care?.Mood == BAIby.Simulation.CareMood.Fussy && !IsPoorly(state));
-            // What the helpers did comes first; with nothing else to say, the return summary ends with the attention line.
-            var helperLine = TakeHelperLine(petSlot, state.Name, true);
+            // What the helpers did comes first, but for a walk that was played just now (`first`); with nothing else to say, the
+            // return summary ends with the attention line.
+            var helperLine = TakeHelperLine(petSlot, state.Name, true, message != null);
             if (helperLine != null)
-                message = message == null ? HelperNoteFor(petSlot, DescribePetCondition(state)) : helperLine + " " + message;
+                message = message == null ? HelperNoteFor(petSlot, DescribePetCondition(state))
+                    : first ? message + " " + helperLine : helperLine + " " + message;
             if (message != null)
                 petStatus.text = message;
             else if (!keepStatus || string.IsNullOrEmpty(petStatus.text))
@@ -431,7 +460,7 @@ namespace BAIby.Presentation
             petMealTiles.Clear();
             var kept = new HashSet<Transform> { petGrowthButton.transform, petRoutineButton.transform,
                 petNextDay.transform, petClothesButton.transform, petDecorButton.transform, petShopButton.transform, petArcadeButton.transform, petTricksButton.transform,
-                petUpgradesButton.transform, petWishButton.transform, petTripButton.transform, petPresentsButton.transform };
+                petUpgradesButton.transform, petWishButton.transform, petTripButton.transform, petPresentsButton.transform, petWalkButton.transform };
             for (var i = petVerbArea.childCount - 1; i >= 0; i--)
             {
                 var child = petVerbArea.GetChild(i);

@@ -82,6 +82,7 @@ namespace BAIby.Presentation
             premiumPanel.Tick();
             UpdateWish();
             UpdateTrips();
+            UpdateWalk();
             UpdateBigHouse();
             if (Input.GetKeyDown(KeyCode.Escape) && !CloseGoalOverlays())
                 GoBack();
@@ -182,7 +183,9 @@ namespace BAIby.Presentation
                         break;
                     if (petPanel == PetPanel.Tricks)
                         tricksPanel.Finish();
-                    if (petPanel == PetPanel.Visit)
+                    if (petPanel == PetPanel.Walk)
+                        LeaveWalk();
+                    else if (petPanel == PetPanel.Visit)
                         LeaveVisit();
                     else if (petPanel != PetPanel.Care)
                         ShowPetPanel(petPanel == PetPanel.Journal ? PetPanel.Growth : PetPanel.Care);

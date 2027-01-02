@@ -172,14 +172,27 @@ namespace BAIby.Character
 
             private readonly PetAppearance pet;
             private readonly PetStage stage;
+            private readonly bool packed;
             private readonly List<RoadPet.Step> walk = new List<RoadPet.Step>();
             private Sprite[] steps;
 
-            internal Walker(TripPictures owner, PetAppearance pet, PetStage stage)
+            internal Walker(TripPictures owner, PetAppearance pet, PetStage stage, bool packed)
                 : base(owner)
             {
                 this.pet = pet;
                 this.stage = stage;
+                this.packed = packed;
+            }
+
+            // How tall it sits, in the units of its steps.
+            public float Seat => HousePlan.SeatOf(pet.Breed, pet.Species, stage);
+
+            // Where the top of its head is in a step, from its feet and in the same units, for what it has on; null where that isn't
+            // known.
+            public Vector2? Head(int step)
+            {
+                var entry = Way == RoadPet.Going.Walks ? PetVisuals.MotionOf(pet, Owner.catalog, stage) : null;
+                return CrownSpots.Of(entry, (pet.Species == Species.Dog ? DogWalk : CatWalks)[step]) * CatWalk.PixelsPerUnit;
             }
 
             // The pictures of its steps, to the right, or null while they are being painted. Each is pivoted where it stands,
@@ -225,7 +238,7 @@ namespace BAIby.Character
 
             internal override IEnumerator Paint()
             {
-                var pieces = TripArt.Presents;
+                var pieces = packed ? TripArt.Presents : null;
                 yield return null;
                 var road = walk.Count > 0 ? RoadPet.Walking(walk, pieces)
                     : RoadPet.Still(pet.Species, Owner.PortraitOf(pet, stage, false, false), pieces);
@@ -260,7 +273,7 @@ namespace BAIby.Character
         private readonly MotionDrawings drawings;
         private readonly Dictionary<(TripPlace, TripCard?, PetAppearance, PetStage, bool), Page> pages =
             new Dictionary<(TripPlace, TripCard?, PetAppearance, PetStage, bool), Page>();
-        private readonly Dictionary<(PetAppearance, PetStage), Walker> walkers = new Dictionary<(PetAppearance, PetStage), Walker>();
+        private readonly Dictionary<(PetAppearance, PetStage, bool), Walker> walkers = new Dictionary<(PetAppearance, PetStage, bool), Walker>();
         private readonly List<Item> items = new List<Item>();
         private bool awake;
 
@@ -292,10 +305,10 @@ namespace BAIby.Character
         public Page Place(TripPlace place, bool small) => PageOf(place, null, null, PetStage.Grown, small);
 
         // A pet on its way.
-        public Walker Walking(PetAppearance pet, PetStage stage)
+        public Walker Walking(PetAppearance pet, PetStage stage, bool packed = true)
         {
-            if (!walkers.TryGetValue((pet, stage), out var walker))
-                items.Add(walkers[(pet, stage)] = walker = new Walker(this, pet, stage));
+            if (!walkers.TryGetValue((pet, stage, packed), out var walker))
+                items.Add(walkers[(pet, stage, packed)] = walker = new Walker(this, pet, stage, packed));
             return walker;
         }
 

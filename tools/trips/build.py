@@ -15,6 +15,7 @@ first needs them):
 - `Far{Toy}.bytes` and `Near{Toy}.bytes`: the two bands that pass by while a pet walks the road its toy leads it.
 - `Map.bytes`, `Spot{Place}.bytes` and `Mist{Place}.bytes`: the map, a place's round picture on it, and what can be seen of a place
   nobody has been to, with `Clouds.bytes` to lay over that where it is shown big.
+- `WalkPath.bytes`, `WashRoom.bytes`, `WashTubBack.bytes` and `WashTubFront.bytes`: the walk with a cat or a dog, and its bath afterwards (walk.py).
 - `BagBack.bytes`, `BagFront.bytes`, `Bed.bytes` and `Sign.bytes`: the bag to pack, and the empty bed of a pet that is out.
 
 and unity/Assets/Resources/BAIby/UI/Stickers/Trips/: the trips' stickers, the passport's stamps and a picture of each present, as
@@ -42,6 +43,7 @@ import presents  # noqa: E402
 import roads  # noqa: E402
 import stamps  # noqa: E402
 import stickers  # noqa: E402
+import walk  # noqa: E402
 import worldmap  # noqa: E402
 from render_icons import FOLDER_META, META, ROOT, ensure_meta  # noqa: E402
 
@@ -251,6 +253,7 @@ OTHERS = {
     **{name: (*picture, True) for name, picture in extras.PICTURES.items()},
     **{'Far' + toy: (partial(roads.far, toy), roads.WIDTH, roads.FAR, SCALE, False) for toy in roads.TOYS},
     **{'Near' + toy: (partial(roads.near, toy), roads.WIDTH, roads.NEAR, SCALE, True) for toy in roads.TOYS},
+    **walk.PICTURES,
 }
 
 

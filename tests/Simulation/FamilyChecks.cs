@@ -220,7 +220,7 @@ static class FamilyChecks
         var state = home.Companions.First(c => c.Slot == kitten).PetState;
         var profile = home.ProfileOf(kitten);
         Ensure(home.PlanReminders(now).Count == 0, "nobody is told about a baby that has moved in");
-        Ensure(home.Nest == null && state.Name == "Dot" && state.Breed == baby.Breed && state.Appearance.Coat == baby.Coat && state.Stage == PetStage.Young &&
+        Ensure(home.Nest == null && state.Name == "Dot" && state.Breed == baby.Breed && (baby.Coat == PetCoat.Shiny ? state.Appearance.IsShiny : state.Appearance.Coat == baby.Coat && !state.Appearance.IsShiny) && state.Stage == PetStage.Young &&
                profile.Sex == baby.Sex && profile.Trait == baby.Trait && home.PawOf(kitten).Gifts.Equals(baby.Gifts), "it moves in as it was born");
         Ensure(profile.Points(PetProfile.Favours(baby.Trait)) >= PetProfile.PointsPerStar && home.KnownTricks(kitten).Count == 0, "with a star in what its character is good at");
         Ensure(home.ParentsOf(kitten).Father == fatherName && home.CrownOf(kitten).Crown.Points == 0 &&

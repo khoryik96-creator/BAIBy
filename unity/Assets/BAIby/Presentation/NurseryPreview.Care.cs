@@ -186,10 +186,9 @@ namespace BAIby.Presentation
 
             if (!its.Open && !Fits(all))
             {
-                // Whole sentences while they fit, or else as many words of the first.
+                // Whole sentences while they fit; when those are only a word or two ("Walkies!"), as many words as do.
                 const string more = " …";
-                var end = 0;
-                var cut = all.Length;
+                int end = 0, cut = 0;
                 for (var i = 0; i < all.Length - 1; i++)
                     if ((all[i] == '.' || all[i] == '!' || all[i] == '?') && all[i + 1] == ' ')
                     {
@@ -198,9 +197,9 @@ namespace BAIby.Presentation
                         end = i + 1;
                     }
 
-                for (var i = all.IndexOf(' '); end == 0 && i > 0 && Fits(all.Substring(0, i) + more); i = all.IndexOf(' ', i + 1))
+                for (var i = all.IndexOf(' '); i > 0 && Fits(all.Substring(0, i) + more); i = all.IndexOf(' ', i + 1))
                     cut = i;
-                shown.text = all.Substring(0, end > 0 ? end : cut) + more;
+                shown.text = all.Substring(0, end > 0 && end * 2 >= cut ? end : cut > 0 ? cut : all.Length) + more;
             }
             else
             {

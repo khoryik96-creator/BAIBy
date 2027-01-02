@@ -43,6 +43,12 @@ namespace BAIby.Presentation
                 return;
             }
 
+            if (verb == PetVerb.Walk && CanWalk(state))
+            {
+                StartWalk();
+                return;
+            }
+
             var game = IsPlayVerb(verb) ? MiniGameKind.Timing : IsBubbleVerb(verb) ? MiniGameKind.Bubbles : (MiniGameKind?)null;
             if (game == null || state == null || IsPoorly(state) || state.Care?.Mood == CareMood.Upset)
             {

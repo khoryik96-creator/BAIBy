@@ -11,7 +11,8 @@ namespace BAIby.Presentation
     // when it is in another tab that tab wears a dot, so the bubble and the button always point the same way. A tap on the
     // bubble does what the tile does, so a new player never has to read the bars to know what to do. Below LowNeed the
     // bubble turns yellow too and wobbles. A poorly one asks for the doctor or the vet instead. Nothing is said while it
-    // rests, outside the care sheet, or for a moment after a room opens or a want was answered.
+    // rests, outside the care sheet, or for a moment after a room opens or a want was answered. A dog just back from a whole
+    // walk does not ask for the next one, nor a washed pet for a wash (JustHad), however low they were before.
     public sealed partial class NurseryPreview
     {
         private const double WantBelow = 60;
@@ -277,7 +278,7 @@ namespace BAIby.Presentation
             for (var i = 0; i < petNeedTiles.Count; i++)
             {
                 var reading = state.Meter(species.Meters[i].Meter);
-                if (reading >= level)
+                if (reading >= level || JustHad(species.Meters[i].Meter))
                     continue;
                 level = reading;
                 lowest = i;

@@ -10,6 +10,7 @@ BAIby is a virtual baby raising game. The Android and iOS restart focuses on a c
 - [Interface style](docs/interface-style.md)
 - [Pet Wish gacha (proposal)](docs/gacha.md)
 - [Pet trips](docs/pet-trips.md)
+- [Walks: steering a cat or a dog, and the bath afterwards](docs/walks.md)
 - [Paw Power and the heart jar](docs/paw-power.md)
 - [The garden gate: visitors, treats and shiny coats](docs/garden-gate.md)
 - [Better food, crowns and crown coins](docs/crowns.md)
