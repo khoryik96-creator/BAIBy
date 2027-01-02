@@ -2532,7 +2532,7 @@ namespace BAIby.Tests
                 Tap(view, "Home visit");
 
             // So does a walk (docs/walks.md): skipped, it is the walk it was before.
-            if (name != "Walk skip" && IsOpen(view, "Walk skip"))
+            if (name != "Walk skip" && HasObject(view, "Walk skip") && IsOpen(view, "Walk skip"))
                 Tap(view, "Walk skip");
 
             // A care mini-game (playtime, a bath or a brush) opened: these tests take its Quick way to the care.

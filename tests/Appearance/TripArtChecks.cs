@@ -426,6 +426,9 @@ namespace BAIby.Tests.Appearance
                         var pack = PackOn(road.Steps[0]);
                         check(road.Way == (species == Species.Fish ? RoadPet.Going.Rolls : RoadPet.Going.Hops) && road.Steps.Count == 1, label + " goes along in one picture");
                         check(pack.Seen > 60, label + "'s pack shows (" + pack.Seen + ")");
+                        // On a walk with the player it has none.
+                        if (species != Species.Fish)
+                            check(PackOn(RoadPet.Still(species, PostcardPet.Portrait(species, stage, portrait, null), null).Steps[0]).Seen < pack.Seen / 3, label + " goes for a walk without a pack");
                         check(pack.X < road.FootX, label + "'s pack is on its back");
                         check(road.FootX > 0 && road.FootX < road.Steps[0].Width && road.FootY > road.Steps[0].Height * .9 && road.FootY <= road.Steps[0].Height,
                             label + " stands on the ground");
@@ -439,6 +442,8 @@ namespace BAIby.Tests.Appearance
             twice.Stamp(body, body.All, 0, 0, 0, 0, 2);
             var mixed = RoadPet.Walking(new[] { new RoadPet.Step(body, 50, 60, 1), new RoadPet.Step(twice, 100, 120, 2) }, sheet);
             check(PackOn(mixed.Steps[0]).Top > 4, "a pack higher than the pet is not cut off");
+            var bareWalk = RoadPet.Walking(new[] { new RoadPet.Step(body, 50, 60, 1) }, null);
+            check(PackOn(bareWalk.Steps[0]).Seen == 0 && bareWalk.Way == RoadPet.Going.Walks, "a walk without a pack");
             check(mixed.Detail == 2 && Math.Abs(PackOn(mixed.Steps[0]).X - PackOn(mixed.Steps[1]).X) < 1 && Math.Abs(PackOn(mixed.Steps[0]).Y - PackOn(mixed.Steps[1]).Y) < 1.5,
                 "a plain drawing and a sharp one fit together");
             check(Throws<ArgumentException>(() => RoadPet.Walking(new RoadPet.Step[0], sheet)) &&
