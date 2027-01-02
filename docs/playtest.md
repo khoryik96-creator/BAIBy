@@ -850,7 +850,7 @@ The rules are in [families.md](families.md). `?dev=1&family=1` gives every pet i
 | --- | --- |
 | Home, the row with the crown coins | **Family** at its right while no coin waits. It opens the page with the two that suit best. |
 | The crown sheet of a crowned cat or dog | **Start a family** opens the page with that pet as one of the two. |
-| The Family page | Both parents looking at each other with their crowns, a basket and a heart; every cat and dog as a card with Girl or Boy and "Ready", the days to its crown, a moon with the days of its break, "Too young", "Out" or "Poorly". |
+| The Family page | Both parents looking at each other with their crowns, a basket and a heart; every cat and dog as a card with Girl or Boy and, unless it is ready, what it waits for: the days to its crown, a moon with the days of its break, "Too young", "Out" or "Poorly". |
 | Tap another pet | It takes its place, and the other one changes when the two don't suit (the same kind, a girl and a boy, not family). |
 | "Their kitten could be" | A picture of each breed it can be, and a bar with the least and the most of each gift. |
 | Something is missing | **Make a nest** is pale and the line under it says what: a crown, a break, a room, coins. A tap makes the line hop. |
