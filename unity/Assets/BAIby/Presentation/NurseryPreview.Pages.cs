@@ -310,6 +310,15 @@ namespace BAIby.Presentation
                 shape.Set(size / 2, new Vector2(0.5f, 1), 1.35f);
             }
 
+            // Glitter round a shiny pet's face.
+            public void Sparkle(bool shiny)
+            {
+                if (!Ground.TryGetComponent<Glitter>(out var glitter) && shiny)
+                    glitter = Ground.gameObject.AddComponent<Glitter>();
+                if (glitter != null)
+                    glitter.Shown = shiny;
+            }
+
             public void ShowPet(PetPicture pet)
             {
                 picture.enabled = pet.Sprite != null;

@@ -21,9 +21,11 @@ Crown coins pay for [kittens and puppies](families.md) of two crowned parents, a
   is a nibble of everyday food, and what it had before keeps working.
 - What it had last is saved with the pet (`food` on `<unlocks>`). At night every pet gets hungry at the same pace, so none is too
   full for breakfast.
-- **Royal pellets** (`food.royal-pellets`) come in bags of 30, on the cats' and dogs' shelf of the grown-ups' shop. A bag is used
+- **Royal pellets** (`food.royal-pellets`) come in bags of 30, the first card of the grown-ups' shop. A bag is used
   up, so it is never "owned": Restore can't bring it back, and the shop says so. Each payment brings its bag exactly once:
   `Pantry` saves the bowls and the payment's mark together, and only then is the store told (`StoreDesk`).
+- They look like nothing else in the game: a golden goblet and a velvet pouch, purple cards with a gold edge (`RoyalCard`) and
+  glitter, and stars over the pet when it eats them.
 - Without a bag the royal bowl is pale and says where it comes from. The shop never opens from a meal.
 - **Feed** asks which bowl whenever the pet would eat, also with too few stars, so that a player sees what there is to save for.
   A pet that is still full, and a new pet's very first meal, are fed at once.
@@ -58,7 +60,7 @@ in the pet's crown sheet or on Home. A pet that says goodbye leaves its coins wi
 | The household's side | `Application/Household/HouseholdSession.Crowns.cs` |
 | Saves | `<pantry royal="" bags=""/>`, `<crowns coins=""><pet slot points day worth crowned seen/></crowns>` in the household's file (`HouseholdManifestCodec`) |
 | Screens | `Presentation/NurseryPreview.Crowns.cs` |
-| Where the days are | the pet's Paw Power sheet ("A crown after 47 more fed days"), which leads to the crown's own; each bowl in **Feed** |
+| Where the days are | the pet's Paw Power sheet ("Crown in 47 fed days"), which leads to the crown's own; each bowl in **Feed** |
 | The crown on the pet | `Character/CrownOnHead.cs`; on the front drawing between the ears (`PetVisuals.HeadTop`), in side view by frame (`CatMotion/CrownSpots.cs`) |
 | Pictures | `SpecialBowl`, `RoyalBowl`, `RoyalBag`, `CrownCoin` in `tools/ui/render_stickers.py` |
 | Checks | `tests/Simulation/CrownChecks.cs`, `StoreChecks.cs` (bags), `tests/crown-spots.test.mjs` |

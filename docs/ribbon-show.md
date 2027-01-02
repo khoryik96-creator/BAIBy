@@ -25,7 +25,7 @@ a second and third pet are worth having. The themes come in this order, the same
 | Dress-up week | a pet that wears something |
 | Smarts week, Energy week, Charm week | a pet whose best side that is (gifts and training; equal sides all count) |
 | Fluffy week | fifteen fluffy breeds, from Persian to Teddy bear hamster |
-| Golden week | the shiny coat, and coats that are golden by nature |
+| Sparkle week | shiny pets, and coats that are golden by nature |
 | Trick week | a pet that knows three tricks |
 
 ## A performance

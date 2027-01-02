@@ -88,20 +88,21 @@ One page, **Grown-ups' shop**, holds everything sold. It opens from Settings (th
 last row of the Star shop, always behind the grown-ups' check. The catalogue lives in `PremiumCatalog` (Application,
 engine-free and checked), and the screen in `NurseryPreview.Premium` and `NurseryPreview.PremiumPages`.
 
-- **Five shelves** on labelled tabs: **Helpers** (auto feeder, ball launcher, tidy robot, cosy bed, each $2.99 a month),
-  **Pets** (a row to choose the kind of pet; for dogs and cats only their **Showtime tricks** at $1.99, since their breeds
-  come from Pet Wish; for the other species the pack first, then every premium breed at $1.99), **Looks** (Cozy knits,
-  Garden party, cat bandanas & bows), **Rooms** (the Big House, Cloud nursery, Starlight, Storybook rooms, More rooms) and **Bundles**
-  (Helper set, Founder pack). One line over each shelf says how its things are paid for ("Monthly plans. Stop any time in
-  the app store.", "Buy once, keep for good."). Retired products (`PremiumCatalog.Retired`) are never shown, but an
-  earlier purchase keeps unlocking them and still marks what it covers **Included**.
+- **Three shelves** on labelled tabs, and the widest card in front: **Pets** (a bag of Royal pellets in its own purple and
+  gold, the **Showtime tricks** and the cats' bandanas & bows, $1.99 each; cat and dog breeds come from Pet Wish; rabbits,
+  hamsters and fish have one card each, which opens their pack and their premium breeds at $1.99), **Helpers** (the Helper
+  set, then auto feeder, ball launcher, tidy robot and cosy bed, $2.99 a month each) and **Home** (the Big House, the room
+  looks, More rooms and the Founder pack; Cozy knits and Garden party only in a home that has a baby). One line stands over
+  the plans: "Monthly plans. Stop any time in the app store." Retired products (`PremiumCatalog.Retired`) are never shown,
+  but an earlier purchase keeps unlocking them and still marks what it covers **Included**. In code each product still has
+  its `ShopShelf`; the page puts the five together.
 - **Cards show the game's own art:** the helper's machine, the breed's portrait, the outfits in their colours, a cat in
   its bandana, and the room's painting, with the name and a price tag under it. A bundle wears its saving ("Save $2.98");
   an owned item a tick and **Yours**, **Active** (a plan) or **Included** (held by a bundle or pack).
 - **An item's sheet** lies over its shelf: a big picture, what is inside (one short line each), and one button: "Get it ·
   $1.99" or "Start plan · $2.99 a month". The button opens Google's or Apple's payment sheet. While that is open it says so,
   and afterwards what happened: bought, waiting for a grown-up's approval, not paid, or no connection. A test build without
-  a store adds or removes the item for free. **Restore purchases** sits under every shelf. A running plan has **Manage
+  a store adds or removes the item for free. **Restore purchases** is in the grown-ups' settings, next to the shop. A running plan has **Manage
   plan**, which opens the store's page for stopping it, and the Helper set warns when a single plan it covers still runs.
 - With a store, every price is the store's own local one, "…" until it is known, and a bundle's saving is worked out from
   those ("Save 35%"). Without one the page shows the planned US prices and says so. The checks fail if a product the game

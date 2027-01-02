@@ -41,9 +41,11 @@ who it is.
 | **A page in the friends book** | how often it came, the best gifts seen, whether one was shiny |
 | **Its kind can move in** | an everyday or earned breed can be adopted from then on. The best one met is the one that moves in, unless the newborn has better gifts of its own |
 | **One more copy** in Pet Wish | for a Wish breed: it unlocks the pet, then its coats, then brings Paw sparkles, exactly like one found by a wish. The guarantees of Pet Wish don't move |
-| **The shiny coat** | from a shiny one, for every pet of its breed the household has or adopts (Style › Clothes) |
+| **Glitter** | from a shiny one, for every pet of its breed the household has or adopts (Style › Clothes) |
 
-The word is **shiny**, and the coat **Shiny gold**, because Golden is already an ordinary coat and a breed.
+**Shiny is glitter, not a colour.** The pet keeps whichever coat it has, and little stars come and go around it: in its room, on
+Home and on its picture. It is saved as the pet's special coat (`coat.<species>.shiny`, `PetAppearance.IsShiny`). A save from
+when shiny was a gold coat opens with the breed's first coat and glitter.
 
 ## Treats
 
@@ -64,7 +66,7 @@ An ordinary pet (15) needs 56 treats to be perfect. With one breed at home and e
 
 - **Home:** the **Gate** corner says "2 here", or how long until the next one. A tap says hello to the first who waits; with nobody
   there it opens the page.
-- **The page:** a garden with up to three shadows and "Next visitor in 3h 20m", over the friends book. A glow behind a shadow is in its tier's colour; a shiny one twinkles gold.
+- **The page:** a garden with up to three shadows and "Next visitor in 3h 20m", over the friends book. A glow behind a shadow is in its tier's colour; a shiny one twinkles.
 - **A tap on a shadow:** it shakes, "Who's that?", and out it comes with its name, its tier, its gifts, its treat and what it
   opened. The green button is the best next step: **Bring it home** for a new kind while there is room, **Give to Miso** when a
   pet at home can grow, else **Next visitor**.
@@ -72,7 +74,7 @@ An ordinary pet (15) needs 56 treats to be perfect. With one breed at home and e
 - **The Paw Power sheet:** the pet's treats, and a button for the next point.
 - **In the morning:** after the hearts are collected, **Who's at the gate?**
 - A dot on the Home button, and a note in the room when somebody comes while you play.
-- A pet in its shiny coat has little stars around it.
+- A shiny pet has little stars around it, in its own colour.
 
 The parts are in `NurseryPreview.GardenGate.cs`; the scene, the treat and the twinkle come from `tools/ui/render_stickers.py`.
 In code this is the *garden gate*; `HouseholdView.Gate` is the grown-ups' gate.

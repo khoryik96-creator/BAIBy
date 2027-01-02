@@ -35,7 +35,7 @@ nest at a time.
 | --- | --- |
 | Breed | its mother's or its father's |
 | Coat | one of theirs if its breed has it; 1 in 8 has another coat of its breed. A dyed coat isn't handed on. A street cat's kitten looks like that parent |
-| Shiny | 1 in 32; 1 in 8 with a shiny parent, 1 in 4 with two. The first one gives every pet of its breed the coat, as at the garden gate |
+| Shiny | 1 in 32; 1 in 8 with a shiny parent, 1 in 4 with two. The first one gives every pet of its breed the glitter, as at the garden gate |
 | Character | its mother's or its father's; the skill that goes with it starts a star up |
 | Gifts | each from its mother or its father, and 1 in 4 a point better, up to 10 |
 | Girl or boy | either |

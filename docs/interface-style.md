@@ -1,7 +1,8 @@
 # Interface style: Sticker book
 
-The interface is drawn like the babies and pets: flat candy colours inside a cocoa outline, with a chunky lip under
-everything you can press. The tokens and basic shapes are in
+The interface is drawn like the babies and pets: flat candy colours with a chunky lip under everything you can press. Strong
+colours have the art's cocoa outline; paper and soft grounds only a shade of their own, so a page is calm and what matters
+stands out. The tokens and basic shapes are in
 [`NurseryPreview.Theme.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Theme.cs), the shared parts in
 [`NurseryPreview.Parts.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Parts.cs) and the full-screen pages in
 [`NurseryPreview.Pages.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Pages.cs). New screens use them rather than
@@ -9,16 +10,19 @@ new colours or shapes.
 
 ## The rules
 
+0. **One main thing per page.** A handful of buttons at most, the rest one tap away. Before a page gets one more button,
+   number or line, something else leaves it or moves behind what it belongs to. A hub (the Journey) is doors only; a page
+   behind a door does one thing.
 1. **What you can press stands on a lip. What you can only read has none.** Buttons, tiles, cards that open something and
    tabs are stickers (`Sticker`, `Chunk`, `ActionButton`); notes and numbers sit flat on Mist or Butter, or wear an
    outline alone (`Edge`) where they lie over the room's art.
 2. **One colour, one meaning.** Fern is the main action and progress, Honey is what is chosen (and stars and wishes),
    Berry asks for attention. Azure is the Rare rank and Grape the Exotic one. One Fern button a screen.
 3. **Show the thing.** An action wears its picture (`Art`), a tab or a small control its line icon (`Icon`). An icon never
-   stands without its word, except the cross, the speaker and the grown-ups' lock.
+   stands without its word, except the cross and the grown-ups' lock.
 4. **One way out.** Every sheet and page closes with the cross at its top right and goes back to where it was opened. The
    phone's Back key does the same.
-5. **Few words, never tiny.** One short line under a title. Nothing a player reads is under 13 points.
+5. **Few words, never tiny.** One short line under a title, and only when it says something the picture doesn't. Nothing a player reads is under 13 points.
 6. **Rewards get the whole screen.** A new pet, a coat, a level or a new room is celebrated full screen, not in a line of
    text.
 7. **Grown-ups' things are behind the gate.** Prices, the shop for grown-ups, settings, goodbyes and the playtest controls
@@ -59,6 +63,7 @@ for an unusually long name.
 | Honey | `#FFCF4A` | What is chosen, stars, wishes, the Super premium rank |
 | Berry | `#FF9AAE` | Needs attention: a dot, "Late", "New!" on a new thing |
 | Azure, Grape | `#9BD7FF`, `#C9B2FF` | The Rare and Exotic ranks |
+| Royal, RoyalGold | `#B79DF6`, `#E3A021` | The Royal pellets and nothing else: `RoyalCard` (purple, a gold outline and lip) with `Glitter` |
 | FernSoft, Butter, Blush, Sky, Lilac, Peach, Mint | `#DFF3D6`, `#FFE7A8`, `#FFDCE2`, `#DAF0FF`, `#EBE2FF`, `#FFE0CC`, `#D6F3E2` | The same families as soft grounds |
 | FernDeep, ButterInk, BlushInk | `#35692C`, `#5E3F10`, `#96293D` | Coloured words |
 
@@ -68,6 +73,8 @@ Energy `#FFC83D`, Clean `#6CC3F5`, Health `#7BCB6B`. Text keeps a contrast of at
 ## Shape
 
 Outlines are 3 mockup pixels with a 4-pixel lip on buttons, cards and tiles, 2.5 with none on chips, bars and pictures.
+On a quiet fill (Paper, Cream and the soft grounds) `StickerShape` draws both at 0.62 of that, in a deeper shade of the fill
+(`IsQuiet`, `Deeper`); a strong fill keeps the Ink outline.
 Radii: sheets 28 at the top, cards 20 to 22, tiles and buttons 16 to 20; chips and bars are fully round. Nothing has a
 blurred shadow and nothing is see-through: sheets are solid, and a page behind a sheet is shaded.
 
@@ -166,7 +173,7 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   the game opens after four hours or more.
 - **The garden gate** (`NurseryPreview.GardenGate`): the second corner of Home. Its page has the drawn garden on top of the friends book. Visitors stand in it as shadows (their
   own picture under one dark tint) with a bobbing "?", a Wish pet in a pulsing glow of its tier's colour and a shiny one with
-  gold twinkles. Meeting one fills the screen like the hearts do: Sky while it is a shadow, then Butter for a shiny one, the
+  twinkles. Meeting one fills the screen like the hearts do: Sky while it is a shadow, then Butter for a shiny one, the
   tier's tint for a Wish pet and soft green for the rest. The **friends book** is four across, shadows and "???" until met.
 - **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern. A bubble
   pops as it is touched (`TouchDown`); everything that stands still waits for the finger to lift, as a button does.

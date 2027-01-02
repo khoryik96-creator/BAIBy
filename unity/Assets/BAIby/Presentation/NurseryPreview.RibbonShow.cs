@@ -52,7 +52,7 @@ namespace BAIby.Presentation
                 case ShowTheme.Energy: return ("Energy week", "Pets best at Energy", "Ball");
                 case ShowTheme.Charm: return ("Charm week", "Pets best at Charm", "Heart");
                 case ShowTheme.Fluffy: return ("Fluffy week", "Fluffy breeds", "Brush");
-                case ShowTheme.Golden: return ("Golden week", "Golden coats", "Crown");
+                case ShowTheme.Golden: return ("Sparkle week", "Shiny pets and golden coats", "Star");
                 default: return ("Trick week", $"Pets with {RibbonShow.TricksWanted} tricks", "Hoop");
             }
         }
@@ -808,6 +808,7 @@ namespace BAIby.Presentation
                         continue;
                     rows[i].Drawn = true;
                     rows[i].Face.ShowPet(i == 0 ? game.ShowPicture(game.household.Show.Entry) : game.ShowPicture(rivals[i - 1].Rival));
+                    rows[i].Face.Sparkle(i == 0 ? game.FindCompanion(game.household.Show.Entry.Slot)?.PetState?.Appearance.IsShiny == true : rivals[i - 1].Rival.Coat == PetCoat.Shiny);
                     break;
                 }
             }

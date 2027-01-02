@@ -131,7 +131,7 @@ Weeks-long goals that only grow, never lapse:
 3. **Journey map** (built): the Journey's **Path** page is a winding trail of each companion's life, stop by stop (a baby's nine stages; a pet's Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years), with name pills to switch companions.
 4. **Collection album** (built): the Journey's **Album** page counts stickers across eight pages (pets met, medals, home rooms, rescued, looks, palettes, pet gifts, upgrades) with a total on top.
 
-The Journey's tabs read Badges, Album, Path, Home and Rescue.
+The Journey itself is five doors: Badges, Sticker album, Life paths, Dream home and Little Paws. Each opens a page of its own.
 
 ## Order of work
 
