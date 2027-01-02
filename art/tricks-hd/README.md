@@ -638,7 +638,7 @@ The 342 sets below include both grown and young pets. Stage and fur are listed i
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
-| Black Persian Kitten (Neat) | Persian/Black | 17.2 MiB |
+| Black Persian Kitten (Neat) | Persian/Black | 17.0 MiB |
 | Silver Norwegian Forest Cat Kitten (Neat) | NorwegianForestCat/Silver | 16.8 MiB |
 | Red Norwegian Forest Cat Kitten (Neat) | NorwegianForestCat/Red | 17.1 MiB |
 | White Dalmatian (Grown Fluffy) | Dalmatian/White | 20.6 MiB |

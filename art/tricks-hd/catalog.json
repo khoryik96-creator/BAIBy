@@ -19,7 +19,7 @@
       "reviewStatus": "illustrated",
       "seatedRgbaSha256": "734d952708dc5c71d0131643c09bb69475363a065b8d45b93618974d1691482d",
       "file": "Cat/Persian/Black/Neat/Young.p0.png",
-      "sha256": "daf8c76323f79b486bbcc94620e99e90ada6a85a17251c53413542ea6adb04ec",
+      "sha256": "b2ba22117626fa9419b5e921fad8f709591531a676c543dfcded834f04554c9a",
       "atlasPages": {
         "Tricks": [
           0,
@@ -30,21 +30,21 @@
         {
           "file": "Cat/Persian/Black/Neat/Young.p0.png",
           "map": "Cat/Persian/Black/Neat/Young.p0.json",
-          "width": 1580,
-          "height": 1439,
-          "sha256": "daf8c76323f79b486bbcc94620e99e90ada6a85a17251c53413542ea6adb04ec",
-          "mapSha256": "735a3530f37e87ea2129e7aa01abf3ba744c0e65e0fe0e508a39e0185275a482"
+          "width": 1578,
+          "height": 1545,
+          "sha256": "b2ba22117626fa9419b5e921fad8f709591531a676c543dfcded834f04554c9a",
+          "mapSha256": "cbab27e033cec8ceb8ee78b009b2f492986f5288006a502b892f79c12729c8f2"
         },
         {
           "file": "Cat/Persian/Black/Neat/Young.p1.png",
           "map": "Cat/Persian/Black/Neat/Young.p1.json",
-          "width": 1467,
-          "height": 1531,
-          "sha256": "b7d7f7ce3f9719ea75d838aede65048796215c2de8ffb56e7c775de496e3a70d",
-          "mapSha256": "575cc78ee77a0d47f510e3671d493cb846a33640a3d512d870e61f2de200f0f6"
+          "width": 1464,
+          "height": 1373,
+          "sha256": "ee37015d690b375bbea7d4cc08a35d8635a7529338b8428c2d0db1db51716026",
+          "mapSha256": "acdd57b78eef53ebbc18b7053e6c545f7cc55f36bcb6d6bfffad2e4b84a4ae9b"
         }
       ],
-      "decodedBytes": 18078388,
+      "decodedBytes": 17792328,
       "frameCount": 43,
       "frameRgbaSha256": {
         "Tricks": [
@@ -62,7 +62,7 @@
           "01a67c73aa47398e0cbee53d1fe4600493c80c7d966ddad2463c82274f1942b9",
           "640cb12d5c6ee1461a234fd05a2172f891c9a64aa4c4939c1dfec74195843452",
           "b0eae25623120eb62fa9d2b23317cf83af154ea34bc30f09f16cce6f4855bc60",
-          "039b3db2a9d62591446b4925e03f3ead50644272a637413bc35a2e6cc0ea783b",
+          "e6ec0ebd83f3c7e141894bfa56afd8627dd0b0938024a6cf1e38f1e0c4fcbfec",
           "f6a3b75a040ca4bef7e6c069cbe2b238b7231d76df6064c28948db2961b10901",
           "a5f83e22ce77b4cf33ecebaddb8eaddf58bf5f10c59e2409809739d80231c28d",
           "dcf8e2f789d211bcefa5d875dedc7d21e09095e88abbfcf203d25174d36aad91",
