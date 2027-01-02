@@ -66,13 +66,7 @@ namespace BAIby.Presentation
                 this.tagOf = tagOf;
                 this.priceNote = priceNote;
                 page.SetFoot(48);
-                head = new PageHead("Premium Heading", page.Header, "Close premium", () =>
-                {
-                    if (only.HasValue)
-                        ShowShelf(0);
-                    else
-                        close();
-                }, null);
+                head = new PageHead("Premium Heading", page.Header, "Close premium", close, null);
                 head.Title.text = "Grown-ups' shop";
                 head.Show();
                 tabs = new TabBar("Premium Tabs", page.Header, Shelves, index =>
@@ -84,6 +78,15 @@ namespace BAIby.Presentation
                 note = SheetNote("Premium Note", page.Content, 6, 50);
                 prices = SheetNote("Price Note", page.Content, 0, 44);
                 prices.alignment = TextAnchor.MiddleCenter;
+            }
+
+            // From one species' shelf back to all of them; false when there is nothing to go back to.
+            public bool LeaveSpecies()
+            {
+                if (!only.HasValue)
+                    return false;
+                ShowShelf(0);
+                return true;
             }
 
             // The next Show opens on this shelf.

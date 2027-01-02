@@ -347,7 +347,7 @@ namespace BAIby.Presentation
             {
                 switch (kind)
                 {
-                    case BadgeKind.Meals: return "Porridge";
+                    case BadgeKind.Meals: return "KibbleBowl";
                     case BadgeKind.Presents: return "Present";
                     case BadgeKind.Perfect: return "Trophy";
                     case BadgeKind.Arcade: return "Arcade";

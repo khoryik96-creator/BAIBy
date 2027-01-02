@@ -15,7 +15,7 @@ namespace BAIby.Presentation
             switch (kind)
             {
                 case GoalKind.OnTime: return "Clock";
-                case GoalKind.Meals: return "Bottle";
+                case GoalKind.Meals: return "KibbleBowl";
                 case GoalKind.Play: return "Ball";
                 case GoalKind.Together: return "Heart";
                 case GoalKind.Tidy: return "Sponge";

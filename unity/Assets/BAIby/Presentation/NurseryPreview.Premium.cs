@@ -75,6 +75,8 @@ namespace BAIby.Presentation
 
         private void ClosePremium()
         {
+            if (premiumPanel.LeaveSpecies())
+                return;
             var back = premiumBack;
             premiumBack = null;
             if (back != null)
