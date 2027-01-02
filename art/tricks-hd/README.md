@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Brown Maine Coon Kitten (Fluffy)](BrownMaineCoonKittenFluffy.png) · Animated PNG, all six tricks
+
+![Brown Maine Coon Kitten (Fluffy) performing all six tricks](BrownMaineCoonKittenFluffy.png)
+
 [Chocolate Dachshund (Grown Fluffy)](ChocolateDachshundGrownFluffy.png) · Animated PNG, all six tricks
 
 ![Chocolate Dachshund (Grown Fluffy) performing all six tricks](ChocolateDachshundGrownFluffy.png)
@@ -594,10 +598,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 332 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 333 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Brown Maine Coon Kitten (Fluffy) | MaineCoon/Brown | 13.0 MiB |
 | Chocolate Dachshund (Grown Fluffy) | Dachshund/Chocolate | 13.1 MiB |
 | Silver British Shorthair Kitten (Fluffy) | BritishShorthair/Silver | 15.1 MiB |
 | Chocolate Dachshund Puppy (Fluffy) | Dachshund/Chocolate | 13.0 MiB |
