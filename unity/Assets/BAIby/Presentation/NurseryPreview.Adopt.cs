@@ -352,6 +352,8 @@ namespace BAIby.Presentation
             nursery.SetBabyShown(!petInRoom && !petBehindHome && !inHouse);
             petStage.SetShown(petInRoom || petBehindHome);
             petStage.SetOut(view == HouseholdView.PetRoom ? PetIsOut(petSlot) : !petInRoom && active != null && PetIsOut(active.Slot));
+            // (close up on Home, and with the room to itself everywhere else)
+            petStage.SetCloseUp(PageShown(HouseholdView.Home));
             if (petBehindHome && !petInRoom)
             {
                 StageHomePet(active);

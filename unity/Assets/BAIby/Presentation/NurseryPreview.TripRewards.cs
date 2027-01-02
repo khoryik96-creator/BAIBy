@@ -243,7 +243,7 @@ namespace BAIby.Presentation
             private const float Height = 262;
             // In mockup pixels: the bag's middle from the middle of the screen, how large it is, and how far nearer than the
             // pet's feet it stands.
-            private const float Aside = 105, Wide = 148, High = 160, Nearer = 28;
+            private const float Aside = 88, Wide = 112, High = 121, Nearer = 22;
             private const float SaysWidth = 196 * PxUnits, TailAt = 48;
             // It wiggles at the end of every round, in seconds.
             private const float Round = 2.4f;
@@ -285,7 +285,7 @@ namespace BAIby.Presentation
                 var middle = new Vector2(0.5f, 0.5f);
                 spot = Box("Trip Home Bag", game.safeArea, middle, middle, Vector2.zero, Vector2.zero);
                 var shade = Shadow("Bag Shadow", spot, 0.16f);
-                shade.rectTransform.sizeDelta = new Vector2(Px(140), Px(16));
+                shade.rectTransform.sizeDelta = new Vector2(Px(106), Px(12));
                 shade.rectTransform.anchoredPosition = new Vector2(0, Px(2));
                 swing = Box("Trip bag", spot, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero);
                 swing.pivot = new Vector2(0.5f, 0.1f);

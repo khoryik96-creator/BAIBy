@@ -467,7 +467,7 @@ namespace BAIby.Character
             if (portrait == null || room == null || !gameObject.activeInHierarchy)
                 return 0;
             var foot = room.ToScreen(new Vector3(0, floorY, 0));
-            var scale = LayoutFor(species)?.RuntimeScale(stage) ?? RuntimeScale(stage);
+            var scale = LayoutFor(species)?.RuntimeScale(stage) * RoomShare(species, stage) ?? RuntimeScale(stage);
             var head = room.ToScreen(new Vector3(0, floorY + portrait.bounds.size.y * pixelScale * (float)scale, 0));
             return foot.HasValue && head.HasValue ? head.Value.y - foot.Value.y : 0;
         }
@@ -2600,6 +2600,7 @@ namespace BAIby.Character
                 var up = floorY + lift + height + .18f;
                 var lower = room == null ? 0 : Mathf.Max(0, up - room.HealthBubbleCeiling);
                 var aside = Mathf.Lerp(width * .32f, width * .5f + HealthBubble.Reach, lower / .3f);
+                healthBubble.Root.localScale = Vector3.one * .8f;
                 healthBubble.Root.localPosition = new Vector3(Mathf.Clamp(ground + healthSide * aside, -reach, reach),
                     up - lower + Mathf.Sin(now * 1.8f) * .03f, 0);
             }
@@ -3562,12 +3563,14 @@ namespace BAIby.Character
         // widths per second). Cats pad, dogs trot, hamsters scurry, rabbits hop.
         private (float Steps, float Bounce, float Rock, float Speed) Gait()
         {
+            // A smaller pet takes smaller steps, and hops less high.
+            var share = look == null ? 1 : RoomShare(look.Species, look.Stage);
             switch (look?.Species ?? Species.Cat)
             {
-                case Species.Dog: return (5.5f, .16f, 3f, .16f);
-                case Species.Hamster: return (9f, .07f, 2f, .1f);
-                case Species.Rabbit: return (2.2f, .55f, 1.5f, .12f);
-                default: return (4.5f, .1f, 3.5f, .12f);
+                case Species.Dog: return (5.5f, .16f * share, 3f, .16f * share);
+                case Species.Hamster: return (9f, .07f * share, 2f, .1f * share);
+                case Species.Rabbit: return (2.2f, .55f * share, 1.5f, .12f * share);
+                default: return (4.5f, .1f * share, 3.5f, .12f * share);
             }
         }
 
@@ -3582,13 +3585,25 @@ namespace BAIby.Character
             return awake.sprite == null ? 3f : awake.sprite.bounds.size.y;
         }
 
+        // How large a pet is in its own room, as a share of how it is drawn: small enough to have the floor to move about on, and
+        // once it is grown still no more than a quarter of what one sees. One in a pen, a cage or a tank is small already. On Home
+        // it is as drawn, and the camera does the rest (NurseryVisuals.SetOpenBand).
+        private const float YoungShare = .72f, GrownShare = .62f, PennedShare = .82f;
+        private bool closeUp;
+
+        public void SetCloseUp(bool near) => closeUp = near;
+
+        private float RoomShare(Species species, PetStage stage) => closeUp ? 1
+            : species != Species.Cat && species != Species.Dog ? PennedShare : stage == PetStage.Grown ? GrownShare : YoungShare;
+
         private double RuntimeScale() => RuntimeScale(look?.Stage ?? PetStage.Young);
 
         private double RuntimeScale(PetStage stage)
         {
+            var share = RoomShare(look?.Species ?? Species.Cat, stage);
             if (look != null && layouts.TryGetValue(look.Species, out var layout))
-                return layout.RuntimeScale(stage);
-            return stage == PetStage.Grown ? .7 : .55;
+                return layout.RuntimeScale(stage) * share;
+            return (stage == PetStage.Grown ? .7 : .55) * share;
         }
 
         // The unscaled width of the shown pose (pose art is 100 pixels per unit).
