@@ -692,7 +692,7 @@ The 355 sets below include both grown and young pets. Stage and fur are listed i
 | --- | --- | ---: |
 | Silver Maine Coon Kitten (Fluffy) | MaineCoon/Silver | 12.8 MiB |
 | Red Maine Coon (Grown Fluffy) | MaineCoon/Red | 16.9 MiB |
-| Red Maine Coon Kitten (Fluffy) | MaineCoon/Red | 13.1 MiB |
+| Red Maine Coon Kitten (Fluffy) | MaineCoon/Red | 13.2 MiB |
 | Red Husky (Grown Fluffy) | Husky/Red | 22.8 MiB |
 | Red Husky Puppy (Fluffy) | Husky/Red | 14.5 MiB |
 | Gray Husky (Grown Fluffy) | Husky/Gray | 21.8 MiB |

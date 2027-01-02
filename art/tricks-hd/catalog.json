@@ -1494,7 +1494,7 @@
       "reviewStatus": "illustrated",
       "seatedRgbaSha256": "519be4729fceb9d1a8e53c7c7d06566169bff8756f27f570eedb28a00e74e70e",
       "file": "Cat/MaineCoon/Red/Fluffy/Young.p0.png",
-      "sha256": "baa7ee5e78dec7afceebdd8ce0419b4a3ee30f5fa460a596dea2be00994e98c1",
+      "sha256": "1ede6ff7624da404f290d1b1d4c06a453e79c8cc68da9cba21c856ca97d201a0",
       "atlasPages": {
         "Tricks": [
           0,
@@ -1505,21 +1505,21 @@
         {
           "file": "Cat/MaineCoon/Red/Fluffy/Young.p0.png",
           "map": "Cat/MaineCoon/Red/Fluffy/Young.p0.json",
-          "width": 1247,
-          "height": 1491,
-          "sha256": "baa7ee5e78dec7afceebdd8ce0419b4a3ee30f5fa460a596dea2be00994e98c1",
-          "mapSha256": "72872e75de46f16902b9d77736419a11154712ca1ff0a4430a91960318b0bd54"
+          "width": 1469,
+          "height": 1480,
+          "sha256": "1ede6ff7624da404f290d1b1d4c06a453e79c8cc68da9cba21c856ca97d201a0",
+          "mapSha256": "d6f587091bf7b7066eae90f7d719b40e642039284542bae4c8e53bc106642b30"
         },
         {
           "file": "Cat/MaineCoon/Red/Fluffy/Young.p1.png",
           "map": "Cat/MaineCoon/Red/Fluffy/Young.p1.json",
-          "width": 1315,
-          "height": 1200,
-          "sha256": "b7db4a0a6375eb8812bc5dcec134a755a39fef8ab19cd283e7cb2fbb4164126a",
-          "mapSha256": "84a172688c5ceb6fabef91cec1ef68bc9a6394f2d8507ac3d8372158415832b2"
+          "width": 1358,
+          "height": 946,
+          "sha256": "e54aaeab254c6fe2155200965492d1369c957a56872f97c44088ae2e74aeef4e",
+          "mapSha256": "fcc7ef96b63f3be679f63149239b55ef02e1834513009255af0d48c9118134b8"
         }
       ],
-      "decodedBytes": 13749108,
+      "decodedBytes": 13835152,
       "frameCount": 43,
       "frameRgbaSha256": {
         "Tricks": [
@@ -1535,7 +1535,7 @@
           "04c0a212496d5ee96c1d11f030adc0a48caa2e4f3669eb24090c864309ed7bd3",
           "f3ab79aebf8c3d8493432dc0a3ab46f99465b103e70968fc5fc84c04e8e5ddbd",
           "8a48b96148ac9c467f3a4be7d5e1e4b67b5c5954fceec86bf5037cec20667611",
-          "1390974430d96410e55c58bea5d00e55cecde09b9305a26a7cda4ea4a89ae201",
+          "4616743489207d52b0bf7dae6e1774e1b035403fa60d898d0e295297aaa56d55",
           "b55fed86e4110da482dc02114d588dac36fc6983e129e22ffe8a6c799fa51e1d",
           "689e57e682e6c744af6f20d888a83dd36261709249a6d51eb7f17e9d260fa14b",
           "48895b74b94681442b7eb46fcce43f75f5b60fdd94004342b0bebfb8fa675133",
