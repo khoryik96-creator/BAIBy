@@ -55,7 +55,9 @@ These widen what players can buy without touching growth speed, development or c
 | `album.<pack>` photo frames and stickers | Frames, stickers and backgrounds for the growth journal and shareable keepsake cards | Add new journal moments | $0.99 |
 | `species.<pack>` extra species pack (later: Birds, Guinea pig, Turtle) | A new species with its own care loop and a free starter breed inside the pack | Lock any species from the five launch species | $3.99 |
 | `tricks.dog.showtime`, `tricks.cat.showtime` Showtime tricks (built, shop side) | Six more tricks for every dog, or every cat (Play dead, Spin, High five, Wave, Dance or Sit pretty, Peekaboo), taught in **Grow → Tricks** like the everyday ones; their own animations come from new art (docs/art/premium-tricks.md), and until then each uses the nearest drawn move | Skip training, raise stats faster, or gate any everyday trick | $1.99 |
-| `food.royal-pellets` Royal pellets (built, shop side) | A bag of 30 bowls for cats and dogs: full for 2x longer, and a day that counts double for the crown | Be needed for a crown, be owned or restored, count when the auto feeder serves, or be offered during a meal | $1.99 a bag |
+| `food.royal-pellets` Royal pellets (built, shop side) | A bag of 30 bowls for cats and dogs: full for 2x longer, and a day that counts double for the crown | Be needed for a crown, be owned or restored, or open the shop by itself | $1.99 a bag |
+| `food.special-pellets` Special pellets (built, shop side) | A bag of 30 bowls for cats and dogs: full for 1.5x longer, and the crown after 50 days instead of 60 | As above | $0.99 a bag |
+| `petwear.hats.<pack>` hat packs (built: party, garden, winter, magic) | Four hats each, for every pet of every species ([hats](hats.md)) | Change Bond, Paw Power or care, or replace an earned crown | $1.99 |
 | `supporter.founder` Founder pack (built) | A small set of exclusive looks, a room theme and a Founder badge on the household card, for players who want to support the game | Give gameplay advantages | $4.99 |
 
 Declined lines. These would undermine the care loop or the audience rules: paid growth or milestone skips, paid later life stages for an existing baby, paid consequence removal beyond Helpers, energy or wait timers, season passes, daily login rewards tied to spending, randomized bundles, and ads (including rewarded ads).
@@ -88,9 +90,10 @@ One page, **Grown-ups' shop**, holds everything sold. It opens from Settings (th
 last row of the Star shop, always behind the grown-ups' check. The catalogue lives in `PremiumCatalog` (Application,
 engine-free and checked), and the screen in `NurseryPreview.Premium` and `NurseryPreview.PremiumPages`.
 
-- **Three shelves** on labelled tabs, and the widest card in front: **Pets** (a bag of Royal pellets in its own purple and
-  gold, the **Showtime tricks** and the cats' bandanas & bows, $1.99 each; cat and dog breeds come from Pet Wish; rabbits,
-  hamsters and fish have one card each, which opens their pack and their premium breeds at $1.99), **Helpers** (the Helper
+- **Four shelves** on labelled tabs, and the widest card in front: **Pets** (a bag of Royal pellets in purple and gold, a bag of
+  Special pellets in blue, the **Showtime tricks**; cat and dog breeds come from Pet Wish; rabbits, hamsters and fish have one card
+  each, which opens their pack and their premium breeds at $1.99), **Wear** (four [hat packs](hats.md) for every pet and the
+  cats' bandanas & bows, $1.99 each), **Helpers** (the Helper
   set, then auto feeder, ball launcher, tidy robot and cosy bed, $2.99 a month each) and **Home** (the Big House, the room
   looks, More rooms and the Founder pack; Cozy knits and Garden party only in a home that has a baby). One line stands over
   the plans: "Monthly plans. Stop any time in the app store." Retired products (`PremiumCatalog.Retired`) are never shown,
@@ -126,7 +129,7 @@ Helpers are a safety net, not a carer.
 - **Development-neutral.** Helper events never count toward development, milestones, familiarity, Bond, on-time windows or streaks. Helper-covered days count as absence under the free rules.
 - **Coverage.** About 12 to 24 hours, then normal capped decay. Helpers never restore Health directly.
 - **Presentation.** For pets, objects: an auto-feeder, a ball launcher, a self-cleaning litter box or filter. For babies a machine reads as neglect, so helpers appear as a **Sitter** who pops in.
-- **Visibility.** Need bars show a floor marker for active helpers, and each helper that is on stands in the pet's room as its machine (see Presentation). The return summary lists helper events first and attention lines last ("Mia missed you; a cuddle or story will help"), with no shop link. Journal entries use a muted gear or Sitter icon.
+- **Visibility.** Need bars show a floor marker for active helpers, and the machines of the helpers that are on stand along the wall of the Big House; a pet's own room stays clear, and only the feeder rolls in for a moment when it fills the bowl. The return summary lists helper events first and attention lines last ("Mia missed you; a cuddle or story will help"), with no shop link. Journal entries use a muted gear or Sitter icon.
 - **Copy.** Convenience, never protection: "Helpers keep things steady while you're busy. Only you can help Mia grow."
 
 With the 8-hour decay cap, helpers add most to a busy day with the app open or checked now and then, and only a little to a long absence. Absence must not be made harsher to give them value, and it was not.

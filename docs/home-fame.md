@@ -39,8 +39,7 @@ at once. The number goes on growing after the last one.
 
 ## On screen
 
-- **Home:** the title is the page's heading ("Happy Home"), and a plain line under it has the number, a bar and the next title. The
-  number climbs to its new value when you come back from making it grow. With a present waiting the line becomes a yellow button.
+- **Home:** a chip at the top left with the number. It turns yellow while a present waits.
 - **The page** behind it: the number, the next title with what it brings, and the best of every breed, the strongest first. The
   last card asks for the next breed.
 - **In a room**, a note says so when a level, a treat or training has just earned a title.
