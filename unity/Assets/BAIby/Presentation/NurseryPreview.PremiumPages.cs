@@ -306,7 +306,7 @@ namespace BAIby.Presentation
                 title.text = name;
                 // A name alone stands in the middle of its place.
                 if (nameTop > 0)
-                    PlaceFromTop(title.rectTransform, 0, 1, nameTop + (leads ? 30 : 6), nameTop + (leads ? 82 : 48), 10, 10);
+                    PlaceFromTop(title.rectTransform, 0, 1, nameTop + (leads && !mine ? 30 : 6), nameTop + (leads && !mine ? 82 : 48), 10, 10);
                 // A saving matters only before it is bought.
                 ShowTag(tag, mine ? null : note, Honey);
                 price.Root.SetActive(!leads || mine);
