@@ -599,7 +599,8 @@ namespace BAIby.Presentation
                 shade.rectTransform.anchoredPosition = alone ? sign.anchoredPosition + new Vector2(0, Px(3)) : new Vector2(0, Px(10));
                 time.text = ClockTime(game.household.TripClock(trip.Home));
                 var (scale, foot) = game.BesideThePet();
-                root.localScale = Vector3.one * scale;
+                // (as large as suits the pet that sleeps in it)
+                root.localScale = Vector3.one * (scale * 0.8f);
                 root.anchoredPosition = new Vector2(0, foot);
                 // Where the room is small the sign has only the time on it, as large as it goes.
                 var words = scale > 0.9f;

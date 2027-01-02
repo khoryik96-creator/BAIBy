@@ -865,7 +865,7 @@ namespace BAIby.Presentation
                 var pet = HomeCompanion?.PetState;
                 var species = pet?.Species;
                 nursery.SetOpenBand(stageCorners[0].y / Screen.height, stageCorners[1].y / Screen.height,
-                    species == BAIby.Simulation.Pets.Species.Cat || species == BAIby.Simulation.Pets.Species.Dog ? pet.Stage == BAIby.Simulation.Pets.PetStage.Young ? 2f : 1.45f : species.HasValue ? 1.15f : 1, true);
+                    species == BAIby.Simulation.Pets.Species.Cat || species == BAIby.Simulation.Pets.Species.Dog ? pet.Stage == BAIby.Simulation.Pets.PetStage.Young ? 1.5f : 1.2f : species.HasValue ? 1.15f : 1, true);
                 return;
             }
 

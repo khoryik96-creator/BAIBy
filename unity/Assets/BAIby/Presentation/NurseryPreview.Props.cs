@@ -23,7 +23,7 @@ namespace BAIby.Presentation
             var motion = PropFor(verb);
             // The thing itself; its outline keeps it clear over any room or coat.
             var picture = ArtAt("Care prop", safeArea, food == PetFood.Everyday ? VerbArt(verb, shownSpecies) : FoodArt(food), new Vector2(0.5f, 0.5f), Vector2.zero,
-                motion == PropMotion.Bowl ? Px(62) : Px(54));
+                motion == PropMotion.Bowl ? Px(50) : Px(46));
             var rect = picture.rectTransform;
             var fade = rect.gameObject.AddComponent<CanvasGroup>();
             fade.blocksRaycasts = false;

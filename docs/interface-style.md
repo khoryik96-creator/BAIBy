@@ -145,6 +145,8 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   stage, with the health bar for a baby or the Paw Power for a pet) and the star chip, which opens Today's goals. A
   tap on the name plate opens Growth, and on the Paw Power its sheet. The row under it is empty unless the little one is
   unwell, a present is on its way or crown coins wait.
+- **A pet has room in its room** (`PetVisuals.RoomShare`): a kitten or a puppy is about a tenth of the screen's height, a grown one
+  about a seventh, and it walks slower for it. Only Home shows one close up.
 - **Room tabs** (`NurseryPreview.Tabs`): the care sheet shows one tab at a time; the yellow tab says which. **Care**
   has the tile for each need (meals, soothing, rest, washing, grooming, trims, the doctor or vet), **Play** toys, games,
   walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits
