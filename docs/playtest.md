@@ -410,7 +410,7 @@ The included character is a prototype asset for checking animation and game feed
 | --- | --- |
 | Open a baby's room | At the top the house (Home), the name plate (name, day and stage, a heart with the health bar) and a yellow chip with a star and the stars (0). The sheet's first row has the words, with the other one's face at the right if there is one; under it one row of tiles (**Feed, Soothe, Rest, Wash**), each with its bar, over the tabs **Care · Play · Grow · Style**. |
 | Tap **Play**, **Grow**, **Style** | The tab turns yellow and its tiles show. Play: Rattle, Teddy, Photo and Arcade (and Talk after First words). Grow: Growth, Routine and Upgrades (and Next day in Developer mode). Style: Outfit, Room and Shop. The sheet keeps its height. |
-| Words that are longer than two lines | They end in "…" after a whole sentence. A tap shows them all, another folds them again. |
+| Words that are longer than two lines | They end in "…" after a whole sentence, or, where the first is only a word or two, after as many words as fit. A tap shows them all, another folds them again. |
 | Feed the baby | "+2 stars" toast; the chip's number goes up with a little pop. |
 | Tap the star chip | **Today's goals**: the carer level with its bar, a picture, a bar and a count for each goal, and one line, "All three: 20 more stars", or once done "All done! New goals in …" counting to midnight. The cross goes back to the room, not Home. |
 | A pet's room | The same top row and tabs, with the Paw Power on the name plate. Care holds the tile for each need (meals, brushing, trims, the vet); Play holds petting, walks, fetch, Photo, the Arcade and, but for a cat, **Wish**; Grow holds a dog's or cat's **Tricks** too; Style holds **Room** and **Shop**. |

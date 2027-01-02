@@ -51,11 +51,16 @@ namespace BAIby.Presentation
             var dog = state.Species == Species.Dog;
             if (whole)
                 walked[petSlot] = (Time.unscaledTime, washed);
+            // (short enough to be read without opening the room's words)
+            var tale = washed ? $"{state.Name} is home from a lovely walk, and squeaky clean!"
+                : dog ? null
+                : whole ? $"{state.Name} explored the whole path and trots home, tail up."
+                : $"{state.Name} had a little walk and trots home, tail up.";
             careSaid = null;
-            CarePet(dog ? PetVerb.Walk : PetVerb.Wand, instead: dog ? null
-                : whole ? $"{state.Name} explored the whole path and trots home, tail up." : $"{state.Name} had a little walk and trots home, tail up.", quiet: whole, more: washed);
+            CarePet(dog ? PetVerb.Walk : PetVerb.Wand, instead: tale, quiet: whole, more: washed);
+            // The bath repeats what was said, with whatever the walk brought besides, and adds its own news.
             if (washed)
-                CarePet(PetVerb.Brush, instead: Joined(careSaid, $"And now {state.Name} is squeaky clean!"), quiet: true);
+                CarePet(PetVerb.Brush, instead: careSaid ?? tale, quiet: true);
         }
 
         // For ten minutes after a whole walk, what it was for needs no asking: the walk, and the bath if there was one.
