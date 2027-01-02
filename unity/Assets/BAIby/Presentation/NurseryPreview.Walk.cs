@@ -19,10 +19,11 @@ namespace BAIby.Presentation
 
         private void BuildWalk() => walkGame = new WalkGame(this, safeArea);
 
-        private static bool CanWalk(PetState state) => state != null && (state.Species == Species.Dog || state.Species == Species.Cat) &&
-            !IsPoorly(state) && state.Care?.Mood != CareMood.Upset;
+        // An upset cat wants no game; a dog is never too upset for its walk, which is what calms it (CareTags.Walk).
+        private static bool CanWalk(PetState state) => state != null && !IsPoorly(state) &&
+            (state.Species == Species.Dog || state.Species == Species.Cat && state.Care?.Mood != CareMood.Upset);
 
-        // A pet that is poorly or upset says so at once, as with every game.
+        // A pet that can't says so at once, as with every game.
         private void StartWalk()
         {
             var companion = FindCompanion(petSlot);
@@ -193,12 +194,8 @@ namespace BAIby.Presentation
                 var head = Box("Walk Head", walk, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-StackWidth / 2, -HeaderTop - HeaderRow), new Vector2(StackWidth / 2, -HeaderTop));
                 score = new PriceTag("Walk Score", head, new Vector2(0, 0.5f), Vector2.zero);
                 var track = Box("Walk Track", head, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(170, -13), new Vector2(-196, 13));
-                var ground = Surface(track, Paper);
-                SoftShapes.Pill(ground);
-                Edge(ground, 2.5f);
                 trackLine = track;
-                progress = Surface(Box("Walk Progress", track, Vector2.zero, Vector2.up, new Vector2(5, 5), new Vector2(5, -5)), Fern);
-                SoftShapes.Pill(progress);
+                progress = Bar("Walk Progress", track, Fern);
                 marker = ArtAt("Walk Marker", track, "Paw", new Vector2(0, 0.5f), Vector2.zero, 52).rectTransform;
                 ArtAt("Walk Home", track, "House", new Vector2(1, 0.5f), new Vector2(6, 2), 54);
                 skip = ActionButton("Walk skip", head, 0, 0, 0, 0, Skip, Paper, Ink);
@@ -672,7 +669,7 @@ namespace BAIby.Presentation
             {
                 var share = Mathf.Clamp01(gone / (float)WalkPlan.Length);
                 var room = trackLine.rect.width - 10;
-                progress.rectTransform.offsetMax = new Vector2(5 + Mathf.Max(16, room * share), -5);
+                progress.fillAmount = share;
                 marker.anchoredPosition = new Vector2(5 + room * share * 0.9f, 3);
                 steeredAt += steered ? Time.unscaledDeltaTime : 0;
                 var teaches = !over && steeredAt < 0.5f && clock > 0.6f;
@@ -703,6 +700,7 @@ namespace BAIby.Presentation
             private void ToTheBath()
             {
                 walk.gameObject.SetActive(false);
+                portrait = game.PictureOf(game.PetPortrait(state));
                 bath.Show(portrait, WalkPlan.MudAfter(splashes), companion.Name);
             }
         }

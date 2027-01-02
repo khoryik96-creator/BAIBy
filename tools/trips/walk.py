@@ -62,14 +62,14 @@ def wash_room():
     wide, high = ROOM
     floor = 690
     tiles = ''.join(line(f'M{x} 0V{floor}', '#C7E8F3', 3) for x in range(0, wide + 1, 75)) + ''.join(line(f'M0 {y}H{wide}', '#C7E8F3', 3) for y in range(40, floor, 75))
-    band = box(0, 260, wide, 34, 0, '#BFE4F2') + ''.join(group(shape('M0 12C-9 4-14-1-14-7c0-8 9-10 14-3 5-7 14-5 14 3 0 6-5 11-14 19Z', '#FFF', 0), x, 276, .8) for x in range(38, wide, 75))
+    band = box(0, 320, wide, 34, 0, '#BFE4F2') + ''.join(group(shape('M0 12C-9 4-14-1-14-7c0-8 9-10 14-3 5-7 14-5 14 3 0 6-5 11-14 19Z', '#FFF', 0), x, 336, .8) for x in range(38, wide, 75))
     shelf = (box(372, 196, 190, 14, 5, WOOD, 4.4) + box(392, 132, 34, 62, 9, PINK, 4) + box(400, 118, 18, 16, 4, '#FFF6E4', 4) + box(442, 146, 40, 48, 9, '#A6DDFB', 4)
              + box(453, 134, 18, 14, 4, '#FFF6E4', 4) + shape('M502 194v-38c0-9 40-9 40 0v38Z', '#FFF6E4', 4) + line('M510 168h24M510 180h24', '#9CCBE0', 4))
     duck = group(shape('M-28 16c-8-22 8-30 20-24-2-22 30-24 28 0 4 2 14 2 18-4 6 24-12 34-32 34-16 0-30 0-34-6Z', '#FFD95A') + circle(6, -12, 3.2, INK) + shape('M18-12l14 2-12 7Z', ORANGE, 3.4), 92, 182, 1)
     shelf2 = box(40, 196, 110, 14, 5, WOOD, 4.4)
     towel = (line('M196 150h130', INK, 9) + line('M196 150h130', '#FFF6E4', 3.6) + shape('M214 152h92v84h-92Z', '#FFB3C1', 4.4) + line('M214 216h92', '#FFF', 6))
     mat = ellipse(300, 905, 230, 52, '#FFF1DC', 4.4) + ellipse(300, 903, 196, 39, '#FFD9E0')
-    return (box(0, 0, wide, floor, 0, '#E3F5FC') + tiles + band + shelf2 + duck + towel + shelf + box(0, floor, wide, high - floor, 0, '#CBE9F0')
+    return (box(0, 0, wide, floor, 0, '#E3F5FC') + tiles + band + group(shelf2 + duck + towel + shelf, 0, 56) + box(0, floor, wide, high - floor, 0, '#CBE9F0')
             + ''.join(line(f'M{x} {floor}l{(x - 300) * .5:.0f} {high - floor}', '#B3DCE7', 3) for x in range(0, wide + 1, 75))
             + ''.join(line(f'M0 {y}H{wide}', '#B3DCE7', 3) for y in (742, 812, 904)) + line(f'M0 {floor}H{wide}', INK, 4) + mat)
 

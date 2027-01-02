@@ -2505,6 +2505,8 @@ namespace BAIby.Character
             }
             if (sideShown > 0)
             {
+                // (its shadow goes along where a walk or a game takes it)
+                ground = Mathf.Lerp(ground, sideShownX, sideShown);
                 SetAlpha(awake, (1 - resting) * (1 - sideShown) * seated);
                 SetAlpha(rest, resting * (1 - sideShown));
             }

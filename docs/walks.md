@@ -8,8 +8,8 @@ About half a minute of walking and as long as it takes of washing. Nothing can b
 
 ## The walk
 
-- **Where:** a dog's **Walk** tile (Care), a cat's **Walk** tile (Play). A pet that is poorly or upset says so at once, as with every
-  game, and **Skip** is the plain walk it was before.
+- **Where:** a dog's **Walk** tile (Care), a cat's **Walk** tile (Play). A pet that is poorly says so at once, and so does
+  an upset cat; a dog is never too upset, as its walk is what calms it. **Skip** is the plain walk it was before.
 - **Steering:** the pet trots by itself, and goes where the finger is: nearer or further away on the path, and a little ahead or back.
   "Slide to steer!" shows until somebody does.
 - **On the path** (`WalkPlan`, another way round every time):

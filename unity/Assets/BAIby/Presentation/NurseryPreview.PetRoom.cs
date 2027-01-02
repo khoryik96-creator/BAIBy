@@ -71,8 +71,8 @@ namespace BAIby.Presentation
                     all.Add(tile);
             }
 
-            all.AddRange(new[] { petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
-                petNextDay, petClothesButton, petDecorButton, petPresentsButton, petShopButton, petWalkButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
+            all.AddRange(new[] { petWalkButton, petPhotoButton, petTrimButton, petHealthButton, petGrowthButton, petRoutineButton, petUpgradesButton,
+                petNextDay, petClothesButton, petDecorButton, petPresentsButton, petShopButton, petArcadeButton, petTricksButton, petWishButton, petTripButton });
             var isOut = view == HouseholdView.PetRoom && PetIsOut(petSlot);
             LayoutRoomSheet((RectTransform)petCare.transform, petHead, petTitle, petStatus, petVerbArea, petTabBar,
                 isOut ? EmptyRoomTiles(all) : TabTiles(all, petHealthButton), isOut ? FindCompanion(petSlot).Name + " is out" : null);

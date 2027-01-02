@@ -370,11 +370,13 @@ namespace BAIby.Presentation
                     petStage.Show(ShownPet(certified.Appearance), household.PetCatalog, certified.Stage, false, FurOf(petSlot));
             }
             // Portraits are let go only in a room that shows none of its own: every page has some, a sheet may stand over one
-            // that does (an offer over the shelf it came from), a pet's journal and its Clothes sheet are full of them, and a
+            // that does (an offer over the shelf it came from), a pet's journal and its Clothes sheet are full of them, a walk meets
+            // friends and ends in the tub, and a
             // bag about to be opened has its own ready. The faces on the switch button and the road stay even then, and so does a
             // friend that is visiting. The babies' pictures go by the same rule; their journal is full of them too.
             if ((view == HouseholdView.Nursery ||
-                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag) &&
+                view == HouseholdView.PetRoom && petPanel != PetPanel.Journal && petPanel != PetPanel.Clothes && petPanel != PetPanel.Bag &&
+                petPanel != PetPanel.Walk) &&
                 !HeartsCardShown && !MeetCardShown && !CrownMomentShown)
                 petStage.ReleasePortraits(switchFace.sprite, road?.WalkerFace, visit.Sprite);
             if (view == HouseholdView.Nursery && activePanel != NurseryPanel.Journal ||

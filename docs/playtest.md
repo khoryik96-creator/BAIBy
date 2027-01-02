@@ -734,7 +734,7 @@ The rules are in [walks.md](walks.md).
 | **Wash {Name}**, and rub over the mud | The spots get smaller and go, foam stays. "Now rinse the foam away.": the shower takes it. "Squeaky clean!", sparkles, and back in the room, whose words tell of both. |
 | **Skip**, or the phone's Back key on the way | Skip: the walk plays in the room as before. Back: nothing happened. |
 | A pet with a hat or a crown | It stays on all the way; in the tub there is none. |
-| A poorly or upset pet | No walk: the room says why. |
+| A poorly pet, or an upset cat | No walk: the room says why. An upset dog goes, and is calmer for it. |
 
 ## Better food, crowns and crown coins
 
