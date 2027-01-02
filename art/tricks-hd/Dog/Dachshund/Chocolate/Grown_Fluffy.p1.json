@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "file": "Dog/Dachshund/Chocolate/Grown_Fluffy.p1.png",
+  "width": 742,
+  "height": 268,
+  "frames": [
+    {
+      "atlas": "Tricks",
+      "frame": 10,
+      "part": 0,
+      "x": 218,
+      "y": 2,
+      "w": 262,
+      "h": 243,
+      "offsetX": 188,
+      "offsetY": 183
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 13,
+      "part": 0,
+      "x": 484,
+      "y": 2,
+      "w": 256,
+      "h": 260,
+      "offsetX": 212,
+      "offsetY": 166
+    },
+    {
+      "atlas": "Tricks",
+      "frame": 14,
+      "part": 0,
+      "x": 2,
+      "y": 2,
+      "w": 212,
+      "h": 264,
+      "offsetX": 234,
+      "offsetY": 162
+    }
+  ]
+}
