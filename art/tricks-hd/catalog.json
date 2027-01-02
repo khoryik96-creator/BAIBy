@@ -13,13 +13,13 @@
   "entries": [
     {
       "species": "Cat",
-      "id": "Persian/White",
-      "stage": "Young",
-      "fur": "Neat",
+      "id": "BritishShorthair/Silver",
+      "stage": "Grown",
+      "fur": "Fluffy",
       "reviewStatus": "illustrated",
-      "seatedRgbaSha256": "d520a4f368f513f7d8c54e12c705de976810e4c15bf9a282b23a14fe0322e3bf",
-      "file": "Cat/Persian/White/Neat/Young.p0.png",
-      "sha256": "5f21bcad3d87b415774ebd1505a62ee3237ec31fe5309f819148f03f5d16f437",
+      "seatedRgbaSha256": "098424eacc42b06d65bea93e019a63f65cf8cce08f199c585faed9d317fde61a",
+      "file": "Cat/BritishShorthair/Silver/Fluffy/Grown.p0.png",
+      "sha256": "3fe808941ee2f976ec4a338349276a1e8505c9e404f34ca3ccaed3fe7342ede5",
       "atlasPages": {
         "Tricks": [
           0,
@@ -28,69 +28,69 @@
       },
       "pages": [
         {
-          "file": "Cat/Persian/White/Neat/Young.p0.png",
-          "map": "Cat/Persian/White/Neat/Young.p0.json",
-          "width": 1332,
-          "height": 1539,
-          "sha256": "5f21bcad3d87b415774ebd1505a62ee3237ec31fe5309f819148f03f5d16f437",
-          "mapSha256": "67645995d7d9d6896737f02436168540d9e72028004d7637837d1eaeb2c76bc5"
+          "file": "Cat/BritishShorthair/Silver/Fluffy/Grown.p0.png",
+          "map": "Cat/BritishShorthair/Silver/Fluffy/Grown.p0.json",
+          "width": 1752,
+          "height": 2047,
+          "sha256": "3fe808941ee2f976ec4a338349276a1e8505c9e404f34ca3ccaed3fe7342ede5",
+          "mapSha256": "508c38ae7c5a59e2621fbf66a2c0d522da4aae66326583014a068c230b3695f4"
         },
         {
-          "file": "Cat/Persian/White/Neat/Young.p1.png",
-          "map": "Cat/Persian/White/Neat/Young.p1.json",
-          "width": 1499,
-          "height": 1559,
-          "sha256": "2d7b9a1f637394123b59eb4f59cecaac882a870e8d57442e15fd8c3c9702469a",
-          "mapSha256": "e72b6cdcd85f7f9f1809a0446dd516706585a0c8cfcd7951710198542657f09f"
+          "file": "Cat/BritishShorthair/Silver/Fluffy/Grown.p1.png",
+          "map": "Cat/BritishShorthair/Silver/Fluffy/Grown.p1.json",
+          "width": 1800,
+          "height": 1178,
+          "sha256": "1555fb6cc76bf741750f3fdb5f0278aa130d0c5d10b9c499ec63fedb788bfad0",
+          "mapSha256": "780f1adcffcfdb1afa7bbc2574b9edc0ddd76d1fe2be878b06a3dc84321f1817"
         }
       ],
-      "decodedBytes": 17547556,
+      "decodedBytes": 22826976,
       "frameCount": 43,
       "frameRgbaSha256": {
         "Tricks": [
-          "d520a4f368f513f7d8c54e12c705de976810e4c15bf9a282b23a14fe0322e3bf",
-          "7ab820ccaf8075193873214c1849817a59e7d529a1f46dbf6e05278b7184d36e",
-          "d8fd358c0274f895d20423e37275952aff6cfdc61b888b288d9d3c07bb1c437f",
-          "703cfb9a52ef222b792faf61c3401e67f5f2ad39908a08550945d98abc943ccf",
-          "4f763aedadaa0e05fa39b2308ff44a92c43505266cc885ec5e4143400e552528",
-          "2a201c4ccf283d236a63d65fbd4c12eae0bb4b748da50a3ce4c9fdbe574d09cc",
-          "9709984d15921f95ee33e07328f3aa951853eb6aab3c8275497de982a5c29c6a",
-          "7c0e719c0de792ea0c5c82c1cc96ac4605721ac60facb51cfd29f9f17e54c6c3",
-          "5d936d7cf736a3aae7aa6adbc09182303a05be0283a5407f811df0e4606caf6c",
-          "b09529aed62a535479ad88d6ddf32613cc58bc3dd83556a891ce04451568fd84",
-          "c8abfefd0af5eaf3577134933d941844e2dba8d76e7a70f9bb036b4852390eac",
-          "eee3f7b462ca7ef3f217e2e288b97aa3ac8ed896357e520c94778a62ccb1d3c2",
-          "cabffd3959cdb9f5a2855bfd0c9b6890e06675a475ab8db36292bbb8617d660b",
-          "9d2041c630dea7dc10c8170fa9fc567ff1cc1182c5102d86e46c9e059ea38878",
-          "3d9690d43983e8e0088995ca0195bc562eb83702e41778640c42d3e3790792d3",
-          "03b2a6820d45ae607cb114fdd4cb457ddc02ea1bd8f26cf33c5587e2947449a6",
-          "b611e5643acc91a612f0d797f9db5cb6ad87701a8fb27b0f2ff1748a8bd7babf",
-          "75509ba72e03c0c350588f3c3b4bd01593b7304c1ea04344c3956107eaa84ca0",
-          "cb6cbaae589ab14e19cf44ebbad21c1181a0cf8e3213e4909fe67c84b878a344",
-          "ee9f96aa4edae3d5693544cad08a67b0e84c78a293e1bd22bc25bf5d21a36f30",
-          "af742d6787cea646d76da5ff7a65a92a6e5204f1e3213c6cd2220e2847a1a53a",
-          "1cfabc178b78b5ee0f8e89bd80cb7c0b044e6d2bca16e6bb8e6002bbdc1f3d31",
-          "1d2c857d96eca718716093acd3f4d858a7177ee0f747d7ede554c6536529ab34",
-          "deebc46772af99cc28731de1e069e20761a3051a28aae7d7a1b6cf37bebacdcb",
-          "40c43288a715751bd2cbc850126a1d64239763afe95694362b17a93f5009f932",
-          "c9efd9749a882f090089f7e1f57d751d35325edf5ac68042d13f6ba5be9ceb54",
-          "e71a3f4a0d2d0717dae625b1656940153a3645cb4bfd25d26c40fda935016e0e",
-          "892dc7a9e6ae8ff4b4bb904090b61e74809682324e4949cb123bcf97e3d78bb9",
-          "2ecf1d8813864f6967e55d958551e5fd5037ef1f88d96920e0c2ccc13d143a23",
-          "7d2eb45cbcec969ef20098a559a81052ffe3917eb7610c3716c8f0b5bab380db",
-          "c1de708f00512176dc2d5d980d0ea95c4ed865b3c2f87cc711631739d0f0256e",
-          "c0bc2d173d40f80d12406d25b387aa67207f991d22c0c93a5ff3dee7576ef062",
-          "6795067f20c51d9244e68bd308708f89db077ee3d1dfe431910ffde99b2bfa1c",
-          "9d6e77f0e5e6ecda983695035578d12f5000d8991140f6abaff307203c29b5b3",
-          "36782ddf01fd90ab232ca52df5091eb67562358684088b0c2894e46c35190a5a",
-          "3544aba0507c14673197ec0a76bc29901f61c1543cf218bdeb16a6b8448b8225",
-          "d557ab75d86daebb59f2aed1a656dcf1dc4d2d374b86db49538d4e084c461893",
-          "4b91cff8b7a48068404122e323cf0b3a02d98b9dbe5d1ef0d74e62647d69fe4e",
-          "45613d75a54e2cca88d9fc1852b47418b11f0185d4b85e6007f8d4cb30e748fd",
-          "544478ee31f16e95284379a6616ff102913c16f2768fae19a7e0babecedca77d",
-          "b921d2a630a4bddd994034b6ff81ccbe079b60da7edc1e7dd8906459bc2d5b37",
-          "1d7d17eb3cf46c4aa2eea8bfc013816261ca987d15f2df9555f0fe79b5fc5875",
-          "ee0943197bb8fb2ff09e5ee262144aa0b9d8e15221e0f9d6caad67ce662518fa"
+          "098424eacc42b06d65bea93e019a63f65cf8cce08f199c585faed9d317fde61a",
+          "c2996fd736e48c493618c52164718322db8cdeabb21d7e894a24060c34ae3ad9",
+          "253e76755770e465d472afc8350829016a5260977711b9d1c2a164bf0c03b44b",
+          "8c5d9283a2ba6ff57c7621d4c4bf356b960a0da4e62f849fb786d221e5346102",
+          "9e71c9b7d1a68b60a4016aa870b9bee61b06e0e4c845dbc4fd2c09ed3d1ad836",
+          "100a40dbf7cf8f3583496a61bbf0ad4a1df0a03f4fadc7a912425b88496de3c1",
+          "b33ceaa87f20dc63644a6df2eb1ed70dddc533d8b08fbe28d58298e740f530d6",
+          "7f78b4c03f583fe13e6f12f607f42f00b6d8705b638cb59e6026cf56c0738af6",
+          "d35aeaa306d9f6d3ba678e85714bd9cfea116e9c6cc4c64b8a658d63babc5e34",
+          "849c5dd5e96326bbaed5e30d9974aa755bf50211f8e9c5dfabde04544e77e6f2",
+          "16f2cf82615917c0e1d55f574cdb110752ea617954d8a969f9c32cdad0c84e07",
+          "99005249469243c473af4c8df52656cf236a4356b3e7078315b75721e538068f",
+          "1e3b372a4dbc68141a7869f442db2c6d76e1c86c30eba830483a65c8e729df4d",
+          "2d603ca481191fa92f00de8fe4ebaebfdd95d3b40adefb62802c7d038f0cae2c",
+          "30ac6776558516132832aeb418c092bd1d200d9eb0114c88b937a1a787d093f9",
+          "904b3a5ba105a347226ea1e4a7cad5748d992da99b7927d566102205d42aafb2",
+          "bb413fec510109a7b034a475d32b3f10864c383b07b78eb1b78f363abe77d0fa",
+          "59bb659d4c3060435a3d2cfc294ebfceb290ac0896c24b25af519f4e82f8873b",
+          "394d6fcf896c3d570083bb37c95482eb221561d254e9ae2ba289e259fcf67f53",
+          "c3a27043a53f3b5014b4c9367cf47564476230de5cab9d504139f538e57be278",
+          "dcb8bddd8eddb636ccfc6dc29079d1f11d4290898183553fd274222bda45ba07",
+          "fd110138ec06c711779ba605da8015cda3951d099446d83a36ca4f10225e3b31",
+          "3d7cbe582e67dfcfa793ba747fcc935e9ad1e23f97e1ca8e73ff32e1c05e8af3",
+          "b2b8662883bfef18f359d35b934db723c5fad86928f0d6257116333b41d4a8f6",
+          "ef76f036cd1581854fc5c332839f67fd784a6b5dc6c98ecaa3116dfe85ffe319",
+          "6d25621284b738936f17ff116c90982f86e4a0a6b26ccdfbbd9d202017611f1a",
+          "75445a2f2d4485a650127b5b65805e58ece83194881516b776d2b0e2733cb827",
+          "a1f8e34aaecb0fc4c538b098e10371ec5bb1db52251ba9b2cd9e399916e6d1e4",
+          "eacd631427f42d6e4b3f787b373028b33e9009210f239eb0180aa1bb62a7e5a1",
+          "85e7923bff35e8ae3bcef25be1130a1753e19a01621d72296963541b8d7d9494",
+          "169093aa490b256856f41a9f330c16834aed3625b094ce381b42a53f8b6065d6",
+          "31d8ab86a7af23ed945de55894c85d25f8688071484039b68938b67682cffd76",
+          "2974308c78362aaf20f7118431c7c6803bf2842a4a73625706a0659e80069b03",
+          "7fb590e901be6e48396e59de22270ce2936c893a1a6d33a14ad687ec5b5194a4",
+          "02d5a6fcea7a4e69d84e0208e13ad227b890c209086bd9789092a405b3d28aed",
+          "2c96dcb7e613764c2e835f12e82a24b3883f5f7b9d9c7a0c2fcf4ead0d595689",
+          "2027ade71ac6f8a6c25fb25fe7917a2fffb294681da4cade94a6dbc742a84cec",
+          "b95931cfabe5d53739e1c008456fa1dc32681c27efecdfee4e3540f3b3e93971",
+          "6eca3b28c001f7d9c435bbb012a4dfb185262ee9f40efebc1e4c8b4a25aa1177",
+          "d8a22b20052c51e90b6215beb494bea78c40a2739a1aef3b47df11739780f932",
+          "ab0ef333bf2f5a91b66b0bfa713dabc487f993c96da8d399a2f7e93ce3bf79b3",
+          "74c455eb3e28dc2b27bfb2ee558b73e8cc73fcdbccacb077609fb384a5c89f6d",
+          "41438b5654b4077e58c97cfbfa4ca214ae1726a09c7665badc13d8ed63276339"
         ]
       },
       "tricks": {
@@ -934,6 +934,487 @@
           ]
         ],
         "DogPeekaboo": [
+          [
+            0,
+            0.17
+          ],
+          [
+            28,
+            0.08
+          ],
+          [
+            29,
+            0.08
+          ],
+          [
+            30,
+            0.08
+          ],
+          [
+            31,
+            0.42
+          ],
+          [
+            32,
+            0.14
+          ],
+          [
+            33,
+            0.3
+          ],
+          [
+            32,
+            0.07
+          ],
+          [
+            30,
+            0.08
+          ],
+          [
+            31,
+            0.47
+          ],
+          [
+            32,
+            0.08
+          ],
+          [
+            33,
+            0.35
+          ],
+          [
+            32,
+            0.07
+          ],
+          [
+            30,
+            0.07
+          ],
+          [
+            29,
+            0.07
+          ],
+          [
+            28,
+            0.08
+          ],
+          [
+            0,
+            0.22
+          ]
+        ]
+      }
+    },
+    {
+      "species": "Cat",
+      "id": "Persian/White",
+      "stage": "Young",
+      "fur": "Neat",
+      "reviewStatus": "illustrated",
+      "seatedRgbaSha256": "d520a4f368f513f7d8c54e12c705de976810e4c15bf9a282b23a14fe0322e3bf",
+      "file": "Cat/Persian/White/Neat/Young.p0.png",
+      "sha256": "5f21bcad3d87b415774ebd1505a62ee3237ec31fe5309f819148f03f5d16f437",
+      "atlasPages": {
+        "Tricks": [
+          0,
+          1
+        ]
+      },
+      "pages": [
+        {
+          "file": "Cat/Persian/White/Neat/Young.p0.png",
+          "map": "Cat/Persian/White/Neat/Young.p0.json",
+          "width": 1332,
+          "height": 1539,
+          "sha256": "5f21bcad3d87b415774ebd1505a62ee3237ec31fe5309f819148f03f5d16f437",
+          "mapSha256": "67645995d7d9d6896737f02436168540d9e72028004d7637837d1eaeb2c76bc5"
+        },
+        {
+          "file": "Cat/Persian/White/Neat/Young.p1.png",
+          "map": "Cat/Persian/White/Neat/Young.p1.json",
+          "width": 1499,
+          "height": 1559,
+          "sha256": "2d7b9a1f637394123b59eb4f59cecaac882a870e8d57442e15fd8c3c9702469a",
+          "mapSha256": "e72b6cdcd85f7f9f1809a0446dd516706585a0c8cfcd7951710198542657f09f"
+        }
+      ],
+      "decodedBytes": 17547556,
+      "frameCount": 43,
+      "frameRgbaSha256": {
+        "Tricks": [
+          "d520a4f368f513f7d8c54e12c705de976810e4c15bf9a282b23a14fe0322e3bf",
+          "7ab820ccaf8075193873214c1849817a59e7d529a1f46dbf6e05278b7184d36e",
+          "d8fd358c0274f895d20423e37275952aff6cfdc61b888b288d9d3c07bb1c437f",
+          "703cfb9a52ef222b792faf61c3401e67f5f2ad39908a08550945d98abc943ccf",
+          "4f763aedadaa0e05fa39b2308ff44a92c43505266cc885ec5e4143400e552528",
+          "2a201c4ccf283d236a63d65fbd4c12eae0bb4b748da50a3ce4c9fdbe574d09cc",
+          "9709984d15921f95ee33e07328f3aa951853eb6aab3c8275497de982a5c29c6a",
+          "7c0e719c0de792ea0c5c82c1cc96ac4605721ac60facb51cfd29f9f17e54c6c3",
+          "5d936d7cf736a3aae7aa6adbc09182303a05be0283a5407f811df0e4606caf6c",
+          "b09529aed62a535479ad88d6ddf32613cc58bc3dd83556a891ce04451568fd84",
+          "c8abfefd0af5eaf3577134933d941844e2dba8d76e7a70f9bb036b4852390eac",
+          "eee3f7b462ca7ef3f217e2e288b97aa3ac8ed896357e520c94778a62ccb1d3c2",
+          "cabffd3959cdb9f5a2855bfd0c9b6890e06675a475ab8db36292bbb8617d660b",
+          "9d2041c630dea7dc10c8170fa9fc567ff1cc1182c5102d86e46c9e059ea38878",
+          "3d9690d43983e8e0088995ca0195bc562eb83702e41778640c42d3e3790792d3",
+          "03b2a6820d45ae607cb114fdd4cb457ddc02ea1bd8f26cf33c5587e2947449a6",
+          "b611e5643acc91a612f0d797f9db5cb6ad87701a8fb27b0f2ff1748a8bd7babf",
+          "75509ba72e03c0c350588f3c3b4bd01593b7304c1ea04344c3956107eaa84ca0",
+          "cb6cbaae589ab14e19cf44ebbad21c1181a0cf8e3213e4909fe67c84b878a344",
+          "ee9f96aa4edae3d5693544cad08a67b0e84c78a293e1bd22bc25bf5d21a36f30",
+          "af742d6787cea646d76da5ff7a65a92a6e5204f1e3213c6cd2220e2847a1a53a",
+          "1cfabc178b78b5ee0f8e89bd80cb7c0b044e6d2bca16e6bb8e6002bbdc1f3d31",
+          "1d2c857d96eca718716093acd3f4d858a7177ee0f747d7ede554c6536529ab34",
+          "deebc46772af99cc28731de1e069e20761a3051a28aae7d7a1b6cf37bebacdcb",
+          "40c43288a715751bd2cbc850126a1d64239763afe95694362b17a93f5009f932",
+          "c9efd9749a882f090089f7e1f57d751d35325edf5ac68042d13f6ba5be9ceb54",
+          "e71a3f4a0d2d0717dae625b1656940153a3645cb4bfd25d26c40fda935016e0e",
+          "892dc7a9e6ae8ff4b4bb904090b61e74809682324e4949cb123bcf97e3d78bb9",
+          "2ecf1d8813864f6967e55d958551e5fd5037ef1f88d96920e0c2ccc13d143a23",
+          "7d2eb45cbcec969ef20098a559a81052ffe3917eb7610c3716c8f0b5bab380db",
+          "c1de708f00512176dc2d5d980d0ea95c4ed865b3c2f87cc711631739d0f0256e",
+          "c0bc2d173d40f80d12406d25b387aa67207f991d22c0c93a5ff3dee7576ef062",
+          "6795067f20c51d9244e68bd308708f89db077ee3d1dfe431910ffde99b2bfa1c",
+          "9d6e77f0e5e6ecda983695035578d12f5000d8991140f6abaff307203c29b5b3",
+          "36782ddf01fd90ab232ca52df5091eb67562358684088b0c2894e46c35190a5a",
+          "3544aba0507c14673197ec0a76bc29901f61c1543cf218bdeb16a6b8448b8225",
+          "d557ab75d86daebb59f2aed1a656dcf1dc4d2d374b86db49538d4e084c461893",
+          "4b91cff8b7a48068404122e323cf0b3a02d98b9dbe5d1ef0d74e62647d69fe4e",
+          "45613d75a54e2cca88d9fc1852b47418b11f0185d4b85e6007f8d4cb30e748fd",
+          "544478ee31f16e95284379a6616ff102913c16f2768fae19a7e0babecedca77d",
+          "b921d2a630a4bddd994034b6ff81ccbe079b60da7edc1e7dd8906459bc2d5b37",
+          "1d7d17eb3cf46c4aa2eea8bfc013816261ca987d15f2df9555f0fe79b5fc5875",
+          "ee0943197bb8fb2ff09e5ee262144aa0b9d8e15221e0f9d6caad67ce662518fa"
+        ]
+      },
+      "tricks": {
+        "CatPlayDead": [
+          [
+            0,
+            0.18
+          ],
+          [
+            1,
+            0.34
+          ],
+          [
+            2,
+            0.31
+          ],
+          [
+            3,
+            0.21
+          ],
+          [
+            4,
+            0.15
+          ],
+          [
+            5,
+            0.24
+          ],
+          [
+            6,
+            0.84
+          ],
+          [
+            5,
+            0.18
+          ],
+          [
+            7,
+            0.48
+          ],
+          [
+            5,
+            0.16
+          ],
+          [
+            4,
+            0.13
+          ],
+          [
+            8,
+            0.19
+          ],
+          [
+            9,
+            0.19
+          ],
+          [
+            0,
+            0.24
+          ]
+        ],
+        "CatSpin": [
+          [
+            0,
+            0.24
+          ],
+          [
+            10,
+            0.23
+          ],
+          [
+            11,
+            0.1
+          ],
+          [
+            12,
+            0.08
+          ],
+          [
+            13,
+            0.07
+          ],
+          [
+            14,
+            0.06
+          ],
+          [
+            15,
+            0.06
+          ],
+          [
+            16,
+            0.07
+          ],
+          [
+            17,
+            0.08
+          ],
+          [
+            18,
+            0.47
+          ],
+          [
+            10,
+            0.1
+          ],
+          [
+            0,
+            0.45
+          ]
+        ],
+        "CatHighFive": [
+          [
+            0,
+            0.18
+          ],
+          [
+            19,
+            0.08
+          ],
+          [
+            20,
+            0.08
+          ],
+          [
+            21,
+            0.07
+          ],
+          [
+            22,
+            0.07
+          ],
+          [
+            23,
+            0.53
+          ],
+          [
+            24,
+            0.14
+          ],
+          [
+            23,
+            0.34
+          ],
+          [
+            22,
+            0.07
+          ],
+          [
+            21,
+            0.07
+          ],
+          [
+            20,
+            0.07
+          ],
+          [
+            19,
+            0.08
+          ],
+          [
+            0,
+            0.27
+          ]
+        ],
+        "CatWave": [
+          [
+            0,
+            0.18
+          ],
+          [
+            19,
+            0.08
+          ],
+          [
+            20,
+            0.07
+          ],
+          [
+            21,
+            0.07
+          ],
+          [
+            22,
+            0.08
+          ],
+          [
+            25,
+            0.13
+          ],
+          [
+            26,
+            0.07
+          ],
+          [
+            27,
+            0.14
+          ],
+          [
+            26,
+            0.07
+          ],
+          [
+            25,
+            0.12
+          ],
+          [
+            26,
+            0.07
+          ],
+          [
+            27,
+            0.12
+          ],
+          [
+            26,
+            0.07
+          ],
+          [
+            25,
+            0.12
+          ],
+          [
+            26,
+            0.07
+          ],
+          [
+            27,
+            0.15
+          ],
+          [
+            26,
+            0.07
+          ],
+          [
+            25,
+            0.1
+          ],
+          [
+            22,
+            0.07
+          ],
+          [
+            21,
+            0.07
+          ],
+          [
+            20,
+            0.07
+          ],
+          [
+            19,
+            0.08
+          ],
+          [
+            0,
+            0.23
+          ]
+        ],
+        "CatSitPretty": [
+          [
+            0,
+            0.2
+          ],
+          [
+            34,
+            0.08
+          ],
+          [
+            35,
+            0.07
+          ],
+          [
+            36,
+            0.07
+          ],
+          [
+            37,
+            0.08
+          ],
+          [
+            38,
+            0.19
+          ],
+          [
+            40,
+            0.15
+          ],
+          [
+            38,
+            0.08
+          ],
+          [
+            41,
+            0.15
+          ],
+          [
+            38,
+            0.13
+          ],
+          [
+            39,
+            0.49
+          ],
+          [
+            38,
+            0.12
+          ],
+          [
+            37,
+            0.08
+          ],
+          [
+            36,
+            0.08
+          ],
+          [
+            35,
+            0.07
+          ],
+          [
+            42,
+            0.1
+          ],
+          [
+            0,
+            0.24
+          ]
+        ],
+        "CatPeekaboo": [
           [
             0,
             0.17

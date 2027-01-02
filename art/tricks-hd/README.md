@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Silver British Shorthair (Grown Fluffy)](SilverBritishShorthairGrownFluffy.png) · Animated PNG, all six tricks
+
+![Silver British Shorthair (Grown Fluffy) performing all six tricks](SilverBritishShorthairGrownFluffy.png)
+
 [Black Husky (Grown Fluffy)](BlackHuskyGrownFluffy.png) · Animated PNG, all six tricks
 
 ![Black Husky (Grown Fluffy) performing all six tricks](BlackHuskyGrownFluffy.png)
@@ -654,10 +658,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 347 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 348 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Silver British Shorthair (Grown Fluffy) | BritishShorthair/Silver | 21.8 MiB |
 | Black Husky (Grown Fluffy) | Husky/Black | 22.3 MiB |
 | Black Husky Puppy (Fluffy) | Husky/Black | 14.9 MiB |
 | White Persian Kitten (Neat) | Persian/White | 16.7 MiB |
