@@ -102,9 +102,10 @@ namespace BAIby.Tests
             Tap(view.gameObject, "Care style Gentle");
             Assert.That(PlayerPrefs.GetString(saveKey), Is.Not.EqualTo(saveBeforeStyleChoice));
             Tap(view.gameObject, "Care style Standard");
+            Tap(view.gameObject, "Routine Away Line");
             Tap(view.gameObject, "Away 1 day");
             Assert.That(Child<Button>(view.gameObject, "End away").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Child<Text>(view.gameObject, "Routine Summary").text, Does.Contain("while you're away"));
+            Assert.That(Child<Button>(view.gameObject, "Routine Away Line").GetComponentInChildren<Text>().text, Does.StartWith("Away until"));
             Assert.That(Child<Text>(view.gameObject, "Routine Chip State 4").text, Is.EqualTo("Away"), "play is away");
             Tap(view.gameObject, "End away");
             Assert.That(Child<Button>(view.gameObject, "Away 1 day").gameObject.activeInHierarchy, Is.True);
@@ -1284,7 +1285,6 @@ namespace BAIby.Tests
 
             Assert.That(string.Join(" | ", bubbles), Does.Contain("Fetch!"), "the first fetch is celebrated");
             Tap(view.gameObject, "Pet growth");
-            Assert.That(Child<Text>(view.gameObject, "Growth Chip 0 Label").text, Does.EndWith("Sit"), "Growth lists the tricks");
             Tap(view.gameObject, "Journal");
             var titles = Enumerable.Range(1, 4).Select(row => JournalRow(view.gameObject, row)).ToList();
             if (Child<Button>(view.gameObject, "Older journal page").interactable)

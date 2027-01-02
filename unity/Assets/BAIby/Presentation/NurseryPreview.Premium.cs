@@ -25,7 +25,7 @@ namespace BAIby.Presentation
 
         private void BuildPremiumPanel() =>
             premiumPanel = new PremiumPanel(new Page("Premium Panel", pageLayer, "Premium Feedback", PremiumPanel.HeaderHeight), ClosePremium,
-                ShowOffer, RestorePremium, ShopPortrait, PriceWords, OfferTag, PriceNote);
+                ShowOffer, () => household?.HasBabyThings == true, ShopPortrait, PriceWords, OfferTag, PriceNote);
 
         private Till TillFor(PremiumOffer offer)
         {
@@ -272,25 +272,6 @@ namespace BAIby.Presentation
         {
             var title = PremiumCatalog.IncludedIn(owned, offer, catalog)?.Title ?? "earlier purchase";
             return title.StartsWith("The ", StringComparison.Ordinal) ? title.Substring(4) : title;
-        }
-
-        private void RestorePremium()
-        {
-            premiumPanel.Feedback.text = "Checking…";
-            try
-            {
-                storeFront.RestorePurchases(outcome =>
-                {
-                    premiumPanel.Feedback.text = outcome == RestoreOutcome.Restored ? "Your purchases are restored."
-                        : outcome == RestoreOutcome.Unavailable ? "The store couldn't be reached. Nothing you own has changed."
-                        : "Your purchases are up to date.";
-                    premiumPanel.Refresh(Owned);
-                });
-            }
-            catch (Exception error)
-            {
-                ReportFailure(error, "The store couldn't be reached. Nothing you own has changed.");
-            }
         }
 
         // A breed's portrait for a card: its first coat, awake and young, with optional wear.

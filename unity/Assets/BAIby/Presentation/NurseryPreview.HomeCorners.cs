@@ -8,19 +8,21 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // What else there is at home, in one row under the family (docs/interface-style.md, Home): the Big House, the heart jar,
-    // the garden gate, the Ribbon Show and the family page. Each is a picture, its name and one short word about it; it turns yellow, with a
-    // dot, only while something waits there, and a tap goes straight to that.
+    // the garden gate, the Ribbon Show and the family page. Each is a picture and its name, with no box round it. Only while something
+    // waits there it lies on yellow, with a dot and a word about it, and a tap goes straight to that.
     public sealed partial class NurseryPreview
     {
         private sealed class HomeCorners
         {
-            public const float Height = 182;
+            public const float Height = 172;
             private const float Between = 12;
 
             private sealed class Corner
             {
                 public Button Button;
+                public Image Ground;
                 public Image Art;
+                public Text Name;
                 public Text Word;
                 public GameObject Dot;
                 public bool Calls;
@@ -46,19 +48,23 @@ namespace BAIby.Presentation
 
             private Corner Make(string name, string art, Action tap)
             {
-                var button = ActionButton("Corner " + name, root, 0, 1, 0, 0, tap, Paper, Ink);
-                SoftShapes.Radius(button.image, Px(20));
+                var button = ActionButton("Corner " + name, root, 0, 1, 0, 0, tap, Color.clear, Ink);
+                button.gameObject.AddComponent<PressBounce>();
+                var ground = Surface(Box("Ground", button.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-54, -112), new Vector2(54, -4)), Honey);
+                SoftShapes.Disc(ground);
+                Edge(ground);
+                ground.transform.SetAsFirstSibling();
                 var title = button.GetComponentInChildren<Text>();
                 title.text = name;
                 FitText(title, 21, 29);
-                PlaceFromTop(title.rectTransform, 0, 1, 100, 138, 6, 6);
-                var word = Label("Word", button.transform, "", 24, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(word, 18, 24);
-                PlaceFromTop(word.rectTransform, 0, 1, 136, 170, 6, 6);
+                PlaceFromTop(title.rectTransform, 0, 1, 114, 152, 2, 2);
+                var word = Label("Word", button.transform, "", 29, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(word, 21, 29);
+                PlaceFromTop(word.rectTransform, 0, 1, 114, 152, 2, 2);
                 return new Corner
                 {
-                    Button = button, Word = word, Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 1), new Vector2(0, -56), 88),
-                    Dot = Dot("Dot", button.transform).gameObject
+                    Button = button, Ground = ground, Name = title, Word = word, Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 1), new Vector2(0, -58), 84),
+                    Dot = Dot("Dot", ground.transform).gameObject
                 };
             }
 
@@ -106,8 +112,9 @@ namespace BAIby.Presentation
                 corner.Calls = open && calls;
                 SetArt(corner.Art, art);
                 corner.Word.text = word;
-                corner.Word.color = calls ? Ink : Secondary;
-                corner.Button.image.color = calls ? Honey : Paper;
+                corner.Word.gameObject.SetActive(calls);
+                corner.Name.enabled = !calls;
+                corner.Ground.color = WithAlpha(Honey, calls ? 1 : 0);
                 corner.Dot.SetActive(calls);
             }
 

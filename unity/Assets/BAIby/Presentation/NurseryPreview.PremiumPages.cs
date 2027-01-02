@@ -20,17 +20,10 @@ namespace BAIby.Presentation
             public const float HeaderHeight = PageHead.Bottom + TabsHeight + 22;
             private const float CardGap = 26;
 
+            // Three shelves. What is for rabbits, hamsters and fish is one card each, which opens a shelf of its own.
             private static readonly (string Name, string Label, string Icon)[] Shelves =
             {
-                ("Helpers Shelf Tab", "Helpers", "Robot"), ("Pets Shelf Tab", "Pets", "Paw"), ("Looks Shelf Tab", "Looks", "Style"),
-                ("Rooms Shelf Tab", "Rooms", "Home"), ("Bundles Shelf Tab", "Bundles", "Gift")
-            };
-
-            // What the things on a shelf have in common, over its cards; on Pets it comes after the choice of species.
-            private static readonly string[] Notes =
-            {
-                "Monthly plans. Stop any time in the app store.", "Buy once, keep for good.", "Buy once, keep for good.",
-                "Buy once, keep for good.", "A few things together."
+                ("Pets Shelf Tab", "Pets", "Paw"), ("Helpers Shelf Tab", "Helpers", "Robot"), ("Rooms Shelf Tab", "Home", "Home")
             };
 
             private readonly Page page;
@@ -42,16 +35,17 @@ namespace BAIby.Presentation
             private readonly Func<PremiumOffer, string> priceOf, tagOf;
             private readonly Func<string> priceNote;
             private readonly List<OfferCard> cards = new List<OfferCard>();
-            private readonly ListRow restore;
             private readonly Text prices;
-            private Segments kinds;
+            private readonly Func<bool> babies;
             private IEntitlements owned;
             private PetCatalog catalog;
-            private IReadOnlyList<Species> species = Array.Empty<Species>();
             private IReadOnlyList<PremiumOffer> shown = Array.Empty<PremiumOffer>();
             private int shelf;
-            private int kind;
-            private Species? aim;
+            // The one species on show, when its card was opened.
+            private Species? only;
+            // The widest card, on top of its shelf.
+            private OfferCard front;
+            private PremiumOffer inFront;
 
             public GameObject Root => page.Root;
             public Button Close => head.Close;
@@ -60,60 +54,46 @@ namespace BAIby.Presentation
             public bool HasPrices { get; private set; }
 
             // A price or a tag is null while the store hasn't said.
-            public PremiumPanel(Page page, Action close, Action<PremiumOffer> open, Action restorePurchases,
+            public PremiumPanel(Page page, Action close, Action<PremiumOffer> open, Func<bool> babies,
                 Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait, Func<PremiumOffer, string> priceOf,
                 Func<PremiumOffer, string> tagOf, Func<string> priceNote)
             {
                 this.page = page;
                 this.open = open;
+                this.babies = babies;
                 this.portrait = portrait;
                 this.priceOf = priceOf;
                 this.tagOf = tagOf;
                 this.priceNote = priceNote;
                 page.SetFoot(48);
-                head = new PageHead("Premium Heading", page.Header, "Close premium", close, null);
+                head = new PageHead("Premium Heading", page.Header, "Close premium", () =>
+                {
+                    if (only.HasValue)
+                        ShowShelf(0);
+                    else
+                        close();
+                }, null);
                 head.Title.text = "Grown-ups' shop";
                 head.Show();
                 tabs = new TabBar("Premium Tabs", page.Header, Shelves, index =>
                 {
                     Clicked();
-                    ShowShelf(index, kind);
+                    ShowShelf(index);
                 }, 25);
                 tabs.PlaceInHeader(PageHead.Bottom, TabsHeight);
                 note = SheetNote("Premium Note", page.Content, 6, 50);
-                restore = new ListRow("Shop restore purchases", page.Content, "Bag", "Restore purchases", "Bring back what this account bought",
-                    restorePurchases);
                 prices = SheetNote("Price Note", page.Content, 0, 44);
                 prices.alignment = TextAnchor.MiddleCenter;
             }
 
-            // The next Show opens on this shelf, and on this species' pets.
-            public void Aim(ShopShelf target, Species? species)
-            {
-                shelf = (int)target;
-                aim = species;
-            }
+            // The next Show opens on this shelf.
+            public void Aim(ShopShelf target, Species? species) => shelf = target == ShopShelf.Helpers ? 1 : target == ShopShelf.Pets ? 0 : 2;
 
             public void Show(IEntitlements owned, PetCatalog catalog)
             {
                 this.owned = owned;
                 this.catalog = catalog;
-                species = PremiumCatalog.PetSpecies(catalog);
-                if (kinds == null)
-                {
-                    var names = new List<(string, string)>();
-                    foreach (var one in species)
-                        names.Add(("Shop species " + one, PremiumCatalog.SpeciesPlural(one)));
-                    kinds = new Segments(Box("Shop species", page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), names,
-                        index => ShowShelf((int)ShopShelf.Pets, index), 24);
-                    PlaceFromTop(kinds.Root, 0, 1, 2, 76);
-                }
-
-                for (var i = 0; aim != null && i < species.Count; i++)
-                    if (species[i] == aim)
-                        kind = i;
-                aim = null;
-                ShowShelf(shelf, kind);
+                ShowShelf(shelf);
             }
 
             // After a grant, a removal or a restore.
@@ -125,19 +105,67 @@ namespace BAIby.Presentation
 
             public void Tick() => page.Tick();
 
-            private void ShowShelf(int index, int speciesAt)
+            // A species with a pack opens from its card.
+            private void Tap(PremiumOffer offer)
+            {
+                if (!only.HasValue && offer.Shelf == ShopShelf.Pets && offer.Art == ShopArt.Breeds && offer.Species is Species kind)
+                {
+                    Clicked();
+                    ShowShelf(0, kind);
+                }
+                else
+                {
+                    open(offer);
+                }
+            }
+
+            private void ShowShelf(int index, Species? kind = null)
             {
                 shelf = Mathf.Clamp(index, 0, Shelves.Length - 1);
-                kind = Mathf.Clamp(speciesAt, 0, Mathf.Max(0, species.Count - 1));
+                only = kind;
                 Feedback.text = string.Empty;
                 tabs.Show(shelf);
-                var pets = (ShopShelf)shelf == ShopShelf.Pets && species.Count > 0;
-                kinds.Root.gameObject.SetActive(pets);
-                kinds.Show(kind);
-                PlaceFromTop(note.rectTransform, 0, 1, pets ? 86 : 6, pets ? 130 : 50, 4, 4);
-                note.text = pets && (species[kind] == Species.Cat || species[kind] == Species.Dog)
-                    ? $"New {PremiumCatalog.SpeciesPlural(species[kind]).ToLowerInvariant()} come from Pet Wish." : Notes[shelf];
-                shown = PremiumCatalog.Shelf(catalog, (ShopShelf)shelf, pets ? species[kind] : (Species?)null);
+                tabs.Root.gameObject.SetActive(!kind.HasValue);
+                page.SetHeader(kind.HasValue ? PageHead.Bottom : HeaderHeight);
+                head.Title.text = kind.HasValue ? PremiumCatalog.SpeciesPlural(kind.Value) : "Grown-ups' shop";
+                note.text = shelf == 1 ? "Monthly plans. Stop any time in the app store." : string.Empty;
+                var offers = new List<PremiumOffer>();
+                if (kind.HasValue)
+                {
+                    offers.AddRange(PremiumCatalog.Shelf(catalog, ShopShelf.Pets, kind));
+                }
+                else if (shelf == 0)
+                {
+                    // Cats and dogs, then a card for each of the others.
+                    foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Pets))
+                        if (offer.Art == ShopArt.Food || offer.Art == ShopArt.Tricks || offer.Art == ShopArt.Breeds)
+                            offers.Add(offer);
+                    foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Looks))
+                        if (offer.Species.HasValue)
+                            offers.Insert(Mathf.Min(3, offers.Count), offer);
+                }
+                else if (shelf == 1)
+                {
+                    offers.AddRange(PremiumCatalog.Shelf(catalog, ShopShelf.Bundles));
+                    offers.RemoveAll(offer => offer.Billing != ShopBilling.Monthly);
+                    offers.AddRange(PremiumCatalog.Shelf(catalog, ShopShelf.Helpers));
+                }
+                else
+                {
+                    offers.AddRange(PremiumCatalog.Shelf(catalog, ShopShelf.Rooms));
+                    foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Bundles))
+                        if (offer.Billing != ShopBilling.Monthly)
+                            offers.Add(offer);
+                    // The babies' outfits only for a home that has a baby.
+                    foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Looks))
+                        if (!offer.Species.HasValue && babies())
+                            offers.Add(offer);
+                }
+
+                inFront = offers.Count > 0 ? offers[0] : null;
+                if (inFront != null)
+                    offers.RemoveAt(0);
+                shown = offers;
                 page.ScrollToTop();
                 DrawShelf();
             }
@@ -149,11 +177,20 @@ namespace BAIby.Presentation
                 while (cards.Count < shown.Count)
                 {
                     var index = cards.Count;
-                    cards.Add(new OfferCard(page.Content, () => open(shown[index]), portrait));
+                    cards.Add(new OfferCard(page.Content, () => Tap(shown[index]), portrait, false));
                 }
 
-                var top = kinds.Root.gameObject.activeSelf ? 154f : 74f;
+                front ??= new OfferCard(page.Content, () => Tap(inFront), portrait, true);
+                var top = shelf == 1 ? 62f : 14f;
                 HasPrices = false;
+                front.Root.gameObject.SetActive(inFront != null);
+                if (inFront != null)
+                {
+                    PlaceFromTop(front.Root, 0, 1, top, top + OfferCard.WideHeight, 3, 3);
+                    Fill(front, inFront);
+                    top += OfferCard.WideHeight + CardGap;
+                }
+
                 for (var i = 0; i < cards.Count; i++)
                 {
                     cards[i].Root.gameObject.SetActive(i < shown.Count);
@@ -162,17 +199,24 @@ namespace BAIby.Presentation
                     var left = i % 2 == 0;
                     var from = top + i / 2 * (OfferCard.Height + CardGap);
                     PlaceFromTop(cards[i].Root, left ? 0 : 0.5f, left ? 0.5f : 1, from, from + OfferCard.Height, left ? 0 : 11, left ? 11 : 0);
-                    var price = priceOf(shown[i]);
-                    HasPrices |= price != null;
-                    cards[i].Show(shown[i], PremiumCatalog.Ownership(owned, shown[i], catalog), price, tagOf(shown[i]));
+                    Fill(cards[i], shown[i]);
                 }
 
                 prices.text = priceNote();
 
-                var end = top + (shown.Count + 1) / 2 * (OfferCard.Height + CardGap) + 8;
-                restore.Place(end);
-                PlaceFromTop(prices.rectTransform, 0, 1, end + ListRow.Step, end + ListRow.Step + 44);
-                page.SetHeight(end + ListRow.Step + 44);
+                var end = top + (shown.Count + 1) / 2 * (OfferCard.Height + CardGap) + 4;
+                PlaceFromTop(prices.rectTransform, 0, 1, end, end + 44);
+                page.SetHeight(end + 44);
+            }
+
+            private void Fill(OfferCard card, PremiumOffer offer)
+            {
+                var price = priceOf(offer);
+                HasPrices |= price != null;
+                // A card that leads on to a shelf names the species, and has no price of its own.
+                var leads = !only.HasValue && offer.Shelf == ShopShelf.Pets && offer.Art == ShopArt.Breeds && offer.Species.HasValue;
+                card.Show(offer, leads ? PremiumCatalog.SpeciesPlural(offer.Species.Value) : offer.Title, PremiumCatalog.Ownership(owned, offer, catalog), price,
+                    leads ? null : tagOf(offer), leads);
             }
         }
 
@@ -192,10 +236,8 @@ namespace BAIby.Presentation
         // One card on a shelf: what it is, its name and its price, with a tag for a saving or something new.
         private sealed class OfferCard
         {
-            public const float Height = 326;
+            public const float Height = 326, WideHeight = 320;
             private const float Inset = 15;
-            // The widest page leaves a card this wide.
-            private static readonly Vector2 PictureSize = new Vector2((StackWidth - 22) / 2 - 2 * Inset, 194);
 
             private readonly Button button;
             private readonly Image ground;
@@ -206,33 +248,47 @@ namespace BAIby.Presentation
 
             public RectTransform Root { get; }
 
-            public OfferCard(RectTransform parent, Action open, Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait)
+            // wide: as wide as the page, with its words beside the picture.
+            public OfferCard(RectTransform parent, Action open, Func<PetBreed, PetAccessory, Outfit, PetPicture> portrait, bool wide)
             {
+                var size = wide ? new Vector2(350, WideHeight - 2 * Inset) : new Vector2((StackWidth - 22) / 2 - 2 * Inset, 194);
                 button = ActionButton("Offer", parent, 0, 1, 0, 0, open, Paper, Ink);
                 SoftShapes.Radius(button.image, Px(20));
                 Root = (RectTransform)button.transform;
                 var holder = Box("Offer Picture", Root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(holder, 0, 1, Inset, Inset + PictureSize.y, Inset, Inset);
+                PlaceFromTop(holder, 0, wide ? 0 : 1, Inset, Inset + size.y, Inset, wide ? -Inset - size.x : Inset);
                 ground = Surface(holder, Mint);
                 SoftShapes.Radius(ground, Px(13));
-                art = new OfferArt(holder, PictureSize, Px(13), 0, portrait);
+                art = new OfferArt(holder, size, Px(13), 0, portrait);
                 title = button.GetComponentInChildren<Text>();
-                FitText(title, 23, 30);
-                PlaceFromTop(title.rectTransform, 0, 1, Inset + PictureSize.y + 6, Inset + PictureSize.y + 48, 10, 10);
-                price = new PriceTag("Price", Root, new Vector2(0.5f, 0), new Vector2(0, 40));
+                FitText(title, 23, wide ? 42 : 30);
+                if (wide)
+                {
+                    title.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    PlaceFromTop(title.rectTransform, 0, 1, 50, 170, size.x + 2 * Inset + 6, 14);
+                }
+                else
+                {
+                    PlaceFromTop(title.rectTransform, 0, 1, Inset + size.y + 6, Inset + size.y + 48, 10, 10);
+                }
+
+                price = new PriceTag("Price", Root, new Vector2(wide ? 0.5f + (size.x + Inset) / 2 / StackWidth : 0.5f, 0), new Vector2(0, wide ? 90 : 40));
                 tag = Tag("Offer Tag", Root, "Offer Tag Label");
             }
 
-            public void Show(PremiumOffer offer, ShopOwnership ownership, string cost, string note)
+            public void Show(PremiumOffer offer, string name, ShopOwnership ownership, string cost, string note, bool leads)
             {
                 Root.name = "Offer " + offer.ProductId;
                 var mine = ownership != ShopOwnership.NotOwned;
                 button.image.color = mine ? FernSoft : Paper;
                 ground.color = offer.IsUsedUp ? Royal : ShelfTint(offer.Shelf);
+                if (offer.IsUsedUp)
+                    RoyalCard(ground, 0);
                 art.Show(offer, false);
-                title.text = offer.Title;
+                title.text = name;
                 // A saving matters only before it is bought.
                 ShowTag(tag, mine ? null : note, Honey);
+                price.Root.SetActive(!leads || mine);
                 if (mine)
                     price.Show("Tick", ownership == ShopOwnership.Included ? "Included"
                         : offer.Billing == ShopBilling.Monthly ? "Active" : "Yours", Paper);

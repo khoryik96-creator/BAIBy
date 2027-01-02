@@ -374,9 +374,8 @@ namespace BAIby.Presentation
         {
             private const float ArtTop = 96, ArtSize = 168, Lead = 200;
             private const float TodayTop = ArtTop + ArtSize + 18, TodayHeight = 68;
-            private const float FoodsTop = TodayTop + TodayHeight + 16, FoodsHeight = 160;
-            private const float NoteHeight = 52, ButtonHeight = 92;
-            public const float Height = FoodsTop + FoodsHeight + 16 + NoteHeight;
+            private const float ButtonHeight = 92;
+            public const float Height = TodayTop + TodayHeight + 16;
 
             private readonly RectTransform content;
             private readonly Text title;
@@ -389,9 +388,6 @@ namespace BAIby.Presentation
             private readonly Image today;
             private readonly Image todayArt;
             private readonly Text todayText;
-            private readonly GameObject foods;
-            private readonly Text[] days = new Text[3];
-            private readonly Text note;
             private readonly Button collect;
             private readonly Button family;
             private float shownAt = -10;
@@ -427,21 +423,6 @@ namespace BAIby.Presentation
                 todayText = Label("Today Text", row, "", 28, Ink, TextAnchor.MiddleLeft, new Vector2(88, 0), Vector2.one, new Vector2(-20, 0), FontStyle.Bold);
                 FitText(todayText, 21, 28);
 
-                var table = Box("Crown Foods", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(table, 0, 1, FoodsTop, FoodsTop + FoodsHeight);
-                SoftShapes.Radius(Surface(table, Mist), Px(20));
-                foods = table.gameObject;
-                for (var i = 0; i < 3; i++)
-                {
-                    var cell = Box("Food " + (PetFood)i, table, new Vector2(i / 3f, 0), new Vector2((i + 1) / 3f, 1), Vector2.zero, Vector2.zero);
-                    ArtAt("Food Art", cell, FoodArt((PetFood)i), new Vector2(0.5f, 1), new Vector2(0, -50), 84);
-                    days[i] = Label("Food Days", cell, "", 30, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                    PlaceFromTop(days[i].rectTransform, 0, 1, 96, 146, 4, 4);
-                    FitText(days[i], 22, 30);
-                }
-
-                note = Label("Crown Note", content, "", 26, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(note, 20, 26);
                 this.collect = ActionButton("Collect crown coins", content, 0, 1, 0, 0, collect, Fern, Ink);
                 FitText(this.collect.GetComponentInChildren<Text>(), 26, 38);
                 this.family = ActionButton("Start a family", content, 0, 1, 0, 0, family, Paper, Ink);
@@ -464,8 +445,6 @@ namespace BAIby.Presentation
                 // Cats and dogs have better food, and babies.
                 family.gameObject.SetActive(card.HasCrown && card.HasChoice);
                 family.image.color = card.Waiting > 0 ? Paper : Fern;
-                var choice = card.HasChoice && !card.HasCrown;
-                foods.SetActive(choice);
                 float y;
                 if (card.HasCrown)
                 {
@@ -475,7 +454,6 @@ namespace BAIby.Presentation
                     today.color = Butter;
                     SetArt(todayArt, "CrownCoin");
                     todayText.text = card.NextCoinAt.HasValue ? "Next coin in " + ActionClock.Countdown(card.NextCoinAt.Value - now) : "";
-                    note.text = card.HasChoice ? $"A crowned girl and boy can have a baby for {Families.Price} coins." : "Crown coins are for the cats' and dogs' babies.";
                     y = TodayTop + TodayHeight + 10;
                     if (card.Waiting > 0)
                     {
@@ -497,14 +475,10 @@ namespace BAIby.Presentation
                     today.color = card.FedToday ? FernSoft : Butter;
                     SetArt(todayArt, card.FedToday ? "Heart" : card.HasChoice ? "KibbleBowl" : "Treat");
                     todayText.text = card.FedToday ? "Today counts!" : $"Feed {name} yourself to count today.";
-                    for (var i = 0; i < 3; i++)
-                        days[i].text = DaysOld(card.Crown.DaysLeft((PetFood)i));
-                    note.text = card.HasChoice ? $"With a crown, {name} gives coins and can have a baby." : $"With a crown, {name} gives a coin every 3 days.";
-                    y = choice ? FoodsTop + FoodsHeight + 10 : TodayTop + TodayHeight + 10;
+                    y = TodayTop + TodayHeight + 10;
                 }
 
-                PlaceFromTop(note.rectTransform, 0, 1, y, y + NoteHeight - 8);
-                SetSheetHeight(content, y + NoteHeight);
+                SetSheetHeight(content, y + 6);
                 Tick();
             }
 

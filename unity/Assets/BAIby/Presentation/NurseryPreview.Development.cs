@@ -129,8 +129,16 @@ namespace BAIby.Presentation
             private void Layout()
             {
                 var top = HintTop + (string.IsNullOrEmpty(Feedback.text) ? 10 : HintHeight);
+                // A pet's sheet has its bond alone: what else there is to know is said where it matters.
                 for (var i = 0; i < metrics.Length; i++)
-                    PlaceFromTop(metrics[i], i / 3f, (i + 1) / 3f, top, top + MetricHeight, i == 0 ? 0 : 6, i == 2 ? 0 : 6);
+                {
+                    metrics[i].gameObject.SetActive(!petMode || i == 1);
+                    if (petMode)
+                        PlaceFromTop(metrics[i], 0, 1, top, top + MetricHeight);
+                    else
+                        PlaceFromTop(metrics[i], i / 3f, (i + 1) / 3f, top, top + MetricHeight, i == 0 ? 0 : 6, i == 2 ? 0 : 6);
+                }
+
                 top += MetricHeight + 12;
                 if (withChips)
                 {
@@ -181,7 +189,8 @@ namespace BAIby.Presentation
                 SecurityPhase trust, int meals, IReadOnlyList<(string Icon, string Text)> chipList)
             {
                 SetMode(true);
-                age.text = ageText;
+                // (the name plate has the day and the stage)
+                age.text = string.Empty;
                 var skills = new List<(string Name, bool Reached, MotorSkill Skill)>();
                 var profile = PetCareProfile.For(pet.Species);
                 if (profile != null)
@@ -192,7 +201,8 @@ namespace BAIby.Presentation
                 ShowRhythm(bonding);
                 ShowBond(pet.Bond);
                 blockTowers.text = TrustWord(trust, pet.Bond);
-                withChips = ShowChips(chipList);
+                // (a cat's and a dog's are on their Tricks)
+                withChips = ShowChips(PetProfile.HasTricks(pet.Species) ? Array.Empty<(string, string)>() : chipList);
                 Layout();
             }
 

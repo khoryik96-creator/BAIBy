@@ -60,7 +60,7 @@ namespace BAIby.Presentation
                     "Daily goals open the rooms of the dream home, one by one."),
                 new StickerAlbum.Page("Rescued", "Heart", Math.Min(household.Shelter.Helped, lastTitle), lastTitle,
                     $"{Shelter.VisitsToHome} visits help a pet at Little Paws find a family."),
-                new StickerAlbum.Page("Looks", "Onesie", household.ShopOwned.Count, StarShop.Items.Count,
+                new StickerAlbum.Page("Looks", "Collar", household.ShopOwned.Count, StarShop.Items.Count,
                     "Colours and outfits from the Star shop, bought with stars."),
                 new StickerAlbum.Page("Palettes", "Roller", household.Palettes.Count, Drops.PaletteCoats.Count,
                     "Now and then a present holds new coat colours for the pets."),
@@ -73,18 +73,19 @@ namespace BAIby.Presentation
             };
         }
 
-        // The album: how full it is, then its nine pages. A page still empty is a pale outline to fill, never a zero; a full one
+        // The album's nine pages. A page still empty is a pale outline to fill, never a zero; a full one
         // turns green.
         private sealed class StickerAlbum
         {
             private const int Pages = 9;
             private const int Columns = 3;
-            private const float TilesTop = 160;
-            private const float TileHeight = 226;
+            private const float TilesTop = 8;
+            private const float TileHeight = 206;
             public const float Height = TilesTop + Pages / Columns * (TileHeight + 26);
 
-            private readonly Text total;
-            private readonly Image totalFill;
+            // Stickers found, of all there are.
+            public int Have { get; private set; }
+            public int All { get; private set; }
             private readonly Tile[] tiles = new Tile[Pages];
 
             public struct Page
@@ -112,24 +113,12 @@ namespace BAIby.Presentation
                 public Image Art;
                 public Text Title;
                 public Text Count;
-                public Image Fill;
                 public Image Tick;
                 public string How;
             }
 
             public StickerAlbum(RectTransform root, Action<string> tell)
             {
-                var head = Box("Album total", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(head, 0, 1, 8, 136);
-                SoftShapes.Radius(Surface(head, Butter), Px(22));
-                ArtAt("Album Art", head, "Album", new Vector2(0, 0.5f), new Vector2(72, 0), 98);
-                total = Label("Total", head, "", 37, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(total, 26, 37);
-                PlaceFromTop(total.rectTransform, 0, 1, 18, 70, 142, 24);
-                var track = Box("Track", head, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(track, 0, 1, 78, 104, 140, 28);
-                totalFill = Bar("Fill", track, Honey);
-
                 for (var i = 0; i < Pages; i++)
                 {
                     var column = i % Columns;
@@ -149,9 +138,6 @@ namespace BAIby.Presentation
                     PlaceFromTop(tile.Title.rectTransform, 0, 1, 118, 156, 8, 8);
                     tile.Count = Label("Count", body, "", 26, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
                     PlaceFromTop(tile.Count.rectTransform, 0, 1, 152, 184, 8, 8);
-                    var bar = Box("Track", body, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                    PlaceFromTop(bar, 0, 1, 188, 208, 26, 26);
-                    tile.Fill = Bar("Fill", bar, Fern);
                     tile.Tick = ChosenMark("Full", body);
                 }
             }
@@ -182,14 +168,11 @@ namespace BAIby.Presentation
                     tile.Title.color = empty ? Secondary : Ink;
                     PlaceFromTop(tile.Title.rectTransform, 0, 1, empty ? 146 : 118, empty ? 184 : 156, 8, 8);
                     tile.Count.gameObject.SetActive(!empty);
-                    tile.Count.text = $"{page.Have} of {page.Total}";
-                    tile.Fill.transform.parent.gameObject.SetActive(!empty);
-                    SetBar(tile.Fill, page.Total > 0 ? (float)page.Have / page.Total : 0);
+                    tile.Count.text = $"{page.Have}/{page.Total}";
                     tile.Tick.gameObject.SetActive(full);
                 }
 
-                total.text = have == 0 ? $"{all} stickers to find" : $"{have} of {all} stickers";
-                SetBar(totalFill, all > 0 ? (float)have / all : 0);
+                (Have, All) = (have, all);
             }
         }
     }

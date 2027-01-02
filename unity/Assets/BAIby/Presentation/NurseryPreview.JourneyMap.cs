@@ -9,8 +9,8 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // The journey map (docs/ui-and-progression-plan.md, long-term goals): the Journey's Paths tab. A winding trail of a
-    // companion's life, one stop at a time: done stops are green with a tick, the one ahead is yellow and named on the card
-    // above, and the rest are still pale. A row of faces switches between companions. A baby walks Newborn to Grown up; a pet
+    // companion's life, one stop at a time: done stops are green with a tick, the one ahead is yellow, and the rest are
+    // still pale; a tap on one says how to get there. A row of faces switches between companions. A baby walks Newborn to Grown up; a pet
     // walks Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years.
     public sealed partial class NurseryPreview
     {
@@ -88,10 +88,6 @@ namespace BAIby.Presentation
             private readonly Button[] names = new Button[MaxTrails];
             private readonly Text[] nameLabels = new Text[MaxTrails];
             private readonly FaceDisc[] faces = new FaceDisc[MaxTrails];
-            private readonly RectTransform next;
-            private readonly Image nextArt;
-            private readonly Text nextTitle;
-            private readonly Text hint;
             private readonly RectTransform[] nodes = new RectTransform[MaxStops];
             private readonly Image[] discs = new Image[MaxStops];
             private readonly Image[] arts = new Image[MaxStops];
@@ -151,16 +147,6 @@ namespace BAIby.Presentation
                     nameLabels[i].alignment = TextAnchor.MiddleLeft;
                     FitText(nameLabels[i], 20, 30);
                 }
-
-                next = Box("Next Stop", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                SoftShapes.Radius(Surface(next, Butter), Px(22));
-                nextArt = ArtAt("Next Art", next, "Star", new Vector2(0, 0.5f), new Vector2(76, 0), 108);
-                nextTitle = Label("Next Title", next, "", 35, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(nextTitle, 26, 35);
-                PlaceFromTop(nextTitle.rectTransform, 0, 1, 14, 62, 146, 22);
-                hint = Label("Stop hint", next, "", 26, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(hint, 21, 26);
-                PlaceFromTop(hint.rectTransform, 0, 1, 64, NextHeight - 12, 146, 22);
 
                 for (var i = 0; i < MaxStops - 1; i++)
                 {
@@ -246,16 +232,7 @@ namespace BAIby.Presentation
                 // The stop ahead: the first not yet done.
                 var ahead = stops.FindIndex(stop => !stop.Done);
                 var top = several ? NamesHeight + 26f : 8;
-                next.gameObject.SetActive(stops.Count > 0);
-                if (stops.Count > 0)
-                {
-                    PlaceFromTop(next, 0, 1, top, top + NextHeight);
-                    SetArt(nextArt, ahead >= 0 ? stops[ahead].Art : "Trophy");
-                    nextTitle.text = ahead >= 0 ? "Next: " + stops[ahead].Name : "The whole path, done!";
-                    hint.text = ahead >= 0 ? stops[ahead].How : $"{trails[shown].Name} has been everywhere on this map.";
-                }
-
-                top += NextHeight + 40;
+                top += 14;
                 for (var i = 0; i < MaxStops; i++)
                 {
                     var has = i < stops.Count;

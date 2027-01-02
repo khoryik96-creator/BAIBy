@@ -295,7 +295,6 @@ namespace BAIby.Presentation
                 ("1 day", 1), ("3 days", 3), ("1 week", 7), ("2 weeks", 14),
             };
 
-            private const float Height = 628;
             private const float HelpersHeight = 122;
 
             public GameObject Root { get; }
@@ -308,7 +307,10 @@ namespace BAIby.Presentation
             private readonly RectTransform content;
             private readonly Segments style;
             private readonly GameObject awayChoices;
+            private readonly Button awayLine;
             private readonly Text awayLabel;
+            private readonly RectTransform strip, segment, styleLabel;
+            private bool awayOpen, away;
             private readonly GameObject helpersRow;
             private readonly Text helpersDo;
             private readonly Text helpersDont;
@@ -324,24 +326,25 @@ namespace BAIby.Presentation
                 FitText(Summary, 20, 26);
                 PlaceFromTop(Summary.rectTransform, 0, 1, 92, 192);
 
-                var strip = Box("Routine Strip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(strip, 0, 1, 208, 208 + RoutineStripView.Height);
+                strip = Box("Routine Strip", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 Strip = new RoutineStripView(strip);
 
-                var styleLabel = Label("Routine Style Label", content, "Care style", 30, Ink, TextAnchor.MiddleLeft,
-                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(styleLabel.rectTransform, 0, 0.3f, 372, 448);
-                var segment = Box("Care style Segment", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(segment, 0.3f, 1, 372, 448);
+                styleLabel = Label("Routine Style Label", content, "Care style", 30, Ink, TextAnchor.MiddleLeft,
+                    Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold).rectTransform;
+                segment = Box("Care style Segment", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 style = new Segments(segment, new[] { ("Care style Gentle", "Gentle"), ("Care style Standard", "Standard") },
                     i => chooseStyle(i == 0 ? CareStyle.Gentle : CareStyle.Standard));
 
-                awayLabel = Label("Routine Away Label", content, "", 26, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero);
-                FitText(awayLabel, 20, 26);
-                PlaceFromTop(awayLabel.rectTransform, 0, 1, 462, 530);
+                // For a holiday: a quiet line, and its four choices once it is tapped.
+                awayLine = ActionButton("Routine Away Line", content, 0, 1, 0, 0, () =>
+                {
+                    awayOpen = !awayOpen;
+                    Lay();
+                }, Color.clear, Secondary);
+                awayLabel = awayLine.GetComponentInChildren<Text>();
+                SetRole(awayLabel, TextRole.Strong);
+                FitText(awayLabel, 20, 27);
                 var choices = Box("Away Choices", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(choices, 0, 1, 538, 620);
                 awayChoices = choices.gameObject;
                 for (var i = 0; i < AwayChoices.Length; i++)
                 {
@@ -359,12 +362,10 @@ namespace BAIby.Presentation
                 }
 
                 EndAwayButton = ActionButton("We're back", content, 0, 1, 0, 0, endAway, Fern, Ink);
-                PlaceFromTop((RectTransform)EndAwayButton.transform, 0, 1, 538, 620, 3, 3);
                 EndAwayButton.name = "End away";
 
                 // Helpers: what the plan looks after, and what still needs the player. No shop link.
                 var row = Box("Routine Helpers", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(row, 0, 1, Height + 14, Height + HelpersHeight);
                 helpersRow = row.gameObject;
                 var ground = Surface(row, Mist);
                 SoftShapes.Radius(ground, Px(16));
@@ -376,8 +377,45 @@ namespace BAIby.Presentation
                     new Vector2(114, 0), Vector2.right, new Vector2(-18, 53));
                 FitText(helpersDont, 22, 25);
                 helpersRow.SetActive(false);
-                SetSheetHeight(content, Height);
+                Lay();
                 Root.SetActive(false);
+            }
+
+            // One under the other; what has nothing to say takes no room.
+            private void Lay()
+            {
+                var top = 96f;
+                var words = !string.IsNullOrEmpty(Summary.text);
+                Summary.gameObject.SetActive(words);
+                if (words)
+                {
+                    PlaceFromTop(Summary.rectTransform, 0, 1, top, top + 100);
+                    top += 112;
+                }
+
+                PlaceFromTop(strip, 0, 1, top, top + RoutineStripView.Height);
+                top += RoutineStripView.Height + 24;
+                PlaceFromTop(styleLabel, 0, 0.3f, top, top + 76);
+                PlaceFromTop(segment, 0.3f, 1, top, top + 76);
+                top += 88;
+                PlaceFromTop((RectTransform)awayLine.transform, 0, 1, top, top + 66);
+                top += 70;
+                awayChoices.SetActive(!away && awayOpen);
+                EndAwayButton.gameObject.SetActive(away);
+                if (away || awayOpen)
+                {
+                    PlaceFromTop((RectTransform)awayChoices.transform, 0, 1, top, top + 82);
+                    PlaceFromTop((RectTransform)EndAwayButton.transform, 0, 1, top, top + 82, 3, 3);
+                    top += 92;
+                }
+
+                if (helpersRow.activeSelf)
+                {
+                    PlaceFromTop((RectTransform)helpersRow.transform, 0, 1, top, top + HelpersHeight - 14);
+                    top += HelpersHeight;
+                }
+
+                SetSheetHeight(content, top);
             }
 
             // What they do, and what they leave to the player.
@@ -386,13 +424,13 @@ namespace BAIby.Presentation
                 helpersRow.SetActive(true);
                 helpersDo.text = theirs;
                 helpersDont.text = yours;
-                SetSheetHeight(content, Height + HelpersHeight);
+                Lay();
             }
 
             public void HideHelpers()
             {
                 helpersRow.SetActive(false);
-                SetSheetHeight(content, Height);
+                Lay();
             }
 
             public void UpdateDetails(BabyState state, string summary) => UpdateFor(state.Name, state.Care, summary);
@@ -400,14 +438,15 @@ namespace BAIby.Presentation
             // The same panel for a pet: its care style and Away mode.
             public void UpdateFor(string name, CareRecord care, string summary)
             {
-                Summary.text = summary;
+                // Words only when something is the matter.
+                Summary.text = care.Condition == CareCondition.Well ? string.Empty : summary;
                 style.Show(care.Style == CareStyle.Gentle ? 0 : 1);
-                awayChoices.SetActive(!care.IsAway);
-                EndAwayButton.gameObject.SetActive(care.IsAway);
+                away = care.IsAway;
                 awayLabel.text = care.IsAway
                     ? "Away until " + care.AwayUntil.ToOffset(care.Offset).ToString("ddd HH:mm", CultureInfo.InvariantCulture) +
-                      ". Needs stay steady and nothing is missed."
-                    : $"Going away? Away mode keeps {name}'s needs steady for up to 2 weeks.";
+                      ". Nothing is missed."
+                    : "Going away?";
+                Lay();
             }
         }
     }

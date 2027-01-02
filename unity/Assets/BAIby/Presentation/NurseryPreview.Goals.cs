@@ -14,7 +14,7 @@ namespace BAIby.Presentation
         private GoalsPanel goalsPanel;
 
         private void BuildGoalsPanel() =>
-            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), CloseGoals, ShowShop, ShowUpgrades, ShowJourney);
+            goalsPanel = new GoalsPanel(Tray("Goals Panel", false, GoalsPanel.Height), CloseGoals);
 
         private void ShowGoals()
         {
@@ -97,24 +97,6 @@ namespace BAIby.Presentation
         // Time to local midnight, when today's goals and care-star allowance start again: "5h 12m" or "12m".
         private static string ResetIn(DateTimeOffset now) => ActionClock.Countdown(ActionClock.NextDay(now) - now);
 
-        // A big button with a picture over its name, for the places a sheet leads to.
-        private static Button PlaceTile(string objectName, RectTransform content, string label, string art, Color ground, Action open,
-            int index, int count, float top, float height)
-        {
-            var tile = ActionButton(objectName, content, 0, 1, 0, 0, open, ground, Ink);
-            SoftShapes.Radius(tile.image, Px(20));
-            PlaceFromTop((RectTransform)tile.transform, index / (float)count, (index + 1f) / count, top, top + height,
-                index == 0 ? 0 : 9, index == count - 1 ? 0 : 9);
-            ArtAt(objectName + " Art", tile.transform, art, new Vector2(0.5f, 1), new Vector2(0, -14 - (height - 66) / 2), height - 66);
-            var name = tile.GetComponentInChildren<Text>();
-            name.text = label;
-            name.rectTransform.anchorMax = new Vector2(1, 0);
-            name.rectTransform.offsetMin = new Vector2(8, 10);
-            name.rectTransform.offsetMax = new Vector2(-8, 50);
-            FitText(name, 22, 29);
-            return tile;
-        }
-
         // The carer's level, and how far it is to the next one.
         private sealed class LevelCard
         {
@@ -155,8 +137,7 @@ namespace BAIby.Presentation
             private const float LevelTop = 98;
             private const float GoalsTop = 236;
             private const float NoteTop = GoalsTop + 3 * (GoalRow.Height + 18);
-            private const float PlacesTop = NoteTop + 84;
-            public const float Height = PlacesTop + 172;
+            public const float Height = NoteTop + 44;
 
             private readonly LevelCard level;
             private readonly GoalRow[] goals = new GoalRow[3];
@@ -165,7 +146,7 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public GoalsPanel(RectTransform content, Action close, Action shop, Action upgrades, Action journey)
+            public GoalsPanel(RectTransform content, Action close)
             {
                 Root = content.parent.gameObject;
                 Close = SheetTitle("Goals Heading", content, "Today's goals", "Close goals", close).Close;
@@ -178,10 +159,8 @@ namespace BAIby.Presentation
                     goals[i].Place(GoalsTop + i * (GoalRow.Height + 18), 4);
                 }
 
-                note = SheetNote("Goals Bonus", content, NoteTop, NoteTop + 70);
-                PlaceTile("Open star shop", content, "Star shop", "Bag", Paper, shop, 0, 3, PlacesTop, 160);
-                PlaceTile("Open journey", content, "Journey", "Map", Paper, journey, 1, 3, PlacesTop, 160);
-                PlaceTile("Open upgrades", content, "Upgrades", "Hammer", Paper, upgrades, 2, 3, PlacesTop, 160);
+                note = SheetNote("Goals Bonus", content, NoteTop, NoteTop + 40);
+                note.alignment = TextAnchor.MiddleCenter;
                 Root.SetActive(false);
             }
 
@@ -191,10 +170,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < goals.Length; i++)
                     goals[i].Show(i < progress.Goals.Count ? progress.Goals[i] : null);
 
-                var care = $"care stars today {Math.Min(progress.CareStarsToday, ProgressRules.DailyCareCap)} of {ProgressRules.DailyCareCap}";
-                note.text = (progress.BonusTaken ? "All done today!"
-                    : $"Each goal gives {ProgressRules.GoalBonus} stars, and all three {ProgressRules.AllGoalsBonus} more.") +
-                    $"\nNew goals in {ResetIn(now)} · {care}";
+                note.text = progress.BonusTaken ? $"All done! New goals in {ResetIn(now)}" : $"All three: {ProgressRules.AllGoalsBonus} more stars";
             }
         }
     }
