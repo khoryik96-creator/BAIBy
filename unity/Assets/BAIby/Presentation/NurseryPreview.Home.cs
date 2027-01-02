@@ -244,8 +244,10 @@ namespace BAIby.Presentation
 
             // Whoever's room it comes from, else whoever stood here last.
             var fromRoom = view == HouseholdView.PetRoom || view == HouseholdView.Nursery;
+            if (fromRoom)
+                homeSlot = view == HouseholdView.PetRoom ? petSlot : household.Active?.Slot ?? 0;
             view = HouseholdView.Home;
-            if (fromRoom || HomeCompanion == null)
+            if (HomeCompanion == null)
             {
                 var family = HomeFamily();
                 homeSlot = family.Exists(one => one == household.Active) ? household.Active.Slot : family.Count > 0 ? family[0].Slot : 0;

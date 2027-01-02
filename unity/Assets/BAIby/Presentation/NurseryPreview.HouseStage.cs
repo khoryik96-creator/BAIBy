@@ -203,6 +203,14 @@ namespace BAIby.Presentation
                     machines.Add(feeder);
                 }
 
+                // So have the dream home's gifts, beside the tree, the plant and the chest that are always here.
+                var built = game.GuideBuilt;
+                if (built > (int)HomeArea.Kitchen)
+                    machines.Add(Stand("Treat Jar", "Pets/Helpers/TreatJar", new Vector2(1348, 796), 58));
+                if (built > (int)HomeArea.Bedroom)
+                    machines.Add(Stand("Night Lamp", "Pets/Helpers/Lamp", new Vector2(1545, 788), 96));
+                if (built > (int)HomeArea.Pool)
+                    machines.Add(Stand("Paddling Pool", "Pets/Helpers/Pool", new Vector2(300, 884), 210, false));
                 if (helpers.Play)
                     machines.Add(Stand("Ball Launcher", "Pets/Helpers/Launcher", new Vector2(452, 790), 104));
                 if (helpers.Tidy)

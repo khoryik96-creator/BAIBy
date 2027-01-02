@@ -80,6 +80,7 @@ namespace BAIby.Presentation
             petStage.SetGrumpy(false);
             petStage.SetDrowsy(state.HasMeter(PetMeter.Energy) && state.Meter(PetMeter.Energy) < DrowsyEnergy);
             petStage.SetHelpers(false, false, false, false, 0, 0);
+            petStage.SetHomeProps(0);
         }
 
         // The Big House with everyone in it; for a home without it the way there is behind the grown-up's number.
@@ -419,14 +420,14 @@ namespace BAIby.Presentation
                 corners.Show();
                 corners.Place(y);
 
-                // A pet on a trip: its room is empty, and its road lies in the middle of it.
+                // A pet on a trip: its room is empty, and its road lies where it would be.
                 var away = one != null && household.IsOut(one.Slot) && trip.Show();
                 if (away)
-                    trip.Place(y + 250);
+                    trip.Place(Mathf.Max(y, screen.rect.height - FloorBottom - HomeTrip.Height - 40));
                 else
                     trip.Hide();
 
-                var several = game.HomeFamily().Count > 1;
+                var several = !away && game.HomeFamily().Count > 1;
                 foreach (var arrow in arrows)
                     arrow.SetActive(several);
                 visit.gameObject.SetActive(one != null);

@@ -285,8 +285,14 @@ namespace BAIby.Presentation
 
         // A pet's own room stays clear: the helpers work unseen, and only the feeder comes in for a moment when it fills the bowl
         // (HelperMachines). Their machines stand in the Big House.
+        private int machinesOf;
+
         private void UpdateHelperMachines(Simulation.Pets.PetState state)
         {
+            // (another pet's emptier feeder is not a meal being served)
+            if (machinesOf != petSlot)
+                petStage?.SetHelpers(false, false, false, false, 0, 0);
+            machinesOf = petSlot;
             var settings = state != null && Simulation.Pets.PetSimulation.HasHelpers(state)
                 ? household?.Helpers ?? HelperSettings.None : HelperSettings.None;
             // The plan keeps the feeder filled: before its first top-up (a pet just adopted) it already shows full.
