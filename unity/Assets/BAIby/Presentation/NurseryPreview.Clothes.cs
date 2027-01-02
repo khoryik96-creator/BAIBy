@@ -159,6 +159,7 @@ namespace BAIby.Presentation
             private readonly List<Dot> dots = new List<Dot>();
             private readonly Button coat;
             private readonly Image coatFace;
+            private readonly Glitter glitter;
             // The pictures being drawn, and the pet they are of.
             private Coroutine drawing;
             private (Species, PetBreed)? drawn;
@@ -187,6 +188,7 @@ namespace BAIby.Presentation
                 coatFace = Surface(Box("Pet coat Picture", coat.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
                     new Vector2(Px(10), -Px(20)), new Vector2(Px(50), Px(20))), Color.white);
                 coatFace.preserveAspect = true;
+                glitter = coatFace.gameObject.AddComponent<Glitter>();
                 IconAt("Swap", coat.transform, "Swap", Ink, new Vector2(1, 0.5f), new Vector2(-Px(28), 0), Px(22));
                 Feedback = SheetNote("Clothes Feedback", content, 0, 60);
                 Root.SetActive(false);
@@ -232,6 +234,7 @@ namespace BAIby.Presentation
                 var top = ColoursTop + (open.Count == 0 ? 0 : (open.Count + columns - 1) / columns * (DotHeight + 6) + 14);
                 PlaceFromTop((RectTransform)coat.transform, 0, 1, top, top + CoatHeight, 3, 3);
                 var coatName = CoatName(look.Breed, look.Coat);
+                glitter.Shown = look.IsShiny;
                 coat.GetComponentInChildren<Text>().text = look.IsShiny ? coatName + ", shiny" : Drops.IsPaletteCoat(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
                 top += CoatHeight + 8;
                 PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 70, 4, 4);
