@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[White Dalmatian Puppy (Fluffy)](WhiteDalmatianPuppyFluffy.png) · Animated PNG, all six tricks
+
+![White Dalmatian Puppy (Fluffy) performing all six tricks](WhiteDalmatianPuppyFluffy.png)
+
 [Brown Norwegian Forest Cat Kitten (Neat)](BrownNorwegianForestCatKittenNeat.png) · Animated PNG, all six tricks
 
 ![Brown Norwegian Forest Cat Kitten (Neat) performing all six tricks](BrownNorwegianForestCatKittenNeat.png)
@@ -614,10 +618,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 337 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 338 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| White Dalmatian Puppy (Fluffy) | Dalmatian/White | 14.9 MiB |
 | Brown Norwegian Forest Cat Kitten (Neat) | NorwegianForestCat/Brown | 16.6 MiB |
 | Red Dachshund (Grown Fluffy) | Dachshund/Red | 13.3 MiB |
 | Brown Maine Coon (Grown Fluffy) | MaineCoon/Brown | 17.4 MiB |
