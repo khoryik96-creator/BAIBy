@@ -34,6 +34,8 @@ namespace BAIby.Presentation
             }
 
             var size = ((RectTransform)transform).rect.size;
+            // Smaller round a small picture.
+            var scale = Mathf.Clamp(size.x / 180, 0.6f, 1.35f);
             for (var i = 0; i < Count; i++)
             {
                 var star = stars[i];
@@ -46,7 +48,7 @@ namespace BAIby.Presentation
                 var turn = Mathf.Floor(beat);
                 var around = Mathf.Repeat(Mathf.Sin((turn * 7 + i) * 12.9898f) * 43758.55f, 1) * Mathf.PI * 2;
                 star.rectTransform.anchoredPosition = new Vector2(Mathf.Cos(around) * size.x * 0.47f, Mathf.Sin(around) * size.y * 0.45f);
-                star.rectTransform.localScale = Vector3.one * Mathf.Sin(Mathf.PI * (beat - turn));
+                star.rectTransform.localScale = Vector3.one * (scale * Mathf.Sin(Mathf.PI * (beat - turn)));
             }
         }
     }

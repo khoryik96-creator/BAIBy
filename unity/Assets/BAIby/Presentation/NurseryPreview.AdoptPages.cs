@@ -182,6 +182,7 @@ namespace BAIby.Presentation
             private PetBreed? coatsOf;
             private bool wears;
 
+            public Button Back { get; }
             public GameObject Root { get; }
             public InputField NameField { get; }
             public Text Feedback { get; }
@@ -194,7 +195,7 @@ namespace BAIby.Presentation
                 this.chooseBreed = chooseBreed;
                 this.chooseCoat = chooseCoat;
                 Root = content.parent.gameObject;
-                heading = SheetTitle("Pet Adoption Heading", content, "", "Pet adoption back", back).Title;
+                (heading, Back) = SheetTitle("Pet Adoption Heading", content, "", "Pet adoption back", back);
 
                 // Three cards, then the other two in the middle under them.
                 speciesGroup = Group("Pet species page");

@@ -153,10 +153,10 @@ namespace BAIby.Presentation
                 else
                 {
                     offers.AddRange(PremiumCatalog.Shelf(catalog, ShopShelf.Rooms));
+                    // What dresses a baby, the Founder pack too, only for a home that has one.
                     foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Bundles))
-                        if (offer.Billing != ShopBilling.Monthly)
+                        if (offer.Billing != ShopBilling.Monthly && (offer.Art != ShopArt.Founder || babies()))
                             offers.Add(offer);
-                    // The babies' outfits only for a home that has a baby.
                     foreach (var offer in PremiumCatalog.Shelf(catalog, ShopShelf.Looks))
                         if (!offer.Species.HasValue && babies())
                             offers.Add(offer);
@@ -181,7 +181,7 @@ namespace BAIby.Presentation
                 }
 
                 front ??= new OfferCard(page.Content, () => Tap(inFront), portrait, true);
-                var top = shelf == 1 ? 62f : 14f;
+                var top = shelf == 1 ? 70f : 26f;
                 HasPrices = false;
                 front.Root.gameObject.SetActive(inFront != null);
                 if (inFront != null)
@@ -245,6 +245,8 @@ namespace BAIby.Presentation
             private readonly Text title;
             private readonly PriceTag price;
             private readonly (Image Ground, Text Label, Image Star) tag;
+            private readonly Glitter glitter;
+            private readonly float nameTop;
 
             public RectTransform Root { get; }
 
@@ -262,6 +264,7 @@ namespace BAIby.Presentation
                 art = new OfferArt(holder, size, Px(13), 0, portrait);
                 title = button.GetComponentInChildren<Text>();
                 FitText(title, 23, wide ? 42 : 30);
+                nameTop = wide ? 0 : Inset + size.y;
                 if (wide)
                 {
                     title.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -269,11 +272,20 @@ namespace BAIby.Presentation
                 }
                 else
                 {
-                    PlaceFromTop(title.rectTransform, 0, 1, Inset + size.y + 6, Inset + size.y + 48, 10, 10);
+                    PlaceFromTop(title.rectTransform, 0, 1, nameTop + 6, nameTop + 48, 10, 10);
                 }
 
-                price = new PriceTag("Price", Root, new Vector2(wide ? 0.5f + (size.x + Inset) / 2 / StackWidth : 0.5f, 0), new Vector2(0, wide ? 90 : 40));
-                tag = Tag("Offer Tag", Root, "Offer Tag Label");
+                // (on a wide card, over the words)
+                var side = Root;
+                if (wide)
+                {
+                    side = Box("Words", Root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    PlaceFromTop(side, 0, 1, 0, WideHeight, size.x + 2 * Inset + 6, 14);
+                }
+
+                price = new PriceTag("Price", side, new Vector2(0.5f, 0), new Vector2(0, wide ? 96 : 40));
+                tag = Tag("Offer Tag", side, "Offer Tag Label");
+                glitter = ground.gameObject.AddComponent<Glitter>();
             }
 
             public void Show(PremiumOffer offer, string name, ShopOwnership ownership, string cost, string note, bool leads)
@@ -282,10 +294,16 @@ namespace BAIby.Presentation
                 var mine = ownership != ShopOwnership.NotOwned;
                 button.image.color = mine ? FernSoft : Paper;
                 ground.color = offer.IsUsedUp ? Royal : ShelfTint(offer.Shelf);
+                // The royal pellets' card is purple and gold all over.
+                Sticker(button.image, 3, 4);
                 if (offer.IsUsedUp)
-                    RoyalCard(ground, 0);
+                    RoyalCard(button.image, 5);
+                glitter.Shown = offer.IsUsedUp;
                 art.Show(offer, false);
                 title.text = name;
+                // A name alone stands in the middle of its place.
+                if (nameTop > 0)
+                    PlaceFromTop(title.rectTransform, 0, 1, nameTop + (leads ? 30 : 6), nameTop + (leads ? 82 : 48), 10, 10);
                 // A saving matters only before it is bought.
                 ShowTag(tag, mine ? null : note, Honey);
                 price.Root.SetActive(!leads || mine);
@@ -315,6 +333,7 @@ namespace BAIby.Presentation
             private readonly Image[] ticks = new Image[PremiumCatalog.MaxInside];
             private readonly Button action;
             private readonly (Image Ground, Text Label, Image Star) tag;
+            private readonly Glitter glitter;
 
             public GameObject Root { get; }
             public Button Close { get; }
@@ -333,6 +352,7 @@ namespace BAIby.Presentation
                 SoftShapes.Radius(ground, Px(20));
                 Edge(ground);
                 art = new OfferArt(holder, PictureSize, Px(20), Px(2.5f) - 0.6f, portrait);
+                glitter = ground.gameObject.AddComponent<Glitter>();
                 tag = Tag("Offer Sheet Tag", holder, "Offer Sheet Tag Label");
                 line = SheetNote("Offer Line", content, LineTop, LineTop + 44);
                 for (var i = 0; i < rows.Length; i++)
@@ -360,7 +380,11 @@ namespace BAIby.Presentation
                 var mine = ownership != ShopOwnership.NotOwned;
                 var monthly = offer.Billing == ShopBilling.Monthly;
                 title.text = offer.Title;
+                Edge(ground);
                 ground.color = offer.IsUsedUp ? Royal : ShelfTint(offer.Shelf);
+                if (offer.IsUsedUp)
+                    RoyalCard(ground, 0);
+                glitter.Shown = offer.IsUsedUp;
                 art.Show(offer, true);
                 ShowTag(tag, mine ? null : note, Honey);
                 line.text = offer.IsUsedUp && royal > 0 ? $"You have {royal} {(royal == 1 ? "bowl" : "bowls")} left." : offer.Line;

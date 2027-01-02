@@ -345,8 +345,8 @@ namespace BAIby.Application
                 $"{Pantry.BowlsPerBag} bowls for cats and dogs", PelletsCents, ShopBilling.Bag,
                 new[]
                 {
-                    "Keeps a pet full 2x longer", "A royal day counts double for the crown", "One royal bowl a day is enough for that",
-                    "For every cat and dog in your home", "Used up as you feed · kept on this device",
+                    "Keeps a pet full 2x longer", "A royal day counts double for the crown",
+                    "Used up as you feed · kept on this device",
                 }, "New")
             { Species = Species.Cat, AlsoFor = Species.Dog });
 

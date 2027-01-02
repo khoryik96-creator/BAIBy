@@ -161,7 +161,7 @@ namespace BAIby.Presentation
         private sealed class FamePage
         {
             private const float CardHeight = 432;
-            private const float GridTop = CardHeight + 24 + 104;
+            private const float GridTop = CardHeight + 24 + 70;
             private const int Columns = 4;
             private const float Between = 14;
             private const float CellHeight = 226;
@@ -232,9 +232,6 @@ namespace BAIby.Presentation
 
                 breeds = Label("Fame Breeds", page.Content, "", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 PlaceFromTop(breeds.rectTransform, 0, 1, CardHeight + 28, CardHeight + 80);
-                var stays = Label("Fame Stays", page.Content, "It all adds up, and it never goes down.", 25, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(stays, 19, 25);
-                PlaceFromTop(stays.rectTransform, 0, 1, CardHeight + 78, CardHeight + 114);
             }
 
             public void Show(bool fromTop = true)

@@ -180,10 +180,10 @@ namespace BAIby.Presentation
                 helped = Label("Count", score, "", 37, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(helped, 26, 37);
                 helped.alignment = TextAnchor.MiddleLeft;
-                PlaceFromTop(helped.rectTransform, 0, 0.56f, 0, HelpedHeight, 110, 8);
+                PlaceFromTop(helped.rectTransform, 0, 0.8f, 0, HelpedHeight, 110, 8);
                 titleLine = Label("Title", score, "", 26, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(titleLine, 21, 26);
-                PlaceFromTop(titleLine.rectTransform, 0.5f, 1, 0, HelpedHeight, 0, 28);
+                PlaceFromTop(titleLine.rectTransform, 0.8f, 1, 0, HelpedHeight, 0, 28);
 
                 // The photo wall: the newest six, pinned up a little askew.
                 for (var i = 0; i < Photos; i++)
@@ -242,12 +242,10 @@ namespace BAIby.Presentation
                 visitLabel.color = canVisit ? Ink : Secondary;
                 visitLabel.text = canVisit ? "Visit today" : "Back tomorrow";
 
-                helped.text = record.Helped == 0 ? "Help your first pet" : record.Helped == 1 ? "1 pet helped" : $"{record.Helped} pets helped";
-                var now = Shelter.TitleNow(record);
+                // The next title and how far it is; the last one once it is held.
                 var next = Shelter.NextTitle(record);
-                titleLine.text = next.HasValue
-                    ? $"{next.Value.Helped - record.Helped} more: {next.Value.Name}"
-                    : now;
+                helped.text = next.HasValue ? "Next: " + next.Value.Name : Shelter.TitleNow(record);
+                titleLine.text = next.HasValue ? $"{record.Helped}/{next.Value.Helped}" : record.Helped.ToString();
                 for (var i = 0; i < Photos; i++)
                 {
                     var has = i < record.Wall.Count;

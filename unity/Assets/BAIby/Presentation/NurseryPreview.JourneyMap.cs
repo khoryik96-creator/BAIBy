@@ -77,7 +77,7 @@ namespace BAIby.Presentation
         {
             public const int MaxTrails = 4;
             private const int MaxStops = 9;
-            private const float NamesHeight = 98;
+            private const float NamesHeight = 128;
             private const float NextHeight = 176;
             private const float NodeSize = 112;
             private const float Stride = 156;
@@ -140,12 +140,10 @@ namespace BAIby.Presentation
                     var index = i;
                     names[i] = ActionButton("Trail " + i, root, 0, 1, 0, 0, () => Pick(index), Paper, Ink);
                     SoftShapes.Radius(names[i].image, Px(20));
-                    faces[i] = new FaceDisc("Trail Face " + i, names[i].transform, new Vector2(0, 0.5f), new Vector2(46, 0), 66, Sky);
+                    faces[i] = new FaceDisc("Trail Face " + i, names[i].transform, new Vector2(0.5f, 1), new Vector2(0, -45), 70, Sky);
                     nameLabels[i] = names[i].GetComponentInChildren<Text>();
-                    nameLabels[i].rectTransform.offsetMin = new Vector2(84, 0);
-                    nameLabels[i].rectTransform.offsetMax = new Vector2(-10, 0);
-                    nameLabels[i].alignment = TextAnchor.MiddleLeft;
-                    FitText(nameLabels[i], 20, 30);
+                    PlaceFromTop(nameLabels[i].rectTransform, 0, 1, 80, 116, 6, 6);
+                    FitText(nameLabels[i], 18, 26);
                 }
 
                 for (var i = 0; i < MaxStops - 1; i++)

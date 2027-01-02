@@ -159,7 +159,7 @@ namespace BAIby.Presentation
                 PlaceFromTop((RectTransform)button.transform, inset, 1 - inset, top, top + height, 3, 3);
                 var name = button.GetComponentInChildren<Text>();
                 name.text = label;
-                name.fontSize = size;
+                FitText(name, 26, size);
                 name.alignment = TextAnchor.MiddleLeft;
                 name.rectTransform.offsetMin = new Vector2(36, 0);
                 return button;

@@ -174,7 +174,7 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **The garden gate** (`NurseryPreview.GardenGate`): the second corner of Home. Its page has the drawn garden on top of the friends book. Visitors stand in it as shadows (their
   own picture under one dark tint) with a bobbing "?", a Wish pet in a pulsing glow of its tier's colour and a shiny one with
   twinkles. Meeting one fills the screen like the hearts do: Sky while it is a shadow, then Butter for a shiny one, the
-  tier's tint for a Wish pet and soft green for the rest. The **friends book** is four across, shadows and "???" until met.
+  tier's tint for a Wish pet and soft green for the rest. The **friends book** is four across, shadows without a name until met.
 - **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern. A bubble
   pops as it is touched (`TouchDown`); everything that stands still waits for the finger to lift, as a button does.
 - The care sheet sizes its tiles to the screen height. Where a tall sheet still leaves the baby too little room, as in a

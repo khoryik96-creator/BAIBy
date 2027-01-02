@@ -735,7 +735,6 @@ namespace BAIby.Presentation
             private readonly Image fill;
             private readonly Text count;
             private readonly List<Cell> cells = new List<Cell>();
-            private readonly Dictionary<Species, Text> sections = new Dictionary<Species, Text>();
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
@@ -770,10 +769,9 @@ namespace BAIby.Presentation
                     {
                         if (last.HasValue)
                             top += CellHeight + 24;
-                        var section = Label(species + " Section", page.Content, "", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                        var section = Label(species + " Section", page.Content, species == Species.Cat ? "Cats" : "Dogs", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                             Vector2.zero, FontStyle.Bold);
                         PlaceFromTop(section.rectTransform, 0, 1, top, top + SectionHeight - 10);
-                        sections[species] = section;
                         top += SectionHeight;
                         column = 0;
                         last = species;
@@ -821,7 +819,7 @@ namespace BAIby.Presentation
                 {
                     var friend = gate.FriendOf(cell.Breed);
                     var tier = PetWish.TierOf(cell.Breed);
-                    cell.Name.text = friend != null ? BreedName(cell.Breed) : "???";
+                    cell.Name.text = friend != null ? BreedName(cell.Breed) : string.Empty;
                     cell.Button.image.color = friend == null ? tier.HasValue ? TierTint(tier.Value) : Mist
                         : friend.Best.IsPerfect ? Honey : tier.HasValue ? Color.Lerp(TierColour(tier.Value), Color.white, 0.25f) : Paper;
                     cell.Pet.color = friend != null ? Color.white : WithAlpha(InShadow, 0.82f);
@@ -837,11 +835,6 @@ namespace BAIby.Presentation
                 var met = cells.Count(cell => gate.HasMet(cell.Breed));
                 SetBar(fill, met / (float)cells.Count);
                 count.text = met + "/" + cells.Count;
-                foreach (var pair in sections)
-                {
-                    var kind = cells.Where(cell => PetIds.SpeciesOf(cell.Breed) == pair.Key).ToList();
-                    pair.Value.text = $"{(pair.Key == Species.Cat ? "Cats" : "Dogs")}  {kind.Count(cell => gate.HasMet(cell.Breed))}/{kind.Count}";
-                }
             }
 
             private void Tell(PetBreed breed)

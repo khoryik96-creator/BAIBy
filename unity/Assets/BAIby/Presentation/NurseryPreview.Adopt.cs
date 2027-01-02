@@ -16,7 +16,7 @@ namespace BAIby.Presentation
     public sealed partial class NurseryPreview
     {
         // Every species, in the order they arrived (docs/pet-mode.md decision 5).
-        private static readonly Species[] SpeciesOrder = { Species.Cat, Species.Hamster, Species.Dog, Species.Fish, Species.Rabbit };
+        private static readonly Species[] SpeciesOrder = { Species.Cat, Species.Dog, Species.Rabbit, Species.Hamster, Species.Fish };
 
         private PetVisuals petStage;
         private Logo logo;
@@ -153,6 +153,8 @@ namespace BAIby.Presentation
                 page = 1;
 
             petAdoption.ShowPage(page);
+            // The very first pet: there is nothing to go back to.
+            petAdoption.Back.gameObject.SetActive(page > 0 || household.CanAdopt || household.Companions.Count > 0);
             ApplyHouseholdView();
             if (page == 0)
                 ShowSpeciesPortraits();
