@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[Red Dachshund (Grown Fluffy)](RedDachshundGrownFluffy.png) · Animated PNG, all six tricks
+
+![Red Dachshund (Grown Fluffy) performing all six tricks](RedDachshundGrownFluffy.png)
+
 [Brown Maine Coon (Grown Fluffy)](BrownMaineCoonGrownFluffy.png) · Animated PNG, all six tricks
 
 ![Brown Maine Coon (Grown Fluffy) performing all six tricks](BrownMaineCoonGrownFluffy.png)
@@ -606,10 +610,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 335 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 336 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| Red Dachshund (Grown Fluffy) | Dachshund/Red | 13.3 MiB |
 | Brown Maine Coon (Grown Fluffy) | MaineCoon/Brown | 17.4 MiB |
 | Red Dachshund Puppy (Fluffy) | Dachshund/Red | 8.6 MiB |
 | Brown Maine Coon Kitten (Fluffy) | MaineCoon/Brown | 13.0 MiB |
