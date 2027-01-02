@@ -1,5 +1,9 @@
 # BAIBy · Illustrated Showtime tricks
 
+[White Persian Kitten (Neat)](WhitePersianKittenNeat.png) · Animated PNG, all six tricks
+
+![White Persian Kitten (Neat) performing all six tricks](WhitePersianKittenNeat.png)
+
 [Cream Persian Kitten (Neat)](CreamPersianKittenNeat.png) · Animated PNG, all six tricks
 
 ![Cream Persian Kitten (Neat) performing all six tricks](CreamPersianKittenNeat.png)
@@ -642,10 +646,11 @@ All five street cats now have six Showtime tracks for their grown, neat coats. Y
 
 ## What is ready for review
 
-The 344 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
+The 345 sets below include both grown and young pets. Stage and fur are listed in [Coverage.csv](Coverage.csv). Each has six tracks. The earlier vector drafts are excluded from this handoff. Use the current catalog as the list of available sets and keep the existing game behavior for missing combinations. Start from a clean export to avoid retaining stale files from older downloads.
 
 | Pet | Catalog ID | Decoded pages combined |
 | --- | --- | ---: |
+| White Persian Kitten (Neat) | Persian/White | 16.7 MiB |
 | Cream Persian Kitten (Neat) | Persian/Cream | 17.2 MiB |
 | Blue Persian Kitten (Neat) | Persian/Blue | 17.1 MiB |
 | Black Persian Kitten (Neat) | Persian/Black | 17.0 MiB |
