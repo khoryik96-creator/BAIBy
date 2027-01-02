@@ -18,6 +18,11 @@ namespace BAIby.Presentation
     {
         private WalkGame walkGame;
 
+        // Who came home from the last whole walk, when, and whether it was washed (JustHad).
+        private int walkedSlot = -1;
+        private float walkedAt;
+        private bool walkedClean;
+
         private void BuildWalk() => walkGame = new WalkGame(this, safeArea);
 
         // An upset cat wants no game; a dog is never too upset for its walk, which is what calms it (CareTags.Walk).
@@ -46,10 +51,21 @@ namespace BAIby.Presentation
             if (state == null)
                 return;
             var dog = state.Species == Species.Dog;
+            if (walked)
+            {
+                walkedSlot = petSlot;
+                walkedAt = Time.unscaledTime;
+                walkedClean = washed;
+            }
+
             CarePet(dog ? PetVerb.Walk : PetVerb.Wand, instead: dog ? null : $"{state.Name} explored the whole path and trots home, tail up.", quiet: walked);
             if (washed)
                 CarePet(PetVerb.Brush, instead: $"{careSaid} And now {state.Name} is squeaky clean!", quiet: true);
         }
+
+        // For ten minutes after a whole walk, what it was for needs no asking: the walk, and the bath if there was one.
+        private bool JustHad(PetMeter meter) => walkedSlot == petSlot && Time.unscaledTime - walkedAt < 600 &&
+            (meter == PetMeter.Exercise || meter == PetMeter.Cleanliness && walkedClean);
 
         // The phone's Back key: a walk that is over counts, one that isn't never happened.
         private void LeaveWalk()

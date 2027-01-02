@@ -735,6 +735,7 @@ The rules are in [walks.md](walks.md).
 | **Skip**, or the phone's Back key on the way | Skip: the walk plays in the room as before. Back: nothing happened. |
 | A pet with a hat or a crown | It stays on all the way; in the tub there is none. |
 | A poorly pet, or an upset cat | No walk: the room says why. An upset dog goes, and is calmer for it. |
+| Home from a whole walk and a wash | The bubble asks for neither again for ten minutes. |
 
 ## Better food, crowns and crown coins
 

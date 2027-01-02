@@ -35,6 +35,7 @@ off and leaves foam, then the shower rinses it away, and the pet sparkles. **Lat
 
 Nothing new in the rules. For a dog the walk is its **Walk**; for a cat it is its playtime (**Wand**). The bath is the day's **Brush**. Both are
 done when the pet is back in its room, so a walk that is broken off never happened.
+For ten minutes afterwards the pet's bubble does not ask for a walk or a wash again, even if its bar was nearly empty before.
 
 ## Where it is
 
