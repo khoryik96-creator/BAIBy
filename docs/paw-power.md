@@ -41,11 +41,10 @@ and level 50 after about 53 days. Once a day takes about 100.
 
 ## On screen
 
-- **The room:** the number stands on a chip under the house. A berry dot means there are hearts enough for the next level. A tap
+- **The room:** the number stands on the pet's name plate. A berry dot means there are hearts enough for the next level. A tap
   opens the sheet: the number, the level, its gifts with the treats that make them grow, and **Level up** with what it costs and
-  adds.
-- **Home:** the jar's card on top, with its hearts climbing, "Full in 2h 10m" and **Collect**. Each pet's number is on the wall
-  beside it.
+  adds, and how far its crown is.
+- **Home:** the **Hearts** corner has the jar and the number of hearts in it, and turns yellow when it is full. A tap collects.
 - **Opening the game after four hours or more:** "Good morning!", the hearts counting up and each pet's share. **Collect**, then
   **Level up Miso** goes straight to the pet whose next level costs least, and **Who's at the gate?** to whoever came overnight.
 - **Training** says how much Paw Power it added.

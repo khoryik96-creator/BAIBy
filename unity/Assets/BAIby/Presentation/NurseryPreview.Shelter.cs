@@ -116,14 +116,13 @@ namespace BAIby.Presentation
             private const float GuestHeight = 528;
             private const float RoomBottom = 178;
             private const float HelpedTop = GuestHeight + 40;
-            private const float HelpedHeight = 150;
+            private const float HelpedHeight = 96;
             private const float WallTop = HelpedTop + HelpedHeight + 28;
             private const int Photos = 6;
             private const float PhotoHeight = 262;
 
             private readonly Text helped;
             private readonly Text titleLine;
-            private readonly Image titleFill;
             private readonly Image guestPicture;
             private readonly Text guestName;
             private readonly Text guestBreed;
@@ -133,7 +132,6 @@ namespace BAIby.Presentation
             private readonly Image[] photos = new Image[Photos];
             private readonly Text[] photoNames = new Text[Photos];
             private readonly GameObject[] frames = new GameObject[Photos];
-            private readonly GameObject emptyWall;
 
             // How tall the tab is with the photos on the wall.
             public float Height { get; private set; } = WallTop + 240;
@@ -177,17 +175,15 @@ namespace BAIby.Presentation
                 // Pets helped, with the title held and how far the next one is.
                 var score = Box("Helped", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(score, 0, 1, HelpedTop, HelpedTop + HelpedHeight);
-                SoftShapes.Radius(Surface(score, Butter), Px(22));
-                ArtAt("Helped Art", score, "Medal", new Vector2(0, 0.5f), new Vector2(74, 0), 104);
+                SoftShapes.Radius(Surface(score, Paper), Px(22));
+                ArtAt("Helped Art", score, "Medal", new Vector2(0, 0.5f), new Vector2(58, 0), 76);
                 helped = Label("Count", score, "", 37, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(helped, 26, 37);
-                PlaceFromTop(helped.rectTransform, 0, 1, 12, 60, 144, 24);
-                titleLine = Label("Title", score, "", 26, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                helped.alignment = TextAnchor.MiddleLeft;
+                PlaceFromTop(helped.rectTransform, 0, 0.8f, 0, HelpedHeight, 110, 8);
+                titleLine = Label("Title", score, "", 26, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(titleLine, 21, 26);
-                PlaceFromTop(titleLine.rectTransform, 0, 1, 60, 98, 144, 24);
-                var track = Box("Track", score, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(track, 0, 1, 104, 128, 142, 28);
-                titleFill = Bar("Fill", track, Honey);
+                PlaceFromTop(titleLine.rectTransform, 0.8f, 1, 0, HelpedHeight, 0, 28);
 
                 // The photo wall: the newest six, pinned up a little askew.
                 for (var i = 0; i < Photos; i++)
@@ -213,15 +209,6 @@ namespace BAIby.Presentation
                     frames[i] = frame.gameObject;
                 }
 
-                var none = Box("Empty wall", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(none, 0, 1, WallTop, WallTop + 190);
-                SoftShapes.Dashed(Surface(none, Hex(0xC9AD8C)), Px(22));
-                ArtAt("Empty wall Art", none, "Camera", new Vector2(0, 0.5f), new Vector2(92, 0), 104).color = new Color(1, 1, 1, 0.5f);
-                var words = Label("Empty wall Text", none, "The pets you help find a family will smile at you from here.", 27, Secondary,
-                    TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                words.rectTransform.offsetMin = new Vector2(170, 12);
-                words.rectTransform.offsetMax = new Vector2(-30, -12);
-                emptyWall = none.gameObject;
             }
 
             public void Show(ShelterRecord record, RescueCandidate guest, bool canVisit, string breed, Func<PetBreed, PetCoat, Sprite> photo)
@@ -255,18 +242,10 @@ namespace BAIby.Presentation
                 visitLabel.color = canVisit ? Ink : Secondary;
                 visitLabel.text = canVisit ? "Visit today" : "Back tomorrow";
 
-                helped.text = record.Helped == 0 ? "Help your first pet" : record.Helped == 1 ? "1 pet helped" : $"{record.Helped} pets helped";
-                var now = Shelter.TitleNow(record);
+                // The next title and how far it is; the last one once it is held.
                 var next = Shelter.NextTitle(record);
-                titleLine.text = next.HasValue
-                    ? $"{next.Value.Helped - record.Helped} more to be a {next.Value.Name}"
-                    : $"You hold every title: {now}";
-                var from = 0;
-                foreach (var title in Shelter.Titles)
-                    if (title.Helped <= record.Helped)
-                        from = title.Helped;
-                SetBar(titleFill, next.HasValue ? (record.Helped - from) / (float)Math.Max(1, next.Value.Helped - from) : 1);
-
+                helped.text = next.HasValue ? "Next: " + next.Value.Name : Shelter.TitleNow(record);
+                titleLine.text = next.HasValue ? $"{record.Helped}/{next.Value.Helped}" : record.Helped.ToString();
                 for (var i = 0; i < Photos; i++)
                 {
                     var has = i < record.Wall.Count;
@@ -279,9 +258,8 @@ namespace BAIby.Presentation
                     photoNames[i].text = shot.Name;
                 }
 
-                emptyWall.SetActive(record.Wall.Count == 0);
                 var rows = Mathf.Max(1, (Math.Min(record.Wall.Count, Photos) + 2) / 3);
-                Height = record.Wall.Count == 0 ? WallTop + 206 : WallTop + rows * (PhotoHeight + 26);
+                Height = record.Wall.Count == 0 ? HelpedTop + HelpedHeight + 16 : WallTop + rows * (PhotoHeight + 26);
             }
         }
     }

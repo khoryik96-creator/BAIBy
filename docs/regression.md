@@ -34,6 +34,7 @@ CI checks the till (`StoreChecks`) and the link to the store plugin (`StoreLinkC
 | Kill the app as the payment sheet closes, then open it again | The item is there, and the store shows no open purchase. |
 | Buy a plan, stop it in **Manage plan** and let it run out | It works to its end and is gone at the latest a day after the store stops listing it. |
 | Install on a second phone and use **Restore purchases** | Everything bought once and every running plan comes back. |
+| Buy royal pellets twice in a row, then kill the app as the payment sheet closes on a third bag | 30 bowls for each payment, also for the third once the app opens again. Never 60 for one. |
 | Refund something bought once (Apple) | It goes at the next launch. Companions beyond the free rooms rest; nothing is deleted. |
 
 Document intentional changes in the pull request and update the affected test or reference clip with the reason. Review the relevant evidence before merging. When Unity CI exists, require its passing checks before merging gameplay changes.

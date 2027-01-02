@@ -25,7 +25,7 @@ namespace BAIby.Presentation
 
         private void BuildPremiumPanel() =>
             premiumPanel = new PremiumPanel(new Page("Premium Panel", pageLayer, "Premium Feedback", PremiumPanel.HeaderHeight), ClosePremium,
-                ShowOffer, RestorePremium, ShopPortrait, PriceWords, OfferTag, PriceNote);
+                ShowOffer, () => household?.HasBabyThings == true, ShopPortrait, PriceWords, OfferTag, PriceNote);
 
         private Till TillFor(PremiumOffer offer)
         {
@@ -46,6 +46,7 @@ namespace BAIby.Presentation
         }
 
         private string OfferTag(PremiumOffer offer) =>
+            offer.IsUsedUp && household.RoyalBowls > 0 ? household.RoyalBowls + " left" :
             storeFront.SellsProducts ? PremiumCatalog.SavingTag(offer, household.PetCatalog, storeFront.PriceOf) : offer.Tag;
 
         // Under the shelves: whose prices these are.
@@ -74,6 +75,8 @@ namespace BAIby.Presentation
 
         private void ClosePremium()
         {
+            if (premiumPanel.LeaveSpecies())
+                return;
             var back = premiumBack;
             premiumBack = null;
             if (back != null)
@@ -131,7 +134,7 @@ namespace BAIby.Presentation
 
         private void DrawOffer(PremiumOffer offer) =>
             offerSheet.Show(offer, Owned, household.PetCatalog, playtest, TillFor(offer), PriceWords(offer), OfferTag(offer),
-                storeFront.PlansAddress != null);
+                storeFront.PlansAddress != null, household.RoyalBowls);
 
         // Prices came, or a purchase began or stopped waiting.
         private void OnStoreChanged()
@@ -168,6 +171,16 @@ namespace BAIby.Presentation
                 offerSheet.Feedback.text = ownership != ShopOwnership.NotOwned
                     ? $"{offer.Title} is already yours."
                     : "Checkout opens when BAIby is in the app stores. Nothing is charged here.";
+                return;
+            }
+
+            // A bag can't be taken back: each tap brings another.
+            if (offer.IsUsedUp)
+            {
+                var came = household.ReceiveBag(offer.ProductId, "test " + Guid.NewGuid());
+                premiumPanel.Refresh(Owned);
+                DrawOffer(offer);
+                offerSheet.Feedback.text = came ? $"{Pantry.BowlsPerBag} bowls added for testing. No money involved." : "That couldn't be saved. Please try again.";
                 return;
             }
 
@@ -235,11 +248,12 @@ namespace BAIby.Presentation
         {
             payingFor = null;
             var words = outcome == PurchaseOutcome.Bought
-                    ? offer.Billing == ShopBilling.Monthly ? $"{offer.Title} is on. Thank you!" : $"{offer.Title} is yours. Thank you!"
+                    ? offer.IsUsedUp ? $"{Pantry.BowlsPerBag} royal bowls are yours. Thank you!" : offer.Billing == ShopBilling.Monthly ? $"{offer.Title} is on. Thank you!" : $"{offer.Title} is yours. Thank you!"
                 : outcome == PurchaseOutcome.Waiting ? "It arrives by itself once a grown-up approves it."
                 : outcome == PurchaseOutcome.Cancelled ? "Nothing was bought."
                 : outcome == PurchaseOutcome.Unavailable ? "The app store couldn't be reached. Nothing was bought."
                 : outcome == PurchaseOutcome.Busy ? "Another purchase is still open."
+                : outcome == PurchaseOutcome.Late ? "It's paid for and comes the next time BAIby opens."
                 : "The payment didn't go through. You can try again.";
             if (household == null)
                 return;
@@ -260,25 +274,6 @@ namespace BAIby.Presentation
         {
             var title = PremiumCatalog.IncludedIn(owned, offer, catalog)?.Title ?? "earlier purchase";
             return title.StartsWith("The ", StringComparison.Ordinal) ? title.Substring(4) : title;
-        }
-
-        private void RestorePremium()
-        {
-            premiumPanel.Feedback.text = "Checking…";
-            try
-            {
-                storeFront.RestorePurchases(outcome =>
-                {
-                    premiumPanel.Feedback.text = outcome == RestoreOutcome.Restored ? "Your purchases are restored."
-                        : outcome == RestoreOutcome.Unavailable ? "The store couldn't be reached. Nothing you own has changed."
-                        : "Your purchases are up to date.";
-                    premiumPanel.Refresh(Owned);
-                });
-            }
-            catch (Exception error)
-            {
-                ReportFailure(error, "The store couldn't be reached. Nothing you own has changed.");
-            }
         }
 
         // A breed's portrait for a card: its first coat, awake and young, with optional wear.

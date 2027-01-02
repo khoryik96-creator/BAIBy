@@ -46,6 +46,7 @@ namespace BAIby.Presentation
                 public Image Body;
                 public Image Shadow;
                 public RectTransform Touch;
+                public Glitter Glitter;
                 public RectTransform Thought;
                 public Image ThoughtArt;
                 public string Wants;
@@ -384,6 +385,7 @@ namespace BAIby.Presentation
                     one.Touch.pivot = new Vector2(0.5f, 0);
                     var touch = Surface(one.Touch, Color.clear);
                     touch.raycastTarget = true;
+                    one.Glitter = one.Touch.gameObject.AddComponent<Glitter>();
                     var button = one.Touch.gameObject.AddComponent<Button>();
                     button.targetGraphic = touch;
                     button.transition = Selectable.Transition.None;
@@ -460,6 +462,7 @@ namespace BAIby.Presentation
             private void Dress(Dweller one, HouseholdCompanion companion)
             {
                 var state = companion.PetState;
+                one.Glitter.Shown = state.Appearance.IsShiny;
                 var look = game.ShownPet(state.Appearance);
                 var catalog = game.household.PetCatalog;
                 var stage = game.petStage;

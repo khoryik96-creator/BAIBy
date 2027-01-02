@@ -4,7 +4,9 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Draws its Image as a sticker: the Image's own colour inside a solid outline, standing on a lip of the same ink.
+    // Draws its Image as a sticker: the Image's own colour inside an outline, standing on a lip. A strong colour (the main action,
+    // what is chosen, what calls) has the ink of the drawings; paper and the soft grounds have a thin line of their own colour, a
+    // shade deeper, so that a page of cards stays quiet.
     // The shape follows the Image's sprite (NurseryPreview.SoftShapes: a rounded card of any radius, a pill, a disc, a
     // plain rectangle, or a filled image as a bar with round ends), so changing the radius, the colour or the fill amount
     // needs no call here. Outline and fill share one edge and never overlap, so a faded or disabled sticker stays clean;
@@ -47,6 +49,24 @@ namespace BAIby.Presentation
             Redraw();
         }
 
+        private const float QuietWidth = 0.62f, QuietLip = 0.62f;
+
+        // Paper, cream and the soft grounds.
+        private static bool IsQuiet(Color colour)
+        {
+            var most = Mathf.Max(colour.r, Mathf.Max(colour.g, colour.b));
+            var least = Mathf.Min(colour.r, Mathf.Min(colour.g, colour.b));
+            // (butter yellow is the strongest of them, and lighter than any full colour)
+            return most > 0.9f && (most - least < 0.28f || colour.g > 0.88f && most - least < 0.36f);
+        }
+
+        private static Color Deeper(Color colour)
+        {
+            var line = Color.Lerp(colour, new Color(0.66f, 0.45f, 0.3f), 0.24f);
+            line.a = 1;
+            return line;
+        }
+
         private void Redraw()
         {
             if (graphic != null)
@@ -87,10 +107,13 @@ namespace BAIby.Presentation
             }
 
             radius = Mathf.Clamp(radius, 0, Mathf.Min(face.width, face.height) / 2);
-            var width = Mathf.Min(outline, Mathf.Min(face.width, face.height) / 2);
+            var quiet = IsQuiet(image.color);
+            var width = Mathf.Min(quiet ? outline * QuietWidth : outline, Mathf.Min(face.width, face.height) / 2);
+            var lip = quiet ? this.lip * QuietLip : this.lip;
+            var sunk = Mathf.Min(this.sunk, lip);
 
             Color32 fill = image.color;
-            var edge = ink;
+            var edge = quiet ? Deeper(image.color) : ink;
             edge.a *= image.color.a;
             Color32 line = edge;
             var clear = line;

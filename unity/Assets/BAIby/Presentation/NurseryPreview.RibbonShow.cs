@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The Ribbon Show (docs/ribbon-show.md). Home's card says what the week is about and how the home's pet stands; the page has
+    // The Ribbon Show (docs/ribbon-show.md). Home's corner says how the home's pet stands; the page has
     // the stage, the pets to choose from or the score board, and the performance itself: three moves, each caught at its moment.
     // (Not the pet show of a pet's life story, which is a moment in its room.)
     public sealed partial class NurseryPreview
@@ -52,7 +52,7 @@ namespace BAIby.Presentation
                 case ShowTheme.Energy: return ("Energy week", "Pets best at Energy", "Ball");
                 case ShowTheme.Charm: return ("Charm week", "Pets best at Charm", "Heart");
                 case ShowTheme.Fluffy: return ("Fluffy week", "Fluffy breeds", "Brush");
-                case ShowTheme.Golden: return ("Golden week", "Golden coats", "Crown");
+                case ShowTheme.Golden: return ("Sparkle week", "Shiny pets and golden coats", "Star");
                 default: return ("Trick week", $"Pets with {RibbonShow.TricksWanted} tricks", "Hoop");
             }
         }
@@ -137,103 +137,18 @@ namespace BAIby.Presentation
             UpdateMenuDots();
         }
 
-        // Home's card of the show. While there is something to do in it, it stands above the family; otherwise below.
-        private sealed class ShowCard
+        // The show in one picture and one word, for its corner of Home, and whether it waits for the household: a ribbon to take, a
+        // pet to enter or one that can go on stage.
+        private (string Art, string Word, bool Calls) ShowNews()
         {
-            public const float Height = 128;
-
-            private readonly NurseryPreview game;
-            private readonly Button button;
-            private readonly RectTransform art;
-            private readonly Image picture;
-            private readonly Text title;
-            private readonly Text detail;
-            private readonly RectTransform go;
-            private readonly Text goLabel;
-            private float nextAt;
-
-            // The pet can go on stage, none was sent yet, or a ribbon waits.
-            public bool Wants { get; private set; }
-
-            public ShowCard(NurseryPreview game, RectTransform parent)
-            {
-                this.game = game;
-                button = ActionButton("Ribbon Show", parent, 0, 1, 0, 0, game.ShowRibbonShow, Lilac, Ink);
-                SoftShapes.Radius(button.image, Px(22));
-                button.GetComponentInChildren<Text>().text = string.Empty;
-                var root = (RectTransform)button.transform;
-                picture = ArtAt("Ribbon Show Art", root, "RibbonGold", new Vector2(0, 0.5f), new Vector2(72, 1), 100);
-                art = picture.rectTransform;
-                title = Label("Ribbon Show Title", root, "", 38, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(title, 26, 38);
-                detail = Label("Ribbon Show Detail", root, "", 25, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(detail, 19, 25);
-                go = Box("Ribbon Show Go", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                NurseryPreview.Place(go, new Vector2(1, 0.5f), new Vector2(-20, 1), new Vector2(168, 74));
-                var green = Surface(go, Fern);
-                SoftShapes.Pill(green);
-                Edge(green, 3);
-                goLabel = Label("Ribbon Show Go Label", go, "", 31, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                button.gameObject.SetActive(false);
-            }
-
-            public bool Show()
-            {
-                var household = game.household;
-                nextAt = Time.unscaledTime + 1;
-                button.gameObject.SetActive(household.ShowOpen);
-                Wants = false;
-                if (!household.ShowOpen)
-                    return false;
-                var (theme, _, themeArt) = ThemeWords(household.ShowTheme);
-                var entry = household.Show.Entry;
-                string action = null;
-                title.text = theme;
-                if (household.ShowIsOver)
-                {
-                    title.text = "The show is over!";
-                    detail.text = $"A ribbon for {entry.Name}";
-                    action = "Take it";
-                    SetArt(picture, RibbonArt(RibbonShow.RibbonFor(OurPlace())));
-                }
-                else if (entry == null)
-                {
-                    detail.text = "Ribbon Show · " + game.ShowEnds();
-                    action = "Enter";
-                    SetArt(picture, themeArt);
-                }
-                else
-                {
-                    var wait = household.CanPerform(entry.Slot);
-                    var place = OurPlace();
-                    detail.text = $"{entry.Name} is {Ordinal(place)} · {(wait == ShowWait.None ? game.ShowEnds() : wait == ShowWait.Out ? "out for now" : wait == ShowWait.Resting ? "resting" : wait == ShowWait.Poorly ? "poorly today" : household.ShowToday.Day == RibbonShow.Days - 1 ? "ribbons tomorrow" : "again tomorrow")}";
-                    action = wait == ShowWait.None ? "Perform" : null;
-                    SetArt(picture, RibbonArt(RibbonShow.RibbonFor(place)));
-                }
-
-                Wants = action != null;
-                button.image.color = household.ShowIsOver ? Honey : Lilac;
-                go.gameObject.SetActive(action != null);
-                goLabel.text = action ?? string.Empty;
-                var right = action != null ? 204 : 24;
-                PlaceFromTop(title.rectTransform, 0, 1, 18, 70, 138, right);
-                PlaceFromTop(detail.rectTransform, 0, 1, 70, 108, 138, right);
-                return true;
-            }
-
-            private int OurPlace() => game.household.ShowBoard.First(line => line.IsOurs).Place;
-
-            public void Place(float top) => PlaceFromTop((RectTransform)button.transform, 0, 1, top, top + Height);
-
-            public void Tick(float now)
-            {
-                if (!button.gameObject.activeInHierarchy)
-                    return;
-                if (now >= nextAt)
-                    Show();
-                var beat = now % 3.2f;
-                art.localRotation = Quaternion.Euler(0, 0, Wants && beat < 0.7f ? 8 * Mathf.Sin(beat / 0.7f * Mathf.PI * 4) : 0);
-            }
+            if (household == null || !household.ShowOpen)
+                return ("RibbonGold", string.Empty, false);
+            var entry = household.Show.Entry;
+            if (entry == null)
+                return (ThemeWords(household.ShowTheme).Art, "Enter", true);
+            var place = household.ShowBoard.First(line => line.IsOurs).Place;
+            return (RibbonArt(RibbonShow.RibbonFor(place)), household.ShowIsOver ? "Ribbon!" : Ordinal(place),
+                household.ShowIsOver || household.CanPerform(entry.Slot) == ShowWait.None);
         }
 
         private sealed class ShowPage
@@ -893,6 +808,7 @@ namespace BAIby.Presentation
                         continue;
                     rows[i].Drawn = true;
                     rows[i].Face.ShowPet(i == 0 ? game.ShowPicture(game.household.Show.Entry) : game.ShowPicture(rivals[i - 1].Rival));
+                    rows[i].Face.Sparkle(i == 0 ? game.FindCompanion(game.household.Show.Entry.Slot)?.PetState?.Appearance.IsShiny == true : rivals[i - 1].Rival.Coat == PetCoat.Shiny);
                     break;
                 }
             }

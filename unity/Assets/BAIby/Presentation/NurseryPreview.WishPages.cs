@@ -76,16 +76,17 @@ namespace BAIby.Presentation
             }
         }
 
-        // The wish page: the pets on the wish list in their sunshine, one wish or ten, and how close the good ones are.
+        // The wish page: the pets on the wish list in their sunshine and one big button. Ten at once, how close the best ones are and
+        // how it all works are quiet lines under it.
         private sealed class WishHome
         {
-            private const float HeroHeight = 474;
-            private const float ButtonsTop = 8 + HeroHeight + 26;
-            private const float ButtonHeight = 148;
-            private const float SureTop = ButtonsTop + ButtonHeight + 34;
-            private const float SureHeight = 178;
-            private const float SparklesTop = SureTop + SureHeight + 24;
-            private const float HowTop = SparklesTop + ListRow.Step;
+            private const float HeroHeight = 560;
+            private const float OneTop = 8 + HeroHeight + 30;
+            private const float OneHeight = 124;
+            private const float TenTop = OneTop + OneHeight + 26;
+            private const float TenHeight = 88;
+            private const float SureTop = TenTop + TenHeight + 26;
+            private const float HowTop = SureTop + 62;
             private const float ChancesTop = HowTop + ListRow.Step + 4;
             private const float ChancesHeight = 724;
             private const int Pets = PetWish.ShortlistSize;
@@ -102,17 +103,12 @@ namespace BAIby.Presentation
 
             private readonly Page page;
             private readonly PageHead head;
-            private readonly PriceTag caption;
             private readonly Image[] pets = new Image[Pets];
-            private readonly TierMark[] marks = new TierMark[Pets];
             private readonly Button one;
             private readonly PriceTag onePrice;
             private readonly Button ten;
             private readonly PriceTag tenPrice;
             private readonly Text superLine;
-            private readonly Image superFill;
-            private readonly Text exoticLine;
-            private readonly Image exoticFill;
             private readonly ListRow how;
             private readonly GameObject chances;
             private readonly ListRow sparkles;
@@ -139,52 +135,34 @@ namespace BAIby.Presentation
                 // The rarest stand in front, so they are drawn last.
                 for (var i = Pets - 1; i >= 0; i--)
                     pets[i] = Surface(Box("Wished " + i, hero, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Color.white);
-                for (var i = 0; i < Pets; i++)
-                    marks[i] = new TierMark("Wished Stars " + i, hero, new Vector2(0.5f, 0), new Vector2(0, 44), 46);
-
-                caption = new PriceTag("Wish Caption", hero, Vector2.up, new Vector2(20, -46));
-
-                one = WishButton("Wish one", content, "1 wish", 0, () => pull(false));
-                onePrice = new PriceTag("One Price", one.transform, new Vector2(0.5f, 0), new Vector2(0, 46));
-                ten = WishButton("Wish ten", content, "10 wishes", 1, () => pull(true));
-                tenPrice = new PriceTag("Ten Price", ten.transform, new Vector2(0.5f, 0), new Vector2(0, 46));
+                one = WishButton("Wish one", content, "Make a wish", 44, OneTop, OneHeight, 0, () => pull(false));
+                onePrice = new PriceTag("One Price", one.transform, new Vector2(1, 0.5f), new Vector2(-28, 0));
+                ten = WishButton("Wish ten", content, "10 wishes", 32, TenTop, TenHeight, 0.14f, () => pull(true));
+                tenPrice = new PriceTag("Ten Price", ten.transform, new Vector2(1, 0.5f), new Vector2(-22, 0));
 
                 var sure = Box("Guarantees", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(sure, 0, 1, SureTop, SureTop + SureHeight);
-                SoftShapes.Radius(Surface(sure, Butter), Px(22));
-                (superLine, superFill) = Sure(sure, "Super Within", WishTier.SuperPremium, 14);
-                (exoticLine, exoticFill) = Sure(sure, "Exotic Within", WishTier.Exotic, 92);
+                PlaceFromTop(sure, 0, 1, SureTop, SureTop + 44);
+                superLine = Label("Super Within", sure, "", 26, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(superLine, 21, 26);
 
                 sparkles = new ListRow("Paw Sparkles", content, "Paw", "Paw sparkles", "", spendSparkles);
-                sparkles.Place(SparklesTop);
-                how = new ListRow("Wish chances", content, "WishCapsule", "How wishes work", "The chances, and what repeats bring", toggleChances);
+                sparkles.Place(HowTop + ListRow.Step);
+                how = new ListRow("Wish chances", content, "WishCapsule", "How wishes work", "", toggleChances);
                 how.Place(HowTop);
                 chances = Chances(content);
             }
 
-            private static Button WishButton(string objectName, RectTransform content, string label, int column, Action wish)
+            private static Button WishButton(string objectName, RectTransform content, string label, int size, float top, float height, float inset, Action wish)
             {
                 var button = ActionButton(objectName, content, 0, 1, 0, 0, wish, Honey, Ink);
                 SoftShapes.Radius(button.image, Px(22));
-                PlaceFromTop((RectTransform)button.transform, column * 0.5f, (column + 1) * 0.5f, ButtonsTop, ButtonsTop + ButtonHeight,
-                    column == 0 ? 0 : 11, column == 0 ? 11 : 0);
+                PlaceFromTop((RectTransform)button.transform, inset, 1 - inset, top, top + height, 3, 3);
                 var name = button.GetComponentInChildren<Text>();
                 name.text = label;
-                name.fontSize = 42;
-                PlaceFromTop(name.rectTransform, 0, 1, 12, 74, 8, 8);
+                FitText(name, 26, size);
+                name.alignment = TextAnchor.MiddleLeft;
+                name.rectTransform.offsetMin = new Vector2(36, 0);
                 return button;
-            }
-
-            // A tier's stars, the wishes it is away at most, and a bar that fills on the way there.
-            private static (Text Line, Image Fill) Sure(RectTransform card, string objectName, WishTier tier, float top)
-            {
-                new TierMark(objectName + " Stars", card, Vector2.up, new Vector2(24, -top - 34), 46).Show(tier, null, Paper, Ink);
-                var line = Label(objectName, card, "", 27, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(line, 22, 27);
-                PlaceFromTop(line.rectTransform, 0, 1, top, top + 38, 148, 24);
-                var track = Box(objectName + " Track", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(track, 0, 1, top + 42, top + 66, 146, 28);
-                return (line, Bar("Fill", track, TierColour(tier)));
             }
 
             private static GameObject Chances(RectTransform content)
@@ -228,24 +206,18 @@ namespace BAIby.Presentation
                 for (var i = 0; i < pool.Count && wished.Count == 0; i += 5)
                     shown.Add(pool[i].Breed);
                 shown.Sort((a, b) => (PetWish.TierOf(b) ?? WishTier.Rare).CompareTo(PetWish.TierOf(a) ?? WishTier.Rare));
-                caption.Show("Heart", wished.Count > 0 ? "Your wish list" : "Who will find you?", Paper);
                 var count = Mathf.Min(Pets, shown.Count);
                 for (var i = 0; i < Pets; i++)
                 {
                     pets[i].enabled = i < count;
                     if (i >= count)
-                    {
-                        marks[i].Hide();
                         continue;
-                    }
 
                     var at = new Vector2(Across[count - 1][Order[count - 1][i]], 0);
                     var front = i < (count == 3 || count == 5 ? 1 : count == 4 ? 2 : count);
-                    var width = front ? count > 3 ? 232 : 280 : count > 4 ? 108 : count == 4 ? 152 : 178;
+                    var width = front ? count > 3 ? 262 : 310 : count > 4 ? 122 : count == 4 ? 168 : 196;
                     pets[i].rectTransform.anchorMin = pets[i].rectTransform.anchorMax = at;
-                    picture(shown[i]).Stand(pets[i], new Vector2(0, front ? 82 : 98), width, width * 1.16f);
-                    marks[i].Place(at);
-                    marks[i].Show(PetWish.TierOf(shown[i]) ?? WishTier.Rare, null, Paper, Ink);
+                    picture(shown[i]).Stand(pets[i], new Vector2(0, front ? 52 : 92), width, width * 1.16f);
                 }
             }
 
@@ -256,28 +228,27 @@ namespace BAIby.Presentation
                 var canOne = free > 0 || stars >= PetWish.StarsPerPull;
                 var canTen = stars >= PetWish.StarsPerTenPulls;
                 one.image.color = canOne ? Honey : Paper;
-                ten.image.color = canTen ? Honey : Paper;
+                ten.image.color = Paper;
                 if (free > 0)
                     onePrice.Show("Present", free > 1 ? $"{free} free!" : "Free today!", Berry);
                 else
                     onePrice.Show("Star", PetWish.StarsPerPull.ToString(), canOne ? Paper : Cream, !canOne);
                 tenPrice.Show("Star", PetWish.StarsPerTenPulls.ToString(), canTen ? Paper : Cream, !canTen);
 
-                int super = PetWish.SuperWithin(record), exotic = PetWish.ExoticWithin(record);
-                superLine.text = super <= 1 ? "Super premium: the next wish!" : $"Super premium within {super} wishes";
-                exoticLine.text = exotic <= 1 ? "Exotic or better: the next wish!" : $"Exotic or better within {exotic} wishes";
-                SetBar(superFill, 1 - (super - 1f) / PetWish.HardPity);
-                SetBar(exoticFill, 1 - (exotic - 1f) / PetWish.ExoticEvery);
+                var super = PetWish.SuperWithin(record);
+                superLine.text = super <= 1 ? "The next wish is a Super premium!" : $"A Super premium within {super} wishes";
 
                 // Opened, it glides up until all of it can be read.
                 if (showChances && !chances.activeSelf)
                     page.GlideTo(HowTop - 12);
                 chances.SetActive(showChances);
                 how.SetOpen(showChances);
-                sparkles.Show("Paw sparkles", enough ? $"You have {Number(record.Sparkles)}: choose a pet or a coat!"
-                    : record.Sparkles > 0 ? $"{Number(record.Sparkles)} saved for a pet you choose" : "Save them for a pet you choose");
+                // Sparkles have a place once there are some.
+                sparkles.Show($"{Number(record.Sparkles)} Paw sparkles", enough ? "Enough for a pet or a coat!" : "");
                 sparkles.Button.image.color = enough ? Butter : Paper;
-                page.SetHeight(showChances ? ChancesTop + ChancesHeight + 16 : HowTop + ListRow.Step);
+                var saved = record.Sparkles > 0;
+                sparkles.Button.gameObject.SetActive(saved && !showChances);
+                page.SetHeight(showChances ? ChancesTop + ChancesHeight + 16 : HowTop + (saved ? 2 : 1) * ListRow.Step);
             }
         }
 

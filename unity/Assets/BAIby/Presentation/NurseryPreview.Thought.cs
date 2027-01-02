@@ -82,7 +82,6 @@ namespace BAIby.Presentation
             var now = Time.unscaledTime;
             UpdateSleepZs(now);
             UpdateBond(now);
-            UpdateBondHearts();
             UpdateProps(now);
             if (now >= feelingCheckAt || wantedTile != null && RoomSlot() < 0)
             {

@@ -104,11 +104,12 @@ namespace BAIby.Application
                     throw new InvalidDataException($"Breed {breed} is not a {species}.");
 
                 var appearanceElement = Field(root, "appearance");
+                // (a pet that was shiny when that was a gold coat has its own colour again, with glitter)
                 var appearance = new PetAppearance(breed,
                     (PetCoat)(int)Attribute(appearanceElement, "coat"),
                     (string)appearanceElement.Attribute("special-coat"),
                     (PetAccessory)(int)Attribute(appearanceElement, "accessory"),
-                    (Outfit)(int)Attribute(appearanceElement, "accent"));
+                    (Outfit)(int)Attribute(appearanceElement, "accent")).Settled(catalog);
 
                 var meters = new Dictionary<PetMeter, double>();
                 foreach (var meter in Field(root, "meters").Elements("meter"))

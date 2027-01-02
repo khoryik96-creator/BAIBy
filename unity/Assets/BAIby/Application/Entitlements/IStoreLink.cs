@@ -7,18 +7,21 @@ namespace BAIby.Application
     // One product as the platform store knows it.
     public sealed class StoreItem
     {
-        public StoreItem(string productId, bool isMonthly, int cents)
+        public StoreItem(string productId, bool isMonthly, int cents, bool isUsedUp = false)
         {
             ProductId = productId ?? throw new ArgumentNullException(nameof(productId));
             StoreId = StoreIds.For(productId);
             IsMonthly = isMonthly;
             Cents = cents;
+            IsUsedUp = isUsedUp;
         }
 
         public string ProductId { get; }
         public string StoreId { get; }
         // A plan the store renews every month, or something bought once and kept.
         public bool IsMonthly { get; }
+        // A bag that is used up and can be bought again. It is never owned.
+        public bool IsUsedUp { get; }
         // The planned US price. Only the practice store charges by it; a real store has prices of its own.
         public int Cents { get; }
     }
@@ -42,7 +45,7 @@ namespace BAIby.Application
         {
             var items = new List<StoreItem>();
             foreach (var offer in PremiumCatalog.Items(catalog))
-                items.Add(new StoreItem(offer.ProductId, offer.Billing == ShopBilling.Monthly, offer.Cents));
+                items.Add(new StoreItem(offer.ProductId, offer.Billing == ShopBilling.Monthly, offer.Cents, offer.IsUsedUp));
             return items.AsReadOnly();
         }
     }
@@ -66,7 +69,8 @@ namespace BAIby.Application
         void Buy(string storeId);
 
         // Tells the store a paid purchase was handed over. Without it Google Play gives the money back after three days.
-        void Finish(string storeId);
+        // payment is the name OnPaid gave it.
+        void Finish(string storeId, string payment);
 
         // Brings back earlier purchases, which may ask for the account's password. Answers with OnPurchases.
         void Restore();
@@ -82,7 +86,8 @@ namespace BAIby.Application
         void OnPurchases(IReadOnlyCollection<string> owned, IReadOnlyCollection<string> refunded);
 
         // Paid for and not handed over yet: a purchase just made, one approved later, or one the last run never finished.
-        void OnPaid(string storeId);
+        // payment is the store's own name for this payment, the same each time it is told, or null when it gives none.
+        void OnPaid(string storeId, string payment);
 
         void OnWaiting(string storeId);
 

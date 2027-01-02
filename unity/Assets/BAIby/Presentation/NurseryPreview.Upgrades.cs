@@ -166,7 +166,7 @@ namespace BAIby.Presentation
                     var level = record.LevelOf(item);
                     var building = record.Building == item;
                     var full = level >= Upgrades.MaxLevel;
-                    row.Effect.text = full ? "All five levels built. Lovely!" : Next(item, level);
+                    row.Effect.text = full ? "All built. Lovely!" : Next(item, level);
                     ShowPips(row.Pips, level, Honey, building);
 
                     var cost = Upgrades.Cost(level);
@@ -203,11 +203,11 @@ namespace BAIby.Presentation
                 {
                     case UpgradeItem.PresentBasket:
                         return Upgrades.PresentExtraStars(level + 1) > 0
-                            ? $"Presents come sooner, with {Upgrades.PresentExtraStars(level + 1)} more stars in each"
-                            : "Presents come 10 minutes sooner";
-                    case UpgradeItem.ToyBox: return "Bubble pop lasts longer, with more golden bubbles";
-                    case UpgradeItem.StarJar: return "20 more play stars every day";
-                    default: return "One tap fewer to fill a heart";
+                            ? $"+{Upgrades.PresentExtraStars(level + 1)} stars in presents"
+                            : "Presents come sooner";
+                    case UpgradeItem.ToyBox: return "Longer Bubble pop";
+                    case UpgradeItem.StarJar: return "+20 play stars a day";
+                    default: return "Hearts fill faster";
                 }
             }
         }

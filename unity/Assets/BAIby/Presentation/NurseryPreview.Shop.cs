@@ -90,15 +90,15 @@ namespace BAIby.Presentation
         private sealed class ShopPanel
         {
             public const float HeaderHeight = PageHead.Bottom;
-            private const float OutfitsTop = 8 + LevelCard.Height + 28;
             private const float OutfitHeight = 274;
-            private const float CollarsTop = OutfitsTop + 58 + OutfitHeight + 40;
-            private const float CollarHeight = 144;
+            private const float CollarHeight = 250;
 
             private readonly Page page;
             private readonly PageHead head;
-            private readonly LevelCard level;
             private readonly List<Card> cards = new List<Card>();
+            private readonly RectTransform outfits, collars;
+            private readonly ListRow upgrades, grownUps;
+            private readonly float collarsHeight;
 
             public GameObject Root => page.Root;
             public Button Close => head.Close;
@@ -117,30 +117,28 @@ namespace BAIby.Presentation
                 head = new PageHead("Shop Heading", page.Header, "Close shop", close, goals);
                 head.Title.text = "Star shop";
                 var content = page.Content;
-                level = new LevelCard("Shop", content, 8);
-                Section(content, "Baby outfits", "Wear them in Style", OutfitsTop);
-                Section(content, "Pet collars", "Pick them in a pet's Style", CollarsTop);
-                int outfits = 0, collars = 0, outfitCount = 0;
+                outfits = Section(content, "Baby outfits");
+                collars = Section(content, "Pet collars");
+                int outfit = 0, collar = 0, outfitCount = 0;
                 foreach (var item in StarShop.Items)
                     outfitCount += item.Kind == ShopKind.Outfit ? 1 : 0;
                 foreach (var item in StarShop.Items)
-                    cards.Add(item.Kind == ShopKind.Outfit ? Outfit(content, item, outfits++, outfitCount, buy) : Collar(content, item, collars++, buy));
+                    cards.Add(item.Kind == ShopKind.Outfit ? Outfit(outfits, item, outfit++, outfitCount, buy) : Collar(collars, item, collar++, buy));
+                collarsHeight = Head + (collar + 1) / 2 * (CollarHeight + 24) + 16;
 
                 // More to do with stars, and the one shop that is for grown-ups.
-                var top = CollarsTop + 58 + (collars + 1) / 2 * (CollarHeight + 24) + 16;
-                new ListRow("Shop upgrades", content, "Hammer", "Home upgrades", "Make every day a little easier", upgrades).Place(top);
-                new ListRow("Shop for grown-ups", content, "Lock", "Grown-ups' shop", "Extra rooms, breeds and packs", grownUps)
-                    .Place(top + ListRow.Step);
-                page.SetHeight(top + 2 * ListRow.Step);
+                this.upgrades = new ListRow("Shop upgrades", content, "Hammer", "Home upgrades", "", upgrades);
+                this.grownUps = new ListRow("Shop for grown-ups", content, "Lock", "Grown-ups' shop", "", grownUps);
             }
 
-            private static void Section(RectTransform content, string title, string note, float top)
+            private const float Head = 60;
+
+            private static RectTransform Section(RectTransform content, string title)
             {
-                var name = Label(title, content, title, 36, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(name.rectTransform, 0, 0.5f, top, top + 48, 6);
-                var where = Label(title + " Note", content, note, 25, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(where, 21, 25);
-                PlaceFromTop(where.rectTransform, 0.42f, 1, top + 2, top + 50, 0, 6);
+                var root = Box(title + " Section", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var name = Label(title, root, title, 36, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                PlaceFromTop(name.rectTransform, 0, 1, 0, 48, 6);
+                return root;
             }
 
             // Drawn white, so an item's own colours can tint them.
@@ -162,7 +160,7 @@ namespace BAIby.Presentation
             {
                 var button = ActionButton("Shop " + item.Id, content, 0, 1, 0, 0, () => buy(item.Id), Paper, Ink);
                 SoftShapes.Radius(button.image, Px(20));
-                var top = OutfitsTop + 58;
+                const float top = Head;
                 PlaceFromTop((RectTransform)button.transform, index / (float)count, (index + 1f) / count, top, top + OutfitHeight,
                     index == 0 ? 0 : 9, index == count - 1 ? 0 : 9);
                 var name = button.GetComponentInChildren<Text>();
@@ -182,18 +180,17 @@ namespace BAIby.Presentation
                 var button = ActionButton("Shop " + item.Id, content, 0, 1, 0, 0, () => buy(item.Id), Paper, Ink);
                 SoftShapes.Radius(button.image, Px(20));
                 var left = index % 2 == 0;
-                var top = CollarsTop + 58 + index / 2 * (CollarHeight + 24);
+                var top = Head + index / 2 * (CollarHeight + 24);
                 PlaceFromTop((RectTransform)button.transform, left ? 0 : 0.5f, left ? 0.5f : 1, top, top + CollarHeight, left ? 0 : 11, left ? 11 : 0);
                 var name = button.GetComponentInChildren<Text>();
                 name.text = item.Name.Replace(" collar colour", string.Empty);
-                name.alignment = TextAnchor.MiddleLeft;
                 FitText(name, 24, 32);
-                PlaceFromTop(name.rectTransform, 0, 1, 18, 62, 130, 8);
-                Look(button.transform, item, new Vector2(0, 0.5f), new Vector2(68, 0), 104);
+                PlaceFromTop(name.rectTransform, 0, 1, 146, 186, 8, 8);
+                Look(button.transform, item, new Vector2(0.5f, 1), new Vector2(0, -80), 126);
                 return new Card
                 {
                     Item = item, Button = button,
-                    Tag = new PriceTag("Price", button.transform, Vector2.zero, new Vector2(128, 46)),
+                    Tag = new PriceTag("Price", button.transform, new Vector2(0.5f, 0), new Vector2(0, 38)),
                 };
             }
 
@@ -205,7 +202,20 @@ namespace BAIby.Presentation
             {
                 var progress = household.Progress;
                 head.Show(progress.Stars, canClose);
-                level.Show(progress);
+                // The babies' things only for a home that has a baby.
+                var top = 8f;
+                outfits.gameObject.SetActive(household.HasBabyThings);
+                if (household.HasBabyThings)
+                {
+                    PlaceFromTop(outfits, 0, 1, top, top + Head + OutfitHeight);
+                    top += Head + OutfitHeight + 36;
+                }
+
+                PlaceFromTop(collars, 0, 1, top, top + collarsHeight);
+                top += collarsHeight;
+                upgrades.Place(top);
+                grownUps.Place(top + ListRow.Step);
+                page.SetHeight(top + 2 * ListRow.Step);
                 foreach (var card in cards)
                 {
                     var owned = household.OwnsShopItem(card.Item.Id);

@@ -33,7 +33,7 @@ namespace BAIby.Presentation
             moreRooms = new MoreRoomsPanel(Tray("More Rooms Panel", false, 420), ShowHome, ToggleTestRooms);
             settings = new SettingsPanel(Tray("Household Settings Panel", false, SettingsPanel.Height), ShowHome, RestorePurchases,
                 ShowPremium, ToggleDeveloperMode, ShowHelpersPanel, ToggleTalkTyping, ShowLooksPanel, ShowRemindersPanel,
-                ToggleTeenCrush);
+                ToggleTeenCrush, ToggleSound);
             helpersPanel = new HelpersPanel(Tray("Helpers Panel", false, HelpersPanel.Height), ShowSettings, ToggleHelper, ToggleTestHelpers);
             looksPanel = new LooksPanel(Tray("Looks Panel", false, LooksPanel.Height), ShowSettings, ToggleTestPack);
             BuildGoalsPanel();
@@ -177,7 +177,7 @@ namespace BAIby.Presentation
                     moreRooms.Show(playtest, household);
                     break;
                 case HouseholdView.Settings:
-                    settings.Show(household, PlaytestOn, playtest);
+                    settings.Show(household, PlaytestOn, playtest, SoundOff);
                     break;
                 case HouseholdView.Helpers:
                     helpersPanel.Show(household, playtest, storeFront.SellsProducts, HelperCopyFor(household.Active?.Name));
@@ -210,7 +210,7 @@ namespace BAIby.Presentation
 
             view = HouseholdView.Settings;
             ApplyHouseholdView();
-            settings.Show(household, PlaytestOn, playtest);
+            settings.Show(household, PlaytestOn, playtest, SoundOff);
             settings.Close.Select();
         }
 
@@ -258,7 +258,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            settings.Show(household, PlaytestOn, playtest);
+            settings.Show(household, PlaytestOn, playtest, SoundOff);
             settings.Feedback.text = on
                 ? "Developer mode is on: every room, breed and premium item is open."
                 : household.HasResting
@@ -283,7 +283,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            settings.Show(household, PlaytestOn, playtest);
+            settings.Show(household, PlaytestOn, playtest, SoundOff);
             settings.Feedback.text = on
                 ? "Children can type a few words in Talk time. The words stay on this device and are never saved."
                 : "Talk time uses the feeling chips only.";
@@ -446,9 +446,11 @@ namespace BAIby.Presentation
 
             private readonly RectTransform content;
             private readonly Text detail;
+            private readonly ListRow sound;
             private readonly ListRow typing;
             private readonly ListRow crush;
             private readonly ListRow developer;
+            private readonly Button[] tiles;
             private readonly Button restore;
 
             public GameObject Root { get; }
@@ -456,7 +458,7 @@ namespace BAIby.Presentation
             public Text Feedback { get; }
 
             public SettingsPanel(RectTransform content, Action close, Action restore, Action moreRooms, Action toggleDeveloper,
-                Action helpers, Action toggleTyping, Action looks, Action reminders, Action toggleCrush)
+                Action helpers, Action toggleTyping, Action looks, Action reminders, Action toggleCrush, Action toggleSound)
             {
                 this.content = content;
                 Root = content.parent.gameObject;
@@ -464,43 +466,54 @@ namespace BAIby.Presentation
                 detail = SheetNote("Settings Detail", content, 76, 122);
 
                 // Every paid item in one place, each owned helper's switch, the look packs, and opt-in reminders.
-                var tiles = new[]
+                tiles = new[]
                 {
                     CareTile("Settings more rooms", content, "Shop", "Bag", moreRooms),
                     CareTile("Settings helpers", content, "Helpers", "Robot", helpers),
                     CareTile("Settings looks", content, "Looks", "Onesie", looks),
                     CareTile("Settings reminders", content, "Notes", "Bell", reminders),
                 };
-                for (var i = 0; i < tiles.Length; i++)
-                {
-                    PlaceFromTop((RectTransform)tiles[i].transform, i / 4f, (i + 1) / 4f, TilesTop, TilesTop + TileHeight,
-                        i == 0 ? 3 : 7, i == 3 ? 3 : 7);
-                    tiles[i].GetComponent<TileFace>().Fit(147, TileHeight);
-                }
-
+                sound = new ListRow("Settings sound", content, "Speaker", "Sound", "", toggleSound, RowEnd.Switch);
                 // Talk time: children may type a few words (off by default). The words are never saved.
-                typing = new ListRow("Settings talk typing", content, "Talk", "Talk time typing", "Children can type a few words",
+                typing = new ListRow("Settings talk typing", content, "Talk", "Talk time typing", "",
                     toggleTyping, RowEnd.Switch);
                 // Teens: the optional first-crush storyline (off by default; a shy crush and one dance, nothing more).
-                crush = new ListRow("Settings teen crush", content, "Heart", "Teen first crush", "A shy crush and one dance",
+                crush = new ListRow("Settings teen crush", content, "Heart", "Teen first crush", "",
                     toggleCrush, RowEnd.Switch);
                 // Developer mode: test builds only (the row stays hidden when there is no playtest toggle).
-                developer = new ListRow("Developer mode", content, "Gear", "Developer mode", "Everything open, and Next day",
+                developer = new ListRow("Developer mode", content, "Gear", "Developer mode", "",
                     toggleDeveloper, RowEnd.Switch);
-                this.restore = ActionButton("Restore purchases", content, 0, 1, 0, 0, restore, Paper, Ink);
+                this.restore = ActionButton("Restore purchases", content, 0, 1, 0, 0, restore, Color.clear, Secondary);
+                SetRole(this.restore.GetComponentInChildren<Text>(), TextRole.Strong);
+                FitText(this.restore.GetComponentInChildren<Text>(), 20, 26);
                 Feedback = SheetNote("Settings Feedback", content, 0, 60);
                 Root.SetActive(false);
             }
 
-            public void Show(HouseholdSession household, bool playtestOn, IPlaytestUnlocks playtest)
+            public void ShowSound(bool off) => sound.SetSwitch(!off);
+
+            public void Show(HouseholdSession household, bool playtestOn, IPlaytestUnlocks playtest, bool soundOff)
             {
+                ShowSound(soundOff);
+                // The look packs are mostly for babies.
+                tiles[2].gameObject.SetActive(household.HasBabyThings);
+                var shown = Array.FindAll(tiles, tile => tile.gameObject.activeSelf);
+                for (var i = 0; i < shown.Length; i++)
+                {
+                    PlaceFromTop((RectTransform)shown[i].transform, i / (float)shown.Length, (i + 1f) / shown.Length, TilesTop, TilesTop + TileHeight,
+                        i == 0 ? 3 : 7, i == shown.Length - 1 ? 3 : 7);
+                    shown[i].GetComponent<TileFace>().Fit(644f / shown.Length - 14, TileHeight);
+                }
+
                 typing.SetSwitch(household.TalkTyping);
                 crush.SetSwitch(household.TeenCrush);
                 developer.Button.gameObject.SetActive(playtest != null);
                 if (playtest != null)
                     developer.SetSwitch(playtest.DeveloperMode);
+                typing.Button.gameObject.SetActive(household.HasBabyThings);
+                crush.Button.gameObject.SetActive(household.HasBabyThings);
                 var top = RowsTop;
-                foreach (var row in new[] { typing, crush, developer })
+                foreach (var row in new[] { sound, typing, crush, developer })
                 {
                     if (!row.Button.gameObject.activeSelf)
                         continue;
@@ -514,7 +527,7 @@ namespace BAIby.Presentation
                 Feedback.text = string.Empty;
                 detail.text = household.HasResting
                     ? $"{household.Capacity} rooms. The others are resting, safe and sound."
-                    : $"Your home has {household.Capacity} rooms." + (playtestOn ? " Playtest unlocks are on." : string.Empty);
+                    : playtestOn ? "Playtest unlocks are on." : string.Empty;
             }
         }
 

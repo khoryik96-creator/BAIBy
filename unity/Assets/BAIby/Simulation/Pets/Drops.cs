@@ -42,9 +42,6 @@ namespace BAIby.Simulation.Pets
 
         public static bool IsPaletteCoat(PetCoat coat) => PaletteCoats.Contains(coat);
 
-        // The coats that are a breed's own drawing dyed another colour: the palettes and the garden gate's shiny gold.
-        public static bool IsDyed(PetCoat coat) => IsPaletteCoat(coat) || coat == PetCoat.Shiny;
-
         // When the next everyday present appears; a present basket upgrade brings it sooner.
         public static DateTimeOffset NextDropAt(DropRecord record, long seed, TimeSpan sooner = default) =>
             new DateTimeOffset(record.LastDropTicks, TimeSpan.Zero).AddHours(2 + 2 * Roll(seed, record.Count, 1)) - sooner;
@@ -121,7 +118,7 @@ namespace BAIby.Simulation.Pets
                 case PetCoat.Lavender: return "Lavender";
                 case PetCoat.Sky: return "Sky blue";
                 case PetCoat.Sunset: return "Sunset";
-                case PetCoat.Shiny: return "Shiny gold";
+                case PetCoat.Shiny: return "Shiny";
                 default: return coat.ToString();
             }
         }

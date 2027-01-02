@@ -72,11 +72,7 @@ namespace BAIby.Presentation
         private void ShowDreamHome()
         {
             if (dreamHomePage != null)
-            {
                 dreamHomePage.Show(household.HomeBuilt, household.GoalsMet);
-                var aim = GoalTarget(household.HomeBuilt, household.GoalsMet);
-                dreamHomePage.Tip.text = aim.HasValue ? AreaTip(aim.Value.Area, household.HomeBuilt, household.GoalsMet) : "";
-            }
 
             journeyPanel?.SetRoomReady(household.HomeBuildable.HasValue);
             UpdateMenuDots();
@@ -90,7 +86,7 @@ namespace BAIby.Presentation
             private const float RoomGap = 14;
             private const float WallsHeight = 3 * RoomHeight + 2 * RoomGap + 58;
             private const float NextTop = WallsTop + WallsHeight + 34;
-            public const float Height = NextTop + 176 + 24 + 92;
+            public const float Height = NextTop + 112 + 16;
 
             // Where each area sits: bottom row first (garden, pool), then the playroom and kitchen, then up under the roof.
             private static readonly Vector2Int[] Cells =
@@ -103,9 +99,6 @@ namespace BAIby.Presentation
             private readonly Text title;
             private readonly Text count;
             private readonly Image fill;
-
-            // What to do next, under the bar.
-            public Text Tip { get; }
 
             private sealed class Room
             {
@@ -130,10 +123,12 @@ namespace BAIby.Presentation
                 var roof = Surface(Box("Roof", root, Vector2.up, Vector2.one, new Vector2(0, -RoofHeight), Vector2.zero), Color.white);
                 SetArt(roof, "Roof");
 
-                // The next room: how many goals it needs and the first step toward them.
-                var card = Box("Next Room", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(card, 0, 1, NextTop, NextTop + 176);
-                SoftShapes.Radius(Surface(card, Butter), Px(22));
+                // The next room and how many goals it needs; a tap shows the whole road there.
+                var road = ActionButton("Open road", root, 0, 1, 0, 0, showRoad, Paper, Ink);
+                road.GetComponentInChildren<Text>().text = string.Empty;
+                SoftShapes.Radius(road.image, Px(22));
+                var card = (RectTransform)road.transform;
+                PlaceFromTop(card, 0, 1, NextTop, NextTop + 108, 3, 3);
                 title = Label("Next room", card, "", 35, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(title, 26, 35);
                 PlaceFromTop(title.rectTransform, 0, 0.62f, 12, 60, 28);
@@ -142,14 +137,6 @@ namespace BAIby.Presentation
                 var track = Box("Track", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(track, 0, 1, 66, 92, 26, 26);
                 fill = Bar("Fill", track, Fern);
-                Tip = Label("Home feedback", card, "", 26, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(Tip, 21, 26);
-                PlaceFromTop(Tip.rectTransform, 0, 1, 98, 168, 28, 28);
-
-                var road = ActionButton("Open road", root, 0, 1, 0, 0, showRoad, Paper, Ink);
-                road.GetComponentInChildren<Text>().text = "Walk the whole road";
-                PlaceFromTop((RectTransform)road.transform, 0.14f, 0.86f, NextTop + 200, NextTop + 200 + 82);
-                WithIcon(road, "Path");
             }
 
             private static Room BuildRoom(RectTransform walls, int index, Action<HomeArea> tap)
@@ -214,7 +201,7 @@ namespace BAIby.Presentation
                 var next = DreamHome.Next(goals);
                 title.text = buildable.HasValue ? $"{DreamHome.Name(buildable.Value)} is ready!"
                     : next.HasValue ? "Next: " + DreamHome.Name(next.Value) : "Your dream home is done!";
-                count.text = buildable.HasValue || !next.HasValue ? string.Empty : $"{goals} of {DreamHome.GoalsFor(next.Value)} goals";
+                count.text = buildable.HasValue || !next.HasValue ? string.Empty : $"{goals}/{DreamHome.GoalsFor(next.Value)}";
                 var from = next.HasValue && (int)next.Value > 0 ? DreamHome.GoalsFor(DreamHome.Areas[(int)next.Value - 1]) : 0;
                 SetBar(fill, buildable.HasValue || !next.HasValue ? 1
                     : Mathf.Clamp01((float)(goals - from) / Math.Max(1, DreamHome.GoalsFor(next.Value) - from)));

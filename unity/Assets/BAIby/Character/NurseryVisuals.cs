@@ -956,7 +956,7 @@ namespace BAIby.Character
         // inside the room.
         private void PoseHealth(float now, float resting)
         {
-            healthBubble.Show(unwellLook, sickLook, recoveringLook);
+            healthBubble.Show(sickLook, recoveringLook);
             // (added up, so the quilt stays while one look turns into the other)
             float cover = Mathf.Clamp01(sickLook + recoveringLook);
             SetShade(blanket, Color.white, cover);

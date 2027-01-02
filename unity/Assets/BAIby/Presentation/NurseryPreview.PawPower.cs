@@ -24,11 +24,16 @@ namespace BAIby.Presentation
 
         private void BuildPawPower(RectTransform top)
         {
-            pawChip = Chunk("Paw Power", top, OpenPawPower, Paper);
-            SoftShapes.Pill(pawChip.image);
-            // (looks smaller than it takes taps)
-            pawChip.image.raycastPadding += new Vector4(-6, -10, -10, -10);
-            ArtAt("Paw Power Art", pawChip.transform, "Paw", new Vector2(0, 0.5f), new Vector2(36, 1), 42);
+            // On the right end of the pet's name plate, which is its ground.
+            var ground = Surface(Box("Paw Power", top, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero), Color.clear);
+            ground.raycastTarget = true;
+            ground.gameObject.AddComponent<PressBounce>();
+            pawChip = ground.gameObject.AddComponent<Button>();
+            pawChip.targetGraphic = ground;
+            pawChip.transition = Selectable.Transition.None;
+            pawChip.onClick.AddListener(Clicked);
+            pawChip.onClick.AddListener(OpenPawPower);
+            ArtAt("Paw Power Art", pawChip.transform, "Paw", new Vector2(0, 0.5f), new Vector2(30, 1), 46);
             pawChipLabel = Label("Paw Power Number", pawChip.transform, "", 36, Ink, TextAnchor.MiddleLeft, new Vector2(PawChipLead, 0),
                 Vector2.one, Vector2.zero, FontStyle.Bold);
             pawChipLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -36,11 +41,11 @@ namespace BAIby.Presentation
             pawChip.gameObject.SetActive(false);
         }
 
-        private const float PawChipLead = 64;
+        private const float PawChipLead = 60;
 
         private bool PawChipShown => pawChip != null && pawChip.gameObject.activeSelf;
 
-        private float PawChipWidth => PawChipLead + TextWidth(pawChipLabel) + 24;
+        private float PawChipWidth => PawChipLead + TextWidth(pawChipLabel) + 26;
 
         private void PaintPawChip()
         {
@@ -55,7 +60,7 @@ namespace BAIby.Presentation
         }
 
         private void BuildPawPanel() =>
-            pawPanel = new PawPanel(Tray("Paw Power Panel", false, PawPanel.Height), () => ShowPetPanel(pawBack), RaisePaw, GiveTreatHere);
+            pawPanel = new PawPanel(Tray("Paw Power Panel", false, PawPanel.Height), () => ShowPetPanel(pawBack), RaisePaw, GiveTreatHere, OpenCrown);
 
         private void OpenPawPower()
         {
@@ -67,8 +72,11 @@ namespace BAIby.Presentation
         }
 
         // Before its sheet is shown: the pet's numbers, with the gifts counting up again.
-        private void ShowPawPanel(PetState state) =>
+        private void ShowPawPanel(PetState state)
+        {
             pawPanel.Show(BreedName(state.Breed), household.ParentsOf(petSlot), household.PawOf(petSlot), household.TreatOf(petSlot), household.Hearts, PawAdvice(state));
+            pawPanel.ShowCrown(household.CrownOf(petSlot));
+        }
 
         // What makes the number bigger, for when there are too few hearts.
         private string PawAdvice(PetState state)
@@ -158,13 +166,14 @@ namespace BAIby.Presentation
         private sealed class PawPanel
         {
             private const float NumberTop = 88;
-            private const float GiftsTop = 226;
+            private const float ButtonTop = 228;
+            private const float NoteTop = ButtonTop + 92 + 14;
+            private const float LinesTop = NoteTop + 50, LineStep = 90, LineHeight = 76;
             private const float RowHeight = 50;
             private const float TreatsTop = 68 + 3 * RowHeight + 8;
             private const float GiftsHeight = TreatsTop + 84;
-            private const float NoteTop = GiftsTop + GiftsHeight + 12;
-            private const float ButtonTop = NoteTop + 48;
-            public const float Height = ButtonTop + 98;
+            private const float GiftsTop = LinesTop + LineStep - 4;
+            public const float Height = LinesTop + 2 * LineStep;
             // How long the number takes to climb, and the gifts to fill.
             private const float Climb = 0.5f, Fill = 1.1f;
 
@@ -184,6 +193,13 @@ namespace BAIby.Presentation
             private readonly Button treat;
             private readonly Text treatLabel;
             private readonly PriceTag treatCost;
+            private readonly Text giftWords;
+            private readonly Transform giftArrow;
+            private readonly GameObject giftCard;
+            private readonly RectTransform content, crownWay;
+            private bool giftsOpen;
+            private readonly Text crownWords;
+            private readonly Image crownArt;
             private string breed;
             private readonly Image[][] pips = new Image[3][];
             private readonly Text[] values = new Text[3];
@@ -194,8 +210,9 @@ namespace BAIby.Presentation
             public GameObject Root { get; }
             public Button Close { get; }
 
-            public PawPanel(RectTransform content, Action close, Action raise, Action give)
+            public PawPanel(RectTransform content, Action close, Action raise, Action give, Action crown)
             {
+                this.content = content;
                 Root = content.parent.gameObject;
                 Close = SheetTitle("Paw Power Heading", content, "Paw Power", "Close Paw Power", close).Close;
                 purse = new PriceTag("Paw Power Hearts", content, Vector2.one, new Vector2(-CloseSize - 24, -40));
@@ -216,8 +233,11 @@ namespace BAIby.Presentation
                 PlaceFromTop(track, 0.66f, 1, NumberTop + 72, NumberTop + 98);
                 levelFill = Bar("Fill", track, Fern);
 
-                // Its gifts, ten little steps for each, and the treats that make them grow.
+                // Its gifts, ten little steps for each, and the treats that make them grow: behind a line of their own.
+                var fold = Line("Gifts way", content, "Present", LinesTop, OpenGifts, out giftWords, out giftArrow);
+                fold.name = "Gifts way";
                 var card = Box("Birth gifts", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                giftCard = card.gameObject;
                 PlaceFromTop(card, 0, 1, GiftsTop, GiftsTop + GiftsHeight);
                 SoftShapes.Radius(Surface(card, Mist), Px(20));
                 heading = Label("Birth gifts Title", card, "", 32, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
@@ -275,15 +295,62 @@ namespace BAIby.Presentation
                     FontStyle.Bold);
                 gain.horizontalOverflow = HorizontalWrapMode.Overflow;
                 price = new PriceTag("Level up Price", this.raise.transform, new Vector2(1, 0.5f), new Vector2(-22, 0));
-                SetSheetHeight(content, Height + 8);
+                // The other long way to go: its crown.
+                crownWay = (RectTransform)Line("Crown way", content, "Crown", LinesTop + LineStep, crown, out crownWords, out _).transform;
+                crownArt = crownWay.Find("Crown way Art").GetComponent<Image>();
+                Lay();
                 Root.SetActive(false);
+            }
+
+            // A quiet line that leads on: a picture, a few words and an arrow.
+            private static Button Line(string objectName, RectTransform content, string art, float top, Action tap, out Text words, out Transform arrow)
+            {
+                var line = ActionButton(objectName, content, 0, 1, 0, 0, tap, Cream, Ink);
+                Edge(line.image, 2);
+                PlaceFromTop((RectTransform)line.transform, 0, 1, top, top + LineHeight, 3, 3);
+                ArtAt(objectName + " Art", line.transform, art, new Vector2(0, 0.5f), new Vector2(50, 1), 52);
+                words = line.GetComponentInChildren<Text>();
+                words.alignment = TextAnchor.MiddleLeft;
+                words.rectTransform.offsetMin = new Vector2(92, 0);
+                words.rectTransform.offsetMax = new Vector2(-64, 0);
+                FitText(words, 22, 29);
+                arrow = IconAt(objectName + " Arrow", line.transform, "Back", Secondary, new Vector2(1, 0.5f), new Vector2(-34, 0), 30).transform;
+                arrow.localRotation = Quaternion.Euler(0, 0, 180);
+                return line;
+            }
+
+            private void OpenGifts()
+            {
+                giftsOpen = !giftsOpen;
+                fillAt = Time.unscaledTime;
+                Lay();
+            }
+
+            // The gifts unfold between their line and the crown's.
+            private void Lay()
+            {
+                giftCard.SetActive(giftsOpen);
+                giftArrow.localRotation = Quaternion.Euler(0, 0, giftsOpen ? -90 : 180);
+                var top = giftsOpen ? GiftsTop + GiftsHeight + 14 : LinesTop + LineStep;
+                PlaceFromTop(crownWay, 0, 1, top, top + LineHeight, 3, 3);
+                SetSheetHeight(content, top + LineHeight + 12);
+            }
+
+            public void ShowCrown(CrownCard card)
+            {
+                crownArt.color = new Color(1, 1, 1, card.HasCrown ? 1 : 0.5f);
+                var left = card.Crown.DaysLeft(PetFood.Everyday);
+                crownWords.text = card.HasCrown ? card.Waiting > 0 ? $"{card.Waiting} crown {(card.Waiting == 1 ? "coin waits" : "coins wait")}!" : "Crowned!"
+                    : left == 1 ? "Crown in 1 fed day" : $"Crown in {left} fed days";
             }
 
             // The parents of one that was born here; null for one that was adopted.
             public void Show(string breed, Parents parents, PawCard card, TreatCard next, long hearts, string advice)
             {
-                heading.text = parents == null ? "Gifts" : $"From {Brief(parents.Mother)} and {Brief(parents.Father)}";
+                heading.text = parents == null ? "Bigger gifts, more power" : $"From {Brief(parents.Mother)} and {Brief(parents.Father)}";
                 this.breed = breed;
+                giftsOpen = false;
+                Lay();
                 from = to = card.Power;
                 climbAt = -10;
                 fillAt = Time.unscaledTime;
@@ -304,7 +371,8 @@ namespace BAIby.Presentation
             private void Paint(PawCard card, TreatCard next, long hearts, string advice)
             {
                 gifts = card.Gifts;
-                word.text = GiftsWord(gifts) + "  " + gifts.Total + "/" + BirthGifts.Perfect;
+                word.text = GiftsWord(gifts);
+                giftWords.text = $"Gifts {gifts.Total}/{BirthGifts.Perfect}";
                 treats.text = $"{next.Have} {breed} {(next.Have == 1 ? "treat" : "treats")}";
                 treat.gameObject.SetActive(next.Cost > 0);
                 if (next.Cost > 0)

@@ -98,7 +98,7 @@ namespace BAIby.Presentation
                 ("Nest", $"{Brief(parents.Mother)} and {Brief(parents.Father)}'s {kid}", null)
             };
             if (baby.IsShiny)
-                lines.Insert(1, ("Twinkle", "A shiny coat, very rare!", null));
+                lines.Insert(1, ("Twinkle", "Shiny! Very rare", null));
             meetCard ??= new MeetCard(safeArea);
             meetCard.Born(baby, WishPicture(baby.Breed, baby.Coat), baby.Sex == PetSex.Girl ? "It's a girl!" : "It's a boy!", BreedName(baby.Breed), lines);
             meetCard.Offer(("Choose a name", () =>
@@ -159,7 +159,7 @@ namespace BAIby.Presentation
 #endif
         }
 
-        // Home's card while there is a nest: who comes when, and the way to it.
+        // Home's card once the baby is here: somebody waits to be met. Until then the nest is in its corner (HomeCorners).
         private sealed class NestCard
         {
             public const float Height = 128;
@@ -168,14 +168,12 @@ namespace BAIby.Presentation
             private readonly RectTransform art;
             private readonly Image picture;
             private readonly Text title;
-            private readonly Text detail;
-            private readonly RectTransform go;
             private float nextAt;
 
             public NestCard(NurseryPreview game, RectTransform parent)
             {
                 this.game = game;
-                button = ActionButton("Nest", parent, 0, 1, 0, 0, game.ShowFamily, Blush, Ink);
+                button = ActionButton("Nest", parent, 0, 1, 0, 0, game.ShowFamily, Honey, Ink);
                 SoftShapes.Radius(button.image, Px(22));
                 button.GetComponentInChildren<Text>().text = string.Empty;
                 var root = (RectTransform)button.transform;
@@ -185,9 +183,11 @@ namespace BAIby.Presentation
                 art.anchoredPosition = new Vector2(74, -51);
                 title = Label("Nest Title", root, "", 36, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 FitText(title, 24, 36);
-                detail = Label("Nest Detail", root, "", 26, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
+                PlaceFromTop(title.rectTransform, 0, 1, 18, 70, 142, 186);
+                var detail = Label("Nest Detail", root, "Who is under the blanket?", 26, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero);
                 FitText(detail, 19, 26);
-                go = Box("Nest Go", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                PlaceFromTop(detail.rectTransform, 0, 1, 70, 108, 142, 186);
+                var go = Box("Nest Go", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 NurseryPreview.Place(go, new Vector2(1, 0.5f), new Vector2(-20, 1), new Vector2(150, 74));
                 var green = Surface(go, Fern);
                 SoftShapes.Pill(green);
@@ -196,24 +196,19 @@ namespace BAIby.Presentation
                 button.gameObject.SetActive(false);
             }
 
+            // On the page as it was last laid out.
+            public bool Shown => button.gameObject.activeSelf;
+
             public bool Show()
             {
                 nextAt = Time.unscaledTime + 1;
-                var home = game.household;
-                var nest = home.Nest;
-                button.gameObject.SetActive(nest != null);
-                if (nest == null)
+                var here = game.household.BabyIsHere;
+                button.gameObject.SetActive(here);
+                if (!here)
                     return false;
-                var here = home.BabyIsHere;
-                var kid = KidWord(nest.Baby.Breed);
-                SetArt(picture, NestArt(nest.Baby.Breed));
-                title.text = here ? $"Your {kid} is here!" : $"A {kid} is on its way!";
-                detail.text = here ? "Who is under the blanket?" : "Here in " + ActionClock.Countdown(home.BabyComesAt.Value - home.Now);
-                button.image.color = here ? Honey : Blush;
-                go.gameObject.SetActive(here);
-                var right = here ? 186 : 24;
-                PlaceFromTop(title.rectTransform, 0, 1, 18, 70, 142, right);
-                PlaceFromTop(detail.rectTransform, 0, 1, 70, 108, 142, right);
+                var breed = game.household.Nest.Baby.Breed;
+                SetArt(picture, NestArt(breed));
+                title.text = $"Your {KidWord(breed)} is here!";
                 return true;
             }
 
@@ -225,7 +220,7 @@ namespace BAIby.Presentation
                     return;
                 if (now >= nextAt)
                     Show();
-                Wriggle(art, now, go.gameObject.activeSelf);
+                Wriggle(art, now, true);
             }
         }
 
@@ -245,8 +240,8 @@ namespace BAIby.Presentation
             private const float StageHeight = 410;
             private const float Below = StageHeight + 22;
             private const int Columns = 3;
-            private const float TileHeight = 210, TileBetween = 14, TileStep = TileHeight + 24;
-            private const float CouldHeight = 250, ButtonHeight = 100;
+            private const float TileHeight = 210, ReadyHeight = 174, TileBetween = 14;
+            private const float CouldHeight = 222, ButtonHeight = 100;
             private const float ParentAt = 208, FeetAt = 84;
 
             private sealed class Parent
@@ -282,7 +277,6 @@ namespace BAIby.Presentation
             private readonly List<Tile> tiles = new List<Tile>();
             private readonly RectTransform could;
             private readonly Text couldTitle;
-            private readonly Text couldNote;
             private readonly Image[] couldPets = new Image[2];
             private readonly Text couldOr;
             private readonly (Text Range, RectTransform Bar, RectTransform Fill)[] gifts = new (Text, RectTransform, RectTransform)[3];
@@ -359,11 +353,6 @@ namespace BAIby.Presentation
                     Edge(paint, 1.5f);
                     gifts[s] = (range, bar, part);
                 }
-
-                couldNote = Label("Could Be Note", could, "Sometimes even better than both!", 25, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                FitText(couldNote, 20, 25);
-                PlaceFromTop(couldNote.rectTransform, 0, 1, 204, 242, 20, 20);
 
                 go = ActionButton("Family Go", content, 0, 1, 0, 0, Go, Fern, Ink);
                 goLabel = go.GetComponentInChildren<Text>();
@@ -587,6 +576,9 @@ namespace BAIby.Presentation
             private void PaintTiles(IReadOnlyList<FamilyCard> pets, ref float y)
             {
                 const float width = (StackWidth - (Columns - 1) * TileBetween) / Columns;
+                // A pet says what it waits for; one that is ready says nothing.
+                var tall = pets.Any(card => card.Wait != FamilyWait.None) ? TileHeight : ReadyHeight;
+                var step = tall + 24;
                 for (var i = 0; i < pets.Count; i++)
                 {
                     if (i == tiles.Count)
@@ -595,15 +587,16 @@ namespace BAIby.Presentation
                     tile.Slot = card.Slot;
                     tile.Button.gameObject.SetActive(true);
                     var left = i % Columns * (width + TileBetween);
-                    var top = y + i / Columns * TileStep;
-                    PlaceFromTop((RectTransform)tile.Button.transform, 0, 0, top, top + TileHeight, left, -left - width);
+                    var top = y + i / Columns * step;
+                    PlaceFromTop((RectTransform)tile.Button.transform, 0, 0, top, top + tall, left, -left - width);
                     tile.Button.image.color = card.Slot == girl || card.Slot == boy ? Honey : Paper;
                     tile.Face.ShowPet(game.PictureOf(game.CompanionPortrait(game.FindCompanion(card.Slot))));
                     tile.Name.text = card.Pet.Name;
                     tile.Sex.Show(null, card.Pet.Sex == PetSex.Girl ? "Girl" : "Boy", card.Pet.Sex == PetSex.Girl ? Blush : Sky);
+                    tile.State.Root.SetActive(card.Wait != FamilyWait.None);
                     switch (card.Wait)
                     {
-                        case FamilyWait.None: tile.State.Show("Heart", "Ready", Fern); break;
+                        case FamilyWait.None: break;
                         case FamilyWait.NoCrown: tile.State.Show("Crown", card.DaysToCrown + "d", Cream, true); break;
                         case FamilyWait.TooYoung: tile.State.Show(null, "Too young", Cream, true); break;
                         case FamilyWait.Break: tile.State.Show("Moon", BreakDays(card) + "d", Cream, true); break;
@@ -614,7 +607,7 @@ namespace BAIby.Presentation
 
                 for (var i = pets.Count; i < tiles.Count; i++)
                     tiles[i].Button.gameObject.SetActive(false);
-                y += (pets.Count + Columns - 1) / Columns * TileStep + 4;
+                y += (pets.Count + Columns - 1) / Columns * step + 4;
             }
 
             private int BreakDays(FamilyCard card) => Mathf.Max(1, Mathf.CeilToInt((float)(card.BreakEnds.Value - game.household.Now).TotalDays));
@@ -647,7 +640,7 @@ namespace BAIby.Presentation
                 for (var i = 0; i < 2; i++)
                 {
                     couldPets[i].gameObject.SetActive(i == 0 || !alike);
-                    var coat = Drops.IsDyed(looks[i].Coat) ? (PetCoat?)null : looks[i].Coat;
+                    var coat = Drops.IsPaletteCoat(looks[i].Coat) ? (PetCoat?)null : looks[i].Coat;
                     if (i == 0 || !alike)
                         game.WishPicture(looks[i].Breed, coat).Stand(couldPets[i], new Vector2(alike ? 168 : i == 0 ? 88 : 248, -196), alike ? 230 : 124, 126);
                 }

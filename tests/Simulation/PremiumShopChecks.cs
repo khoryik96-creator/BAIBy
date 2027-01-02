@@ -21,11 +21,11 @@ static class PremiumShopChecks
         foreach (var species in PremiumCatalog.PetSpecies(catalog))
         {
             var shelf = PremiumCatalog.Shelf(catalog, ShopShelf.Pets, species);
-            // Premium cats and dogs come from Pet Wish (docs/gacha.md): their shelf is the Showtime tricks alone.
+            // Premium cats and dogs come from Pet Wish (docs/gacha.md): their shelf is the royal pellets and the Showtime tricks.
             if (species == Species.Dog || species == Species.Cat)
             {
-                Ensure(shelf.Count == 1 && shelf[0].Art == ShopArt.Tricks && shelf[0].Price == "$1.99",
-                    species + ": only Showtime tricks, the breeds come from Pet Wish");
+                Ensure(shelf.Count == 2 && shelf[0].ProductId == ProductIds.RoyalPellets && shelf[1].Art == ShopArt.Tricks && shelf.All(item => item.Price == "$1.99"),
+                    species + ": only pellets and Showtime tricks, the breeds come from Pet Wish");
                 continue;
             }
 
@@ -34,6 +34,10 @@ static class PremiumShopChecks
             Ensure(shelf.Count <= 14, species + " fits one shelf");
         }
 
+        var bags = PremiumCatalog.Items(catalog).Where(item => item.IsUsedUp).ToList();
+        Ensure(bags.Count == 1 && bags[0].Billing == ShopBilling.Bag && bags[0].Line.StartsWith("30 ") && !DeveloperUnlocks.Products(catalog).Contains(bags[0].ProductId) &&
+               PremiumCatalog.Ownership(new FakeEntitlements(ProductIds.HelperSet), bags[0], catalog) == ShopOwnership.NotOwned,
+            "royal pellets are the one thing that is used up");
         Ensure(PremiumCatalog.Money(299) == "$2.99" && PremiumCatalog.Money(1499) == "$14.99" &&
                PremiumCatalog.Find(catalog, ProductIds.HelperFeeder).PriceLine == "$2.99/mo", "prices read as dollars");
         Ensure(PremiumCatalog.Find(catalog, ProductIds.HelperSet).Tag == "Save $2.98", "the set shows its saving");

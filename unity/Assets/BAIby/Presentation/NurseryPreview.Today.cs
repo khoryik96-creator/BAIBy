@@ -5,8 +5,8 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // Home's card of today's three goals (docs/ui-and-progression-plan.md): each with its picture, how far along it is and,
-    // once done, a tick. A tap opens the goals.
+    // Today's three goals (docs/ui-and-progression-plan.md): each with its picture, how far along it is and, once done, a tick.
+    // They are behind the stars, on every page.
     public sealed partial class NurseryPreview
     {
         // A goal's own picture, wherever it shows.
@@ -15,7 +15,7 @@ namespace BAIby.Presentation
             switch (kind)
             {
                 case GoalKind.OnTime: return "Clock";
-                case GoalKind.Meals: return "Bottle";
+                case GoalKind.Meals: return "KibbleBowl";
                 case GoalKind.Play: return "Ball";
                 case GoalKind.Together: return "Heart";
                 case GoalKind.Tidy: return "Sponge";
@@ -70,54 +70,6 @@ namespace BAIby.Presentation
                 words.text = GoalText(goal.Kind, goal.Target);
                 SetBar(fill, goal.Done ? 1 : (float)goal.Count / goal.Target);
                 count.text = $"{goal.Count}/{goal.Target}";
-            }
-        }
-
-        private sealed class TodayCard
-        {
-            public const float Height = 384;
-            private const float Inner = 28;
-
-            private readonly RectTransform root;
-            private readonly GoalRow[] goals = new GoalRow[3];
-            private readonly Text reward;
-            private readonly Image star;
-
-            public TodayCard(RectTransform parent, Action open)
-            {
-                root = Box("Home Today", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var surface = Card(root, Paper, Px(22));
-                surface.raycastTarget = true;
-                surface.gameObject.AddComponent<PressBounce>();
-                var button = surface.gameObject.AddComponent<Button>();
-                button.targetGraphic = surface;
-                button.colors = Pressable();
-                button.onClick.AddListener(Clicked);
-                button.onClick.AddListener(() => open());
-                var body = (RectTransform)surface.transform;
-
-                var heading = Label("Today Title", body, "Today's goals", 41, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
-                    Vector2.zero, FontStyle.Bold);
-                PlaceFromTop(heading.rectTransform, 0, 0.56f, 20, 78, Inner);
-                reward = Label("Today Reward", body, "", 26, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, Vector2.zero);
-                star = ArtAt("Today Reward Star", body, "Star", Vector2.one, new Vector2(-Inner - 14, -48), 36);
-                for (var i = 0; i < goals.Length; i++)
-                {
-                    goals[i] = new GoalRow("Today Goal " + i, body);
-                    goals[i].Place(92 + i * (GoalRow.Height + 18), Inner);
-                }
-            }
-
-            public void Place(float top) => PlaceFromTop(root, 0, 1, top, top + Height);
-
-            public void Show(CarerProgress progress, DateTimeOffset now)
-            {
-                for (var i = 0; i < goals.Length; i++)
-                    goals[i].Show(i < progress.Goals.Count ? progress.Goals[i] : null);
-                // What finishing all three brings; then when the next ones come.
-                reward.text = progress.BonusTaken ? $"New ones in {ResetIn(now)}" : $"Finish all: {ProgressRules.AllGoalsBonus}";
-                star.gameObject.SetActive(!progress.BonusTaken);
-                PlaceFromTop(reward.rectTransform, 0.5f, 1, 20, 78, 0, Inner + (progress.BonusTaken ? 0 : 38));
             }
         }
     }

@@ -135,7 +135,7 @@ namespace BAIby.Presentation
         // The header's star pill: the stars to spend. Tapping it opens today's goals.
         private void BuildStarPill(RectTransform top)
         {
-            starPill = Chunk("Stars and level", top, ShowGoalsFromRoom, Honey);
+            starPill = Chunk("Stars and level", top, ShowGoalsFromRoom, Butter);
             ArtAt("Star Icon", starPill.transform, "Star", new Vector2(0, 0.5f), new Vector2(42, 1), 50);
             starPillCount = Label("Star Count", starPill.transform, "0", 36, Ink, TextAnchor.MiddleLeft,
                 new Vector2(StarPillLead, 0), Vector2.one, Vector2.zero, FontStyle.Bold);

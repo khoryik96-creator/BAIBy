@@ -155,7 +155,7 @@ namespace BAIby.Simulation.Pets
                 case ShowTheme.Energy: return pet.BestAt.Contains(PetStat.Energy);
                 case ShowTheme.Charm: return pet.BestAt.Contains(PetStat.Charm);
                 case ShowTheme.Fluffy: return FluffyBreeds.Contains(pet.Look.Breed);
-                case ShowTheme.Golden: return pet.Look.Coat == PetCoat.Shiny || pet.Look.Coat == PetCoat.Golden;
+                case ShowTheme.Golden: return pet.Look.IsShiny || pet.Look.Coat == PetCoat.Golden;
                 default: return pet.Tricks >= TricksWanted;
             }
         }

@@ -48,6 +48,9 @@ namespace BAIby.Presentation
                 if (star.Rect != null)
                     Destroy(star.Rect.gameObject);
             flyingStars.Clear();
+            // (and the count of taps belongs to the room)
+            if (tapMeter.Pill != null)
+                tapMeter.Pill.gameObject.SetActive(false);
         }
 
         private void UpdateHearts()

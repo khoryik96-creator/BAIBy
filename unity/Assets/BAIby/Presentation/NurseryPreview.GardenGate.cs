@@ -20,7 +20,7 @@ namespace BAIby.Presentation
         private FriendsPage friendsPage;
         private float gateAt;
         private RectTransform shinyLayer;
-        private readonly Image[] shinyStars = new Image[5];
+        private readonly Image[] shinyStars = new Image[9];
 
         private bool MeetCardShown => meetCard != null && meetCard.Shown;
 
@@ -35,7 +35,7 @@ namespace BAIby.Presentation
             shinyLayer = Box("Shiny", safeArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             shinyLayer.SetAsFirstSibling();
             for (var i = 0; i < shinyStars.Length; i++)
-                shinyStars[i] = ArtAt("Shiny star " + i, shinyLayer, "Twinkle", new Vector2(0.5f, 0.5f), Vector2.zero, i % 2 == 0 ? 44 : 32);
+                shinyStars[i] = ArtAt("Shiny star " + i, shinyLayer, "Twinkle", new Vector2(0.5f, 0.5f), Vector2.zero, new[] { 44, 24, 34, 20, 38, 28 }[i % 6]);
             shinyLayer.gameObject.SetActive(false);
         }
 
@@ -83,12 +83,13 @@ namespace BAIby.Presentation
             TwinkleShiny(Time.unscaledTime);
         }
 
-        // Little stars round a pet in its shiny coat.
+        // Glitter round a shiny pet, whatever its colour.
         private void TwinkleShiny(float now)
         {
             var pet = default(Rect);
-            var shown = view == HouseholdView.PetRoom && household?.Active?.PetState?.Appearance.Coat == PetCoat.Shiny &&
-                petStage != null && petStage.TryGetScreenRect(out pet);
+            var shiny = view == HouseholdView.PetRoom ? household?.Active?.PetState?.Appearance.IsShiny == true
+                : view == HouseholdView.PetAdoption && petAdoption.Page > 0 && draftCoat == PetCoat.Shiny;
+            var shown = shiny && petStage != null && petStage.TryGetScreenRect(out pet);
             if (shinyLayer.gameObject.activeSelf != shown)
                 shinyLayer.gameObject.SetActive(shown);
             if (!shown)
@@ -131,6 +132,8 @@ namespace BAIby.Presentation
             UpdateMenuDots();
             if (view == HouseholdView.Home)
                 home.Refresh(household);
+            else if (view == HouseholdView.Friends)
+                friendsPage.Refresh();
         }
 
         // The lines under a new friend: a picture, words, and a word at the right.
@@ -148,7 +151,7 @@ namespace BAIby.Presentation
                 ("Treat", $"+{met.Treats} {kind}{(met.Treats == 1 ? "treat" : "treats")}", household.Gate.TreatsOf(breed) + " now")
             };
             if (met.ShinyCoat)
-                lines.Add(("Twinkle", isLong ? "A shiny coat for all its kind!" : $"A shiny coat for every {name}!", null));
+                lines.Add(("Twinkle", isLong ? "Glitter for all its kind!" : $"Glitter for every {name}!", null));
             if (met.Unlocked)
                 lines.Add(("House", $"{(isLong ? "It" : name)} can live with you now!", null));
             else if (met.Wish?.NewSkin is PetCoat coat)
@@ -215,6 +218,8 @@ namespace BAIby.Presentation
             PaintPawChip();
             if (view == HouseholdView.Home)
                 home.Refresh(household);
+            else if (view == HouseholdView.Friends)
+                friendsPage.Refresh();
         }
 
         private void CloseMeeting() => meetCard?.Hide();
@@ -247,7 +252,7 @@ namespace BAIby.Presentation
 
         private void CloseFriends() => ShowHome();
 
-        // Home's card of the gate: the shadows that wait at it, when the next one comes, and the friends book.
+        // The gate itself, on top of the friends book: the shadows that wait at it, and when the next one comes.
         private sealed class GardenCard
         {
             public const float Height = 292;
@@ -268,7 +273,6 @@ namespace BAIby.Presentation
             private readonly RectTransform root;
             private readonly RectTransform sign;
             private readonly Text words;
-            private readonly Text met;
             private readonly Spot[] spots = new Spot[GardenGate.Most];
             private float nextAt;
 
@@ -319,13 +323,6 @@ namespace BAIby.Presentation
                 words = Label("Garden gate Words", sign, "", 27, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
                 words.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-                var book = Chunk("Friends book", card.transform, game.ShowFriends, Butter);
-                NurseryPreview.Place((RectTransform)book.transform, Vector2.one, new Vector2(-16, -12), new Vector2(172, 64));
-                book.image.raycastPadding = new Vector4(-8, -10, -14, -14);
-                ArtAt("Friends book Art", book.transform, "Album", new Vector2(0, 0.5f), new Vector2(40, 1), 48);
-                met = Label("Friends book Count", book.transform, "", 30, Ink, TextAnchor.MiddleLeft, new Vector2(74, 0), Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                met.horizontalOverflow = HorizontalWrapMode.Overflow;
                 root.gameObject.SetActive(false);
             }
 
@@ -373,8 +370,6 @@ namespace BAIby.Presentation
                     : waiting.Count > 0 ? "Say hello!" : "The garden gate";
                 var width = TextWidth(words) + 48;
                 NurseryPreview.Place(sign, Vector2.up, new Vector2(18, -16), new Vector2(width, 56));
-                var book = GardenGate.Book(household.PetCatalog);
-                met.text = book.Count(household.Gate.HasMet) + "/" + book.Count;
                 return true;
             }
 
@@ -737,10 +732,10 @@ namespace BAIby.Presentation
             private readonly NurseryPreview game;
             private readonly Page page;
             private readonly PageHead head;
+            private readonly GardenCard scene;
             private readonly Image fill;
             private readonly Text count;
             private readonly List<Cell> cells = new List<Cell>();
-            private readonly Dictionary<Species, Text> sections = new Dictionary<Species, Text>();
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
@@ -752,7 +747,9 @@ namespace BAIby.Presentation
                 page.SetHeader(HeaderHeight);
                 page.SetFoot(48);
                 head = new PageHead("Friends Heading", page.Header, "Close friends book", close, null);
-                head.Title.text = "Friends book";
+                head.Title.text = "Garden gate";
+                scene = new GardenCard(game, page.Content);
+                scene.Place(0);
                 var track = Box("Friends Bar", page.Header, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(track, 0, 1, BarTop + 6, BarTop + 34, 0, 118);
                 fill = Bar("Fill", track, Honey);
@@ -762,7 +759,7 @@ namespace BAIby.Presentation
 
             private void Build()
             {
-                float top = 0;
+                var top = GardenCard.Height + 30;
                 var column = 0;
                 Species? last = null;
                 const float width = (StackWidth - (Columns - 1) * Between) / Columns;
@@ -773,10 +770,9 @@ namespace BAIby.Presentation
                     {
                         if (last.HasValue)
                             top += CellHeight + 24;
-                        var section = Label(species + " Section", page.Content, "", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                        var section = Label(species + " Section", page.Content, species == Species.Cat ? "Cats" : "Dogs", 34, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
                             Vector2.zero, FontStyle.Bold);
                         PlaceFromTop(section.rectTransform, 0, 1, top, top + SectionHeight - 10);
-                        sections[species] = section;
                         top += SectionHeight;
                         column = 0;
                         last = species;
@@ -808,14 +804,23 @@ namespace BAIby.Presentation
             {
                 if (cells.Count == 0)
                     Build();
-                var gate = game.household.Gate;
                 head.Show();
                 Feedback.text = string.Empty;
+                Refresh();
+                page.ScrollToTop();
+                head.Close.Select();
+            }
+
+            // Who waits and who has been met, where the page stands.
+            public void Refresh()
+            {
+                var gate = game.household.Gate;
+                scene.Show();
                 foreach (var cell in cells)
                 {
                     var friend = gate.FriendOf(cell.Breed);
                     var tier = PetWish.TierOf(cell.Breed);
-                    cell.Name.text = friend != null ? BreedName(cell.Breed) : "???";
+                    cell.Name.text = friend != null ? BreedName(cell.Breed) : string.Empty;
                     cell.Button.image.color = friend == null ? tier.HasValue ? TierTint(tier.Value) : Mist
                         : friend.Best.IsPerfect ? Honey : tier.HasValue ? Color.Lerp(TierColour(tier.Value), Color.white, 0.25f) : Paper;
                     cell.Pet.color = friend != null ? Color.white : WithAlpha(InShadow, 0.82f);
@@ -831,14 +836,6 @@ namespace BAIby.Presentation
                 var met = cells.Count(cell => gate.HasMet(cell.Breed));
                 SetBar(fill, met / (float)cells.Count);
                 count.text = met + "/" + cells.Count;
-                foreach (var pair in sections)
-                {
-                    var kind = cells.Where(cell => PetIds.SpeciesOf(cell.Breed) == pair.Key).ToList();
-                    pair.Value.text = $"{(pair.Key == Species.Cat ? "Cats" : "Dogs")}  {kind.Count(cell => gate.HasMet(cell.Breed))}/{kind.Count}";
-                }
-
-                page.ScrollToTop();
-                head.Close.Select();
             }
 
             private void Tell(PetBreed breed)
@@ -861,6 +858,7 @@ namespace BAIby.Presentation
                 if (!Root.activeInHierarchy)
                     return;
                 page.Tick();
+                scene.Tick();
                 var next = cells.Find(cell => cell.Pet.sprite == null && page.InView(cell.Top, CellHeight));
                 if (next == null)
                     return;

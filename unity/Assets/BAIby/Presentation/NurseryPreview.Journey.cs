@@ -8,9 +8,9 @@ using UnityEngine.UI;
 
 namespace BAIby.Presentation
 {
-    // The Journey (docs/ui-and-progression-plan.md, slice 5): everything the household collects and works toward, on one page
-    // with five tabs. Badges (the days-in-a-row streak and seven medals), the sticker album, each one's path, the dream home
-    // and Little Paws Rescue. The menu shows a dot while a badge or a room is ready.
+    // The Journey (docs/ui-and-progression-plan.md, slice 5): everything the household collects and works toward. Its page has five
+    // doors and nothing else; behind each is a page of its own. Badges (the days-in-a-row streak and seven medals), the sticker
+    // album, each one's path, the dream home and Little Paws Rescue. A dot marks a badge or a room that is ready.
     public sealed partial class NurseryPreview
     {
         private JourneyPanel journeyPanel;
@@ -19,7 +19,7 @@ namespace BAIby.Presentation
         private void BuildJourney()
         {
             journeyPanel = new JourneyPanel(new Page("Journey Panel", pageLayer, "Journey Feedback", JourneyPanel.HeaderHeight), CloseJourney,
-                ShowGoals, ClaimBadge);
+                ClaimBadge);
             dreamHomePage = new DreamHomePage(journeyPanel.HomePage, TapHomeArea, ShowRoad);
             shelterPage = new ShelterPage(journeyPanel.RescuePage, StartShelterVisit);
             trailMap = new TrailMap(journeyPanel.PathPage, text => journeyPanel.Feedback.text = text, () => journeyPanel.Fit(2, trailMap.Height));
@@ -28,7 +28,7 @@ namespace BAIby.Presentation
 
         private void ShowJourney() => ShowJourney(-1);
 
-        // Opens the Journey on a tab (-1: on whatever is waiting).
+        // Opens the Journey on one of its pages (-1: on the doors).
         private void ShowJourney(int page) => ShowJourney(page, WayBack());
 
         private void ShowJourney(int page, HouseholdView back)
@@ -38,13 +38,13 @@ namespace BAIby.Presentation
             journeyReturn = back;
             view = HouseholdView.Badges;
             ApplyHouseholdView();
-            // Straight to what is waiting: a badge to claim first, else a room to build.
-            journeyPanel.ShowPage(page >= 0 ? page : Journey.Claimable(household.Journey) == 0 && household.HomeBuildable.HasValue ? 3 : 0);
+            journeyPanel.ShowPage(page);
             ShowBadges();
             ShowDreamHome();
             ShowShelter();
             album.Show(AlbumPages());
             trailMap.Show(Trails());
+            journeyPanel.Count(album.Have, album.All, household.GoalsMet, household.Shelter.Helped);
             journeyPanel.Fit(1, StickerAlbum.Height);
             journeyPanel.Fit(3, DreamHomePage.Height);
             journeyPanel.Fit(4, shelterPage.Height);
@@ -52,13 +52,19 @@ namespace BAIby.Presentation
 
         private void ShowBadges()
         {
-            journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now), household.Progress.Stars,
-                NeedsClose(journeyReturn));
+            journeyPanel.Show(household.Journey, PetCareDays.DayNumber(household.Now), NeedsClose(journeyReturn));
             UpdateMenuDots();
         }
 
         private void CloseJourney()
         {
+            // From a page to its door first; the doors lead back to where the Journey was opened.
+            if (journeyPanel.Shown >= 0)
+            {
+                journeyPanel.ShowPage(-1);
+                return;
+            }
+
             var back = journeyReturn;
             journeyReturn = HouseholdView.Home;
             ReturnTo(back);
@@ -91,70 +97,80 @@ namespace BAIby.Presentation
 
         private sealed class JourneyPanel
         {
-            private const float TabsHeight = 112;
-            public const float HeaderHeight = PageHead.Bottom + TabsHeight + 22;
+            public const float HeaderHeight = PageHead.Bottom;
+            private const float DoorHeight = 148, DoorStep = DoorHeight + 24;
 
-            private static readonly (string Name, string Label, string Icon)[] Tabs =
+            private static readonly (string Name, string Title, string Art)[] Doors =
             {
-                ("Badges Page Tab", "Badges", "Medal"), ("Album Page Tab", "Album", "Album"), ("Path Page Tab", "Paths", "Path"),
-                ("Home Page Tab", "House", "HomeAdd"), ("Rescue Page Tab", "Rescue", "Paw")
+                ("Badges Page", "Badges", "Medal"), ("Album Page", "Sticker album", "Album"), ("Path Page", "Life paths", "Map"),
+                ("Home Page", "Dream home", "House"), ("Rescue Page", "Little Paws", "Paw")
             };
-
-            private static readonly string[] Titles = { "Badges", "Sticker album", "Life paths", "Dream home", "Little Paws" };
 
             private readonly Page page;
             private readonly PageHead head;
-            private readonly TabBar tabs;
-            private readonly RectTransform[] pages = new RectTransform[Tabs.Length];
-            private readonly float[] heights = new float[Tabs.Length];
+            private readonly RectTransform hub;
+            private readonly Text[] counts = new Text[Doors.Length];
+            private readonly GameObject[] dots = new GameObject[Doors.Length];
+            private readonly RectTransform[] pages = new RectTransform[Doors.Length];
+            private readonly float[] heights = new float[Doors.Length];
             private readonly StreakCard streak;
             private readonly List<BadgeCard> badges = new List<BadgeCard>();
-            private int shown;
+            private int shown = -1;
+            private bool canClose;
 
             public GameObject Root => page.Root;
             public Text Feedback => page.Feedback;
-            // The tab on show.
+            // The page on show, or -1 for the doors.
             public int Shown => shown;
             public RectTransform AlbumPage => pages[1];
             public RectTransform PathPage => pages[2];
             public RectTransform HomePage => pages[3];
             public RectTransform RescuePage => pages[4];
 
-            public JourneyPanel(Page page, Action close, Action goals, Action<BadgeKind> claim)
+            public JourneyPanel(Page page, Action close, Action<BadgeKind> claim)
             {
                 this.page = page;
-                head = new PageHead("Journey Heading", page.Header, "Close journey", close, goals);
-                tabs = new TabBar("Journey Tabs", page.Header, Tabs, tab =>
+                head = new PageHead("Journey Heading", page.Header, "Close journey", close, null);
+                hub = Box("Journey doors", page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                for (var i = 0; i < Doors.Length; i++)
                 {
-                    Clicked();
-                    ShowPage(tab);
-                }, 25);
-                tabs.PlaceInHeader(PageHead.Bottom, TabsHeight);
-
-                for (var i = 0; i < Tabs.Length; i++)
-                    pages[i] = Box(Tabs[i].Name.Replace(" Tab", string.Empty), page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    var index = i;
+                    var door = ActionButton(Doors[i].Name + " Tab", hub, 0, 1, 0, 0, () => ShowPage(index), Paper, Ink);
+                    SoftShapes.Radius(door.image, Px(24));
+                    PlaceFromTop((RectTransform)door.transform, 0, 1, 8 + i * DoorStep, 8 + i * DoorStep + DoorHeight, 3, 3);
+                    ArtAt("Art", door.transform, Doors[i].Art, new Vector2(0, 0.5f), new Vector2(92, 0), 104);
+                    var name = door.GetComponentInChildren<Text>();
+                    name.text = Doors[i].Title;
+                    name.alignment = TextAnchor.MiddleLeft;
+                    name.rectTransform.offsetMin = new Vector2(176, 0);
+                    name.rectTransform.offsetMax = new Vector2(-170, 0);
+                    FitText(name, 30, 40);
+                    counts[i] = Label("Count", door.transform, "", 28, Secondary, TextAnchor.MiddleRight, Vector2.zero, Vector2.one, new Vector2(-34, 0), FontStyle.Bold);
+                    dots[i] = Dot("Waits", door.transform).gameObject;
+                    pages[i] = Box(Doors[i].Name, page.Content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                }
 
                 streak = new StreakCard(pages[0]);
                 foreach (var kind in Journey.Kinds)
-                    badges.Add(new BadgeCard(kind, pages[0], claim));
-                var rows = (badges.Count + 1) / 2;
-                heights[0] = 8 + StreakCard.Height + 24 + rows * (BadgeCard.Height + 26);
-                ShowPage(0);
+                    badges.Add(new BadgeCard(kind, pages[0], claim, text => page.Feedback.text = text));
+                heights[0] = 8 + StreakCard.Height + 26 + (badges.Count + BadgeCard.Columns - 1) / BadgeCard.Columns * BadgeCard.Step;
+                ShowPage(-1);
             }
 
             public void ShowPage(int index)
             {
                 shown = index;
+                hub.gameObject.SetActive(index < 0);
                 for (var i = 0; i < pages.Length; i++)
                     pages[i].gameObject.SetActive(i == index);
-                tabs.Show(index);
-                head.Title.text = Titles[index];
+                head.Title.text = index < 0 ? "Journey" : Doors[index].Title;
+                head.Show(0, canClose || index >= 0);
                 page.Feedback.text = string.Empty;
-                page.SetHeight(heights[index]);
+                page.SetHeight(index < 0 ? 8 + Doors.Length * DoorStep : heights[index]);
                 page.ScrollToTop();
             }
 
-            // How tall a tab's content turned out.
+            // How tall a page's content turned out.
             public void Fit(int index, float height)
             {
                 heights[index] = height;
@@ -164,10 +180,20 @@ namespace BAIby.Presentation
 
             public void Tick() => page.Tick();
 
-            public void Show(JourneyRecord record, long today, int stars, bool canClose)
+            // What the doors say: how far each has come, once it has begun.
+            public void Count(int stickers, int allStickers, long goals, int helped)
             {
-                head.Show(stars, canClose);
-                tabs.SetDot(0, Journey.Claimable(record) > 0);
+                counts[1].text = stickers > 0 ? $"{stickers}/{allStickers}" : string.Empty;
+                var next = DreamHome.Next(goals);
+                counts[3].text = next.HasValue && goals > 0 ? $"{goals}/{DreamHome.GoalsFor(next.Value)}" : string.Empty;
+                counts[4].text = helped > 0 ? helped.ToString() : string.Empty;
+            }
+
+            public void Show(JourneyRecord record, long today, bool canClose)
+            {
+                this.canClose = canClose;
+                head.Show(0, canClose || shown >= 0);
+                dots[0].SetActive(Journey.Claimable(record) > 0);
                 streak.Show(record, today);
                 // What can be claimed comes first.
                 var place = 0;
@@ -178,22 +204,21 @@ namespace BAIby.Presentation
                         if (Journey.CanClaim(record, badge.Kind) != ready)
                             continue;
                         badge.Show(record);
-                        badge.Place(place % 2, 8 + StreakCard.Height + 24 + place / 2 * (BadgeCard.Height + 26));
+                        badge.Place(place % BadgeCard.Columns, 8 + StreakCard.Height + 26 + place / BadgeCard.Columns * BadgeCard.Step);
                         place++;
                     }
                 }
             }
 
-            public void SetRoomReady(bool ready) => tabs.SetDot(3, ready);
+            public void SetRoomReady(bool ready) => dots[3].SetActive(ready);
         }
 
         // Days in a row: seven discs, the last one a present.
         private sealed class StreakCard
         {
-            public const float Height = 236;
+            public const float Height = 136;
 
             private readonly Text title;
-            private readonly Text detail;
             private readonly Image[] discs = new Image[Journey.StreakBonusDay];
             private readonly Image[] ticks = new Image[Journey.StreakBonusDay];
             private readonly GameObject[] marks = new GameObject[Journey.StreakBonusDay];
@@ -202,17 +227,12 @@ namespace BAIby.Presentation
             {
                 var card = Box("Journey Streak", page, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 PlaceFromTop(card, 0, 1, 8, 8 + Height);
-                SoftShapes.Radius(Surface(card, Butter), Px(22));
-                ArtAt("Streak Art", card, "Calendar", Vector2.up, new Vector2(74, -72), 104);
-                title = Label("Streak Line", card, "", 37, Ink, TextAnchor.LowerLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-                FitText(title, 26, 37);
-                PlaceFromTop(title.rectTransform, 0, 1, 18, 70, 142, 24);
-                detail = Label("Streak Detail", card, "", 26, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(detail, 21, 26);
-                PlaceFromTop(detail.rectTransform, 0, 1, 72, 120, 142, 24);
+                title = Label("Streak Line", card, "", 30, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
+                FitText(title, 24, 30);
+                PlaceFromTop(title.rectTransform, 0, 1, 0, 44, 6, 6);
                 for (var i = 0; i < discs.Length; i++)
                 {
-                    var at = new Vector2(24 + (StackWidth - 48) * (i + 0.5f) / discs.Length, 62);
+                    var at = new Vector2(StackWidth * (i + 0.5f) / discs.Length, 42);
                     var disc = Box("Day " + (i + 1), card, Vector2.zero, Vector2.zero, at - Vector2.one * 36, at + Vector2.one * 36);
                     discs[i] = Surface(disc, Paper);
                     SoftShapes.Disc(discs[i]);
@@ -228,9 +248,7 @@ namespace BAIby.Presentation
             public void Show(JourneyRecord record, long today)
             {
                 var run = Journey.RunOn(record, today);
-                title.text = run > 1 ? $"{run} days in a row" : run == 1 ? "Day 1 of a new streak" : "Start a streak today";
-                detail.text = $"Day {Journey.StreakBonusDay} brings {Journey.StreakBonusStars} stars" +
-                    (record.Best > Math.Max(1, run) ? $" · best run {record.Best} days" : string.Empty);
+                title.text = run > 1 ? $"{run} days in a row" : "Days in a row";
                 var filled = Journey.WeekDots(record, today);
                 for (var i = 0; i < discs.Length; i++)
                 {
@@ -242,104 +260,94 @@ namespace BAIby.Presentation
             }
         }
 
-        // One badge: a medal in the colour of the tier held, how far the next one is, and Claim once it is reached.
+        // One badge: a medal in the colour of the tier held, and its name. A tap says what it asks for; once it is reached the
+        // medal lies on yellow and the same tap claims it.
         private sealed class BadgeCard
         {
-            public const float Height = 306;
-            private const float Medal = 128;
+            public const int Columns = 3;
+            public const float Step = 236;
+            private const float Height = 212, Medal = 124;
             private static readonly Color[] Tiers = { Hex(0xE8AE7A), Hex(0xD3DEE8), Honey };
 
-            private readonly RectTransform root;
-            private readonly Image ground;
+            private readonly Button button;
             private readonly Image ring;
+            private readonly Image art;
             private readonly Image[] ribbons = new Image[2];
-            private readonly Text detail;
-            private readonly Image fill;
-            private readonly Button claim;
-            private readonly Text claimLabel;
+            private readonly Text title;
+            private readonly PriceTag claim;
+            private bool can;
+            private string ask;
 
             public BadgeKind Kind { get; }
 
-            public BadgeCard(BadgeKind kind, RectTransform page, Action<BadgeKind> take)
+            public BadgeCard(BadgeKind kind, RectTransform page, Action<BadgeKind> take, Action<string> tell)
             {
                 Kind = kind;
-                root = Box("Badge " + kind, page, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                ground = Surface(root, Paper);
-                SoftShapes.Radius(ground, Px(20));
-                Edge(ground);
+                button = ActionButton("Claim " + kind, page, 0, 1, 0, 0, () =>
+                {
+                    if (can)
+                        take(kind);
+                    else
+                        tell(ask);
+                }, Honey, Ink);
+                SoftShapes.Radius(button.image, Px(20));
+                var root = (RectTransform)button.transform;
                 for (var i = 0; i < 2; i++)
                 {
                     var side = i == 0 ? -1 : 1;
                     var ribbon = Box("Ribbon", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
                     ribbon.pivot = new Vector2(0.5f, 1);
-                    ribbon.sizeDelta = new Vector2(44, 82);
-                    ribbon.anchoredPosition = new Vector2(side * 18, -92);
+                    ribbon.sizeDelta = new Vector2(42, 78);
+                    ribbon.anchoredPosition = new Vector2(side * 18, -78);
                     ribbon.localRotation = Quaternion.Euler(0, 0, side * 20);
                     ribbons[i] = Surface(ribbon, Azure);
                     SoftShapes.Radius(ribbons[i], 8);
                     Edge(ribbons[i]);
                 }
 
-                var disc = Box("Medal", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-Medal / 2, -20 - Medal),
-                    new Vector2(Medal / 2, -20));
+                var disc = Box("Medal", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-Medal / 2, -12 - Medal),
+                    new Vector2(Medal / 2, -12));
                 ring = Surface(disc, Divider);
                 SoftShapes.Disc(ring);
                 Edge(ring);
-                var face = Surface(Box("Face", disc, Vector2.zero, Vector2.one, new Vector2(15, 15), new Vector2(-15, -15)), Paper);
-                SoftShapes.Disc(face);
-                Edge(face, 1.5f);
-                ArtAt("Art", disc, BadgeArt(kind), new Vector2(0.5f, 0.5f), Vector2.zero, 74);
-
-                var title = Label("Title", root, Journey.Title(kind), 31, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero,
-                    FontStyle.Bold);
-                FitText(title, 24, 31);
-                PlaceFromTop(title.rectTransform, 0, 1, 178, 218, 14, 14);
-                detail = Label("Count", root, "", 25, Secondary, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero);
-                FitText(detail, 21, 25);
-                PlaceFromTop(detail.rectTransform, 0, 1, 216, 250, 12, 12);
-                var track = Box("Track", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                PlaceFromTop(track, 0, 1, 260, 282, 32, 32);
-                fill = Bar("Fill", track, Fern);
-
-                claim = ActionButton("Claim " + kind, root, 0, 1, 0, 0, () => take(kind), Fern, Ink);
-                PlaceFromTop((RectTransform)claim.transform, 0, 1, 219, 293, 24, 24);
-                claimLabel = claim.GetComponentInChildren<Text>();
-                claimLabel.rectTransform.offsetMax = new Vector2(-54, 0);
-                ArtAt("Claim Star", claim.transform, "Star", new Vector2(1, 0.5f), new Vector2(-50, 0), 42);
+                art = ArtAt("Art", disc, BadgeArt(kind), new Vector2(0.5f, 0.5f), Vector2.zero, 78);
+                title = button.GetComponentInChildren<Text>();
+                title.text = Journey.Title(kind);
+                FitText(title, 21, 28);
+                PlaceFromTop(title.rectTransform, 0, 1, 160, 204, 4, 4);
+                claim = new PriceTag("Claim Tag", root, new Vector2(0.5f, 0), new Vector2(0, 28));
             }
 
             public void Place(int column, float top) =>
-                PlaceFromTop(root, column * 0.5f, (column + 1) * 0.5f, top, top + Height, column == 0 ? 0 : 11, column == 0 ? 11 : 0);
+                PlaceFromTop((RectTransform)button.transform, column / (float)Columns, (column + 1f) / Columns, top, top + Height, column == 0 ? 0 : 7, column == Columns - 1 ? 0 : 7);
 
             public void Show(JourneyRecord record)
             {
                 var reached = Journey.Reached(record, Kind);
                 var held = record.ClaimedOf(Kind);
                 var count = record.CountOf(Kind);
-                var can = Journey.CanClaim(record, Kind);
-                var tier = Math.Min(reached, Journey.Tiers - 1);
-                var target = Journey.Target(Kind, tier);
-                var from = tier == 0 ? 0 : Journey.Target(Kind, tier - 1);
-                var colour = can ? Tiers[held] : held > 0 ? Tiers[held - 1] : Cream;
-                ring.color = colour;
+                can = Journey.CanClaim(record, Kind);
+                var target = Journey.Target(Kind, Math.Min(reached, Journey.Tiers - 1));
+                var got = can || held > 0;
+                ring.color = can ? Tiers[held] : held > 0 ? Tiers[held - 1] : Cream;
+                art.color = new Color(1, 1, 1, got ? 1 : 0.5f);
                 foreach (var ribbon in ribbons)
-                    ribbon.color = held > 0 || can ? Azure : Sky;
-                ground.color = can ? Butter : Paper;
-                SetBar(fill, held >= Journey.Tiers ? 1 : Mathf.Clamp01((float)(count - from) / Math.Max(1, target - from)));
-                detail.text = reached >= Journey.Tiers ? $"{count} {Things(Kind, count)}"
-                    : count == 0 ? Ask(Kind, target) : $"{count} of {target} {Things(Kind, target)}";
-                detail.gameObject.SetActive(!can);
-                fill.transform.parent.gameObject.SetActive(!can);
-                claim.gameObject.SetActive(can);
+                    ribbon.color = got ? Azure : Sky;
+                button.image.color = WithAlpha(Honey, can ? 1 : 0);
+                title.color = got ? Ink : Secondary;
+                title.enabled = !can;
+                claim.Root.SetActive(can);
                 if (can)
-                    claimLabel.text = $"Claim {Journey.TierStars[held]}";
+                    claim.Show("Star", "+" + Journey.TierStars[held], Paper);
+                ask = reached >= Journey.Tiers ? $"{count} {Things(Kind, count)}!"
+                    : count == 0 ? Ask(Kind, target) : $"{count} of {target} {Things(Kind, target)}";
             }
 
             private static string BadgeArt(BadgeKind kind)
             {
                 switch (kind)
                 {
-                    case BadgeKind.Meals: return "Porridge";
+                    case BadgeKind.Meals: return "KibbleBowl";
                     case BadgeKind.Presents: return "Present";
                     case BadgeKind.Perfect: return "Trophy";
                     case BadgeKind.Arcade: return "Arcade";

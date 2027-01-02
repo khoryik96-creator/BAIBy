@@ -25,7 +25,7 @@ a second and third pet are worth having. The themes come in this order, the same
 | Dress-up week | a pet that wears something |
 | Smarts week, Energy week, Charm week | a pet whose best side that is (gifts and training; equal sides all count) |
 | Fluffy week | fifteen fluffy breeds, from Persian to Teddy bear hamster |
-| Golden week | the shiny coat, and coats that are golden by nature |
+| Sparkle week | shiny pets, and coats that are golden by nature |
 | Trick week | a pet that knows three tricks |
 
 ## A performance
@@ -70,9 +70,8 @@ to the garden gate, so the show and the titles are where their treats come from.
 
 ## On screen
 
-- **Home:** a purple card with the week's theme, how the pet stands and what to do. While there is something to do it stands above
-  the family; when today's performance is done it moves below, so the pets are never pushed down for nothing. A dot on the Home
-  button while the stage or a ribbon waits.
+- **Home:** the **Show** corner has the ribbon the pet would get now and its place ("2nd"), or "Enter", or "Ribbon!" after Sunday.
+  It is yellow while the stage or a ribbon waits, and the Home button has a dot.
 - **The page:** the stage; then who to send (the ones that fit are marked +50%), or the week's days and the score board; then the
   ribbons won and next week's theme. After a performance the points count up and the places move on the board.
 - Leaving in the middle of a performance doesn't count it; the pet can start again.

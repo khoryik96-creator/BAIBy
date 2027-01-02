@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using BAIby.Application;
@@ -14,6 +15,7 @@ static class StoreLinkChecks
     private const string Feeder = ProductIds.HelperFeeder;
     private static readonly string KnitsId = StoreIds.For(Knits);
     private static readonly string FeederId = StoreIds.For(Feeder);
+    private static readonly string PelletsId = StoreIds.For(ProductIds.RoyalPellets);
 
     public static void Run()
     {
@@ -27,6 +29,7 @@ static class StoreLinkChecks
         UnfinishedComesRound();
         AppleOldMonthsAndRefunds();
         Restores();
+        Bags();
         Console.WriteLine("Store link checks passed.");
     }
 
@@ -40,7 +43,8 @@ static class StoreLinkChecks
         Ensure(google.Store.PriceQuestions == 1 && google.Store.Products.Count == PremiumCatalog.Items(PetCatalog.Default).Count,
             "then every product's price is asked for");
         Ensure(google.Store.Products.Single(product => product.id == FeederId).type == ProductType.Subscription &&
-               google.Store.Products.Single(product => product.id == KnitsId).type == ProductType.NonConsumable, "plans renew, looks are kept");
+               google.Store.Products.Single(product => product.id == KnitsId).type == ProductType.NonConsumable &&
+               google.Store.Products.Single(product => product.id == PelletsId).type == ProductType.Consumable, "plans renew, looks are kept, bags are used up");
         google.Store.Prices();
         Ensure(google.Desk.PriceOf(Knits).Text == "RM 9.90" && !google.Desk.IsConnecting && google.Store.PurchaseQuestions == 1,
             "the prices arrive, and then what the account owns is asked for");
@@ -209,14 +213,43 @@ static class StoreLinkChecks
         Ensure(restored == RestoreOutcome.Restored && phone.Owned.Owns(Knits), "a new phone gets its purchases back");
     }
 
+    // Bags that are used up: each payment by its own name, also two at a time.
+    private static void Bags()
+    {
+        var phone = Phone.Ready(AppleAppStore.Name);
+        var first = new PendingOrder(PelletsId) { TransactionID = "one" };
+        var second = new PendingOrder(PelletsId) { TransactionID = "two" };
+        phone.Store.Purchases(pending: new[] { first, second });
+        Ensure(phone.Bags.SequenceEqual(new[] { "one", "two" }) && phone.Store.Confirmed.Count == 2 && !phone.Owned.Owns(ProductIds.RoyalPellets),
+            "two bags are handed over and finished apart, and nothing is owned");
+        phone.Store.Purchases(new[] { new ConfirmedOrder(PelletsId) });
+        Ensure(phone.Bags.Count == 2 && !phone.Owned.Owns(ProductIds.RoyalPellets), "a finished bag in the list is an old one");
+
+        phone.Full = true;
+        phone.Store.Purchases(pending: new[] { new PendingOrder(PelletsId) { TransactionID = "three" } });
+        Ensure(phone.Store.Confirmed.Count == 2, "a bag that couldn't be saved isn't finished");
+        phone.Full = false;
+        phone.Store.Purchases(pending: new[] { new PendingOrder(PelletsId) { TransactionID = "three" } });
+        Ensure(phone.Bags.Last() == "three" && phone.Store.Confirmed.Count == 3, "and comes again");
+    }
+
     private sealed class Phone
     {
         public CachedEntitlements Owned { get; } = new CachedEntitlements(new MemoryEntitlementCache(), () => new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
         public StoreDesk Desk { get; }
         public StoreController Store => UnityIAPServices.Last;
+        // The payments whose bags arrived, and whether the phone can't save another.
+        public List<string> Bags { get; } = new List<string>();
+        public bool Full;
 
         public Phone(string store, int patienceMilliseconds = 600000) => Desk = new StoreDesk(
-            new UnityStoreLink(store, TimeSpan.FromMilliseconds(patienceMilliseconds)), Owned, StoreIds.Items(PetCatalog.Default));
+            new UnityStoreLink(store, TimeSpan.FromMilliseconds(patienceMilliseconds)), Owned, StoreIds.Items(PetCatalog.Default),
+            (product, payment) =>
+            {
+                if (!Full)
+                    Bags.Add(payment);
+                return !Full;
+            });
 
         // Connected, with prices, and owning nothing.
         public static Phone Ready(string store)

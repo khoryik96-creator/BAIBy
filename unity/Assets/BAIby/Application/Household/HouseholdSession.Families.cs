@@ -164,7 +164,7 @@ namespace BAIby.Application
             var baby = Nest.Baby;
             var slot = FindFreeSlot(FirstPetSlot);
             var session = Wired(new PetSession(pets, store.Slot(slot), now));
-            session.Adopt(name, new PetAppearance(baby.Breed, baby.Coat));
+            session.Adopt(name, new PetAppearance(baby.Breed, baby.Coat).Settled(pets.Catalog));
             return Welcome(new HouseholdCompanion(slot, session.State.TimeCheckpoint, CompanionKind.Pet, null, session), baby.Gifts, () =>
             {
                 families = families.Welcome(slot);

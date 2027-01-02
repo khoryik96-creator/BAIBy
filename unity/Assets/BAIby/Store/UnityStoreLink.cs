@@ -22,7 +22,8 @@ namespace BAIby.Store
 
         private readonly string storeName;
         private readonly TimeSpan patience;
-        private readonly Dictionary<string, PendingOrder> unfinished = new Dictionary<string, PendingOrder>(StringComparer.Ordinal);
+        // By product and payment: two bags can be open at the same time.
+        private readonly Dictionary<(string StoreId, string Payment), PendingOrder> unfinished = new Dictionary<(string, string), PendingOrder>();
         private readonly HashSet<string> waiting = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> refunded = new HashSet<string>(StringComparer.Ordinal);
         private List<ProductDefinition> products;
@@ -61,7 +62,7 @@ namespace BAIby.Store
         {
             this.listener = listener ?? throw new ArgumentNullException(nameof(listener));
             products = items.Select(item => new ProductDefinition(item.StoreId, item.StoreId,
-                item.IsMonthly ? ProductType.Subscription : ProductType.NonConsumable)).ToList();
+                item.IsMonthly ? ProductType.Subscription : item.IsUsedUp ? ProductType.Consumable : ProductType.NonConsumable)).ToList();
             asking = ++asked;
             GiveUpLater(asking);
             if (store == null)
@@ -97,12 +98,12 @@ namespace BAIby.Store
             listener.OnRefused(storeId, StoreRefusal.Unavailable);
         }
 
-        public void Finish(string storeId)
+        public void Finish(string storeId, string payment)
         {
             // Should the store not hear this, the purchase is still unfinished in the next answer and comes round again.
-            if (unfinished.TryGetValue(storeId, out var order))
+            if (unfinished.TryGetValue((storeId, payment), out var order))
             {
-                unfinished.Remove(storeId);
+                unfinished.Remove((storeId, payment));
                 store.ConfirmPurchase(order);
             }
         }
@@ -233,10 +234,11 @@ namespace BAIby.Store
             var storeId = IdOf(order);
             if (storeId == null)
                 return;
-            unfinished[storeId] = order;
+            var payment = order.Info?.TransactionID;
+            unfinished[(storeId, payment)] = order;
             waiting.Remove(storeId);
             refunded.Remove(storeId);
-            listener.OnPaid(storeId);
+            listener.OnPaid(storeId, payment);
         }
 
         private void Waits(string storeId)

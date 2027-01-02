@@ -35,7 +35,7 @@ nest at a time.
 | --- | --- |
 | Breed | its mother's or its father's |
 | Coat | one of theirs if its breed has it; 1 in 8 has another coat of its breed. A dyed coat isn't handed on. A street cat's kitten looks like that parent |
-| Shiny | 1 in 32; 1 in 8 with a shiny parent, 1 in 4 with two. The first one gives every pet of its breed the coat, as at the garden gate |
+| Shiny | 1 in 32; 1 in 8 with a shiny parent, 1 in 4 with two. The first one gives every pet of its breed the glitter, as at the garden gate |
 | Character | its mother's or its father's; the skill that goes with it starts a star up |
 | Gifts | each from its mother or its father, and 1 in 4 a point better, up to 10 |
 | Girl or boy | either |
@@ -60,4 +60,5 @@ Crown coins, nests, shorter waits and babies are not sold, and nothing that is s
 | Screens | `Presentation/NurseryPreview.Families.cs`; the birth is a `MeetCard` (`NurseryPreview.GardenGate.cs`) |
 | Pictures | `Nest`, `NestFull` (a kitten's ears under the blanket), `NestPup` (a puppy's) in `tools/ui/render_stickers.py` |
 | The note | `Simulation/Care/ReminderPlanner.cs` (`BabyNoteAt`), `<reminders babies="true"/>` |
+| On Home | the **Family** corner once a pet has its crown, with the time until the baby comes; a card over the family once it is here |
 | Checks | `tests/Simulation/FamilyChecks.cs`, `tests/Simulation/ReminderChecks.cs` |

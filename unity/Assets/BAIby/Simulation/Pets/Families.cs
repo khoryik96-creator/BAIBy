@@ -22,8 +22,7 @@ namespace BAIby.Simulation.Pets
         public const int SurpriseOneIn = 8;
 
         // One in so many is shiny; shiny parents help. A street cat's coat is who it is, so none of its kittens is.
-        public static int ShinyOneIn(PetCoat mother, PetCoat father) =>
-            mother == PetCoat.Shiny && father == PetCoat.Shiny ? 4 : mother == PetCoat.Shiny || father == PetCoat.Shiny ? 8 : 32;
+        public static int ShinyOneIn(bool mother, bool father) => mother && father ? 4 : mother || father ? 8 : 32;
 
         // Mother or father, brother or sister, or further back: they can't have a baby together.
         public static bool AreFamily(FamilyPet one, FamilyPet other)
@@ -48,14 +47,14 @@ namespace BAIby.Simulation.Pets
             {
                 coat = (mother.Look.Breed == PetBreed.StreetCat && (father.Look.Breed != PetBreed.StreetCat || Roll(3, 2) == 0) ? mother : father).Look.Coat;
             }
-            else if (Roll(2, ShinyOneIn(mother.Look.Coat, father.Look.Coat)) == 0)
+            else if (Roll(2, ShinyOneIn(mother.Look.IsShiny, father.Look.IsShiny)) == 0)
             {
                 coat = PetCoat.Shiny;
             }
             else
             {
-                // A dyed coat isn't born with: that parent hands on nothing.
-                var theirs = new[] { mother.Look.Coat, father.Look.Coat }.Where(c => !Drops.IsDyed(c) && breed.OffersCoat(c)).ToList();
+                // A palette isn't born with: that parent hands on nothing.
+                var theirs = new[] { mother.Look.Coat, father.Look.Coat }.Where(c => !Drops.IsPaletteCoat(c) && c != PetCoat.Shiny && breed.OffersCoat(c)).ToList();
                 coat = theirs.Count == 0 || Roll(4, SurpriseOneIn) == 0 ? breed.Coats[Roll(5, breed.Coats.Count)] : theirs[Roll(3, theirs.Count)];
             }
 

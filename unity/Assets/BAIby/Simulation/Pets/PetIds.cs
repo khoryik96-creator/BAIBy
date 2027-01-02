@@ -200,6 +200,9 @@ namespace BAIby.Simulation.Pets
             return true;
         }
 
+        // The special coat of a shiny pet: its own colour, with glitter around it (docs/garden-gate.md).
+        public static string ShinyId(Species species) => $"coat.{Key(species)}.shiny";
+
         // A special coat is a named pattern for one species, for example coat.cat.tortoiseshell.
         public static bool IsSpecialCoatId(string id, Species species)
         {

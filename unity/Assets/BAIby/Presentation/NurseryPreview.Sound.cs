@@ -108,7 +108,7 @@ namespace BAIby.Presentation
             }
         }
 
-        // Home's speaker button.
+        // A switch in the grown-ups' settings.
         private void ToggleSound()
         {
             EnsureSound();
@@ -123,7 +123,7 @@ namespace BAIby.Presentation
                 // Remembered for this visit only.
             }
 
-            home?.ShowSound(soundOff);
+            settings?.ShowSound(soundOff);
             if (!soundOff)
                 PlaySound("chime", 0.7f);
             ShowTopHint(soundOff ? "Sound off" : "Sound on", "Speaker", 2);

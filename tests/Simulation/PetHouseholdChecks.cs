@@ -13,8 +13,52 @@ static class PetHouseholdChecks
     private static readonly PetAppearance Ginger = new PetAppearance(PetBreed.DomesticShorthair, PetCoat.Ginger, null,
         PetAccessory.Collar, Outfit.Sky);
 
+    // While babies are locked nobody adopts one; a baby that lives here already stays.
+    private static void BabiesCanBeLocked()
+    {
+        var now = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+        var store = new MemoryHouseholdStore();
+        HouseholdSession Open() => new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7),
+            TimeSpan.FromDays(12)), new PetSimulation(), store, () => now, new FakeEntitlements(ProductIds.HomeRooms2)) { BabiesLocked = true };
+        var home = Open();
+        var refused = false;
+        try
+        {
+            home.Adopt("Mia");
+        }
+        catch (InvalidOperationException)
+        {
+            refused = true;
+        }
+
+        if (!refused || home.CanAdopt || !home.CanAdoptPet || home.HasBabyThings || home.Companions.Count != 0)
+            throw new InvalidOperationException("A locked home adopts pets and no babies.");
+        home.BabiesLocked = false;
+        home.Adopt("Mia");
+        home = Open();
+        if (home.CanAdopt || !home.HasBabyThings || home.Companions.Count != 1 || home.Companions[0].State.Name != "Mia")
+            throw new InvalidOperationException("A baby that lives here stays when babies are locked.");
+
+        // The Big House with pets alone: seven of them are a full home, and the shop says so.
+        var big = new HouseholdSession(new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12)),
+            new PetSimulation(), new MemoryHouseholdStore(), () => now, new FakeEntitlements(ProductIds.BigHouse)) { BabiesLocked = true };
+        for (var i = 0; i < HouseholdRules.PetSlots; i++)
+        {
+            if (big.IsFull || !big.CanAdoptPet)
+                throw new InvalidOperationException($"There is room for pet {i + 1}.");
+            big.AdoptPet("Pip" + i, new PetAppearance(PetBreed.DomesticShorthair, PetCatalog.Default.Get(PetBreed.DomesticShorthair).DefaultCoat));
+        }
+
+        if (!big.IsFull || big.CanAdopt || big.CanAdoptPet)
+            throw new InvalidOperationException("Seven pets fill a home whose babies are locked.");
+        big.BabiesLocked = false;
+        if (big.IsFull || !big.CanAdopt || big.CanAdoptPet)
+            throw new InvalidOperationException("Without the lock the baby's place is a room.");
+    }
+
     public static void Run()
     {
+        BabiesCanBeLocked();
         var game = new BabySimulation(TimeSpan.FromDays(3), TimeSpan.FromHours(4), TimeSpan.FromDays(7), TimeSpan.FromDays(12));
         var pets = new PetSimulation();
         CheckPetSession(pets);

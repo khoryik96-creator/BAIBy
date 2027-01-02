@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace BAIby.Presentation
 {
     // A room's frame (docs/interface-style.md): along the top, the way Home, the little one's name plate and the stars; at
-    // the bottom, the care sheet with the open tab's name, today's goals, one line saying what just happened or what is
-    // needed, the tab's tiles and the tabs. The middle is the little one's: nothing covers it but the small bubble by its
+    // the bottom, the care sheet with a few words on what just happened or what is needed, today's goals, the open tab's
+    // tiles and the tabs. The middle is the little one's: nothing covers it but the small bubble by its
     // head that says how it feels (NurseryPreview.Thought). A need's bar sits on the tile that fills it.
     //
     // The world baby keeps its size while the canvas follows the screen, so the sheet's tiles shrink on short screens (a
@@ -20,7 +20,7 @@ namespace BAIby.Presentation
         private const float HeaderGap = 18;
         private const float ChipHeight = 54;
         private const float StackWidth = 660;
-        // The name plate's right end: the baby's health, or a pet's three hearts of bond.
+        // The name plate's right end: the baby's health (a pet has its Paw Power there).
         private const float PlateBlock = 112;
 
         private RectTransform headerCard;
@@ -147,13 +147,87 @@ namespace BAIby.Presentation
         private Button sootheButton;
         private Button restButton;
 
-        // The two texts at the top of a room's sheet: the open tab's name, and the line under it.
-        private static (RectTransform Head, Text Title, Text Words) RoomHeading(string objectName, RectTransform panel, string words)
+        // The words at the top of a room's sheet. The game writes them to Source in full; what shows is as much of them as two
+        // lines hold, whole sentences first, and a tap shows the rest. Title is for a room with nobody in it.
+        private sealed class RoomWords
+        {
+            public Text Source;
+            public Text Shown;
+            public string Last;
+            public bool Open;
+        }
+
+        private readonly Dictionary<Text, RoomWords> roomWords = new Dictionary<Text, RoomWords>();
+
+        // Fits the words to a width and returns their height.
+        private static float FitWords(RoomWords its, float width)
+        {
+            if (its.Last != its.Source.text)
+            {
+                its.Last = its.Source.text;
+                its.Open = false;
+            }
+
+            var shown = its.Shown;
+            var all = its.Last ?? string.Empty;
+            shown.text = "A\nA";
+            var two = Measure(shown, width).y + 2;
+            bool Fits(string words)
+            {
+                shown.text = words;
+                return Measure(shown, width).y <= two;
+            }
+
+            if (all.Length == 0)
+            {
+                shown.text = string.Empty;
+                return 0;
+            }
+
+            if (!its.Open && !Fits(all))
+            {
+                // Whole sentences while they fit, or else as many words of the first.
+                const string more = " …";
+                var end = 0;
+                var cut = all.Length;
+                for (var i = 0; i < all.Length - 1; i++)
+                    if ((all[i] == '.' || all[i] == '!' || all[i] == '?') && all[i + 1] == ' ')
+                    {
+                        if (!Fits(all.Substring(0, i + 1) + more))
+                            break;
+                        end = i + 1;
+                    }
+
+                for (var i = all.IndexOf(' '); end == 0 && i > 0 && Fits(all.Substring(0, i) + more); i = all.IndexOf(' ', i + 1))
+                    cut = i;
+                shown.text = all.Substring(0, end > 0 ? end : cut) + more;
+            }
+            else
+            {
+                shown.text = all;
+            }
+
+            return Measure(shown, width).y;
+        }
+
+        private (RectTransform Head, Text Title, Text Words) RoomHeading(string objectName, RectTransform panel, string words)
         {
             var head = Box(objectName, panel, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero);
             var heading = Label(objectName + " Title", head, "Care", 52, Ink, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
             var line = Label(words, head, "", WordsSize, Secondary, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, Vector2.zero);
+            line.enabled = false;
+            var its = new RoomWords { Source = line, Shown = Label(words + " Shown", head, "", WordsSize, Secondary, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, Vector2.zero) };
+            its.Shown.raycastTarget = true;
+            var button = its.Shown.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() =>
+            {
+                its.Open = !its.Open;
+                LayoutCareSheet();
+                LayoutPetSheet();
+            });
+            roomWords[line] = its;
             return (head, heading, line);
         }
 
@@ -174,13 +248,6 @@ namespace BAIby.Presentation
             face.Caption.text = label;
             FitText(face.Caption, 20, CaptionSize);
             face.Art = ArtAt("Art", button.transform, art, new Vector2(0.5f, 0.5f), Vector2.zero, 100);
-            // It asks for attention: a "!" on its corner.
-            var alert = Surface(Box("Alert", button.transform, Vector2.one, Vector2.one, new Vector2(-36, -28), new Vector2(16, 24)), Berry);
-            SoftShapes.Disc(alert);
-            Edge(alert);
-            Label("Mark", alert.transform, "!", 34, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, FontStyle.Bold);
-            alert.gameObject.SetActive(false);
-            face.Alert = alert.gameObject;
             return button;
         }
 
@@ -264,34 +331,29 @@ namespace BAIby.Presentation
             var baby = view == HouseholdView.Nursery && session?.State != null;
             var pet = view == HouseholdView.PetRoom;
             healthBlock.SetActive(baby);
-            if (bondHearts != null)
-                bondHearts.gameObject.SetActive(pet);
             var hasDay = !string.IsNullOrEmpty(age.text);
-            var blockShown = baby || pet;
+            var block = baby ? PlateBlock + 30 : pet && PawChipShown ? PawChipWidth + 6 : 24;
             title.alignment = hasDay ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
-            Stretch(title.rectTransform, 24, blockShown ? PlateBlock + 30 : 24, hasDay ? 6 : 0, hasDay ? 54 : HeaderRow);
-            Stretch(age.rectTransform, 24, blockShown ? PlateBlock + 30 : 24, 49, 82);
+            Stretch(title.rectTransform, 24, block, hasDay ? 6 : 0, hasDay ? 54 : HeaderRow);
+            Stretch(age.rectTransform, 24, block, 49, 82);
 
             var total = HeaderRow;
             var beside = 0f;
+            // The pet's Paw Power is the right end of its plate.
             if (PawChipShown)
+                PlaceInHeader((RectTransform)pawChip.transform, starsShown ? starsWidth + HeaderGap : 0, 0, PawChipWidth, HeaderRow, true);
+            if (CrownChipShown)
             {
-                // The pet's Paw Power, under the house.
-                PlaceInHeader((RectTransform)pawChip.transform, 0, HeaderRow + 20, PawChipWidth, PawChipHeight, false);
-                beside = PawChipWidth + 14;
+                // Coins that wait, under the house.
+                PlaceInHeader((RectTransform)crownChip.transform, 0, HeaderRow + 20, CrownChipWidth, PawChipHeight, false);
+                beside = CrownChipWidth + 14;
                 total += 20 + PawChipHeight;
-                // and beside that its crown, or the days to it
-                if (CrownChipShown)
-                {
-                    PlaceInHeader((RectTransform)crownChip.transform, beside, HeaderRow + 20, CrownChipWidth, PawChipHeight, false);
-                    beside += CrownChipWidth + 14;
-                }
             }
 
             if (conditionChip != null && conditionChip.gameObject.activeSelf)
             {
                 // Under the plate's edge; a long one starts further left before it runs into the present's clock, and goes under
-                // the Paw Power when there is no room beside it.
+                // the crown's coins when there is no room beside them.
                 var free = StackWidth - PresentTimerRoom;
                 var width = Mathf.Min(PillWidth(conditionChipLabel, 60) + 8, StackWidth);
                 var fits = width <= free - beside;
@@ -377,39 +439,46 @@ namespace BAIby.Presentation
             tabs.Place(0, metrics.Tabs);
             var y = named == null ? metrics.Tabs + metrics.Gap : 0;
             y += LayoutTabTiles(tiles, shown, y, metrics.Tile, metrics.Gap) + metrics.Gap;
-            y += LayoutRoomHeading(head, heading, named ?? RoomTabs[(int)roomTab].Label, words, y, metrics.Title);
+            y += LayoutRoomHeading(head, heading, named, words, y, metrics.Title);
             sheet.offsetMax = new Vector2(sheet.offsetMax.x, y + SheetChrome);
         }
 
         private const int WordsSize = 27;
 
-        // The open tab's name with the chips at its right and, under them, the words on as many lines as they take. Returns
-        // the heading's height.
+        // The words with the chips at their right; the tabs below already say which one is open. An empty room has a title of
+        // its own, with the words under it on as many lines as they take. Returns the heading's height.
         private float LayoutRoomHeading(RectTransform head, Text heading, string title, Text words, float bottom, float row)
         {
-            const float width = 720 - 2 * SheetPad;
-            heading.text = title;
+            const float whole = 720 - 2 * SheetPad;
+            var its = roomWords[words];
+            heading.gameObject.SetActive(title != null);
+            heading.text = title ?? string.Empty;
             var right = 0f;
             right = PlaceChip(switchChip, head, right, row, row);
             if (newSoundNotice != null && newSoundNotice.gameObject.activeSelf && newSoundNotice.transform.parent == head)
                 right = PlaceChip(newSoundNotice, head, right, row, HeadingChipWidth(newSoundNotice.GetComponentInChildren<Text>()));
             else
                 right = PlaceChip(goalsChip, head, right, row, HeadingChipWidth(goalsLabel));
-            Stretch(heading.rectTransform, 0, right, 0, row);
 
-            var size = WordsSize;
-            Vector2 needed;
-            do
+            float height;
+            if (title == null)
             {
-                words.fontSize = size;
-                needed = Measure(words, width);
-                size -= 1;
-            } while (needed.y > 4 * WordsSize && size >= 24);
-            var line = string.IsNullOrEmpty(words.text) ? 0 : needed.y;
-            // Clear of the lip the chips stand on.
-            const float under = 10;
-            Stretch(words.rectTransform, 0, 0, row + under, row + under + line);
-            var height = row + under + line;
+                height = Mathf.Max(row, FitWords(its, whole - right - 6));
+                its.Shown.alignment = TextAnchor.MiddleLeft;
+                Stretch(its.Shown.rectTransform, 0, right + 6, 0, height);
+            }
+            else
+            {
+                // Clear of the lip the chips stand on.
+                const float under = 10;
+                Stretch(heading.rectTransform, 0, right, 0, row);
+                its.Shown.text = words.text;
+                its.Shown.alignment = TextAnchor.UpperLeft;
+                var line = string.IsNullOrEmpty(words.text) ? 0 : Measure(its.Shown, whole).y;
+                Stretch(its.Shown.rectTransform, 0, 0, row + under, row + under + line);
+                height = row + under + line;
+            }
+
             head.offsetMin = new Vector2(0, bottom);
             head.offsetMax = new Vector2(0, bottom + height);
             return height;

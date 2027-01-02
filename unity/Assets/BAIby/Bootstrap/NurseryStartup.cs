@@ -11,6 +11,9 @@ namespace BAIby.Bootstrap
 {
     public static class NurseryStartup
     {
+        // The game is about pets for now: nobody adopts a baby. Set it to false to open them again (the Play Mode tests do).
+        public static bool BabiesLocked = true;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Open()
         {
@@ -58,8 +61,9 @@ namespace BAIby.Bootstrap
 #endif
                 var household = new HouseholdSession(simulation, pets, new PlayerPrefsHouseholdStore(saveKey),
                     clock, entitlements);
+                household.BabiesLocked = BabiesLocked;
                 household.UnlockEarnedBreeds = playtest != null && playtest.DeveloperMode;
-                var till = OpenStore(view.gameObject, saveKey, entitlements, pets.Catalog);
+                var till = OpenStore(view.gameObject, saveKey, entitlements, pets.Catalog, household);
                 view.Open(household, entitlements, till, playtest);
                 till?.Refresh();
             }
@@ -73,7 +77,8 @@ namespace BAIby.Bootstrap
 
         // The app store on a release phone build, a practice one when a test build's address asks for it (?store=pay), or null:
         // nothing is sold, and the shop says so. Test APKs keep the free test unlocks instead of a store.
-        private static StoreDesk OpenStore(GameObject owner, string saveKey, CachedEntitlements entitlements, PetCatalog catalog)
+        private static StoreDesk OpenStore(GameObject owner, string saveKey, CachedEntitlements entitlements, PetCatalog catalog,
+            HouseholdSession household)
         {
             IStoreLink link = null;
 #if UNITY_WEBGL || UNITY_EDITOR || DEVELOPMENT_BUILD || BAIBY_PLAYTEST
@@ -83,7 +88,7 @@ namespace BAIby.Bootstrap
 #elif UNITY_ANDROID || UNITY_IOS
             link = Store.UnityStoreLink.ForThisPhone();
 #endif
-            return link == null ? null : new StoreDesk(link, entitlements, StoreIds.Items(catalog));
+            return link == null ? null : new StoreDesk(link, entitlements, StoreIds.Items(catalog), household.ReceiveBag);
         }
     }
 }

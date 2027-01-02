@@ -58,7 +58,7 @@ namespace UnityEngine.Purchasing
 
     public interface IPurchasedProductInfo { SubscriptionInfo subscriptionInfo { get; } }
 
-    public interface IOrderInfo { List<IPurchasedProductInfo> PurchasedProductInfo { get; } }
+    public interface IOrderInfo { List<IPurchasedProductInfo> PurchasedProductInfo { get; } string TransactionID { get; } }
 
     public class Order : ICart, IOrderInfo, IPurchasedProductInfo
     {
@@ -71,6 +71,7 @@ namespace UnityEngine.Purchasing
         }
 
         public SubscriptionInfo subscriptionInfo { get; }
+        public string TransactionID { get; set; }
         public ICart CartOrdered => this;
         public IOrderInfo Info => this;
         public List<IPurchasedProductInfo> PurchasedProductInfo => new List<IPurchasedProductInfo> { this };

@@ -67,7 +67,7 @@ namespace BAIby.Presentation
                 return;
             }
 
-            settings.Show(household, PlaytestOn, playtest);
+            settings.Show(household, PlaytestOn, playtest, SoundOff);
             settings.Feedback.text = on
                 ? "Teens may have a shy first crush before the school dance: a smile, a blush, one dance. Nothing more."
                 : "Teens go to the school dance with friends. No crush storyline.";

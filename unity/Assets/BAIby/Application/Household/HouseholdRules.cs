@@ -24,6 +24,9 @@ namespace BAIby.Application
         // number needs no save migration.
         public const int PhysicalSlots = 8;
 
+        // How many of them a pet can take: the first is the baby's.
+        public const int PetSlots = PhysicalSlots - 1;
+
         // Rooms added by the "More rooms" pack (ProductIds.HomeRooms2).
         public const int RoomsPerPack = 2;
 

@@ -7,7 +7,7 @@ Where things are ([interface style](interface-style.md)):
 | Looking for | Where it is |
 | --- | --- |
 | Needs | A bar on the tile that fills it (Feed, Soothe, Rest and Wash for a baby). There are no rings. Health is the bar on the baby's name plate. |
-| Room sheet | One tab at a time: **Care**, **Play**, **Grow**, **Style**. The sheet's title is the tab's name, with the other companion's face and "0 of 3 goals" at its right. |
+| Room sheet | One tab at a time: **Care**, **Play**, **Grow**, **Style**. The yellow tab says which. Over its tiles stand two lines of words, with the other companion's face at their right. |
 | Routine | **Grow → Routine**: today's windows in a row, the care style and Away mode. |
 | Outfits and the room | **Style → Outfit** and **Style → Room** ("Style" and "Decor" below mean these two sheets). |
 | Closing | The cross at the top right of every sheet and page. |
@@ -46,6 +46,9 @@ Where things are ([interface style](interface-style.md)):
 | Open **Growth → Baby report** | Current milestones and Bond reflect the save. After repeated story time or block stacking, those interests appear alongside any favorite toy. |
 | Close and reopen the same build | The same baby, look, energy, favorite toy, developmental stage, story sessions, towers built, Bond, care rhythm, journal, cleanliness, and health return. |
 | Play at phone size | Check whether the gaze is clear, the posture reads as a new stage, the hands meet the toy, and the main controls fit without crowding. |
+
+> **Babies are locked for now.** A new home starts with "Who will you adopt?" for pets only, and **Adopt** on Home leads to the
+> pets. The steps below that begin with a baby need a home that already has one, or `NurseryStartup.BabiesLocked = false`.
 
 ## Development: readiness, tracks and setback
 
@@ -119,7 +122,7 @@ Care slice 2 of [care and growth](care-and-growth.md). Needs follow the real clo
 
 | Step | Expected result |
 | --- | --- |
-| Open **Grow → Routine** | Breakfast, Snack (Lunch on the Home preset), Dinner, Play, Bed and Wash stand in a row, joined by a line: a picture, a name, and when it is or how it went. What is open now is yellow (**Now**), what is late is pink (**Late**), what is done wears a tick (green on time, yellow late), a missed one is faded, and later ones show their time. Under it the care style and Away mode. |
+| Open **Grow → Routine** | Breakfast, Snack (Lunch on the Home preset), Dinner, Play, Bed and Wash stand in a row, joined by a line: a picture, a name, and when it is or how it went. What is open now is yellow (**Now**), what is late is pink (**Late**), what is done wears a tick (green on time, yellow late), a missed one is faded, and later ones show their time. Under it the care style and one quiet line, **Going away?**. A few words stand above the row only while somebody is unwell. |
 | Shrink the window (a phone browser with its toolbars, about 390 x 664, or a desktop window such as 640 x 950) | The tiles shrink and the baby's face stays clear of the sheet. The **Grow** tab's **Routine** tile names the window to look after (**Breakfast now**, **Snack late**) or reads **Routine**. |
 | Close the Routine sheet with the cross or Escape | Keyboard focus returns to the button that opened it. |
 | Feed inside the breakfast window | In Routine, Breakfast reads **On time**. |
@@ -131,7 +134,7 @@ Care slice 2 of [care and growth](care-and-growth.md). Needs follow the real clo
 | Skip the day's wash | The next morning one spot appears on the floor (up to three). Each spot trims comfort gains by 5%. **Wash** (bath or diaper) clears them all. |
 | Feed when Fullness is 90 or more | The baby is "too full" and spits up a little: Comfort -10, Cleanliness -15, no Health change. It never counts as a meal. |
 | Put the baby to bed in the bedtime window, then reopen in the morning | Energy is back to 100 (85 after a late bedtime). With no bedtime the baby dozes to 65 and wakes fussing until it rests. |
-| In **Routine**, tap **1 day** (or **3 days**, **1 week**, **2 weeks**) under "Going away?" | The windows read **Away**, the status says needs stay steady, and **We're back** replaces the choices. While away, needs settle no lower than 60 (lower needs stay put), Health holds, nothing is missed and age keeps its normal pace. |
+| In **Routine**, tap **Going away?**, then **1 day** (or **3 days**, **1 week**, **2 weeks**) | The windows read **Away**, the line says "Away until Fri 09:00. Nothing is missed.", and **We're back** replaces the choices. While away, needs settle no lower than 60 (lower needs stay put), Health holds, nothing is missed and age keeps its normal pace. |
 | Reopen after the Away period ends | Windows count again from the planned end; a return a day late is an ordinary absence. Any care, or **We're back**, ends Away mode early. |
 | In **Routine**, choose **Gentle** | Fussing starts only below 25, overdue meals never fuss, escalation waits 4 hours, and overfeeding costs less. **Standard** is the default. |
 | Reopen a save from before this build | The baby opens as it was: content, no misses, tidy room, Standard style. The save becomes v16 on the next write. |
@@ -165,14 +168,14 @@ Owned products are cached offline at `{key}.entitlements` (with a `.backup`, wri
 | Step | Expected result |
 | --- | --- |
 | Open a build that already has a baby | The nursery opens straight to that baby with no new onboarding. Stats, look and decor are unchanged, and a house button appears at the left of the name plate. |
-| Select **Home** | "Your home" shows the family in their own room, each with a name tag, a word for how they are ("Happy", "Hungry") and a dot that is green while all is well. A tap opens their room. Under it **Today's goals** and, below the limit, a yellow **Room for one more** card with **Adopt** and **Make a wish**. |
+| Select **Home** | "Your home" shows the family in their own room, each with a name tag, a word for how they are ("Happy", "Hungry") and a dot that is green while all is well. A tap opens their room. Under it the corners (pictures with a name, no boxes) and, below the limit, one button, **Adopt a pet**. |
 | Select **Adopt**, then **A baby**, enter a name and select **Start raising** | "Who's joining your home?" offers **A baby** and **A pet**. The baby's naming flow adopts a second newborn. The cross returns to Home without adopting. The first baby's save is untouched. |
 | Look at the nursery after the second adoption | The room shows the new baby's own look, decor and stats. The other baby's face stands at the right of the care sheet's title. |
 | Tap that face | The nursery switches to the other baby's state, look and decor in one tap. Switching does not advance time or change needs. |
 | Open **Home** with two babies | Both stand side by side in one picture, and a calm "Your home is full" row replaces **Room for one more**, with a small **More rooms** button. No purchase prompt appears in any care flow. |
 | Select **More rooms** or the lock on Home | A "For grown-ups" check asks you to type a number written in words using digits. A wrong answer draws a new number with no hint; the cross returns to Home. Each opening draws a number different from the last one shown. |
 | Pass the gate from **More rooms** on a release phone build | The grown-ups' shop opens at **Rooms**, with the store's own prices. |
-| Pass the gate from **More rooms** in a Web, Editor or Development build | The Playtest unlocks panel opens. **Add 2 test rooms** raises the home to four rooms, Home shows a "Playtest unlocks" chip, and **Adopt** returns. The grant survives a reload. Any playtest grant, including one from a `?ent=` URL flag such as `?ent=helper.set`, shows the badge. |
+| Pass the gate from **More rooms** in a Web, Editor or Development build | The Playtest unlocks panel opens. **Add 2 test rooms** raises the home to four rooms, Grown-ups says "Playtest unlocks are on." The grant survives a reload. Any playtest grant, including one from a `?ent=` URL flag such as `?ent=helper.set`, shows there too. |
 | Pass the check from the lock in a Web, Editor or Development build and switch on **Developer mode** ("Everything open, and Next day") | Every product this build knows is granted as a playtest grant (the two extra rooms, the helpers, every premium breed and breed pack) and earned breeds count as earned, so the breed picker offers every breed whose art ships. **Next day** appears on every room's Grow tab. Home shows a "Developer mode" chip. It survives a reload, and opening the preview with `?dev=1` (for example `/nursery/?dev=1`) turns it on too. Saved progress toward earned breeds is not changed. Switching it off removes the grants (companions beyond the free rooms rest, as after a refund) and locks return. Release device builds don't show the switch. |
 | Adopt a third baby, then select **Remove test rooms** | This works like a refund. Babies beyond the first two in Home order show as a quieter **Resting** row. Their saves are not written and their needs do not change. Tapping a resting row opens a read-only journal. A resting baby cannot be opened, switched to or said goodbye to, and the nursery opens an awake baby instead. |
 | On a resting row select **Wake**, then pick who rests instead | The two babies swap places in Home order. The one going to rest keeps its time up to now; the woken one catches up with one normal, capped advance. The choice survives a reload. |
@@ -180,7 +183,7 @@ Owned products are cached offline at `{key}.entitlements` (with a `.backup`, wri
 | Add the test rooms again | Everyone wakes. Each woken baby gets one normal, capped advance, the same as after any absence: needs drop by no more than the usual cap, while age counts the whole rest, so a long rest can bring milestones that are celebrated on waking. Home order is kept. |
 | Damage `{key}.entitlements` (and its backup) while four babies live at home, then reload | Nobody rests and nothing is lost. The home holds the babies it has and offers no new room. |
 | Pass the check from the lock and select **Restore purchases** | "Your purchases are up to date." Nothing owned changes. |
-| Leave a baby off screen until a milestone age, then open their room | The milestone is announced once, the first time the room opens. Their name tag on Home shows **New!** until then. |
+| Leave a baby off screen until a milestone age, then open their room | The milestone is announced once, the first time the room opens. |
 | Let a baby who is off screen get very hungry or tired | A dot appears on the **Home** button. |
 | Close and reopen | The last active baby opens, and both babies keep their own progress. |
 | At the end of Home, select **Say goodbye to …**, pass the check, then **Continue** and **Say goodbye** | Two confirmations are needed. The slot is freed, **Adopt** returns, and **Keepsakes** on Home keeps their picture, name and dates. **Keep** at either step changes nothing. |
@@ -194,7 +197,7 @@ Open with `?ent=home.bighouse`, or add it in **Grown-ups' shop → Rooms → The
 | Step | Expected result |
 | --- | --- |
 | Open **Home** without the Big House | Nothing mentions it. |
-| Add it and open **Home** | A wide card, **The Big House**, stands first with the faces of the pets who live there. |
+| Add it and open **Home** | The **House** corner, first in the row under the family, says how many pets are in ("4 in"). A tap opens it. |
 | Select it with no pet but a fish or a baby | The room is empty: "Lots of room, and nobody here yet!" and **Adopt a pet**, which opens "Which pet?". |
 | Select it with up to six pets | One wide room; swipe sideways for the sunny window and the reading corner. Cats and dogs walk, sit and lie down; hamsters stay in their cage; rabbits sit. A thought shows over anyone who needs food, play or sleep, and that button is yellow. Resting pets, pets on a trip and fish are not there. |
 | Tap a pet | Its own room opens. |
@@ -235,9 +238,9 @@ A household holds babies and pets together, two for free (babies and pets combin
 | Step | Expected result |
 | --- | --- |
 | Open a fresh install (or a new `?key`) | "Who's joining your home?" offers **A baby** and **A pet** cards. |
-| Select **A pet** | The cat appears in the room. Every species can be chosen: Cat, Hamster, Dog, Fish and Rabbit (see [Hamsters (P2)](#hamsters-p2), [Dogs (P3)](#dogs-p3), [Fish (P4)](#fish-p4) and [Rabbits (P5)](#rabbits-p5)), each "Here now". **Back** returns to the choice. |
+| Select **A pet** | The cat appears in the room. Every species can be chosen: Cat, Dog, Rabbit, Hamster and Fish (see [Hamsters (P2)](#hamsters-p2), [Dogs (P3)](#dogs-p3), [Fish (P4)](#fish-p4) and [Rabbits (P5)](#rabbits-p5)), each "Here now". **Back** returns to the choice. |
 | Select **Cat** and try the breeds | Every breed tap updates the cat in the room. Domestic shorthair is free. Tabby, Tuxedo, Siamese and Calico say **Locked** and how to earn them; Bengal, British shorthair and Russian blue say **Premium** and that nothing is sold in this build. A locked breed can be previewed but **Choose a name** stays disabled. Coats and the collar color update the preview. |
-| Name the cat and select **Welcome home** | The cat's room opens: the name plate shows the name, "Day 1 · Kitten" and three bond hearts (the first partly filled), and the care sheet has one tile per care verb, each with the bar of the need it fills (Fullness, Energy, Comfort, Clean). Slot 1 stays empty. |
+| Name the cat and select **Welcome home** | The cat's room opens: the name plate shows the name, "Day 1 · Kitten" and its Paw Power, and the care sheet has one tile per care verb, each with the bar of the need it fills (Fullness, Energy, Comfort, Clean). Slot 1 stays empty. |
 | Try **Feed**, **Pet**, **Wand play**, **Brush** and **Nap** | Each changes the bars and plays out without words: the cat reacts, the care's prop (a bowl, a toy, a brush) appears beside it and hearts float up. The bubble only speaks for news or a refusal. **Nap** curls the cat into its rest pose for a moment; a sleepy cat (Energy below 30) rests until it has napped. |
 | Give the cat 2 meals, petting or play, and a nap in one day | The cue line says it was a full day of care and announces **Tabby** as a new breed to adopt. Reaching Bond 40 (a few days of care: Bond gains are capped at 12 a day) unlocks the **Tuxedo**, raising a cat to Grown unlocks the **Siamese**, and a 7-day care rhythm unlocks the **Calico**. Unlocks survive a goodbye and a reload. |
 | Select **Next day** seven times | On the way the kitten pounces, climbs and makes its high jump (each announced once and kept in the journal), then grows up: the day line says "Grown cat", the Grown poses replace the kitten's, and the room says the cat is all grown up, once. |
@@ -405,12 +408,13 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Open a baby's room | At the top the house (Home), the name plate (name, day and stage, a heart with the health bar) and a yellow chip with a star and the stars (0). The sheet reads **Care** with "0 of 3 goals" at its right, and has one row of tiles (**Feed, Soothe, Rest, Wash**), each with its bar, over the tabs **Care · Play · Grow · Style**. |
-| Tap **Play**, **Grow**, **Style** | The sheet's title follows the tab. Play: Rattle, Teddy, Photo and Arcade (and Talk after First words). Grow: Growth, Routine and Upgrades (and Next day in Developer mode). Style: Outfit, Room and Shop. The sheet keeps its height. |
+| Open a baby's room | At the top the house (Home), the name plate (name, day and stage, a heart with the health bar) and a yellow chip with a star and the stars (0). The sheet's first row has the words, with the other one's face at the right if there is one; under it one row of tiles (**Feed, Soothe, Rest, Wash**), each with its bar, over the tabs **Care · Play · Grow · Style**. |
+| Tap **Play**, **Grow**, **Style** | The tab turns yellow and its tiles show. Play: Rattle, Teddy, Photo and Arcade (and Talk after First words). Grow: Growth, Routine and Upgrades (and Next day in Developer mode). Style: Outfit, Room and Shop. The sheet keeps its height. |
+| Words that are longer than two lines | They end in "…" after a whole sentence. A tap shows them all, another folds them again. |
 | Feed the baby | "+2 stars" toast; the chip's number goes up with a little pop. |
-| Tap the star chip | **Today's goals**: the carer level with its bar, a picture, a bar and a count for each goal, "New goals in …" counting to midnight, and **Star shop**, **Journey** and **Upgrades**. The cross goes back to the room, not Home. |
-| A pet's room | The same top row and tabs, with three bond hearts on the name plate. Care holds the tile for each need (meals, brushing, trims, the vet); Play holds petting, walks, fetch, Photo, the Arcade and **Wish**; Grow holds a dog's or cat's **Tricks** too; Style holds **Room** and **Shop**. |
-| Home → **Say goodbye to …** (at the end of the page) | The grown-ups check comes first. |
+| Tap the star chip | **Today's goals**: the carer level with its bar, a picture, a bar and a count for each goal, and one line, "All three: 20 more stars", or once done "All done! New goals in …" counting to midnight. The cross goes back to the room, not Home. |
+| A pet's room | The same top row and tabs, with the Paw Power on the name plate. Care holds the tile for each need (meals, brushing, trims, the vet); Play holds petting, walks, fetch, Photo, the Arcade and **Wish**; Grow holds a dog's or cat's **Tricks** too; Style holds **Room** and **Shop**. |
+| Home → **Say goodbye** (at the end of the page) → **Say goodbye to …** | One quiet line until it is tapped, then a line for each. The grown-ups check comes first. With only one at home its line is there at once. |
 | Home → **Adopt** → **A pet** | Each species tile shows its own young pet, not a paw. |
 
 ## Timers you can see
@@ -435,7 +439,7 @@ The included character is a prototype asset for checking animation and game feed
 | Open a present, stay in the room | Under the stars a small present with **2h 40m** counts down; the present itself comes when it is time. |
 | Care until today's care stars are full (Goals shows "Care stars today: 120 of 120") | The next care says "Today's care stars are full! More in 6h 05m. Goals and presents still pay." once that day. |
 | A pet's room | Its meal verbs (Bowl, Hay, Sprinkle…) and **Photo** carry the same badges. |
-| Home | A **Today's goals** card with a picture, a bar and a count for each goal ("0/2") and "Finish all: 20" stars. Tapping it opens Today's goals. |
+| Home → the star chip | **Today's goals**, as above; Home itself has no list of them. |
 
 ## Something to grind: the Arcade and tap hearts
 
@@ -451,7 +455,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| A room → **Grow** → **Upgrades** (or Today's goals → **Upgrades**, or Shop → **Home upgrades**) | "Upgrades", the stars to spend, and four rows: **Present basket**, **Toy box**, **Star jar**, **Cuddle cushion**, each with its picture, what the next level brings, five pips and its price in stars (green when you can afford it, white when not). |
+| A room → **Grow** → **Upgrades** (or Shop → **Home upgrades**) | "Upgrades", the stars to spend, and four rows: **Present basket**, **Toy box**, **Star jar**, **Cuddle cushion**, each with its picture, what the next level brings, five pips and its price in stars (green when you can afford it, white when not). |
 | Buy a level 1 | "Toy box is now level 1!", a star burst, the first pip turns yellow, the price reads 90, and the stars drop by 40. |
 | Buy level 3 of anything | The button reads **Building** with "ready in 10m" counting down under it; the next pip is pale yellow while it builds; every other button says one builds at a time. After 10 minutes the level is there (also after closing the sheet or the game). |
 | Toy box level 2, then the Arcade | Rounds last 36 seconds and golden bubbles come more often. |
@@ -463,14 +467,14 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| **Journey** on the main menu (or Today's goals → **Journey**) | A page with five tabs: **Badges**, **Album**, **Paths**, **House**, **Rescue**. Badges opens with a yellow streak card ("Start a streak today", then "4 days in a row"; "Day 7 brings 30 stars") and seven discs, then a medal card for each badge (**Little chef, Present finder, Perfect player, Bubble popper, Home builder, Always there, Goal getter**) with "3 of 10 meals" and a green bar. |
-| Give 10 meals in all | **Little chef** turns yellow with a green **Claim 10** and a star; the menu's **Journey** and the **Badges** tab get a pink dot. Claim: "+10 stars!", a bronze medal, the count now aims at 100, and the dot goes. |
+| **Journey** on the main menu | A page with five doors and nothing else: **Badges**, **Sticker album**, **Life paths**, **Dream home**, **Little Paws**, each with a picture, a count once it has begun ("12/148") and a pink dot while something waits. Each opens a page of its own; the cross goes back to the doors. Badges has the days in a row (seven discs, the seventh a present) and, three across, a medal for each badge (**Little chef, Present finder, Perfect player, Bubble popper, Home builder, Always there, Goal getter**), faded until it is won. A tap on one says "3 of 10 meals". |
+| Give 10 meals in all | **Little chef** moves to the front on yellow with a star and "+10"; the menu's **Journey** and the **Badges** door get a pink dot. Tap it: "+10 stars!", a bronze medal, the next tap says "10 of 100 meals", and the dot goes. |
 | Care on seven days in a row (playtest: **Next day** with care each day) | Each day fills a disc with a tick; on day 7 the toast reads "7 days in a row! +30 bonus stars". Missing a day starts the run at 1 again; the best run and every badge stay. |
 | Play Bubble pop rounds, open presents, buy upgrade levels | **Bubble popper**, **Present finder** and **Home builder** count up. |
-| Journey → **Album** | A yellow card with the album: "148 stickers to find", then "12 of 148 stickers" and a bar; then nine pages, three across: **Pets met** (breeds you have adopted or helped at the rescue), **Medals**, **Home rooms**, **Rescued** (of 10), **Looks**, **Palettes**, **Pet gifts**, **Upgrades** and **Cat friends**. An empty page is a dotted outline, a started one a card with its count and bar, a full one green with a tick. A tap says how to fill it. |
-| Journey → **Paths** | "Next: Sitter" with how to get there, then a winding trail of stops joined by little dots: done stops wear a tick, the one ahead is yellow with "Up next", later ones are faded; each has its name beside it, and a tap says more. A baby walks Newborn to Grown up; a pet walks Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years. With more than one companion, a row of faces on top switches trails. |
-| Journey → **House** (before 3 goals) | The dream home: a pink roof and chimney over six rooms, each a faded picture with a lock; under it "Next: Garden", "0 of 3 goals", a bar and what is missing, and **Walk the whole road**, which shows every area on one winding road. |
-| Meet 3 daily goals | The goals chip in a room turns yellow and reads **Build it!**, the menu's **Journey** and the **House** tab get a pink dot, and the Garden's card reads **Build it!**. Tap the chip or that card: a full-screen card celebrates the new area and its gift for the pets, the room gets its colours, and the page moves on to "Next: Playroom". **See it** opens a pet's room, where the gift stands; with no pet, or only a fish, the button reads **Great!** and closes the card. Built from the road over the **House** tab, the house behind it shows the new room, and the line under it says what to do for the next. |
+| Journey → **Sticker album** | Nine pages, three across: **Pets met** (breeds you have adopted or helped at the rescue), **Medals**, **Home rooms**, **Rescued** (of 10), **Looks**, **Palettes**, **Pet gifts**, **Upgrades** and **Cat friends**. An empty page is a dotted outline, a started one a card with its count, a full one green with a tick. A tap says how to fill it. The door shows all of them together. |
+| Journey → **Life paths** | A winding trail of stops joined by little dots: done stops wear a tick, the one ahead is yellow with "Up next", later ones are faded; each has its name beside it, and a tap says how to get there. A pet walks Arrival, First trick, Grown, Adventure, Pet show, Best friend and Golden years. With more than one companion, a row of faces on top switches trails. |
+| Journey → **Dream home** (before 3 goals) | A pink roof and chimney over six rooms, each a faded picture with a lock; under it one line, "Next: Garden", "0/3" and a bar. A tap on the line shows every area on one winding road; a tap on a room says what it needs. |
+| Meet 3 daily goals | A yellow **Build it!** stands beside the words in a room, the menu's **Journey** and the **Dream home** door get a pink dot, and the Garden's card reads **Build it!**. Tap the chip or that card: a full-screen card celebrates the new area and its gift for the pets, the room gets its colours, and the page moves on to "Next: Playroom". **See it** opens a pet's room, where the gift stands; with no pet, or only a fish, the button reads **Great!** and closes the card. Built from the road over the **House** tab, the house behind it shows the new room, and the line under it says what to do for the next. |
 | A pet's room after building | A flower pot stands where the wall meets the floor, on the left. Each room built adds its gift: toy chest, treat jar, night lamp, paddling pool (front left, on the floor) and climbing tree. A pen keeps them behind it; a fish tank has none. Web preview: `?home=6` shows all six in the room without saving anything. |
 | Journey → **Rescue** ("Little Paws") | The pet staying at the rescue in its room, with its name, "Street cat · 3 to go", three hearts and a green **Visit today**; a yellow card ("Help your first pet", "1 more to be a Kind helper"); and a dotted card where the photos of the pets you help will hang. |
 | **Visit today** | The rescue sheet opens on the guest: "Say hello to Pip!" (later "Pip remembers you! Visit 2 of 3"). The usual meet-and-greet; once Pip trusts you: "Pip is so happy you came!" and **Say goodbye for today**. Tap it: back on the Rescue page, one heart filled, "Pip loved your visit. See you tomorrow!", and the button reads **Back tomorrow**. Leaving a visit with the cross counts nothing. |
@@ -491,7 +495,7 @@ The included character is a prototype asset for checking animation and game feed
 | Breed picker | **Sphynx** and **Dachshund** are adoptable (premium). |
 | Breed picker (cats, with Developer mode) | **Persian** and **Norwegian forest cat** are listed, each with its drawn coats (Persian: White, Cream, Blue, Black). In the room each walks, sits and naps with its own side-view drawings. |
 | Breed picker (dogs, with Developer mode) | **French bulldog**, **Shih tzu** and **Pekingese**; the Shih Tzu's coats read **Gold and white**, **Black and white** and **Liver and white**. |
-| Grown-ups' shop → **Pets** → Cats or Dogs | Only the **Showtime tricks** pack at $1.99: no breeds and no pack, since cat and dog breeds come from Pet Wish. Rabbits, hamsters and fish still show their pack and breeds. **Bundles** no longer lists Every breed. |
+| Grown-ups' shop → **Pets** | A bag of **Royal pellets** and the **Showtime tricks** pack, $1.99 each: no cat or dog breeds and no pack for them, since those come from Pet Wish. Rabbits, hamsters and fish open their pack and breeds. **Home** doesn't list Every breed. |
 
 ## Reminders
 
@@ -508,7 +512,7 @@ The included character is a prototype asset for checking animation and game feed
 | Step | Expected |
 | --- | --- |
 | Care for anyone (feed, play, wash, bed, a photo) | A small toast at the top: "+2 stars" (an on-time routine "+5 stars"). Care stars stop at 120 a day; nothing is ever taken away. |
-| Home → **Today's goals** | The carer level and the stars to the next one, and three goals with counts (for example "Give 3 meals · 1/3"). |
+| Home → the star chip | The carer level and the stars to the next one, and three goals with counts (for example "Give 3 meals · 1/3"). |
 | Finish a goal, then all three | "Goal done: ...! +17 stars", then "All of today's goals done!" (15 a goal, 20 more for all three). A milestone adds 25. |
 | Reach level 3, 5, 7, 10 | **Style → Outfit** shows Peach, Seafoam, Plum and Sunny with a "Level N" badge until earned; tapping a locked one says which level earns it. |
 
@@ -524,7 +528,7 @@ The included character is a prototype asset for checking animation and game feed
 
 | Step | Expected |
 | --- | --- |
-| Home → the lock → the check → **Shop**; or **Shop** on the main menu → its last row, **Grown-ups' shop** → the check | A page with five tabs: **Helpers, Pets, Looks, Rooms, Bundles**. Each item is a card with its picture (the machine, the breed, the outfit colours or the room), its name and its price ("$2.99 a month"), or a tick and **Yours**, **Active** or **Included**. **Pets** has a row to choose the kind of pet. At the end, **Restore purchases** and "Prices in US dollars. The app store shows yours." |
+| Home → the lock → the check → **Shop**; or **Shop** on the main menu → its last row, **Grown-ups' shop** → the check | A page with three tabs: **Pets, Helpers, Home**. The first card is as wide as the page (the Royal pellets on Pets, in purple and gold); the others are two across, each a picture, its name and its price ("$2.99 a month"), or a tick and **Yours**, **Active** or **Included**. Rabbits, hamsters and fish have one card each, which opens a shelf of their breeds. The babies' outfits show only in a home that has a baby. At the end, "Prices in US dollars. The app store shows yours." **Restore purchases** is in the grown-ups' settings. |
 | Tap a card | Its own sheet: a big picture, what is inside, and **Get it · $1.99** or **Start plan · $2.99 a month**. A test build adds it for free, then offers **Remove (test)**; other builds say checkout opens when BAIby is in the app stores and charge nothing. The cross goes back to the same shelf. |
 | The cross of the check, or of the shop | Back to where it was opened: the Star shop, a pet's **Tricks**, or the grown-ups' settings. A little moment that is waiting doesn't come in between; it opens with the room the next time. |
 | Grown-ups → **Helpers** | Four rows with a switch: Feeding, Play, Tidy and Rest. |
@@ -708,10 +712,10 @@ The rules are in [paw-power.md](paw-power.md).
 | --- | --- |
 | Open a saved home with pets, from before this feature or after four hours away | A full screen: "Good morning!" (04:00 to noon) or "Welcome back!", the hearts counting up, and each pet with its share. |
 | **Collect** | Hearts fly out, "Collected!", and the hearts there are to spend. **Level up {Name}** opens that pet's sheet; **Later** closes. With too few hearts for any level it closes by itself. |
-| A pet's room | Its number on a chip under the house; a berry dot while a level can be paid for. The condition chip stands beside it, or under it when it is long. |
-| Tap the chip | "Paw Power": the number, the level, Smarts, Energy and Charm filling one after the other, a word with the total out of 30, the treats of its breed, and **Level up** with "+N" and its price. |
+| A pet's room | Its number on the right of the name plate; a berry dot while a level can be paid for. |
+| Tap the number | "Paw Power": the number, the level, **Level up** with "+N" and its price, and two quiet lines: **Gifts 7/30** and how far its crown is ("Crown in 47 fed days"). A tap on **Gifts** unfolds Smarts, Energy and Charm filling one after the other and the treats of its breed. |
 | **Level up** | The number climbs by the "+N" the button showed, hearts float and the pet reacts. Every tenth level throws confetti. With too few hearts the button is grey and a tap says where hearts come from. |
-| Home | The jar's card on top, climbing, with "Full in …" and **Collect**; every pet's number beside it; babies have none. |
+| Home → **Hearts** | The jar with the number of hearts in it, climbing; yellow with "Full!" and a dot once it is full. A tap collects them; an empty jar says when it will be full. |
 | **Next day** (playtests) | The jar is full. |
 | Train a trick | The result adds "Paw Power +N!" when the number went up. |
 | Reload | Hearts, levels and the gifts are the same. |
@@ -722,13 +726,15 @@ The rules are in [crowns.md](crowns.md). `?dev=1&crown=1` brings every pet to it
 
 | Step | Expected |
 | --- | --- |
-| A cat's or dog's room, with fewer than 10 stars, or while it is still full | **Feed** feeds it at once, as before. |
-| With 10 stars or more and a hungry pet | **Feed** opens "Feed {Name}": three bowls with how long they last, the days to the crown and the price. The last choice is yellow; one that costs too much is pale, and a tap says how many stars are missing. |
-| Pick a bowl | The sheet closes, that bowl drops in front of the pet, and the stars go down by its price (and up by what the meal earns). |
+| A cat's or dog's room, for its very first meal with fewer than 10 stars, or while it is still full | **Feed** feeds it at once. |
+| A hungry pet | **Feed** opens "Feed {Name}": three bowls with how long they last, the days to the crown and the price. The last choice is yellow; one that costs too much is pale, and a tap says how many stars are missing. The Royal pellets have a look of their own: a golden goblet on purple with a gold edge and glitter. They show "12 left", or a pale "Shop" without a bag; a tap then says they are in the grown-ups' shop. |
+| Grown-ups' shop → **Pets** → **Royal pellets** → the button, twice | "30 bowls added for testing" each time; the sheet and the card count what is left, and **Feed** offers them. With `?store=pay` the pretend store does the same after two seconds; close the page while it says "Opening the app store…", open it again, and a bag that was paid for arrives once. |
+| Pick a bowl | The sheet closes, that bowl drops in front of the pet, and the stars go down by its price (and up by what the meal earns); a royal bowl costs one from the bag instead. |
 | Feed a full pet | "Too full" as before; no stars are taken. |
-| The crown chip beside the Paw Power | A faint crown and the days to go ("47d"); it jumps when today starts to count. Once crowned: the crown alone, or "+N" with a dot when coins wait. |
-| Tap the chip | "{Name}'s crown": the days to go, a bar, whether today counts, and for a cat or dog the days with each food. |
+| The crown's line on the Paw Power sheet | "Crown in 47 fed days". Once crowned: "Crowned!", or the coins that wait; then a chip with "+N" stands under the house too. |
+| Tap the line | "{Name}'s crown": the days to go, a bar and whether today counts. The cross goes back to the Paw Power. |
 | Feed a pet on its last day | It eats, then a full screen: its picture, the crown coming down, confetti, "A crown coin every 3 days". **Hooray!** closes it and the crown lands on the pet. It never comes twice. |
+| **Developer mode**: Grow → **Next day**, again and again without feeding | The days count down by one a day, and on the sixtieth the crown comes down. |
 | Watch a crowned pet walk, sit, play and sleep | The crown stays on its head. On its back or shaking itself it shows none for a moment. |
 | Home, once a pet has its crown | A small crown on its picture, and a row with the crown coins and the time to the next. **Collect** takes those of every pet. |
 | Leave a feeder on and never feed by hand | The days to go do not change. |
@@ -740,14 +746,15 @@ The rules are in [garden-gate.md](garden-gate.md).
 
 | Step | Expected |
 | --- | --- |
-| Home, in a home with pets from before this feature | The garden card under the jar with three shadows, "Say hello!", and the friends book at 0/29. In a new home: an empty gate and "Next visitor in …", at most eight hours. |
+| Home, in a home with pets from before this feature | The **Gate** corner is yellow and says "3 here". In a new home: the time to the first visitor, at most eight hours. |
+| **Gate** with nobody there | The page: the garden with "Next visitor in …" over the friends book (0/29). |
 | Tap a shadow | It shakes ("Who's that?"; a tap skips it), then its colours, name and tier, its gifts out of 30, "+1 {Breed} treat" and what it opened. |
 | The green button | **Bring it home** for a kind the home couldn't adopt before, while there is room: the name page, in the coat it came in. **Give to {Name}** when a pet of its breed has treats enough: "Yum!", the gift and the Paw Power it gained. Else **Next visitor**, or **Done** after the last. |
 | **Friends book** | 29 cats and dogs; the ones met in colour, with their treats. A tap says how often it came and its best gifts, or that it may come one day. |
 | A pet's room → the Paw Power chip | Its treats, and "+1 {gift}" with the price in treats; grey with too few. |
 | **Next day** (playtests) | The gate is full again. |
 | After **Collect** in the morning, with somebody at the gate | **Who's at the gate?** opens Home and says hello to the first. |
-| A shiny visitor | A gold twinkling shadow, "Shiny {Breed}!", 10 treats, and "A shiny coat for every {Breed}!". Style › Clothes then offers **Shiny gold** to pets of that breed, and little stars go round a pet that wears it. |
+| A shiny visitor | A twinkling shadow, "Shiny {Breed}!", 10 treats, and "Glitter for every {Breed}!". Style › Clothes then offers each of its coats once more with glitter ("Cream, shiny") to pets of that breed: the colour stays as it is, and little stars go round a pet that wears it. |
 | Reload with somebody waiting | The same shadows. |
 
 ## Home Fame and the Ribbon Show
@@ -780,8 +787,8 @@ Start with an empty household (no `?dev=1`, or Developer mode off).
 | **Adopt** → **A pet** → **Cat** (or **Dog**), or **Make a wish** | The first cat or dog opens **Choose five** ("One wish brings one of them home with you."): five empty places on top (one Super premium, one Exotic, three Rare), then the 19 pets by tier, four across: Super premium, Exotic, Rare, each with "Pick 1" or "Pick 3". The Persian, Norwegian forest cat, French bulldog, Shih tzu and Pekingese are Super premium. **Or adopt a free pet for now** goes back to the rescue page. |
 | Pick 1 Super premium, 1 Exotic and 3 Rare | Each pick fills a place and says its chance ("Russian blue: Rare, about 27% on this wish."). The button counts down ("2 more to choose"), then reads **Make my wish!**. |
 | **Make my wish!** | A capsule shakes and opens on a full screen in the tier's colour, with the pet on a card: its tier, its name, "Comes home in its Seal coat" and **New!**. **Bring home** opens the adoption page in that coat only. Closing and reopening the app can't redraw it. |
-| Close that card with its cross instead of **Bring home**, tap the star chip, then **Star shop** or **Journey** | With nobody living here there is no menu, so the page has a cross; it goes back to choosing a baby or a pet. |
-| **Wish** on the main menu (or a pet's room → **Play** → **Wish**) | The Pet Wish page: your wish list in a picture with each pet's stars, two yellow buttons (**1 wish**, with "Free today!" on it, and **10 wishes** for 450 stars), a bar for each guarantee ("Super premium within 60 wishes", "Exotic or better within 10 wishes"), a **Paw sparkles** row with how many you have, and **How wishes work**, which opens the chances and the rules. |
+| Close that card with its cross instead of **Bring home**, tap the star chip | **Today's goals**, with the cross back to choosing a pet. |
+| **Wish** on the main menu (or a pet's room → **Play** → **Wish**) | The Pet Wish page: your wish list in a picture, one big yellow button, **Make a wish** ("Free today!" on it), a smaller **10 wishes** for 450 stars, one line, "A Super premium within 60 wishes", and **How wishes work**, which opens the chances. **Paw sparkles** has a row of its own only once there are some. |
 | Tap **Paw sparkles** | Every Wish pet by tier with its price in Paw sparkles (600, 250 or 100), green when you have enough. A pet you have shows its next coat instead, for half; one with every coat says "Yours". Tap one and the button reads "Get the Corgi for 600" (or "480 more Paw sparkles to go"). Buying opens a capsule marked **Your choice**: a new pet can come home at once, a coat waits in the room's **Style**. The cross goes back to the sparkles, then to the wishes. |
 | Tap **1 wish** while it is free | One pet revealed; no stars are spent. Back on the page the button shows 50 stars. A day later (device clock) it reads "Free today!" again; after missing two days, "3 free!" at most. |
 | **1 wish** with too few stars | The button is white; a tap says how many stars it needs and where they come from. Nothing is drawn. |
@@ -823,7 +830,7 @@ with the kitchen.
 | A little moment opens | A soft chime. |
 | A pet enjoys care | Its little cartoon voice (a mew, a boof, or a chirp for rabbits, hamsters and fish). |
 | Nursery, Home and adoption | A music-box lullaby, quietly looping. A pet's room has its own cosy loop. |
-| Home → the speaker (left of the lock) | "Sound off": everything goes quiet and the speaker fades; tap again for "Sound on" and a chime. Remembered on this device. |
+| Home → the lock → the check → **Sound** | "Sound off": everything goes quiet; switch it back for "Sound on" and a chime. Remembered on this device. |
 
 ## Hands-on
 
@@ -843,7 +850,7 @@ The rules are in [families.md](families.md). `?dev=1&family=1` gives every pet i
 | --- | --- |
 | Home, the row with the crown coins | **Family** at its right while no coin waits. It opens the page with the two that suit best. |
 | The crown sheet of a crowned cat or dog | **Start a family** opens the page with that pet as one of the two. |
-| The Family page | Both parents looking at each other with their crowns, a basket and a heart; every cat and dog as a card with Girl or Boy and "Ready", the days to its crown, a moon with the days of its break, "Too young", "Out" or "Poorly". |
+| The Family page | Both parents looking at each other with their crowns, a basket and a heart; every cat and dog as a card with Girl or Boy and, unless it is ready, what it waits for: the days to its crown, a moon with the days of its break, "Too young", "Out" or "Poorly". |
 | Tap another pet | It takes its place, and the other one changes when the two don't suit (the same kind, a girl and a boy, not family). |
 | "Their kitten could be" | A picture of each breed it can be, and a bar with the least and the most of each gift. |
 | Something is missing | **Make a nest** is pale and the line under it says what: a crown, a break, a room, coins. A tap makes the line hop. |

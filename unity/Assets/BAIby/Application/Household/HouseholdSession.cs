@@ -1109,9 +1109,15 @@ namespace BAIby.Application
         public IReadOnlyList<PetCoat> CoatChoices(int slot)
         {
             var look = AwakePet(slot).PetState.Appearance;
-            var coats = CoatsFor(look.Breed).Concat(palettes).Concat(Gate.HasShiny(look.Breed) ? new[] { PetCoat.Shiny } : Array.Empty<PetCoat>())
-                .ToList();
+            var coats = CoatsFor(look.Breed).Concat(palettes).ToList();
             return look.Breed != PetBreed.StreetCat && coats.Contains(look.Coat) ? coats : new List<PetCoat> { look.Coat };
+        }
+
+        // Whether a pet may have glitter around it: a shiny one of its breed was met.
+        public bool CanShine(int slot)
+        {
+            var breed = AwakePet(slot).PetState.Breed;
+            return breed != PetBreed.StreetCat && Gate.HasShiny(breed);
         }
 
         // A Wish breed the household didn't unlock the old way (progress or a purchase). Such a pet comes home in its
@@ -1721,10 +1727,15 @@ namespace BAIby.Application
             }
         }
 
-        // A nest holds a room for its baby.
-        public bool IsFull => companions.Count + (Nest != null ? 1 : 0) >= Capacity;
+        // A nest holds a room for its baby. While babies are locked the baby's own place is no room either: a home of seven pets is
+        // as full as it gets.
+        public bool IsFull => companions.Count + (Nest != null ? 1 : 0) >= Capacity || BabiesLocked && SlotFor(FirstPetSlot) == 0;
+        // No new babies for now: the game is about pets. A baby that already lives here stays and is cared for as before.
+        public bool BabiesLocked { get; set; }
+        // Whether babies have a place on screen at all.
+        public bool HasBabyThings => !BabiesLocked || companions.Exists(c => c.PetState == null && c.State != null);
         // A baby can take any free slot, slot 1 first.
-        public bool CanAdopt => !IsFull && SlotFor(1) != 0;
+        public bool CanAdopt => !BabiesLocked && !IsFull && SlotFor(1) != 0;
         // A pet never takes slot 1.
         public bool CanAdoptPet => !IsFull && SlotFor(FirstPetSlot) != 0;
         public PetCatalog PetCatalog => pets.Catalog;
@@ -1735,6 +1746,8 @@ namespace BAIby.Application
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Enter a name for the baby.", nameof(name));
+            if (BabiesLocked)
+                throw new InvalidOperationException("Babies are locked for now.");
             if (IsFull)
                 throw new InvalidOperationException("The household is full.");
 
@@ -1760,8 +1773,9 @@ namespace BAIby.Application
             if (!CanAdoptBreed(appearance.Breed))
                 throw new InvalidOperationException($"The {appearance.Breed} breed is not unlocked yet.");
             pets.Catalog.ValidateChoice(appearance);
-            if (appearance.Coat == PetCoat.Shiny && !Gate.HasShiny(appearance.Breed))
+            if (appearance.IsShiny && !Gate.HasShiny(appearance.Breed))
                 throw new InvalidOperationException("The household hasn't met a shiny one of this breed.");
+            appearance = appearance.Settled(pets.Catalog);
             if (!CosmeticCatalog.CanWear(null, appearance, entitlements))
                 throw new InvalidOperationException("This accessory is part of a pack the household doesn't own.");
             if (PetTrips.IsPresent(appearance.Accessory) && !trips.HasPresent(appearance.Accessory))
@@ -1879,8 +1893,10 @@ namespace BAIby.Application
 
             var companion = AwakePet(slot);
             var current = companion.PetState.Appearance;
-            if (appearance.Breed != current.Breed || appearance.SpecialCoatId != current.SpecialCoatId)
+            if (appearance.Breed != current.Breed || appearance.WithShiny(false).SpecialCoatId != current.WithShiny(false).SpecialCoatId)
                 throw new ArgumentException("A pet keeps its breed and its special coat.", nameof(appearance));
+            if (appearance.IsShiny && !current.IsShiny && !CanShine(slot))
+                throw new InvalidOperationException("The household hasn't met a shiny one of this breed.");
             pets.Catalog.ValidateChoice(appearance);
             if (appearance.Coat != current.Coat && !CoatChoices(slot).Contains(appearance.Coat))
                 throw new InvalidOperationException("The household doesn't have this coat yet.");
@@ -1904,7 +1920,7 @@ namespace BAIby.Application
             var before = RecordFor(species);
             var grown = companion.PetSession.AdvancePreview(elapsed);
             hearts = hearts.Add(HeartsPerHour(), elapsed.TotalHours, now().UtcTicks);
-            crowns = crowns.Later((int)Math.Round(elapsed.TotalDays));
+            SkipCrownDays(slot, (int)Math.Round(elapsed.TotalDays));
             families = families.Earlier(elapsed);
             gate = Gate.Earlier(elapsed.TotalHours, GateSince());
             show = Show.Later((int)Math.Round(elapsed.TotalDays));
@@ -2591,6 +2607,7 @@ namespace BAIby.Application
                 profiles[pair.Key] = pair.Value;
             hearts = manifest.Hearts;
             crowns = manifest.Crowns;
+            pantry = manifest.Pantry;
             families = manifest.Families;
             gate = manifest.Gate;
             fame = manifest.Fame;
@@ -2914,6 +2931,8 @@ namespace BAIby.Application
                     crowns = crowns.Without(slot, now().UtcTicks);
             }
 
+            if (!pantry.IsEmpty)
+                manifest = manifest.WithPantry(pantry);
             if (!crowns.IsEmpty)
                 manifest = manifest.WithCrowns(crowns);
             foreach (var slot in families.Children.Keys.Union(families.Breaks.Keys).ToList())

@@ -21,6 +21,7 @@ namespace BAIby.Infrastructure
         private string mode;
         private string accountKey;
         private IStoreEvents listener;
+        private IReadOnlyList<StoreItem> items;
 
         public string PlansAddress => "https://play.google.com/store/account/subscriptions";
 
@@ -47,6 +48,7 @@ namespace BAIby.Infrastructure
         public void Open(IReadOnlyList<StoreItem> items, IStoreEvents listener)
         {
             this.listener = listener;
+            this.items = items;
             StartCoroutine(After(1, () =>
             {
                 if (mode == "offline")
@@ -67,7 +69,13 @@ namespace BAIby.Infrastructure
             }));
         }
 
-        public void Fetch() => StartCoroutine(After(0.5f, () => listener.OnPurchases(Account(), Array.Empty<string>())));
+        // As on a phone, paid bags that were never handed over come round first.
+        public void Fetch() => StartCoroutine(After(0.5f, () =>
+        {
+            foreach (var bag in Open())
+                listener.OnPaid(bag.Split('#')[0], bag);
+            listener.OnPurchases(Account(), Array.Empty<string>());
+        }));
 
         public void Restore() => Fetch();
 
@@ -91,19 +99,37 @@ namespace BAIby.Infrastructure
             }
         }));
 
-        public void Finish(string storeId)
-        {
-        }
+        public void Finish(string storeId, string payment) => Save("bags", Open().Where(bag => bag != payment));
 
         private void Pay(string storeId)
         {
-            PlayerPrefs.SetString(accountKey, string.Join(",", Account().Append(storeId).Distinct()));
-            PlayerPrefs.Save();
-            listener.OnPaid(storeId);
+            if (items.Any(item => item.StoreId == storeId && item.IsUsedUp))
+            {
+                var bag = storeId + "#" + Guid.NewGuid().ToString("N");
+                Save("bags", Open().Append(bag));
+                listener.OnPaid(storeId, bag);
+                return;
+            }
+
+            Save(null, Account().Append(storeId).Distinct());
+            listener.OnPaid(storeId, storeId);
         }
 
-        private string[] Account() =>
-            PlayerPrefs.GetString(accountKey, string.Empty).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        private string[] Account() => Saved(null);
+
+        // Bags that were paid for and not handed over yet.
+        private string[] Open() => Saved("bags");
+
+        private string[] Saved(string part) =>
+            PlayerPrefs.GetString(KeyOf(part), string.Empty).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+        private void Save(string part, IEnumerable<string> entries)
+        {
+            PlayerPrefs.SetString(KeyOf(part), string.Join(",", entries));
+            PlayerPrefs.Save();
+        }
+
+        private string KeyOf(string part) => part == null ? accountKey : accountKey + "." + part;
 
         private static IEnumerator After(float seconds, Action act)
         {

@@ -23,7 +23,6 @@ namespace BAIby.Presentation
         // A quiet second line under the name ("Ready now"), or null.
         public Text Detail;
         public RectTransform Need;
-        public GameObject Alert;
         public GameObject Heart;
         public Color Calm = Color.white;
         public Color Asking = Color.yellow;
@@ -35,12 +34,10 @@ namespace BAIby.Presentation
         public bool Asks => low || asked;
         public bool Low => low;
 
-        // The need this tile fills is really low: the "!" shows.
+        // The need this tile fills is really low.
         public void SetLow(bool value)
         {
             low = value;
-            if (Alert != null && Alert.activeSelf != value)
-                Alert.SetActive(value);
             Paint();
         }
 

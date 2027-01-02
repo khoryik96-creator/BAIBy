@@ -1,7 +1,8 @@
 # Interface style: Sticker book
 
-The interface is drawn like the babies and pets: flat candy colours inside a cocoa outline, with a chunky lip under
-everything you can press. The tokens and basic shapes are in
+The interface is drawn like the babies and pets: flat candy colours with a chunky lip under everything you can press. Strong
+colours have the art's cocoa outline; paper and soft grounds only a shade of their own, so a page is calm and what matters
+stands out. The tokens and basic shapes are in
 [`NurseryPreview.Theme.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Theme.cs), the shared parts in
 [`NurseryPreview.Parts.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Parts.cs) and the full-screen pages in
 [`NurseryPreview.Pages.cs`](../unity/Assets/BAIby/Presentation/NurseryPreview.Pages.cs). New screens use them rather than
@@ -9,16 +10,19 @@ new colours or shapes.
 
 ## The rules
 
+0. **One main thing per page.** A handful of buttons at most, the rest one tap away. Before a page gets one more button,
+   number or line, something else leaves it or moves behind what it belongs to. A hub (the Journey) is doors only; a page
+   behind a door does one thing.
 1. **What you can press stands on a lip. What you can only read has none.** Buttons, tiles, cards that open something and
    tabs are stickers (`Sticker`, `Chunk`, `ActionButton`); notes and numbers sit flat on Mist or Butter, or wear an
    outline alone (`Edge`) where they lie over the room's art.
 2. **One colour, one meaning.** Fern is the main action and progress, Honey is what is chosen (and stars and wishes),
    Berry asks for attention. Azure is the Rare rank and Grape the Exotic one. One Fern button a screen.
 3. **Show the thing.** An action wears its picture (`Art`), a tab or a small control its line icon (`Icon`). An icon never
-   stands without its word, except the cross, the speaker and the grown-ups' lock.
+   stands without its word, except the cross and the grown-ups' lock.
 4. **One way out.** Every sheet and page closes with the cross at its top right and goes back to where it was opened. The
    phone's Back key does the same.
-5. **Few words, never tiny.** One short line under a title. Nothing a player reads is under 13 points.
+5. **Few words, never tiny.** One short line under a title, and only when it says something the picture doesn't. Nothing a player reads is under 13 points.
 6. **Rewards get the whole screen.** A new pet, a coat, a level or a new room is celebrated full screen, not in a line of
    text.
 7. **Grown-ups' things are behind the gate.** Prices, the shop for grown-ups, settings, goodbyes and the playtest controls
@@ -57,8 +61,9 @@ for an unusually long name.
 | Divider | `#EBD5B8` | Dotted edges, lines and marks still to come |
 | Fern | `#8CD17D` | The main action, progress, done |
 | Honey | `#FFCF4A` | What is chosen, stars, wishes, the Super premium rank |
-| Berry | `#FF9AAE` | Needs attention: a dot, "Late", "New!" |
+| Berry | `#FF9AAE` | Needs attention: a dot, "Late", "New!" on a new thing |
 | Azure, Grape | `#9BD7FF`, `#C9B2FF` | The Rare and Exotic ranks |
+| Royal, RoyalGold | `#B79DF6`, `#E3A021` | The Royal pellets and nothing else: `RoyalCard` (purple, a gold outline and lip) with `Glitter` |
 | FernSoft, Butter, Blush, Sky, Lilac, Peach, Mint | `#DFF3D6`, `#FFE7A8`, `#FFDCE2`, `#DAF0FF`, `#EBE2FF`, `#FFE0CC`, `#D6F3E2` | The same families as soft grounds |
 | FernDeep, ButterInk, BlushInk | `#35692C`, `#5E3F10`, `#96293D` | Coloured words |
 
@@ -68,6 +73,8 @@ Energy `#FFC83D`, Clean `#6CC3F5`, Health `#7BCB6B`. Text keeps a contrast of at
 ## Shape
 
 Outlines are 3 mockup pixels with a 4-pixel lip on buttons, cards and tiles, 2.5 with none on chips, bars and pictures.
+On a quiet fill (Paper, Cream and the soft grounds) `StickerShape` draws both at 0.62 of that, in a deeper shade of the fill
+(`IsQuiet`, `Deeper`); a strong fill keeps the Ink outline.
 Radii: sheets 28 at the top, cards 20 to 22, tiles and buttons 16 to 20; chips and bars are fully round. Nothing has a
 blurred shadow and nothing is see-through: sheets are solid, and a page behind a sheet is shaded.
 
@@ -100,7 +107,7 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   ones, `Chunk` for a button you fill yourself. What cannot be pressed now loses its lip or fades.
 - **Tiles:** `CareTile` makes an action's tile and `TileFace` places its picture, its name, its small line and the bar of
   the need it fills. In a low tile the picture stands beside the name, so it never shrinks to a speck. A tile turns yellow
-  when the little one asks for it and gets a "!" when its need is low.
+  when the little one asks for it or its need is low. That is all it does: no second mark.
 - **Choices:** `Segments` for two to six short choices (equal, unless a long word needs room from the short ones),
   `ChoiceRow` for a wide choice with its effects, `ListRow` for a row that opens something or carries a switch,
   `ChosenMark` for the tick on a chosen card.
@@ -112,20 +119,29 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
 - **Special looks** (`CrownMark`): a premium look that is not owned wears a small crown on its corner, where an earned look
   has a tag with its days. Tapping it previews the item, and the sheet's line names the pack and Grown-ups. Never a price,
   a lock icon or a shop link in a picker.
-- **Health** (`HealthBubble`): a cream disc beside the head with a picture of what is the matter: a drop, a thermometer or
-  the medicine bottle. The speech bubble takes the other side.
+- **Health** (`HealthBubble`): a cream disc beside the head with a picture of what is the matter: a thermometer or the
+  medicine bottle. Under the weather only the chip at the top says so. The speech bubble takes the other side.
 
 ## Layout
 
 - **Loading** (`WebGLTemplates/BAIby`): the web page waits on Cream with the toy-block logo and an outlined bar, and offers
   **Try again** if the game cannot open. Unity's own start screen has the same ground (`BuildPreview.CreamSplash`). In a
   wide window the game is a column with an outline down both sides.
+- **One place for each thing.** A screen says something once: in the words, on the tile, in a bubble or on a chip, never in two
+  of them. What is about later (the crown, gifts, rooms) has a page or a sheet of its own, and shows on the main screens only
+  while something waits there.
+- **Home** (`HomePanel`) in this order: the home's title with its fame as a plain line under it; the family in their rooms,
+  each with a name, a dot and a word; one row of **corners** (`HomeCorners`: the Big House, Hearts, Gate, Show, Family), each a picture, a name
+  and one word; today's goals as one line of three pictures; a free room. A home of four fits one phone screen. A corner turns
+  yellow, with a dot, only while something waits there, and its tap goes straight to that. Over the family stand only a baby
+  that waits to be met, and a pet that is out. "Every room is taken" and **Say goodbye** are quiet lines at the foot.
 - **Main menu:** Home, Journey, Wish and Shop on a bar at the bottom of those pages. A pink dot marks a badge to claim, a
   room to build or a free wish. A sheet opened from a page lies over it, so closing it leads back there.
 - **A room** fills the screen, with one sheet at the bottom. At the top: the house (Home), the name plate (name, day and
-  stage, with the health bar for a baby or three bond hearts for a pet) and the star chip, which opens Today's goals. A
-  tap on the name plate opens Growth.
-- **Room tabs** (`NurseryPreview.Tabs`): the care sheet shows one tab at a time, and its title is the tab's name. **Care**
+  stage, with the health bar for a baby or the Paw Power for a pet) and the star chip, which opens Today's goals. A
+  tap on the name plate opens Growth, and on the Paw Power its sheet. The row under it is empty unless the little one is
+  unwell, a present is on its way or crown coins wait.
+- **Room tabs** (`NurseryPreview.Tabs`): the care sheet shows one tab at a time; the yellow tab says which. **Care**
   has the tile for each need (meals, soothing, rest, washing, grooming, trims, the doctor or vet), **Play** toys, games,
   walks, Talk, Photo and the Arcade, **Grow** Growth, Routine, Upgrades and a dog's or cat's Tricks, **Style** outfits
   (a pet's Clothes), the room and the Shop. Up to five tiles share a row. Tiles of other tabs are hidden by a CanvasGroup and keep their state.
@@ -144,20 +160,21 @@ the script and run it; existing files keep their GUIDs. Faces and portraits come
   hearts show over the two that came closer. Best friends get one print on pink paper with three hearts, on a pink page.
 - **Need bars** sit on the tile that fills them, so there is no separate card of rings. An active helper's floor is a
   small Ink dot on the bar (`NeedMeter.SetFloor`).
-- **The heading's chips:** the other companion's face and "0 of 3 goals" stand at the right of the tab's name. Once goals
-  have opened a room of the dream home, the goals chip turns yellow and reads "Build it!".
+- **The sheet's first row** is what just happened, in two lines at most: whole sentences first, then "…", and a tap shows
+  the rest. The other companion's face stands at its right, and once today's goals have opened a room of the dream home a yellow
+  "Build it!" beside it. The goals themselves are on Home and behind the stars.
 - **Timers** (`ActionClock`, `NurseryPreview.Timers`): a tile with a limit wears a pill on its top edge: Paper with a
   countdown or "2 left", Fern with **Now**, Berry with **Late**, Mist when used up until midnight. The next present shows
   as its picture and "1h 15m" under the stars.
-- **Paw Power** (`NurseryPreview.PawPower`): a pet's number on a Paper chip under the house, with a berry dot when a level
-  can be paid for; on Home it stands on the wall beside the pet. Its sheet has the number at 104 units, the three gifts as ten
-  steps each (Azure, Honey for a full ten), and **Level up** in Fern with its price in hearts.
-- **The heart jar** (`NurseryPreview.HeartJar`): a Blush card on top of Home, and a full Blush screen under turning rays when
+- **Paw Power** (`NurseryPreview.PawPower`): a pet's number on the right end of its name plate, with a berry dot when a level
+  can be paid for. Its sheet has the number at 104 units, the three gifts as ten
+  steps each (Azure, Honey for a full ten), **Level up** in Fern with its price in hearts, and the way to the crown.
+- **The heart jar** (`NurseryPreview.HeartJar`): the first corner of Home, and a full Blush screen under turning rays when
   the game opens after four hours or more.
-- **The garden gate** (`NurseryPreview.GardenGate`): a drawn garden on Home under the jar. Visitors stand in it as shadows (their
+- **The garden gate** (`NurseryPreview.GardenGate`): the second corner of Home. Its page has the drawn garden on top of the friends book. Visitors stand in it as shadows (their
   own picture under one dark tint) with a bobbing "?", a Wish pet in a pulsing glow of its tier's colour and a shiny one with
-  gold twinkles. Meeting one fills the screen like the hearts do: Sky while it is a shadow, then Butter for a shiny one, the
-  tier's tint for a Wish pet and soft green for the rest. The **friends book** is four across, shadows and "???" until met.
+  twinkles. Meeting one fills the screen like the hearts do: Sky while it is a shadow, then Butter for a shiny one, the
+  tier's tint for a Wish pet and soft green for the rest. The **friends book** is four across, shadows without a name until met.
 - **Arcade** (`NurseryPreview.Arcade`): Bubble pop on a painted sky, golden bubbles worth 5, Play again in Fern. A bubble
   pops as it is touched (`TouchDown`); everything that stands still waits for the finger to lift, as a button does.
 - The care sheet sizes its tiles to the screen height. Where a tall sheet still leaves the baby too little room, as in a

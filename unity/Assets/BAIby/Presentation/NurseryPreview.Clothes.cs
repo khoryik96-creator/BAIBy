@@ -86,7 +86,8 @@ namespace BAIby.Presentation
         }
 
         // Steps the pet's coat through the ones it can change into (saved at once): its breed's, for a Wish pet the ones
-        // unlocked so far, then the palette coats the household won.
+        // unlocked so far, then the palette coats the household won. Once a shiny one of its breed was met the round goes on
+        // through the same coats with glitter.
         private void CyclePetCoat()
         {
             var pet = FindCompanion(petSlot)?.PetState;
@@ -94,13 +95,17 @@ namespace BAIby.Presentation
                 return;
 
             var coats = household.CoatChoices(petSlot).ToList();
-            if (coats.Count < 2)
+            var shines = household.CanShine(petSlot);
+            if (coats.Count < 2 && !shines)
             {
                 ShowTopHint(NextCoatLine(pet.Breed), "Star", 6);
                 return;
             }
 
-            var next = pet.Appearance.WithCoat(coats[(coats.IndexOf(pet.Appearance.Coat) + 1) % coats.Count]);
+            var at = coats.IndexOf(pet.Appearance.Coat) + 1;
+            var next = pet.Appearance.WithCoat(coats[at % coats.Count]);
+            if (at == coats.Count && shines)
+                next = next.WithShiny(!pet.Appearance.IsShiny);
             if (!SaveLook(next))
                 return;
 
@@ -110,8 +115,8 @@ namespace BAIby.Presentation
             petStage.FaceYou();
             clothesPanel.Show(next);
             clothesPanel.Feedback.text = string.Empty;
-            if (next.Coat == PetCoat.Shiny)
-                ShowTopHint("A shiny friend at the garden gate brought this coat!", "Twinkle", 4);
+            if (next.IsShiny && !pet.Appearance.IsShiny)
+                ShowTopHint("Shiny! A friend at the garden gate brought the glitter.", "Twinkle", 4);
             else if (Drops.IsPaletteCoat(next.Coat))
                 ShowTopHint($"{Drops.PaletteName(next.Coat)}: a palette coat from a rare present!", "Star", 4);
         }
@@ -154,6 +159,7 @@ namespace BAIby.Presentation
             private readonly List<Dot> dots = new List<Dot>();
             private readonly Button coat;
             private readonly Image coatFace;
+            private readonly Glitter glitter;
             // The pictures being drawn, and the pet they are of.
             private Coroutine drawing;
             private (Species, PetBreed)? drawn;
@@ -182,6 +188,7 @@ namespace BAIby.Presentation
                 coatFace = Surface(Box("Pet coat Picture", coat.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
                     new Vector2(Px(10), -Px(20)), new Vector2(Px(50), Px(20))), Color.white);
                 coatFace.preserveAspect = true;
+                glitter = coatFace.gameObject.AddComponent<Glitter>();
                 IconAt("Swap", coat.transform, "Swap", Ink, new Vector2(1, 0.5f), new Vector2(-Px(28), 0), Px(22));
                 Feedback = SheetNote("Clothes Feedback", content, 0, 60);
                 Root.SetActive(false);
@@ -227,7 +234,8 @@ namespace BAIby.Presentation
                 var top = ColoursTop + (open.Count == 0 ? 0 : (open.Count + columns - 1) / columns * (DotHeight + 6) + 14);
                 PlaceFromTop((RectTransform)coat.transform, 0, 1, top, top + CoatHeight, 3, 3);
                 var coatName = CoatName(look.Breed, look.Coat);
-                coat.GetComponentInChildren<Text>().text = Drops.IsDyed(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
+                glitter.Shown = look.IsShiny;
+                coat.GetComponentInChildren<Text>().text = look.IsShiny ? coatName + ", shiny" : Drops.IsPaletteCoat(look.Coat) || coatName.Contains(' ') ? coatName : coatName + " coat";
                 top += CoatHeight + 8;
                 PlaceFromTop(Feedback.rectTransform, 0, 1, top, top + 70, 4, 4);
                 SetSheetHeight(content, top + 70);
