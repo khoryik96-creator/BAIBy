@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BAIby.Application;
 using BAIby.Character;
 using BAIby.Simulation;
@@ -236,6 +237,9 @@ namespace BAIby.Presentation
             }
 
             private static readonly Color RedDeep = Hex(0xFF7F8E);
+
+            // Who can be met on a dry path: the friends from the trips, but the fish.
+            private static readonly List<TripStop> Friends = PetTrips.Stops.Where(stop => PetIds.SpeciesOf(stop.FriendBreed) != Species.Fish).ToList();
 
             // Where mud sticks on a pet that walks, from its feet in units of its own room, the paws first.
             private static readonly Vector2[] MudAt =
@@ -495,7 +499,7 @@ namespace BAIby.Presentation
                 thing.Picture.preserveAspect = true;
                 if (spot.Thing == WalkThing.Friend)
                 {
-                    var friend = game.FriendPicture(PetTrips.Stops[random.Next(PetTrips.Stops.Count)]);
+                    var friend = game.FriendPicture(Friends[random.Next(Friends.Count)]);
                     thing.Picture.preserveAspect = false;
                     thing.Picture.sprite = friend.Sprite;
                     friend.Stand(thing.Picture, Vector2.zero, 110 * unit, 92 * unit);

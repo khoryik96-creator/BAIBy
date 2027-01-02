@@ -18,7 +18,7 @@ About half a minute of walking and as long as it takes of washing. Nothing can b
 | --- | --- |
 | **Bones**, or fish biscuits for a cat | 1 point each |
 | **Star** | 5 points; always right behind a puddle |
-| **Friend** | one of the nine from the trips, twice a walk: hearts, and 3 points |
+| **Friend** | one of those from the trips (but the fish), twice a walk: hearts, and 3 points |
 | **Puddle** | a splash: the pet slows down, and comes home with one more spot of mud |
 | **Stone** | stops it for a moment |
 
